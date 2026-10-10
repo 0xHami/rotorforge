@@ -31,7 +31,7 @@ def test_large_catalogue_builds_quickly():
         r = eng.build(RequirementSet(**kw))
         times[name] = perf_counter() - t
         assert isinstance(r, (Build, Refusal))
-    # 1.5 s on the dev machine (measured 0.2-0.9 s); 4x on a shared CI runner, where the same suite runs about twice as slow and the
-    # point of the test is an order-of-magnitude regression, not the runner's speed
-    bound = 1.5 * (4.0 if os.environ.get("CI") else 1.0)
+    # 1.5 s on the dev machine (measured 0.2-0.9 s); 10x on a shared CI runner: the point of the test is an order-of-magnitude
+    # regression, not the runner's speed (a busy 3.12 runner took 6.7 s for the unpinned fibre build on 2026-10-10 with no engine change)
+    bound = 1.5 * (10.0 if os.environ.get("CI") else 1.0)
     assert max(times.values()) < bound, {**times, "bound_s": bound}
