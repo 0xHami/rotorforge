@@ -11,6 +11,12 @@ records source id, derivation and date; every source carries a licence flag.
 
 ## 6.2 Pipeline (built, tested on samples; not yet run against live sites)
 
+Fetching is the acquisition layer's job: discovery, robots and terms, pacing, raw captures
+and browser sessions are specified in `17_ACQUISITION.md` (`rotorforge_scrape/`). This
+document covers what happens to a captured page: parse → normalise → validate → promote.
+Today `ingest/fetch.py` and `ingest/ecalc_playwright.py` do network inside the engine
+package; SCR-006 and SCR-017 move that out, and the parsers stay here.
+
 ```
 fetch(url) ─► save_capture (raw bytes, sha256) ─► parse by format ─► normalise_record ─► CandidateRecord
    │                                                   │                     │
@@ -48,13 +54,17 @@ validator reports no `error`. Cross-source numeric disagreement > 8 % sets
 are printed with the reason.
 
 ## 6.4 Listing layer
-KRC's scrapers produce `Listing` records (schema in 04). Rules: `ships_to_us` is the only
+The listing scraper is owned work (`17_ACQUISITION.md` §17.8–17.9: store adapters,
+extraction, deterministic matching, FX, shipping, dedupe, refresh); it produces `Listing`
+records (schema in 04) and CAT-019 is the loader. Rules: `ships_to_us` is the only
 store criterion; AliExpress listings labelled by `ships_from`; ratings and review counts
 feed the reliability index; prices are per unit (`units_per_listing` divides pack prices).
 
 ## 6.5 Catalogue population plan (milestone 2 — the critical path)
 
-Order of population, chosen so the reference aircraft can be built from real parts first:
+Before any fetch, the publisher's row in the access and cost register (`SOURCES.md`,
+SCR-002) is resolved and its adapter exists on saved pages (SCR-012…016). Order of
+population, chosen so the reference aircraft can be built from real parts first:
 
 1. Fibre kits: Lumenier/GetFPV, Skywalker, UnitedUAV — interfaces decide many proofs.
 2. Heavy-lift propulsion: Hobbywing X6/X8 powertrains (PDF datasheets), T-Motor MN5008/MN6007/MN7005/U7/U8 with P-series props (store pages + test reports), KDE.
@@ -82,13 +92,14 @@ Order of population, chosen so the reference aircraft can be built from real par
 - [ ] CAT-011 Run `ingest url` against one real T-Motor page on a KRC machine; fix selectors/synonyms; record the first real sourced motor — test: promote succeeds
 - [ ] CAT-012 Image transcription validated on 3 real T-Motor thrust-table images against their PDF versions — test: field-level agreement ≥ 95 %
 - [ ] CAT-013 eCalc Playwright selectors confirmed; 20 motors read; Rm/Io merged into existing records with derivation READ_CALCULATOR and licence private_use — test: merged provenance
-- [ ] CAT-014 Site adapters: T-Motor, Hobbywing, Holybro docs, Tattu, iFlight, GEPRC, HQProp, Gemfan, APC (URL discovery + category) — one test per adapter on a saved page
-- [ ] CAT-015 Bench adapters: miniquadtestbench results pages, Tyto database pages — tests on saved pages
+- [ ] CAT-014 Site adapters: T-Motor, Hobbywing, Holybro docs, Tattu, iFlight, GEPRC, HQProp, Gemfan, APC (URL discovery + category) — one test per adapter on a saved page; the adapters live in `rotorforge_scrape/adapters/` and this item is ticked when SCR-013 and SCR-014 are
+- [ ] CAT-015 Bench adapters: miniquadtestbench results pages, Tyto database pages — tests on saved pages; ticked with SCR-016
 - [ ] CAT-016 Betaflight unified-targets parser (motor outputs, UARTs, gyro) — test on 3 target files
 - [ ] CAT-017 ArduPilot/PX4 hardware list parser (UARTs, outputs, firmware support, offboard=true) — test on saved pages
 - [ ] CAT-018 Merge logic when the same part is ingested from several sources (per-field best provenance; conflicts flagged) — test: two sources, one conflict
-- [ ] CAT-019 Listing scraper contract: JSON lines of `Listing`, loader with dedupe and history — test: load + summary
+- [ ] CAT-019 Listing loader: reads the JSON lines that SCR-029 writes (latest view per store, history kept, `stale` respected) into the catalogue and rebuilds summaries — test: load + summary
 - [ ] CAT-020 Catalogue population per the plan in 6.5: ≥ 150 sourced components covering all six reference aircraft — acceptance: `demo.py` runs on `catalog_data/sourced` with no frame spec for the training aircraft
 - [ ] CAT-021 Nightly validation job: re-run validator and cross-source conflicts; report in the admin page — test: job runs
 - [ ] CAT-022 Licence audit: list every component carrying a private_use source; a public build of Rotorforge excludes them — test: filter works
 - [ ] CAT-023 Measured-data import format (thrust stand CSV: throttle, thrust, current, voltage, rpm, temperature) with publisher_class measured_inhouse — test: import creates a table with σ 3 %
+- [ ] CAT-024 Access gate in `ingest url` / `file`: a source whose register row says `prohibits_automation` or `unknown` is refused without a recorded override (SCR-002) — test: refused, then accepted with the override

@@ -5,6 +5,10 @@ Server-rendered pages (Jinja2 via FastAPI) with Vue 3 components mounted per pag
 Home / Build Drone / Designs / Contractors (Designs and Contractors are placeholders until
 the engine and catalogue are complete).
 
+The pages are built in milestone 2, before the real catalogue (the owner wants the web
+tool early), so every page states which catalogue it is showing (WEB-019) and every price
+shows its store and date (WEB-020).
+
 ## Package layout
 
 ```
@@ -62,6 +66,15 @@ rotorforge_web/
 - **Admin**: policy editor (meaning next to each value; versioned), ingest queue with
   validation findings and the promote button, catalogue stats.
 
+## Tests
+
+The web UI is tested with Playwright through `pytest-playwright`, so one `pytest` run
+covers engine, API and pages. `tests_web/conftest.py` starts the API with the synthetic
+fixture on a free port, exposes `base_url`, runs headless Chromium, and saves a screenshot
+and the console log on failure (TST-011). Tests use role- and label-based locators
+(`get_by_role`, `get_by_label`), never CSS paths, and assert the class-level numbers the
+engine returns for the fixture (13). `playwright install chromium` once per machine.
+
 ## Checklist
 - [ ] WEB-001 Vite + Vue 3 + TS + Tailwind scaffold with multi-entry islands; Jinja2 base template served by FastAPI — test: page renders with mounted island (Playwright)
 - [ ] WEB-002 `RequirementForm` generated from the JSON schema with descriptions, enums, ranges, units — test: all RequirementSet fields appear
@@ -81,3 +94,5 @@ rotorforge_web/
 - [ ] WEB-018 `LifetimePanel` with the derived floors and origins shown live; cruise authority on the result page next to thrust-to-weight — test: setting single flight shows the 3 % reserve and the higher thermal fraction
 - [ ] WEB-017 `MarginsPanel` with profiles, advanced overrides, defaults and ranges from `/api/policy/margins`; margins shown on the result page; "re-run under <profile>" on refusals; saved presets — test: choosing minimal rebuilds and the badge shows; a bad override shows the engine's reason inline
 - [ ] WEB-016 Accessibility and phone-width layout for the result page — test: no horizontal scroll at 390 px
+- [ ] WEB-019 Catalogue banner on every page: "SYNTHETIC FIXTURE — not real parts" when the API serves the fixture; the sourced catalogue hash and listing freshness otherwise (API-017) — test: banner text present on the fixture
+- [ ] WEB-020 Parts table shows each price's store, retrieval date and `stale` marker from the listing (SCR-029/030), and "unpriced" when there is none — test: a stale listing shows the marker

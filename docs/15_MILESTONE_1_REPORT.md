@@ -77,9 +77,9 @@ reserve 3 % — and under the `minimal` profile the same mission builds on a 24-
 ## Checklist state (`python scripts/checklist.py`)
 
 Run the script for the live numbers. On 2026-10-09, after the margin-profile and
-design-lifetime work: 224 items, 67 ticked. By area (done/open): ENG 41/37, CAT 10/13,
-OUT 6/13, DAT 3/13, PHY 3/5, TST 2/8, LLM 1/10, WSH 1/7, API 0/16, WEB 0/18, SIT 0/10,
-DEP 0/7.
+design-lifetime work and the acquisition documentation: 268 items, 67 ticked. By area
+(done/open): ENG 41/37, CAT 10/14, OUT 6/13, DAT 3/16, PHY 3/5, TST 2/10, LLM 1/10,
+WSH 1/7, API 0/17, WEB 0/20, SCR 0/34, SIT 0/10, DEP 0/8.
 
 ## Known limitations
 
@@ -98,3 +98,4 @@ DEP 0/7.
 - 2026-10-09: margin profiles and per-build overrides (ENG-003, ENG-124…126, PHY-007); 4 new tests; DECISIONS §2 and §8 updated; API/WEB/LLM/DAT items added for the UI and presets.
 - 2026-10-09: design-lifetime and mission-profile margins (ENG-127…131, ENG-113, PHY-008); `cruise_authority` check; 5 new tests; `demo.py` scenario; docs 01/03/04/05/08/09/13 updated.
 - 2026-10-09: docs synced with the code: policy value count 65 (was 54 in 03 and README), checklist totals above (were ≈ 214/61), database placed in M4 (04 said milestone 3), PHY prefix added to the index. `requirements.txt` added mirroring pyproject; `requests` and `anthropic` declared in the ingest extras (the fetch and image extractors import them). Behaviour unchanged.
+- 2026-10-09: documentation extended for acquisition and reordered for the web UI (owner's instructions): new `docs/17_ACQUISITION.md` (prefix SCR, 34 items: discovery, robots and terms, pacing, UC browser sessions, raw captures, refresh cadence, store adapters, deterministic listing matching, FX, shipping, dedupe, paid-source flagging, runbook, tests); access and cost register and a store table in `SOURCES.md`; the listing layer made owned work in 06; roadmap M2 = web UI and API on the JSON catalogue, M3 = acquisition and the real catalogue, database and deployment to M5; new items API-017, WEB-019/020, DAT-023…025, TST-011/012, CAT-024, DEP-008; DECISIONS §8 and CLAUDE.md (rule 11, development cadence) updated. No code changed.

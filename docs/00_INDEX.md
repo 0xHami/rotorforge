@@ -26,7 +26,8 @@ remains, down to the function. Each area document ends with a checklist. An item
 | 13 | `13_TESTING.md` | test strategy, acceptance tests, how to add | built; growth plan |
 | 14 | `14_DEPLOYMENT.md` | Docker Compose, env, SQLite/Postgres, migrations | designed |
 | 15 | `15_MILESTONE_1_REPORT.md` | what was built, findings, limitations, change log | current |
-| 16 | `16_ROADMAP.md` | milestones 2–7 with acceptance criteria | current |
+| 16 | `16_ROADMAP.md` | milestones 2–7 with acceptance criteria (web UI early, then acquisition) | current |
+| 17 | `17_ACQUISITION.md` | discovery, crawling, UC browser sessions, store listings — the scraper as owned work | designed |
 | — | `SOURCES.md` | where catalogue data lives, per publisher | current |
 
 ## Checklist item IDs
@@ -47,6 +48,7 @@ Every checklist item has an ID: `<AREA>-<nnn>`.
 | SIT | drone software and SITL | 12 |
 | TST | testing | 13 |
 | DEP | deployment | 14 |
+| SCR | acquisition: crawling, browser sessions, source and store adapters, listing matching | 17 |
 
 Item format:
 
@@ -61,4 +63,4 @@ reason if it is dropped); add new items at the end of the list with the next num
 ## Reading order for a new session
 
 1. `CLAUDE.md` → 2. `DECISIONS.md` → 3. `15_MILESTONE_1_REPORT.md` → 4. `16_ROADMAP.md` →
-5. the area doc for the chosen item.
+5. the area doc for the chosen item (03–14, 17).

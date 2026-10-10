@@ -6,6 +6,10 @@ engine instance; it exposes REST for builds and catalogue queries and a WebSocke
 live form (Mode 2). No LLM calls here except the explanation endpoint delegating to
 `rotorforge_llm` with the template fallback.
 
+Milestone 2 ships this service early, on the JSON catalogue, with file persistence
+(`data/builds/<run_id>.json`, `catalog_data/profiles/*.json`) until the database arrives
+in M5. The routes do not change when the store behind them changes.
+
 ## Package layout
 
 ```
@@ -71,7 +75,7 @@ Each message carries a client `seq`; the server echoes it and drops stale respon
 ## Checklist
 - [ ] API-001 `create_app()` with lifespan loading Catalogue + Policy; `/health` — test: tests_api/test_health.py
 - [ ] API-002 settings from env; SQLite default, Postgres when `DATABASE_URL` says so — test: both
-- [ ] API-003 `POST /api/build` + persistence + `GET /api/builds/{run_id}` — test: build returns Build or Refusal; stored
+- [ ] API-003 `POST /api/build` + persistence (JSON file store under `data/builds/` until DAT-015) + `GET /api/builds/{run_id}` — test: build returns Build or Refusal; stored and re-read
 - [ ] API-004 `POST /api/feasibility` — test: envelope on partial input
 - [ ] API-005 `POST /api/reevaluate` (after ENG-123) — test: swap recomputes
 - [ ] API-006 catalogue endpoints with paging and filters — test: filter by category/cells
@@ -85,3 +89,4 @@ Each message carries a client `seq`; the server echoes it and drops stale respon
 - [ ] API-014 API key gate toggle — test: 401 when enabled and missing
 - [ ] API-016 `GET /api/policy/margins` and margin presets CRUD; `RequirementSet.margin_profile/margin_overrides` accepted by build/feasibility/ws (they already are fields of the schema) — test: a build with `margin_profile=minimal` returns `margins.profile == "minimal"`; a bad override returns the engine's inputs refusal (not a 500)
 - [ ] API-015 Run metadata on every result: run_id, engine_version, policy_hash, catalogue_hash (ENG-121, DAT-021) — test
+- [ ] API-017 `/health` and `GET /api/stats` report `catalogue_kind` (`synthetic_fixture` | `sourced`), the catalogue hash and listing freshness (oldest and newest `retrieved_at`) so the page banner is truthful (WEB-019) — test: the fixture reports `synthetic_fixture`

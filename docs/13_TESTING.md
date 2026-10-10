@@ -47,6 +47,17 @@ When the real catalogue exists, the same tests run against `catalog_data/sourced
 class-level expectations unchanged; number-level expectations are added then (e.g. the
 5-inch trainer's hover time within a band around the owner's reference build).
 
+## Web UI, API and acquisition tests (the owner's standard)
+
+Everything runs under `pytest`. Pages are tested with Playwright through `pytest-playwright`
+(headless Chromium; `playwright install chromium` once per machine — the dev machine already
+has it). API routes are tested with httpx's `AsyncClient` against the app in-process; curl
+smoke checks go in the dev runbook for manual verification. Acquisition code
+(`tests_scrape/`) is tested only on saved pages, sitemaps, JSON and robots files under
+`tests_scrape/fixtures/<host>/`; a conftest guard fails any test that opens a network
+socket unless it is marked `live` (run by hand on the KRC machine). Every area doc's items
+name their test; each milestone's acceptance names the suites that must be green.
+
 ## How to add a test
 Every checklist item names its test. Put engine tests in `tests/`, API tests in
 `tests_api/` (httpx `AsyncClient`), web tests in `tests_web/` (Playwright). A physics change
@@ -61,6 +72,8 @@ magic number copied from the output.
 - [ ] TST-005 Acceptance set re-run on `catalog_data/sourced` with number-level bands recorded from the first real results — after CAT-020
 - [ ] TST-006 Golden-file regression: store each acceptance result's JSON; diff on change with an explicit approval step — tests
 - [ ] TST-007 API test suite (tests_api) with SQLite and Postgres matrix — after API-001
-- [ ] TST-008 Web tests (Playwright) for the three modes and the result page — after WEB-003
+- [ ] TST-008 Web tests (`tests_web/`, pytest-playwright, headless Chromium) for the three modes and the result page — after WEB-003
 - [ ] TST-009 CI workflow (GitHub Actions): lint (ruff), type check (mypy on the engine), pytest matrix — workflow file present and green
 - [ ] TST-010 Coverage gate ≥ 85 % on the engine — pytest-cov in CI
+- [ ] TST-011 pytest-playwright harness: live-server fixture on a free port with the synthetic catalogue, `base_url`, screenshot and console log on failure, `web` marker — test: a smoke test opens Home and sees the catalogue banner
+- [ ] TST-012 `tests_scrape/` fixtures layout and the no-network guard (same as SCR-033) — test: a test that opens a socket fails unless marked `live`

@@ -54,6 +54,11 @@ Thrust tables: `ThrustTable(voltage_v, prop_diameter_in, prop_pitch_in, prop_bla
 `Listing(component_id, store, url, price_usd, currency_original, price_original, stock, in_stock, ships_to_us, ships_from, shipping_estimate_usd, lead_days_min/max, rating, review_count, units_per_listing, retrieved_at)`.
 `ListingSummary` is rebuilt at load: best US unit price and store, seller counts, stock, weighted rating, review count.
 
+Acquisition adds (DAT-023, design in `17_ACQUISITION.md` §17.8–17.9): `variant`, `sku`,
+`barcode`, `fx_rate`, `fx_date`, `fx_source`, `match_method`, `match_score`, `stale`;
+components gain optional `gtin` and `sku_aliases` for matching (SCR-025/026); `Source`
+gains `access`, `cost`, `cost_note`, `terms`, `robots`, `robots_override` (DAT-025).
+
 ## 4.4 Requirements and results (built)
 
 `RequirementSet`: control_system, mission_class (derived), layout, payload_kg, cargo_dims, range_km, endurance_min, one_way (derived), cruise_speed_kmh, wind, motor_out_tolerance, reserve_pct (10), fibre_length_km, sub_250g, video_system, needs_gps, ip_rated, altitude_m, temperature_c, prop_size_in, cells, max_dimension_mm, **design_life_flights** (None = reusable, 1 = single-flight), **pack_reused** (derived), **hover_share**, **precision_landing** (True), **gust_ms**, **margin_profile** (conservative | standard | minimal, default conservative), **margin_overrides** ({policy key: value}, validated against `Policy.user_adjustable` and `override_limits`), objective, budget_usd, budget_scope, quantity, sorties_per_day, technicians.
@@ -73,7 +78,9 @@ the schema of record; indexed columns are duplicated for queries.
 | `thrust_tables` | id PK, component_id* FK, voltage_v, prop_diameter_in, prop_pitch_in, prop_blades, points JSON, source_id FK, derivation, retrieved_at | |
 | `listings` | id PK, component_id* FK, store*, url, price_usd, currency_original, price_original, stock, in_stock, ships_to_us*, ships_from, shipping_estimate_usd, lead_days_min, lead_days_max, rating, review_count, units_per_listing, retrieved_at* | append-only; latest per (component, store) view |
 | `listing_history` | same as listings + captured_at | for price stability (ENG-092) |
-| `raw_captures` | sha256 PK, url, fetched_at, content_type, path | one per fetched page/file |
+| `raw_captures` | sha256 PK, url, fetched_at, content_type, path, status, headers JSON, screenshot_path | one per fetched page/file (17 §17.7) |
+| `crawl_frontier` | id PK, source*, url*, kind (sitemap/category/product/pdf/image/json), status* (discovered/due/fetched/blocked/gone), last_fetched, next_due*, etag, last_modified, content_sha, failures | the acquisition queue (17 §17.6); JSON lines until DAT-024 |
+| `listings_unmatched` | id PK, store, url, title, candidates JSON, reason, captured_at | listings the matcher could not attach (17 §17.9); feeds adapter fixes, never the catalogue |
 | `candidates` | id PK, component_id, record JSON, capture_sha, validation JSON, state (new/held/promoted), created_at | ingestion queue |
 | `policies` | id PK, name, version, values JSON, created_at, created_by | the policy table history (profiles, whitelist and limits are part of `values`) |
 | `margin_presets` | id PK, owner, name, profile, overrides JSON, created_at | a user's saved margin choices, reusable across builds (WEB-017) |
@@ -103,3 +110,6 @@ Catalogue loading: `Catalogue.from_db(session)` builds the in-memory catalogue (
 - [ ] DAT-020 `listing_history` feeds price stability for reliability (ENG-092) — test: variance computed
 - [ ] DAT-022 `margin_presets` table + API (user-saved profile/override sets) — test: save and reuse
 - [ ] DAT-021 Catalogue hash (sha of sorted component ids + updated_at) exposed for reproducibility (ENG-121) — test: changes when a part changes
+- [ ] DAT-023 Listing fields for acquisition (`variant`, `sku`, `barcode`, `fx_rate`, `fx_date`, `fx_source`, `match_method`, `match_score`, `stale`) and optional component `gtin` / `sku_aliases` — test: round trip through `Catalogue.save_dir/load_dir`; summaries ignore `stale`
+- [ ] DAT-024 `crawl_frontier` table replacing the JSON-lines frontier (export kept) — test: due query matches the file version
+- [ ] DAT-025 `Source` access fields (`access`, `cost`, `cost_note`, `terms`, `robots`, `robots_override`) in the schema and the `sources` table; licence audit (CAT-022) reads `cost` too — test: a `paid_api` source is listed by the audit

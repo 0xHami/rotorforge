@@ -16,7 +16,7 @@ Read in this order. Each file is the authority for its area; `DECISIONS.md` wins
 | 3 | `docs/15_MILESTONE_1_REPORT.md` | What exists today, what was learned, known limitations. |
 | 4 | `docs/16_ROADMAP.md` | Milestones 2 onward with acceptance criteria. Pick work from here. |
 | 5 | `docs/02_ARCHITECTURE.md` | Packages, data flow, stack, environments. |
-| 6 | The document for the area you are working on (`docs/03`–`docs/14`). Every function in the app is listed there with its status and checklist ID. |
+| 6 | The document for the area you are working on (`docs/03`–`docs/14`, `docs/17`). Every function in the app is listed there with its status and checklist ID. |
 
 `docs/SOURCES.md` is the register of where catalogue data comes from. `README.md` is the
 quick start for humans.
@@ -53,6 +53,13 @@ quick start for humans.
 10. **Tests prove behaviour.** Every function listed in the docs has a checklist item that
     is ticked only when its test passes. The acceptance tests in
     `tests/test_acceptance.py` are the definition of "the engine works".
+11. **Acquisition respects the source and is recorded** (`docs/17_ACQUISITION.md`). Official
+    APIs and structured endpoints before a browser; the browser is undetected-chromedriver
+    (UC) on real Chrome, one request at a time per host; robots.txt is honoured unless the
+    owner records an exception in `docs/SOURCES.md`; a block is stopped and flagged, never
+    fought (no CAPTCHA services, no proxy pools by default); every paid source is flagged
+    with its cost; every fetched page is saved verbatim. Playwright is for UI tests, not
+    for scraping.
 
 ## 3. Working method
 
@@ -67,7 +74,16 @@ quick start for humans.
 - Synthetic data lives only under `tests/fixtures/`. **Never copy fixture values into
   `catalog_data/`.** Real data enters only through the ingestion pipeline with provenance.
 - Scrapers and the eCalc extractor run on KRC machines, not in a sandbox. Save every
-  fetched page verbatim under `catalog_data/raw/`.
+  fetched page verbatim under `catalog_data/raw/`. Acquisition code is tested on saved
+  pages under `tests_scrape/fixtures/`; no test opens the network.
+- **Development cadence (the owner's method).** The owner names one area doc per round.
+  For that doc: 1. analyse what is built; 2. cross-reference its checklist with the code
+  and correct whichever is wrong; 3. make sure tests exist for everything built and run
+  them (pytest; Playwright for pages, curl for endpoints when useful); 4. build the
+  remaining checklist items with their tests and run them; 5. when something missing,
+  better or worth adding comes up, build it and add a checklist item for it; 6. update
+  the doc and the milestone report, then summarise in chat what was done. Docs are
+  updated before code is written, never after.
 - Keep `rotorforge_engine` free of web, database and LLM dependencies. FastAPI, SQLAlchemy,
   Vue and the Anthropic SDK live in their own packages on top of it (see architecture).
 
@@ -75,7 +91,10 @@ quick start for humans.
 
 ```
 pip install -e ".[dev,ingest]"        # engine + ingestion tooling
+pip install -r requirements.txt       # everything (mirrors the pyproject extras)
 pytest -q                             # 61 tests at milestone 1; must stay green
+playwright install chromium           # browser for the web UI tests (pytest-playwright), from M2
+python -m rotorforge_scrape.cli --help         # acquisition CLI (M3): discover | fetch | listings | match | status | robots
 python demo.py                        # the fourteen acceptance scenarios on the synthetic fixture
 python -m rotorforge_engine.catalog.ingest.cli --help
 python scripts/checklist.py --open ENG         # checklist progress; open items for an area

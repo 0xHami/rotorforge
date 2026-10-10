@@ -167,3 +167,26 @@ engine is built from. Every entry here was decided in conversation with Hamed Ko
   `hover_share_default`, `gust_factor`, `single_flight_reserve_pct`,
   `thermal_fraction_by_minutes`, `esc_headroom_single_flight`; new `cruise_authority`
   check on every build; `MarginsUsed.derived` on every result.
+- 2026-10-09: **acquisition layer** (`docs/17_ACQUISITION.md`, package `rotorforge_scrape/`,
+  prefix SCR). Owner's instructions: undetected-chromedriver (UC) on real Chrome is the
+  standard browser for any source without an API or structured endpoint; paid sources are
+  allowed — KRC pays for reliability — and every one is flagged with its cost class in
+  `docs/SOURCES.md` (an unflagged cost is a defect). Order of access: official API →
+  structured endpoint (sitemap, Shopify `products.json`, JSON-LD) → plain HTTP → UC.
+  robots.txt is honoured by default; an exception is the owner's recorded decision. One
+  request at a time per host, jittered delays, backoff, a daily page budget; a block is
+  stopped and flagged, never fought (no CAPTCHA services; no proxy pools unless a source
+  needs one, flagged as a cost). The eCalc extractor is ported from Playwright to the UC
+  session; Playwright is for UI tests only.
+- 2026-10-09: **the store-listing scraper is owned work**, not an external assumption:
+  store adapters, extraction (JSON-LD first), one listing per variant with pack quantities,
+  deterministic listing→component matching (identifier, or brand + MPN with variant
+  agreement; ambiguity leaves a listing unattached, never a guess; no LLM matching in v1),
+  FX conversion with rate provenance, shipping estimates from published policies, dedupe
+  with history, a refresh cadence and a `stale` flag. Items SCR-020…032.
+- 2026-10-09: **roadmap reordered — the web UI comes early.** M2 is the API and the web
+  pages for Modes 1 and 2 on the JSON catalogue (file persistence until the database, a
+  banner naming the catalogue in use); M3 is acquisition and the real catalogue; database,
+  deployment and admin move to M5. Testing standard: pytest for everything; the web UI is
+  tested with Playwright through `pytest-playwright`; endpoints may be smoke-checked with
+  curl; acquisition tests run on saved pages with no network.

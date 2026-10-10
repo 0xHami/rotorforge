@@ -9,6 +9,32 @@ Status column: `verified` = fetched and parsed on a KRC machine; `planned` = ada
 written against the documented format, not yet run against the live site (the build
 sandbox has no access to these sites).
 
+How each source is reached, what it costs and what its terms say is decided here and
+enforced by `rotorforge_scrape.access` (`17_ACQUISITION.md` §17.3). Fields per source:
+`access`, `cost`, `cost_note`, `terms`, `robots`, `robots_override`. **Anything that is
+not free is flagged below; an unflagged cost is a defect.** KRC pays for reliability: when
+a paid API gives structured data that a browser would only approximate, the paid API is
+the route.
+
+## Access and cost register (flagged sources)
+
+| Source | Cost class | What it buys | Terms | Route | Holder / price page |
+|---|---|---|---|---|---|
+| eCalc (ecalc.ch) | **membership** (paid) | xcopterCalc motor and battery database, read through the UI | private use granted without restriction, copyright applies, no copying to other servers; commercial use needs a contract | `browser` (UC, logged in; SCR-017) | KRC membership; price on ecalc.ch |
+| Amazon product data | **paid_data** likely | price, stock, rating, review count for listings | scraping prohibited; the Product Advertising API needs an Associates account that keeps qualifying sales | `api` (PA-API) or a paid product-data API; **never UC** | account to be opened; provider's price page |
+| AliExpress | `account_required` | listings labelled by `ships_from` | Affiliate API with an account | `api`, else `browser` | KRC affiliate account |
+| Tyto Robotics database | `free` as of 2026-10-08; account may be required | thrust-stand tests | **terms unknown — resolve before any bulk fetch** | `structured` / `browser` | — |
+| miniquadtestbench.com | `free` | bench tests of mini-quad motors and ESCs | copyright notice only; **ask before bulk use** | `http` | — |
+| UIUC propeller data | `free` | wind-tunnel Ct/Cp | academic; cite | `http` | — |
+| APC performance `.dat` | `free` | computed Ct/Cp per prop | check the terms page | `http` | — |
+| Betaflight unified targets; ArduPilot / PX4 docs | `free` (open source) | board resources, UARTs, outputs | permits | `http` (GitHub raw, docs) | — |
+| Exchange rates | `free` (ECB reference rates) | currency conversion for listings | permits | `api` | a paid provider only if ECB coverage is insufficient — would be flagged here first |
+| Residential proxy | **paid_proxy** — none planned | only if a source blocks the KRC office IP and the owner decides to proceed | — | — | owner decision, recorded here before use |
+| Manufacturer sites, docs, PDFs; store product pages | `free` | spec and listing pages | read per site when the adapter is written; `prohibits_automation` → API route or recorded owner override | `structured` → `http` → `browser` | — |
+
+Every manufacturer row below is `free` unless this register says otherwise. A new source
+gets its register row before its adapter (SCR-002).
+
 ## Manufacturers (publisher_class = manufacturer)
 
 | Publisher | Categories | What they publish | Format | Extractor | Licence flag | Status |
@@ -43,7 +69,7 @@ sandbox has no access to these sites).
 
 | Publisher | What | Format | Extractor | Licence flag | Status |
 |---|---|---|---|---|---|
-| eCalc (ecalc.ch) — xcopterCalc motor database, "over 15'000 predefined components" | motor KV, no-load current, resistance, mass, limits; battery data | calculator UI only, no export, no API | ecalc_playwright (Playwright, under a membership) | **private_use** — "The private use is granted without restrictions. The copyright applies." Commercial use needs a contract. Content may not be copied to other websites or servers. | planned |
+| eCalc (ecalc.ch) — xcopterCalc motor database, "over 15'000 predefined components" | motor KV, no-load current, resistance, mass, limits; battery data | calculator UI only, no export, no API | UC browser session, logged in (SCR-017; replaces `ecalc_playwright`) | **private_use** — "The private use is granted without restrictions. The copyright applies." Commercial use needs a contract. Content may not be copied to other websites or servers. | planned |
 | Tyto Robotics database (database.tytorobotics.com) | thrust-stand tests: 121 motors, 191 props, 55 ESCs, 1,518 propulsion systems (as of 2026-10-08), user-uploaded | browse/filter web pages | html_tables (site adapter) | check their terms of service | planned |
 | miniquadtestbench.com (Ryan Harrell) | standardised bench tests of mini-quad motors/ESCs, data logged at 4 ms | HTML results pages, data explorer | html_tables (site adapter) | copyright notice only; ask before bulk use | planned |
 | UIUC Propeller Data Site (m-selig.ae.illinois.edu/props) | wind-tunnel propeller data (Ct, Cp vs J) | text files | apc_dat-style parser | academic, cite | planned |
@@ -63,9 +89,25 @@ Reseller spec copies (e.g. racedayquads.com text), forums, Reddit, YouTube, anyt
 publisher's domain, the contractor's files, our memories. Store pages are the **listing**
 layer only (price, stock, shipping, rating), never the spec layer.
 
-## Listing layer (stores that ship to the US)
+## Listing layer (stores that ship to the US) — owned work, `17_ACQUISITION.md` §17.8–17.9
 
-GetFPV, RaceDayQuads, Pyrodrone, ReadyMadeRC, NewBeeDrone, Rotor Riot, Amazon (Product
-Advertising API where possible), AliExpress (labelled), manufacturer direct stores,
-Foxtech, KDE Direct, Holybro direct. Ratings and review counts feed the reliability index.
-Scrapers are KRC's; the ingestion format is `schema/listings.py:Listing`.
+Store pages are the **listing** layer only (price, stock, shipping, rating, review count);
+specs never come from them. The platform is confirmed when the adapter is written
+(SCR-022/023); the route follows 17.1: structured endpoint first, UC only when there is none.
+
+| Store | Platform (confirm) | Route | Cost | Terms | Adapter |
+|---|---|---|---|---|---|
+| GetFPV (also Lumenier's house brand — Lumenier specs come from Lumenier manuals, not the store page) | Magento-class | sitemap + JSON-LD; UC if needed | free | read at adapter time | SCR-023 |
+| RaceDayQuads | Shopify-class | `products.json` + JSON-LD | free | read at adapter time | SCR-022 |
+| Pyrodrone | Shopify-class | `products.json` | free | read at adapter time | SCR-022 |
+| NewBeeDrone | Shopify-class | `products.json` | free | read at adapter time | SCR-022 |
+| Rotor Riot | Shopify-class | `products.json` | free | read at adapter time | SCR-022 |
+| ReadyMadeRC | custom | sitemap + JSON-LD / selectors; UC | free | read at adapter time | SCR-023 |
+| Manufacturer direct stores: T-Motor, iFlight, GEPRC, Holybro, KDE Direct, Foxtech, Tattu | mixed | `products.json` / JSON-LD / UC | free | read at adapter time | SCR-023 |
+| Amazon | — | PA-API or a **paid** product-data API; no UC | **paid_data** likely | prohibits scraping | SCR-024 |
+| AliExpress | — | Affiliate API, else UC; labelled by `ships_from` | account_required | affiliate terms | SCR-024 |
+| Rotor Village (Canada; the contractor's seed URLs) | — | JSON-LD | free | read at adapter time; only if it ships to the US | later |
+
+Ratings and review counts feed the reliability index; prices are per unit
+(`units_per_listing`); every price carries its currency, FX rate and date. The record
+format is `schema/listings.py:Listing`; CAT-019 loads what SCR-029 writes.

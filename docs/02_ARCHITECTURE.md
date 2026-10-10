@@ -11,9 +11,10 @@ rotorforge/
   rotorforge_web/           TODO    Jinja2 pages with Vue 3 islands, Tailwind, Vite (not a SPA)
   rotorforge_workshop/      TODO    workshop rules layer (may live inside the engine as outputs/workshop.py)
   rotorforge_sitl/          TODO    SITL harness + companion-computer software scaffold
+  rotorforge_scrape/        TODO    acquisition: discovery, robots and pacing, UC browser sessions, source and store adapters, listing matching (17)
   catalog_data/             data: policy, candidates, sourced catalogue, raw captures
   tests/                    BUILT   engine tests + synthetic fixture
-  tests_api/ tests_web/     TODO
+  tests_api/ tests_web/ tests_scrape/   TODO   (httpx; pytest-playwright; saved fixtures with a no-network guard)
   docs/                     this documentation
 ```
 
@@ -23,15 +24,17 @@ Dependency direction (never reversed):
 web  ->  api  ->  engine
 llm  ->  api/engine
 db   <-  api  (engine reads a Catalogue object built from the DB or from JSON files)
+scrape -> engine  (schema and parsers only; the engine never imports the scraper, a browser or an HTTP client)
 ```
 
 ## Data flow
 
 ```
-sources (manufacturer pages/PDFs, pro databases, eCalc UI)      stores (listings scraper)
-        |  ingest: fetch -> save raw -> parse -> normalise            |
+sources (manufacturer pages/PDFs, pro databases, eCalc UI)      stores (product pages, products.json, APIs)
+        |  rotorforge_scrape: discover -> fetch (API | structured | HTTP | UC) -> save raw (17)   |
+        |  engine parsers: parse -> normalise (06)                     |  extract -> match -> FX -> listings (17)
         v                                                             v
-catalog_data/candidates/*.json  ---- validate + promote ---->  catalog_data/sourced/ (or DB tables)
+catalog_data/candidates/*.json  ---- validate + promote ---->  catalog_data/sourced/ (or DB tables) + listings
                                                                       |
                                                      Catalogue (in memory, indexed, summaries)
                                                                       |
@@ -50,16 +53,18 @@ RequirementSet (Mode 1/2/3)  --->  Engine.build / Engine.feasibility  --->  Buil
 | Web | server-rendered Jinja2 templates + Vue 3 components mounted per page; Tailwind; Vite bundling | pages: Home, Build Drone (modes 1/2/3), Build result, Catalogue browser, Policy admin, Workshop |
 | LLM | Anthropic API via SDK, tool use | tools: `get_requirement_schema`, `set_fields`, `feasibility`, `build`, `explain`; deterministic template fallback |
 | 3D visual | three.js (vendored r160) from the scene JSON | GLB export later via trimesh |
-| Scrapers | requests + BeautifulSoup/lxml, pdfplumber, Playwright (eCalc), vision model (images) | run on KRC machines; raw captures saved |
+| Acquisition | requests (sitemaps, JSON, PDFs), undetected-chromedriver on real Chrome (pages without an API; eCalc), BeautifulSoup/lxml, pdfplumber, vision model (images) | run on KRC machines; robots and pacing per 17; raw captures saved; Playwright is not used for scraping |
 | SITL | ArduPilot SITL (Docker) + MAVSDK/pymavlink | tests the generated parameters and the companion stack |
 
 ## Environments
 
 - **Dev**: Docker Compose with `api`, `web` (Vite dev server), `db` (Postgres) and a SQLite
   profile for laptops. `.env` holds `DATABASE_URL`, `ANTHROPIC_API_KEY`, `CATALOG_DIR`.
-- **Test**: pytest for engine; pytest + httpx for API; Playwright for web; matrix over
-  SQLite and Postgres.
-- **KRC machine**: where scrapers and the eCalc extractor run (network access to sources).
+- **Test**: pytest runs everything: the engine suite; httpx for the API; pytest-playwright
+  (headless Chromium) for the pages; `tests_scrape` on saved pages with a no-network guard;
+  matrix over SQLite and Postgres from M5.
+- **KRC machine**: where acquisition runs: Chrome with a persistent UC profile, logins for
+  membership sources (eCalc), the night window, network access to sources (17 §17.11).
 
 ## Key design decisions reflected in code
 
