@@ -77,7 +77,7 @@ reserve 3 % — and under the `minimal` profile the same mission builds on a 24-
 ## Checklist state (`python scripts/checklist.py`)
 
 Run the script for the live numbers. On 2026-10-09, after the 03/04 development round:
-274 items, 125 ticked. By area (done/open): ENG 82/0, DAT 19/2, CAT 10/14, OUT 6/13,
+274 items, 127 ticked. By area (done/open): ENG 82/0, DAT 21/0, CAT 10/14, OUT 6/13,
 PHY 3/5, TST 3/9, LLM 1/10, WSH 1/7, API 0/17, WEB 0/20, SCR 0/34, SIT 0/10, DEP 0/8.
 
 ## 03/04 development round (2026-10-09)
@@ -88,9 +88,9 @@ What changed in the numbers on the fixture: cruise speed is now range-optimal wh
 fibre reference flies 35 km/h for 12.8 km (was 40 km/h, 12.7 km; same aircraft, same price) and
 the contractor's "autonomous 2 kg over 12 km" request builds at 45 km/h with 14 km of range
 instead of being refused at 25 km/h (it is still refused over 20 km). A 2,000-part synthetic
-catalogue builds in 0.17–0.34 s pinned and 0.8–0.9 s unpinned. The engine suite is 106 tests; the
-database package adds 14 tests run on SQLite and again on Postgres (postgres:16 in Docker on
-2026-10-09, 28 passed). The database build also found and fixed a reproducibility bug: the policy
+catalogue builds in 0.17–0.34 s pinned and 0.8–0.9 s unpinned. The engine suite is 110 tests; the
+database package adds 18 tests run on SQLite and again on Postgres (postgres:16 in Docker on
+2026-10-09, 35 passed), including the CLI and the workshop-item and user repositories. The database build also found and fixed a reproducibility bug: the policy
 hash differed between the code defaults and a reloaded copy because integer defaults serialised
 differently; the policy now validates its defaults.
 
@@ -112,5 +112,5 @@ differently; the policy now validates its defaults.
 - 2026-10-09: margin profiles and per-build overrides (ENG-003, ENG-124…126, PHY-007); 4 new tests; DECISIONS §2 and §8 updated; API/WEB/LLM/DAT items added for the UI and presets.
 - 2026-10-09: design-lifetime and mission-profile margins (ENG-127…131, ENG-113, PHY-008); `cruise_authority` check; 5 new tests; `demo.py` scenario; docs 01/03/04/05/08/09/13 updated.
 - 2026-10-09: docs synced with the code: policy value count 65 (was 54 in 03 and README), checklist totals above (were ≈ 214/61), database placed in M4 (04 said milestone 3), PHY prefix added to the index. `requirements.txt` added mirroring pyproject; `requests` and `anthropic` declared in the ingest extras (the fetch and image extractors import them). Behaviour unchanged.
-- 2026-10-09 (03/04 round): ENG-002, 029–035, 041–043, 054, 055, 063, 064, 071–075, 081–083, 091, 092, 103–107, 111, 112, 121–123, 132, 133 built with named tests; ENG-052, 053, 062, 070, 090, 102 given explicit tests; ENG-134…137 added and built; DAT-021, 023, 025 built; policy at version 2 with 93 values (28 new, each with a meaning); `regulator` category; `return_empty` and `dev_video` request fields; `RunMeta` on every result; `Engine.reevaluate`; 24 proofs; 2,000-part fixture generator (TST-003); acceptance set updated for the range-optimal cruise speed (see DECISIONS §8). Suite 61 → 106 tests.
+- 2026-10-09 (03/04 round): ENG-002, 029–035, 041–043, 054, 055, 063, 064, 071–075, 081–083, 091, 092, 103–107, 111, 112, 121–123, 132, 133 built with named tests; ENG-052, 053, 062, 070, 090, 102 given explicit tests; ENG-134…137 added and built; DAT-010…027 built (026 and 027 were opened and closed in the same round, after the owner pointed out they had been left open); policy at version 2 with 93 values (28 new, each with a meaning); `regulator` category; `return_empty` and `dev_video` request fields; `RunMeta` on every result; `Engine.reevaluate`; 24 proofs; 2,000-part fixture generator (TST-003); acceptance set updated for the range-optimal cruise speed (see DECISIONS §8). Suite 61 → 106 tests.
 - 2026-10-09: documentation extended for acquisition and reordered for the web UI (owner's instructions): new `docs/17_ACQUISITION.md` (prefix SCR, 34 items: discovery, robots and terms, pacing, UC browser sessions, raw captures, refresh cadence, store adapters, deterministic listing matching, FX, shipping, dedupe, paid-source flagging, runbook, tests); access and cost register and a store table in `SOURCES.md`; the listing layer made owned work in 06; roadmap M2 = web UI and API on the JSON catalogue, M3 = acquisition and the real catalogue, database and deployment to M5; new items API-017, WEB-019/020, DAT-023…025, TST-011/012, CAT-024, DEP-008; DECISIONS §8 and CLAUDE.md (rule 11, development cadence) updated. No code changed.

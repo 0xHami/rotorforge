@@ -28,7 +28,7 @@ Items: ENG-002, ENG-029, ENG-035, ENG-132, ENG-133, ENG-030, ENG-031, ENG-032, E
 Acceptance: < 1 s per build on a 2,000-part fixture (measured 0.2–0.9 s ✔); alternatives include both layouts when feasible ✔; swap-and-reevaluate works ✔; run metadata on every result ✔.
 
 ## M5 — Database, deployment, admin, remaining outputs and the workshop
-Items: DAT-010…022, DAT-024 and ENG-092 (closed 2026-10-09 in the 03/04 round), DAT-026, DAT-027, API-002, API-005, API-007, API-010, API-014, API-015, DEP-001, DEP-002, DEP-004, DEP-005, DEP-006, TST-009, TST-010, CAT-021, CAT-022, SCR-030, SCR-032, WEB-007, WEB-011, WEB-013, WEB-016, OUT-010…015, OUT-020…022, WSH-002, WSH-003, WSH-010…014.
+Items: DAT-010…027 and ENG-092 (closed 2026-10-09 in the 03/04 round), API-002, API-005, API-007, API-010, API-014, API-015, DEP-001, DEP-002, DEP-004, DEP-005, DEP-006, TST-009, TST-010, CAT-021, CAT-022, SCR-030, SCR-032, WEB-007, WEB-011, WEB-013, WEB-016, OUT-010…015, OUT-020…022, WSH-002, WSH-003, WSH-010…014.
 Acceptance: `docker compose --profile sqlite up` serves the app; the same suites green on Postgres; builds persisted with run ids; policy versioned from the admin page; listing history and the scheduled refresh running with the status report; a user swaps a part and everything recomputes; the build guide downloads; the workshop list for 10 aircraft and 2 technicians is produced.
 
 ## M6 — Mode 3 and explanations

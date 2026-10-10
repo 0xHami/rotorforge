@@ -57,8 +57,13 @@ Item format:
       file: rotorforge_api/routes/build.py   test: tests_api/test_build.py::test_build_returns_build_or_refusal
 ```
 
+The line above is the format, not work: `XXX-000` is the only unticked box in this document and
+`scripts/checklist.py` ignores the `XXX` prefix.
+
 Rules: tick only with a passing test; never delete an item (strike it through with the
-reason if it is dropped); add new items at the end of the list with the next number.
+reason if it is dropped); add new items at the end of the list with the next number. A round
+on a document ends with every box in it either ticked or struck through with the reason;
+an item opened during a round is built in that round or struck, never left open for the owner.
 
 ## Reading order for a new session
 

@@ -13,9 +13,10 @@ from .policies import DEFAULT_POLICY_NAME, PolicyRepo  # noqa: F401
 from .presets import MarginPresetRepo  # noqa: F401
 from .profiles import ProfileRepo  # noqa: F401
 from .sources import SourceRepo  # noqa: F401
+from .workshop import UserRepo, WorkshopItemRepo  # noqa: F401
 
 __all__ = [
     "BuildRepo", "CandidateRepo", "ComponentRepo", "DEFAULT_POLICY_NAME", "FailureReportRepo", "FrontierRepo",
     "ListingRepo", "MarginPresetRepo", "PolicyRepo", "ProfileRepo", "PromotionResult", "RawCaptureRepo",
-    "SourceRepo", "UnmatchedListingRepo", "check_status", "unit_price",
+    "SourceRepo", "UnmatchedListingRepo", "UserRepo", "WorkshopItemRepo", "check_status", "unit_price",
 ]

@@ -84,12 +84,14 @@ rotorforge_db/
   repo/            SourceRepo, ComponentRepo (index + thrust tables on every write), ListingRepo (append-only, latest, history,
                    price_variance, price_stability), FailureReportRepo, UnmatchedListingRepo, BuildRepo, ProfileRepo (seed_from_dir),
                    PolicyRepo (every version kept), CandidateRepo (promote mirrors the ingest CLI), RawCaptureRepo, MarginPresetRepo
-                   (apply() -> RequirementSet fields), FrontierRepo (upsert, due, mark_fetched/blocked/gone/failed, promote_due, export_jsonl)
+                   (apply() -> RequirementSet fields), FrontierRepo (upsert, due, mark_fetched/blocked/gone/failed, promote_due, export_jsonl),
+                   WorkshopItemRepo (upsert by name, list by station/priority, seed_from_file), UserRepo (unique email, role)
   migrate.py       upgrade(engine), downgrade(engine), current_revision(engine); upgrade_url/downgrade_url for the CLI
   alembic.ini, alembic/ (async env.py; versions/0001_initial.py creates every table; a test asserts migration == models)
   cli.py, __main__.py   python -m rotorforge_db upgrade | downgrade | seed | current [--url URL]; seed loads the six profiles and the default policy, idempotently
-tests_db/          14 tests, each run on SQLite and on Postgres (Postgres when ROTORFORGE_TEST_PG_URL is set; otherwise skipped with a reason;
-                   a fresh `alembic upgrade head` per test; Postgres isolated per test in a schema that is dropped afterwards)
+tests_db/          18 tests, each run on SQLite and on Postgres (Postgres when ROTORFORGE_TEST_PG_URL is set; otherwise skipped with a reason;
+                   a fresh `alembic upgrade head` per test; Postgres isolated per test in a schema that is dropped afterwards; the CLI test
+                   uses a throwaway Postgres database instead, because the CLI opens its own connections)
 catalog_data/profiles/   the six reference aircraft as {"name", "requirement"} files (requirements, not parts)
 ```
 
@@ -142,5 +144,5 @@ Catalogue loading: `rotorforge_db.catalogue.from_db(session)` builds the in-memo
 - [x] DAT-023 Listing fields for acquisition (`variant`, `sku`, `barcode`, `fx_rate`, `fx_date`, `fx_source`, `match_method`, `match_score`, `stale`), `FailureReport`, optional component `gtin` / `sku_aliases`; `listing_history.json` and `failure_reports.json` in the directory format; summaries ignore `stale` — tests: tests/test_schema_round.py::test_listing_history_and_failure_reports_round_trip_through_the_directory_format, test_stale_listings_leave_the_best_price, test_regulator_parses_and_gtin_is_gated_like_any_spec_field
 - [x] DAT-024 `crawl_frontier` table with `FrontierRepo` (upsert, due, mark_*, promote_due, export_jsonl keeps the JSON-lines export) — test: tests_db/test_db.py::test_frontier_due_query
 - [x] DAT-025 `Source` access fields (`access`, `cost`, `cost_note`, `terms`, `robots`, `robots_override`) in the schema and the `sources` table; `Source.is_paid`, `Catalogue.paid_sources()` for the licence audit (CAT-022) — test: tests/test_schema_round.py::test_source_access_fields_default_safe_and_flag_cost
-- [ ] DAT-026 `python -m rotorforge_db upgrade | downgrade | seed | current` — built and smoke-tested by hand on both dialects in the 03/04 round; ticked when a pytest smoke test drives the CLI (both dialects) — test: tests_db/test_cli.py
-- [ ] DAT-027 Repositories for `workshop_items` and `users` (tables exist, no repository yet; needed by WSH-010 and a later access layer) — tests: when built
+- [x] DAT-026 `python -m rotorforge_db upgrade | downgrade | seed | current` driven in-process on both dialects (Postgres on a throwaway database): current → not migrated, upgrade → 0001, seed → 6 profiles + 1 policy version then idempotent, downgrade → not migrated; the password never reaches the output — tests: tests_db/test_cli.py::test_cli_help_lists_the_four_commands, test_cli_upgrade_seed_current_downgrade
+- [x] DAT-027 `WorkshopItemRepo` (upsert by name, list by station / priority, `seed_from_file` of the contractor's 72-item seed, idempotent) and `UserRepo` (unique email, role, `set_role`) — tests: tests_db/test_repos_extra.py::test_workshop_items_seed_filter_and_upsert, test_users_unique_email_and_roles

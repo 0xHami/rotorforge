@@ -1,7 +1,7 @@
 # 13 — Testing
 
 `pytest -q` from the repo root. 61 tests at milestone 1; after the 03/04 round 110 engine
-tests in `tests/` plus 14 database tests in `tests_db/`, each run on SQLite and again on
+tests in `tests/` plus 18 database tests in `tests_db/`, each run on SQLite and again on
 Postgres when `ROTORFORGE_TEST_PG_URL` points at a server (otherwise that leg is skipped with
 a reason), all green. The synthetic fixture (`tests/fixtures/synthetic_catalogue.py`) is generated from the
 engine's own physics with values placed where real part classes sit; it is **not data** and
@@ -33,6 +33,8 @@ for the performance test (TST-003).
 | `test_schema_round.py` (4) | acquisition fields round trip, stale listings, source cost flags, regulator and gtin gate |
 | `test_performance_large.py` (1) | a 2,000-part catalogue builds in under the time budget |
 | `tests_db/test_db.py` (14 × 2 dialects) | engine and sessions, migrate up/down, catalogue round trip, component index, listings append-only, builds, profiles, policy versions, candidates promote, raw captures, listing history variance, catalogue hash, margin presets, frontier due query |
+| `tests_db/test_cli.py` (2, one × 2 dialects) | `python -m rotorforge_db` help; upgrade → seed (idempotent) → downgrade on a fresh database |
+| `tests_db/test_repos_extra.py` (2 × 2 dialects) | workshop items seed, filter and upsert; users with unique email and roles |
 
 ## Acceptance set (definition of "the engine works")
 
