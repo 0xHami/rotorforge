@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rotorforge-engine"
+version = "0.1.0"
+description = "Rotorforge: deterministic, physics-based multirotor parts picker engine (quad and hexa, any size)."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Proprietary - Kohi Research Corporation" }
+dependencies = [
+    "pydantic>=2.6",
+    "numpy>=1.26",
+    "scipy>=1.11",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov", "hypothesis"]
+ingest = ["requests", "beautifulsoup4", "lxml", "pdfplumber", "playwright", "anthropic"]
+api = ["fastapi", "uvicorn[standard]", "sqlalchemy[asyncio]>=2.0", "alembic", "aiosqlite", "asyncpg"]
+
+[tool.setuptools.packages.find]
+include = ["rotorforge_engine*"]
+
+[tool.setuptools.package-data]
+rotorforge_engine = ["outputs/assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,230 @@
+"""The admin-editable policy table (DECISIONS.md §2).
+
+Every margin, derate and fallback the engine uses lives here, with its default and a
+one-line meaning. The engine never hard-codes a margin. Load a JSON override with
+`Policy.load(path)`; `Policy()` gives the defaults.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from pydantic import BaseModel, Field
+
+
+class Policy(BaseModel):
+    # --- thrust and margins -----------------------------------------------------
+    thrust_derate: float = Field(0.70, description="Usable fraction of published max thrust (bench, full throttle, still air).")
+    min_twr_calm: float = Field(1.9, description="Minimum thrust-to-weight on derated thrust, calm wind.")
+    min_twr_moderate: float = Field(2.1, description="Minimum thrust-to-weight on derated thrust, moderate wind.")
+    min_twr_strong: float = Field(2.5, description="Minimum thrust-to-weight on derated thrust, strong wind.")
+    wind_ms_calm: float = Field(5.0, description="Wind speed assumed for 'calm', m/s.")
+    wind_ms_moderate: float = Field(10.0, description="Wind speed assumed for 'moderate', m/s.")
+    wind_ms_strong: float = Field(15.0, description="Wind speed assumed for 'strong', m/s.")
+    headwind_fraction_one_way: float = Field(1.0, description="Share of the wind added to airspeed on a one-way mission.")
+    headwind_fraction_round_trip: float = Field(0.5, description="Share of the wind added to airspeed on a round trip.")
+    hover_throttle_target_min: float = Field(0.40, description="Preferred hover thrust fraction of derated max, lower bound.")
+    hover_throttle_target_max: float = Field(0.60, description="Preferred hover thrust fraction of derated max, upper bound.")
+    hover_current_fraction_max: float = Field(0.60, description="Hover current must stay under this fraction of the motor's max continuous current (thermal).")
+    max_pack_mass_fraction: float = Field(0.70, description="A battery heavier than this share of all-up mass is not a sane airframe; hard limit. Long-range builds sit near 0.6.")
+    min_climb_rate_ms: float = Field(3.0, description="Minimum vertical climb rate the build must show at mission mass.")
+    ceiling_twr: float = Field(1.3, description="Thrust-to-weight on derated thrust that defines the service ceiling.")
+    max_duty_hover: float = Field(0.80, description="ESC duty (throttle) at hover must stay below this so full throttle keeps authority.")
+
+    # --- electrical -----------------------------------------------------------------
+    esc_headroom: float = Field(0.25, description="ESC continuous rating must exceed the motor's max current at the chosen prop/voltage by this fraction.")
+    battery_c_margin: float = Field(1.25, description="Pack continuous discharge (C x Ah) must exceed max total current by this factor.")
+    bec_headroom: float = Field(0.30, description="Regulated-rail loads must stay under the BEC rating by this fraction.")
+    wire_current_density_a_per_mm2: float = Field(13.0, description="Wire sizing: continuous current density for short silicone-insulated airframe runs (10 A -> 18 AWG, 100 A -> 8 AWG).")
+    connector_peak_factor: float = Field(3.0, description="A connector's momentary (full-throttle) limit relative to its continuous rating.")
+    connector_cont_margin: float = Field(1.5, description="Connector continuous rating must exceed hover current by this factor.")
+    pack_burst_factor_default: float = Field(1.5, description="Burst discharge relative to continuous when the datasheet gives no burst C rating.")
+    connector_limits_a: dict[str, float] = Field(
+        default_factory=lambda: {"XT30": 30, "XT60": 60, "XT90": 90, "AS150": 150, "XT150": 150, "EC5": 120},
+        description="Continuous current limit per connector family.",
+    )
+
+    # --- geometry -------------------------------------------------------------------
+    tip_clearance_fraction: float = Field(0.10, description="Minimum gap between adjacent propeller tips, as a fraction of propeller diameter.")
+    tip_clearance_min_mm: float = Field(15.0, description="Absolute minimum tip gap in mm.")
+
+    # --- energy and endurance -------------------------------------------------------
+    ocv_per_cell: dict[str, list[list[float]]] = Field(
+        default_factory=lambda: {
+            # [state_of_charge, open-circuit volts per cell]; piecewise linear
+            "lipo": [[0.0, 3.30], [0.10, 3.60], [0.20, 3.70], [0.50, 3.80], [0.80, 3.98], [1.0, 4.20]],
+            "lihv": [[0.0, 3.30], [0.10, 3.62], [0.20, 3.72], [0.50, 3.85], [0.80, 4.05], [1.0, 4.35]],
+            "liion": [[0.0, 2.80], [0.10, 3.30], [0.20, 3.45], [0.50, 3.62], [0.80, 3.90], [1.0, 4.20]],
+            "semisolid": [[0.0, 3.30], [0.10, 3.60], [0.20, 3.70], [0.50, 3.80], [0.80, 3.98], [1.0, 4.20]],
+            "life": [[0.0, 2.80], [0.10, 3.15], [0.20, 3.22], [0.50, 3.28], [0.80, 3.35], [1.0, 3.60]],
+        },
+        description="Open-circuit voltage per cell vs state of charge, by chemistry.",
+    )
+    default_ir_mohm_per_cell: dict[str, float] = Field(
+        default_factory=lambda: {"lipo": 3.0, "lihv": 3.0, "liion": 15.0, "semisolid": 2.5, "life": 4.0},
+        description="Fallback internal resistance per cell when the datasheet gives none (scaled by 1000 mAh / capacity).",
+    )
+    cruise_speed_kmh_default: dict[str, float] = Field(
+        default_factory=lambda: {"training": 50.0, "cargo": 40.0, "autonomous": 25.0},
+        description="Cruise speed when the user leaves it blank.",
+    )
+    cd_a_ref_m2: float = Field(0.012, description="Airframe drag area (Cd x frontal area) of a reference 224 mm quad, m^2.")
+    wheelbase_ref_m: float = Field(0.224, description="Wheelbase of the reference airframe for the drag-area scaling.")
+    cd_a_exponent: float = Field(1.6, description="CdA scales with (wheelbase / reference)^exponent; large frames are emptier than small ones.")
+    cargo_density_kg_m3: float = Field(500.0, description="Assumed cargo density when no cargo dimensions are given (sizes its frontal area).")
+    cd_cargo: float = Field(1.05, description="Drag coefficient of a boxy cargo.")
+    twr_at_voltage: str = Field("nominal", description="Evaluate thrust-to-weight at the pack's 'nominal' (mid-discharge) or 'full' charge voltage.")
+    avionics_overhead_w: float = Field(3.0, description="Continuous draw of small avionics not itemised (FC, RX, buzzer, LEDs).")
+    hardware_mass_fixed_g: float = Field(20.0, description="Wiring, connectors, standoffs, straps: fixed part.")
+    hardware_mass_fraction: float = Field(0.05, description="Wiring and hardware: fraction of frame + motors + ESC mass.")
+    hardware_mass_per_amp_g: float = Field(0.8, description="Extra wiring and connector mass per amp of max pack current (heavy-lift harnesses).")
+    frame_spec_mass_ref_g: float = Field(120.0, description="Mass of a reference 224 mm quad frame, used only to estimate a frame the catalogue lacks.")
+    frame_spec_mass_exponent: float = Field(1.6, description="Frame mass scales with (wheelbase / reference)^exponent.")
+    frame_spec_hexa_factor: float = Field(1.35, description="Hexa frame mass relative to a quad of the same wheelbase.")
+    frame_mtow_ref_g: float = Field(1200.0, description="Estimated takeoff-mass rating of a reference 224 mm frame, used only when the manufacturer states none.")
+    frame_mtow_exponent: float = Field(1.6, description="Estimated frame rating scales with (wheelbase / reference)^exponent.")
+    frame_spec_reliability: float = Field(0.0, description="Reliability index assigned to a frame that must be specified rather than bought.")
+
+    # --- physics fallbacks (used only when the catalogue lacks the real figure) ------
+    figure_of_merit_by_diameter: list[list[float]] = Field(
+        default_factory=lambda: [[3.0, 0.42], [5.0, 0.48], [7.0, 0.55], [10.0, 0.60], [15.0, 0.65], [21.0, 0.70], [30.0, 0.72]],
+        description="Rotor figure of merit vs propeller diameter (inches) when no CT/CP data exists. Small props are poor at hover.",
+    )
+    electrical_efficiency_fallback: float = Field(0.78, description="Motor + ESC efficiency at hover when Rm/Io are unknown (hover is low-load, where motors are least efficient).")
+    fallback_uncertainty: float = Field(0.20, description="Relative 1-sigma uncertainty attached to any fallback figure.")
+    air_density_sea_level: float = Field(1.225, description="kg/m^3 at ISA sea level, 15 C.")
+
+    # --- confidence -----------------------------------------------------------------
+    monte_carlo_samples: int = Field(2000, description="Samples per confidence evaluation.")
+    confidence_flag_below: float = Field(0.60, description="Builds below this confidence are shown with a red flag.")
+    confidence_refuse_below: float = Field(0.40, description="Builds below this confidence are refused.")
+
+    # --- objectives -----------------------------------------------------------------
+    reliability_floor_cheap: float = Field(0.50, description="'Cheap' never picks a part below this reliability index.")
+    min_us_seller_bonus: float = Field(0.10, description="Reliability bonus for a listing that ships from the US.")
+
+    # --- design lifetime and mission profile: margins derived from how the aircraft is used ----------
+    min_twr_transit: float = Field(1.3, description="Hover-authority floor for a transit mission (little hovering, no precision landing): enough to take off, climb and flare, not to hold a gusty hover.")
+    min_cruise_authority: float = Field(1.3, description="Derated max thrust over the thrust needed at cruise airspeed plus gust; applies to every mission.")
+    hover_share_threshold: float = Field(0.10, description="Below this share of the mission at hover (and no precision landing) the transit floor replaces the hover floor.")
+    hover_share_default: dict[str, float] = Field(default_factory=lambda: {"training": 0.5, "cargo": 0.2, "autonomous": 0.5}, description="Default share of the mission flown at hover or low speed, by mission class.")
+    gust_factor: float = Field(1.5, description="Gust airspeed used for the cruise-authority check = wind speed x this factor.")
+    single_flight_reserve_pct: float = Field(3.0, description="Default landing reserve when the pack is not reused (single-flight aircraft).")
+    thermal_fraction_by_minutes: list[list[float]] = Field(
+        default_factory=lambda: [[3.0, 1.0], [10.0, 0.9], [20.0, 0.8], [40.0, 0.7], [90.0, 0.6]],
+        description="Per-flight heat: share of the motor's continuous rating that stays safe for a flight of N minutes (ratings are quoted for 60-180 s). Interpolated.",
+    )
+    esc_headroom_single_flight: float = Field(0.05, description="ESC headroom for a single-flight aircraft, where cumulative heat damage is irrelevant.")
+
+    # --- margin profiles: defaults the user starts from, and what a user may change per build ----
+    margin_profiles: dict[str, dict[str, float]] = Field(
+        default_factory=lambda: {
+            # "conservative" is the table's own defaults (listed here so the profile is explicit and editable).
+            "conservative": {"thrust_derate": 0.70, "min_twr_calm": 1.9, "min_twr_moderate": 2.1, "min_twr_strong": 2.5,
+                             "hover_current_fraction_max": 0.60, "max_duty_hover": 0.80, "esc_headroom": 0.25, "battery_c_margin": 1.25,
+                             "connector_cont_margin": 1.5, "bec_headroom": 0.30, "max_pack_mass_fraction": 0.70, "min_climb_rate_ms": 3.0,
+                             "tip_clearance_fraction": 0.10, "confidence_flag_below": 0.60, "confidence_refuse_below": 0.40},
+            # "standard": the margins a careful builder of a recoverable aircraft uses.
+            "standard": {"thrust_derate": 0.80, "min_twr_calm": 1.7, "min_twr_moderate": 1.9, "min_twr_strong": 2.2,
+                         "hover_current_fraction_max": 0.70, "max_duty_hover": 0.85, "esc_headroom": 0.15, "battery_c_margin": 1.15,
+                         "connector_cont_margin": 1.3, "bec_headroom": 0.20, "max_pack_mass_fraction": 0.75, "min_climb_rate_ms": 2.0,
+                         "tip_clearance_fraction": 0.08, "confidence_flag_below": 0.50, "confidence_refuse_below": 0.30},
+            # "minimal": expendable one-way missions, bench and test platforms, cost-driven designs. Physics still rules;
+            # the aircraft simply flies with little authority to spare. The engine says so on every output.
+            "minimal": {"thrust_derate": 0.90, "min_twr_calm": 1.4, "min_twr_moderate": 1.5, "min_twr_strong": 1.8,
+                        "hover_current_fraction_max": 0.85, "max_duty_hover": 0.92, "esc_headroom": 0.05, "battery_c_margin": 1.05,
+                        "connector_cont_margin": 1.1, "bec_headroom": 0.10, "max_pack_mass_fraction": 0.80, "min_climb_rate_ms": 1.0,
+                        "tip_clearance_fraction": 0.05, "confidence_flag_below": 0.40, "confidence_refuse_below": 0.20},
+        },
+        description="Named margin regimes a user can pick per build. 'conservative' is the default. Values override the table for that build.",
+    )
+    user_adjustable: list[str] = Field(
+        default_factory=lambda: ["thrust_derate", "min_twr_calm", "min_twr_moderate", "min_twr_strong", "hover_current_fraction_max",
+                                 "max_duty_hover", "esc_headroom", "battery_c_margin", "connector_cont_margin", "connector_peak_factor",
+                                 "bec_headroom", "max_pack_mass_fraction", "min_climb_rate_ms", "tip_clearance_fraction", "tip_clearance_min_mm",
+                                 "headwind_fraction_one_way", "headwind_fraction_round_trip", "wind_ms_calm", "wind_ms_moderate", "wind_ms_strong",
+                                 "ceiling_twr", "confidence_flag_below", "confidence_refuse_below", "twr_at_voltage",
+                                 "min_twr_transit", "min_cruise_authority", "hover_share_threshold", "gust_factor", "single_flight_reserve_pct", "esc_headroom_single_flight"],
+        description="Policy values a user may override for a single build (margins and assumptions, never physics constants).",
+    )
+    override_limits: dict[str, list[float]] = Field(
+        default_factory=lambda: {"thrust_derate": [0.5, 1.0], "min_twr_calm": [1.15, 5.0], "min_twr_moderate": [1.15, 5.0], "min_twr_strong": [1.15, 6.0],
+                                 "hover_current_fraction_max": [0.3, 1.0], "max_duty_hover": [0.5, 0.98], "esc_headroom": [0.0, 1.0], "battery_c_margin": [1.0, 3.0],
+                                 "connector_cont_margin": [1.0, 3.0], "connector_peak_factor": [1.0, 4.0], "bec_headroom": [0.0, 1.0], "max_pack_mass_fraction": [0.3, 0.9],
+                                 "min_climb_rate_ms": [0.0, 15.0], "tip_clearance_fraction": [0.0, 0.5], "tip_clearance_min_mm": [0.0, 100.0],
+                                 "headwind_fraction_one_way": [0.0, 1.0], "headwind_fraction_round_trip": [0.0, 1.0], "wind_ms_calm": [0.0, 30.0],
+                                 "wind_ms_moderate": [0.0, 30.0], "wind_ms_strong": [0.0, 40.0], "ceiling_twr": [1.05, 3.0],
+                                 "confidence_flag_below": [0.0, 1.0], "confidence_refuse_below": [0.0, 1.0],
+                                 "min_twr_transit": [1.15, 4.0], "min_cruise_authority": [1.05, 4.0], "hover_share_threshold": [0.0, 1.0], "gust_factor": [1.0, 3.0],
+                                 "single_flight_reserve_pct": [0.0, 30.0], "esc_headroom_single_flight": [0.0, 1.0]},
+        description="Allowed range for each user override. A thrust-to-weight floor below 1.15 cannot hover with any authority, so it is refused.",
+    )
+
+    def margin_keys(self) -> list[str]:
+        return list(self.margin_profiles["conservative"].keys())
+
+    def with_profile(self, name: str) -> "Policy":
+        if name not in self.margin_profiles:
+            raise ValueError(f"unknown margin profile '{name}'; known: {', '.join(self.margin_profiles)}")
+        return self.model_copy(update=dict(self.margin_profiles[name]))
+
+    def with_overrides(self, overrides: dict[str, float | str]) -> "Policy":
+        """Apply per-build overrides after checking each key is adjustable and inside its limits."""
+        bad: list[str] = []
+        clean: dict = {}
+        for k, v in overrides.items():
+            if k not in self.user_adjustable:
+                bad.append(f"'{k}' is not a user-adjustable value")
+                continue
+            if k == "twr_at_voltage":
+                if v not in ("nominal", "full"):
+                    bad.append("twr_at_voltage must be 'nominal' or 'full'")
+                    continue
+                clean[k] = v
+                continue
+            lo, hi = self.override_limits.get(k, [float("-inf"), float("inf")])
+            try:
+                fv = float(v)
+            except (TypeError, ValueError):
+                bad.append(f"'{k}' must be a number")
+                continue
+            if not (lo <= fv <= hi):
+                bad.append(f"'{k}'={fv} is outside the allowed range {lo}-{hi}")
+                continue
+            clean[k] = fv
+        if bad:
+            raise ValueError("; ".join(bad))
+        return self.model_copy(update=clean)
+
+    def effective(self, profile: str = "conservative", overrides: dict | None = None) -> "Policy":
+        """The policy for one build: the named profile, then the user's overrides on top."""
+        pol = self.with_profile(profile)
+        return pol.with_overrides(overrides or {}) if overrides else pol
+
+    def margins_used(self, profile: str, overrides: dict | None) -> dict:
+        eff = self.effective(profile, overrides)
+        keys = sorted(set(self.margin_keys()) | set((overrides or {}).keys()))
+        return {"profile": profile, "values": {k: getattr(eff, k) for k in keys}, "defaults": {k: getattr(self, k) for k in keys},
+                "overrides": dict(overrides or {})}
+
+    def min_twr(self, wind: str) -> float:
+        return {"calm": self.min_twr_calm, "moderate": self.min_twr_moderate, "strong": self.min_twr_strong}[wind]
+
+    def wind_ms(self, wind: str) -> float:
+        return {"calm": self.wind_ms_calm, "moderate": self.wind_ms_moderate, "strong": self.wind_ms_strong}[wind]
+
+    @classmethod
+    def load(cls, path: str | Path) -> "Policy":
+        with open(path) as f:
+            return cls.model_validate(json.load(f))
+
+    def save(self, path: str | Path) -> None:
+        with open(path, "w") as f:
+            json.dump(self.model_dump(), f, indent=2)
+
+    def describe(self) -> list[dict]:
+        """Every policy value with its meaning, for an admin page."""
+        out = []
+        for name, field in type(self).model_fields.items():
+            out.append({"name": name, "value": getattr(self, name), "meaning": field.description})
+        return out

@@ -1,0 +1,37 @@
+# Rotorforge — Python dependencies.
+#
+# pyproject.toml is the authority for the package metadata; this file mirrors its
+# dependency groups so that one command installs everything:
+#
+#     python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+#
+# Keep the two files in step when a dependency changes.
+
+# engine — rotorforge_engine is pure Python: no web, database or LLM dependency
+pydantic>=2.6
+numpy>=1.26
+scipy>=1.11
+
+# dev — tests
+pytest>=8
+pytest-cov
+hypothesis
+
+# ingest — catalogue extractors (HTML, PDF, images via the Anthropic vision API, eCalc via Playwright)
+requests
+beautifulsoup4
+lxml
+pdfplumber
+playwright
+anthropic
+
+# api — FastAPI service and database layer (milestone 4; these packages are not built yet)
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]>=2.0
+alembic
+aiosqlite
+asyncpg
+
+# the engine itself, editable, so `import rotorforge_engine` works from any directory
+-e .

@@ -1,0 +1,3081 @@
+{
+ "source": {
+  "id": "src-contractor-files-v9",
+  "url": "file://contractor/Hamed_Kohi_Package_v9",
+  "publisher": "contractor files (unsourced)",
+  "publisher_class": "unsourced",
+  "licence": "unknown",
+  "retrieved_at": "2026-10-08",
+  "title": null,
+  "note": "Migrated from the contractor's exports. Candidate only. Every field must be re-sourced."
+ },
+ "components": [
+  {
+   "id": "RF-FRM-F7CF4102",
+   "category": "frame",
+   "brand": "FlyFishRC",
+   "mpn": "VX3.5 O4 Pro",
+   "name": "FlyFishRC Volador VX3.5 O4 Pro freestyle frame kit (3.5-inch, black)",
+   "mass_g": 95.0,
+   "arms": 4,
+   "wheelbase_mm": 155.0,
+   "max_prop_in": 3.5,
+   "motor_mount_patterns": [
+    "9x9"
+   ],
+   "stack_mounts": [
+    "20x20"
+   ],
+   "camera_width_mm": 19.0,
+   "material": "carbon 3mm arms",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "arms": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "wheelbase_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_prop_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "motor_mount_patterns": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stack_mounts": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "camera_width_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "material": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-FRM-08DE3D"
+  },
+  {
+   "id": "RF-FRM-5AE15B7F",
+   "category": "frame",
+   "brand": "FlyFishRC",
+   "mpn": "VX3 O4",
+   "name": "FlyFishRC Volador VX3 O4 (true 3-inch version of the same frame)",
+   "mass_g": 88.0,
+   "arms": 4,
+   "wheelbase_mm": 142.0,
+   "max_prop_in": 3.0,
+   "motor_mount_patterns": [
+    "9x9"
+   ],
+   "stack_mounts": [
+    "20x20"
+   ],
+   "camera_width_mm": 19.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "arms": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "wheelbase_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_prop_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "motor_mount_patterns": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stack_mounts": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "camera_width_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-FRM-C05F25"
+  },
+  {
+   "id": "RF-MOT-A800E659",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 1404",
+   "name": "iFlight XING2 1404 3800KV brushless motor (3-4S)",
+   "mass_g": 7.5,
+   "kv": 3800.0,
+   "stator_dia_mm": 14.0,
+   "stator_len_mm": 4.0,
+   "cells_min": 3,
+   "cells_max": 4,
+   "shaft_mm": 1.5,
+   "max_current_a": 15.8,
+   "max_power_w": 253.0,
+   "mount_patterns": [
+    "9x9"
+   ],
+   "mount_screw": "M2",
+   "notes": "contractor's max thrust figure 350 g (unsourced; source note: none) | migrated from contractor cid KRC-MOT-FDDAAA",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "kv": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_len_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_min": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "shaft_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_current_a": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_power_w": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mount_patterns": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mount_screw": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   }
+  },
+  {
+   "id": "RF-MOT-1C631387",
+   "category": "motor",
+   "brand": "T-Motor",
+   "mpn": "F1404",
+   "name": "T-Motor F1404 3800KV (premium brand alternative)",
+   "mass_g": 7.4,
+   "kv": 3800.0,
+   "stator_dia_mm": 14.0,
+   "stator_len_mm": 4.0,
+   "cells_min": 3,
+   "cells_max": 4,
+   "shaft_mm": 1.5,
+   "mount_patterns": [
+    "9x9"
+   ],
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "kv": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_len_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_min": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "shaft_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mount_patterns": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-MOT-5CA8C5"
+  },
+  {
+   "id": "RF-STK-EE6A1A08",
+   "category": "stack",
+   "brand": "SpeedyBee",
+   "mpn": "F405 Mini BLS 35A",
+   "name": "SpeedyBee F405 Mini BLS 35A 20\u00d720 stack (FC + 4-in-1 ESC)",
+   "fc": {
+    "id": "RF-FC-EE6A1A08F",
+    "category": "flight_controller",
+    "brand": "SpeedyBee",
+    "mpn": "F405 Mini BLS 35A FC",
+    "name": "SpeedyBee F405 Mini BLS 35A 20\u00d720 stack (FC + 4-in-1 ESC) (FC)",
+    "mount_mm": "20x20",
+    "mcu": "F405",
+    "uarts": 4
+   },
+   "esc": {
+    "id": "RF-ESC-EE6A1A08E",
+    "category": "esc",
+    "brand": "SpeedyBee",
+    "mpn": "F405 Mini BLS 35A ESC",
+    "name": "SpeedyBee F405 Mini BLS 35A 20\u00d720 stack (FC + 4-in-1 ESC) (ESC)",
+    "channels": 4,
+    "cont_current_a": 35.0,
+    "cells_min": 3,
+    "cells_max": 6,
+    "protocols": [
+     "DShot600"
+    ],
+    "mount_mm": "20x20",
+    "bec": [
+     {
+      "voltage_v": 5.0,
+      "current_a": 2.0
+     }
+    ]
+   },
+   "provenance": {
+    "fc": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "esc": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-STK-2A8718"
+  },
+  {
+   "id": "RF-RX-B1CCF841",
+   "category": "receiver",
+   "brand": "RadioMaster",
+   "mpn": "RP2 V2 FCC",
+   "name": "RadioMaster RP2 V2 ExpressLRS 2.4 GHz receiver (ceramic antenna)",
+   "mass_g": 0.9,
+   "protocol": "ELRS",
+   "band_mhz": 2400.0,
+   "antenna": "ceramic",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "protocol": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "band_mhz": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "antenna": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-RX-C87AD8"
+  },
+  {
+   "id": "RF-RX-E3CA1478",
+   "category": "receiver",
+   "brand": "RadioMaster",
+   "mpn": "RP1 V2 FCC",
+   "name": "RadioMaster RP1 V2 ExpressLRS 2.4 GHz receiver (TCXO, 65 mm T-antenna)",
+   "mass_g": 1.0,
+   "protocol": "ELRS",
+   "band_mhz": 2400.0,
+   "antenna": "T-antenna",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "protocol": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "band_mhz": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "antenna": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-RX-726F8F"
+  },
+  {
+   "id": "RF-RX-22BA89B1",
+   "category": "receiver",
+   "brand": "SpeedyBee",
+   "mpn": "Nano ExpressLRS",
+   "name": "SpeedyBee Nano 2.4G ExpressLRS receiver",
+   "mass_g": 0.7,
+   "protocol": "ELRS",
+   "band_mhz": 2400.0,
+   "antenna": "external",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "protocol": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "band_mhz": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "antenna": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-RX-30BD06"
+  },
+  {
+   "id": "RF-VTX-4146E847",
+   "category": "vtx",
+   "brand": "Team BlackSheep",
+   "mpn": "Unify Pro32 HV MMCX",
+   "name": "TBS Unify Pro32 HV 5.8 GHz VTX (25-1000 mW, MMCX)",
+   "mass_g": 6.5,
+   "system": "analog",
+   "power_mw_max": 1000.0,
+   "antenna_connector": "MMCX",
+   "cells_max": 6,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "system": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "power_mw_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "antenna_connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-VTX-7A29E6"
+  },
+  {
+   "id": "RF-VTX-9DEEBA29",
+   "category": "vtx",
+   "brand": "Rush",
+   "mpn": "Tank Solo 1.6W",
+   "name": "RushFPV Rush Tank Solo 5.8 GHz VTX (1.6 W, MMCX + SMA pigtail)",
+   "system": "analog",
+   "power_mw_max": 1600.0,
+   "antenna_connector": "MMCX",
+   "cells_max": 6,
+   "provenance": {
+    "system": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "power_mw_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "antenna_connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-VTX-7386A2"
+  },
+  {
+   "id": "RF-VTX-184A2457",
+   "category": "vtx",
+   "brand": "Team BlackSheep",
+   "mpn": "Unify Pro32 Nano 5G8 V1.1",
+   "name": "TBS Unify Pro32 Nano 5G8 V1.1 (500 mW), lightest",
+   "mass_g": 2.5,
+   "system": "analog",
+   "power_mw_max": 500.0,
+   "antenna_connector": "U.FL",
+   "cells_max": 6,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "system": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "power_mw_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "antenna_connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-VTX-7B3E82"
+  },
+  {
+   "id": "RF-ANT-E6E3B0CD",
+   "category": "antenna",
+   "brand": "Foxeer",
+   "mpn": "Lollipop V4 LHCP 90 MMCX",
+   "name": "Foxeer Lollipop V4 5.8 GHz antenna, LHCP, angled (90\u00b0) MMCX, 2-pack",
+   "connector": "MMCX 90",
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "provenance": {
+    "connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "band_mhz": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "polarisation": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-ANT-7886A2"
+  },
+  {
+   "id": "RF-ANT-5AFCE17D",
+   "category": "antenna",
+   "brand": "Foxeer",
+   "mpn": "Lollipop V4 LHCP straight MMCX",
+   "name": "Foxeer Lollipop V4 5.8 GHz antenna, LHCP, straight MMCX, 2-pack",
+   "connector": "MMCX straight",
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "provenance": {
+    "connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "band_mhz": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "polarisation": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-ANT-DBCD24"
+  },
+  {
+   "id": "RF-CAM-F379765A",
+   "category": "camera",
+   "brand": "Caddx",
+   "mpn": "Ratel 2 V2",
+   "name": "Caddx Ratel 2 V2 (19 mm micro, 1200TVL, 2.1 mm lens)",
+   "mass_g": 7.8,
+   "system": "analog",
+   "body_width_mm": 19.0,
+   "resolution": "1200 TVL",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "system": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "body_width_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "resolution": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-CAM-5F011A"
+  },
+  {
+   "id": "RF-CAM-45873024",
+   "category": "camera",
+   "brand": "RunCam",
+   "mpn": "Phoenix 2 SP V3",
+   "name": "RunCam Phoenix 2 SP V3 (19 mm micro, 1500TVL)",
+   "mass_g": 8.5,
+   "system": "analog",
+   "body_width_mm": 19.0,
+   "resolution": "1000 TVL",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "system": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "body_width_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "resolution": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-CAM-383106"
+  },
+  {
+   "id": "RF-CAM-CA660B8A",
+   "category": "camera",
+   "brand": "RunCam",
+   "mpn": "Phoenix 2 Nite",
+   "name": "RunCam Phoenix 2 Nite (19 mm micro, starlight)",
+   "mass_g": 8.5,
+   "system": "analog",
+   "body_width_mm": 19.0,
+   "resolution": "1000 TVL",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "system": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "body_width_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "resolution": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-CAM-7DB70B"
+  },
+  {
+   "id": "RF-CAM-BB9CE715",
+   "category": "camera",
+   "brand": "Foxeer",
+   "mpn": "Razer Micro",
+   "name": "Foxeer Razer Micro 1200TVL analog camera (4 ms latency)",
+   "mass_g": 8.3,
+   "system": "analog",
+   "body_width_mm": 19.0,
+   "resolution": "1200 TVL",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "system": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "body_width_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "resolution": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-CAM-FC1752"
+  },
+  {
+   "id": "RF-PRP-053044C9",
+   "category": "propeller",
+   "brand": "Gemfan",
+   "mpn": "Hurricane 3525",
+   "name": "Gemfan Hurricane 3525 tri-blade, 1.5 mm T-mount (set of 4)",
+   "mass_g": 1.6,
+   "diameter_in": 3.5,
+   "pitch_in": 2.5,
+   "blades": 3,
+   "bore_mm": 1.5,
+   "mass_g_each": 1.6,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "diameter_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "pitch_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "blades": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "bore_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mass_g_each": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-PRP-8A4736"
+  },
+  {
+   "id": "RF-PRP-EDE7C833",
+   "category": "propeller",
+   "brand": "Gemfan",
+   "mpn": "Hurricane 3520",
+   "name": "Gemfan Hurricane 3520 tri-blade, 1.5 mm shaft (10 pairs per lot)",
+   "diameter_in": 3.5,
+   "pitch_in": 2.0,
+   "blades": 3,
+   "bore_mm": 1.5,
+   "provenance": {
+    "diameter_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "pitch_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "blades": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "bore_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-PRP-DB7BED"
+  },
+  {
+   "id": "RF-BAT-E18506F3",
+   "category": "battery",
+   "brand": "GNB",
+   "mpn": "GNB (Gaoneng) 850 mAh 4S 120C LiHV, XT30",
+   "name": "GNB (Gaoneng) 850 mAh 4S 120C LiHV, XT30",
+   "mass_g": 95.0,
+   "chemistry": "lipo",
+   "cells": 4,
+   "capacity_mah": 850.0,
+   "c_rating_cont": 90.0,
+   "connector": "XT30",
+   "hazmat_class": "UN3480",
+   "v_nom_per_cell": 3.7,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "chemistry": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "capacity_mah": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "c_rating_cont": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "hazmat_class": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-BAT-1E3050"
+  },
+  {
+   "id": "RF-BAT-D49F9437",
+   "category": "battery",
+   "brand": "Tattu",
+   "mpn": "Tattu R-Line V5.0 850 mAh 4S 150C, XT30",
+   "name": "Tattu R-Line V5.0 850 mAh 4S 150C, XT30",
+   "mass_g": 100.0,
+   "chemistry": "lipo",
+   "cells": 4,
+   "capacity_mah": 850.0,
+   "c_rating_cont": 150.0,
+   "connector": "XT30",
+   "hazmat_class": "UN3480",
+   "v_nom_per_cell": 3.7,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "chemistry": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "capacity_mah": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "c_rating_cont": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "hazmat_class": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-BAT-3CDC32"
+  },
+  {
+   "id": "RF-BAT-992D4538",
+   "category": "battery",
+   "brand": "Tattu",
+   "mpn": "Tattu R-Line 850 mAh 4S 95C, XT30",
+   "name": "Tattu R-Line 850 mAh 4S 95C, XT30",
+   "mass_g": 96.0,
+   "chemistry": "lipo",
+   "cells": 4,
+   "capacity_mah": 850.0,
+   "c_rating_cont": 95.0,
+   "connector": "XT30",
+   "hazmat_class": "UN3480",
+   "v_nom_per_cell": 3.7,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "chemistry": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "capacity_mah": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "c_rating_cont": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "hazmat_class": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-BAT-46C3C5"
+  },
+  {
+   "id": "RF-MSC-BDA7BCA2",
+   "category": "misc",
+   "brand": "VIFLY",
+   "mpn": "Finder 2",
+   "name": "VIFLY Finder 2 lost-drone buzzer (self-powered)",
+   "mass_g": 3.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-BUZ-6A6012"
+  },
+  {
+   "id": "RF-MSC-81332B81",
+   "category": "misc",
+   "brand": "Rotor Village",
+   "mpn": "Kevlar strap",
+   "name": "Rotor Village Kevlar battery strap w/ metal loop (2 pcs)",
+   "mass_g": 4.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-HW-56293F"
+  },
+  {
+   "id": "RF-MSC-4B9782DF",
+   "category": "misc",
+   "brand": "Amass",
+   "mpn": "XT30 pigtail",
+   "name": "Amass XT30 ESC pigtail (spare)",
+   "mass_g": 4.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-HW-6A8ABF"
+  },
+  {
+   "id": "RF-MSC-F7CF4102",
+   "category": "misc",
+   "brand": "FlyFishRC",
+   "mpn": "VX3.5 O4 Pro",
+   "name": "FlyFishRC Volador VX3.5 replacement arm (1 spare arm per drone)",
+   "mass_g": 95.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-FRM-08DE3D"
+  },
+  {
+   "id": "RF-MSC-8BE72FC8",
+   "category": "misc",
+   "brand": "unknown",
+   "mpn": "WS2812 5 V programmable LED strip, 3.5 mm wide (switched by Betaflight)",
+   "name": "WS2812 5 V programmable LED strip, 3.5 mm wide (switched by Betaflight)",
+   "provenance": {},
+   "notes": "migrated from contractor cid KRC-PAY-3AB158"
+  },
+  {
+   "id": "RF-MSC-35430889",
+   "category": "misc",
+   "brand": "unknown",
+   "mpn": "PandaRC LED0539 WS2812 light set (4 pieces with cable)",
+   "name": "PandaRC LED0539 WS2812 light set (4 pieces with cable)",
+   "provenance": {},
+   "notes": "migrated from contractor cid KRC-PAY-7DA53F"
+  },
+  {
+   "id": "RF-GPS-484B2507",
+   "category": "gps",
+   "brand": "GEPRC",
+   "mpn": "GEP-M10",
+   "name": "GEPRC GEP-M10 GPS module (u-blox M10, GPS + BeiDou + Galileo)",
+   "constellations": [
+    "GPS+BeiDou+Galileo"
+   ],
+   "provenance": {
+    "constellations": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-GPS-5A6FFD"
+  },
+  {
+   "id": "RF-RAD-8EBD1ED2",
+   "category": "radio",
+   "brand": "RadioMaster",
+   "mpn": "Pocket ELRS",
+   "name": "RadioMaster Pocket, ExpressLRS 2.4 GHz (FCC / M2 version)",
+   "provenance": {},
+   "notes": "migrated from contractor cid KRC-TX-8203A9"
+  },
+  {
+   "id": "RF-RAD-565A7BE8",
+   "category": "radio",
+   "brand": "RadioMaster",
+   "mpn": "Boxer ELRS",
+   "name": "RadioMaster Boxer, ExpressLRS 2.4 GHz (FCC / M2 version)",
+   "provenance": {},
+   "notes": "migrated from contractor cid KRC-TX-B42E18"
+  },
+  {
+   "id": "RF-GOG-478837C0",
+   "category": "goggles",
+   "brand": "SKYZONE",
+   "mpn": "Cobra SD/X V4",
+   "name": "SKYZONE Cobra SD / Cobra X V4 analog goggles (5.8 GHz, 48CH, DVR)",
+   "provenance": {},
+   "notes": "migrated from contractor cid KRC-GGL-33754E"
+  },
+  {
+   "id": "RF-GOG-2F169F44",
+   "category": "goggles",
+   "brand": "Eachine",
+   "mpn": "EV800D",
+   "name": "Eachine EV800D analog goggles (5-inch screen, DVR, budget)",
+   "provenance": {},
+   "notes": "migrated from contractor cid KRC-GGL-D3FC81"
+  },
+  {
+   "id": "RF-VTX-1E328161",
+   "category": "vtx",
+   "brand": "DJI",
+   "mpn": "O4 Air Unit",
+   "name": "DJI O4 Air Unit (digital HD video, replaces the analog VTX and camera)",
+   "mass_g": 25.0,
+   "system": "dji",
+   "power_mw_max": 700.0,
+   "antenna_connector": "integrated",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "system": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "power_mw_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "antenna_connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-VTX-D709BB"
+  },
+  {
+   "id": "RF-FRM-CC88AE83",
+   "category": "frame",
+   "brand": "Team BlackSheep",
+   "mpn": "Source One V6 5\"",
+   "name": "TBS Source One V6 5-inch frame kit (240 mm)",
+   "mass_g": 126.0,
+   "arms": 4,
+   "wheelbase_mm": 224.0,
+   "max_prop_in": 5.1,
+   "motor_mount_patterns": [
+    "16x16"
+   ],
+   "stack_mounts": [
+    "30.5x30.5"
+   ],
+   "camera_width_mm": 19.0,
+   "material": "carbon 4mm arms",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "arms": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "wheelbase_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_prop_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "motor_mount_patterns": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stack_mounts": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "camera_width_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "material": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-FRM-D11F6C"
+  },
+  {
+   "id": "RF-FRM-1F59788B",
+   "category": "frame",
+   "brand": "FlyFishRC",
+   "mpn": "Volador II VX5",
+   "name": "FlyFishRC Volador II VX5 O4 5-inch frame kit",
+   "mass_g": 118.0,
+   "arms": 4,
+   "wheelbase_mm": 226.0,
+   "max_prop_in": 5.1,
+   "motor_mount_patterns": [
+    "16x16"
+   ],
+   "stack_mounts": [
+    "30.5x30.5"
+   ],
+   "camera_width_mm": 19.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "arms": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "wheelbase_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_prop_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "motor_mount_patterns": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stack_mounts": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "camera_width_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-FRM-AD744F"
+  },
+  {
+   "id": "RF-MOT-AB69721B",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 2306",
+   "name": "iFlight XING2 2306 1755KV (6S)",
+   "mass_g": 34.0,
+   "kv": 1755.0,
+   "stator_dia_mm": 22.0,
+   "stator_len_mm": 6.0,
+   "cells_min": 4,
+   "cells_max": 6,
+   "shaft_mm": 5.0,
+   "max_current_a": 35.0,
+   "max_power_w": 931.0,
+   "mount_patterns": [
+    "16x16"
+   ],
+   "mount_screw": "M3",
+   "notes": "contractor's max thrust figure 2010 g (unsourced; source note: none) | migrated from contractor cid KRC-MOT-3598F3",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "kv": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_len_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_min": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "shaft_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_current_a": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_power_w": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mount_patterns": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mount_screw": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   }
+  },
+  {
+   "id": "RF-MOT-EFCDE139",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING-E Pro 2306",
+   "name": "iFlight XING-E Pro 2306 1700KV (budget 6S motor)",
+   "mass_g": 32.0,
+   "kv": 1700.0,
+   "stator_dia_mm": 22.0,
+   "stator_len_mm": 6.0,
+   "cells_min": 4,
+   "cells_max": 6,
+   "shaft_mm": 5.0,
+   "max_current_a": 34.0,
+   "max_power_w": 850.0,
+   "mount_patterns": [
+    "16x16"
+   ],
+   "mount_screw": "M3",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "kv": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_len_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_min": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "shaft_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_current_a": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_power_w": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mount_patterns": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mount_screw": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-MOT-41BFF6"
+  },
+  {
+   "id": "RF-MOT-49A16B0B",
+   "category": "motor",
+   "brand": "T-Motor",
+   "mpn": "Velox V2306 V4",
+   "name": "T-Motor Velox V2306 V4 1750KV (premium brand alternative)",
+   "mass_g": 33.0,
+   "kv": 1750.0,
+   "stator_dia_mm": 22.0,
+   "stator_len_mm": 6.0,
+   "cells_min": 4,
+   "cells_max": 6,
+   "shaft_mm": 5.0,
+   "mount_patterns": [
+    "16x16"
+   ],
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "kv": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_len_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_min": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "shaft_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mount_patterns": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-MOT-01943B"
+  },
+  {
+   "id": "RF-STK-376B610A",
+   "category": "stack",
+   "brand": "GEPRC",
+   "mpn": "Taker F405 BLS 50A",
+   "name": "GEPRC TAKER F405 BLS 50A 30\u00d730 stack (FC + 4-in-1 ESC)",
+   "fc": {
+    "id": "RF-FC-376B610AF",
+    "category": "flight_controller",
+    "brand": "GEPRC",
+    "mpn": "Taker F405 BLS 50A FC",
+    "name": "GEPRC TAKER F405 BLS 50A 30\u00d730 stack (FC + 4-in-1 ESC) (FC)",
+    "mount_mm": "30.5x30.5",
+    "mcu": "F405",
+    "uarts": 6
+   },
+   "esc": {
+    "id": "RF-ESC-376B610AE",
+    "category": "esc",
+    "brand": "GEPRC",
+    "mpn": "Taker F405 BLS 50A ESC",
+    "name": "GEPRC TAKER F405 BLS 50A 30\u00d730 stack (FC + 4-in-1 ESC) (ESC)",
+    "channels": 4,
+    "cont_current_a": 50.0,
+    "cells_min": 3,
+    "cells_max": 6,
+    "protocols": [
+     "DShot600"
+    ],
+    "mount_mm": "30.5x30.5",
+    "bec": [
+     {
+      "voltage_v": 5.0,
+      "current_a": 3.0
+     },
+     {
+      "voltage_v": 9.0,
+      "current_a": 3.0
+     }
+    ]
+   },
+   "provenance": {
+    "fc": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "esc": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-STK-F32E12"
+  },
+  {
+   "id": "RF-STK-C7490F44",
+   "category": "stack",
+   "brand": "SpeedyBee",
+   "mpn": "F405 V4 BLS 55A",
+   "name": "SpeedyBee F405 V4 BLS 55A stack (30\u00d730)",
+   "fc": {
+    "id": "RF-FC-C7490F44F",
+    "category": "flight_controller",
+    "brand": "SpeedyBee",
+    "mpn": "F405 V4 BLS 55A FC",
+    "name": "SpeedyBee F405 V4 BLS 55A stack (30\u00d730) (FC)",
+    "mount_mm": "30.5x30.5",
+    "mcu": "F405",
+    "uarts": 6
+   },
+   "esc": {
+    "id": "RF-ESC-C7490F44E",
+    "category": "esc",
+    "brand": "SpeedyBee",
+    "mpn": "F405 V4 BLS 55A ESC",
+    "name": "SpeedyBee F405 V4 BLS 55A stack (30\u00d730) (ESC)",
+    "channels": 4,
+    "cont_current_a": 55.0,
+    "cells_min": 3,
+    "cells_max": 6,
+    "protocols": [
+     "DShot600"
+    ],
+    "mount_mm": "30.5x30.5",
+    "bec": [
+     {
+      "voltage_v": 5.0,
+      "current_a": 3.0
+     },
+     {
+      "voltage_v": 9.0,
+      "current_a": 3.0
+     }
+    ]
+   },
+   "provenance": {
+    "fc": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "esc": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-STK-326283"
+  },
+  {
+   "id": "RF-VTX-C49E2323",
+   "category": "vtx",
+   "brand": "GEPRC",
+   "mpn": "MATEN 5.8G",
+   "name": "GEPRC MATEN 5.8 GHz VTX (1.6W)",
+   "mass_g": 9.0,
+   "system": "analog",
+   "power_mw_max": 1600.0,
+   "antenna_connector": "MMCX",
+   "cells_max": 6,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "system": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "power_mw_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "antenna_connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-VTX-93423B"
+  },
+  {
+   "id": "RF-PRP-7107039D",
+   "category": "propeller",
+   "brand": "Gemfan",
+   "mpn": "Hurricane 51466 MCK V2",
+   "name": "Gemfan Hurricane 51466 MCK V2 tri-blade (5.1-in, set of 4)",
+   "mass_g": 4.8,
+   "diameter_in": 5.1,
+   "pitch_in": 4.66,
+   "blades": 3,
+   "bore_mm": 5.0,
+   "mass_g_each": 4.8,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "diameter_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "pitch_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "blades": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "bore_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mass_g_each": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-PRP-2321D0"
+  },
+  {
+   "id": "RF-PRP-78015140",
+   "category": "propeller",
+   "brand": "HQProp",
+   "mpn": "Durable 5x4.3x3 V2S",
+   "name": "HQProp Durable 5\u00d74.3\u00d73 V2S (6 pairs per pack)",
+   "diameter_in": 5.0,
+   "pitch_in": 4.3,
+   "blades": 3,
+   "bore_mm": 5.0,
+   "provenance": {
+    "diameter_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "pitch_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "blades": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "bore_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-PRP-6D8FB2"
+  },
+  {
+   "id": "RF-BAT-ACF4FB0B",
+   "category": "battery",
+   "brand": "GNB",
+   "mpn": "GNB (Gaoneng) 1300 mAh 6S 120C LiHV, XT60",
+   "name": "GNB (Gaoneng) 1300 mAh 6S 120C LiHV, XT60",
+   "mass_g": 195.0,
+   "chemistry": "lipo",
+   "cells": 6,
+   "capacity_mah": 1300.0,
+   "c_rating_cont": 120.0,
+   "connector": "XT60",
+   "hazmat_class": "UN3480",
+   "v_nom_per_cell": 3.7,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "chemistry": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "capacity_mah": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "c_rating_cont": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "hazmat_class": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-BAT-F452C2"
+  },
+  {
+   "id": "RF-BAT-C6F4BC67",
+   "category": "battery",
+   "brand": "Ovonic",
+   "mpn": "Ovonic 1300 mAh 6S 120C LiPo, XT60",
+   "name": "Ovonic 1300 mAh 6S 120C LiPo, XT60",
+   "mass_g": 200.0,
+   "chemistry": "lipo",
+   "cells": 6,
+   "capacity_mah": 1300.0,
+   "c_rating_cont": 120.0,
+   "connector": "XT60",
+   "hazmat_class": "UN3480",
+   "v_nom_per_cell": 3.7,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "chemistry": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "capacity_mah": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "c_rating_cont": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "hazmat_class": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-BAT-395B06"
+  },
+  {
+   "id": "RF-BAT-E509B3A8",
+   "category": "battery",
+   "brand": "GNB",
+   "mpn": "GNB 1500 mAh 6S 120C LiHV, XT60 (longer flight)",
+   "name": "GNB 1500 mAh 6S 120C LiHV, XT60 (longer flight)",
+   "mass_g": 222.0,
+   "chemistry": "lihv",
+   "cells": 6,
+   "capacity_mah": 1500.0,
+   "c_rating_cont": 120.0,
+   "connector": "XT60",
+   "hazmat_class": "UN3480",
+   "v_nom_per_cell": 3.7,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "chemistry": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "capacity_mah": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "c_rating_cont": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "hazmat_class": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-BAT-2FBB5E"
+  },
+  {
+   "id": "RF-MSC-69B963D9",
+   "category": "misc",
+   "brand": "Amass",
+   "mpn": "XT60 pigtail",
+   "name": "Amass XT60 ESC pigtail (spare)",
+   "mass_g": 7.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-HW-30DAFF"
+  },
+  {
+   "id": "RF-FRM-C3591EC7",
+   "category": "frame",
+   "brand": "GEPRC",
+   "mpn": "MK5D-LR7",
+   "name": "GEPRC MK5D-LR7 7-inch long-range frame kit",
+   "mass_g": 185.0,
+   "arms": 4,
+   "wheelbase_mm": 295.0,
+   "max_prop_in": 7.0,
+   "motor_mount_patterns": [
+    "19x19"
+   ],
+   "stack_mounts": [
+    "30.5x30.5"
+   ],
+   "camera_width_mm": 19.0,
+   "material": "carbon 5mm arms",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "arms": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "wheelbase_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_prop_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "motor_mount_patterns": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stack_mounts": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "camera_width_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "material": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-FRM-312BD8"
+  },
+  {
+   "id": "RF-FRM-BFF67F42",
+   "category": "frame",
+   "brand": "GEPRC",
+   "mpn": "Mark4 7-inch",
+   "name": "GEPRC Mark4 7-inch frame kit (budget)",
+   "mass_g": 196.0,
+   "arms": 4,
+   "wheelbase_mm": 295.0,
+   "max_prop_in": 7.0,
+   "motor_mount_patterns": [
+    "19x19"
+   ],
+   "stack_mounts": [
+    "30.5x30.5"
+   ],
+   "camera_width_mm": 19.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "arms": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "wheelbase_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_prop_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "motor_mount_patterns": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stack_mounts": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "camera_width_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-FRM-F279A2"
+  },
+  {
+   "id": "RF-FRM-707DE20C",
+   "category": "frame",
+   "brand": "iFlight",
+   "mpn": "Chimera7 Pro",
+   "name": "iFlight Chimera7 Pro 7-inch long-range frame kit",
+   "mass_g": 189.0,
+   "arms": 4,
+   "wheelbase_mm": 296.0,
+   "max_prop_in": 7.0,
+   "motor_mount_patterns": [
+    "19x19"
+   ],
+   "stack_mounts": [
+    "30.5x30.5"
+   ],
+   "camera_width_mm": 19.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "arms": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "wheelbase_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_prop_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "motor_mount_patterns": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stack_mounts": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "camera_width_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-FRM-4266D0"
+  },
+  {
+   "id": "RF-MOT-779B36A4",
+   "category": "motor",
+   "brand": "GEPRC",
+   "mpn": "EM2807",
+   "name": "GEPRC EM2807 1350KV (6S, 6-8-in props)",
+   "mass_g": 58.0,
+   "kv": 1350.0,
+   "stator_dia_mm": 28.0,
+   "stator_len_mm": 7.0,
+   "cells_min": 4,
+   "cells_max": 6,
+   "shaft_mm": 5.0,
+   "max_current_a": 47.0,
+   "max_power_w": 1080.0,
+   "prop_min_in": 6.0,
+   "prop_max_in": 8.0,
+   "mount_patterns": [
+    "19x19"
+   ],
+   "mount_screw": "M3",
+   "notes": "contractor's max thrust figure 2100 g (unsourced; source note: none) | migrated from contractor cid KRC-MOT-7D33FC",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "kv": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_len_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_min": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "shaft_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_current_a": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_power_w": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "prop_min_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "prop_max_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mount_patterns": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mount_screw": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   }
+  },
+  {
+   "id": "RF-MOT-0893BF2F",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 2809",
+   "name": "iFlight XING2 2809 1250KV (7-8 inch, titanium shaft)",
+   "mass_g": 60.7,
+   "kv": 1250.0,
+   "stator_dia_mm": 28.0,
+   "stator_len_mm": 9.0,
+   "cells_min": 6,
+   "cells_max": 6,
+   "shaft_mm": 5.0,
+   "max_current_a": 50.0,
+   "max_power_w": 1145.0,
+   "mount_patterns": [
+    "19x19"
+   ],
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "kv": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_len_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_min": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "shaft_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_current_a": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_power_w": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mount_patterns": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-MOT-7A132C"
+  },
+  {
+   "id": "RF-RX-0D0A0DC2",
+   "category": "receiver",
+   "brand": "RadioMaster",
+   "mpn": "RP3 V2 FCC",
+   "name": "RadioMaster RP3 V2 ExpressLRS 2.4 GHz diversity receiver (TCXO)",
+   "mass_g": 1.4,
+   "protocol": "ELRS",
+   "band_mhz": 2400.0,
+   "antenna": "dual diversity",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "protocol": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "band_mhz": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "antenna": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-RX-1C4B2D"
+  },
+  {
+   "id": "RF-RX-8AF0D6BC",
+   "category": "receiver",
+   "brand": "RadioMaster",
+   "mpn": "RP4TD FCC",
+   "name": "RadioMaster RP4TD true-diversity receiver",
+   "mass_g": 1.4,
+   "protocol": "ELRS",
+   "band_mhz": 2400.0,
+   "antenna": "true diversity",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "protocol": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "band_mhz": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "antenna": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-RX-5E39A5"
+  },
+  {
+   "id": "RF-PRP-85084590",
+   "category": "propeller",
+   "brand": "HQProp",
+   "mpn": "7x4x3",
+   "name": "HQProp 7\u00d74\u00d73 tri-blade (set of 4)",
+   "diameter_in": 7.0,
+   "pitch_in": 4.0,
+   "blades": 3,
+   "bore_mm": 5.0,
+   "provenance": {
+    "diameter_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "pitch_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "blades": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "bore_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-PRP-D8A2E5"
+  },
+  {
+   "id": "RF-PRP-510291DC",
+   "category": "propeller",
+   "brand": "Gemfan",
+   "mpn": "7040",
+   "name": "Gemfan 7040 tri-blade (8 pairs = 4 sets per pack)",
+   "mass_g": 8.5,
+   "diameter_in": 7.0,
+   "pitch_in": 4.0,
+   "blades": 3,
+   "bore_mm": 5.0,
+   "mass_g_each": 8.5,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "diameter_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "pitch_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "blades": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "bore_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mass_g_each": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-PRP-65B76E"
+  },
+  {
+   "id": "RF-BAT-86DDBD9B",
+   "category": "battery",
+   "brand": "GNB",
+   "mpn": "GNB (Gaoneng) 4000 mAh 6S 21700 Li-ion, 10C/20C, XT60",
+   "name": "GNB (Gaoneng) 4000 mAh 6S 21700 Li-ion, 10C/20C, XT60",
+   "mass_g": 595.0,
+   "chemistry": "liion",
+   "cells": 6,
+   "capacity_mah": 4000.0,
+   "connector": "XT60",
+   "hazmat_class": "UN3480",
+   "v_nom_per_cell": 3.7,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "chemistry": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "capacity_mah": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "hazmat_class": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-BAT-8D3772"
+  },
+  {
+   "id": "RF-BAT-932F19B6",
+   "category": "battery",
+   "brand": "iFlight",
+   "mpn": "iFlight Fullsend 6S 4000 mAh Li-ion (EVE cells), XT60",
+   "name": "iFlight Fullsend 6S 4000 mAh Li-ion (EVE cells), XT60",
+   "mass_g": 560.0,
+   "chemistry": "liion",
+   "cells": 6,
+   "capacity_mah": 4000.0,
+   "connector": "XT60",
+   "hazmat_class": "UN3480",
+   "v_nom_per_cell": 3.7,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "chemistry": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "capacity_mah": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "hazmat_class": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-BAT-61A6A8"
+  },
+  {
+   "id": "RF-BAT-50D7DFDA",
+   "category": "battery",
+   "brand": "LiitoKala",
+   "mpn": "LiitoKala 6S 8000 mAh 21700 Li-ion pack, XT60 (maximum endurance)",
+   "name": "LiitoKala 6S 8000 mAh 21700 Li-ion pack, XT60 (maximum endurance)",
+   "mass_g": 1090.0,
+   "chemistry": "liion",
+   "cells": 6,
+   "capacity_mah": 8000.0,
+   "connector": "XT60",
+   "hazmat_class": "UN3480",
+   "v_nom_per_cell": 3.7,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "chemistry": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "capacity_mah": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "hazmat_class": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-BAT-EB160C"
+  },
+  {
+   "id": "RF-MSC-C3591EC7",
+   "category": "misc",
+   "brand": "GEPRC",
+   "mpn": "MK5D-LR7",
+   "name": "GEPRC MK5D-LR7 spare arms (front short + rear long)",
+   "mass_g": 185.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-FRM-312BD8"
+  },
+  {
+   "id": "RF-FRM-88EA59C2",
+   "category": "frame",
+   "brand": "to be selected",
+   "mpn": "hexacopter 1150 to 1250 mm",
+   "name": "Hexacopter frame, 1150 to 1250 mm wheelbase, folding, 12S capable",
+   "mass_g": 1800.0,
+   "arms": 6,
+   "wheelbase_mm": 1200.0,
+   "max_prop_in": 21.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "arms": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "wheelbase_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_prop_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-FRM-073A8F"
+  },
+  {
+   "id": "RF-MOT-62E9D9CC",
+   "category": "motor",
+   "brand": "T-Motor",
+   "mpn": "Antigravity MN6007 II KV160",
+   "name": "T-Motor Antigravity MN6007 II KV160 brushless motor",
+   "mass_g": 159.0,
+   "kv": 160.0,
+   "stator_dia_mm": 60.0,
+   "stator_len_mm": 7.0,
+   "cells_min": 12,
+   "cells_max": 12,
+   "shaft_mm": 6.0,
+   "max_current_a": 23.7,
+   "max_power_w": 1120.0,
+   "prop_min_in": 21.0,
+   "prop_max_in": 22.0,
+   "notes": "contractor's max thrust figure 5838 g (unsourced; source note: T-Motor published thrust table at 47.5 V with P21x6.3) | migrated from contractor cid KRC-MOT-A9612D",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "kv": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_len_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_min": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "shaft_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_current_a": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_power_w": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "prop_min_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "prop_max_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   }
+  },
+  {
+   "id": "RF-MOT-447BFC9C",
+   "category": "motor",
+   "brand": "T-Motor",
+   "mpn": "Antigravity MN5008 KV170",
+   "name": "T-Motor Antigravity MN5008 KV170 (lighter cargo only)",
+   "mass_g": 128.0,
+   "kv": 170.0,
+   "stator_dia_mm": 50.0,
+   "stator_len_mm": 8.0,
+   "cells_min": 6,
+   "cells_max": 12,
+   "shaft_mm": 6.0,
+   "max_current_a": 15.0,
+   "max_power_w": 720.0,
+   "prop_min_in": 17.0,
+   "prop_max_in": 18.0,
+   "notes": "contractor's max thrust figure 3449 g (unsourced; source note: none) | migrated from contractor cid KRC-MOT-E3F404",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "kv": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "stator_len_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_min": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "shaft_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_current_a": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "max_power_w": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "prop_min_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "prop_max_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   }
+  },
+  {
+   "id": "RF-PRP-19119DC4",
+   "category": "propeller",
+   "brand": "Carbon fibre",
+   "mpn": "T-Motor P21x6.3 carbon fibre",
+   "name": "T-Motor P21x6.3 carbon fibre propeller pair",
+   "mass_g": 90.0,
+   "diameter_in": 21.0,
+   "pitch_in": 6.3,
+   "blades": 2,
+   "bore_mm": 6.0,
+   "mass_g_each": 90.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "diameter_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "pitch_in": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "blades": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "bore_mm": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mass_g_each": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-PRP-97C48A"
+  },
+  {
+   "id": "RF-ESC-267D870E",
+   "category": "esc",
+   "brand": "Hobbywing",
+   "mpn": "XRotor Pro 80A HV V3",
+   "name": "Hobbywing XRotor Pro 80A HV V3, 6 to 14S",
+   "mass_g": 82.0,
+   "channels": 1,
+   "cont_current_a": 80.0,
+   "cells_min": 6,
+   "cells_max": 14,
+   "protocols": [
+    "PWM",
+    "DShot"
+   ],
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "channels": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cont_current_a": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_min": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "protocols": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-ESC-618AE5"
+  },
+  {
+   "id": "RF-FC-0B4208B4",
+   "category": "flight_controller",
+   "brand": "Holybro",
+   "mpn": "Pixhawk 6C with PM02 and M9N",
+   "name": "Holybro Pixhawk 6C, PM02 power module, M9N GPS",
+   "mass_g": 99.0,
+   "mcu": "STM32H743",
+   "firmware_support": [
+    "ardupilot",
+    "px4"
+   ],
+   "uarts": 6,
+   "offboard_capable": true,
+   "cells_min": 2,
+   "cells_max": 12,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "mcu": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "firmware_support": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "uarts": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "offboard_capable": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_min": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-FC-71F093"
+  },
+  {
+   "id": "RF-BAT-8E704E78",
+   "category": "battery",
+   "brand": "Tattu",
+   "mpn": "12S 44.4V 16000mAh 25C",
+   "name": "Tattu 12S 44.4 V 16000 mAh 25C LiPo pack",
+   "mass_g": 4100.0,
+   "chemistry": "lipo",
+   "cells": 12,
+   "capacity_mah": 16000.0,
+   "c_rating_cont": 25.0,
+   "connector": "AS150 / XT150",
+   "hazmat_class": "UN3480",
+   "v_nom_per_cell": 3.7,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "chemistry": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "cells": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "capacity_mah": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "c_rating_cont": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "connector": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "hazmat_class": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-BAT-FB2C01"
+  },
+  {
+   "id": "RF-FIB-EDE52508",
+   "category": "fibre_kit",
+   "brand": "NCZOBOE",
+   "mpn": "fibre optic drone spool 0.27 mm, 10 km",
+   "name": "NCZOBOE fibre optic spool, 10 km, airborne",
+   "length_m": 10000.0,
+   "spool_mass_g": 950.0,
+   "fibre_g_per_m": 0.095,
+   "provenance": {
+    "length_m": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "spool_mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "fibre_g_per_m": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-TET-26D309"
+  },
+  {
+   "id": "RF-FIB-574047AA",
+   "category": "fibre_kit",
+   "brand": "NCZOBOE",
+   "mpn": "fibre optic drone spool 0.27 mm, 5 km",
+   "name": "NCZOBOE fibre optic spool, 5 km, airborne",
+   "length_m": 5000.0,
+   "spool_mass_g": 475.0,
+   "fibre_g_per_m": 0.095,
+   "provenance": {
+    "length_m": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "spool_mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "fibre_g_per_m": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-TET-5E00C6"
+  },
+  {
+   "id": "RF-FIB-81F7F9E8",
+   "category": "fibre_kit",
+   "brand": "NCZOBOE",
+   "mpn": "fibre optic drone spool 0.27 mm, 20 km",
+   "name": "NCZOBOE fibre optic spool, 20 km, airborne",
+   "length_m": 20000.0,
+   "spool_mass_g": 1900.0,
+   "fibre_g_per_m": 0.095,
+   "provenance": {
+    "length_m": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "spool_mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "fibre_g_per_m": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-TET-0B7868"
+  },
+  {
+   "id": "RF-CMP-B8568CE8",
+   "category": "compute",
+   "brand": "NVIDIA",
+   "mpn": "Jetson Orin Nano Super 8GB dev kit",
+   "name": "NVIDIA Jetson Orin Nano Super, 8 GB, developer kit",
+   "mass_g": 250.0,
+   "power_w_typ": 25.0,
+   "tops": 67.0,
+   "ram_gb": 8.0,
+   "power_w_max": 40.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "power_w_typ": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "tops": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "ram_gb": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    },
+    "power_w_max": {
+     "source_id": "src-contractor-files-v9",
+     "derivation": "migrated_unsourced",
+     "retrieved_at": "2026-10-08"
+    }
+   },
+   "notes": "migrated from contractor cid KRC-CMP-A34066"
+  }
+ ]
+}

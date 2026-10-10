@@ -1,0 +1,2490 @@
+[
+ {
+  "component_id": "RF-FRM-F7CF4102",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/flyfishrc-volador-vx3-5-o4-3-5-fpv-frame/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-F7CF4102",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/flyfishrc-volador-vx3-5-3-5-o4-pro-freestyle-frame-kit-black",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-F7CF4102",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/flyfishrc-volador-vx3-5-3-5-o4-pro-freestyle-frame-kit-black.html",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-F7CF4102",
+  "store": "AliExpress, Freaking RC Store",
+  "url": "https://www.aliexpress.com/item/1005006310271596.html",
+  "region": "China",
+  "option": "Color: O4 Black (11) or O4 Yellow (32)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-F7CF4102",
+  "store": "AliExpress, Shop1105247718 Store",
+  "url": "https://www.aliexpress.com/item/1005011880725355.html",
+  "region": "China",
+  "option": "Color: VX3.5 O4 Black (100) or VX3.5 O4 Yellow (100)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-F7CF4102",
+  "store": "AliExpress, BuyFPV Store",
+  "url": "https://www.aliexpress.com/item/1005007384681349.html",
+  "region": "China",
+  "option": "Color: VX3.5 O4 Black (3) or VX3.5 O4 Yellow (4), not VX3",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-F7CF4102",
+  "store": "AliExpress, RC Model DIY Space Store",
+  "url": "https://www.aliexpress.com/item/1005008786686286.html",
+  "region": "China",
+  "option": "Color: VX3.5 O4 Black (52) or VX3.5 O4 Yellow (37), not the VX3 options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-F7CF4102",
+  "store": "AliExpress, Cyber FPV Store",
+  "url": "https://www.aliexpress.com/item/1005008756253784.html",
+  "region": "China",
+  "option": "Color: O4 VX3.5 Black (55) or O4 VX3.5 Yellow (42)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-5AE15B7F",
+  "store": "AliExpress, Cyber FPV Store",
+  "url": "https://www.aliexpress.com/item/1005008756253784.html",
+  "region": "China",
+  "option": "Color: O4 VX3 Black (80) or O4 VX3 Yellow (82)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-5AE15B7F",
+  "store": "AliExpress, RC Model DIY Space Store",
+  "url": "https://www.aliexpress.com/item/1005008786686286.html",
+  "region": "China",
+  "option": "Color: VX3 O4 Black (89) or VX3 O4 Yellow (69)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-A800E659",
+  "store": "AliExpress, U-Angel-1988 Official Store",
+  "url": "https://www.aliexpress.com/item/1005013240527107.html",
+  "region": "China",
+  "option": "Color: 1pcs 1404 3800KV (500) or 4pcs 1404 3800KV (500 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-A800E659",
+  "store": "AliExpress, FreedomFPV Store",
+  "url": "https://www.aliexpress.com/item/1005010634766131.html",
+  "region": "China",
+  "option": "Color: 1pc 3800KV (50) or 4pcs 3800KV (43 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-A800E659",
+  "store": "AliExpress, IFLIGHT Online Store",
+  "url": "https://www.aliexpress.com/item/1005010792159946.html",
+  "region": "China",
+  "option": "Color: 3800KV",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-A800E659",
+  "store": "AliExpress, BlueSky Model Store",
+  "url": "https://www.aliexpress.com/item/1005009711279433.html",
+  "region": "China",
+  "option": "Color: 3800KV 1 PCS",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-A800E659",
+  "store": "AliExpress, Ali-Sky Store",
+  "url": "https://www.aliexpress.com/item/1005005436137250.html",
+  "region": "China",
+  "option": "Color: 4pcs 3800kv",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-A800E659",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/iflight-xing2-1404-3800kv-motor/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-A800E659",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/iflight-xing2-1404-3000kv-3800kv-4600kv-toothpick-motor.html",
+  "region": "USA",
+  "option": "Motor KV: 3800KV",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-A800E659",
+  "store": "AliExpress, U-Angel-1988 Official Store",
+  "url": "https://www.aliexpress.com/item/1005013240527107.html",
+  "region": "China",
+  "option": "Color: 1pcs 1404 3000KV (500) or 4pcs 1404 3000KV (500 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-A800E659",
+  "store": "AliExpress, FreedomFPV Store",
+  "url": "https://www.aliexpress.com/item/1005010634766131.html",
+  "region": "China",
+  "option": "Color: 1pc 3000KV (48) or 4pcs 3000KV (49 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-A800E659",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/geprc-speedx2-1404-3000kv-motor/",
+  "region": "Canada",
+  "option": "No options (GEPRC SPEEDX2 equivalent)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-1C631387",
+  "store": "AliExpress, T-Motor Official Store",
+  "url": "https://www.aliexpress.com/item/1005005414085814.html",
+  "region": "China",
+  "option": "Color: 3800KV",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-STK-EE6A1A08",
+  "store": "SpeedyBee official store",
+  "url": "https://www.speedybee.com/speedybee-f405-mini-bls-35a-20x20-stack/",
+  "region": "China",
+  "option": "Option: SpeedyBee F405 Mini BLS 35A 20x20 Stack",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-STK-EE6A1A08",
+  "store": "AliExpress (store not labelled)",
+  "url": "https://www.aliexpress.com/item/1005006966180989.html",
+  "region": "China",
+  "option": "Color: FC and ESC",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-STK-EE6A1A08",
+  "store": "AliExpress, FlyPro FPV Store",
+  "url": "https://www.aliexpress.com/item/1005010165754033.html",
+  "region": "China",
+  "option": "Color: FC and ESC (full stack)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-STK-EE6A1A08",
+  "store": "AliExpress, CyberWings RC FPV Store",
+  "url": "https://www.aliexpress.com/item/1005009139268402.html",
+  "region": "China",
+  "option": "Color: Mini Stack",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-STK-EE6A1A08",
+  "store": "AliExpress, FlyPro FPV Store",
+  "url": "https://www.aliexpress.com/item/1005010165754033.html",
+  "region": "China",
+  "option": "Color: FC and ESC",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-STK-EE6A1A08",
+  "store": "AliExpress, CyberWings RC FPV Store",
+  "url": "https://www.aliexpress.com/item/1005009139268402.html",
+  "region": "China",
+  "option": "Color: Mini Stack",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-B1CCF841",
+  "store": "AliExpress, Drone Model Store",
+  "url": "https://www.aliexpress.com/item/1005009419218034.html",
+  "region": "China",
+  "option": "Color: 1pcs (13) / 2pcs (394 sets) / 5pcs (400 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-B1CCF841",
+  "store": "AliExpress, CHOOME Store",
+  "url": "https://www.aliexpress.com/item/1005012370581913.html",
+  "region": "China",
+  "option": "Color: RM ELRS RP2 2.4G 1P",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-E3CA1478",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/radiomaster-rp1-v2-tcxo-expresslrs-2-4ghz-receiver/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-E3CA1478",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/radiomaster-rp1-v2-2-4ghz-elrs-nano-receiver",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-E3CA1478",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/radiomaster-rp1-v2-expresslrs-2-4ghz-nano-receiver-w-65mm-ufl-t-antenna.html",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-E3CA1478",
+  "store": "AliExpress, CHOOME Store",
+  "url": "https://www.aliexpress.com/item/1005009302747169.html",
+  "region": "China",
+  "option": "Color: RP1 V2 FCC (NOT the LBT version)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-22BA89B1",
+  "store": "AliExpress, RC HobbyFly Store",
+  "url": "https://www.aliexpress.com/item/1005009235113705.html",
+  "region": "China",
+  "option": "Color: black",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-22BA89B1",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/speedybee-nano-2-4g-expresslrs-receiver/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, Cricket Electronics Store",
+  "url": "https://www.aliexpress.com/item/1005008694796858.html",
+  "region": "China",
+  "option": "Single version (TBS UNIFY PRO32 HV)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, DawnWings Store",
+  "url": "https://www.aliexpress.com/item/1005008640651833.html",
+  "region": "China",
+  "option": "Single version",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, HOBNOVA Store",
+  "url": "https://www.aliexpress.com/item/1005011821183448.html",
+  "region": "China",
+  "option": "Single version",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, FPVGAZER Store",
+  "url": "https://www.aliexpress.com/item/1005009088013602.html",
+  "region": "China",
+  "option": "Single version",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/tbs-unify-pro32-hv-25-1000mw-5-8ghz-vtx-mmcx",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/tbs-unify-pro32-5-8ghz-video-transmitter.html",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/tbs-unify-pro32-hv-vtx/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, Shop1105285276 Store",
+  "url": "https://www.aliexpress.com/item/1005012167275102.html",
+  "region": "China",
+  "option": "Color: 1W VTX (not the NANO option)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, SuoLang Store",
+  "url": "https://www.aliexpress.com/item/1005010605311405.html",
+  "region": "China",
+  "option": "UNIFY PRO32 HV MMCX",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-9DEEBA29",
+  "store": "AliExpress, Shop1105298420 Store",
+  "url": "https://www.aliexpress.com/item/1005010735085008.html",
+  "region": "China",
+  "option": "Color: RUSH TANK SOLO 1.6W (not MAX SOLO 2.5W)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-9DEEBA29",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/rush-solo-tank-5-8ghz-vtx-w-smart-audio/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-9DEEBA29",
+  "store": "AliExpress, Shop1105298420 Store",
+  "url": "https://www.aliexpress.com/item/1005010735085008.html",
+  "region": "China",
+  "option": "Color: RUSH TANK SOLO 1.6W",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-9DEEBA29",
+  "store": "AliExpress, PEOCRAL-RC Store",
+  "url": "https://www.aliexpress.com/item/1005009032414467.html",
+  "region": "China",
+  "option": "Color: 16awg 15cm (355) or 16awg 20cm (350)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-184A2457",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/tbs-unify-pro32-nano-5g8.html",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-184A2457",
+  "store": "AliExpress, Shop1104975368 Store",
+  "url": "https://www.aliexpress.com/item/1005009990236259.html",
+  "region": "China",
+  "option": "Single",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-ANT-E6E3B0CD",
+  "store": "AliExpress, flyhike RC Hobby Pro Store",
+  "url": "https://www.aliexpress.com/item/1005013089225261.html",
+  "region": "China",
+  "option": "Color: LHCP Angle MMCX (2 pcs per lot)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-ANT-E6E3B0CD",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/foxeer-lollipop-v4-5-8ghz-90-mmcx-antenna-lhcp",
+  "region": "USA",
+  "option": "Default (LHCP 2-pack)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-ANT-5AFCE17D",
+  "store": "AliExpress, flyhike RC Hobby Pro Store",
+  "url": "https://www.aliexpress.com/item/1005013089225261.html",
+  "region": "China",
+  "option": "Color: LHCP Straight MMCX (2 pcs per lot)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-F379765A",
+  "store": "AliExpress, CADDXFPV Official Store",
+  "url": "https://www.aliexpress.com/item/1005009014264044.html",
+  "region": "China",
+  "option": "Color: Ratel 2 Red (170) or Ratel 2 Black (163)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-F379765A",
+  "store": "AliExpress (store not labelled)",
+  "url": "https://www.aliexpress.com/item/1005012013914740.html",
+  "region": "China",
+  "option": "Color: 1PC Ratel2 BLACK",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-F379765A",
+  "store": "AliExpress, KWINGFPV Global Store",
+  "url": "https://www.aliexpress.com/item/1005006725664480.html",
+  "region": "China",
+  "option": "Color: 1PCS black (6) or 3PCS RED (7 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-F379765A",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/caddx-ratel-2-1200tvl-16-9-4-3-ntsc-pal-micro-fpv-camera",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-45873024",
+  "store": "AliExpress, ZDRACING Official Store",
+  "url": "https://www.aliexpress.com/item/1005009427652510.html",
+  "region": "China",
+  "option": "Phoenix 2 SP V3",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-45873024",
+  "store": "AliExpress, Micro RC Model Store",
+  "url": "https://www.aliexpress.com/item/1005012002459260.html",
+  "region": "China",
+  "option": "Phoenix 2 V3 SP",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-45873024",
+  "store": "AliExpress, SkyCrafter RC FPV Store",
+  "url": "https://www.aliexpress.com/item/1005008604922377.html",
+  "region": "China",
+  "option": "Phoenix2 SP V3",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-CA660B8A",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/runcam-phoenix-2-nite-camera/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-CA660B8A",
+  "store": "AliExpress, FreedomFPV Store",
+  "url": "https://www.aliexpress.com/item/1005005671851239.html",
+  "region": "China",
+  "option": "Color: Phoenix 2 Nite",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-CA660B8A",
+  "store": "AliExpress, FreedomFPV Store",
+  "url": "https://www.aliexpress.com/item/1005005671851239.html",
+  "region": "China",
+  "option": "Phoenix 2 Nite",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-CA660B8A",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/runcam-phoenix-2-nite-camera/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-BB9CE715",
+  "store": "AliExpress, Avilsailx Drone Hobby Store",
+  "url": "https://www.aliexpress.com/item/1005013170934978.html",
+  "region": "China",
+  "option": "Mini V2 Camera",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-BB9CE715",
+  "store": "AliExpress, Fei Kong Store",
+  "url": "https://www.aliexpress.com/item/1005012970449642.html",
+  "region": "China",
+  "option": "Mini 4 3 Black 2.1",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-053044C9",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/gemfan-hurricane-t3525-3-tri-blade-prop-2cw-2ccw/",
+  "region": "Canada",
+  "option": "Colour: either in-stock colour",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-053044C9",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/gemfan-3525-hurricane-3-blade-propeller-set-of-4-1-5mm.html",
+  "region": "USA",
+  "option": "Color: Clear Gray or Yellow",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-053044C9",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/gemfan-3525-hurricane-3-blade-propeller-set-of-4-1-5mm",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-053044C9",
+  "store": "AliExpress, KingKongRC FPV Store",
+  "url": "https://www.aliexpress.com/item/1005005196195361.html",
+  "region": "China",
+  "option": "Color: 10Pair Grey (245) or 10Pair Yellow (207)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-EDE7C833",
+  "store": "AliExpress, AIRFORTH Official Store",
+  "url": "https://www.aliexpress.com/item/1005009094517319.html",
+  "region": "China",
+  "option": "Color: 10Pairs Gray (152) / Yellow (190) / Random (228)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-E18506F3",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/gnb-850mah-4s-120c-hv-lipo-xt30/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-E18506F3",
+  "store": "AliExpress, FT BURST Hobby Store",
+  "url": "https://www.aliexpress.com/item/1005006168173066.html",
+  "region": "China",
+  "option": "Color: 1PC 4S with XT30 (97) or 2PCS 4S with XT30 (102 packs)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-D49F9437",
+  "store": "AliExpress, Shenzhen Tianan Store",
+  "url": "https://www.aliexpress.com/item/1005007063531800.html",
+  "region": "China",
+  "option": "Color: 850mAh 150C 4S1P",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-D49F9437",
+  "store": "AliExpress, Shop911510252 Store",
+  "url": "https://www.aliexpress.com/item/1005007003226863.html",
+  "region": "China",
+  "option": "Color: 850mAh 4S",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-D49F9437",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/tattu-r-line-v5-0-850mah-4s-150c-xt30/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-992D4538",
+  "store": "AliExpress, China Haike Store",
+  "url": "https://www.aliexpress.com/item/1005007063590710.html",
+  "region": "China",
+  "option": "Color: with XT30 Plug (934 two-packs), not the XT60 versions",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-992D4538",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/tattu-r-line-850mah-4s-95c-lipo-xt30/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-BDA7BCA2",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/vifly-finder-2-buzzer-lost-drone-finder/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-BDA7BCA2",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/vifly-finder-2-drone-buzzer.html",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-BDA7BCA2",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/vifly-finder-buzzer-lost-drone-finder-locater",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-BDA7BCA2",
+  "store": "AliExpress, FPVGAZER Store",
+  "url": "https://www.aliexpress.com/item/1005007951916519.html",
+  "region": "China",
+  "option": "Color: 1PC",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-81332B81",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/rvs-kevlar-battery-strap-2pk/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-81332B81",
+  "store": "AliExpress, RC Fun Hobby Store",
+  "url": "https://www.aliexpress.com/item/1005009549867254.html",
+  "region": "China",
+  "option": "Color: 4PCS 20x430mm Kevlar (197 lots) or 4PCS 14x180mm (194 lots)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-4B9782DF",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/rotor-village-esc-pigtail-xt30-150mm-male/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-4B9782DF",
+  "store": "AliExpress, PEOCRAL-RC Store",
+  "url": "https://www.aliexpress.com/item/1005009032414467.html",
+  "region": "China",
+  "option": "Color: 16awg 15cm (355) or 16awg 20cm (350)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-F7CF4102",
+  "store": "AliExpress, Fei Kong Store",
+  "url": "https://www.aliexpress.com/item/1005009312392845.html",
+  "region": "China",
+  "option": "Color: 10PCS VX3.5 Arms (47) / 4PCS VX3.5 Arms (10) / 2PCS VX3.5 Arms (8)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-F7CF4102",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/flyfishrc-volador-vx3-5-3-5-replacement-arms-2pc",
+  "region": "USA",
+  "option": "Default (2 arms)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-8BE72FC8",
+  "store": "AliExpress, Motive Power Air model Store",
+  "url": "https://www.aliexpress.com/item/1005001838741403.html",
+  "region": "China",
+  "option": "Color: 10 lamp beads (1,255) or 20 lamp beads (1,285)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-35430889",
+  "store": "AliExpress, Motive Power Air model Store",
+  "url": "https://www.aliexpress.com/item/1005001838741403.html",
+  "region": "China",
+  "option": "Color: 20 lamp beads (longer strip)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-GPS-484B2507",
+  "store": "AliExpress, GetHobby Store",
+  "url": "https://www.aliexpress.com/item/1005007182559527.html",
+  "region": "China",
+  "option": "Model: GEP-M10 (61) / M10I (98) / M10-DI (82) / M10-DQ (35)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-GPS-484B2507",
+  "store": "AliExpress, GEPRC Official Store",
+  "url": "https://www.aliexpress.com/item/1005006216667439.html",
+  "region": "China",
+  "option": "Model: GEP-M10Q",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RAD-8EBD1ED2",
+  "store": "AliExpress, RM Radio RC Store",
+  "url": "https://www.aliexpress.com/item/1005008044388817.html",
+  "region": "China",
+  "option": "Color: Slate Grey-ELRS M2 (580) or Mint Mist-ELRS M2 (230), do not pick 'LBT'",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RAD-8EBD1ED2",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/radiomaster-pocket-elrs-radio-controller/",
+  "region": "Canada",
+  "option": "ELRS version",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RAD-565A7BE8",
+  "store": "AliExpress, FPV Gear Store",
+  "url": "https://www.aliexpress.com/item/1005010641848461.html",
+  "region": "China",
+  "option": "Color: ELRS M2 FCC",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-GOG-478837C0",
+  "store": "AliExpress, YINGHE Toys Store",
+  "url": "https://www.aliexpress.com/item/1005008524706164.html",
+  "region": "China",
+  "option": "Color: COBRA SD Grey (235) or COBRA X V4 Black (264)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-GOG-2F169F44",
+  "store": "AliExpress, EACHINE Official Store",
+  "url": "https://www.aliexpress.com/item/1005007196187363.html",
+  "region": "China",
+  "option": "Goggles",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-1E328161",
+  "store": "AliExpress, FPV Online Store",
+  "url": "https://www.aliexpress.com/item/1005008360798696.html",
+  "region": "China",
+  "option": "O4: 49 units, O4 wide: 50 units, O4 PRO: 50 units",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-CC88AE83",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/tbs-source-one-v6-5/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-CC88AE83",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/tbs-source-one-v6-5-frame-kit",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-CC88AE83",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/tbs-source-one-v6-5-frame-kit.html",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-CC88AE83",
+  "store": "AliExpress, Drone-Hobby Store",
+  "url": "https://www.aliexpress.com/item/1005003068564718.html",
+  "region": "China",
+  "option": "Single",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-CC88AE83",
+  "store": "AliExpress, Uni Fly Parts Store",
+  "url": "https://www.aliexpress.com/item/1005012759126784.html",
+  "region": "China",
+  "option": "No plug (frame kit)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-CC88AE83",
+  "store": "AliExpress, Shop1105250895 Store",
+  "url": "https://www.aliexpress.com/item/1005011575306739.html",
+  "region": "China",
+  "option": "V6 5INCH 1PCS",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-CC88AE83",
+  "store": "AliExpress, Shop1105250895 Store",
+  "url": "https://www.aliexpress.com/item/1005010611342047.html",
+  "region": "China",
+  "option": "5 Inch Frame Kits (not 7 Inch)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-CC88AE83",
+  "store": "AliExpress, Shop1103859347 Store",
+  "url": "https://www.aliexpress.com/item/1005009667218669.html",
+  "region": "China",
+  "option": "Frame 5inch V6",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-1F59788B",
+  "store": "AliExpress, Freaking RC Store",
+  "url": "https://www.aliexpress.com/item/1005009244519709.html",
+  "region": "China",
+  "option": "Color: VX5 Black (48) or VX5 Yellow (43)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-1F59788B",
+  "store": "AliExpress, rc space Store",
+  "url": "https://www.aliexpress.com/item/1005010807253849.html",
+  "region": "China",
+  "option": "Color: VX5 Black (29) or VX5 Yellow (56)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-AB69721B",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/iflight-xing2-2306-1755-2555kv-motor/",
+  "region": "Canada",
+  "option": "KV: 1755",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-AB69721B",
+  "store": "AliExpress, IFLIGHT Online Store",
+  "url": "https://www.aliexpress.com/item/1005009504157571.html",
+  "region": "China",
+  "option": "Color: 4pcs 1755KV (49 packs) or 1PC 1755KV (50)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-AB69721B",
+  "store": "AliExpress, rc space Store",
+  "url": "https://www.aliexpress.com/item/1005004072924486.html",
+  "region": "China",
+  "option": "Color: 4pcs 1755KV 6S",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-AB69721B",
+  "store": "AliExpress, FPV Online Store",
+  "url": "https://www.aliexpress.com/item/1005012009545104.html",
+  "region": "China",
+  "option": "Color: 1PC 1755KV (93) or 4pcs 1755KV (75 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-AB69721B",
+  "store": "AliExpress, IFLIGHT FPV Drone Store",
+  "url": "https://www.aliexpress.com/item/1005008563829077.html",
+  "region": "China",
+  "option": "Color: 1pc 1755KV 6S (42) or 4pcs 1755KV 6S (47 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-EFCDE139",
+  "store": "AliExpress, Eastern Aviation Model Store",
+  "url": "https://www.aliexpress.com/item/1005008310935904.html",
+  "region": "China",
+  "option": "Color: 1PCS 1700KV (999) / 2PCS (9,990 sets) / 4PCS (9,952 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-AB69721B",
+  "store": "AliExpress, FPV Online Store",
+  "url": "https://www.aliexpress.com/item/1005012009545104.html",
+  "region": "China",
+  "option": "Color: 1PC 1755KV (93) or 4pcs 1755KV (75 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-AB69721B",
+  "store": "AliExpress, IFLIGHT FPV Drone Store",
+  "url": "https://www.aliexpress.com/item/1005008563829077.html",
+  "region": "China",
+  "option": "Color: 1pc 1755KV 6S (42) or 4pcs (47 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-49A16B0B",
+  "store": "AliExpress, T-Motor Official Store",
+  "url": "https://www.aliexpress.com/item/1005006417138114.html",
+  "region": "China",
+  "option": "Color: 1750KV",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-STK-376B610A",
+  "store": "AliExpress, GEPRC Official Store",
+  "url": "https://www.aliexpress.com/item/1005005942982348.html",
+  "region": "China",
+  "option": "Color: F405 BLS 50A STACK",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-STK-376B610A",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/geprc-taker-f405-bls-50a-combo-stack/",
+  "region": "Canada",
+  "option": "Choose the stack; receiver cable is optional",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-STK-C7490F44",
+  "store": "AliExpress, Shop1104701765 Store",
+  "url": "https://www.aliexpress.com/item/1005008708089178.html",
+  "region": "China",
+  "option": "Color: FC and ESC",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-B1CCF841",
+  "store": "AliExpress, Drone Model Store",
+  "url": "https://www.aliexpress.com/item/1005009419218034.html",
+  "region": "China",
+  "option": "Color: 1pcs (13) / 2pcs (394 sets) / 5pcs (400 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-B1CCF841",
+  "store": "AliExpress, CHOOME Store",
+  "url": "https://www.aliexpress.com/item/1005012370581913.html",
+  "region": "China",
+  "option": "Color: RM ELRS RP2 2.4G 1P",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-E3CA1478",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/radiomaster-rp1-v2-tcxo-expresslrs-2-4ghz-receiver/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-E3CA1478",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/radiomaster-rp1-v2-2-4ghz-elrs-nano-receiver",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-E3CA1478",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/radiomaster-rp1-v2-expresslrs-2-4ghz-nano-receiver-w-65mm-ufl-t-antenna.html",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-E3CA1478",
+  "store": "AliExpress, CHOOME Store",
+  "url": "https://www.aliexpress.com/item/1005009302747169.html",
+  "region": "China",
+  "option": "Color: RP1 V2 FCC (NOT the LBT version)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-B1CCF841",
+  "store": "AliExpress, Drone Model Store",
+  "url": "https://www.aliexpress.com/item/1005009419218034.html",
+  "region": "China",
+  "option": "Color: 2pcs (394 sets) / 5pcs (400 sets) / 1pcs (13)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-22BA89B1",
+  "store": "AliExpress, RC HobbyFly Store",
+  "url": "https://www.aliexpress.com/item/1005009235113705.html",
+  "region": "China",
+  "option": "Color: black",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-22BA89B1",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/speedybee-nano-2-4g-expresslrs-receiver/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, Cricket Electronics Store",
+  "url": "https://www.aliexpress.com/item/1005008694796858.html",
+  "region": "China",
+  "option": "Single version (TBS UNIFY PRO32 HV)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, DawnWings Store",
+  "url": "https://www.aliexpress.com/item/1005008640651833.html",
+  "region": "China",
+  "option": "Single version",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, HOBNOVA Store",
+  "url": "https://www.aliexpress.com/item/1005011821183448.html",
+  "region": "China",
+  "option": "Single version",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, FPVGAZER Store",
+  "url": "https://www.aliexpress.com/item/1005009088013602.html",
+  "region": "China",
+  "option": "Single version",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/tbs-unify-pro32-hv-25-1000mw-5-8ghz-vtx-mmcx",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/tbs-unify-pro32-5-8ghz-video-transmitter.html",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/tbs-unify-pro32-hv-vtx/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, Shop1105285276 Store",
+  "url": "https://www.aliexpress.com/item/1005012167275102.html",
+  "region": "China",
+  "option": "Color: 1W VTX (not the NANO option)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, SuoLang Store",
+  "url": "https://www.aliexpress.com/item/1005010605311405.html",
+  "region": "China",
+  "option": "UNIFY PRO32 HV MMCX",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-9DEEBA29",
+  "store": "AliExpress, Shop1105298420 Store",
+  "url": "https://www.aliexpress.com/item/1005010735085008.html",
+  "region": "China",
+  "option": "Color: RUSH TANK SOLO 1.6W (not MAX SOLO 2.5W)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-9DEEBA29",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/rush-solo-tank-5-8ghz-vtx-w-smart-audio/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-9DEEBA29",
+  "store": "AliExpress, Shop1105298420 Store",
+  "url": "https://www.aliexpress.com/item/1005010735085008.html",
+  "region": "China",
+  "option": "Color: RUSH TANK SOLO 1.6W",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-9DEEBA29",
+  "store": "AliExpress, PEOCRAL-RC Store",
+  "url": "https://www.aliexpress.com/item/1005009032414467.html",
+  "region": "China",
+  "option": "Color: 16awg 15cm (355) or 16awg 20cm (350)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-C49E2323",
+  "store": "AliExpress, GEPRC Official Store",
+  "url": "https://www.aliexpress.com/item/1005007257782904.html",
+  "region": "China",
+  "option": "Color: 5.8G 1.6W",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-ANT-E6E3B0CD",
+  "store": "AliExpress, flyhike RC Hobby Pro Store",
+  "url": "https://www.aliexpress.com/item/1005013089225261.html",
+  "region": "China",
+  "option": "Color: LHCP Angle MMCX (2 pcs per lot)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-ANT-E6E3B0CD",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/foxeer-lollipop-v4-5-8ghz-90-mmcx-antenna-lhcp",
+  "region": "USA",
+  "option": "Default (LHCP 2-pack)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-ANT-5AFCE17D",
+  "store": "AliExpress, flyhike RC Hobby Pro Store",
+  "url": "https://www.aliexpress.com/item/1005013089225261.html",
+  "region": "China",
+  "option": "Color: LHCP Straight MMCX (2 pcs per lot)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-F379765A",
+  "store": "AliExpress, CADDXFPV Official Store",
+  "url": "https://www.aliexpress.com/item/1005009014264044.html",
+  "region": "China",
+  "option": "Color: Ratel 2 Red (170) or Ratel 2 Black (163)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-F379765A",
+  "store": "AliExpress (store not labelled)",
+  "url": "https://www.aliexpress.com/item/1005012013914740.html",
+  "region": "China",
+  "option": "Color: 1PC Ratel2 BLACK",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-F379765A",
+  "store": "AliExpress, KWINGFPV Global Store",
+  "url": "https://www.aliexpress.com/item/1005006725664480.html",
+  "region": "China",
+  "option": "Color: 1PCS black (6) or 3PCS RED (7 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-F379765A",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/caddx-ratel-2-1200tvl-16-9-4-3-ntsc-pal-micro-fpv-camera",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-45873024",
+  "store": "AliExpress, ZDRACING Official Store",
+  "url": "https://www.aliexpress.com/item/1005009427652510.html",
+  "region": "China",
+  "option": "Phoenix 2 SP V3",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-45873024",
+  "store": "AliExpress, Micro RC Model Store",
+  "url": "https://www.aliexpress.com/item/1005012002459260.html",
+  "region": "China",
+  "option": "Phoenix 2 V3 SP",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-45873024",
+  "store": "AliExpress, SkyCrafter RC FPV Store",
+  "url": "https://www.aliexpress.com/item/1005008604922377.html",
+  "region": "China",
+  "option": "Phoenix2 SP V3",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-CA660B8A",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/runcam-phoenix-2-nite-camera/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-CA660B8A",
+  "store": "AliExpress, FreedomFPV Store",
+  "url": "https://www.aliexpress.com/item/1005005671851239.html",
+  "region": "China",
+  "option": "Color: Phoenix 2 Nite",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-CA660B8A",
+  "store": "AliExpress, FreedomFPV Store",
+  "url": "https://www.aliexpress.com/item/1005005671851239.html",
+  "region": "China",
+  "option": "Phoenix 2 Nite",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-CA660B8A",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/runcam-phoenix-2-nite-camera/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-BB9CE715",
+  "store": "AliExpress, Avilsailx Drone Hobby Store",
+  "url": "https://www.aliexpress.com/item/1005013170934978.html",
+  "region": "China",
+  "option": "Mini V2 Camera",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-BB9CE715",
+  "store": "AliExpress, Fei Kong Store",
+  "url": "https://www.aliexpress.com/item/1005012970449642.html",
+  "region": "China",
+  "option": "Mini 4 3 Black 2.1",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-7107039D",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/gemfan-51466-hurricane-mck-v2-tri-blade-prop-2cw-2ccw/",
+  "region": "Canada",
+  "option": "Colour: any in-stock swatch",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-7107039D",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/gemfan-hurricane-51466-v2-3-blade-propeller-mck-edition-set-of-4.html",
+  "region": "USA",
+  "option": "Color: Midnight Gray / Jade Green / Wave Blue / Tiger Orange / Pink / Bumblebee Yellow",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-7107039D",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/gemfan-hurricane-mck-51466-3-v2-tri-blade-5-1-prop-4-pack-choose-color",
+  "region": "USA",
+  "option": "Color: Midnight Gray / Jade Green / Pink / Wave Blue / Tiger Orange",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-7107039D",
+  "store": "AliExpress, Hobby Friend Store",
+  "url": "https://www.aliexpress.com/item/1005003474333893.html",
+  "region": "China",
+  "option": "Color: 8Pair Gray (or Green / Blue / Orange)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-78015140",
+  "store": "AliExpress, BlueSky Model Store",
+  "url": "https://www.aliexpress.com/item/1005006033057244.html",
+  "region": "China",
+  "option": "Color: 6 pairs Grey (100) / Purple (124) / Yellow (140) / Blue (158)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-78015140",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/hqprop-durable-5x4-3x3-v2s-prop-4-pack",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-ACF4FB0B",
+  "store": "AliExpress, VSVAW Store",
+  "url": "https://www.aliexpress.com/item/1005009427702366.html",
+  "region": "China",
+  "option": "6S 1300mAh 120C 2pcs",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-ACF4FB0B",
+  "store": "AliExpress, TERFPV BATTERY Store",
+  "url": "https://www.aliexpress.com/item/1005009437732752.html",
+  "region": "China",
+  "option": "6S 1300mAh 120C 1pcs (996) or 2pcs (995)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-ACF4FB0B",
+  "store": "AliExpress, SoloGood Store",
+  "url": "https://www.aliexpress.com/item/1005004181743471.html",
+  "region": "China",
+  "option": "1 PCS (78) or 3 PCS (205 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-ACF4FB0B",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/gaoneng-gnb-22-8v-6s-1300mah-120c-lihv-battery-xt60",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-C6F4BC67",
+  "store": "AliExpress, FPV Drone Wholesale Store",
+  "url": "https://www.aliexpress.com/item/1005006618965065.html",
+  "region": "China",
+  "option": "Color: 1PCS 6S 1300mAh 120C",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-E509B3A8",
+  "store": "AliExpress, TERFPV BATTERY Store",
+  "url": "https://www.aliexpress.com/item/1005009437732752.html",
+  "region": "China",
+  "option": "Color: 6S 1500mAh 120C 1pcs",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-BDA7BCA2",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/vifly-finder-2-buzzer-lost-drone-finder/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-BDA7BCA2",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/vifly-finder-2-drone-buzzer.html",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-BDA7BCA2",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/vifly-finder-buzzer-lost-drone-finder-locater",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-BDA7BCA2",
+  "store": "AliExpress, FPVGAZER Store",
+  "url": "https://www.aliexpress.com/item/1005007951916519.html",
+  "region": "China",
+  "option": "Color: 1PC",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-81332B81",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/rotor-village-xl-kevlar-battery-strap-2pcs/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-81332B81",
+  "store": "AliExpress, RC Fun Hobby Store",
+  "url": "https://www.aliexpress.com/item/1005009549867254.html",
+  "region": "China",
+  "option": "Color: 4PCS 20x430mm Kevlar (197 lots) or 4PCS 14x180mm (194 lots)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-69B963D9",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/rotor-village-esc-pigtail-xt60-160mm-male/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-69B963D9",
+  "store": "AliExpress, PEOCRAL-RC Store",
+  "url": "https://www.aliexpress.com/item/1005009032414467.html",
+  "region": "China",
+  "option": "Color: 16awg 15cm (355) or 16awg 20cm (350)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-8BE72FC8",
+  "store": "AliExpress, Motive Power Air model Store",
+  "url": "https://www.aliexpress.com/item/1005001838741403.html",
+  "region": "China",
+  "option": "Color: 10 lamp beads (1,255) or 20 lamp beads (1,285)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-35430889",
+  "store": "AliExpress, Motive Power Air model Store",
+  "url": "https://www.aliexpress.com/item/1005001838741403.html",
+  "region": "China",
+  "option": "Color: 20 lamp beads (longer strip)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-GPS-484B2507",
+  "store": "AliExpress, GetHobby Store",
+  "url": "https://www.aliexpress.com/item/1005007182559527.html",
+  "region": "China",
+  "option": "Model: GEP-M10 (61) / M10I (98) / M10-DI (82) / M10-DQ (35)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-GPS-484B2507",
+  "store": "AliExpress, GEPRC Official Store",
+  "url": "https://www.aliexpress.com/item/1005006216667439.html",
+  "region": "China",
+  "option": "Model: GEP-M10Q",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RAD-8EBD1ED2",
+  "store": "AliExpress, RM Radio RC Store",
+  "url": "https://www.aliexpress.com/item/1005008044388817.html",
+  "region": "China",
+  "option": "Color: Slate Grey-ELRS M2 (580) or Mint Mist-ELRS M2 (230), do not pick 'LBT'",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RAD-8EBD1ED2",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/radiomaster-pocket-elrs-radio-controller/",
+  "region": "Canada",
+  "option": "ELRS version",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RAD-565A7BE8",
+  "store": "AliExpress, FPV Gear Store",
+  "url": "https://www.aliexpress.com/item/1005010641848461.html",
+  "region": "China",
+  "option": "Color: ELRS M2 FCC",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-GOG-478837C0",
+  "store": "AliExpress, YINGHE Toys Store",
+  "url": "https://www.aliexpress.com/item/1005008524706164.html",
+  "region": "China",
+  "option": "Color: COBRA SD Grey (235) or COBRA X V4 Black (264)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-GOG-2F169F44",
+  "store": "AliExpress, EACHINE Official Store",
+  "url": "https://www.aliexpress.com/item/1005007196187363.html",
+  "region": "China",
+  "option": "Goggles",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-1E328161",
+  "store": "AliExpress, FPV Online Store",
+  "url": "https://www.aliexpress.com/item/1005008360798696.html",
+  "region": "China",
+  "option": "O4: 49 units, O4 wide: 50 units, O4 PRO: 50 units",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-C3591EC7",
+  "store": "AliExpress, GEPRC Official Store",
+  "url": "https://www.aliexpress.com/item/1005006428510965.html",
+  "region": "China",
+  "option": "Color: MK5D-LR7 Frame",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-C3591EC7",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/geprc-mk5d-lr-7-frame-kit.html",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-C3591EC7",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/geprc-mk5d-lr7-7-inch-fpv-frame/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-BFF67F42",
+  "store": "AliExpress, GEPRC Official Store",
+  "url": "https://www.aliexpress.com/item/1005006428510965.html",
+  "region": "China",
+  "option": "Color: Mark4-7 Frame",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-707DE20C",
+  "store": "AliExpress, IFLIGHT Online Store",
+  "url": "https://www.aliexpress.com/item/1005009235420898.html",
+  "region": "China",
+  "option": "Version: Analog",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-779B36A4",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/geprc-em2807-1350kv-motor/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-779B36A4",
+  "store": "AliExpress, GEPRC Official Store",
+  "url": "https://www.aliexpress.com/item/1005006217067495.html",
+  "region": "China",
+  "option": "Color: 1350KV",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-779B36A4",
+  "store": "AliExpress, Hight Power RC Store",
+  "url": "https://www.aliexpress.com/item/1005013193620748.html",
+  "region": "China",
+  "option": "Color: 1PC 1350KV",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-779B36A4",
+  "store": "AliExpress, Racing Speed Store",
+  "url": "https://www.aliexpress.com/item/1005013204323344.html",
+  "region": "China",
+  "option": "Color: 1PC 1350KV",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-779B36A4",
+  "store": "AliExpress, XAERO Drone Parts Store",
+  "url": "https://www.aliexpress.com/item/1005012498195915.html",
+  "region": "China",
+  "option": "GEPRC EM2807 1350KV",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-779B36A4",
+  "store": "AliExpress, FPVGAZER Store",
+  "url": "https://www.aliexpress.com/item/1005009088574158.html",
+  "region": "China",
+  "option": "Color: 1PC 1350KV",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-779B36A4",
+  "store": "AliExpress, HIVE RC Store",
+  "url": "https://www.aliexpress.com/item/1005013204054556.html",
+  "region": "China",
+  "option": "Color: 1PC 1350KV (not the 'green' option)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-0893BF2F",
+  "store": "AliExpress, U-Angel-1988 RC Part Store",
+  "url": "https://www.aliexpress.com/item/1005005414033042.html",
+  "region": "China",
+  "option": "Color: 1pcs (195) / 2pcs (188 sets) / 4pcs (194 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-STK-376B610A",
+  "store": "AliExpress, GEPRC Official Store",
+  "url": "https://www.aliexpress.com/item/1005005942982348.html",
+  "region": "China",
+  "option": "Color: F405 BLS 50A STACK",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-STK-376B610A",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/geprc-taker-f405-bls-50a-combo-stack/",
+  "region": "Canada",
+  "option": "Choose the stack; receiver cable is optional",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-STK-C7490F44",
+  "store": "AliExpress, Shop1104701765 Store",
+  "url": "https://www.aliexpress.com/item/1005008708089178.html",
+  "region": "China",
+  "option": "Color: FC and ESC",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-0D0A0DC2",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/radiomaster-expresslrs-rp3-v2-tcxo-diversity-2-4ghz-rx/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-0D0A0DC2",
+  "store": "AliExpress, CHOOME Store",
+  "url": "https://www.aliexpress.com/item/1005009302747169.html",
+  "region": "China",
+  "option": "Color: RP3 V2 FCC",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-E3CA1478",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/radiomaster-rp1-v2-tcxo-expresslrs-2-4ghz-receiver/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-E3CA1478",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/radiomaster-rp1-v2-2-4ghz-elrs-nano-receiver",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-E3CA1478",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/radiomaster-rp1-v2-expresslrs-2-4ghz-nano-receiver-w-65mm-ufl-t-antenna.html",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-E3CA1478",
+  "store": "AliExpress, CHOOME Store",
+  "url": "https://www.aliexpress.com/item/1005009302747169.html",
+  "region": "China",
+  "option": "Color: RP1 V2 FCC (NOT the LBT version)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-8AF0D6BC",
+  "store": "AliExpress, Hanma Store",
+  "url": "https://www.aliexpress.com/item/1005007649078564.html",
+  "region": "China",
+  "option": "Color: WHITE",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RX-8AF0D6BC",
+  "store": "AliExpress, ZKFPV Store",
+  "url": "https://www.aliexpress.com/item/1005007478399155.html",
+  "region": "China",
+  "option": "Color: 1PCS RP4TD (35) or 2PCS RP4TD (17 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, Cricket Electronics Store",
+  "url": "https://www.aliexpress.com/item/1005008694796858.html",
+  "region": "China",
+  "option": "Single version (TBS UNIFY PRO32 HV)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, DawnWings Store",
+  "url": "https://www.aliexpress.com/item/1005008640651833.html",
+  "region": "China",
+  "option": "Single version",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, HOBNOVA Store",
+  "url": "https://www.aliexpress.com/item/1005011821183448.html",
+  "region": "China",
+  "option": "Single version",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, FPVGAZER Store",
+  "url": "https://www.aliexpress.com/item/1005009088013602.html",
+  "region": "China",
+  "option": "Single version",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/tbs-unify-pro32-hv-25-1000mw-5-8ghz-vtx-mmcx",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/tbs-unify-pro32-5-8ghz-video-transmitter.html",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/tbs-unify-pro32-hv-vtx/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, Shop1105285276 Store",
+  "url": "https://www.aliexpress.com/item/1005012167275102.html",
+  "region": "China",
+  "option": "Color: 1W VTX (not the NANO option)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-4146E847",
+  "store": "AliExpress, SuoLang Store",
+  "url": "https://www.aliexpress.com/item/1005010605311405.html",
+  "region": "China",
+  "option": "UNIFY PRO32 HV MMCX",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-C49E2323",
+  "store": "AliExpress, GEPRC Official Store",
+  "url": "https://www.aliexpress.com/item/1005007257782904.html",
+  "region": "China",
+  "option": "Color: 5.8G 2.5W",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-C49E2323",
+  "store": "AliExpress, Shop1105298420 Store",
+  "url": "https://www.aliexpress.com/item/1005010735085008.html",
+  "region": "China",
+  "option": "Color: RUSH TANK SOLO 1.6W",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-C49E2323",
+  "store": "AliExpress, GEPRC Official Store",
+  "url": "https://www.aliexpress.com/item/1005007257782904.html",
+  "region": "China",
+  "option": "Color: 5.8G 1.6W",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-9DEEBA29",
+  "store": "AliExpress, Shop1105298420 Store",
+  "url": "https://www.aliexpress.com/item/1005010735085008.html",
+  "region": "China",
+  "option": "Color: RUSH TANK SOLO 1.6W (not MAX SOLO 2.5W)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-9DEEBA29",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/rush-solo-tank-5-8ghz-vtx-w-smart-audio/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-9DEEBA29",
+  "store": "AliExpress, PEOCRAL-RC Store",
+  "url": "https://www.aliexpress.com/item/1005009032414467.html",
+  "region": "China",
+  "option": "Color: 16awg 15cm (355) or 16awg 20cm (350)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-ANT-E6E3B0CD",
+  "store": "AliExpress, flyhike RC Hobby Pro Store",
+  "url": "https://www.aliexpress.com/item/1005013089225261.html",
+  "region": "China",
+  "option": "Color: LHCP Angle MMCX (2 pcs per lot)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-ANT-E6E3B0CD",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/foxeer-lollipop-v4-5-8ghz-90-mmcx-antenna-lhcp",
+  "region": "USA",
+  "option": "Default (LHCP 2-pack)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-ANT-5AFCE17D",
+  "store": "AliExpress, flyhike RC Hobby Pro Store",
+  "url": "https://www.aliexpress.com/item/1005013089225261.html",
+  "region": "China",
+  "option": "Color: LHCP Straight MMCX (2 pcs per lot)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-F379765A",
+  "store": "AliExpress, CADDXFPV Official Store",
+  "url": "https://www.aliexpress.com/item/1005009014264044.html",
+  "region": "China",
+  "option": "Color: Ratel 2 Red (170) or Ratel 2 Black (163)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-F379765A",
+  "store": "AliExpress (store not labelled)",
+  "url": "https://www.aliexpress.com/item/1005012013914740.html",
+  "region": "China",
+  "option": "Color: 1PC Ratel2 BLACK",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-F379765A",
+  "store": "AliExpress, KWINGFPV Global Store",
+  "url": "https://www.aliexpress.com/item/1005006725664480.html",
+  "region": "China",
+  "option": "Color: 1PCS black (6) or 3PCS RED (7 sets)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-F379765A",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/caddx-ratel-2-1200tvl-16-9-4-3-ntsc-pal-micro-fpv-camera",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-CA660B8A",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/runcam-phoenix-2-nite-camera/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-CA660B8A",
+  "store": "AliExpress, FreedomFPV Store",
+  "url": "https://www.aliexpress.com/item/1005005671851239.html",
+  "region": "China",
+  "option": "Color: Phoenix 2 Nite",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-CA660B8A",
+  "store": "AliExpress, FreedomFPV Store",
+  "url": "https://www.aliexpress.com/item/1005005671851239.html",
+  "region": "China",
+  "option": "Phoenix 2 Nite",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-CA660B8A",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/runcam-phoenix-2-nite-camera/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-45873024",
+  "store": "AliExpress, ZDRACING Official Store",
+  "url": "https://www.aliexpress.com/item/1005009427652510.html",
+  "region": "China",
+  "option": "Phoenix 2 SP V3",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-45873024",
+  "store": "AliExpress, Micro RC Model Store",
+  "url": "https://www.aliexpress.com/item/1005012002459260.html",
+  "region": "China",
+  "option": "Phoenix 2 V3 SP",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-45873024",
+  "store": "AliExpress, SkyCrafter RC FPV Store",
+  "url": "https://www.aliexpress.com/item/1005008604922377.html",
+  "region": "China",
+  "option": "Phoenix2 SP V3",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-BB9CE715",
+  "store": "AliExpress, Avilsailx Drone Hobby Store",
+  "url": "https://www.aliexpress.com/item/1005013170934978.html",
+  "region": "China",
+  "option": "Mini V2 Camera",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CAM-BB9CE715",
+  "store": "AliExpress, Fei Kong Store",
+  "url": "https://www.aliexpress.com/item/1005012970449642.html",
+  "region": "China",
+  "option": "Mini 4 3 Black 2.1",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-85084590",
+  "store": "AliExpress, IFLIGHT Online Store",
+  "url": "https://www.aliexpress.com/item/1005009684246749.html",
+  "region": "China",
+  "option": "4 Pieces (86) or 20 Pieces (88)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-85084590",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/hqprop-cine7-7x4x3-1cw-1ccw/",
+  "region": "Canada",
+  "option": "No options (1 pair per pack)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-85084590",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/hqprop-dp-7x4x3-propeller-set-of-4-light-grey.html",
+  "region": "USA",
+  "option": "Light Grey",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-85084590",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/hq-durable-7x4x3-tri-blade-7-prop-4-pack",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-510291DC",
+  "store": "AliExpress, IFLIGHT FPV Drone Store",
+  "url": "https://www.aliexpress.com/item/1005009994255999.html",
+  "region": "China",
+  "option": "Single option (16 pcs / 8 pairs)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-86DDBD9B",
+  "store": "AliExpress, Shop1105005222 Store",
+  "url": "https://www.aliexpress.com/item/1005009515130999.html",
+  "region": "China",
+  "option": "1PCS with XT60",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-86DDBD9B",
+  "store": "AliExpress, Shop910561227 Store",
+  "url": "https://www.aliexpress.com/item/1005007480584976.html",
+  "region": "China",
+  "option": "1PCS with XT60",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-932F19B6",
+  "store": "AliExpress, IFLIGHT Online Store",
+  "url": "https://www.aliexpress.com/item/1005009562288771.html",
+  "region": "China",
+  "option": "4000mAh",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-932F19B6",
+  "store": "AliExpress, FPV Online Store",
+  "url": "https://www.aliexpress.com/item/1005006480297645.html",
+  "region": "China",
+  "option": "1pcs",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-932F19B6",
+  "store": "AliExpress, FPV Online Store",
+  "url": "https://www.aliexpress.com/item/1005010687110711.html",
+  "region": "China",
+  "option": "4000mAh",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-932F19B6",
+  "store": "AliExpress, IFLIGHT FPV Drone Store",
+  "url": "https://www.aliexpress.com/item/1005007876189942.html",
+  "region": "China",
+  "option": "Single option",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-50D7DFDA",
+  "store": "AliExpress, liitokala Official Store",
+  "url": "https://www.aliexpress.com/item/1005006928474052.html",
+  "region": "China",
+  "option": "22.2V8Ah(XT60-7P)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-BDA7BCA2",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/vifly-finder-2-buzzer-lost-drone-finder/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-BDA7BCA2",
+  "store": "GetFPV",
+  "url": "https://www.getfpv.com/vifly-finder-2-drone-buzzer.html",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-BDA7BCA2",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/vifly-finder-buzzer-lost-drone-finder-locater",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-BDA7BCA2",
+  "store": "AliExpress, FPVGAZER Store",
+  "url": "https://www.aliexpress.com/item/1005007951916519.html",
+  "region": "China",
+  "option": "Color: 1PC",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-81332B81",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/rotor-village-xl-kevlar-battery-strap-2pcs/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-81332B81",
+  "store": "AliExpress, RC Fun Hobby Store",
+  "url": "https://www.aliexpress.com/item/1005009549867254.html",
+  "region": "China",
+  "option": "Color: 4PCS 20x430mm Kevlar (197 lots) or 4PCS 14x180mm (194 lots)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-69B963D9",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/rotor-village-esc-pigtail-xt60-160mm-male/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-69B963D9",
+  "store": "AliExpress, PEOCRAL-RC Store",
+  "url": "https://www.aliexpress.com/item/1005009032414467.html",
+  "region": "China",
+  "option": "Color: 16awg 15cm (355) or 16awg 20cm (350)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-C3591EC7",
+  "store": "AliExpress, GEPRC Official Store",
+  "url": "https://www.aliexpress.com/item/1005003651114121.html",
+  "region": "China",
+  "option": "Color: Front Arm short (99) / Rear Arm long (96)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-8BE72FC8",
+  "store": "AliExpress, Motive Power Air model Store",
+  "url": "https://www.aliexpress.com/item/1005001838741403.html",
+  "region": "China",
+  "option": "Color: 10 lamp beads (1,255) or 20 lamp beads (1,285)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MSC-35430889",
+  "store": "AliExpress, Motive Power Air model Store",
+  "url": "https://www.aliexpress.com/item/1005001838741403.html",
+  "region": "China",
+  "option": "Color: 20 lamp beads (longer strip)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-GPS-484B2507",
+  "store": "AliExpress, GetHobby Store",
+  "url": "https://www.aliexpress.com/item/1005007182559527.html",
+  "region": "China",
+  "option": "Model: GEP-M10 (61) / M10I (98) / M10-DI (82) / M10-DQ (35)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-GPS-484B2507",
+  "store": "AliExpress, GEPRC Official Store",
+  "url": "https://www.aliexpress.com/item/1005006216667439.html",
+  "region": "China",
+  "option": "Model: GEP-M10Q",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RAD-8EBD1ED2",
+  "store": "AliExpress, RM Radio RC Store",
+  "url": "https://www.aliexpress.com/item/1005008044388817.html",
+  "region": "China",
+  "option": "Color: Slate Grey-ELRS M2 (580) or Mint Mist-ELRS M2 (230), do not pick 'LBT'",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RAD-8EBD1ED2",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/radiomaster-pocket-elrs-radio-controller/",
+  "region": "Canada",
+  "option": "ELRS version",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-RAD-565A7BE8",
+  "store": "AliExpress, FPV Gear Store",
+  "url": "https://www.aliexpress.com/item/1005010641848461.html",
+  "region": "China",
+  "option": "Color: ELRS M2 FCC",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-GOG-478837C0",
+  "store": "AliExpress, YINGHE Toys Store",
+  "url": "https://www.aliexpress.com/item/1005008524706164.html",
+  "region": "China",
+  "option": "Color: COBRA SD Grey (235) or COBRA X V4 Black (264)",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-GOG-2F169F44",
+  "store": "AliExpress, EACHINE Official Store",
+  "url": "https://www.aliexpress.com/item/1005007196187363.html",
+  "region": "China",
+  "option": "Goggles",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-VTX-1E328161",
+  "store": "AliExpress, FPV Online Store",
+  "url": "https://www.aliexpress.com/item/1005008360798696.html",
+  "region": "China",
+  "option": "O4: 49 units, O4 wide: 50 units, O4 PRO: 50 units",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-62E9D9CC",
+  "store": "AliExpress, candidate listing, stock not yet confirmed",
+  "url": "https://www.aliexpress.com/item/1005011785470461.html",
+  "region": "CN",
+  "option": "MN6007 II KV160",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-62E9D9CC",
+  "store": "AliExpress, candidate listing, stock not yet confirmed",
+  "url": "https://www.aliexpress.com/item/1005012951123470.html",
+  "region": "CN",
+  "option": "MN6007 II KV160",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-447BFC9C",
+  "store": "AliExpress, Voltwing Hub Store",
+  "url": "https://www.aliexpress.com/item/1005011785193733.html",
+  "region": "CN",
+  "option": "KV170",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-447BFC9C",
+  "store": "AliExpress, Freaking RC Store",
+  "url": "https://www.aliexpress.com/item/1005007655596713.html",
+  "region": "CN",
+  "option": "KV170",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-19119DC4",
+  "store": "T-Motor store, listed product",
+  "url": "https://store.tmotor.com/product/polish-carbon-fiber-21x6_3-prop.html",
+  "region": "CN",
+  "option": "P21x6.3 pair",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-ESC-267D870E",
+  "store": "AliExpress, Uni Fly Parts Store",
+  "url": "https://www.aliexpress.com/item/1005012757404758.html",
+  "region": "CN",
+  "option": "XRotor Pro 80A HV V3",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FC-0B4208B4",
+  "store": "AliExpress, DIY-TechWorld Store",
+  "url": "https://www.aliexpress.com/item/1005009915297331.html",
+  "region": "CN",
+  "option": "Pixhawk6C PM02 M9N",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FC-0B4208B4",
+  "store": "AliExpress, DIY-TechWorld Store",
+  "url": "https://www.aliexpress.com/item/1005009915297331.html",
+  "region": "CN",
+  "option": "Pixhawk6C PM06 M10",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-8E704E78",
+  "store": "AliExpress, Agriculture Drone Store",
+  "url": "https://www.aliexpress.com/item/1005013283554860.html",
+  "region": "CN",
+  "option": "16000 12s 44.4v",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FIB-EDE52508",
+  "store": "AliExpress, Super man god stores",
+  "url": "https://www.aliexpress.com/item/1005011938108959.html",
+  "region": "CN",
+  "option": "10KM Fiber only",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FIB-EDE52508",
+  "store": "AliExpress, Super man god stores",
+  "url": "https://www.aliexpress.com/item/1005011938108959.html",
+  "region": "CN",
+  "option": "10KM Fiber with ground set",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FIB-574047AA",
+  "store": "AliExpress, Super man god stores",
+  "url": "https://www.aliexpress.com/item/1005011938108959.html",
+  "region": "CN",
+  "option": "5KM Fiber only",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FIB-81F7F9E8",
+  "store": "AliExpress, Super man god stores",
+  "url": "https://www.aliexpress.com/item/1005011938108959.html",
+  "region": "CN",
+  "option": "20KM Fiber only",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-62E9D9CC",
+  "store": "AliExpress, candidate listing, stock not yet confirmed",
+  "url": "https://www.aliexpress.com/item/1005011785470461.html",
+  "region": "CN",
+  "option": "MN6007 II KV160",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-62E9D9CC",
+  "store": "AliExpress, candidate listing, stock not yet confirmed",
+  "url": "https://www.aliexpress.com/item/1005012951123470.html",
+  "region": "CN",
+  "option": "MN6007 II KV160",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-447BFC9C",
+  "store": "AliExpress, Voltwing Hub Store",
+  "url": "https://www.aliexpress.com/item/1005011785193733.html",
+  "region": "CN",
+  "option": "KV170",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-447BFC9C",
+  "store": "AliExpress, Freaking RC Store",
+  "url": "https://www.aliexpress.com/item/1005007655596713.html",
+  "region": "CN",
+  "option": "KV170",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-19119DC4",
+  "store": "T-Motor store, listed product",
+  "url": "https://store.tmotor.com/product/polish-carbon-fiber-21x6_3-prop.html",
+  "region": "CN",
+  "option": "P21x6.3 pair",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-ESC-267D870E",
+  "store": "AliExpress, Uni Fly Parts Store",
+  "url": "https://www.aliexpress.com/item/1005012757404758.html",
+  "region": "CN",
+  "option": "XRotor Pro 80A HV V3",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FC-0B4208B4",
+  "store": "AliExpress, DIY-TechWorld Store",
+  "url": "https://www.aliexpress.com/item/1005009915297331.html",
+  "region": "CN",
+  "option": "Pixhawk6C PM02 M9N",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FC-0B4208B4",
+  "store": "AliExpress, DIY-TechWorld Store",
+  "url": "https://www.aliexpress.com/item/1005009915297331.html",
+  "region": "CN",
+  "option": "Pixhawk6C PM06 M10",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-8E704E78",
+  "store": "AliExpress, Agriculture Drone Store",
+  "url": "https://www.aliexpress.com/item/1005013283554860.html",
+  "region": "CN",
+  "option": "16000 12s 44.4v",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FIB-EDE52508",
+  "store": "AliExpress, Super man god stores",
+  "url": "https://www.aliexpress.com/item/1005011938108959.html",
+  "region": "CN",
+  "option": "10KM Fiber only",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FIB-EDE52508",
+  "store": "AliExpress, Super man god stores",
+  "url": "https://www.aliexpress.com/item/1005011938108959.html",
+  "region": "CN",
+  "option": "10KM Fiber with ground set",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FIB-574047AA",
+  "store": "AliExpress, Super man god stores",
+  "url": "https://www.aliexpress.com/item/1005011938108959.html",
+  "region": "CN",
+  "option": "5KM Fiber only",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FIB-81F7F9E8",
+  "store": "AliExpress, Super man god stores",
+  "url": "https://www.aliexpress.com/item/1005011938108959.html",
+  "region": "CN",
+  "option": "20KM Fiber only",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-62E9D9CC",
+  "store": "AliExpress, candidate listing, stock not yet confirmed",
+  "url": "https://www.aliexpress.com/item/1005011785470461.html",
+  "region": "CN",
+  "option": "MN6007 II KV160",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-62E9D9CC",
+  "store": "AliExpress, candidate listing, stock not yet confirmed",
+  "url": "https://www.aliexpress.com/item/1005012951123470.html",
+  "region": "CN",
+  "option": "MN6007 II KV160",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-447BFC9C",
+  "store": "AliExpress, Voltwing Hub Store",
+  "url": "https://www.aliexpress.com/item/1005011785193733.html",
+  "region": "CN",
+  "option": "KV170",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-MOT-447BFC9C",
+  "store": "AliExpress, Freaking RC Store",
+  "url": "https://www.aliexpress.com/item/1005007655596713.html",
+  "region": "CN",
+  "option": "KV170",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-PRP-19119DC4",
+  "store": "T-Motor store, listed product",
+  "url": "https://store.tmotor.com/product/polish-carbon-fiber-21x6_3-prop.html",
+  "region": "CN",
+  "option": "P21x6.3 pair",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-ESC-267D870E",
+  "store": "AliExpress, Uni Fly Parts Store",
+  "url": "https://www.aliexpress.com/item/1005012757404758.html",
+  "region": "CN",
+  "option": "XRotor Pro 80A HV V3",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FC-0B4208B4",
+  "store": "AliExpress, DIY-TechWorld Store",
+  "url": "https://www.aliexpress.com/item/1005009915297331.html",
+  "region": "CN",
+  "option": "Pixhawk6C PM02 M9N",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FC-0B4208B4",
+  "store": "AliExpress, DIY-TechWorld Store",
+  "url": "https://www.aliexpress.com/item/1005009915297331.html",
+  "region": "CN",
+  "option": "Pixhawk6C PM06 M10",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-BAT-8E704E78",
+  "store": "AliExpress, Agriculture Drone Store",
+  "url": "https://www.aliexpress.com/item/1005013283554860.html",
+  "region": "CN",
+  "option": "16000 12s 44.4v",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-CMP-B8568CE8",
+  "store": "AliExpress, Seeedstudio AI Hardware Store",
+  "url": "https://www.aliexpress.com/item/1005009437081815.html",
+  "region": "CN",
+  "option": "Super Developer Kit, limit 1 per customer",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ }
+]

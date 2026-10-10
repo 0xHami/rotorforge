@@ -1,0 +1,169 @@
+# Rotorforge engine — decisions register
+
+Rotorforge is a product of Kohi Research Corporation (KRC). This file is the spec the
+engine is built from. Every entry here was decided in conversation with Hamed Kohi on
+2026-10-08. Change the decision here first, then the code.
+
+## 1. Product and scope
+
+- Rotorforge = drone parts picker + workshop parts picker. Component ids are `RF-<CAT>-<hash>`.
+  Nothing carries the contractor's `KRC-` ids.
+- Layouts: **quad and hexa**. Penta removed. No automatic coaxial search: the engine upgrades
+  components to meet the lift and, if nothing in quad/hexa can do it, says so and stops.
+- **No caps on anything.** Not propeller size, not voltage, not mass, not payload, not range,
+  not battery. The only limits are physics and what the catalogue contains. "3–18 inch" is
+  only where catalogue population starts.
+- Off-the-shelf everything. The engine picks parts anyone can buy. FDM / CNC exist only as an
+  option for users who want in-house parts. Integrated powertrains (motor + ESC + prop sold as
+  one unit) are modelled as one component.
+- US market: USD, pre-tax prices, shipping estimated. The only store criterion is
+  "ships to the US". No political or origin filters. No regulatory layer in v1 (Remote ID and
+  similar remain optional catalogue components, nothing more).
+- Tiers, pricing, access control: out of scope now. The engine is private use for now.
+
+## 2. Control systems and missions
+
+- Four control systems: `radio_fpv` (training); `fibre_human`; `fibre_ai_ground` (same aircraft,
+  different ground kit); `autonomous_onboard` (GPS-denied). GPS is an optional component a user
+  may add, never a requirement. No GPS-autonomy class. Return-to-home is optional, not assumed.
+- Fibre carries data only. Aircraft flies on its own battery. The spool is aircraft mass that
+  pays out in flight (mass and CG both move). RF backup link for fibre break. A fibre kit is
+  spool + airborne transceiver + ground unit; its video/control interfaces are compatibility
+  fields. Lumenier kit catalogued first.
+- **Payload = cargo only.** Spool, compute, cameras, release servo, lights are aircraft mass,
+  itemised separately.
+- Cargo: mass required, dimensions optional (bay, landing-gear height, CG when given).
+- Range: round trip by default, one-way for fibre. Reserve at landing defaults to **10 %**,
+  user-adjustable; the engine shows the landing cell voltage that implies.
+- Motor-out tolerance is a requirement field; when set it forces hexa and the matching firmware
+  setup.
+- Environment: temperature and operating altitude are user inputs (defaults 25 °C, sea level).
+  Ceiling is computed from thrust margin at density altitude; a datasheet-stated component
+  altitude limit is respected when one exists.
+- Weather resistance: flags in v1, user-changeable. Sub-250 g: a toggle. Autonomy applies at
+  every size.
+- Policy table (admin-editable, no code change): 70 % derate of published max thrust, hover
+  throttle target 40–60 %, ESC headroom ≥ 25 %, battery C margin, tip clearance ≥ 10 % of prop
+  diameter. Defaults live in `catalog_data/policy/default.json`.
+- **Margins are defaults, not limits.** Every build runs under a margin profile —
+  `conservative` (the defaults), `standard`, or `minimal` (expendable one-way missions, test
+  platforms, cost-driven designs) — and the user may override any user-adjustable policy value
+  for that build inside its allowed range (a thrust-to-weight floor below 1.15 is refused: it
+  cannot hover with authority). The physics never changes; only the reserve of authority does.
+  Every result records the margins it was computed with next to the defaults, every build with
+  non-default margins says so first, and a refusal names the less conservative profile under
+  which the request would pass, if one exists. The user decides; the engine shows the cost.
+- **Margins follow the design lifetime and the mission profile.** `design_life_flights`
+  (None = reusable; 1 = single-flight), `pack_reused`, `hover_share`, `precision_landing` and
+  `gust_ms` are inputs. A single-flight airframe keeps only the per-flight thermal limit (a
+  motor's rating is quoted for 60–180 s; the policy curve gives the safe fraction for a flight
+  of N minutes), drops the cumulative-life cap and the ESC life headroom, and defaults the
+  landing reserve to the single-flight value when the pack is not reused. A transit mission
+  (small hover share, no precision landing) is held to the take-off floor instead of the
+  gusty-hover floor, and every mission is checked for cruise authority: derated max thrust
+  against the thrust needed at cruise airspeed plus gust. All derived values and their origin
+  are recorded on the result.
+- Confidence: Monte Carlo over graded inputs. Builds shown with a red flag below 60 %,
+  refused below 40 %. The English explanation is written by the LLM *from* the numeric
+  breakdown, never the reverse.
+- Results: best build plus the other feasible configurations with their numbers.
+- Firmware: Betaflight for training; ArduPilot for cargo and autonomy (motor-out handling,
+  MAVLink offboard, scripting). Parameter sets generated for both; SITL for drone-side
+  software tests.
+
+## 3. Three modes, one engine
+
+- Mode 1: profiles load default requirement sets.
+- Mode 2: fields recalculated live as the user types (price, parts, compatibility) with
+  structured refusals: the constraint, what was asked, what is possible, the smallest class
+  that can.
+- Mode 3: the LLM reads the requirement schema, asks for what is missing, fills every field,
+  tells the user what can and cannot be done from the engine's real feasibility data, and can
+  revise fields. It never computes, never picks a part, never touches engine code.
+  Anthropic API by default, deterministic template fallback.
+- All three use one `RequirementSet` schema and one engine entry point. `feasibility()` on
+  partial inputs serves Mode 2 and Mode 3.
+
+## 4. Objectives, budget, outputs
+
+- Default objective **best reliable parts**; alternative **cheap parts** (minimum landed cost
+  above a reliability floor). Budget is a hard constraint covering aircraft, ground kit and
+  workshop, user chooses which are included; infeasible → say so, show the cheapest reliable
+  price and what to relax.
+- Reliability is not brand tiers. Computed per component from: completeness of the
+  manufacturer's own published data, independent test coverage, aggregated store ratings and
+  review volume across listings, warranty/support presence, margin to limits in this build,
+  sourcing depth.
+- Three BOM buckets: aircraft / pilot or ground-station kit / fleet-shared; user views one or all.
+- Batch: N aircraft; workshop sized from variables (default one technician, off-the-shelf
+  tools; user increases technicians and throughput). The contractor's workshop list is seed
+  data only.
+- Every output buildable by anyone without us: BOM with listings, wiring, placement and CG
+  drawing, firmware parameters, build guide, drone-side software with unit tests and SITL,
+  confidence score with explanation.
+- Visual: a 3D view of the finished build with every component labelled and dimensioned.
+- Spares: no invented failure rates. Battery count computed from the sortie schedule and
+  charge time; props treated as consumables at a user-set rate; everything else 0 unless the
+  user sets it.
+
+## 5. Data
+
+- Two layers: one authoritative **spec record** per component; any number of **store
+  listings** attached.
+- Reliable source = the manufacturer's own documentation, or a professional database (paid or
+  free) that publishes real specified or measured data — eCalc included under private use.
+  Not reliable: anything else (reseller spec copies, forums, video, memory, conversation).
+- Extraction is automated from any format the source uses (HTML, PDF, image, .dat, calculator
+  UI) and parsed to JSON. **Every field records its source link and derivation method and
+  date.** Each source carries a licence flag (`private_use` / `commercial_ok`) so a public
+  Rotorforge can exclude what it must.
+- Nothing enters from conversation: not Hamed's word, not Rahibe's, not his files. The
+  contractor's 73 components come in as *unsourced candidates* and every field is re-sourced;
+  only sourced fields enter the catalogue.
+- No human verification step. Automated validation instead: schema and unit checks, physical
+  plausibility checks, cross-source agreement where two sources cover the same part. A conflict
+  excludes the part from "best reliable" until the data resolves it.
+- No measured data exists yet (nothing was built). Calibration comes from independent benches.
+  Thrust-stand import format designed now for later.
+- Scrapers run on KRC machines (the build sandbox cannot reach manufacturer or store sites).
+
+## 6. Stack
+
+- Python 3.12+, numpy/scipy. `rotorforge_engine` is a pure package with no web dependency.
+- FastAPI (async) with WebSockets for Mode 2. SQLAlchemy 2 async + Alembic. SQLite and
+  Postgres both; tests run on both. Pydantic v2 schemas shared by the API, the engine inputs
+  and the Mode 3 tool definitions.
+- Server-rendered pages with Vue 3 components mounted per page, Tailwind, Vite. Not a SPA.
+- Docker Compose for dev. pytest.
+- Acceptance tests: the six aircraft (3", 5", 7" trainers; fibre-human; fibre-AI; autonomous)
+  at Hamed's stated numbers, the contractor's seven example requests, plus refusals.
+
+## 7. Facts recorded so they are not surprises
+
+- A 4-in-1 ESC drives four motors; hexa needs six ESC channels and a flight controller with
+  ≥ 6 motor outputs. Checked by the engine.
+- Without GPS a failsafe cannot return home: on fibre break the aircraft goes to the RF backup
+  link; if that is gone too it lands where it is (rangefinder + optical flow hold).
+- Heavy lift wants LiPo or semi-solid packs; Li-ion wins on endurance but not on current.
+- Manufacturer peak thrust is a bench number; the derate in the policy table is what makes a
+  3-inch trainer and a 21-inch cargo platform comparable.
+
+## 8. Amendments made during milestone 1 (within the decisions above)
+
+- Pack mass fraction sanity limit (policy `max_pack_mass_fraction` 0.70); frame takeoff rating estimated from wheelbase when the manufacturer states none (policy `frame_mtow_*`).
+- Pack discharge check: continuous rating against hover draw with margin; burst rating against the thrust the mission demands (the policy TWR floor); full throttle above the pack's burst is a WARN ("pack-limited"), not a FAIL.
+- Regulated-rail overload is a WARN naming the regulator to add (auto-adding a regulator component is roadmap item ENG-054).
+- Refusal constraint priority: thrust → pack power → range → endurance → budget; a joint `payload_and_range` refusal when the cargo can be lifted but the energy for the mission cannot also be carried.
+- `REQUIRED_FIELDS` per category: a record must carry its category's minimum fields, sourced, to pass the gate.
+- Component ids `RF-<CAT>-<hash8>` allow hyphens in the hash part.
+- three.js r160 (MIT) is vendored so the 3D visual works offline.
+- 2026-10-09: margin profiles (`conservative` / `standard` / `minimal`) and per-build
+  `margin_overrides` added to `RequirementSet`; `Policy.user_adjustable`, `override_limits`,
+  `effective()`; `MarginsUsed` on every Build and Refusal; refusals report
+  `passes_under_profile`. Owner's instruction: defaults from the policy, user may modify.
+- 2026-10-09: design-lifetime and mission-profile margins (`rotorforge_engine/margins.py`):
+  `design_life_flights`, `pack_reused`, `hover_share`, `precision_landing`, `gust_ms`;
+  policy values `min_twr_transit`, `min_cruise_authority`, `hover_share_threshold`,
+  `hover_share_default`, `gust_factor`, `single_flight_reserve_pct`,
+  `thermal_fraction_by_minutes`, `esc_headroom_single_flight`; new `cruise_authority`
+  check on every build; `MarginsUsed.derived` on every result.

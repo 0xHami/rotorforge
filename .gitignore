@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# virtual environments
+.venv/
+venv/
+env/
+
+# test and tool caches
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.mypy_cache/
+.ruff_cache/
+
+# local configuration and secrets
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# databases (SQLite dev profile, 14_DEPLOYMENT)
+*.db
+*.sqlite
+*.sqlite3
+
+# raw captures from ingestion: verbatim fetched pages, large, never committed
+catalog_data/raw/
+
+# generated outputs
+visual_demo.html
+*.log
+
+# front end build artefacts (milestone 5)
+node_modules/
+rotorforge_web/static/
+.vite/
+
+# editors and OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

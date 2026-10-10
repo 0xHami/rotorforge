@@ -1,0 +1,446 @@
+"""Component spec records: one authoritative record per part.
+
+Store listings are a separate layer (`listings.py`). Spec fields are plain typed
+values so the physics code stays simple; `provenance` maps every spec field name to
+its `FieldProvenance`. `is_sourced()` is the gate the engine applies before a part
+may appear in a build.
+"""
+from __future__ import annotations
+
+from enum import Enum
+from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator
+
+from .provenance import FieldProvenance, PublisherClass
+
+
+class Category(str, Enum):
+    MOTOR = "motor"
+    PROPELLER = "propeller"
+    POWERTRAIN = "powertrain"  # integrated motor + ESC (+ prop) unit
+    ESC = "esc"
+    FLIGHT_CONTROLLER = "flight_controller"
+    STACK = "stack"  # FC + ESC sold as one unit
+    FRAME = "frame"
+    BATTERY = "battery"
+    RECEIVER = "receiver"
+    VTX = "vtx"
+    CAMERA = "camera"
+    ANTENNA = "antenna"
+    FIBRE_KIT = "fibre_kit"
+    COMPUTE = "compute"
+    SENSOR = "sensor"
+    GPS = "gps"
+    RELEASE = "release"  # servo cargo release
+    PDB = "pdb"
+    RADIO = "radio"  # handset (ground kit)
+    GOGGLES = "goggles"  # or monitor (ground kit)
+    GROUND_COMPUTER = "ground_computer"  # AI ground station (ground kit)
+    CHARGER = "charger"  # fleet-shared
+    MISC = "misc"
+
+
+class Dims(BaseModel):
+    """Bounding dimensions in mm (length, width, height)."""
+
+    l_mm: float
+    w_mm: float
+    h_mm: float
+
+
+class ThrustPoint(BaseModel):
+    throttle_pct: float | None = None
+    thrust_g: float
+    current_a: float | None = None
+    power_w: float | None = None
+    rpm: float | None = None
+    voltage_v: float | None = None
+    efficiency_g_w: float | None = None
+
+
+class ThrustTable(BaseModel):
+    """A published or measured thrust table for one motor + prop + voltage."""
+
+    voltage_v: float
+    prop_diameter_in: float
+    prop_pitch_in: float | None = None
+    prop_blades: int = 2
+    prop_name: str | None = None
+    points: list[ThrustPoint]
+    provenance: FieldProvenance
+
+    @model_validator(mode="after")
+    def _non_empty(self) -> "ThrustTable":
+        if not self.points:
+            raise ValueError("thrust table needs at least one point")
+        return self
+
+
+class PropMount(str, Enum):
+    SHAFT_5MM = "shaft_5mm"  # M5 nut on a 5 mm shaft
+    SHAFT_1_5MM = "shaft_1.5mm"
+    T_MOUNT = "t_mount"  # M2 screws, 1404-class
+    M6_BOLT = "m6_bolt"  # folding-prop clamp bolts
+    M8_BOLT = "m8_bolt"
+    CLAMP = "clamp"  # integrated powertrain clamp
+
+
+class ComponentBase(BaseModel):
+    id: str = Field(..., pattern=r"^RF-[A-Z]+-[A-Za-z0-9-]+$")
+    category: Category
+    brand: str
+    mpn: str
+    name: str
+    mass_g: float | None = None
+    dims: Dims | None = None
+    provenance: dict[str, FieldProvenance] = Field(default_factory=dict)
+    # Reliability inputs that live on the spec record (listing-side inputs are aggregated
+    # at load time from the listing layer).
+    datasheet_url: str | None = None
+    warranty_months: int | None = None
+    independent_tests: int = 0  # number of professional-database tests covering this part
+    source_conflict: bool = False  # two reliable sources disagree on a field
+    notes: str | None = None
+
+    def spec_fields(self) -> dict[str, object]:
+        """Non-null spec fields that must carry provenance."""
+        skip = {
+            "id", "category", "brand", "mpn", "name", "provenance", "datasheet_url",
+            "warranty_months", "independent_tests", "source_conflict", "notes",
+        }
+        return {k: v for k, v in self.model_dump().items() if k not in skip and v is not None and v != [] and v != {}}
+
+    def unsourced_fields(self, publisher_of: dict[str, PublisherClass]) -> list[str]:
+        """Fields with no provenance, or provenance from a non-reliable publisher."""
+        from .provenance import is_reliable
+
+        bad: list[str] = []
+        for k in self.spec_fields():
+            p = self.provenance.get(k)
+            if p is None:
+                bad.append(k)
+                continue
+            pc = publisher_of.get(p.source_id)
+            if pc is None or not is_reliable(pc):
+                bad.append(k)
+        return bad
+
+    def is_sourced(self, publisher_of: dict[str, PublisherClass]) -> bool:
+        """Sourced = the category's minimum fields are present and every present field is reliably sourced."""
+        present = self.spec_fields()
+        for req in REQUIRED_FIELDS.get(self.category, ["mass_g"]):
+            if req not in present:
+                return False
+        return not self.unsourced_fields(publisher_of)
+
+
+# Minimum fields a record must carry (sourced) before it may take part in a build.
+REQUIRED_FIELDS: dict[Category, list[str]] = {
+    Category.MOTOR: ["kv", "mass_g", "cells_min", "cells_max"],
+    Category.PROPELLER: ["diameter_in", "pitch_in", "blades"],
+    Category.POWERTRAIN: ["mass_g", "cells_min", "cells_max"],
+    Category.ESC: ["cont_current_a", "channels"],
+    Category.FLIGHT_CONTROLLER: ["mass_g"],
+    Category.STACK: ["mass_g"],
+    Category.FRAME: ["arms", "wheelbase_mm", "max_prop_in", "mass_g"],
+    Category.BATTERY: ["chemistry", "cells", "capacity_mah", "mass_g"],
+    Category.RECEIVER: ["protocol", "band_mhz", "mass_g"],
+    Category.VTX: ["system", "mass_g"],
+    Category.CAMERA: ["system", "mass_g"],
+    Category.ANTENNA: ["connector", "mass_g"],
+    Category.FIBRE_KIT: ["length_m", "spool_mass_g"],
+    Category.COMPUTE: ["power_w_typ", "mass_g"],
+    Category.SENSOR: ["kind", "mass_g"],
+    Category.GPS: ["mass_g"],
+    Category.RELEASE: ["rated_load_kg", "mass_g"],
+    Category.PDB: ["cont_current_a", "cells_max", "mass_g"],
+    Category.RADIO: ["protocol"],
+    Category.GOGGLES: ["protocol"],
+    Category.GROUND_COMPUTER: ["power_w"],
+    Category.CHARGER: ["cells_max"],
+    Category.MISC: ["mass_g"],
+}
+
+
+class Motor(ComponentBase):
+    category: Literal[Category.MOTOR] = Category.MOTOR
+    kv: float
+    rm_ohm: float | None = Field(None, description="Equivalent DC resistance used in V = E + I*Rm")
+    io_a: float | None = Field(None, description="No-load current at io_at_v")
+    io_at_v: float | None = None
+    max_current_a: float | None = None
+    max_power_w: float | None = None
+    cells_min: int | None = None
+    cells_max: int | None = None
+    stator_dia_mm: float | None = None
+    stator_len_mm: float | None = None
+    shaft_mm: float | None = None
+    mount_patterns: list[str] = Field(default_factory=list, description='e.g. ["16x16", "19x19"]')
+    mount_screw: str | None = Field(None, description="M2 / M3 / M4")
+    prop_mount: PropMount | None = None
+    prop_min_in: float | None = None
+    prop_max_in: float | None = None
+    max_altitude_m: float | None = None
+    thrust_tables: list[ThrustTable] = Field(default_factory=list)
+
+
+class Propeller(ComponentBase):
+    category: Literal[Category.PROPELLER] = Category.PROPELLER
+    diameter_in: float
+    pitch_in: float
+    blades: int = 2
+    mass_g_each: float | None = None
+    mount: PropMount | None = None
+    bore_mm: float | None = None
+    material: str | None = None
+    # Static aerodynamic coefficients (SI, n in rev/s): T = ct0*rho*n^2*D^4, P = cp0*rho*n^3*D^5.
+    ct0: float | None = None
+    cp0: float | None = None
+    # Optional advance-ratio curves (e.g. from APC PER3 files): parallel lists.
+    j_curve: list[float] | None = None
+    ct_curve: list[float] | None = None
+    cp_curve: list[float] | None = None
+    units_per_pack: int = 1
+
+
+class Battery(ComponentBase):
+    category: Literal[Category.BATTERY] = Category.BATTERY
+    chemistry: Literal["lipo", "lihv", "liion", "semisolid", "life"]
+    cells: int
+    capacity_mah: float
+    c_rating_cont: float | None = None
+    c_rating_burst: float | None = None
+    ir_mohm_per_cell: float | None = None
+    v_nom_per_cell: float | None = None
+    v_max_per_cell: float | None = None
+    v_min_per_cell: float | None = None
+    connector: str | None = None  # XT30 / XT60 / XT90 / AS150 / XT150 / EC5 ...
+    cycle_life: int | None = None
+    hazmat_class: str | None = None  # UN3480
+    max_altitude_m: float | None = None
+
+
+class BECOutput(BaseModel):
+    voltage_v: float
+    current_a: float
+
+
+class ESC(ComponentBase):
+    category: Literal[Category.ESC] = Category.ESC
+    channels: int = 1
+    cont_current_a: float  # per channel
+    burst_current_a: float | None = None
+    cells_min: int | None = None
+    cells_max: int | None = None
+    protocols: list[str] = Field(default_factory=list)  # DShot600, PWM, OneShot ...
+    firmware: str | None = None  # BLHeli_32, AM32, proprietary
+    bec: list[BECOutput] = Field(default_factory=list)
+    mount_mm: str | None = None  # "30.5x30.5", "20x20", None for standalone
+    telemetry: bool | None = None
+    input_connector: str | None = None
+
+
+class FlightController(ComponentBase):
+    category: Literal[Category.FLIGHT_CONTROLLER] = Category.FLIGHT_CONTROLLER
+    mount_mm: str | None = None
+    mcu: str | None = None
+    imus: list[str] = Field(default_factory=list)
+    uarts: int | None = None
+    motor_outputs: int | None = None
+    firmware_support: list[str] = Field(default_factory=list)  # betaflight, inav, ardupilot, px4
+    offboard_capable: bool | None = None  # accepts MAVLink position/velocity commands
+    cells_min: int | None = None
+    cells_max: int | None = None
+    bec: list[BECOutput] = Field(default_factory=list)
+    has_baro: bool | None = None
+    has_osd: bool | None = None
+    has_blackbox: bool | None = None
+    can_ports: int | None = None
+    power_w: float | None = None
+
+
+class Stack(ComponentBase):
+    """Flight controller + ESC sold together."""
+
+    category: Literal[Category.STACK] = Category.STACK
+    fc: FlightController
+    esc: ESC
+
+
+class Powertrain(ComponentBase):
+    """Integrated motor + ESC (+ prop) unit, e.g. Hobbywing X-series."""
+
+    category: Literal[Category.POWERTRAIN] = Category.POWERTRAIN
+    motor: Motor
+    esc: ESC
+    prop: Propeller | None = None
+    tube_diameter_mm: float | None = None  # arm tube clamp size
+    cells_min: int | None = None
+    cells_max: int | None = None
+
+
+class Frame(ComponentBase):
+    category: Literal[Category.FRAME] = Category.FRAME
+    arms: int  # 4 or 6
+    wheelbase_mm: float
+    max_prop_in: float
+    material: str | None = None
+    arm_thickness_mm: float | None = None
+    arm_tube_diameter_mm: float | None = None
+    motor_mount_patterns: list[str] = Field(default_factory=list)
+    stack_mounts: list[str] = Field(default_factory=list)
+    camera_width_mm: float | None = None
+    battery_bay: Dims | None = None
+    max_takeoff_mass_g: float | None = None
+    payload_rails: bool | None = None
+    folding: bool | None = None
+
+
+class Receiver(ComponentBase):
+    category: Literal[Category.RECEIVER] = Category.RECEIVER
+    protocol: str  # ELRS, CRSF (TBS), SBUS ...
+    band_mhz: float  # 2400 or 915
+    output_protocol: str | None = None  # CRSF / SBUS
+    antenna: str | None = None
+    power_w: float | None = None
+
+
+class VTX(ComponentBase):
+    category: Literal[Category.VTX] = Category.VTX
+    system: Literal["analog", "dji", "walksnail", "hdzero"]
+    band_mhz: float = 5800
+    power_mw_max: float | None = None
+    antenna_connector: str | None = None  # MMCX, u.FL, SMA
+    cells_max: int | None = None  # direct pack voltage limit; None = needs regulated supply
+    input_v_min: float | None = None
+    input_v_max: float | None = None
+    power_w: float | None = None
+    camera_interface: str | None = None  # CVBS, digital-unit camera
+
+
+class Camera(ComponentBase):
+    category: Literal[Category.CAMERA] = Category.CAMERA
+    system: Literal["analog", "dji", "walksnail", "hdzero", "mipi", "usb", "ethernet"]
+    body_width_mm: float | None = None
+    shutter: Literal["global", "rolling"] | None = None
+    resolution: str | None = None
+    power_w: float | None = None
+    interface: str | None = None
+
+
+class Antenna(ComponentBase):
+    category: Literal[Category.ANTENNA] = Category.ANTENNA
+    connector: str
+    band_mhz: float
+    polarisation: str | None = None
+
+
+class FibreKit(ComponentBase):
+    category: Literal[Category.FIBRE_KIT] = Category.FIBRE_KIT
+    length_m: float
+    spool_mass_g: float  # airborne spool incl. canister
+    airborne_unit_mass_g: float | None = None
+    fibre_g_per_m: float | None = None
+    video_in: list[str] = Field(default_factory=list)  # CVBS, HDMI, IP
+    control_out: list[str] = Field(default_factory=list)  # SBUS, CRSF, PPM
+    input_v_min: float | None = None
+    input_v_max: float | None = None
+    airborne_power_w: float | None = None
+    ground_video_out: list[str] = Field(default_factory=list)
+    ground_control_in: list[str] = Field(default_factory=list)
+    ground_unit_mass_g: float | None = None
+
+
+class Compute(ComponentBase):
+    category: Literal[Category.COMPUTE] = Category.COMPUTE
+    model: str | None = None
+    tops: float | None = None
+    ram_gb: float | None = None
+    power_w_typ: float
+    power_w_max: float | None = None
+    input_v_min: float | None = None
+    input_v_max: float | None = None
+    csi_ports: int | None = None
+    usb_ports: int | None = None
+    uarts: int | None = None
+
+
+class Sensor(ComponentBase):
+    category: Literal[Category.SENSOR] = Category.SENSOR
+    kind: Literal["rangefinder", "optical_flow", "depth_camera", "compass", "airspeed", "other"]
+    interface: str | None = None  # UART, I2C, CAN, USB
+    range_m: float | None = None
+    power_w: float | None = None
+
+
+class GPS(ComponentBase):
+    category: Literal[Category.GPS] = Category.GPS
+    constellations: list[str] = Field(default_factory=list)
+    has_compass: bool | None = None
+    interface: str | None = None
+    power_w: float | None = None
+
+
+class Release(ComponentBase):
+    category: Literal[Category.RELEASE] = Category.RELEASE
+    rated_load_kg: float
+    stall_current_a: float | None = None
+    voltage_v: float | None = None
+
+
+class PDB(ComponentBase):
+    category: Literal[Category.PDB] = Category.PDB
+    cont_current_a: float
+    cells_max: int
+    bec: list[BECOutput] = Field(default_factory=list)
+
+
+class GroundItem(ComponentBase):
+    """Radio handset, goggles/monitor, ground computer, charger: ground kit and fleet gear."""
+
+    category: Literal[
+        Category.RADIO, Category.GOGGLES, Category.GROUND_COMPUTER, Category.CHARGER, Category.MISC
+    ]
+    protocol: str | None = None  # radio: ELRS/CRSF; goggles: analog/dji/...
+    cells_max: int | None = None  # charger
+    power_w: float | None = None
+    channels: int | None = None
+
+
+Component = (
+    Motor | Propeller | Powertrain | ESC | FlightController | Stack | Frame | Battery
+    | Receiver | VTX | Camera | Antenna | FibreKit | Compute | Sensor | GPS | Release | PDB
+    | GroundItem
+)
+
+CATEGORY_MODEL: dict[Category, type[ComponentBase]] = {
+    Category.MOTOR: Motor,
+    Category.PROPELLER: Propeller,
+    Category.POWERTRAIN: Powertrain,
+    Category.ESC: ESC,
+    Category.FLIGHT_CONTROLLER: FlightController,
+    Category.STACK: Stack,
+    Category.FRAME: Frame,
+    Category.BATTERY: Battery,
+    Category.RECEIVER: Receiver,
+    Category.VTX: VTX,
+    Category.CAMERA: Camera,
+    Category.ANTENNA: Antenna,
+    Category.FIBRE_KIT: FibreKit,
+    Category.COMPUTE: Compute,
+    Category.SENSOR: Sensor,
+    Category.GPS: GPS,
+    Category.RELEASE: Release,
+    Category.PDB: PDB,
+    Category.RADIO: GroundItem,
+    Category.GOGGLES: GroundItem,
+    Category.GROUND_COMPUTER: GroundItem,
+    Category.CHARGER: GroundItem,
+    Category.MISC: GroundItem,
+}
+
+
+def parse_component(data: dict) -> ComponentBase:
+    cat = Category(data["category"])
+    return CATEGORY_MODEL[cat].model_validate(data)

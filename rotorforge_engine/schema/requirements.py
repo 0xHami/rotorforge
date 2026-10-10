@@ -1,0 +1,170 @@
+"""The one requirements schema used by all three modes (DECISIONS.md §3).
+
+Mode 1 loads a profile (a saved RequirementSet). Mode 2 edits fields live. Mode 3
+lets the LLM fill fields through tool calls. The engine only ever sees a
+RequirementSet. Field descriptions are written for the LLM and the UI alike.
+"""
+from __future__ import annotations
+
+from enum import Enum
+
+from pydantic import BaseModel, Field, model_validator
+
+
+class ControlSystem(str, Enum):
+    RADIO_FPV = "radio_fpv"
+    FIBRE_HUMAN = "fibre_human"
+    FIBRE_AI_GROUND = "fibre_ai_ground"
+    AUTONOMOUS_ONBOARD = "autonomous_onboard"
+
+
+class MissionClass(str, Enum):
+    TRAINING = "training"
+    CARGO = "cargo"
+    AUTONOMOUS = "autonomous"
+
+
+class Layout(str, Enum):
+    AUTO = "auto"
+    QUAD = "quad"
+    HEXA = "hexa"
+
+
+class Wind(str, Enum):
+    CALM = "calm"  # < 5 m/s
+    MODERATE = "moderate"  # 5-10 m/s
+    STRONG = "strong"  # > 10 m/s
+
+
+class Objective(str, Enum):
+    BEST_RELIABLE = "best_reliable"
+    CHEAP = "cheap"
+
+
+class VideoSystem(str, Enum):
+    AUTO = "auto"
+    ANALOG = "analog"
+    DIGITAL = "digital"
+
+
+class CargoDims(BaseModel):
+    l_mm: float
+    w_mm: float
+    h_mm: float
+
+
+class MarginProfile(str, Enum):
+    CONSERVATIVE = "conservative"  # the policy defaults: margins for a recoverable aircraft flown near people
+    STANDARD = "standard"  # a careful builder's margins
+    MINIMAL = "minimal"  # expendable one-way missions, test platforms, cost-driven designs
+
+
+class BudgetScope(BaseModel):
+    aircraft: bool = True
+    ground_kit: bool = False
+    workshop: bool = False
+
+
+class RequirementSet(BaseModel):
+    # --- what it is ---------------------------------------------------------------
+    control_system: ControlSystem | None = Field(
+        None, description="How the aircraft is controlled. Decides the avionics the build must carry."
+    )
+    mission_class: MissionClass | None = Field(
+        None, description="training, cargo or autonomous. Derived from control_system if omitted."
+    )
+    layout: Layout = Field(Layout.AUTO, description="quad, hexa, or let the engine decide.")
+
+    # --- what it must do ----------------------------------------------------------
+    payload_kg: float = Field(0.0, ge=0, description="Cargo mass only, beyond the aircraft's own parts.")
+    cargo_dims: CargoDims | None = Field(None, description="Optional cargo box size for bay and CG.")
+    range_km: float | None = Field(None, ge=0, description="Distance the mission covers. Round trip unless one_way.")
+    endurance_min: float | None = Field(None, ge=0, description="Time in the air required, hover-equivalent.")
+    one_way: bool | None = Field(None, description="True for one-way missions. Defaults to True on fibre.")
+    cruise_speed_kmh: float | None = Field(None, gt=0, description="Cruise speed. Engine default by class if omitted.")
+    wind: Wind = Field(Wind.MODERATE, description="Wind the aircraft must work in; sets the thrust margin.")
+    motor_out_tolerance: bool = Field(False, description="Must survive one motor failure. Forces hexa.")
+    reserve_pct: float = Field(10.0, ge=0, le=50, description="Battery remaining at landing, percent.")
+    fibre_length_km: float | None = Field(None, gt=0, description="Spool length for fibre control systems.")
+    sub_250g: bool = Field(False, description="All-up mass must stay under 250 g.")
+    video_system: VideoSystem = Field(VideoSystem.AUTO, description="analog, digital, or engine choice.")
+    needs_gps: bool = Field(False, description="GPS is optional; set true to include one.")
+    ip_rated: bool = Field(False, description="Flag: weather resistance wanted (v1: flag only).")
+
+    # --- environment ----------------------------------------------------------------
+    altitude_m: float = Field(0.0, ge=-500, description="Operating altitude above sea level, metres.")
+    temperature_c: float = Field(25.0, description="Air temperature, degrees C.")
+
+    # --- pins (user may force a value the engine would otherwise choose) -------------
+    prop_size_in: float | None = Field(None, gt=0, description="Force a propeller diameter.")
+    cells: int | None = Field(None, gt=0, description="Force a battery cell count.")
+    max_dimension_mm: float | None = Field(None, gt=0, description="Optional user limit on motor-to-motor span.")
+
+    # --- design lifetime and mission profile (margins are derived from these) ----------
+    design_life_flights: int | None = Field(None, ge=1, description="How many flights the airframe must survive. None = reusable for years (default). 1 = single-flight aircraft: cumulative heat and pack cycle life stop mattering and the margins that protect them are released.")
+    pack_reused: bool | None = Field(None, description="Whether the pack is recharged and flown again. Defaults to False for a single-flight aircraft, True otherwise. A pack that is never recharged can be run to a lower reserve.")
+    hover_share: float | None = Field(None, ge=0, le=1, description="Share of the mission flown at hover or low speed. Default by mission class. A transit mission (small share, no precision landing) needs take-off and cruise authority, not gusty-hover authority.")
+    precision_landing: bool = Field(True, description="The mission ends with a controlled hover and landing on a target. Set False when the aircraft releases at speed or lands without precision.")
+    gust_ms: float | None = Field(None, ge=0, description="Gust airspeed added to cruise for the cruise-authority check. Default: wind speed x policy gust factor.")
+
+    # --- margins: defaults from the policy table; the user may change them per build ---
+    margin_profile: MarginProfile = Field(
+        MarginProfile.CONSERVATIVE,
+        description="Margin regime for this build: conservative (default), standard, or minimal (expendable one-way, test platforms, cost-driven). Lower margins never change the physics, only how much authority the aircraft keeps in reserve.",
+    )
+    margin_overrides: dict[str, float | str] = Field(
+        default_factory=dict,
+        description="Per-build overrides of adjustable policy values, e.g. {'thrust_derate': 0.85, 'min_twr_moderate': 1.6}. Keys and ranges are validated against the policy's user_adjustable list.",
+    )
+
+    # --- money and quantity ---------------------------------------------------------
+    objective: Objective = Field(Objective.BEST_RELIABLE, description="best_reliable (default) or cheap.")
+    budget_usd: float | None = Field(None, gt=0, description="Hard budget in USD.")
+    budget_scope: BudgetScope = Field(default_factory=BudgetScope)
+    quantity: int = Field(1, ge=1, description="Number of aircraft to build.")
+    sorties_per_day: int = Field(1, ge=1, description="Flights per day per aircraft; sizes battery count.")
+    technicians: int = Field(1, ge=1, description="Workshop sizing: people building in parallel.")
+
+    @model_validator(mode="after")
+    def _derive(self) -> "RequirementSet":
+        if self.control_system is not None and self.mission_class is None:
+            self.mission_class = {
+                ControlSystem.RADIO_FPV: MissionClass.TRAINING,
+                ControlSystem.FIBRE_HUMAN: MissionClass.CARGO,
+                ControlSystem.FIBRE_AI_GROUND: MissionClass.CARGO,
+                ControlSystem.AUTONOMOUS_ONBOARD: MissionClass.AUTONOMOUS,
+            }[self.control_system]
+        if self.one_way is None:
+            self.one_way = self.control_system in (ControlSystem.FIBRE_HUMAN, ControlSystem.FIBRE_AI_GROUND)
+        if self.pack_reused is None:
+            self.pack_reused = not (self.design_life_flights == 1)
+        if self.motor_out_tolerance and self.layout == Layout.QUAD:
+            raise ValueError("motor_out_tolerance requires hexa; a quad cannot survive a motor failure")
+        return self
+
+    @property
+    def single_flight(self) -> bool:
+        return self.design_life_flights == 1
+
+    def reserve_was_set(self) -> bool:
+        return "reserve_pct" in self.model_fields_set
+
+    def is_fibre(self) -> bool:
+        return self.control_system in (ControlSystem.FIBRE_HUMAN, ControlSystem.FIBRE_AI_GROUND)
+
+    def missing_fields(self) -> list[str]:
+        """Fields that must be filled before a build can run (Mode 3 asks for these)."""
+        missing: list[str] = []
+        if self.control_system is None:
+            missing.append("control_system")
+            return missing
+        if self.mission_class in (MissionClass.CARGO,) and self.range_km is None and self.endurance_min is None:
+            missing.append("range_km or endurance_min")
+        if self.is_fibre() and self.fibre_length_km is None:
+            missing.append("fibre_length_km")
+        return missing
+
+
+def schema_for_llm() -> dict:
+    """JSON schema with descriptions, for the Mode 3 tool definition."""
+    return RequirementSet.model_json_schema()

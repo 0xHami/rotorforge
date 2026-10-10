@@ -1,0 +1,173 @@
+"""Automated plausibility validation: the replacement for human verification (DECISIONS.md §5).
+
+Every candidate record is checked for internal consistency against physics and
+against other sources of the same part. A failing record is not deleted; it is
+flagged, excluded from "best reliable", and listed with the reason.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+from ..schema import Battery, Category, ComponentBase, Frame, Motor, Propeller
+from ..geometry import min_wheelbase_mm
+
+G = 9.80665
+RHO = 1.225
+
+
+@dataclass
+class Finding:
+    component_id: str
+    severity: str  # "error" | "warn" | "info"
+    check: str
+    detail: str
+
+
+@dataclass
+class ValidationReport:
+    findings: list[Finding] = field(default_factory=list)
+
+    def add(self, cid: str, sev: str, check: str, detail: str) -> None:
+        self.findings.append(Finding(cid, sev, check, detail))
+
+    def errors(self, cid: str | None = None) -> list[Finding]:
+        return [f for f in self.findings if f.severity == "error" and (cid is None or f.component_id == cid)]
+
+    def summary(self) -> dict:
+        return {"errors": sum(1 for f in self.findings if f.severity == "error"),
+                "warnings": sum(1 for f in self.findings if f.severity == "warn"),
+                "infos": sum(1 for f in self.findings if f.severity == "info")}
+
+
+def validate_motor(m: Motor, rep: ValidationReport) -> None:
+    if m.kv <= 0 or m.kv > 20000:
+        rep.add(m.id, "error", "kv_range", f"KV {m.kv} is outside any real motor")
+    if m.mass_g is not None and (m.mass_g < 1 or m.mass_g > 5000):
+        rep.add(m.id, "error", "mass_range", f"mass {m.mass_g} g is implausible for a multirotor motor")
+    if m.cells_min and m.cells_max and m.cells_min > m.cells_max:
+        rep.add(m.id, "error", "cells_order", "cells_min exceeds cells_max")
+    if m.max_power_w and m.max_current_a and m.cells_max:
+        v = m.cells_max * 4.2
+        if m.max_power_w > v * m.max_current_a * 1.15:
+            rep.add(m.id, "warn", "power_vs_current", f"max power {m.max_power_w} W exceeds V x I at full charge ({v*m.max_current_a:.0f} W)")
+    if m.rm_ohm is not None and (m.rm_ohm <= 0 or m.rm_ohm > 5):
+        rep.add(m.id, "error", "rm_range", f"Rm {m.rm_ohm} ohm: check milliohm/ohm units")
+    for t in m.thrust_tables:
+        pts = sorted(t.points, key=lambda p: p.thrust_g)
+        if any(p.thrust_g <= 0 for p in pts):
+            rep.add(m.id, "error", "table_nonpositive", f"thrust table at {t.voltage_v} V has non-positive thrust")
+        cur = [p.current_a for p in pts if p.current_a is not None]
+        if cur and any(b < a for a, b in zip(cur, cur[1:])):
+            rep.add(m.id, "warn", "table_monotonic", f"current is not monotonic with thrust in the {t.voltage_v} V table")
+        if m.mass_g:
+            ratio = pts[-1].thrust_g / m.mass_g
+            if ratio < 3 or ratio > 80:
+                rep.add(m.id, "error", "thrust_to_motor_mass", f"max thrust / motor mass = {ratio:.1f}; outside 3-80")
+        # momentum-theory ceiling: implied figure of merit must stay below ~0.85
+        d_m = t.prop_diameter_in * 0.0254
+        area = math.pi * (d_m / 2) ** 2
+        for p in pts[-2:]:
+            pw = p.power_w if p.power_w is not None else ((p.voltage_v or t.voltage_v) * p.current_a if p.current_a else None)
+            if not pw:
+                continue
+            t_n = p.thrust_g / 1000 * G
+            p_ideal = t_n * math.sqrt(t_n / (2 * RHO * area))
+            fm_elec = p_ideal / pw  # electrical figure of merit (includes motor+ESC loss)
+            if fm_elec > 0.80:
+                rep.add(m.id, "warn", "optimistic_table", f"{t.voltage_v} V table: {p.thrust_g:.0f} g for {pw:.0f} W implies rotor+motor efficiency {fm_elec:.2f}, above what momentum theory allows; published figure is optimistic")
+        rpm = [p.rpm for p in pts if p.rpm]
+        if rpm and m.kv:
+            v = t.voltage_v
+            if max(rpm) > m.kv * v * 1.05:
+                rep.add(m.id, "error", "rpm_vs_kv", f"table RPM {max(rpm):.0f} exceeds KV x V = {m.kv*v:.0f} at {v} V")
+        if m.prop_min_in and m.prop_max_in and not (m.prop_min_in - 0.6 <= t.prop_diameter_in <= m.prop_max_in + 0.6):
+            rep.add(m.id, "info", "table_prop_outside_range", f"table uses {t.prop_diameter_in} in, stated range {m.prop_min_in}-{m.prop_max_in} in")
+
+
+def validate_propeller(p: Propeller, rep: ValidationReport) -> None:
+    r = p.pitch_in / p.diameter_in if p.diameter_in else 0
+    if not (0.15 <= r <= 1.2):
+        rep.add(p.id, "error", "pitch_ratio", f"pitch/diameter {r:.2f} is outside 0.15-1.2")
+    if p.ct0 is not None and not (0.04 <= p.ct0 <= 0.40):
+        rep.add(p.id, "error", "ct0_range", f"ct0 {p.ct0} outside 0.04-0.40")
+    if p.cp0 is not None and not (0.01 <= p.cp0 <= 0.30):
+        rep.add(p.id, "error", "cp0_range", f"cp0 {p.cp0} outside 0.01-0.30")
+    if p.ct0 and p.cp0:
+        fm = p.ct0 ** 1.5 * math.sqrt(2 / math.pi) / p.cp0
+        if fm > 0.85:
+            rep.add(p.id, "warn", "fm_too_high", f"implied figure of merit {fm:.2f} exceeds 0.85")
+        if fm < 0.25:
+            rep.add(p.id, "warn", "fm_too_low", f"implied figure of merit {fm:.2f} is very low; check cp0 units")
+    m = p.mass_g_each or p.mass_g
+    if m and (m < 0.3 or m > 400):
+        rep.add(p.id, "error", "mass_range", f"propeller mass {m} g implausible")
+
+
+def validate_battery(b: Battery, rep: ValidationReport) -> None:
+    if b.cells < 1 or b.cells > 30:
+        rep.add(b.id, "error", "cells_range", f"{b.cells}S")
+    if b.mass_g:
+        v = b.cells * {"lipo": 3.7, "lihv": 3.8, "liion": 3.6, "semisolid": 3.7, "life": 3.2}[b.chemistry]
+        wh_kg = b.capacity_mah / 1000 * v / (b.mass_g / 1000)
+        lo, hi = {"lipo": (90, 260), "lihv": (100, 270), "liion": (140, 300), "semisolid": (150, 320), "life": (60, 150)}[b.chemistry]
+        if not (lo <= wh_kg <= hi):
+            rep.add(b.id, "error", "energy_density", f"{wh_kg:.0f} Wh/kg is outside {lo}-{hi} for {b.chemistry}")
+    if b.c_rating_cont and b.c_rating_cont > 200:
+        rep.add(b.id, "warn", "c_rating_marketing", f"{b.c_rating_cont} C continuous is a marketing figure; treat with the policy burst factor")
+    if b.c_rating_burst and b.c_rating_cont and b.c_rating_burst < b.c_rating_cont:
+        rep.add(b.id, "error", "burst_below_cont", "burst C below continuous C")
+
+
+def validate_frame(f: Frame, rep: ValidationReport) -> None:
+    if f.arms not in (4, 6, 8):
+        rep.add(f.id, "warn", "arms", f"{f.arms} arms")
+    wmin = min_wheelbase_mm(f.max_prop_in, f.arms, 0.0, 0.0)  # pure non-overlap floor
+    if f.wheelbase_mm < wmin * 0.98:
+        rep.add(f.id, "error", "prop_overlap", f"{f.max_prop_in} in props overlap at {f.wheelbase_mm} mm on {f.arms} arms (floor {wmin:.0f} mm)")
+    if f.mass_g:
+        ref = 120 * (f.wheelbase_mm / 224) ** 1.6 * (1.35 if f.arms == 6 else 1.0)
+        if not (0.3 * ref <= f.mass_g <= 3.0 * ref):
+            rep.add(f.id, "warn", "mass_band", f"frame mass {f.mass_g} g vs typical ~{ref:.0f} g for this wheelbase")
+
+
+def cross_source_conflicts(records: list[dict], tolerance: float = 0.08) -> list[Finding]:
+    """Same brand+mpn from different sources: flag numeric fields that disagree beyond tolerance."""
+    by_key: dict[tuple, list[dict]] = {}
+    for r in records:
+        by_key.setdefault((r["brand"].lower(), r["mpn"].lower()), []).append(r)
+    out: list[Finding] = []
+    for key, recs in by_key.items():
+        if len(recs) < 2:
+            continue
+        fields = set()
+        for r in recs:
+            fields |= {k for k, v in r.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+        for fld in fields:
+            vals = [(r[fld], r.get("datasheet_url")) for r in recs if isinstance(r.get(fld), (int, float))]
+            if len(vals) < 2:
+                continue
+            lo, hi = min(v for v, _ in vals), max(v for v, _ in vals)
+            if lo and abs(hi - lo) / abs(lo) > tolerance:
+                out.append(Finding(recs[0].get("id", str(key)), "warn", "source_conflict", f"{fld}: {lo} vs {hi} across {len(vals)} sources"))
+    return out
+
+
+def validate_component(c: ComponentBase, rep: ValidationReport) -> None:
+    if c.category == Category.MOTOR:
+        validate_motor(c, rep)  # type: ignore[arg-type]
+    elif c.category == Category.PROPELLER:
+        validate_propeller(c, rep)  # type: ignore[arg-type]
+    elif c.category == Category.BATTERY:
+        validate_battery(c, rep)  # type: ignore[arg-type]
+    elif c.category == Category.FRAME:
+        validate_frame(c, rep)  # type: ignore[arg-type]
+    if c.mass_g is not None and c.mass_g < 0:
+        rep.add(c.id, "error", "negative_mass", "mass below zero")
+
+
+def validate_all(components: list[ComponentBase]) -> ValidationReport:
+    rep = ValidationReport()
+    for c in components:
+        validate_component(c, rep)
+    return rep

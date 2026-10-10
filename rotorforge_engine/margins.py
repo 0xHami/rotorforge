@@ -1,0 +1,111 @@
+"""Margins derived from the aircraft's design lifetime and mission profile.
+
+A margin insures something: the thrust floor insures the ability to hold a hover in
+gusts, the thermal fraction insures a motor's life over hundreds of flights, the reserve
+insures the pack over hundreds of cycles, ESC headroom insures against cumulative heat.
+When the design lifetime is one flight, or the mission is a transit with little
+hovering, some of that insurance protects nothing, and the engine releases it — openly,
+with the origin of every derived value recorded on the result.
+
+The physics never changes here. Only the floors do.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from .policy import Policy
+from .schema import RequirementSet
+
+
+@dataclass
+class DerivedMargins:
+    reserve_pct: float
+    hover_floor: float  # thrust-to-weight floor applied to the hover/takeoff phases
+    hover_floor_origin: str
+    cruise_authority_floor: float
+    thermal_fraction_max: float  # allowed hover current / motor continuous rating
+    thermal_origin: str
+    esc_headroom: float
+    pack_reused: bool
+    single_flight: bool
+    hover_share: float
+    gust_ms: float
+    mission_minutes: float
+    notes: list[str] = field(default_factory=list)
+
+    def as_dict(self) -> dict:
+        return {
+            "single_flight": self.single_flight, "pack_reused": self.pack_reused, "reserve_pct": self.reserve_pct,
+            "hover_floor": self.hover_floor, "hover_floor_origin": self.hover_floor_origin,
+            "cruise_authority_floor": self.cruise_authority_floor, "thermal_fraction_max": round(self.thermal_fraction_max, 3),
+            "thermal_origin": self.thermal_origin, "esc_headroom": self.esc_headroom, "hover_share": self.hover_share,
+            "gust_ms": self.gust_ms, "mission_minutes": round(self.mission_minutes, 1),
+        }
+
+
+def estimate_mission_minutes(req: RequirementSet, policy: Policy, hover_share: float) -> float:
+    """Time in the air implied by the request: transit from range and cruise speed, plus the hover share."""
+    if req.endurance_min:
+        return float(req.endurance_min)
+    v = req.cruise_speed_kmh or policy.cruise_speed_kmh_default[req.mission_class.value]
+    if req.range_km:
+        transit = req.range_km / max(v, 1e-9) * 60.0 * (1.0 if req.one_way else 2.0)
+        return transit / max(1.0 - min(hover_share, 0.9), 0.1)
+    return 15.0
+
+
+def thermal_fraction(minutes: float, policy: Policy) -> float:
+    xs = [p[0] for p in policy.thermal_fraction_by_minutes]
+    ys = [p[1] for p in policy.thermal_fraction_by_minutes]
+    return float(np.interp(minutes, xs, ys))
+
+
+def derive(req: RequirementSet, policy: Policy) -> DerivedMargins:
+    notes: list[str] = []
+    single = req.single_flight
+    reused = bool(req.pack_reused) if req.pack_reused is not None else not single
+    hover_share = req.hover_share if req.hover_share is not None else policy.hover_share_default[req.mission_class.value]
+    minutes = estimate_mission_minutes(req, policy, hover_share)
+
+    # reserve: the user's number if set; otherwise the single-flight default when the pack is not reused
+    if req.reserve_was_set() or reused:
+        reserve = req.reserve_pct
+    else:
+        reserve = policy.single_flight_reserve_pct
+        notes.append(f"pack not reused: landing reserve {reserve:g} % (policy single_flight_reserve_pct) instead of {req.reserve_pct:g} %")
+
+    # hover floor: the profile's wind floor when the mission hovers; the transit floor when it does not
+    wind_floor = policy.min_twr(req.wind.value)
+    if hover_share < policy.hover_share_threshold and not req.precision_landing:
+        hover_floor = min(wind_floor, policy.min_twr_transit)
+        origin = f"transit mission (hover share {hover_share:.2f} < {policy.hover_share_threshold:.2f}, no precision landing): policy min_twr_transit"
+        notes.append("transit mission: hover-authority floor relaxed to the take-off floor; cruise authority governs")
+    else:
+        hover_floor = wind_floor
+        origin = f"hover/landing phases in {req.wind.value} wind: profile floor"
+
+    # thermal: per-flight heat always; cumulative-life cap only for a reusable airframe
+    per_flight = thermal_fraction(minutes, policy)
+    if single:
+        thermal = per_flight
+        t_origin = f"single flight of ~{minutes:.0f} min: per-flight heat only (policy thermal_fraction_by_minutes)"
+        notes.append(f"single-flight airframe: motor thermal limit {thermal:.2f} of rating for a {minutes:.0f} min flight; cumulative life not a factor")
+    else:
+        thermal = min(per_flight, policy.hover_current_fraction_max)
+        t_origin = f"reusable: min(per-flight {per_flight:.2f}, life cap {policy.hover_current_fraction_max:.2f})"
+
+    esc_headroom = min(policy.esc_headroom, policy.esc_headroom_single_flight) if single else policy.esc_headroom
+    gust = req.gust_ms if req.gust_ms is not None else policy.wind_ms(req.wind.value) * policy.gust_factor
+    return DerivedMargins(
+        reserve_pct=reserve, hover_floor=hover_floor, hover_floor_origin=origin, cruise_authority_floor=policy.min_cruise_authority,
+        thermal_fraction_max=thermal, thermal_origin=t_origin, esc_headroom=esc_headroom, pack_reused=reused, single_flight=single,
+        hover_share=hover_share, gust_ms=gust, mission_minutes=minutes, notes=notes,
+    )
+
+
+def apply(policy: Policy, dm: DerivedMargins, wind: str) -> Policy:
+    """A policy copy carrying the derived floors so every downstream check uses them."""
+    key = {"calm": "min_twr_calm", "moderate": "min_twr_moderate", "strong": "min_twr_strong"}[wind]
+    return policy.model_copy(update={key: dm.hover_floor, "hover_current_fraction_max": dm.thermal_fraction_max, "esc_headroom": dm.esc_headroom})

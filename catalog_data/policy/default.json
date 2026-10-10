@@ -1,0 +1,469 @@
+{
+  "thrust_derate": 0.7,
+  "min_twr_calm": 1.9,
+  "min_twr_moderate": 2.1,
+  "min_twr_strong": 2.5,
+  "wind_ms_calm": 5.0,
+  "wind_ms_moderate": 10.0,
+  "wind_ms_strong": 15.0,
+  "headwind_fraction_one_way": 1.0,
+  "headwind_fraction_round_trip": 0.5,
+  "hover_throttle_target_min": 0.4,
+  "hover_throttle_target_max": 0.6,
+  "hover_current_fraction_max": 0.6,
+  "max_pack_mass_fraction": 0.7,
+  "min_climb_rate_ms": 3.0,
+  "ceiling_twr": 1.3,
+  "max_duty_hover": 0.8,
+  "esc_headroom": 0.25,
+  "battery_c_margin": 1.25,
+  "bec_headroom": 0.3,
+  "wire_current_density_a_per_mm2": 13.0,
+  "connector_peak_factor": 3.0,
+  "connector_cont_margin": 1.5,
+  "pack_burst_factor_default": 1.5,
+  "connector_limits_a": {
+    "XT30": 30,
+    "XT60": 60,
+    "XT90": 90,
+    "AS150": 150,
+    "XT150": 150,
+    "EC5": 120
+  },
+  "tip_clearance_fraction": 0.1,
+  "tip_clearance_min_mm": 15.0,
+  "ocv_per_cell": {
+    "lipo": [
+      [
+        0.0,
+        3.3
+      ],
+      [
+        0.1,
+        3.6
+      ],
+      [
+        0.2,
+        3.7
+      ],
+      [
+        0.5,
+        3.8
+      ],
+      [
+        0.8,
+        3.98
+      ],
+      [
+        1.0,
+        4.2
+      ]
+    ],
+    "lihv": [
+      [
+        0.0,
+        3.3
+      ],
+      [
+        0.1,
+        3.62
+      ],
+      [
+        0.2,
+        3.72
+      ],
+      [
+        0.5,
+        3.85
+      ],
+      [
+        0.8,
+        4.05
+      ],
+      [
+        1.0,
+        4.35
+      ]
+    ],
+    "liion": [
+      [
+        0.0,
+        2.8
+      ],
+      [
+        0.1,
+        3.3
+      ],
+      [
+        0.2,
+        3.45
+      ],
+      [
+        0.5,
+        3.62
+      ],
+      [
+        0.8,
+        3.9
+      ],
+      [
+        1.0,
+        4.2
+      ]
+    ],
+    "semisolid": [
+      [
+        0.0,
+        3.3
+      ],
+      [
+        0.1,
+        3.6
+      ],
+      [
+        0.2,
+        3.7
+      ],
+      [
+        0.5,
+        3.8
+      ],
+      [
+        0.8,
+        3.98
+      ],
+      [
+        1.0,
+        4.2
+      ]
+    ],
+    "life": [
+      [
+        0.0,
+        2.8
+      ],
+      [
+        0.1,
+        3.15
+      ],
+      [
+        0.2,
+        3.22
+      ],
+      [
+        0.5,
+        3.28
+      ],
+      [
+        0.8,
+        3.35
+      ],
+      [
+        1.0,
+        3.6
+      ]
+    ]
+  },
+  "default_ir_mohm_per_cell": {
+    "lipo": 3.0,
+    "lihv": 3.0,
+    "liion": 15.0,
+    "semisolid": 2.5,
+    "life": 4.0
+  },
+  "cruise_speed_kmh_default": {
+    "training": 50.0,
+    "cargo": 40.0,
+    "autonomous": 25.0
+  },
+  "cd_a_ref_m2": 0.012,
+  "wheelbase_ref_m": 0.224,
+  "cd_a_exponent": 1.6,
+  "cargo_density_kg_m3": 500.0,
+  "cd_cargo": 1.05,
+  "twr_at_voltage": "nominal",
+  "avionics_overhead_w": 3.0,
+  "hardware_mass_fixed_g": 20.0,
+  "hardware_mass_fraction": 0.05,
+  "hardware_mass_per_amp_g": 0.8,
+  "frame_spec_mass_ref_g": 120.0,
+  "frame_spec_mass_exponent": 1.6,
+  "frame_spec_hexa_factor": 1.35,
+  "frame_mtow_ref_g": 1200.0,
+  "frame_mtow_exponent": 1.6,
+  "frame_spec_reliability": 0.0,
+  "figure_of_merit_by_diameter": [
+    [
+      3.0,
+      0.42
+    ],
+    [
+      5.0,
+      0.48
+    ],
+    [
+      7.0,
+      0.55
+    ],
+    [
+      10.0,
+      0.6
+    ],
+    [
+      15.0,
+      0.65
+    ],
+    [
+      21.0,
+      0.7
+    ],
+    [
+      30.0,
+      0.72
+    ]
+  ],
+  "electrical_efficiency_fallback": 0.78,
+  "fallback_uncertainty": 0.2,
+  "air_density_sea_level": 1.225,
+  "monte_carlo_samples": 2000,
+  "confidence_flag_below": 0.6,
+  "confidence_refuse_below": 0.4,
+  "reliability_floor_cheap": 0.5,
+  "min_us_seller_bonus": 0.1,
+  "min_twr_transit": 1.3,
+  "min_cruise_authority": 1.3,
+  "hover_share_threshold": 0.1,
+  "hover_share_default": {
+    "training": 0.5,
+    "cargo": 0.2,
+    "autonomous": 0.5
+  },
+  "gust_factor": 1.5,
+  "single_flight_reserve_pct": 3.0,
+  "thermal_fraction_by_minutes": [
+    [
+      3.0,
+      1.0
+    ],
+    [
+      10.0,
+      0.9
+    ],
+    [
+      20.0,
+      0.8
+    ],
+    [
+      40.0,
+      0.7
+    ],
+    [
+      90.0,
+      0.6
+    ]
+  ],
+  "esc_headroom_single_flight": 0.05,
+  "margin_profiles": {
+    "conservative": {
+      "thrust_derate": 0.7,
+      "min_twr_calm": 1.9,
+      "min_twr_moderate": 2.1,
+      "min_twr_strong": 2.5,
+      "hover_current_fraction_max": 0.6,
+      "max_duty_hover": 0.8,
+      "esc_headroom": 0.25,
+      "battery_c_margin": 1.25,
+      "connector_cont_margin": 1.5,
+      "bec_headroom": 0.3,
+      "max_pack_mass_fraction": 0.7,
+      "min_climb_rate_ms": 3.0,
+      "tip_clearance_fraction": 0.1,
+      "confidence_flag_below": 0.6,
+      "confidence_refuse_below": 0.4
+    },
+    "standard": {
+      "thrust_derate": 0.8,
+      "min_twr_calm": 1.7,
+      "min_twr_moderate": 1.9,
+      "min_twr_strong": 2.2,
+      "hover_current_fraction_max": 0.7,
+      "max_duty_hover": 0.85,
+      "esc_headroom": 0.15,
+      "battery_c_margin": 1.15,
+      "connector_cont_margin": 1.3,
+      "bec_headroom": 0.2,
+      "max_pack_mass_fraction": 0.75,
+      "min_climb_rate_ms": 2.0,
+      "tip_clearance_fraction": 0.08,
+      "confidence_flag_below": 0.5,
+      "confidence_refuse_below": 0.3
+    },
+    "minimal": {
+      "thrust_derate": 0.9,
+      "min_twr_calm": 1.4,
+      "min_twr_moderate": 1.5,
+      "min_twr_strong": 1.8,
+      "hover_current_fraction_max": 0.85,
+      "max_duty_hover": 0.92,
+      "esc_headroom": 0.05,
+      "battery_c_margin": 1.05,
+      "connector_cont_margin": 1.1,
+      "bec_headroom": 0.1,
+      "max_pack_mass_fraction": 0.8,
+      "min_climb_rate_ms": 1.0,
+      "tip_clearance_fraction": 0.05,
+      "confidence_flag_below": 0.4,
+      "confidence_refuse_below": 0.2
+    }
+  },
+  "user_adjustable": [
+    "thrust_derate",
+    "min_twr_calm",
+    "min_twr_moderate",
+    "min_twr_strong",
+    "hover_current_fraction_max",
+    "max_duty_hover",
+    "esc_headroom",
+    "battery_c_margin",
+    "connector_cont_margin",
+    "connector_peak_factor",
+    "bec_headroom",
+    "max_pack_mass_fraction",
+    "min_climb_rate_ms",
+    "tip_clearance_fraction",
+    "tip_clearance_min_mm",
+    "headwind_fraction_one_way",
+    "headwind_fraction_round_trip",
+    "wind_ms_calm",
+    "wind_ms_moderate",
+    "wind_ms_strong",
+    "ceiling_twr",
+    "confidence_flag_below",
+    "confidence_refuse_below",
+    "twr_at_voltage",
+    "min_twr_transit",
+    "min_cruise_authority",
+    "hover_share_threshold",
+    "gust_factor",
+    "single_flight_reserve_pct",
+    "esc_headroom_single_flight"
+  ],
+  "override_limits": {
+    "thrust_derate": [
+      0.5,
+      1.0
+    ],
+    "min_twr_calm": [
+      1.15,
+      5.0
+    ],
+    "min_twr_moderate": [
+      1.15,
+      5.0
+    ],
+    "min_twr_strong": [
+      1.15,
+      6.0
+    ],
+    "hover_current_fraction_max": [
+      0.3,
+      1.0
+    ],
+    "max_duty_hover": [
+      0.5,
+      0.98
+    ],
+    "esc_headroom": [
+      0.0,
+      1.0
+    ],
+    "battery_c_margin": [
+      1.0,
+      3.0
+    ],
+    "connector_cont_margin": [
+      1.0,
+      3.0
+    ],
+    "connector_peak_factor": [
+      1.0,
+      4.0
+    ],
+    "bec_headroom": [
+      0.0,
+      1.0
+    ],
+    "max_pack_mass_fraction": [
+      0.3,
+      0.9
+    ],
+    "min_climb_rate_ms": [
+      0.0,
+      15.0
+    ],
+    "tip_clearance_fraction": [
+      0.0,
+      0.5
+    ],
+    "tip_clearance_min_mm": [
+      0.0,
+      100.0
+    ],
+    "headwind_fraction_one_way": [
+      0.0,
+      1.0
+    ],
+    "headwind_fraction_round_trip": [
+      0.0,
+      1.0
+    ],
+    "wind_ms_calm": [
+      0.0,
+      30.0
+    ],
+    "wind_ms_moderate": [
+      0.0,
+      30.0
+    ],
+    "wind_ms_strong": [
+      0.0,
+      40.0
+    ],
+    "ceiling_twr": [
+      1.05,
+      3.0
+    ],
+    "confidence_flag_below": [
+      0.0,
+      1.0
+    ],
+    "confidence_refuse_below": [
+      0.0,
+      1.0
+    ],
+    "min_twr_transit": [
+      1.15,
+      4.0
+    ],
+    "min_cruise_authority": [
+      1.05,
+      4.0
+    ],
+    "hover_share_threshold": [
+      0.0,
+      1.0
+    ],
+    "gust_factor": [
+      1.0,
+      3.0
+    ],
+    "single_flight_reserve_pct": [
+      0.0,
+      30.0
+    ],
+    "esc_headroom_single_flight": [
+      0.0,
+      1.0
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+# 00 — Index of the Rotorforge documentation
+
+These documents describe the **entire** application: what is built (milestone 1) and what
+remains, down to the function. Each area document ends with a checklist. An item is
+`- [x]` only when its code exists **and** its listed test passes.
+
+## Documents
+
+| # | File | Area | State at milestone 1 |
+|---|---|---|---|
+| — | `../CLAUDE.md` | Working rules for Claude Code | current |
+| — | `../DECISIONS.md` | Decisions register (the spec) | current |
+| 00 | `00_INDEX.md` | this map and the checklist conventions | current |
+| 01 | `01_PRODUCT.md` | what Rotorforge is, users, modes, non-negotiables | current |
+| 02 | `02_ARCHITECTURE.md` | packages, data flow, stack, environments | engine built; service/web designed |
+| 03 | `03_ENGINE.md` | the engine package, function by function | built, tested |
+| 04 | `04_DATA_MODEL.md` | Pydantic schema (built) and database schema (designed) | schema built; DB designed |
+| 05 | `05_PHYSICS.md` | equations, assumptions, fallbacks, validation | built, tested |
+| 06 | `06_CATALOGUE_INGESTION.md` | source policy, pipeline, extractors, validator, promote | built on samples; not yet run live |
+| 07 | `07_API.md` | FastAPI service, WebSocket for Mode 2, admin | designed |
+| 08 | `08_FRONTEND.md` | Vue 3 + Tailwind pages (not a SPA), 3D viewer | designed |
+| 09 | `09_MODE3_LLM.md` | LLM intake and explanation layer | designed; template fallback built |
+| 10 | `10_OUTPUTS.md` | BOM, firmware, wiring, build guide, visual, CAD, explanations | partly built |
+| 11 | `11_WORKSHOP.md` | workshop parts picker rules layer | designed; seed data migrated |
+| 12 | `12_DRONE_SOFTWARE_SITL.md` | companion software, SITL harness, unit tests | designed |
+| 13 | `13_TESTING.md` | test strategy, acceptance tests, how to add | built; growth plan |
+| 14 | `14_DEPLOYMENT.md` | Docker Compose, env, SQLite/Postgres, migrations | designed |
+| 15 | `15_MILESTONE_1_REPORT.md` | what was built, findings, limitations, change log | current |
+| 16 | `16_ROADMAP.md` | milestones 2–7 with acceptance criteria | current |
+| — | `SOURCES.md` | where catalogue data lives, per publisher | current |
+
+## Checklist item IDs
+
+Every checklist item has an ID: `<AREA>-<nnn>`.
+
+| Prefix | Area | Doc |
+|---|---|---|
+| ENG | engine package (schema, physics code, geometry, electrical, assembly, compat, optimise, confidence, engine) | 03 |
+| PHY | physics validation against real data and physics-specific behaviour | 05 |
+| DAT | data model and database | 04 |
+| CAT | catalogue and ingestion | 06 |
+| API | FastAPI service | 07 |
+| WEB | front end | 08 |
+| LLM | Mode 3 and explanations | 09 |
+| OUT | outputs (BOM, firmware, wiring, guide, visual, CAD) | 10 |
+| WSH | workshop layer | 11 |
+| SIT | drone software and SITL | 12 |
+| TST | testing | 13 |
+| DEP | deployment | 14 |
+
+Item format:
+
+```
+- [ ] XXX-000  `POST /api/example`  — (format example) runs Engine.build on a RequirementSet; returns Build or Refusal
+      file: rotorforge_api/routes/build.py   test: tests_api/test_build.py::test_build_returns_build_or_refusal
+```
+
+Rules: tick only with a passing test; never delete an item (strike it through with the
+reason if it is dropped); add new items at the end of the list with the next number.
+
+## Reading order for a new session
+
+1. `CLAUDE.md` → 2. `DECISIONS.md` → 3. `15_MILESTONE_1_REPORT.md` → 4. `16_ROADMAP.md` →
+5. the area doc for the chosen item.

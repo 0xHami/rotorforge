@@ -1,0 +1,462 @@
+"""Mission-driven search: enumerate propulsion, pack, frame and avionics from the catalogue,
+evaluate every candidate with the physics, keep what passes, rank by objective.
+
+No caps anywhere: the search space is whatever the catalogue holds (DECISIONS.md §1).
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+from ..assembly import Assembled, Selection, assemble, motor_max_current
+from .. import margins as margins_mod
+from ..catalog.store import Catalogue
+from ..compat import proofs as compat_proofs
+from ..confidence import evaluate as confidence_eval
+from ..geometry import frame_fits
+from ..physics import (MissionResult, air_density, hover_state, max_climb_rate_ms, max_payload_g,
+                       service_ceiling_m, simulate, thrust_to_weight)
+from ..physics.performance import cruise_power_w
+from ..physics.atmosphere import G
+from ..policy import Policy
+from ..schema import (ESC, Battery, Category, ControlSystem, FlightController, Frame, Layout,
+                      Motor, Objective, Powertrain, Propeller, Proof, ProofState, RequirementSet,
+                      Stack)
+from .avionics import AvionicsPlan, plan_avionics
+from .reliability import reliability_index
+
+
+@dataclass
+class Check:
+    name: str
+    ok: bool
+    asked: str
+    got: str
+    ratio: float  # got/asked (>=1 passes) for shortfall ranking
+
+
+@dataclass
+class Candidate:
+    sel: Selection
+    asm: Assembled
+    mission: MissionResult
+    checks: list[Check]
+    proofs: list[Proof]
+    cost_aircraft: float
+    cost_ground: float
+    cost_fleet: float
+    cost_unknown_parts: list[str]
+    reliability: float
+    part_reliability: dict[str, float]
+    confidence: object
+    twr_derated: float
+    twr_published: float
+    climb_ms: float
+    ceiling_m: float
+    max_payload_g: float
+    score: float = 0.0
+    warnings: list[str] = field(default_factory=list)
+    derived: dict = field(default_factory=dict)
+    cruise_authority: float = 0.0
+    mission_minutes: float = 0.0
+
+    @property
+    def feasible(self) -> bool:
+        return all(c.ok for c in self.checks) and not any(p.state == ProofState.FAIL for p in self.proofs) and not self.confidence.refused
+
+    @property
+    def key(self) -> tuple:
+        return (self.sel.layout, self.sel.prop.diameter_in, self.sel.battery.cells)
+
+
+# ----------------------------------------------------------------------------- helpers
+def _price(cat: Catalogue, cid: str) -> float | None:
+    return cat.unit_price(cid)
+
+
+def _cost_of(cat: Catalogue, items: list[tuple[str, float]]) -> tuple[float, list[str]]:
+    total, unknown = 0.0, []
+    for cid, qty in items:
+        p = _price(cat, cid)
+        if p is None:
+            unknown.append(cid)
+        else:
+            total += p * qty
+    return total, unknown
+
+
+def _fc_ok(fc: FlightController, req: RequirementSet, rotors: int) -> bool:
+    fw = [f.lower() for f in fc.firmware_support]
+    if req.control_system == ControlSystem.AUTONOMOUS_ONBOARD and not fc.offboard_capable:
+        return False
+    if (rotors == 6 or req.motor_out_tolerance) and fw and not ("ardupilot" in fw or "px4" in fw):
+        return False
+    if fc.motor_outputs is not None and fc.motor_outputs < rotors:
+        return False
+    return True
+
+
+def _choose(cat: Catalogue, policy: Policy, items: list, objective: Objective):
+    if not items:
+        return None
+    scored = [(c, reliability_index(c, cat, policy)[0], cat.unit_price(c.id)) for c in items]
+    if objective == Objective.CHEAP:
+        priced = [s for s in scored if s[2] is not None and s[1] >= policy.reliability_floor_cheap]
+        if priced:
+            return min(priced, key=lambda s: s[2])[0]
+    return max(scored, key=lambda s: (round(s[1], 3), -(s[2] if s[2] is not None else 1e9)))[0]
+
+
+def _frame_for(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int, prop: Propeller, motor: Motor,
+               mount_mm: str | None, auw_est_g: float) -> Frame | None:
+    fits = []
+    for f in cat.of(Category.FRAME):
+        ok, _ = frame_fits(f.wheelbase_mm, f.max_prop_in, f.arms, prop.diameter_in, rotors,
+                           policy.tip_clearance_fraction, policy.tip_clearance_min_mm)
+        if not ok:
+            continue
+        if motor.mount_patterns and f.motor_mount_patterns:
+            norm = lambda s: s.lower().replace("×", "x").replace(" ", "")  # noqa: E731
+            if not ({norm(x) for x in motor.mount_patterns} & {norm(x) for x in f.motor_mount_patterns}):
+                continue
+        fm = {m.lower().replace(" ", "") for m in f.stack_mounts}
+        if mount_mm and f.stack_mounts and not (fm & {"none", "plate", "any"}) and mount_mm.lower().replace(" ", "") not in fm:
+            continue
+        if f.max_takeoff_mass_g and auw_est_g > f.max_takeoff_mass_g:
+            continue
+        if req.max_dimension_mm and f.wheelbase_mm + prop.diameter_in * 25.4 > req.max_dimension_mm:
+            continue
+        fits.append(f)
+    if not fits:
+        return None
+    smallest = min(f.max_prop_in for f in fits)
+    return _choose(cat, policy, [f for f in fits if f.max_prop_in <= smallest + 1.0], req.objective)
+
+
+# ----------------------------------------------------------------------------- evaluate
+def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection, plan: AvionicsPlan, steps_hint: int = 100) -> Candidate:
+    rho = air_density(req.altitude_m, req.temperature_c)
+    wind = req.wind.value
+    dm = margins_mod.derive(req, policy)
+    policy = margins_mod.apply(policy, dm, wind)  # derived floors for this request; physics untouched
+    asm = assemble(cat, sel, req, policy, rho)
+    ac = asm.aircraft
+    v_cruise = (req.cruise_speed_kmh or policy.cruise_speed_kmh_default[req.mission_class.value]) / 3.6
+    mission = simulate(ac, policy, req.altitude_m, req.temperature_c, v_cruise, policy.wind_ms(wind), bool(req.one_way), dm.reserve_pct)
+    twr_d, twr_p, _ = thrust_to_weight(ac, policy, rho)
+    climb = max_climb_rate_ms(ac, policy, rho)
+    ceiling = service_ceiling_m(ac, policy, req.temperature_c)
+    maxpay = max_payload_g(ac, policy, rho, policy.min_twr(wind))
+    hs = hover_state(ac, rho)
+
+    checks: list[Check] = []
+    mt = policy.min_twr(wind)
+    checks.append(Check("thrust_to_weight", twr_d >= mt, f"{mt:.2f} ({'transit floor' if 'transit' in dm.hover_floor_origin else wind + ' wind'})", f"{twr_d:.2f} on derated thrust", twr_d / mt))
+    # cruise authority: derated max thrust against the thrust needed at cruise airspeed plus gust
+    import math as _m
+    v_air = v_cruise + dm.gust_ms
+    w_n = ac.takeoff_mass_g / 1000.0 * G
+    drag_n = 0.5 * rho * v_air**2 * ac.cd_a_m2
+    t_cruise_req = _m.hypot(w_n, drag_n)
+    t_max_total, _src = ac.rotor.max_thrust_n(rho, ac.pack.v_nom)
+    cruise_auth = t_max_total * policy.thrust_derate * sel.rotors / max(t_cruise_req, 1e-9)
+    checks.append(Check("cruise_authority", cruise_auth >= dm.cruise_authority_floor, f"{dm.cruise_authority_floor:.2f} at {v_air*3.6:.0f} km/h airspeed (cruise + gust)",
+                        f"{cruise_auth:.2f}", cruise_auth / dm.cruise_authority_floor))
+    if req.endurance_min:
+        checks.append(Check("endurance", mission.hover_min >= req.endurance_min, f"{req.endurance_min:g} min", f"{mission.hover_min:.1f} min hover", mission.hover_min / req.endurance_min))
+    if req.range_km:
+        checks.append(Check("range", mission.range_km >= req.range_km, f"{req.range_km:g} km {'one way' if req.one_way else 'round trip'}", f"{mission.range_km:.1f} km", mission.range_km / req.range_km))
+    checks.append(Check("climb", climb >= policy.min_climb_rate_ms, f"{policy.min_climb_rate_ms:g} m/s", f"{climb:.1f} m/s", climb / policy.min_climb_rate_ms))
+    if sel.motor_spec.max_current_a:
+        frac = hs.pack_current_a / sel.rotors / sel.motor_spec.max_current_a
+        checks.append(Check("motor_thermal", frac <= policy.hover_current_fraction_max, f"hover under {policy.hover_current_fraction_max*100:.0f} % of motor rating", f"{frac*100:.0f} %", policy.hover_current_fraction_max / max(frac, 1e-9)))
+    if hs.duty is not None:
+        checks.append(Check("throttle_headroom", hs.duty <= policy.max_duty_hover, f"hover duty under {policy.max_duty_hover:.2f}", f"{hs.duty:.2f}", policy.max_duty_hover / max(hs.duty, 1e-9)))
+    if req.sub_250g:
+        checks.append(Check("sub_250g", ac.takeoff_mass_g < 250, "under 250 g", f"{ac.takeoff_mass_g:.0f} g", 250 / max(ac.takeoff_mass_g, 1e-9)))
+    if req.max_dimension_mm:
+        span = asm.geometry.footprint_mm
+        checks.append(Check("max_dimension", span <= req.max_dimension_mm, f"span under {req.max_dimension_mm:g} mm", f"{span:.0f} mm", req.max_dimension_mm / max(span, 1e-9)))
+    # frame takeoff rating: manufacturer figure when stated, policy estimate otherwise (the proof labels which)
+    if sel.frame is not None:
+        rating = sel.frame.max_takeoff_mass_g or policy.frame_mtow_ref_g * (sel.frame.wheelbase_mm / 1000.0 / policy.wheelbase_ref_m) ** policy.frame_mtow_exponent
+        src = "rated" if sel.frame.max_takeoff_mass_g else "estimated"
+        checks.append(Check("frame_rating", ac.takeoff_mass_g <= rating, f"frame {src} for {rating:.0f} g", f"{ac.takeoff_mass_g:.0f} g all-up", rating / max(ac.takeoff_mass_g, 1e-9)))
+    pack_frac = (sel.battery.mass_g or 0.0) * sel.packs_parallel / max(ac.takeoff_mass_g, 1e-9)
+    checks.append(Check("pack_fraction", pack_frac <= policy.max_pack_mass_fraction, f"battery under {policy.max_pack_mass_fraction*100:.0f} % of all-up mass", f"{pack_frac*100:.0f} %", policy.max_pack_mass_fraction / max(pack_frac, 1e-9)))
+    # pack must be able to deliver
+    checks.append(Check("pack_power", math.isfinite(mission.hover_min), "pack can supply hover power", "ok" if math.isfinite(mission.hover_min) else "pack cannot supply it", 1.0 if math.isfinite(mission.hover_min) else 0.0))
+
+    # ---- cost
+    items_air: list[tuple[str, float]] = [(sel.battery.id, sel.packs_parallel)]
+    if sel.powertrain:
+        items_air.append((sel.powertrain.id, sel.rotors))
+        if sel.powertrain.prop is None:
+            items_air.append((sel.prop.id, sel.rotors / max(sel.prop.units_per_pack, 1)))
+    else:
+        items_air.append((sel.prop.id, sel.rotors / max(sel.prop.units_per_pack, 1)))
+        items_air.append((sel.motor.id, sel.rotors))  # type: ignore[union-attr]
+        if sel.stack:
+            items_air.append((sel.stack.id, 1))
+        else:
+            items_air.append((sel.esc.id, sel.esc_units))  # type: ignore[union-attr]
+    if sel.fc and not sel.stack:
+        items_air.append((sel.fc.id, 1))
+    if sel.frame:
+        items_air.append((sel.frame.id, 1))
+    for role, c in sel.avionics.items():
+        items_air.append((c.id, 1))
+    cost_air, unknown = _cost_of(cat, items_air)
+    cost_ground, unk_g = _cost_of(cat, [(c.id, 1) for c in sel.ground_kit.values()])
+    cost_fleet, unk_f = _cost_of(cat, [(c.id, 1) for c in sel.fleet.values()])
+    unknown += unk_g + unk_f
+
+    if req.budget_usd:
+        in_scope = (cost_air if req.budget_scope.aircraft else 0.0) + (cost_ground if req.budget_scope.ground_kit else 0.0) + (cost_fleet if req.budget_scope.workshop else 0.0)
+        checks.append(Check("budget", in_scope <= req.budget_usd, f"${req.budget_usd:,.0f}", f"${in_scope:,.0f}", req.budget_usd / max(in_scope, 1e-9)))
+
+    # ---- reliability
+    part_rel: dict[str, float] = {}
+    comps = [("propeller", sel.prop), ("battery", sel.battery)]
+    comps.append(("powertrain", sel.powertrain) if sel.powertrain else ("motor", sel.motor))
+    if sel.stack:
+        comps.append(("stack", sel.stack))
+    else:
+        if sel.esc:
+            comps.append(("esc", sel.esc))
+        if sel.fc:
+            comps.append(("flight_controller", sel.fc))
+    if sel.frame:
+        comps.append(("frame", sel.frame))
+    comps += list(sel.avionics.items())
+    for role, c in comps:
+        if c is None:
+            continue
+        part_rel[role] = reliability_index(c, cat, policy)[0]
+    if sel.frame is None:
+        part_rel["frame"] = policy.frame_spec_reliability
+    rel = sum(part_rel.values()) / max(len(part_rel), 1)
+    # margin factor: how far the build sits from its limits
+    margin = min(1.0, (twr_d / mt) - 0.0) if mt else 1.0
+    rel_build = rel * (0.85 + 0.15 * min(1.0, max(0.0, margin - 1.0)))
+
+    # ---- proofs
+    prf = compat_proofs(asm, req, policy, rho)
+
+    # ---- confidence
+    policy_mass = sum(m.mass_g for m in asm.mass_table if m.provenance == "policy")
+    p_cruise, _, _ = cruise_power_w(ac, rho, v_cruise + policy.wind_ms(wind) * (policy.headwind_fraction_one_way if req.one_way else policy.headwind_fraction_round_trip), ac.takeoff_mass_g)
+    drag = 0.5 * rho * (v_cruise + policy.wind_ms(wind)) ** 2 * ac.cd_a_m2
+    parasite_share = min(0.9, drag * (v_cruise + policy.wind_ms(wind)) / max(p_cruise, 1e-9))
+    nominal = {
+        "twr_derated": twr_d, "hover_min": mission.hover_min if math.isfinite(mission.hover_min) else 0.0,
+        "cruise_min": mission.cruise_min if math.isfinite(mission.cruise_min) else 0.0, "range_km": mission.range_km,
+        "climb_ms": climb, "hover_current_fraction": (hs.pack_current_a / sel.rotors / sel.motor_spec.max_current_a) if sel.motor_spec.max_current_a else 0.0,
+        "policy_mass_share": policy_mass / max(ac.takeoff_mass_g, 1e-9), "parasite_share": parasite_share,
+        "avionics_power_share": ac.continuous_w / max(hs.pack_w, 1e-9), "hover_duty": hs.duty or 0.0,
+        "cruise_authority": cruise_auth, "cruise_drag_share": drag_n / max(t_cruise_req, 1e-9),
+    }
+    unc = dict(asm.uncertainties)
+    unc["power"] = mission.uncertainty
+    reqs = {"min_twr": mt, "endurance_min": req.endurance_min or 0.0, "range_km": req.range_km or 0.0,
+            "min_climb_ms": policy.min_climb_rate_ms, "hover_current_fraction_max": policy.hover_current_fraction_max,
+            "sub_250": 1.0 if req.sub_250g else 0.0, "auw_g": ac.takeoff_mass_g, "max_duty": policy.max_duty_hover if hs.duty is not None else 0.0,
+            "min_cruise_authority": dm.cruise_authority_floor}
+    conf = confidence_eval(nominal, unc, reqs, policy)
+
+    warnings = list(dm.notes) + list(asm.notes) + list(mission.notes) + list(plan.notes)
+    if unknown:
+        warnings.append("no US-shipping price in the catalogue for: " + ", ".join(unknown))
+    if sel.frame is None:
+        warnings.append("no off-the-shelf frame in the catalogue fits; a frame specification is emitted instead")
+    if conf.flagged and not conf.refused:
+        warnings.append(f"confidence {conf.score*100:.0f} % is below the {policy.confidence_flag_below*100:.0f} % flag line; dominant inputs: {', '.join(conf.dominant_inputs) or 'n/a'}")
+
+    return Candidate(sel, asm, mission, checks, prf, cost_air, cost_ground, cost_fleet, unknown, rel_build, part_rel, conf,
+                     twr_d, twr_p, climb, ceiling, maxpay, 0.0, warnings, dm.as_dict(), cruise_auth, dm.mission_minutes)
+
+
+# ----------------------------------------------------------------------------- enumerate
+def _layouts(req: RequirementSet) -> list[tuple[str, int]]:
+    if req.motor_out_tolerance or req.layout == Layout.HEXA:
+        return [("hexa", 6)]
+    if req.layout == Layout.QUAD:
+        return [("quad", 4)]
+    return [("quad", 4), ("hexa", 6)]
+
+
+def _props_for_motor(cat: Catalogue, motor: Motor) -> list[Propeller]:
+    out = []
+    for p in cat.of(Category.PROPELLER):
+        if motor.prop_min_in is not None and motor.prop_max_in is not None:
+            if not (motor.prop_min_in - 1e-9 <= p.diameter_in <= motor.prop_max_in + 1e-9):
+                continue
+        elif motor.thrust_tables:
+            if not any(abs(t.prop_diameter_in - p.diameter_in) < 0.15 for t in motor.thrust_tables):
+                continue
+        else:
+            continue  # no evidence this motor turns this prop
+        if p.mount and motor.prop_mount and p.mount != motor.prop_mount:
+            continue
+        if p.bore_mm and motor.shaft_mm and abs(p.bore_mm - motor.shaft_mm) > 0.2 and not p.mount:
+            continue
+        out.append(p)
+    return out
+
+
+def _cells_range(motor: Motor, req: RequirementSet) -> list[int]:
+    lo, hi = motor.cells_min or 2, motor.cells_max or (motor.cells_min or 6)
+    cells = list(range(lo, hi + 1))
+    if req.cells:
+        cells = [c for c in cells if c == req.cells]
+    return cells
+
+
+def _escs_for(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int, motor: Motor, prop: Propeller, v_nom: float, cells: int) -> list[tuple[ESC | None, Stack | None]]:
+    """Standalone ESC or a stack (FC+ESC). Returns options as (esc, stack)."""
+    need_a = (motor_max_current(motor, prop, v_nom) or motor.max_current_a or 0.0) * (1.0 + policy.esc_headroom)
+    opts: list[tuple[ESC | None, Stack | None]] = []
+    for e in cat.of(Category.ESC):
+        if e.cont_current_a < need_a or (e.cells_min and cells < e.cells_min) or (e.cells_max and cells > e.cells_max):
+            continue
+        if e.channels == 4 and rotors != 4:
+            continue  # a 4-in-1 cannot drive a hexa
+        opts.append((e, None))
+    if rotors == 4:
+        for s in cat.of(Category.STACK):
+            e = s.esc
+            if e.cont_current_a < need_a or (e.cells_min and cells < e.cells_min) or (e.cells_max and cells > e.cells_max):
+                continue
+            if not _fc_ok(s.fc, req, rotors):
+                continue
+            opts.append((None, s))
+    return opts
+
+
+def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, max_batteries: int = 6) -> tuple[list[Candidate], list[str]]:
+    """All evaluated candidates (feasible or not) and the reasons whole branches were skipped."""
+    rho = air_density(req.altitude_m, req.temperature_c)
+    cands: list[Candidate] = []
+    skipped: list[str] = []
+    wind = req.wind.value
+    min_twr = policy.min_twr(wind)
+    cargo_g = req.payload_kg * 1000.0
+
+    motors: list[Motor] = list(cat.of(Category.MOTOR))
+    powertrains: list[Powertrain] = list(cat.of(Category.POWERTRAIN))
+    fcs = [f for f in cat.of(Category.FLIGHT_CONTROLLER)]
+    batteries = list(cat.of(Category.BATTERY))
+
+    plan_cache: dict[tuple[int, bool], AvionicsPlan] = {}
+
+    def plan_for(rotors: int, need_pdb: bool) -> AvionicsPlan:
+        k = (rotors, need_pdb)
+        if k not in plan_cache:
+            plan_cache[k] = plan_avionics(cat, req, policy, rotors, need_pdb)
+        return plan_cache[k]
+
+    for layout, rotors in _layouts(req):
+        propulsion: list[tuple[Motor, Propeller, Powertrain | None]] = []
+        for m in motors:
+            for p in _props_for_motor(cat, m):
+                if req.prop_size_in and abs(p.diameter_in - req.prop_size_in) > 0.3:
+                    continue
+                propulsion.append((m, p, None))
+        for pt in powertrains:
+            if pt.prop is not None:
+                if req.prop_size_in and abs(pt.prop.diameter_in - req.prop_size_in) > 0.3:
+                    continue
+                propulsion.append((pt.motor, pt.prop, pt))
+        if not propulsion:
+            skipped.append(f"{layout}: no motor + propeller combination in the catalogue")
+            continue
+
+        for motor, prop, pt in propulsion:
+            for cells in _cells_range(motor, req):
+                bats = sorted([b for b in batteries if b.cells == cells], key=lambda b: b.capacity_mah)
+                if not bats:
+                    skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name}: no {cells}S battery in the catalogue")
+                    continue
+                v_nom = cells * {"lipo": 3.7, "lihv": 3.8, "liion": 3.6, "semisolid": 3.7, "life": 3.2}[bats[0].chemistry]
+                # quick thrust pruning with the lightest pack: empty estimate = motors + escs + smallest pack + 15 %
+                esc_opts = [(None, None)] if pt else _escs_for(cat, policy, req, rotors, motor, prop, v_nom, cells)
+                if not esc_opts:
+                    skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} {cells}S: no ESC with policy headroom")
+                    continue
+                plan = plan_for(rotors, rotors > 4)
+                if plan.missing:
+                    skipped.append(f"{req.control_system.value}: catalogue has no {', '.join(plan.missing)}")
+                    return cands, skipped
+                fc_opts = [f for f in fcs if _fc_ok(f, req, rotors) and (f.cells_max is None or f.cells_min is None or (f.cells_min <= cells <= f.cells_max))]
+                tried = 0
+                for bat in bats:
+                    if tried >= max_batteries:
+                        break
+                    options = []
+                    for esc, stack in esc_opts:
+                        fc = None
+                        if stack is None:
+                            fc = _choose(cat, policy, fc_opts, req.objective)
+                            if fc is None:
+                                break
+                        mount = stack.fc.mount_mm if stack else (fc.mount_mm if fc else None)
+                        auw_est = (motor.mass_g or 0) * rotors * 1.6 + (bat.mass_g or 0) + cargo_g + 200
+                        frame = _frame_for(cat, policy, req, rotors, prop, motor, mount, auw_est)
+                        unit = stack or esc
+                        rel = reliability_index(unit, cat, policy)[0] if unit else 0.0
+                        price = cat.unit_price(unit.id) if unit else None
+                        options.append((frame is not None, rel if req.objective != Objective.CHEAP else -(price or 1e9), esc, stack, fc, frame))
+                    if not options:
+                        skipped.append(f"{layout} {rotors} rotors: no flight controller suits {req.control_system.value}")
+                        break
+                    options.sort(key=lambda o: (o[0], o[1]), reverse=True)
+                    for has_frame, _, esc, stack, fc, frame in options[:2]:
+                        sel = Selection(layout=layout, rotors=rotors, motor=None if pt else motor, prop=prop, battery=bat,
+                                        esc=esc, fc=fc, stack=stack, powertrain=pt, frame=frame,
+                                        avionics=dict(plan.aircraft), ground_kit=dict(plan.ground_kit))
+                        asm_quick = assemble(cat, sel, req, policy, rho)
+                        t_max_n, _ = asm_quick.aircraft.rotor.max_thrust_n(rho, asm_quick.aircraft.pack.v_nom)
+                        w_n = asm_quick.aircraft.takeoff_mass_g / 1000.0 * G
+                        if t_max_n <= 0:
+                            skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name}: no thrust figure in the catalogue for this propeller")
+                            break
+                        twr_quick = t_max_n * policy.thrust_derate * rotors / w_n
+                        tried += 1
+                        cands.append(evaluate(cat, policy, req, sel, plan))
+                        if twr_quick < min_twr * 0.8:
+                            break  # heavier packs only make it worse
+                        if has_frame:
+                            break  # one framed option per battery is enough; a spec-frame fallback only when no frame fits
+                    else:
+                        continue
+                    if twr_quick < min_twr * 0.8:
+                        break
+    return cands, skipped
+
+
+def rank(cands: list[Candidate], policy: Policy, objective: Objective, mission_class: str = "training",
+         endurance_req: float | None = None, range_req: float | None = None) -> list[Candidate]:
+    feas = [c for c in cands if c.feasible]
+    if not feas:
+        return []
+    cmax = max(c.cost_aircraft for c in feas) or 1.0
+    for c in feas:
+        tmax_n, _ = c.asm.aircraft.rotor.max_thrust_n(1.225, c.asm.aircraft.pack.v_nom)
+        hover_frac = (c.asm.aircraft.takeoff_mass_g / 1000.0 * G / c.sel.rotors) / max(tmax_n * policy.thrust_derate, 1e-9)
+        in_band = policy.hover_throttle_target_min <= hover_frac <= policy.hover_throttle_target_max
+        band_weight = 0.15 if mission_class != "training" else 0.05
+        band_term = 1.0 if in_band else max(0.0, 1.0 - abs(hover_frac - 0.5) * 2.0)
+        # performance margin over what was asked, capped so the engine does not chase giant packs
+        margins = []
+        if endurance_req:
+            margins.append(min(1.5, c.mission.hover_min / endurance_req) / 1.5)
+        if range_req:
+            margins.append(min(1.5, c.mission.range_km / range_req) / 1.5)
+        perf_term = sum(margins) / len(margins) if margins else 0.5
+        if objective == Objective.CHEAP:
+            c.score = -(c.cost_aircraft + (1e6 if c.reliability < policy.reliability_floor_cheap else 0.0)) + 0.01 * c.confidence.score
+        else:
+            c.score = (0.45 * c.reliability + 0.20 * c.confidence.score + 0.15 * (1.0 - c.cost_aircraft / cmax)
+                       + 0.10 * perf_term + band_weight * band_term)
+    feas.sort(key=lambda c: c.score, reverse=True)
+    return feas

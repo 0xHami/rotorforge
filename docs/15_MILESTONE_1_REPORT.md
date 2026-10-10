@@ -1,0 +1,100 @@
+# 15 — Milestone 1 report (2026-10-08/09)
+
+## What was built
+
+The engine core, end to end, on a synthetic fixture: schema with provenance → policy
+table → physics → geometry and electrical sizing → assembly → compatibility proofs →
+control-system-first avionics → candidate search with reliable/cheap objectives and
+budget → Monte Carlo confidence → structured refusals → feasibility envelope → outputs
+(BOM, firmware, wiring, 3D visual, explanations) → ingestion framework with validator and
+promote → contractor migration as unsourced candidates. 6,900 lines of Python, 61 tests.
+
+| Area | State |
+|---|---|
+| Engine (03, 05) | built and tested; items ENG-001…028, 040, 050–053, 060–062, 070, 080, 090, 100–102, 110, 120 ticked |
+| Data model (04) | Pydantic schema built; DB designed |
+| Catalogue/ingestion (06) | pipeline built on samples; nothing fetched live yet; `catalog_data/sourced` empty |
+| Outputs (10) | BOM, firmware, wiring, 3D visual, explanations built; guide, placement, CAD designed |
+| API, web, Mode 3, workshop, SITL, deployment | designed in 07, 08, 09, 11, 12, 14 |
+
+## What the acceptance run shows (synthetic fixture, `python demo.py`)
+
+| Scenario | Result |
+|---|---|
+| 3-inch trainer | quad 3 in 4S, 0.41 kg, 8 min hover, $214, confidence 98 % |
+| 5-inch trainer, cheapest | quad 5.1 in 6S 1300 mAh, 0.67 kg, 16 min, TWR 8.1, $256 |
+| 7-inch long range, 10 km | quad 7 in 6S 10 Ah, 1.95 kg, 27 min, 14 km, $393 |
+| Fibre, 3 kg, 10 km, moderate wind | hexa 23 in 12S 22 Ah integrated powertrain, 18.4 kg all-up, 26 min hover, 12.7 km one way, TWR 2.20, $3,368, confidence 59 % (flagged: frame is a spec) |
+| Fibre AI ground | same aircraft; ground kit +$1,125 (AI computer) |
+| Model 3 autonomous, 15 min, 1 km | quad 7 in 6S 10 Ah with compute, two global-shutter cameras, rangefinder, optical flow; 22 min; $812 |
+| Autonomous 2 kg 12 km | refused: range — 10.8 km is the most any lifter achieves |
+| Fibre 5 kg 15 km | refused: range — 5.5 km is the most any lifter achieves |
+| 3-inch carrying 1 kg | refused: payload — 0.19 kg at the margin |
+| Cargo in strong wind | refused: payload_and_range — lifters reach ≤ 3.6 km; a bigger pack breaks the thrust margin |
+| Budget $800 | refused: budget — $3,368 is the cheapest build meeting everything else |
+
+## Margin profiles (added at the owner's request, 2026-10-09)
+
+Margins are defaults, not limits. `RequirementSet.margin_profile` (conservative | standard |
+minimal) and `margin_overrides` let a user change any user-adjustable policy value for one
+build, inside allowed ranges; every result records the margins used next to the defaults;
+a refusal names the less conservative profile under which the request builds. On the
+synthetic fixture: 3 kg over 10 km in strong wind is refused under `conservative`
+(`passes_under_profile = standard`), and under `minimal` a 23-inch quad at 16.1 kg builds
+with 35.8 min hover and 16 km — with the first warning listing the fifteen values that
+differ from the defaults. The physics is identical in all three; only the reserve of
+authority changes.
+
+## Design lifetime and mission profile (2026-10-09)
+
+`rotorforge_engine/margins.py` derives the floors from how the aircraft is used:
+`design_life_flights`, `pack_reused`, `hover_share`, `precision_landing`, `gust_ms`. On the
+fixture, 3 kg over 10 km as a quad is refused on range under the reusable defaults
+(9.1 km possible); as a single-flight transit at 60 km/h with no precision landing it
+builds — 23-inch quad, 14.9 kg, 31 min, 17.5 km, hover floor 1.3 instead of 2.1, cruise
+authority 1.56 against 1.3, motor thermal limit 0.90 of rating for a 10-minute flight,
+reserve 3 % — and under the `minimal` profile the same mission builds on a 24-inch quad at
+12.5 kg for $2,528. The derived values and their origins are on every result.
+
+## Findings worth keeping
+
+1. **The 21-inch MN6007-class hexa (the contractor's design) sits at TWR 1.92 on derated thrust at nominal voltage with 3 kg + spool.** It passes the calm floor (1.9), not moderate (2.1). The contractor's 2.01 was at the full test voltage without the derate on the mass side. The policy decides this visibly (`twr_at_voltage`, `min_twr_moderate`).
+2. **Published thrust figures are optimistic.** Synthetic motors tuned to published-class numbers imply rotor figures of merit above 0.85; the validator's momentum-theory ceiling flags such tables in real data.
+3. **Long-range builds are mostly battery**: 7-inch Li-ion builds run 55–65 % pack mass fraction; the sanity limit is 70 %.
+4. **Hover efficiency of small props is poor**: fallback figure of merit 0.42–0.48 at 3–5 inches and electrical efficiency 0.78 at hover reproduce real 5-inch hover currents; the first policy values (0.52–0.58, 0.85) were optimistic.
+5. **Frame specs dominate uncertainty** when the catalogue lacks big frames: the fibre build's 59 % confidence comes from the ±20 % frame-mass estimate. Real heavy-lift frames in the catalogue will lift it.
+6. **A 4-in-1 ESC can't fly a hexa; a 4S 850 pack can't feed a 5-inch; a 30.5 mm FC doesn't fit a 3-inch frame** — all found by the proofs/search during the build and now covered.
+
+## Decisions made during the build (within DECISIONS.md)
+
+- Pack-fraction sanity limit 0.70 (policy) and a frame takeoff rating estimate when the manufacturer states none.
+- Pack discharge: continuous rating against hover with margin; burst against the thrust the mission demands; full-throttle above burst is a WARN, not a FAIL (Li-ion long-range builds are legitimate).
+- Rail overload is a WARN with "add a dedicated regulator" (auto-adding the regulator is ENG-054).
+- Refusal constraint priority: thrust → pack power → range → endurance → budget; joint `payload_and_range` when the cargo can be lifted but not the energy.
+- `REQUIRED_FIELDS` per category for the sourced gate (a record with no spec fields is not sourced).
+- Three-js vendored (MIT) so the visual works offline.
+
+## Checklist state (`python scripts/checklist.py`)
+
+Run the script for the live numbers. On 2026-10-09, after the margin-profile and
+design-lifetime work: 224 items, 67 ticked. By area (done/open): ENG 41/37, CAT 10/13,
+OUT 6/13, DAT 3/13, PHY 3/5, TST 2/8, LLM 1/10, WSH 1/7, API 0/16, WEB 0/18, SIT 0/10,
+DEP 0/7.
+
+## Known limitations
+
+- No real part in the catalogue; everything above is synthetic.
+- Search is exhaustive with simple pruning; fine at 80 parts, needs ENG-103 before thousands.
+- CG, cargo bay, placement and CAD are designed, not built.
+- Visual labels overlap on dense builds (OUT-015).
+- Climb/ceiling solvers clamp at 40 m/s / 12,000 m and display the clamp (ENG-029).
+- eCalc selectors and the image transcription are untested against the live site/API.
+- Coaxial layouts, penta and octo are out of scope by decision.
+
+## Change log
+
+- 2026-10-08 M1 start: schema, policy, physics, geometry, electrical.
+- 2026-10-09: assembly, proofs, search, confidence, engine; acceptance tests; ingestion; migration; outputs; visual; docs set.
+- 2026-10-09: margin profiles and per-build overrides (ENG-003, ENG-124…126, PHY-007); 4 new tests; DECISIONS §2 and §8 updated; API/WEB/LLM/DAT items added for the UI and presets.
+- 2026-10-09: design-lifetime and mission-profile margins (ENG-127…131, ENG-113, PHY-008); `cruise_authority` check; 5 new tests; `demo.py` scenario; docs 01/03/04/05/08/09/13 updated.
+- 2026-10-09: docs synced with the code: policy value count 65 (was 54 in 03 and README), checklist totals above (were ≈ 214/61), database placed in M4 (04 said milestone 3), PHY prefix added to the index. `requirements.txt` added mirroring pyproject; `requests` and `anthropic` declared in the ingest extras (the fetch and image extractors import them). Behaviour unchanged.
