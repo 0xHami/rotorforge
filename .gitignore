@@ -2,8 +2,10 @@
 __pycache__/
 *.py[cod]
 *.egg-info/
-build/
-dist/
+/build/
+/dist/
+# the two patterns above are root-only on purpose: a bare `build/` once swallowed rotorforge_web/templates/build/
+!rotorforge_web/templates/build/
 .eggs/
 
 # virtual environments

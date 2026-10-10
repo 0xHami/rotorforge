@@ -1,0 +1,45 @@
+{% set entry = "src/entries/result.ts" %}
+{% extends "base.html" %}
+{% block title %}Build {{ run_id }}{% endblock %}
+{% block content %}
+{% set props = {"run_id": run_id} | tojson %}
+<div class="flex flex-wrap items-baseline justify-between gap-2">
+  <h1 class="text-2xl font-bold tracking-tight text-slate-900">Build result</h1>
+  <p class="font-mono text-xs text-slate-500">run {{ run_id }} · <a href="/api/builds/{{ run_id }}" class="underline">JSON</a> · <a href="/build" class="underline">new build</a></p>
+</div>
+
+<section class="mt-4" aria-labelledby="h-summary">
+  <h2 id="h-summary" class="sr-only">Summary</h2>
+  <div data-island="ResultHeader" data-testid="island-ResultHeader" data-props='{{ props }}'><p class="text-sm text-slate-500">Loading the result…</p></div>
+</section>
+
+<section class="mt-8" aria-labelledby="h-parts">
+  <h2 id="h-parts" class="text-lg font-semibold text-slate-900">Parts</h2>
+  <div class="mt-2" data-island="PartsTable" data-testid="island-PartsTable" data-props='{{ props }}'></div>
+</section>
+
+<section class="mt-8" aria-labelledby="h-proofs">
+  <h2 id="h-proofs" class="text-lg font-semibold text-slate-900">Compatibility proofs</h2>
+  <div class="mt-2" data-island="Proofs" data-testid="island-Proofs" data-props='{{ props }}'></div>
+</section>
+
+<section class="mt-8" aria-labelledby="h-performance">
+  <h2 id="h-performance" class="text-lg font-semibold text-slate-900">Performance</h2>
+  <div class="mt-2" data-island="Performance" data-testid="island-Performance" data-props='{{ props }}'></div>
+</section>
+
+<section class="mt-8" aria-labelledby="h-visual">
+  <h2 id="h-visual" class="text-lg font-semibold text-slate-900">3D visual</h2>
+  <div class="mt-2" data-island="Visual3D" data-testid="island-Visual3D" data-props='{{ props }}'></div>
+</section>
+
+<section class="mt-8" aria-labelledby="h-confidence">
+  <h2 id="h-confidence" class="text-lg font-semibold text-slate-900">Confidence</h2>
+  <div class="mt-2" data-island="Confidence" data-testid="island-Confidence" data-props='{{ props }}'></div>
+</section>
+
+<section class="mt-8" aria-labelledby="h-outputs">
+  <h2 id="h-outputs" class="text-lg font-semibold text-slate-900">Outputs</h2>
+  <div class="mt-2" data-island="Outputs" data-testid="island-Outputs" data-props='{{ props }}'></div>
+</section>
+{% endblock %}
