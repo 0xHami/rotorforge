@@ -12,7 +12,7 @@ from .conftest import ROOT
 
 ENV_EXAMPLE = ROOT / ".env.example"
 
-DEPLOYMENT_NAMES = ["DATABASE_URL", "CATALOG_DIR", "ROTORFORGE_CATALOGUE", "POLICY_PATH", "PROFILES_DIR", "MODELS_DIR", "API_KEY", "LLM_ENABLED",
+DEPLOYMENT_NAMES = ["DATABASE_URL", "CATALOG_DIR", "POLICY_PATH", "PROFILES_DIR", "MODELS_DIR", "API_KEY", "LLM_ENABLED",
                     "LLM_PROVIDER", "ROTORFORGE_LLM_MODEL", "WEB_DIR", "VITE_DEV_URL", "MIGRATE_ON_START", "SEED_ON_START", "CORS_ORIGINS"]
 SCRAPE_HOST_NAMES = ["RAW_DIR", "CHROME_BINARY", "UC_PROFILE_DIR", "SCRAPE_WINDOW", "FX_SOURCE"]
 
@@ -55,7 +55,7 @@ def test_settings_load_from_the_example_environment_with_the_documented_defaults
     # the defaults docs/14's table documents
     assert s.database_url == "sqlite+aiosqlite:///./rotorforge.db"
     assert s.catalog_dir == "catalog_data/sourced" and s.policy_path == "catalog_data/policy/default.json"
-    assert s.catalogue_source == "auto" and s.profiles_dir == "catalog_data/profiles" and s.models_dir == "catalog_data/models"
+    assert not hasattr(s, "catalogue_source") and s.profiles_dir == "catalog_data/profiles" and s.models_dir == "catalog_data/models"  # no fixture switch: the service serves sourced parts or nothing
     assert s.api_key is None and s.llm_enabled is False and s.anthropic_api_key is None and s.llm_provider is None
     assert s.web_dir == "rotorforge_web" and s.vite_dev_url is None
     assert s.migrate_on_start is True and s.seed_on_start is True
@@ -68,7 +68,6 @@ def test_settings_take_values_from_the_environment(monkeypatch: pytest.MonkeyPat
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("DATABASE_URL", "postgresql+asyncpg://rotorforge:pw@db:5432/rotorforge")
     monkeypatch.setenv("CATALOG_DIR", "/srv/catalogue")
-    monkeypatch.setenv("ROTORFORGE_CATALOGUE", "fixture")
     monkeypatch.setenv("API_KEY", "k1")
     monkeypatch.setenv("LLM_ENABLED", "true")
     monkeypatch.setenv("LLM_PROVIDER", "fake")
@@ -77,7 +76,7 @@ def test_settings_take_values_from_the_environment(monkeypatch: pytest.MonkeyPat
     monkeypatch.setenv("SEED_ON_START", "0")
     monkeypatch.setenv("CORS_ORIGINS", "https://a.example, https://b.example")
     s = Settings.from_env()
-    assert s.database_url.startswith("postgresql+asyncpg://") and s.catalog_dir == "/srv/catalogue" and s.catalogue_source == "fixture"
+    assert s.database_url.startswith("postgresql+asyncpg://") and s.catalog_dir == "/srv/catalogue"
     assert s.path(s.catalog_dir).as_posix() == "/srv/catalogue", "absolute paths are kept"
     assert s.api_key == "k1" and s.llm_enabled is True and s.llm_provider == "fake" and s.vite_dev_url == "http://localhost:5173"
     assert s.migrate_on_start is False and s.seed_on_start is False

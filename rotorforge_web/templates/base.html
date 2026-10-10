@@ -22,7 +22,7 @@
       <a href="/" class="text-lg font-bold tracking-tight text-slate-900">Rotorforge</a>
       <nav aria-label="Main" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         {% set path = request.url.path %}
-        {% for href, label in [("/", "Home"), ("/build", "Build Drone"), ("/designs", "Designs"), ("/contractors", "Contractors"), ("/workshop", "Workshop"), ("/catalogue", "Catalogue"), ("/admin/policy", "Admin")] %}
+        {% for href, label in [("/", "Home"), ("/build", "Build Drone"), ("/designs", "Designs"), ("/workshop", "Workshop"), ("/catalogue", "Catalogue"), ("/admin/policy", "Admin")] %}
           {% set active = (path == href) or (href != "/" and path.startswith(href)) or (href == "/admin/policy" and path.startswith("/admin")) %}
           <a href="{{ href }}"
              class="rounded px-1.5 py-1 {% if active %}font-semibold text-sky-800 underline decoration-2 underline-offset-4{% else %}text-slate-700 hover:text-slate-900{% endif %}"

@@ -22,7 +22,7 @@ const rows = computed<Row[]>(() => {
   const p = perf.value;
   if (!p) return [];
   const climb = p.climb_rate_display ?? `${num(p.climb_rate_ms, 1)} m/s`;
-  const ceiling = p.ceiling_display ?? (p.ceiling_m === null ? "—" : altitude(p.ceiling_m));
+  const ceiling = p.ceiling_display ?? (p.ceiling_m === null ? "n/a" : altitude(p.ceiling_m));
   return [
     { label: "All-up mass", value: mass(p.auw_g), note: `empty ${mass(p.empty_g)}, cargo ${mass(p.cargo_g)}` },
     { label: "Hover thrust per rotor", value: mass(p.hover_thrust_per_rotor_g), note: `${p.rotors} rotors, ${num(p.prop_in, 1)} in` },
@@ -38,14 +38,14 @@ const rows = computed<Row[]>(() => {
     { label: "Ceiling", value: ceiling, note: p.ceiling_clamped ? "display clamped" : undefined },
     { label: "Landing voltage", value: `${num(p.landing_cell_v, 2)} V per cell` },
     { label: "Max payload", value: mass(p.max_payload_g), note: "extra cargo liftable at the required TWR with this battery" },
-    { label: "Mission time", value: p.mission_minutes === null ? "—" : minutes(p.mission_minutes) },
-    { label: "Tip Mach", value: p.tip_mach === null ? "—" : num(p.tip_mach, 3), note: "at full throttle" },
-    { label: "Centre of gravity offset", value: p.cg_offset_mm_full === null ? "—" : `${lengthMm(p.cg_offset_mm_full)} at take-off · ${p.cg_offset_mm_empty === null ? "—" : lengthMm(p.cg_offset_mm_empty)} empty` },
+    { label: "Mission time", value: p.mission_minutes === null ? "n/a" : minutes(p.mission_minutes) },
+    { label: "Tip Mach", value: p.tip_mach === null ? "n/a" : num(p.tip_mach, 3), note: "at full throttle" },
+    { label: "Centre of gravity offset", value: p.cg_offset_mm_full === null ? "n/a" : `${lengthMm(p.cg_offset_mm_full)} at take-off · ${p.cg_offset_mm_empty === null ? "n/a" : lengthMm(p.cg_offset_mm_empty)} empty` },
     { label: "Wheelbase and tip clearance", value: `${lengthMm(p.wheelbase_mm)} · gap ${lengthMm(p.tip_clearance_mm)}` },
-    { label: "Footprint", value: p.overall_diameter_mm === null ? "—" : lengthMm(p.overall_diameter_mm), note: p.footprint_folded_mm ? `folded ${p.footprint_folded_mm.map((x) => num(x, 0)).join(" × ")} mm` : "across propeller tips, unfolded" },
+    { label: "Footprint", value: p.overall_diameter_mm === null ? "n/a" : lengthMm(p.overall_diameter_mm), note: p.footprint_folded_mm ? `folded ${p.footprint_folded_mm.map((x) => num(x, 0)).join(" × ")} mm` : "across propeller tips, unfolded" },
     { label: "Efficiency", value: `${num(p.efficiency_g_per_w, 2)} g/W` },
-    { label: "Packs over the design life", value: p.packs_over_life === null ? "—" : String(p.packs_over_life), note: p.pack_cycle_life ? `cycle life ${p.pack_cycle_life}${p.design_life_flights ? `, ${p.design_life_flights} flights` : ""}` : "cycle life not published" },
-    { label: "Motor max current", value: p.motor_max_current_a === null ? "—" : `${num(p.motor_max_current_a, 1)} A`, note: "per motor at full throttle on this prop and voltage" },
+    { label: "Packs over the design life", value: p.packs_over_life === null ? "n/a" : String(p.packs_over_life), note: p.pack_cycle_life ? `cycle life ${p.pack_cycle_life}${p.design_life_flights ? `, ${p.design_life_flights} flights` : ""}` : "cycle life not published" },
+    { label: "Motor max current", value: p.motor_max_current_a === null ? "n/a" : `${num(p.motor_max_current_a, 1)} A`, note: "per motor at full throttle on this prop and voltage" },
   ];
 });
 
@@ -123,7 +123,7 @@ const PROV_CLASS: Record<string, string> = { spec: "bg-emerald-100 text-emerald-
                   </th>
                   <td>{{ c.asked }}</td>
                   <td>{{ c.got }}</td>
-                  <td class="font-mono whitespace-nowrap">{{ c.margin === null || c.margin === undefined ? "—" : (c.margin >= 0 ? "+" : "") + pct(c.margin, 1) }}</td>
+                  <td class="font-mono whitespace-nowrap">{{ c.margin === null || c.margin === undefined ? "n/a" : (c.margin >= 0 ? "+" : "") + pct(c.margin, 1) }}</td>
                 </tr>
               </tbody>
             </table>

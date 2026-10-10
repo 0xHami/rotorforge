@@ -111,7 +111,7 @@ watch(
           :value="fields.pack_reused === undefined ? '' : String(fields.pack_reused)"
           @change="onPackReused"
         >
-          <option value="">— engine default —</option>
+          <option value="">engine default</option>
           <option value="true">yes, recharged and flown again</option>
           <option value="false">no, flown once</option>
         </select>

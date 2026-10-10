@@ -91,6 +91,6 @@ async def stats(request: Request) -> JSONResponse:
     cat = request.app.state.cat
     oldest, newest = cat.listing_freshness()
     out = cat.stats()
-    out.update({"catalogue_kind": cat.kind, "listing_freshness": {"oldest": oldest, "newest": newest},
+    out.update({"catalogue_kind": getattr(cat, "kind", "injected"), "listing_freshness": {"oldest": oldest, "newest": newest},
                 "paid_sources": [s.model_dump(mode="json") for s in cat.paid_sources()]})
     return respond(out)

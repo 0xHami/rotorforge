@@ -19,16 +19,22 @@ from rotorforge_engine import Policy
 def make_settings(tmp_path: Path, **over) -> Settings:
     s = Settings()
     s.database_url = f"sqlite+aiosqlite:///{tmp_path / 'api.db'}"
-    s.catalogue_source = "fixture"
     for k, v in over.items():
         setattr(s, k, v)
     return s
 
 
+def fixture_catalogue():
+    """The synthetic fixture as tests inject it (the service itself never loads it; its kind drives the SYNTHETIC FIXTURE banner)."""
+    cat = synthetic_catalogue()
+    cat.kind = "synthetic_fixture"
+    return cat
+
+
 @pytest.fixture(scope="module")
 def app(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("api")
-    return create_app(make_settings(tmp), catalogue=synthetic_catalogue(), policy=Policy())
+    return create_app(make_settings(tmp), catalogue=fixture_catalogue(), policy=Policy())
 
 
 @pytest.fixture(scope="module")

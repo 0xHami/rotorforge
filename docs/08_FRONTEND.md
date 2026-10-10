@@ -34,7 +34,7 @@ rotorforge_web/
     admin/policy.html    PolicyEditor
     admin/ingest.html    IngestAdmin: held candidates with reasons, promote
     workshop.html        Workshop island (WSH-013): pick stored builds, set technicians/quantity/throughput, the lines by rule, totals, layout
-    designs.html, contractors.html   placeholders (the workshop entry is shared)
+    designs.html                     placeholder (the workshop entry is shared); contractors.html removed 2026-10-10 at the owner's instruction
   src/
     entries/             home, build, result, catalogue, component, admin_policy, admin_ingest, workshop; each imports its own
                          <name>.css (`@import "../styles.css"`) so the manifest lists the stylesheet under every entry
@@ -123,9 +123,9 @@ All tests in `tests_web/test_web.py` (Playwright, headless Chromium, live server
 - [x] WEB-012 Ingest admin (held list, promote) — test: test_ingest_admin_promotes_from_the_page
 - [x] WEB-013 ~~Workshop page (after WSH-010) — test~~ — the same box as WSH-013 (docs/11), built 2026-10-10 with the workshop layer: `Workshop.vue` on `/workshop` — test: tests_web/test_workshop.py::test_workshop_page_lists_tools_for_the_selected_builds
 - [x] WEB-014 Units toggle metric/imperial (persisted per browser) — test: test_units_toggle_converts
-- [x] WEB-015 Placeholders for Designs and Contractors nav items — test: test_placeholder_pages_exist
+- [x] WEB-015 Placeholder for the Designs nav item (the Contractors page and its nav item were removed on 2026-10-10 at the owner's instruction) — test: test_placeholder_pages_exist
 - [x] WEB-018 `LifetimePanel` with the derived floors and origins; cruise authority on the result page next to thrust-to-weight — test: test_lifetime_panel_single_flight_shows_derived_floors (single flight shows the 3 % reserve and the higher thermal fraction, live in Mode 2)
 - [x] WEB-017 `MarginsPanel` with profiles, advanced overrides, defaults and ranges from `/api/policy/margins`; margins shown on the result page; "re-run under <profile>" on refusals; saved presets — test: test_margins_panel_minimal_rebuilds_and_bad_override_shows_reason
 - [x] WEB-016 Accessibility and phone-width layout for the result page — test: test_result_page_has_no_horizontal_scroll_at_390px
-- [x] WEB-019 Catalogue banner on every page: "SYNTHETIC FIXTURE — not real parts" when the API serves the fixture; the sourced catalogue hash and listing freshness otherwise (API-017) — test: test_catalogue_banner_on_every_page
+- [x] WEB-019 Catalogue banner on every page: "SYNTHETIC FIXTURE: not real parts" when a test injects the fixture (the service never serves it since 2026-10-10); otherwise the sourced catalogue hash, part count, listing freshness, and which categories are still missing for a build (API-017) — test: test_catalogue_banner_on_every_page
 - [x] WEB-020 Parts table shows each price's store, retrieval date and `stale` marker from the listing (SCR-029/030), and "unpriced" when there is none — test: test_parts_table_shows_price_date_and_stale_marker (store link, date and "unpriced" on the fibre build; the marker on a served page with `price_stale` set)

@@ -150,13 +150,13 @@ const to = computed(() => (page.value ? Math.min(page.value.offset + page.value.
               <div class="font-mono text-xs text-slate-500">{{ c.brand }} · {{ c.mpn }} · {{ c.id }}</div>
             </td>
             <td class="text-xs">{{ c.category.replace("_", " ") }}</td>
-            <td class="whitespace-nowrap">{{ c.mass_g === null ? "—" : massPrimary(c.mass_g) }}</td>
+            <td class="whitespace-nowrap">{{ c.mass_g === null ? "n/a" : massPrimary(c.mass_g) }}</td>
             <td class="whitespace-nowrap">
               <span class="font-semibold">{{ usd(c.best_price_usd) }}</span>
               <div v-if="c.best_store" class="text-xs text-slate-600">{{ c.best_store }}<template v-if="c.newest_price_date"> · {{ c.newest_price_date }}</template></div>
             </td>
             <td>{{ c.seller_count }}</td>
-            <td class="whitespace-nowrap">{{ c.weighted_rating === null ? "—" : `${num(c.weighted_rating, 1)} (${c.review_count})` }}</td>
+            <td class="whitespace-nowrap">{{ c.weighted_rating === null ? "n/a" : `${num(c.weighted_rating, 1)} (${c.review_count})` }}</td>
             <td><span class="rf-badge" :class="c.sourced ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-800'">{{ c.sourced ? "sourced" : "unsourced" }}</span></td>
           </tr>
           <tr v-if="!page.items.length">

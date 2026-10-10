@@ -244,7 +244,7 @@ const guideUrl = computed(() => `/api/builds/${encodeURIComponent(props.run_id)}
         <p v-else-if="!firmware" class="text-sm text-slate-500">Loading firmware parameters…</p>
         <div v-else class="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <section>
-            <h3 class="text-sm font-semibold text-slate-800">{{ firmware.firmware === "betaflight" ? "Betaflight CLI" : "ArduPilot parameters" }} <span class="font-normal text-slate-500">· firmware {{ firmware.firmware ?? "—" }}</span></h3>
+            <h3 class="text-sm font-semibold text-slate-800">{{ firmware.firmware === "betaflight" ? "Betaflight CLI" : "ArduPilot parameters" }} <span class="font-normal text-slate-500">· firmware {{ firmware.firmware ?? "n/a" }}</span></h3>
             <pre v-if="firmware.firmware === 'betaflight'" class="rf-scroll mt-1 rounded bg-slate-900 p-2 text-xs text-slate-100">{{ firmware.betaflight.join("\n") }}</pre>
             <div v-else class="rf-scroll mt-1">
               <table class="rf-table">

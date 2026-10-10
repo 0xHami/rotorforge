@@ -99,7 +99,7 @@ ROTORFORGE_TEST_PG_URL=postgresql+asyncpg://postgres:rotorforge@localhost:55432/
 #   docker run -d --rm --name rotorforge-pg -e POSTGRES_PASSWORD=rotorforge -e POSTGRES_DB=rotorforge -p 55432:5432 postgres:16   (then docker stop rotorforge-pg)
 playwright install chromium           # browser for the web UI tests (pytest-playwright)
 (cd rotorforge_web && npm ci && npm run build)   # Vite assets for the pages and tests_web (node 22; on the dev machine it is in ~/.local/bin)
-uvicorn rotorforge_api.main:app --reload         # the API and the pages on http://127.0.0.1:8000 (fixture catalogue until catalog_data/sourced has parts)
+uvicorn rotorforge_api.main:app --reload         # the API and the pages on http://127.0.0.1:8000, serving catalog_data/sourced and nothing else (every build refuses until the acquisition runs fill it; the synthetic fixture is test-only)
 LLM_PROVIDER=fake uvicorn rotorforge_api.main:app        # Mode 3 with the rule-based stand-in (no key); LLM_ENABLED=true + ANTHROPIC_API_KEY for the model (09)
 python scripts/typecheck.py [--update]           # mypy ratchet on the engine against .mypy-budget (TST-009); --update lowers the budget
 pytest tests/test_golden.py --update-golden      # approve a changed acceptance result (TST-006); commit the golden file

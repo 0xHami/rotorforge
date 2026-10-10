@@ -16,7 +16,7 @@ interface Row {
 }
 
 function yesNo(v: unknown): string {
-  return v === true ? "yes" : v === false ? "no" : "—";
+  return v === true ? "yes" : v === false ? "no" : "n/a";
 }
 
 const rows = computed<Row[]>(() => {

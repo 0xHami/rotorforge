@@ -50,7 +50,6 @@ Read by `rotorforge_api.settings.Settings.from_env()` (an empty value counts as 
 |---|---|---|
 | `DATABASE_URL` | SQLAlchemy async URL | `sqlite+aiosqlite:///./rotorforge.db` |
 | `CATALOG_DIR` | the sourced JSON catalogue directory | `catalog_data/sourced` |
-| `ROTORFORGE_CATALOGUE` | `auto` (the sourced directory when it has parts, else the fixture with a banner) · `fixture` · `dir` | `auto` |
 | `POLICY_PATH` | policy JSON | `catalog_data/policy/default.json` |
 | `PROFILES_DIR`, `MODELS_DIR` | reference-aircraft profiles seeded into the database; manufacturer 3D models with their licences | `catalog_data/profiles`, `catalog_data/models` |
 | `API_KEY` | when set, `/api*` and `/ws*` need it in `X-API-Key`; pages and `/health` stay open | unset |

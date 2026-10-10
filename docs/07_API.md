@@ -2,7 +2,7 @@
 
 FastAPI, async, Pydantic v2 schemas reused from the engine. The service owns the
 catalogue in memory (loaded from `catalog_data/sourced`, merged with the components the
-database holds; the synthetic fixture when the sourced directory is empty, and every result
+database holds; an empty catalogue when the sourced directory has no parts yet (every build then refuses; the synthetic fixture is test-only and reaches the service only through `create_app(catalogue=...)`), and every result
 and page says so), the policy (the database's latest version wins when it is newer than the
 file), and the engine instance; it exposes REST for builds and catalogue queries and a
 WebSocket for the live form (Mode 2). No LLM calls here except the explanation endpoint,
@@ -23,7 +23,7 @@ rotorforge_api/
                        mounts routers, CORS, static; API-key middleware for /api* when a key is configured
   deps.py              get_engine(), get_catalogue(), get_policy(), get_session()
   settings.py          dataclass Settings.from_env(), unprefixed names (docs/14, .env.example): DATABASE_URL, CATALOG_DIR,
-                       ROTORFORGE_CATALOGUE (auto|fixture|dir), POLICY_PATH, PROFILES_DIR, MODELS_DIR, API_KEY, LLM_ENABLED, LLM_PROVIDER,
+                       POLICY_PATH, PROFILES_DIR, MODELS_DIR, API_KEY, LLM_ENABLED, LLM_PROVIDER,
                        ANTHROPIC_API_KEY, ROTORFORGE_LLM_MODEL, WEB_DIR, VITE_DEV_URL, MIGRATE_ON_START, SEED_ON_START, CORS_ORIGINS
   routes/health.py     GET /health
   routes/build.py      POST /api/build (+ alternatives, max_candidates), POST /api/feasibility, POST /api/reevaluate,
@@ -103,4 +103,4 @@ Each message carries a client `seq`; the server echoes it and drops stale respon
 - [x] API-014 API key gate toggle (`X-API-Key` on `/api*` when `API_KEY` is set; pages and `/health` stay open) — test: test_api_key_gate
 - [x] API-016 `GET /api/policy/margins` (three profiles' values from the live table, `user_adjustable` with meanings and ranges) and margin presets CRUD with `X-User`; `margin_profile` / `margin_overrides` accepted by build, feasibility and the socket — test: test_margins_endpoint_presets_and_profile_builds (`minimal` recorded; a bad override is the engine's inputs refusal, not a 500)
 - [x] API-015 Run metadata on every result: run_id, engine_version, policy_hash, catalogue_hash (ENG-121, DAT-021) — test: test_build_is_persisted_with_run_metadata_and_read_back
-- [x] API-017 `/health` and `GET /api/stats` report `catalogue_kind` (`synthetic_fixture` | `sourced`), the catalogue hash and listing freshness (oldest and newest `retrieved_at`); every page carries the banner — tests: test_health_reports_catalogue_kind_hashes_and_freshness, test_pages_carry_the_catalogue_banner
+- [x] API-017 `/health` and `GET /api/stats` report `catalogue_kind` (`sourced`; `synthetic_fixture` only when a test injects the fixture, since 2026-10-10 the service never loads it), the catalogue hash and listing freshness (oldest and newest `retrieved_at`); every page carries the banner — tests: test_health_reports_catalogue_kind_hashes_and_freshness, test_pages_carry_the_catalogue_banner

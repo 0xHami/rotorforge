@@ -59,7 +59,7 @@ const checks = computed(() => Object.entries(conf.value?.pass_fraction_by_check 
                     <span class="font-mono text-xs">{{ pct(v, 1) }}</span>
                   </div>
                 </td>
-                <td class="font-mono text-xs">{{ conf.sigma_margin_by_check[k] === undefined ? "—" : `${num(conf.sigma_margin_by_check[k], 2)} σ` }}</td>
+                <td class="font-mono text-xs">{{ conf.sigma_margin_by_check[k] === undefined ? "n/a" : `${num(conf.sigma_margin_by_check[k], 2)} σ` }}</td>
               </tr>
             </tbody>
           </table>
@@ -67,7 +67,7 @@ const checks = computed(() => Object.entries(conf.value?.pass_fraction_by_check 
         <dl class="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
           <div>
             <dt class="rf-tile-label">Dominant inputs</dt>
-            <dd class="font-mono text-xs" data-testid="dominant-inputs">{{ conf.dominant_inputs.join(", ") || "—" }}</dd>
+            <dd class="font-mono text-xs" data-testid="dominant-inputs">{{ conf.dominant_inputs.join(", ") || "n/a" }}</dd>
           </div>
           <div>
             <dt class="rf-tile-label">Thrust / power correlation</dt>

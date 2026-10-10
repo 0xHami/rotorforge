@@ -161,9 +161,9 @@ function reasons(h: Held): string[] {
           <li v-for="(it, i) in report.items" :key="i">
             <span class="rf-badge mr-1" :class="it.state === 'new' ? 'bg-emerald-100 text-emerald-900' : it.state === 'held' ? 'bg-amber-100 text-amber-900' : 'bg-rose-100 text-rose-900'">{{ it.state }}</span>
             <span class="font-mono">{{ it.id ?? "(no id)" }}</span>
-            <template v-if="it.reason"> — {{ it.reason }}</template>
-            <template v-if="it.unsourced_fields?.length"> — unsourced: {{ it.unsourced_fields.join(", ") }}</template>
-            <template v-if="it.errors?.length"> — {{ it.errors.map((e) => `${e.check}: ${e.detail}`).join("; ") }}</template>
+            <template v-if="it.reason">: {{ it.reason }}</template>
+            <template v-if="it.unsourced_fields?.length">; unsourced: {{ it.unsourced_fields.join(", ") }}</template>
+            <template v-if="it.errors?.length">; {{ it.errors.map((e) => `${e.check}: ${e.detail}`).join("; ") }}</template>
           </li>
         </ul>
       </div>

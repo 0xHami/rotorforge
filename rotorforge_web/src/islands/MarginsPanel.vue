@@ -145,7 +145,7 @@ async function deletePreset(name: string) {
         <label :for="id('margin_profile')" class="rf-label">Margin profile</label>
         <select :id="id('margin_profile')" class="rf-input" data-testid="field-margin_profile" :aria-describedby="`${id('margin_profile')}-help`" :value="profile" @change="onProfile">
           <option v-for="p in Object.keys(info?.profiles ?? { conservative: 1, standard: 1, minimal: 1 })" :key="p" :value="p">
-            {{ p }}<template v-if="info?.profile_meanings[p]"> — {{ info.profile_meanings[p] }}</template>
+            {{ p }}<template v-if="info?.profile_meanings[p]">: {{ info.profile_meanings[p] }}</template>
           </option>
         </select>
         <p :id="`${id('margin_profile')}-help`" class="rf-help">
@@ -199,7 +199,7 @@ async function deletePreset(name: string) {
           <div>
             <label :for="id('preset-apply')" class="rf-label">Saved presets</label>
             <select :id="id('preset-apply')" class="rf-input" value="" @change="applyPreset">
-              <option value="">— apply a saved preset —</option>
+              <option value="">apply a saved preset</option>
               <option v-for="p in presets" :key="p.name" :value="p.name">{{ p.name }} ({{ p.profile }}, {{ Object.keys(p.overrides ?? {}).length }} overrides)</option>
             </select>
           </div>

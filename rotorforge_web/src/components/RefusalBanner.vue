@@ -36,7 +36,7 @@ const emit = defineEmits<{ rerun: [profile: string] }>();
     <div v-if="refusal.nearest_feasible" class="mt-3 rounded-md border border-rose-200 bg-white/70 p-2" data-testid="refusal-nearest">
       <div class="font-medium">Nearest build</div>
       <div>
-        {{ refusal.nearest_feasible.layout }}, {{ num(refusal.nearest_feasible.prop_in, 1) }} in, {{ refusal.nearest_feasible.cells }}S —
+        {{ refusal.nearest_feasible.layout }}, {{ num(refusal.nearest_feasible.prop_in, 1) }} in, {{ refusal.nearest_feasible.cells }}S:
         {{ refusal.nearest_feasible.motor }} with {{ refusal.nearest_feasible.battery }}
       </div>
       <div class="text-xs text-rose-900/80">

@@ -119,7 +119,7 @@ function defaultText(f: FieldSpec): string {
               :value="(current(f.name) as string | undefined) ?? (f.nullable ? '' : String(f.default ?? ''))"
               @change="onEnum(f, $event)"
             >
-              <option v-if="f.nullable" value="">— engine decides —</option>
+              <option v-if="f.nullable" value="">engine decides</option>
               <option v-for="c in f.choices" :key="c" :value="c">{{ c.replace(/_/g, " ") }}</option>
             </select>
             <p :id="`${id(f.name)}-help`" class="rf-help">{{ f.description }}</p>
@@ -166,7 +166,7 @@ function defaultText(f: FieldSpec): string {
               :value="current(f.name) === undefined ? '' : String(current(f.name))"
               @change="onTriBool(f, $event)"
             >
-              <option value="">— engine default —</option>
+              <option value="">engine default</option>
               <option value="true">yes</option>
               <option value="false">no</option>
             </select>

@@ -213,7 +213,7 @@ def placement_svg(pl: Placement, view: str = "top", width_px: int = 900) -> str:
 
     out: list[str] = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width_px}" height="{height_px}" viewBox="0 0 {width_px} {height_px}" font-family="system-ui, sans-serif" font-size="12" data-view="{view}" data-wheelbase-mm="{pl.wheelbase_mm:.0f}" data-cg-takeoff-mm="{pl.cg.x_takeoff_mm:.1f}" data-cg-end-mm="{pl.cg.x_end_mm:.1f}" data-cg-envelope-mm="{pl.cg.envelope_mm:.1f}">',
                       '<rect width="100%" height="100%" fill="#fbfbfd"/>',
-                      f'<text x="16" y="22" font-size="15" font-weight="600">Rotorforge placement — {view} view</text>',
+                      f'<text x="16" y="22" font-size="15" font-weight="600">Rotorforge placement, {view} view</text>',
                       f'<text x="16" y="40" fill="#555">x aft →, mm; wheelbase {pl.wheelbase_mm:.0f} mm, overall {pl.overall_diameter_mm:.0f} mm across propeller tips, {pl.rotors} rotors</text>']
     order = {"disc": 0, "box": 1, "cylinder": 2}
     for it in sorted(pl.items, key=lambda i: (order.get(i.shape, 1), i.pos[2])):

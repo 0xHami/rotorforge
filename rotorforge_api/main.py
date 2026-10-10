@@ -2,13 +2,14 @@
 
 The app owns one Catalogue, one Policy and one Engine in memory plus the database engine.
 `startup()` is async and separate from the lifespan so tests can call it explicitly; in
-production the lifespan calls it. The catalogue comes from the sourced directory when it has
-parts, otherwise from the synthetic fixture with a banner (API-017 / WEB-019) — the owner
-wants the web tool before the real catalogue exists.
+production the lifespan calls it. The catalogue is the sourced directory and nothing else
+(API-017 / WEB-019): when it holds no parts the service runs on an empty catalogue, every page
+says so, and every build refuses. The synthetic fixture lives in tests/ and reaches the service
+only when a test injects it through `create_app(catalogue=...)` (owner's instruction, 2026-10-10:
+the catalogue is either true or absent).
 """
 from __future__ import annotations
 
-import sys
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -42,29 +43,17 @@ from .settings import Settings
 from .ws import live as live_ws
 
 
-def load_fixture_catalogue(settings: Settings) -> Catalogue:
-    """The synthetic test fixture, for development before a sourced catalogue exists. Never real parts."""
-    fixtures = settings.repo_root / "tests" / "fixtures"
-    if str(fixtures) not in sys.path:
-        sys.path.insert(0, str(fixtures))
-    from synthetic_catalogue import synthetic_catalogue
-
-    cat = synthetic_catalogue()
-    cat.kind = "synthetic_fixture"
-    return cat
-
-
 def load_catalogue(settings: Settings) -> tuple[Catalogue, list[str]]:
-    """The catalogue the service runs on, and notes for /health about where it came from."""
+    """The sourced catalogue directory, or an empty catalogue when it holds no parts yet; notes for /health say which."""
     notes: list[str] = []
     cat_dir = settings.path(settings.catalog_dir)
     has_parts = (cat_dir / "components.json").exists() or (cat_dir / "components").exists()
-    if settings.catalogue_source == "fixture" or (settings.catalogue_source == "auto" and not has_parts):
-        notes.append("catalogue: SYNTHETIC FIXTURE (not real parts); set ROTORFORGE_CATALOGUE=dir once catalog_data/sourced has parts")
-        return load_fixture_catalogue(settings), notes
-    cat = Catalogue.load_dir(cat_dir)
+    cat = Catalogue.load_dir(cat_dir) if has_parts else Catalogue()
     cat.kind = "sourced"
-    notes.append(f"catalogue: {cat_dir} ({len(cat.components)} components)")
+    if cat.components:
+        notes.append(f"catalogue: {cat_dir} ({len(cat.components)} components)")
+    else:
+        notes.append(f"catalogue: {cat_dir} holds no parts yet; every build refuses until the acquisition runs fill it (docs/17)")
     return cat, notes
 
 

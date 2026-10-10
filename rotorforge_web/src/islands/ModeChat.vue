@@ -161,7 +161,7 @@ watch(
 
 function fieldValue(v: unknown): string {
   if (typeof v === "number") return num(v, 4);
-  if (v === null || v === undefined) return "—";
+  if (v === null || v === undefined) return "n/a";
   if (typeof v === "object") return JSON.stringify(v);
   return String(v);
 }
@@ -279,19 +279,19 @@ function cost(u: ChatUsage): string {
           <dl class="mt-2 grid grid-cols-2 gap-2 text-sm">
             <div>
               <dt class="rf-tile-label">Max payload</dt>
-              <dd class="font-semibold">{{ feasibility.max_payload_g === null ? "—" : massPrimary(feasibility.max_payload_g) }}</dd>
+              <dd class="font-semibold">{{ feasibility.max_payload_g === null ? "n/a" : massPrimary(feasibility.max_payload_g) }}</dd>
             </div>
             <div>
               <dt class="rf-tile-label">Max range</dt>
-              <dd class="font-semibold">{{ feasibility.max_range_km === null ? "—" : distancePrimary(feasibility.max_range_km) }}</dd>
+              <dd class="font-semibold">{{ feasibility.max_range_km === null ? "n/a" : distancePrimary(feasibility.max_range_km) }}</dd>
             </div>
             <div>
               <dt class="rf-tile-label">Max endurance</dt>
-              <dd class="font-semibold">{{ feasibility.max_endurance_min === null ? "—" : minutes(feasibility.max_endurance_min) }}</dd>
+              <dd class="font-semibold">{{ feasibility.max_endurance_min === null ? "n/a" : minutes(feasibility.max_endurance_min) }}</dd>
             </div>
             <div>
               <dt class="rf-tile-label">From</dt>
-              <dd class="font-semibold">{{ feasibility.min_cost_usd === null ? "—" : usd(feasibility.min_cost_usd) }}</dd>
+              <dd class="font-semibold">{{ feasibility.min_cost_usd === null ? "n/a" : usd(feasibility.min_cost_usd) }}</dd>
             </div>
           </dl>
           <p v-if="(feasibility.feasible_layouts ?? []).length" class="mt-2 text-xs text-slate-600">layouts: {{ feasibility.feasible_layouts.join(", ") }}</p>

@@ -65,7 +65,7 @@ def test_compose_sqlite_profile_serves_the_home_page_and_health() -> None:
         status, body = http_get(f"http://127.0.0.1:{port}/health")
         assert status == 200
         health = json.loads(body)
-        assert health["catalogue_kind"] in ("sourced", "synthetic_fixture") and health["status"] == "ok"
+        assert health["catalogue_kind"] == "sourced" and health["status"] == "ok"  # the service serves the sourced directory and nothing else
         print(f"\n[tests_deploy] compose sqlite: / {len(html)} bytes, /health {json.dumps(health)}")
         ps = run(base + ["ps", "--format", "{{.Name}} {{.Status}}"], env=env)
         assert "healthy" in ps.stdout, ps.stdout

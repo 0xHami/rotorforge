@@ -21,8 +21,7 @@ def _flag(name: str, default: bool) -> bool:
 @dataclass
 class Settings:
     database_url: str = "sqlite+aiosqlite:///./rotorforge.db"
-    catalog_dir: str = "catalog_data/sourced"
-    catalogue_source: str = "auto"  # auto: the sourced directory when it has parts, else the synthetic fixture (with a banner); "fixture"; "dir"
+    catalog_dir: str = "catalog_data/sourced"  # the only catalogue the service serves: sourced parts, or nothing (the synthetic fixture lives in tests/ and never reaches a page)
     policy_path: str = "catalog_data/policy/default.json"
     profiles_dir: str = "catalog_data/profiles"
     models_dir: str = "catalog_data/models"  # manufacturer 3D models by component id with their licence (OUT-016)
@@ -43,7 +42,6 @@ class Settings:
         s = cls()
         s.database_url = _env("DATABASE_URL", s.database_url) or s.database_url
         s.catalog_dir = _env("CATALOG_DIR", s.catalog_dir) or s.catalog_dir
-        s.catalogue_source = _env("ROTORFORGE_CATALOGUE", s.catalogue_source) or s.catalogue_source
         s.policy_path = _env("POLICY_PATH", s.policy_path) or s.policy_path
         s.profiles_dir = _env("PROFILES_DIR", s.profiles_dir) or s.profiles_dir
         s.models_dir = _env("MODELS_DIR", s.models_dir) or s.models_dir

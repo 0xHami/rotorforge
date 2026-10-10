@@ -99,8 +99,8 @@ function when(r: StoredRun): string {
 function fmt(v: unknown): string {
   if (typeof v === "number") return num(v, 2);
   if (typeof v === "boolean") return v ? "yes" : "no";
-  if (Array.isArray(v)) return v.length ? v.map(String).join(", ") : "—";
-  if (v === null || v === undefined) return "—";
+  if (Array.isArray(v)) return v.length ? v.map(String).join(", ") : "n/a";
+  if (v === null || v === undefined) return "n/a";
   return String(v);
 }
 </script>

@@ -13,7 +13,7 @@ def health_payload(request: Request) -> dict:
     oldest, newest = st.cat.listing_freshness()
     return {
         "status": "ok", "version": __version__,
-        "catalogue_kind": st.cat.kind, "catalogue_hash": st.cat.hash(), "components": len(st.cat.components),
+        "catalogue_kind": getattr(st.cat, "kind", "injected"), "catalogue_hash": st.cat.hash(), "components": len(st.cat.components),
         "sourced_components": sum(1 for c in st.cat.components.values() if st.cat.is_sourced(c)),
         "listing_freshness": {"oldest": oldest, "newest": newest},
         "policy_version": st.policy.version, "policy_hash": st.policy.hash(),

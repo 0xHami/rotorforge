@@ -66,7 +66,7 @@ def explain_build(b: Build) -> str:
             parts.append("Design lifetime and mission profile: " + "; ".join(bits) + ".")
     if b.margins and b.margins.differs():
         d = b.margins.differs()
-        parts.append(f"Margins: '{b.margins.profile}' profile" + (" with user overrides" if b.margins.overrides else "") + " — "
+        parts.append(f"Margins: '{b.margins.profile}' profile" + (" with user overrides" if b.margins.overrides else "") + ": "
                      + ", ".join(f"{k} {v[1]} instead of {v[0]}" for k, v in list(d.items())[:5]) + ". The physics is unchanged; the aircraft keeps less authority in reserve.")
     parts.append(explain_confidence(b))
     return " ".join(parts)

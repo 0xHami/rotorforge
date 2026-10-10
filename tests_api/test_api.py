@@ -265,6 +265,6 @@ def test_margins_endpoint_presets_and_profile_builds(client):
 
 # ----------------------------------------------------------------------------- pages (placeholder until rotorforge_web exists)
 def test_pages_carry_the_catalogue_banner(client):
-    for path in ("/", "/build", "/catalogue", "/designs", "/contractors", "/admin/policy"):
+    for path in ("/", "/build", "/catalogue", "/designs", "/admin/policy"):
         r = client.get(path)
         assert r.status_code == 200 and "SYNTHETIC FIXTURE" in r.text

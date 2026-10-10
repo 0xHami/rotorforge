@@ -14,7 +14,7 @@ router = APIRouter(tags=["pages"])
 
 PAGES = {
     "/": "home.html", "/build": "build/index.html", "/catalogue": "catalogue/index.html", "/admin/policy": "admin/policy.html",
-    "/admin/ingest": "admin/ingest.html", "/workshop": "workshop.html", "/designs": "designs.html", "/contractors": "contractors.html",
+    "/admin/ingest": "admin/ingest.html", "/workshop": "workshop.html", "/designs": "designs.html",
 }
 
 
@@ -52,13 +52,23 @@ def vite_tags(settings):
     return tags
 
 
+NEEDED_FOR_A_BUILD = {"motor": "motors", "propeller": "propellers", "esc": "ESCs", "battery": "packs", "frame": "frames"}
+
+
 def banner(request: Request) -> dict:
+    """WEB-019: every page says which catalogue it shows. The service only ever loads the sourced directory; the fixture text
+    appears solely when a test injects the synthetic catalogue."""
     h = health_payload(request)
     if h["catalogue_kind"] == "synthetic_fixture":
-        text = "SYNTHETIC FIXTURE — not real parts"
+        text = "SYNTHETIC FIXTURE: not real parts"
     else:
         f = h["listing_freshness"]
-        text = f"catalogue {h['catalogue_hash']} · {h['sourced_components']} sourced parts · prices {f['oldest'] or '?'} to {f['newest'] or '?'}"
+        text = f"catalogue {h['catalogue_hash']}: {h['sourced_components']} sourced parts"
+        text += f", prices {f['oldest']} to {f['newest']}" if f["oldest"] else ", no listings yet"
+        present = {getattr(c.category, "value", c.category) for c in request.app.state.cat.components.values()}
+        missing = [label for cat, label in NEEDED_FOR_A_BUILD.items() if cat not in present]
+        if missing:
+            text += f"; no {', '.join(missing)} yet, so every build refuses until the acquisition runs fill the catalogue"
     return {"kind": h["catalogue_kind"], "text": text, "health": h}
 
 
@@ -121,6 +131,3 @@ async def designs(request: Request):
     return _render(request, "designs.html")
 
 
-@router.get("/contractors", response_class=HTMLResponse)
-async def contractors(request: Request):
-    return _render(request, "contractors.html")

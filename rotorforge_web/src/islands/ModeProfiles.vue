@@ -115,7 +115,7 @@ watch(
         <div>
           <label for="profile-select" class="rf-label">Profile</label>
           <select id="profile-select" class="rf-input" :value="selected" @change="loadProfile(($event.target as HTMLSelectElement).value)">
-            <option value="">— start from an empty requirement —</option>
+            <option value="">start from an empty requirement</option>
             <option v-for="p in profiles" :key="p.name" :value="p.name">{{ p.name }}<template v-if="p.owner"> ({{ p.owner }})</template></option>
           </select>
           <p class="rf-help">A profile is a saved requirement set. Load one, change what you like, then Build.</p>

@@ -349,3 +349,9 @@ engine is built from. Every entry here was decided in conversation with Hamed Ko
     are unknown or prohibiting gets a `placeholder` adapter with no seeds and the reason in its note, so the
     status report lists it and nothing fetches it. The registry consistency test ties every built adapter to
     a register row and every gated store to a refusal.
+- 2026-10-10, after the owner saw the running app: **the service serves sourced parts or nothing.** The synthetic fixture is
+  test data under `tests/fixtures/` and never reaches a page: the `ROTORFORGE_CATALOGUE` switch and the fixture fallback are
+  gone, the service loads `catalog_data/sourced` (two motors today) or an empty catalogue, and every page says which
+  categories are still missing for a build. The owner's words: the catalogue is either true or deleted, nothing is built
+  on vibes. Engine-maintained flags (independent tests, source conflict, warranty, notes) are shown apart from the spec
+  fields, not as fields without provenance. The Contractors page was removed. No em dashes anywhere in the user interface.

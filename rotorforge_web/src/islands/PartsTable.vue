@@ -120,7 +120,7 @@ async function useAlternative(alt: BuildSummary, idx: number) {
                   <span v-else class="text-slate-500 italic">unpriced</span>
                 </td>
                 <td class="whitespace-nowrap">{{ usd(p.line_usd) }}</td>
-                <td class="whitespace-nowrap">{{ p.reliability === null ? "—" : num(p.reliability, 2) }}</td>
+                <td class="whitespace-nowrap">{{ p.reliability === null ? "n/a" : num(p.reliability, 2) }}</td>
                 <td class="max-w-xs text-xs text-slate-600">{{ p.why ?? "" }}</td>
               </tr>
             </tbody>

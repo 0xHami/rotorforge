@@ -1,4 +1,4 @@
-"""/ws/live — the Mode 2 session (API-012).
+"""/ws/live: the Mode 2 session (API-012).
 
 The client sends {"type": "fields", "seq": n, "fields": {...partial RequirementSet...}} on every change.
 The server answers {"type": "feasibility", "seq": n, "data": Feasibility} at once, then

@@ -6,7 +6,7 @@ import re
 
 import pytest
 
-from .conftest import ROOT, free_port, has_sourced_parts, run, wait_http
+from .conftest import ROOT, free_port, run, wait_http
 
 DOCKERFILE = (ROOT / "Dockerfile").read_text()
 DOCKERIGNORE = (ROOT / ".dockerignore").read_text().splitlines()
@@ -35,7 +35,7 @@ def test_dockerignore_keeps_the_venv_git_node_modules_captures_and_secrets_out()
 
 @pytest.mark.docker
 def test_image_builds_and_a_container_answers_health_with_the_catalogue_kind(api_image: str) -> None:
-    """`docker build` succeeded (fixture); a container answers /health 200 with `catalogue_kind` matching what the build context held, serves the home page with the built assets, runs as non-root and carries the HEALTHCHECK."""
+    """`docker build` succeeded (fixture); a container answers /health 200 with `catalogue_kind` sourced, serves the home page with the built assets, runs as non-root and carries the HEALTHCHECK."""
     port = free_port()
     name = f"rotorforge-deploytest-{port}"
     run(["docker", "rm", "-f", name])
@@ -44,8 +44,7 @@ def test_image_builds_and_a_container_answers_health_with_the_catalogue_kind(api
         status, body = wait_http(f"http://127.0.0.1:{port}/health", timeout=120)
         assert status == 200, body
         health = json.loads(body)
-        expected_kind = "sourced" if has_sourced_parts() else "synthetic_fixture"
-        assert health["catalogue_kind"] == expected_kind, health
+        assert health["catalogue_kind"] == "sourced", health  # the image bakes catalog_data/sourced; the service never serves the fixture
         assert health["components"] >= 1 and health["status"] == "ok"
         assert "policy_version" in health and "catalogue_hash" in health
         print(f"\n[tests_deploy] /health: {json.dumps(health)}")

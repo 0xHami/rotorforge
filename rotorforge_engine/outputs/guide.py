@@ -1,7 +1,7 @@
 """The build guide (OUT-010, OUT-011, SIT-010): one document per build that lets a person build and fly the aircraft without us.
 
 Nine sections, every number taken from the Build, the RequirementSet, the Policy and the
-Catalogue — nothing written separately: summary, parts, tools, build order with per-part steps
+Catalogue; nothing written separately: summary, parts, tools, build order with per-part steps
 from the parts' own dimensions, firmware, first flight, cargo/spool/computer specifics with the
 printed parts, confidence and bench checks, software and simulation. Rendered as Markdown;
 `guide_html` is a small converter for the API and the pages (the PDF is the API's, OUT-012).
@@ -117,7 +117,7 @@ def software_section(build: Build, req: RequirementSet, cat: Catalogue | None = 
                   f"`python -m rotorforge_sitl.harness --params <file> --frame {frame}` loads them, arms in GUIDED, hovers, flies a leg at {p.cruise_speed_kmh:.0f} km/h and lands. "
                   f"The report must show the arming checks passed, the learned hover throttle within 15 % of the seed {seed}, and the battery failsafe landing in place (never return-to-launch)."), ""]
     if req.control_system == ControlSystem.AUTONOMOUS_ONBOARD:
-        lines += [("Companion computer: `rotorforge_sitl.companion` — the MAVLink link (heartbeat, GUIDED velocity setpoints bounded by this build's cruise speed and thrust margin, lost-link failsafe = land), "
+        lines += [("Companion computer: `rotorforge_sitl.companion`: the MAVLink link (heartbeat, GUIDED velocity setpoints bounded by this build's cruise speed and thrust margin, lost-link failsafe = land), "
                   "the Model 3 mission state machine, and the detector and OCR behind interfaces (mocks in tests, YOLO as an optional backend). "
                   "Before the first autonomous flight: `pytest tests_sitl` (unit) and `pytest tests_sitl -m sitl` (against the simulator) must pass."), ""]
         rf = None
@@ -134,7 +134,7 @@ def software_section(build: Build, req: RequirementSet, cat: Catalogue | None = 
             lines += [(f"Optical-flow navigation limits (ArduPilot EKF3, seen in the simulator): height up to {ceiling:.1f} m with the {rf.range_m:g} m rangefinder (0.7 x range - 1 m) and ground speed "
                        f"up to {v_max:.1f} m/s ({v_max * 3.6:.0f} km/h) at that height ((EK3_FLOW_MAX - 1) x height)." + verdict), ""]
     if req.control_system == ControlSystem.FIBRE_AI_GROUND:
-        lines += [("AI ground station: `rotorforge_sitl.ground_ai` — the detector on the fibre ground unit's video, stick commands through the input bridge (SBUS/CRSF over USB). "
+        lines += [("AI ground station: `rotorforge_sitl.ground_ai`: the detector on the fibre ground unit's video, stick commands through the input bridge (SBUS/CRSF over USB). "
                   "Before flying under AI control: `pytest tests_sitl` (command generation and frame packing) must pass; a human pilot flies the first flights."), ""]
     lines += ["Nothing in this section changes the aircraft: the same parameters fly in the simulator, on the bench and in the air.", ""]
     return lines
@@ -166,11 +166,11 @@ def tools_for(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue 
 
 def guide_markdown(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | None = None, quantity: int = 1) -> str:
     p = build.performance
-    lines: list[str] = [f"# Rotorforge build guide — {build.layout} {p.prop_in:g} in, {p.cells}S, {p.auw_g / 1000:.2f} kg", ""]
+    lines: list[str] = [f"# Rotorforge build guide: {build.layout} {p.prop_in:g} in, {p.cells}S, {p.auw_g / 1000:.2f} kg", ""]
     if build.run:
         lines += [f"Run `{build.run.run_id}` · engine {build.run.engine_version} · policy {build.run.policy_hash} · catalogue {build.run.catalogue_hash}", ""]
     if cat is not None and cat.kind == "synthetic_fixture":
-        lines += ["> **SYNTHETIC FIXTURE — not real parts.** This guide was generated on test data; do not order from it.", ""]
+        lines += ["> **SYNTHETIC FIXTURE: not real parts.** This guide was generated on test data; do not order from it.", ""]
 
     # 1 summary and numbers
     lines += ["## 1. Summary and numbers", "", explain_build(build), ""]
@@ -195,7 +195,7 @@ def guide_markdown(build: Build, req: RequirementSet, policy: Policy, cat: Catal
     rows = []
     for line in bl:
         price = f"${line.unit_price_usd:,.2f}" if line.unit_price_usd is not None else "unpriced"
-        store = f"[{line.store}]({line.url})" if line.url else (line.store or "—")
+        store = f"[{line.store}]({line.url})" if line.url else (line.store or "n/a")
         rows.append([line.bucket, line.role, line.name, f"{line.per_aircraft:g}", f"{line.total_units:g}", price, store])
     lines += [_table(["Bucket", "Role", "Part", "Per aircraft", f"Total for {quantity}", "Unit price", "Store"], rows), ""]
     lines += [f"Aircraft ${totals['aircraft']['usd']:,.0f}; ground kit ${totals['ground_kit']['usd']:,.0f}; fleet ${totals['fleet']['usd']:,.0f}."

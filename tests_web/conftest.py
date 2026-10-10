@@ -125,13 +125,13 @@ def models_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 @pytest.fixture(scope="session")
 def api_server(web_assets: Path, tmp_path_factory: pytest.TempPathFactory, models_dir: Path):
-    """uvicorn rotorforge_api.main:app on a free port, fixture catalogue, temporary SQLite database, the rule-based Mode 3 stand-in."""
+    """uvicorn on a free port serving tests_web/fixture_app.py (create_app() with the synthetic fixture injected; the service itself
+    never loads the fixture), a temporary SQLite database, the rule-based Mode 3 stand-in."""
     tmp = tmp_path_factory.mktemp("web")
     port = _free_port()
     url = f"http://127.0.0.1:{port}"
     env = dict(os.environ)
     env.update({
-        "ROTORFORGE_CATALOGUE": "fixture",
         "DATABASE_URL": f"sqlite+aiosqlite:///{tmp / 'web.db'}",
         "MODELS_DIR": str(models_dir),
         "LLM_PROVIDER": "fake",
@@ -142,7 +142,7 @@ def api_server(web_assets: Path, tmp_path_factory: pytest.TempPathFactory, model
     log_path = tmp / "uvicorn.log"
     log = open(log_path, "w")
     proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "rotorforge_api.main:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
+        [sys.executable, "-m", "uvicorn", "tests_web.fixture_app:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
         cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT,
     )
     try:

@@ -65,14 +65,19 @@ onMounted(async () => {
 });
 
 const HEADER_FIELDS = new Set(["id", "category", "brand", "mpn", "name", "provenance", "thrust_tables", "sku_aliases"]);
+// Engine-maintained flags and catalogue notes: not published facts, so they carry no provenance by design (the engine's
+// ComponentBase.spec_fields() skips the same set) and are shown apart from the spec fields.
+const CATALOGUE_FLAGS = new Set(["independent_tests", "source_conflict", "warranty_months", "notes", "datasheet_url"]);
 
-const fieldRows = computed(() => {
+const allRows = computed(() => {
   const c = detail.value?.component;
   if (!c) return [];
   return Object.entries(c)
     .filter(([k, v]) => !HEADER_FIELDS.has(k) && v !== null && v !== undefined && !(Array.isArray(v) && v.length === 0))
     .map(([k, v]) => ({ key: k, value: v, prov: c.provenance?.[k] ?? null }));
 });
+const fieldRows = computed(() => allRows.value.filter((r) => !CATALOGUE_FLAGS.has(r.key)));
+const flagRows = computed(() => allRows.value.filter((r) => CATALOGUE_FLAGS.has(r.key)));
 
 const sourceById = computed(() => Object.fromEntries((detail.value?.sources ?? []).map((s) => [s.id, s])));
 
@@ -93,13 +98,13 @@ const thrustTables = computed(() => (detail.value?.component.thrust_tables as Ar
       <header class="rf-card">
         <div class="flex flex-wrap items-center gap-2">
           <h2 class="text-xl font-semibold text-slate-900">{{ detail.component.name }}</h2>
-          <span class="rf-badge" :class="detail.sourced ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'" data-testid="sourced-badge">{{ detail.sourced ? "sourced" : "unsourced — never enters a build" }}</span>
+          <span class="rf-badge" :class="detail.sourced ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'" data-testid="sourced-badge">{{ detail.sourced ? "sourced" : "unsourced: never enters a build" }}</span>
         </div>
         <p class="mt-1 font-mono text-xs text-slate-600">{{ detail.component.id }} · {{ detail.component.category }} · {{ detail.component.brand }} · {{ detail.component.mpn }}</p>
         <dl class="mt-2 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
           <div>
             <dt class="rf-tile-label">Mass</dt>
-            <dd class="font-semibold">{{ typeof detail.component.mass_g === "number" ? massPrimary(detail.component.mass_g) : "—" }}</dd>
+            <dd class="font-semibold">{{ typeof detail.component.mass_g === "number" ? massPrimary(detail.component.mass_g) : "n/a" }}</dd>
           </div>
           <div>
             <dt class="rf-tile-label">Best price</dt>
@@ -114,7 +119,7 @@ const thrustTables = computed(() => (detail.value?.component.thrust_tables as Ar
           </div>
           <div>
             <dt class="rf-tile-label">Rating</dt>
-            <dd class="font-semibold">{{ detail.summary.weighted_rating === null ? "—" : `${num(detail.summary.weighted_rating as number, 2)} (${detail.summary.review_count})` }}</dd>
+            <dd class="font-semibold">{{ detail.summary.weighted_rating === null ? "n/a" : `${num(detail.summary.weighted_rating as number, 2)} (${detail.summary.review_count})` }}</dd>
           </div>
         </dl>
         <p v-if="detail.unsourced_fields.length" class="mt-2 text-sm text-rose-800" data-testid="unsourced-fields">Unsourced fields: {{ detail.unsourced_fields.join(", ") }}</p>
@@ -147,11 +152,21 @@ const thrustTables = computed(() => (detail.value?.component.thrust_tables as Ar
                   </template>
                   <span v-else class="rf-badge bg-rose-100 text-rose-900">no provenance</span>
                 </td>
-                <td class="text-xs">{{ r.prov?.derivation ?? "—" }}<span v-if="r.prov?.derived_from?.length" class="block text-slate-500">from {{ r.prov.derived_from.join(", ") }}</span></td>
-                <td class="text-xs whitespace-nowrap">{{ r.prov?.retrieved_at ?? "—" }}</td>
+                <td class="text-xs">{{ r.prov?.derivation ?? "n/a" }}<span v-if="r.prov?.derived_from?.length" class="block text-slate-500">from {{ r.prov.derived_from.join(", ") }}</span></td>
+                <td class="text-xs whitespace-nowrap">{{ r.prov?.retrieved_at ?? "n/a" }}</td>
               </tr>
             </tbody>
           </table>
+        </div>
+        <div v-if="flagRows.length" class="mt-2" data-testid="catalogue-flags">
+          <h4 class="text-xs font-semibold text-slate-700">Catalogue flags</h4>
+          <p class="rf-help">Maintained by the engine and the catalogue jobs, not published facts: they carry no source on purpose.</p>
+          <dl class="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-3">
+            <template v-for="r in flagRows" :key="r.key">
+              <dt class="font-mono text-slate-600">{{ r.key }}</dt>
+              <dd class="font-mono">{{ fmt(r.value) }}</dd>
+            </template>
+          </dl>
         </div>
       </section>
 
@@ -187,7 +202,7 @@ const thrustTables = computed(() => (detail.value?.component.thrust_tables as Ar
                 <td class="whitespace-nowrap font-semibold">{{ usd(l.price_usd) }}<span v-if="l.units_per_listing && l.units_per_listing > 1" class="text-xs font-normal text-slate-600"> per {{ l.units_per_listing }}</span></td>
                 <td class="text-xs">{{ l.in_stock ? (l.stock !== null ? `${l.stock} in stock` : "in stock") : "out of stock" }}</td>
                 <td class="text-xs">{{ l.ships_from ? `from ${l.ships_from}` : "" }} {{ l.ships_to_us ? "· ships to the US" : "· does not ship to the US" }}</td>
-                <td class="text-xs whitespace-nowrap">{{ l.rating === null ? "—" : `${num(l.rating, 1)} (${l.review_count ?? 0})` }}</td>
+                <td class="text-xs whitespace-nowrap">{{ l.rating === null ? "n/a" : `${num(l.rating, 1)} (${l.review_count ?? 0})` }}</td>
                 <td class="text-xs whitespace-nowrap"><time :datetime="l.retrieved_at">{{ l.retrieved_at }}</time></td>
                 <td><span class="rf-badge" :class="l.stale ? 'bg-rose-100 text-rose-900' : 'bg-emerald-100 text-emerald-900'">{{ l.stale ? "stale" : "current" }}</span></td>
               </tr>
@@ -202,7 +217,7 @@ const thrustTables = computed(() => (detail.value?.component.thrust_tables as Ar
         <ul v-else class="mt-1 space-y-1 text-sm" data-testid="findings">
           <li v-for="(f, i) in detail.findings" :key="i">
             <span class="rf-badge mr-1" :class="f.severity === 'error' ? 'bg-rose-100 text-rose-900' : 'bg-amber-100 text-amber-900'">{{ f.severity }}</span>
-            <span class="font-mono text-xs">{{ f.check }}</span> — {{ f.detail }}
+            <span class="font-mono text-xs">{{ f.check }}</span>: {{ f.detail }}
           </li>
         </ul>
       </section>
@@ -219,7 +234,7 @@ const thrustTables = computed(() => (detail.value?.component.thrust_tables as Ar
         <ul class="mt-1 space-y-1 text-sm" data-testid="sources">
           <li v-for="s in detail.sources" :key="s.id">
             <a :href="s.url" target="_blank" rel="noopener noreferrer" class="text-sky-800 underline break-all">{{ s.url }}</a>
-            <span class="text-xs text-slate-600"> — {{ s.publisher }} ({{ s.publisher_class }}, licence {{ s.licence }}, cost {{ s.cost }}, retrieved {{ s.retrieved_at }})<template v-if="s.note">; {{ s.note }}</template></span>
+            <span class="text-xs text-slate-600">, {{ s.publisher }} ({{ s.publisher_class }}, licence {{ s.licence }}, cost {{ s.cost }}, retrieved {{ s.retrieved_at }})<template v-if="s.note">; {{ s.note }}</template></span>
           </li>
         </ul>
       </section>

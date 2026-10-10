@@ -17,7 +17,7 @@ expect.set_options(timeout=20_000)
 FIBRE = {"control_system": "fibre_human", "payload_kg": 3, "range_km": 10, "fibre_length_km": 10, "wind": "moderate"}
 SEVEN_INCH = {"control_system": "radio_fpv", "prop_size_in": 7, "range_km": 5, "wind": "calm"}
 PAGES_WITH_BANNER = ("/", "/build", "/build?mode=live", "/build?mode=chat", "/catalogue", "/catalogue/RF-MOT-S2306", "/admin/policy", "/admin/ingest",
-                     "/workshop", "/designs", "/contractors")
+                     "/workshop", "/designs")
 
 
 def api_build(page: Page, base_url: str, payload: dict) -> dict:
@@ -49,8 +49,9 @@ def test_page_renders_with_mounted_island(page: Page):
     expect(page.get_by_test_id("island-UnitsToggle")).to_have_attribute("data-mounted", "true")
     expect(page.get_by_label("Units", exact=True)).to_have_value("metric")
     nav = page.get_by_role("navigation", name="Main")
-    for name in ("Home", "Build Drone", "Designs", "Contractors", "Catalogue", "Admin"):
+    for name in ("Home", "Build Drone", "Designs", "Workshop", "Catalogue", "Admin"):
         expect(nav.get_by_role("link", name=name)).to_be_visible()
+    expect(nav.get_by_role("link", name="Contractors")).to_have_count(0)  # removed 2026-10-10 at the owner's instruction
 
 
 # ----------------------------------------------------------------------------- WEB-002
@@ -308,7 +309,7 @@ def test_units_toggle_converts(page: Page, base_url: str):
 
 # ----------------------------------------------------------------------------- WEB-015
 def test_placeholder_pages_exist(page: Page):
-    for path, heading, testid in (("/designs", "Designs", "designs-placeholder"), ("/contractors", "Contractors", "contractors-placeholder")):
+    for path, heading, testid in (("/designs", "Designs", "designs-placeholder"),):
         page.goto(path)
         expect(page.get_by_role("heading", name=heading, level=1)).to_be_visible()
         expect(page.get_by_test_id(testid)).to_be_visible()
@@ -397,7 +398,7 @@ def test_catalogue_banner_on_every_page(page: Page, base_url: str):
         page.goto(path)
         banner = page.get_by_test_id("catalogue-banner")
         expect(banner).to_be_visible()
-        expect(banner).to_have_text("SYNTHETIC FIXTURE — not real parts")
+        expect(banner).to_have_text("SYNTHETIC FIXTURE: not real parts")
 
 
 # ----------------------------------------------------------------------------- WEB-020
@@ -420,7 +421,7 @@ def test_parts_table_shows_price_date_and_stale_marker(page: Page, base_url: str
     stale_build = dict(b)
     stale_build["parts"] = [dict(p, price_stale=True, price_retrieved_at="2026-08-01") if p["role"] == "battery" else p for p in b["parts"]]
     html = ("<!doctype html><html><head><meta charset='utf-8'><title>stale</title>" + vite_tags(MANIFEST, "src/entries/result.ts") + "</head><body>"
-            "<p data-testid='catalogue-banner'>SYNTHETIC FIXTURE — not real parts</p>"
+            "<p data-testid='catalogue-banner'>SYNTHETIC FIXTURE: not real parts</p>"
             f"<div data-island='PartsTable' data-props='{json.dumps({'build': stale_build}).replace(chr(39), '&#39;')}'></div></body></html>")
     page.route(f"{base_url}/__web_test/stale", lambda route: route.fulfill(status=200, content_type="text/html", body=html))
     page.goto("/__web_test/stale")
