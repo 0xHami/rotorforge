@@ -40,6 +40,22 @@ class Category(str, Enum):
     GROUND_COMPUTER = "ground_computer"  # AI ground station (ground kit)
     CHARGER = "charger"  # fleet-shared
     MISC = "misc"
+    TOOL = "tool"  # workshop equipment and consumables (11_WORKSHOP); chargers stay in CHARGER because builds carry them
+
+
+class ToolCategory(str, Enum):
+    SOLDERING = "soldering"
+    REWORK = "rework"
+    ESD = "esd"
+    HAND_TOOLS = "hand_tools"
+    MEASUREMENT = "measurement"  # multimeter, scope, tachometer, scale
+    POWER_SUPPLY = "power_supply"
+    BATTERY_SAFETY = "battery_safety"  # bags, boxes, extinguisher, smoke stopper, checker
+    THRUST_STAND = "thrust_stand"
+    CRIMPING = "crimping"
+    STORAGE = "storage"
+    CONSUMABLE = "consumable"  # solder, heat-shrink, wire by AWG, connectors, zip ties, thread-lock, filament
+    PRINTER = "printer"
 
 
 class Dims(BaseModel):
@@ -72,7 +88,7 @@ class ThrustTable(BaseModel):
     provenance: FieldProvenance
 
     @model_validator(mode="after")
-    def _non_empty(self) -> "ThrustTable":
+    def _non_empty(self) -> ThrustTable:
         if not self.points:
             raise ValueError("thrust table needs at least one point")
         return self
@@ -166,6 +182,7 @@ REQUIRED_FIELDS: dict[Category, list[str]] = {
     Category.GROUND_COMPUTER: ["power_w"],
     Category.CHARGER: ["cells_max"],
     Category.MISC: ["mass_g"],
+    Category.TOOL: [],  # by subtype: TOOL_REQUIRED_FIELDS (Tool.is_sourced)
 }
 
 
@@ -254,6 +271,7 @@ class FlightController(ComponentBase):
     imus: list[str] = Field(default_factory=list)
     uarts: int | None = None
     motor_outputs: int | None = None
+    motor_pins: list[str] = Field(default_factory=list, description="Motor output pins in Betaflight resource order, from the unified target config (CAT-016), e.g. ['B00', 'B01']; used for the resource mapping in the generated CLI (OUT-022).")
     firmware_support: list[str] = Field(default_factory=list)  # betaflight, inav, ardupilot, px4
     offboard_capable: bool | None = None  # accepts MAVLink position/velocity commands
     cells_min: int | None = None
@@ -432,10 +450,55 @@ class GroundItem(ComponentBase):
     connectors: list[str] = Field(default_factory=list)  # charger: pack connectors it accepts (XT60, XT90, AS150 ...)
 
 
+class Tool(ComponentBase):
+    """Workshop equipment or a consumable (11_WORKSHOP). `subtype`, `per`, `priority`, `rules` and `unit` are workshop policy, not
+    published specs, so they need no provenance; the specs that matter for a rule (iron wattage, supply voltage and current,
+    stand rating, scale capacity, smoke-stopper cells) do, and the subtype says which are required for the sourced gate."""
+
+    category: Literal[Category.TOOL] = Category.TOOL
+    subtype: ToolCategory
+    per: Literal["technician", "bench", "shop", "aircraft"] = "shop"
+    priority: Literal["must", "nice"] = "must"
+    rules: list[str] = Field(default_factory=list, description="The workshop rules this tool satisfies, by name (outputs/workshop.py).")
+    unit: str | None = Field(None, description="Consumables: the unit the quantity counts (m, pcs, g, spool).")
+    power_w: float | None = None  # soldering station, hot air, printer
+    voltage_max_v: float | None = None  # bench supply
+    current_max_a: float | None = None  # bench supply
+    cells_max: int | None = None  # smoke stopper, battery checker
+    thrust_rating_g: float | None = None  # thrust stand
+    capacity_g: float | None = None  # scale
+    resolution_g: float | None = None  # scale
+    awg_min: int | None = None  # crimper / stripper range: thickest wire (smallest AWG number)
+    awg_max: int | None = None  # thinnest wire
+    connector_types: list[str] = Field(default_factory=list)  # crimper dies, connector packs
+    materials: list[str] = Field(default_factory=list)  # printer: PETG, ASA, PA-CF
+    enclosed: bool | None = None  # printer
+
+    def spec_fields(self) -> dict[str, object]:
+        skip = {"subtype", "per", "priority", "rules", "unit"}
+        return {k: v for k, v in super().spec_fields().items() if k not in skip}
+
+    def is_sourced(self, publisher_of: dict[str, PublisherClass]) -> bool:
+        present = self.spec_fields()
+        for req in TOOL_REQUIRED_FIELDS.get(self.subtype, []):
+            if req not in present:
+                return False
+        return not self.unsourced_fields(publisher_of)
+
+
+# Specs a tool must carry, by subtype, before a workshop rule may rely on it (WSH-002).
+TOOL_REQUIRED_FIELDS: dict[ToolCategory, list[str]] = {
+    ToolCategory.SOLDERING: ["power_w"],
+    ToolCategory.POWER_SUPPLY: ["voltage_max_v", "current_max_a"],
+    ToolCategory.THRUST_STAND: ["thrust_rating_g"],
+    ToolCategory.PRINTER: ["materials"],
+}
+
+
 Component = (
     Motor | Propeller | Powertrain | ESC | FlightController | Stack | Frame | Battery
     | Receiver | VTX | Camera | Antenna | FibreKit | Compute | Sensor | GPS | Release | PDB
-    | Regulator | GroundItem
+    | Regulator | GroundItem | Tool
 )
 
 CATEGORY_MODEL: dict[Category, type[ComponentBase]] = {
@@ -463,6 +526,7 @@ CATEGORY_MODEL: dict[Category, type[ComponentBase]] = {
     Category.GROUND_COMPUTER: GroundItem,
     Category.CHARGER: GroundItem,
     Category.MISC: GroundItem,
+    Category.TOOL: Tool,
 }
 
 

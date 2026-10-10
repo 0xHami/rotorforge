@@ -104,3 +104,55 @@ def wiring(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | N
     if "gps" in roles:
         add("Flight controller UART + I2C", "GPS/compass", "NMEA/UBX + I2C", "26 AWG", f"compass at least {policy.compass_standoff_mm:g} mm from pack leads")
     return rows
+
+
+def wiring_svg(rows: list[Wire], width_px: int = 960) -> str:
+    """A wiring diagram (OUT-020): every node once, in the order it first appears, left to right by role (pack and power on the
+    left, the flight controller in the middle, loads on the right); one line per run, labelled with its number, what it
+    carries and the gauge the current sized. Every wiring row appears as text, so the drawing is also the list."""
+    import html as _html
+
+    names: list[str] = []
+    for w in rows:
+        for nm in (w.frm, w.to):
+            if nm not in names:
+                names.append(nm)
+    def column(nm: str) -> int:
+        n = nm.lower()
+        if "battery" in n or "pack" in n or "distribution" in n or "pdb" in n or "bec" in n or "regulator" in n:
+            return 0
+        if "esc" in n or "motor" in n or "stack" in n:
+            return 1
+        if "flight controller" in n:
+            return 2
+        return 3
+    cols: dict[int, list[str]] = {0: [], 1: [], 2: [], 3: []}
+    for nm in names:
+        cols[column(nm)].append(nm)
+    box_w, box_h, gap_y, top = 190, 34, 18, 60
+    positions: dict[str, tuple[float, float]] = {}
+    col_x = {c: 20 + c * (width_px - 40 - box_w) / 3 for c in range(4)}
+    height = top + max(len(v) for v in cols.values()) * (box_h + gap_y) + 40 + len(rows) * 0  # nodes
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width_px}" height="{height + 20 * len(rows) + 40}" font-family="system-ui, sans-serif" font-size="11" data-runs="{len(rows)}">',
+           '<rect width="100%" height="100%" fill="#fbfbfd"/>', '<text x="16" y="24" font-size="15" font-weight="600">Rotorforge wiring diagram</text>',
+           f'<text x="16" y="42" fill="#555">{len(rows)} runs; gauge from the current each run carries (ENG-055)</text>']
+    for c, items in cols.items():
+        for i, nm in enumerate(items):
+            x, y = col_x[c], top + i * (box_h + gap_y)
+            positions[nm] = (x, y)
+            out.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{box_w}" height="{box_h}" rx="6" fill="#eef2f7" stroke="#334"/>')
+            out.append(f'<text x="{x + 8:.0f}" y="{y + 21:.0f}" class="node">{_html.escape(nm[:34])}</text>')
+    for w in rows:
+        (x1, y1), (x2, y2) = positions[w.frm], positions[w.to]
+        sx, sy = x1 + box_w, y1 + box_h / 2
+        ex, ey = x2, y2 + box_h / 2
+        if x2 < x1:  # a run flowing right to left: leave from the left edge
+            sx, ex = x1, x2 + box_w
+        out.append(f'<path d="M {sx:.0f} {sy:.0f} C {(sx + ex) / 2:.0f} {sy:.0f}, {(sx + ex) / 2:.0f} {ey:.0f}, {ex:.0f} {ey:.0f}" fill="none" stroke="#1f6f8b" stroke-width="1.4"/>')
+        out.append(f'<text x="{(sx + ex) / 2:.0f}" y="{(sy + ey) / 2 - 4:.0f}" text-anchor="middle" fill="#1f6f8b" class="run">#{w.n} {_html.escape(w.gauge)}</text>')
+    y = height
+    out.append(f'<text x="16" y="{y:.0f}" font-weight="600">Runs</text>')
+    for i, w in enumerate(rows):
+        out.append(f'<text x="16" y="{y + 18 + i * 20:.0f}" class="row" data-run="{w.n}">{_html.escape(f"#{w.n} {w.frm} → {w.to}: {w.carries}, {w.gauge}" + (f" ({w.note})" if w.note else ""))[:220]}</text>')
+    out.append("</svg>")
+    return "\n".join(out)

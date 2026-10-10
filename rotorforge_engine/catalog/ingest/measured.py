@@ -12,7 +12,13 @@ import csv
 from datetime import date
 from pathlib import Path
 
-from ...schema.provenance import Derivation, Licence, PublisherClass, Source, relative_uncertainty
+from ...schema.provenance import (
+    Derivation,
+    Licence,
+    PublisherClass,
+    Source,
+    relative_uncertainty,
+)
 from .base import CandidateRecord, make_source
 from .normalise import prop_size
 
@@ -42,7 +48,7 @@ def read_thrust_stand_csv(path: str | Path) -> list[dict]:
             raise ValueError(f"missing column {required}; header was {header}")
     pts: list[dict] = []
     for r in rows[1:]:
-        def val(k):
+        def val(k, r=r):  # bound per row
             i = idx[k]
             if i is None or i >= len(r) or not r[i].strip():
                 return None

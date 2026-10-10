@@ -1,6 +1,5 @@
 from rotorforge_engine import RequirementSet
-from rotorforge_engine.outputs import (SparesPolicy, ardupilot_params, bench_steps, betaflight_cli, bom, explain_build,
-                                       explain_refusal, html_page, scene_from_build, wiring)
+from rotorforge_engine.outputs import SparesPolicy, ardupilot_params, bench_steps, betaflight_cli, bom, explain_build, explain_refusal, html_page, scene_from_build, wiring
 from rotorforge_engine.schema import Build, Refusal
 
 

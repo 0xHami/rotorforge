@@ -6,8 +6,13 @@ Postgres when `ROTORFORGE_TEST_PG_URL` points at a server (otherwise that leg is
 a reason), all green. The 05–08 round (2026-10-10) added the API suite (`tests_api/`, 16),
 the gated-source suite (`tests_scrape/`, 12, no network), the real-document parser tests and
 the catalogue round (`tests/test_ingest_real.py`, `tests/test_catalogue_round.py`,
-`tests/test_physics_validation.py`), and the Playwright web suite (`tests_web/`); the counts
-after the round are in `docs/15`. The synthetic fixture (`tests/fixtures/synthetic_catalogue.py`) is generated from the
+`tests/test_physics_validation.py`), and the Playwright web suite (`tests_web/`). The 09–13
+round (2026-10-10) added the Mode 3 suite (`tests_llm/`, scripted and rule-based, no network),
+the outputs and workshop rounds, Hypothesis property tests (TST-004), golden-file regression
+with an explicit approval step (TST-006), the SITL and companion suite (`tests_sitl/`, unit
+always, `sitl`-marked integration against the Docker simulator), the CI workflow with the
+ruff gate, the mypy ratchet and the engine coverage gate (TST-009, TST-010). The counts after
+each round are in `docs/15`. The synthetic fixture (`tests/fixtures/synthetic_catalogue.py`) is generated from the
 engine's own physics with values placed where real part classes sit; it is **not data** and
 never enters `catalog_data/`. `tests/fixtures/large_catalogue.py` clones it to 2,000 parts
 for the performance test (TST-003).
@@ -42,7 +47,15 @@ for the performance test (TST-003).
 | `tests_api/test_api.py` (16; the Postgres leg × env) | API-001…017 against the in-process app on the fixture and a temporary SQLite database: health, settings, build persistence and run metadata, feasibility, reevaluate, catalogue filters, policy versioning, profiles, outputs, ingest queue, WebSocket last-wins, OpenAPI and tools, API key, margins and presets, page banner |
 | `tests_scrape/test_gated.py` (12) | the gated-source register (docs/18): closed gates refuse with the owner's steps, open gates reach the placeholder naming its item, the pure CAT-012 and PHY-004 helpers, doc 18 and `.env.example` kept in sync; sockets blocked and secrets cleared by the conftest |
 | `tests_web/test_web.py` (18, Playwright) | one test per WEB item: island mounts, schema-driven form, Mode 1 profile → result, Mode 2 live refusal with the possible number, result sections, "use this" alternative, 3D legend, BOM quantity, component page sources, policy editor versioning, ingest admin promote, units toggle, placeholder pages, 390 px layout, margins panel, lifetime panel, banner on every page, price date and stale marker |
-| `test_guide.py` (1) | OUT-010: the fibre build guide has all eight sections and every part by name; HTML has a title and tables |
+| `test_guide.py` (1) | OUT-010/SIT-010: the fibre build guide has all nine sections and every part by name; HTML has a title and tables |
+| `test_outputs_round.py` (10) | OUT-011 per-part steps with real values, OUT-013 placement SVG with the CG inside the envelope, OUT-014 scene from placement, OUT-016 model asset store, OUT-017 GLB, OUT-018/019 part specifications and CadQuery exports (skips without CadQuery), OUT-020 wiring SVG, OUT-021 PX4 parameters, OUT-022 Betaflight resources, SIT-010 software section |
+| `test_workshop.py` (10) | WSH-002 tool model and gate, one test per workshop rule (WSH-010), consumables scale with quantity (WSH-011), charger channels (WSH-012), the workshop list and layout, budget scope workshop (WSH-014) |
+| `test_properties.py` (9, Hypothesis) | TST-004: direction of effects that must hold for every input: thinner air higher and warmer, density inversion, thicker wire for more current, bigger motor circle for bigger propellers, mass aft moves the CG aft, bigger packs have lower resistance, charger channels grow with packs, number stripping is idempotent |
+| `test_golden.py` (10, parametrised) | TST-006: every acceptance scenario's result summary against `tests/golden/*.json`; a change fails with the diff until approved with `--update-golden` |
+| `tests_llm/test_llm.py` (12) | LLM-002…011 without an API call: settings and client selection, tool definitions from the schema, a scripted conversation that fills the fibre fields and builds, refusal relay, numbers stripped, margins only when asked, the rule-based stand-in end to end, explanation fallback, usage accounting, prompts and review checklist, executor refusals |
+| `tests_api/test_chat.py` (3), `test_outputs_round.py` (4), `test_workshop.py` (1) | `/api/chat` round trip with the stand-in and 503 without a provider; PDF guide, GLB and SVGs, CAD specs and exports, firmware bundle and the model store; `/api/workshop` |
+| `tests_web/test_visual_round.py` (2), `test_chat.py` (1), `test_workshop.py` (1) | OUT-015 callouts never overlap and legend hover highlights on the standalone page; OUT-016 a manufacturer model replaces the motor primitive in the island; the Mode 3 conversation fills fields and builds; the Workshop page lists tools for the selected builds |
+| `tests_sitl/` (unit always; `sitl`-marked integration) | SIT-001…009: see docs/12 for the files and what each proves |
 | `tests_db/test_db.py` (14 × 2 dialects) | engine and sessions, migrate up/down, catalogue round trip, component index, listings append-only, builds, profiles, policy versions, candidates promote, raw captures, listing history variance, catalogue hash, margin presets, frontier due query |
 | `tests_db/test_cli.py` (2, one × 2 dialects) | `python -m rotorforge_db` help; upgrade → seed (idempotent) → downgrade on a fresh database |
 | `tests_db/test_repos_extra.py` (2 × 2 dialects) | workshop items seed, filter and upsert; users with unique email and roles |
@@ -86,11 +99,33 @@ smoke checks go in the dev runbook for manual verification. Acquisition code
 socket unless it is marked `live` (run by hand on the KRC machine). Every area doc's items
 name their test; each milestone's acceptance names the suites that must be green.
 
+## CI, lint, types and coverage (TST-009, TST-010)
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request:
+
+- **lint-and-types**: `ruff check` over every package and test directory with the rules in `pyproject.toml`
+  (`[tool.ruff]`: defects kept, style that fights the codebase's long lines left out), then the **mypy ratchet**
+  `python scripts/typecheck.py`: `mypy rotorforge_engine` must not report more errors than `.mypy-budget` holds. The
+  budget only goes down: fix errors, then `python scripts/typecheck.py --update` records the lower count. On
+  2026-10-10 the budget is 476 (the engine was written before mypy was in the loop; a faked-green run with every
+  error code disabled would say nothing, the ratchet says "no worse").
+- **tests** on Python 3.12 and 3.14 with a Postgres 16 service (so the database legs run), node 22 (the Vite build) and
+  Playwright's Chromium: `pytest` over every suite with `--cov=rotorforge_engine --cov-fail-under=85`. CadQuery is not
+  installed in CI (a 300 MB kernel); its tests skip with a reason, the part specifications are tested everywhere. SITL
+  integration tests skip without the Docker image. Failing Playwright runs upload `tests_web/artifacts/`.
+
+Golden files: `pytest tests/test_golden.py --update-golden` rewrites `tests/golden/*.json`; the diff in the commit is
+the approval. Coverage locally: `pytest tests --cov=rotorforge_engine --cov-report=term`.
+
 ## How to add a test
 Every checklist item names its test. Put engine tests in `tests/`, API tests in
 `tests_api/` (Starlette `TestClient` on `create_app()` with a temporary SQLite database; the
 module-scoped `client` fixture in `tests_api/conftest.py`), web tests in `tests_web/`
-(Playwright), acquisition tests in `tests_scrape/` (no network; saved pages only). A physics change
+(Playwright), acquisition tests in `tests_scrape/` (no network; saved pages only), Mode 3 tests
+in `tests_llm/` (scripted replies or the rule-based stand-in; sockets blocked), drone-side
+software tests in `tests_sitl/` (unit tests always; `@pytest.mark.sitl` for the simulator).
+Property tests (Hypothesis) state a direction of effect, never a number; a changed acceptance
+result is approved through the golden files, never by editing an assertion in a hurry. A physics change
 needs a property-style test (direction of effect) and a round-trip or sanity bound, not a
 magic number copied from the output.
 
@@ -98,12 +133,12 @@ magic number copied from the output.
 - [x] TST-001 61 engine tests green on the synthetic fixture
 - [x] TST-002 Acceptance set encoded with class-level expectations
 - [x] TST-003 Fixture generator for a large synthetic catalogue (2,000 parts) for performance tests (ENG-103) — `tests/fixtures/large_catalogue.py`; test: tests/test_performance_large.py::test_large_catalogue_builds_quickly (measured 0.17–0.9 s; bound 1.5 s)
-- [ ] TST-004 Property tests with Hypothesis for the physics (monotonic effects of mass, density, voltage) — tests
-- [ ] TST-005 Acceptance set re-run on `catalog_data/sourced` with number-level bands recorded from the first real results — after CAT-020
-- [ ] TST-006 Golden-file regression: store each acceptance result's JSON; diff on change with an explicit approval step — tests
+- [x] TST-004 Property tests with Hypothesis for the direction of effects (density with altitude and temperature, wire gauge with current, motor circle with propeller size, CG with mass placement, pack resistance with capacity, charger channels, number stripping) — tests: tests/test_properties.py (9)
+- [x] TST-005 ~~Acceptance set re-run on `catalog_data/sourced` with number-level bands recorded from the first real results — after CAT-020~~ — struck 2026-10-10 as a checklist box: it is the milestone 3 acceptance itself (docs/16: `demo.py --catalogue catalog_data/sourced` builds the six aircraft from sourced parts); the sourced catalogue holds two motors today, so there is nothing to band yet. The golden-file mechanism (TST-006) is how those bands will be recorded when the catalogue exists
+- [x] TST-006 Golden-file regression: each acceptance scenario's summary under `tests/golden/`, a diff on change, approval only through `--update-golden` — test: tests/test_golden.py (10 scenarios)
 - [x] TST-007 API test suite (`tests_api/`, Starlette `TestClient` in-process; SQLite always, Postgres when `ROTORFORGE_TEST_PG_URL` is set) — tests: tests_api/test_api.py (16), Postgres leg test_app_runs_on_postgres_when_configured
-- [x] TST-008 Web tests (`tests_web/test_web.py`, pytest-playwright, headless Chromium): Modes 1 and 2, the result page and its islands, catalogue, admin pages, units, margins, lifetime, banner, prices — 18 tests, one per WEB item (Mode 3 arrives with LLM-010)
-- [ ] TST-009 CI workflow (GitHub Actions): lint (ruff), type check (mypy on the engine), pytest matrix — workflow file present and green
-- [ ] TST-010 Coverage gate ≥ 85 % on the engine — pytest-cov in CI
+- [x] TST-008 Web tests (`tests_web/`, pytest-playwright, headless Chromium): Modes 1, 2 and 3, the result page and its islands, catalogue, admin pages, workshop page, units, margins, lifetime, banner, prices, the standalone visual page and manufacturer models — 22 tests (18 in test_web.py, one per WEB item; test_chat.py, test_workshop.py, test_visual_round.py from the 09–13 round)
+- [x] TST-009 CI workflow (GitHub Actions `.github/workflows/ci.yml`): ruff over every package and suite, the mypy ratchet on the engine (`scripts/typecheck.py`, `.mypy-budget`), pytest on Python 3.12 and 3.14 with Postgres, node and Chromium — workflow file present; first run's result recorded in docs/15's change log
+- [x] TST-010 Coverage gate ≥ 85 % on the engine (`--cov=rotorforge_engine --cov-fail-under=85` in CI; measured locally over every suite on 2026-10-10, see docs/15) — pytest-cov in CI
 - [x] TST-011 pytest-playwright harness (`tests_web/conftest.py`): uvicorn on a free port serving `create_app()` on the synthetic fixture with a temporary SQLite database and the built Vite assets, `base_url`, screenshot and console log under `tests_web/artifacts/` on failure — tests: test_page_renders_with_mounted_island, test_catalogue_banner_on_every_page
 - [x] TST-012 `tests_scrape/` with the no-network guard (sockets blocked, gated secrets cleared; SCR-033 reuses it) — test: tests_scrape/test_gated.py::test_network_is_blocked_here; the `tests_scrape/fixtures/<host>/` layout fills with SCR-012 onward

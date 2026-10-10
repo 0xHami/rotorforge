@@ -93,12 +93,17 @@ quick start for humans.
 ```
 pip install -e ".[dev,ingest,api]"    # engine + ingestion tooling + API
 pip install -r requirements.txt       # everything (mirrors the pyproject extras)
-pytest -q                             # 188 tests after the 05–08 round (engine, database, API, scrape, web); must stay green
+pytest -q                             # 331 tests after the 09–13 round (engine, database, API, LLM, scrape, SITL, web; the 8 simulator tests run when the Docker image exists); must stay green
+ruff check . && python scripts/typecheck.py      # the CI lint gate (pinned rules in pyproject) and the mypy ratchet
 ROTORFORGE_TEST_PG_URL=postgresql+asyncpg://postgres:rotorforge@localhost:55432/rotorforge pytest tests_db tests_api   # Postgres leg; skipped otherwise
 #   docker run -d --rm --name rotorforge-pg -e POSTGRES_PASSWORD=rotorforge -e POSTGRES_DB=rotorforge -p 55432:5432 postgres:16   (then docker stop rotorforge-pg)
 playwright install chromium           # browser for the web UI tests (pytest-playwright)
 (cd rotorforge_web && npm ci && npm run build)   # Vite assets for the pages and tests_web (node 22; on the dev machine it is in ~/.local/bin)
 uvicorn rotorforge_api.main:app --reload         # the API and the pages on http://127.0.0.1:8000 (fixture catalogue until catalog_data/sourced has parts)
+LLM_PROVIDER=fake uvicorn rotorforge_api.main:app        # Mode 3 with the rule-based stand-in (no key); LLM_ENABLED=true + ANTHROPIC_API_KEY for the model (09)
+python scripts/typecheck.py [--update]           # mypy ratchet on the engine against .mypy-budget (TST-009); --update lowers the budget
+pytest tests/test_golden.py --update-golden      # approve a changed acceptance result (TST-006); commit the golden file
+make sitl && make sitl-test                      # ArduPilot SITL image and the simulator-backed tests (12); plain `pytest tests_sitl` for the unit tests
 python -m rotorforge_engine.catalog.ingest.cli --help      # url | file | validate | promote | audit | nightly | listings | measured (url checks the access register first)
 python -m rotorforge_scrape.gated status         # which gated sources (docs/18) are open on this machine; `steps <key>` prints the owner's to-do list
 python -m rotorforge_scrape.cli --help           # acquisition CLI (M3): discover | fetch | listings | match | status | robots

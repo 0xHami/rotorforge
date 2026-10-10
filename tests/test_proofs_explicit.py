@@ -5,10 +5,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
-from synthetic_catalogue import synthetic_catalogue  # noqa: E402
+from synthetic_catalogue import synthetic_catalogue
 
-from rotorforge_engine import Engine, Policy, RequirementSet  # noqa: E402
-from rotorforge_engine.schema import Build, Category, ProofState, Refusal  # noqa: E402
+from rotorforge_engine import Engine, Policy, RequirementSet
+from rotorforge_engine.schema import Build, Category, ProofState, Refusal
 
 FIBRE = dict(control_system="fibre_human", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate")
 AUTO = dict(control_system="autonomous_onboard", range_km=1, endurance_min=15, wind="moderate")

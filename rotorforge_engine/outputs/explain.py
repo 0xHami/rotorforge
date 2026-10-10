@@ -44,10 +44,10 @@ def explain_build(b: Build) -> str:
     parts = [
         f"A {b.layout} on {p.prop_in:g}-inch propellers and a {p.cells}S pack, {p.auw_g / 1000:.2f} kg all-up"
         + (f" with {p.cargo_g / 1000:.2f} kg of cargo" if p.cargo_g else "") + ".",
-        f"It hovers at {round(p.hover_throttle_fraction * 100)} % of its usable thrust drawing {p.hover_current_a:.1f} A, "
-        f"for {p.hover_min:.0f} minutes to the reserve; at {p.cruise_speed_kmh:g} km/h it covers {p.range_km:.1f} km.",
-        f"Thrust-to-weight is {p.twr_derated:.2f} on derated thrust ({p.twr_published:.2f} on the published figures); "
-        f"it climbs at {min(p.climb_rate_ms, 30):.0f} m/s and lands at {p.landing_cell_v:.2f} V per cell.",
+        (f"It hovers at {round(p.hover_throttle_fraction * 100)} % of its usable thrust drawing {p.hover_current_a:.1f} A, "
+        f"for {p.hover_min:.0f} minutes to the reserve; at {p.cruise_speed_kmh:g} km/h it covers {p.range_km:.1f} km."),
+        (f"Thrust-to-weight is {p.twr_derated:.2f} on derated thrust ({p.twr_published:.2f} on the published figures); "
+        f"it climbs at {min(p.climb_rate_ms, 30):.0f} m/s and lands at {p.landing_cell_v:.2f} V per cell."),
         f"Parts for one aircraft come to ${b.cost_aircraft_usd:,.0f}" + (f", the ground kit ${b.cost_ground_kit_usd:,.0f}" if b.cost_ground_kit_usd else "") + ".",
     ]
     bad = [x for x in b.proofs if x.state.value in ("fail", "warn", "unverified")]

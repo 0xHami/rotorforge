@@ -10,7 +10,7 @@ def test_fibre_guide_has_every_section_and_every_part(engine, cat, policy):
     assert isinstance(b, Build)
     md = guide_markdown(b, req, policy, cat, quantity=2)
     assert md.startswith("# Rotorforge build guide")
-    for i in range(1, 9):
+    for i in range(1, 10):  # eight sections at OUT-010, the ninth (software and simulation) with SIT-010
         assert f"## {i}." in md, f"section {i} missing"
     for p in b.parts:  # every part by name, including the frame spec, which is not a catalogue component
         assert p.name in md, p.name

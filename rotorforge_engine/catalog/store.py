@@ -73,7 +73,7 @@ class Catalogue:
         self._changed()
 
     @classmethod
-    def load_dir(cls, path: str | Path, allow_unsourced: bool = False) -> "Catalogue":
+    def load_dir(cls, path: str | Path, allow_unsourced: bool = False) -> Catalogue:
         p = Path(path)
         cat = cls()
         cat.allow_unsourced = allow_unsourced
@@ -204,7 +204,7 @@ class Catalogue:
                 out[cid] = flags
         return out
 
-    def public_view(self) -> "Catalogue":
+    def public_view(self) -> Catalogue:
         """A copy without the components the licence audit flags: what a public Rotorforge may ship (CAT-022)."""
         flagged = set(self.licence_audit())
         pub = Catalogue()

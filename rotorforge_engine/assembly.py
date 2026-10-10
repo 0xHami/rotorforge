@@ -12,13 +12,34 @@ import numpy as np
 
 from .catalog.store import Catalogue
 from .electrical import hardware_mass_g
-from .geometry import CGItem, CGResult, Geometry, estimate_cg, frame_fits, geometry_for
-from .physics import (Aircraft, MotorModel, PackModel, PropModel, RotorUnit, default_ir_mohm,
-                      drag_area_m2, match_table)
+from .geometry import CGItem, CGResult, Geometry, estimate_cg, geometry_for
+from .physics import (
+    Aircraft,
+    MotorModel,
+    PackModel,
+    PropModel,
+    RotorUnit,
+    default_ir_mohm,
+    drag_area_m2,
+    match_table,
+)
 from .physics.propeller import calibrate_from_table
 from .policy import Policy
-from .schema import (ESC, Battery, Category, ComponentBase, FibreKit, FlightController, Frame,
-                     MassItem, Motor, Powertrain, Propeller, RequirementSet, Stack, ThrustTable)
+from .schema import (
+    ESC,
+    Battery,
+    Category,
+    ComponentBase,
+    FibreKit,
+    FlightController,
+    Frame,
+    MassItem,
+    Motor,
+    Powertrain,
+    Propeller,
+    RequirementSet,
+    Stack,
+)
 from .schema.provenance import relative_uncertainty
 
 
@@ -155,7 +176,7 @@ def _build_rotor_unit(cat: Catalogue, motor: Motor, prop: Propeller, v_pack: flo
         # calibrate coefficients from any table on this motor with the same prop diameter
         same_d = [t for t in motor.thrust_tables if abs(t.prop_diameter_in - prop.diameter_in) < 0.15 and t.prop_blades == prop.blades]
         if same_d and (pm.ct0 is None or pm.cp0 is None):
-            ct0, cp0, diag = calibrate_from_table(same_d[0], rho, motor.rm_ohm, motor.io_a, motor.kv, policy.electrical_efficiency_fallback)
+            ct0, cp0, _diag = calibrate_from_table(same_d[0], rho, motor.rm_ohm, motor.io_a, motor.kv, policy.electrical_efficiency_fallback)
             if ct0 and (pm.ct0 is None):
                 pm.ct0 = ct0
             if cp0 and (pm.cp0 is None):
@@ -300,7 +321,7 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
     cg = cg_for(sel, geo, policy, bat_mass_g=(bat.mass_g or 0.0) * sel.packs_parallel, cargo_g=req.payload_kg * 1000.0,
                 fibre_mass_g=fibre_mass, hw_mass_g=hw, centred_mass_g=frame_mass + motors_g + escs_g + ((prop.mass_g_each or prop.mass_g or 0.0) * n if not sel.powertrain else 0.0)
                 + ((sel.fc.mass_g or 0.0) if (sel.fc and not sel.stack) else 0.0))
-    return Assembled(sel, ac, geo, mt, ru.table and "table" or ("model" if (ru.prop.ct0 and ru.prop.cp0 and ru.motor.has_dc_model) else "fallback"),
+    return Assembled(sel, ac, geo, mt, (ru.table and "table") or ("model" if (ru.prop.ct0 and ru.prop.cp0 and ru.motor.has_dc_model) else "fallback"),
                      mmc or 0.0, notes, unc, cg)
 
 

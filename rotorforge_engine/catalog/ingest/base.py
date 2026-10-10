@@ -49,7 +49,7 @@ class CandidateRecord:
         cat = {"motor": "MOT", "propeller": "PRP", "battery": "BAT", "esc": "ESC", "flight_controller": "FC", "stack": "STK",
                "frame": "FRM", "receiver": "RX", "vtx": "VTX", "camera": "CAM", "antenna": "ANT", "fibre_kit": "FIB",
                "compute": "CMP", "sensor": "SEN", "gps": "GPS", "release": "REL", "pdb": "PDB", "radio": "RAD",
-               "goggles": "GOG", "ground_computer": "GC", "charger": "CHG", "misc": "MSC", "powertrain": "PWT"}[self.category]
+               "goggles": "GOG", "ground_computer": "GC", "charger": "CHG", "misc": "MSC", "powertrain": "PWT", "tool": "TOL"}[self.category]
         return f"RF-{cat}-{h}"
 
     def to_component_dict(self) -> dict:

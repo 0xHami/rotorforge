@@ -1,0 +1,2 @@
+# Saved verbatim from https://raw.githubusercontent.com/ArduPilot/ardupilot/master/Tools/autotest/default_params/copter-hexa.parm (ArduPilot, GPL-3.0) on 2026-10-10; loaded after copter.parm for hexa frames.
+FRAME_CLASS     2

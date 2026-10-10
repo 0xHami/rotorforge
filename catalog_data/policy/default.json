@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 5,
   "changelog": [
     {
       "version": 2,
@@ -12,6 +12,18 @@
       "date": "2026-10-10",
       "who": "Claude Code (owner-directed round)",
       "change": "05-08 round: PHY-005 cold-pack internal resistance (ir_temp_coeff_per_c, ir_reference_c), PHY-006 motor-out thrust ratio (motor_out_twr, user-adjustable 1.0-3.0)"
+    },
+    {
+      "version": 4,
+      "date": "2026-10-10",
+      "who": "Claude Code (owner-directed round)",
+      "change": "09-13 round: build-guide and printed-part rules (screw_engagement_diameters, printed_bracket_base_mm, printed_bracket_mm_per_kg)"
+    },
+    {
+      "version": 5,
+      "date": "2026-10-10",
+      "who": "Claude Code (owner-directed round)",
+      "change": "09-13 round: workshop rule values (workshop_iron_w_small/heavy, workshop_heavy_lead_awg, workshop_stand_margin, workshop_scale_margin, workshop_charge_hours_per_day, workshop_hours_per_small/large_aircraft)"
     }
   ],
   "thrust_derate": 0.7,
@@ -290,6 +302,17 @@
   "climb_display_cap_ms": 30.0,
   "ceiling_display_cap_m": 6000.0,
   "cg_envelope_fraction": 0.1,
+  "screw_engagement_diameters": 1.5,
+  "printed_bracket_base_mm": 3.0,
+  "printed_bracket_mm_per_kg": 0.5,
+  "workshop_iron_w_small": 60.0,
+  "workshop_iron_w_heavy": 100.0,
+  "workshop_heavy_lead_awg": 10,
+  "workshop_stand_margin": 1.2,
+  "workshop_scale_margin": 1.2,
+  "workshop_charge_hours_per_day": 8.0,
+  "workshop_hours_per_small_aircraft": 6.0,
+  "workshop_hours_per_large_aircraft": 16.0,
   "pack_position_fraction": 0.0,
   "cargo_position_fraction": 0.0,
   "spool_position_fraction": 0.35,

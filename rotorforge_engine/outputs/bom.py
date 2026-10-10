@@ -8,7 +8,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
-from ..schema import Build, Part
+from ..schema import Build
 
 
 @dataclass

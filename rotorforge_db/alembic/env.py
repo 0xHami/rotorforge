@@ -21,7 +21,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # repo root, so rotorforge_db imports without being installed
 
-from rotorforge_db.models import Base  # noqa: E402
+from rotorforge_db.models import Base
 
 config = context.config
 target_metadata = Base.metadata

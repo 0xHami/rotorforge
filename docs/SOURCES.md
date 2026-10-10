@@ -67,6 +67,14 @@ gets its register row before its adapter (SCR-002).
 | Benewake, Arducam, e-con, Intel RealSense | rangefinders, cameras, depth | datasheets | PDF, HTML | pdf_tables, html_tables | commercial_ok | planned |
 | Tarot, Foxtech | heavy-lift frames | spec pages, manuals | HTML, PDF | html_tables | commercial_ok | planned |
 
+## Software sources (not catalogue data; licences recorded all the same)
+
+| Source | What is taken | Licence | Where it goes |
+|---|---|---|---|
+| ArduPilot firmware server (firmware.ardupilot.org, `Copter/stable/SITL_x86_64_linux_gnu/arducopter`, 4.7.1 on 2026-10-10) | the prebuilt SITL Copter binary, downloaded when the simulator image is built (`make sitl`, docs/12); version files kept in the image | GPL-3.0 | the Docker image only, never the repository |
+| ArduPilot repository (github.com/ArduPilot/ardupilot, `Tools/autotest/default_params/copter.parm`, `copter-hexa.parm`) | the SITL default parameter files, saved verbatim with a source header under `rotorforge_sitl/harness/params/` | GPL-3.0 | repository (facts about the simulator's defaults) |
+| Betaflight unified targets (github.com/betaflight/unified-targets) | board configuration files, excerpts saved as test fixtures (CAT-016) | GPL-3.0 | `tests/fixtures/ingest/firmware/` |
+
 ## Professional databases (publisher_class = professional_database)
 
 | Publisher | What | Format | Extractor | Licence flag | Status |

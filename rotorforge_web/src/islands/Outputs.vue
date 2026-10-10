@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Outputs tabs (WEB-009): BOM for N aircraft with the spares inputs the engine takes (prop sets, extra packs,
 // sorties per day, charge time) and CSV download; firmware parameters; wiring list; the build guide in a
-// sandboxed frame; the workshop tab is a placeholder until WSH-010.
+// sandboxed frame; the workshop tab links to the workshop page with this run preselected (WSH-013).
 import { computed, onMounted, ref, watch } from "vue";
 
 import { api, errorMessage } from "../lib/api";
@@ -311,7 +311,7 @@ const guideUrl = computed(() => `/api/builds/${encodeURIComponent(props.run_id)}
 
       <!-- Workshop -->
       <div v-show="tab === 'workshop'" id="panel-workshop" role="tabpanel" aria-labelledby="tab-workshop" class="rf-card rounded-t-none">
-        <p class="text-sm text-slate-700">Workshop equipment for N aircraft and T technicians: the workshop rules layer is WSH-010. Until then, see <a href="/workshop" class="text-sky-800 underline">the workshop page</a>.</p>
+        <p class="text-sm text-slate-700">The workshop equipment and consumables for this build, sized by quantity, technicians and throughput, are on <a :href="`/workshop?run_id=${run_id}`" class="text-sky-800 underline" data-testid="outputs-workshop-link">the workshop page</a> (WSH-013); this build is preselected there.</p>
       </div>
     </template>
   </div>

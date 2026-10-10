@@ -11,8 +11,21 @@ from sqlalchemy.orm import aliased
 from rotorforge_engine.catalog.store import Catalogue
 from rotorforge_engine.schema import FailureReport, Listing
 
-from ..convert import failure_report_from_row, failure_report_values, listing_from_row, listing_values, to_naive_utc
-from ..models import ComponentRow, FailureReportRow, ListingHistoryRow, ListingRow, ListingUnmatchedRow, utcnow
+from ..convert import (
+    failure_report_from_row,
+    failure_report_values,
+    listing_from_row,
+    listing_values,
+    to_naive_utc,
+)
+from ..models import (
+    ComponentRow,
+    FailureReportRow,
+    ListingHistoryRow,
+    ListingRow,
+    ListingUnmatchedRow,
+    utcnow,
+)
 from ._base import Repo
 
 

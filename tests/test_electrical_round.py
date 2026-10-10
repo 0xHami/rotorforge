@@ -26,7 +26,7 @@ def test_wiring_gauges_follow_the_run_currents(engine, cat, policy):
     rows = wiring(b, req, policy, cat)
     pack = rows[0]
     motor = next(r for r in rows if "three phase" in r.carries)
-    awg = lambda r: int(r.gauge.split()[0])  # noqa: E731
+    awg = lambda r: int(r.gauge.split()[0])
     assert awg(pack) <= awg(motor)  # the pack lead is at least as thick (smaller AWG) as a motor lead
     assert pack.current_a and motor.current_a and pack.current_a > motor.current_a
     assert b.performance.motor_max_current_a

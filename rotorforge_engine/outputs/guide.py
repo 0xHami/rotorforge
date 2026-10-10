@@ -1,8 +1,10 @@
-"""The build guide (OUT-010): one document per build that lets a person build and fly the aircraft without us.
+"""The build guide (OUT-010, OUT-011, SIT-010): one document per build that lets a person build and fly the aircraft without us.
 
-Eight sections, every number taken from the Build, the RequirementSet, the Policy and the
-Catalogue — nothing written separately. Rendered as Markdown; `guide_html` is a small
-converter for the API and the pages (no third-party dependency, no PDF here: OUT-012).
+Nine sections, every number taken from the Build, the RequirementSet, the Policy and the
+Catalogue — nothing written separately: summary, parts, tools, build order with per-part steps
+from the parts' own dimensions, firmware, first flight, cargo/spool/computer specifics with the
+printed parts, confidence and bench checks, software and simulation. Rendered as Markdown;
+`guide_html` is a small converter for the API and the pages (the PDF is the API's, OUT-012).
 """
 from __future__ import annotations
 
@@ -14,9 +16,128 @@ from ..electrical import wire_awg_for_current
 from ..policy import Policy
 from ..schema import Build, ControlSystem, ProofState, RequirementSet
 from .bom import SparesPolicy, bom
+from .cad import planned_parts
 from .explain import explain_build, explain_confidence
-from .firmware import ardupilot_params, bench_steps, betaflight_cli
+from .firmware import ardupilot_params, bench_steps, betaflight_cli, px4_params
 from .wiring import wiring
+
+
+def _screw_mm(mount_screw: str | None) -> float:
+    m = re.match(r"M(\d+(?:\.\d+)?)", mount_screw or "")
+    return float(m.group(1)) if m else 3.0
+
+
+def per_part_steps(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | None) -> list[str]:
+    """OUT-011: build steps with the real values from the parts. Motor screw length = the frame's arm thickness + thread
+    engagement (policy `screw_engagement_diameters` x screw diameter); camera body against the frame's cage width; stack
+    standoffs from the mount pattern; propeller mount; ESC placement by frame class; release and spool fixing. When a
+    figure is not in the catalogue the step says what to measure instead of guessing."""
+    roles = {pt.role: pt for pt in build.parts}
+    p = build.performance
+
+    def comp(role: str):
+        pt = roles.get(role)
+        if pt is None or cat is None or pt.component_id.startswith("SPEC-"):
+            return None
+        return cat.components.get(pt.component_id)
+
+    out: list[str] = []
+    motor = comp("motor") or (comp("powertrain").motor if comp("powertrain") else None)
+    frame = comp("frame")
+    if motor is not None:
+        screw_d = _screw_mm(motor.mount_screw)
+        screw = motor.mount_screw or f"M{screw_d:g}"
+        engagement = policy.screw_engagement_diameters * screw_d
+        pattern = ", ".join(motor.mount_patterns) if motor.mount_patterns else "see the datasheet"
+        if frame is not None and frame.arm_thickness_mm:
+            length = frame.arm_thickness_mm + engagement
+            out.append(f"Motors: mount pattern {pattern}; {screw} x {length:.0f} mm screws ({frame.arm_thickness_mm:g} mm arm plate + {engagement:.1f} mm thread engagement, "
+                       f"{policy.screw_engagement_diameters:g} diameters); thread-lock on every motor screw.")
+        elif frame is not None and frame.arm_tube_diameter_mm:
+            out.append(f"Motors: mount pattern {pattern} on the arm-end plates of the {frame.arm_tube_diameter_mm:g} mm arm tubes; {screw} screws with {engagement:.1f} mm of thread engagement "
+                       f"({policy.screw_engagement_diameters:g} diameters); thread-lock.")
+        else:
+            out.append(f"Motors: mount pattern {pattern}; measure the arm thickness and add {engagement:.1f} mm of thread engagement ({screw}) for the screw length; thread-lock.")
+        if getattr(motor, "prop_mount", None):
+            out.append(f"Propellers: {motor.prop_mount.value.replace('_', ' ')} mount; tighten against rotation, mark the direction on each arm.")
+    cam = comp("camera") or comp("cam_fwd")
+    if cam is not None:
+        width = cam.body_width_mm
+        if frame is not None and frame.camera_width_mm and width:
+            fit = "fits" if width <= frame.camera_width_mm else "does NOT fit: print the camera mount (section 7)"
+            out.append(f"Camera: {width:g} mm body in the frame's {frame.camera_width_mm:g} mm cage ({fit}).")
+        elif width:
+            out.append(f"Camera: {width:g} mm body; the frame data has no cage width, so the printed camera mount (section 7) is sized for it.")
+        else:
+            out.append("Camera: body width not in the catalogue; measure it before printing the mount (section 7).")
+    stack = comp("stack")
+    fc = comp("flight_controller") or (stack.fc if stack is not None else None)
+    esc = comp("esc") or (stack.esc if stack is not None else None)
+    mount = (fc.mount_mm if fc is not None and fc.mount_mm and fc.mount_mm != "none" else None) or (esc.mount_mm if esc is not None and esc.mount_mm else None)
+    if mount:
+        standoff = "M3" if mount.startswith("30") else ("M2" if mount.startswith("20") else "see the datasheet")
+        frame_note = ""
+        if frame is not None and frame.stack_mounts and mount not in frame.stack_mounts:
+            frame_note = f"; the frame offers {', '.join(frame.stack_mounts)}: use an adapter plate"
+        out.append(f"Stack: {mount} mm mount pattern, {standoff} standoffs, flight controller soft-mounted on the top deck{frame_note}.")
+    big = p.rotors > 4 or p.cells >= 8
+    out.append("ESCs: one per arm under the motor, pack leads of equal length to the distribution board." if big else "ESC: in the stack under the flight controller, pack lead exits aft.")
+    rel = comp("release")
+    if rel is not None:
+        out.append(f"Release: rated {rel.rated_load_kg:g} kg; on its printed bracket (section 7) under the centre, hook centred on the cargo.")
+    kit = comp("fibre_kit")
+    if kit is not None:
+        out.append(f"Spool: {kit.spool_mass_g:.0f} g canister on the printed spool mount (section 7) aft of the centre, two straps, fibre free to pay out downward and aft.")
+    return out
+
+
+EK3_FLOW_MAX_DEFAULT_RAD_S = 2.5  # ArduPilot EKF3 default; ground speed under optical-flow navigation is limited to (EK3_FLOW_MAX - 1) x height
+
+
+def flow_navigation_limits(rangefinder_range_m: float, ek3_flow_max: float = EK3_FLOW_MAX_DEFAULT_RAD_S) -> tuple[float, float]:
+    """(height ceiling m, ground-speed ceiling m/s) ArduPilot's EKF3 imposes under optical-flow navigation: 0.7 x rangefinder range - 1 m,
+    and (EK3_FLOW_MAX - 1) x that height (observed in the SITL harness, docs/12)."""
+    ceiling = max(0.0, 0.7 * rangefinder_range_m - 1.0)
+    return ceiling, max(0.0, (ek3_flow_max - 1.0) * ceiling)
+
+
+def software_section(build: Build, req: RequirementSet, cat: Catalogue | None = None) -> list[str]:
+    """SIT-010: the software that flies this design and the tests that must pass before the first flight; for optical-flow autonomy, the
+    height and speed ceilings the autopilot imposes, against this build's cruise speed."""
+    p = build.performance
+    fw = build.firmware or "ardupilot"
+    frame = "hexa" if p.rotors == 6 else "quad"
+    lines = ["## 9. Software and simulation", ""]
+    if fw == "betaflight":
+        lines += [("Betaflight build: validate the generated CLI against the flight controller's unified target with `rotorforge_sitl.betaflight_check.validate_betaflight_cli` (SIT-009) before flashing; "
+                  "the mixer and the motor resources must match the board."), ""]
+    else:
+        seed = ardupilot_params(build, req, cat)["MOT_THST_HOVER"] if fw == "ardupilot" else px4_params(build, req)["MPC_THR_HOVER"]
+        lines += [(f"{fw.capitalize()} build: fly the generated parameters in simulation first. `make sitl` builds the ArduPilot SITL image (`rotorforge_sitl/harness/Dockerfile`); "
+                  f"`python -m rotorforge_sitl.harness --params <file> --frame {frame}` loads them, arms in GUIDED, hovers, flies a leg at {p.cruise_speed_kmh:.0f} km/h and lands. "
+                  f"The report must show the arming checks passed, the learned hover throttle within 15 % of the seed {seed}, and the battery failsafe landing in place (never return-to-launch)."), ""]
+    if req.control_system == ControlSystem.AUTONOMOUS_ONBOARD:
+        lines += [("Companion computer: `rotorforge_sitl.companion` — the MAVLink link (heartbeat, GUIDED velocity setpoints bounded by this build's cruise speed and thrust margin, lost-link failsafe = land), "
+                  "the Model 3 mission state machine, and the detector and OCR behind interfaces (mocks in tests, YOLO as an optional backend). "
+                  "Before the first autonomous flight: `pytest tests_sitl` (unit) and `pytest tests_sitl -m sitl` (against the simulator) must pass."), ""]
+        rf = None
+        if cat is not None:
+            pt = next((x for x in build.parts if x.role == "rangefinder"), None)
+            rf = cat.components.get(pt.component_id) if pt is not None else None
+        if rf is not None and getattr(rf, "range_m", None):
+            ceiling, v_max = flow_navigation_limits(rf.range_m)
+            cruise_ms = p.cruise_speed_kmh / 3.6
+            need_range = (cruise_ms / (EK3_FLOW_MAX_DEFAULT_RAD_S - 1.0) + 1.0) / 0.7
+            verdict = (f" This build's cruise speed is {p.cruise_speed_kmh:.0f} km/h ({cruise_ms:.1f} m/s): under flow-only navigation it will not be reached; it needs a rangefinder of at least "
+                       f"{need_range:.0f} m range (height {cruise_ms / (EK3_FLOW_MAX_DEFAULT_RAD_S - 1.0):.0f} m) or a GPS or visual-odometry velocity source."
+                       if cruise_ms > v_max + 1e-9 else " This build's cruise speed fits inside that limit.")
+            lines += [(f"Optical-flow navigation limits (ArduPilot EKF3, seen in the simulator): height up to {ceiling:.1f} m with the {rf.range_m:g} m rangefinder (0.7 x range - 1 m) and ground speed "
+                       f"up to {v_max:.1f} m/s ({v_max * 3.6:.0f} km/h) at that height ((EK3_FLOW_MAX - 1) x height)." + verdict), ""]
+    if req.control_system == ControlSystem.FIBRE_AI_GROUND:
+        lines += [("AI ground station: `rotorforge_sitl.ground_ai` — the detector on the fibre ground unit's video, stick commands through the input bridge (SBUS/CRSF over USB). "
+                  "Before flying under AI control: `pytest tests_sitl` (command generation and frame packing) must pass; a human pilot flies the first flights."), ""]
+    lines += ["Nothing in this section changes the aircraft: the same parameters fly in the simulator, on the bench and in the air.", ""]
+    return lines
 
 
 def _table(headers: list[str], rows: list[list[str]]) -> str:
@@ -87,20 +208,11 @@ def guide_markdown(build: Build, req: RequirementSet, policy: Policy, cat: Catal
     lines += ["## 4. Build order", ""]
     steps = bench_steps(build, req)
     roles = {pt.role: pt for pt in build.parts}
-    per_part: list[str] = []
-    motor = cat.components.get(roles["motor"].component_id) if (cat and "motor" in roles and roles["motor"].component_id in cat.components) else None
-    frame = cat.components.get(roles["frame"].component_id) if (cat and "frame" in roles and roles["frame"].component_id in cat.components) else None
-    if motor is not None:
-        per_part.append(f"Motors: pattern {', '.join(getattr(motor, 'mount_patterns', []) or ['see datasheet'])}"
-                        + (f", {motor.mount_screw} screws" if getattr(motor, "mount_screw", None) else "")
-                        + (f"; arm thickness {frame.arm_thickness_mm:g} mm, so screw length = base thread depth + {frame.arm_thickness_mm:g} mm" if frame is not None and getattr(frame, "arm_thickness_mm", None) else "; measure the arm thickness for the screw length")
-                        + (f"; propeller mount {motor.prop_mount.value}" if getattr(motor, "prop_mount", None) else ""))
-    if frame is not None and getattr(frame, "camera_width_mm", None):
-        per_part.append(f"Camera cage: {frame.camera_width_mm:g} mm wide")
     for i, s in enumerate(steps, 1):
         lines.append(f"{i}. {s}")
+    per_part = per_part_steps(build, req, policy, cat)
     if per_part:
-        lines += [""] + [f"- {s}" for s in per_part]
+        lines += ["", "Per part, from the parts' own dimensions:", ""] + [f"- {s}" for s in per_part]
     lines += ["", "Wiring runs, in order:", ""]
     rows = [[str(w.n), w.frm, w.to, w.carries, w.gauge, w.note] for w in wiring(build, req, policy, cat)]
     lines += [_table(["#", "From", "To", "Carries", "Gauge", "Note"], rows), ""]
@@ -108,9 +220,12 @@ def guide_markdown(build: Build, req: RequirementSet, policy: Policy, cat: Catal
     # 5 firmware
     lines += ["## 5. Firmware configuration", ""]
     if build.firmware == "betaflight":
-        lines += ["Betaflight CLI (verify on the bench, then `save`):", "", "```", *betaflight_cli(build, req), "```", ""]
+        lines += ["Betaflight CLI (verify on the bench, then `save`):", "", "```", *betaflight_cli(build, req, cat), "```", ""]
+    elif build.firmware == "px4":
+        lines += ["PX4 parameters (seed values for a flight controller that runs PX4; the bench and the first flight set the rest):", "",
+                  _table(["Parameter", "Value"], [[k, str(v)] for k, v in px4_params(build, req).items()]), ""]
     else:
-        params = ardupilot_params(build, req)
+        params = ardupilot_params(build, req, cat)
         lines += [f"{build.firmware or 'ArduPilot'} parameters (seed values; the bench and the first flight set the rest):", "",
                   _table(["Parameter", "Value"], [[k, str(v)] for k, v in params.items()]), ""]
     lines += ["Measure on the bench, do not copy: ESC calibration or DShot confirmation, compass calibration (if fitted), hover throttle learn, PID tune.", ""]
@@ -137,6 +252,19 @@ def guide_markdown(build: Build, req: RequirementSet, policy: Policy, cat: Catal
     if req.control_system == ControlSystem.AUTONOMOUS_ONBOARD:
         specifics.append("Failsafe without GPS is land-in-place; brief everyone that there is no return-to-home.")
     lines += ["## 7. Cargo, spool and computer specifics", ""] + ([f"- {s}" for s in specifics] or ["- none for this build"]) + [""]
+    parts_to_print = planned_parts(build, req, cat, policy)
+    if parts_to_print:
+        lines += ["Printed and machined parts (STEP and STL from `GET /api/builds/<run>/cad/<part>.step|.stl`; print settings from the materials table):", ""]
+        rows = []
+        for spec in parts_to_print:
+            ps = spec.print_settings
+            bb = spec.expected_bbox
+            rows.append([spec.name, f"{bb[0]:g} x {bb[1]:g} x {bb[2]:g} mm", ps.material, f"{ps.walls} walls, {ps.infill_pct} % {ps.infill_pattern}, {ps.layer_mm} mm layers", ps.orientation])
+        lines += [_table(["Part", "Bounding box", "Material", "Walls / infill / layer", "Orientation"], rows), ""]
+        for spec in parts_to_print:
+            src = "; ".join(f"{k}: {v}" for k, v in spec.sources.items())
+            lines.append(f"- {spec.name}: {src}.")
+        lines.append("")
 
     # 8 confidence and bench checks
     lines += ["## 8. Confidence and what to verify on the bench", "", explain_confidence(build), ""]
@@ -147,6 +275,9 @@ def guide_markdown(build: Build, req: RequirementSet, policy: Policy, cat: Catal
         lines += ["Every interface proof passed on manufacturer figures.", ""]
     if build.warnings:
         lines += ["Warnings:", ""] + [f"- {w}" for w in build.warnings] + [""]
+
+    # 9 software and simulation (SIT-010)
+    lines += software_section(build, req, cat)
     return "\n".join(lines)
 
 

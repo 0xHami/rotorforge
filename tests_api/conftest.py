@@ -10,10 +10,10 @@ from fastapi.testclient import TestClient
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
 
-from synthetic_catalogue import synthetic_catalogue  # noqa: E402
+from synthetic_catalogue import synthetic_catalogue
 
-from rotorforge_api import Settings, create_app  # noqa: E402
-from rotorforge_engine import Policy  # noqa: E402
+from rotorforge_api import Settings, create_app
+from rotorforge_engine import Policy
 
 
 def make_settings(tmp_path: Path, **over) -> Settings:

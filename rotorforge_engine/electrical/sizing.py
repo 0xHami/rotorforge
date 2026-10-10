@@ -1,7 +1,6 @@
 """Electrical sizing: ESC headroom, pack discharge margin, wire gauge, connector class, BEC and UART budgets."""
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 
 from ..policy import Policy

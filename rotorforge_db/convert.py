@@ -6,13 +6,34 @@ Pure functions, no session. They assume that the `listings`, `listing_history`, 
 """
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 
-from rotorforge_engine.schema import (ESC, PDB, Battery, ComponentBase, FailureReport, FlightController, Frame, Listing, Motor,
-                                      Powertrain, Propeller, Regulator, Source, Stack, parse_component)
+from rotorforge_engine.schema import (
+    ESC,
+    PDB,
+    Battery,
+    ComponentBase,
+    FailureReport,
+    FlightController,
+    Frame,
+    Listing,
+    Motor,
+    Powertrain,
+    Propeller,
+    Regulator,
+    Source,
+    Stack,
+    parse_component,
+)
 
-from .models import ComponentRow, FailureReportRow, ListingHistoryRow, ListingRow, SourceRow
+from .models import (
+    ComponentRow,
+    FailureReportRow,
+    ListingHistoryRow,
+    ListingRow,
+    SourceRow,
+)
 
 LISTING_FIELDS: tuple[str, ...] = tuple(Listing.model_fields)
 SOURCE_FIELDS: tuple[str, ...] = tuple(Source.model_fields)
@@ -26,7 +47,7 @@ def to_naive_utc(ts: datetime | date | None) -> datetime | None:
     if ts is None:
         return None
     if isinstance(ts, datetime):
-        return ts.astimezone(timezone.utc).replace(tzinfo=None) if ts.tzinfo is not None else ts
+        return ts.astimezone(UTC).replace(tzinfo=None) if ts.tzinfo is not None else ts
     return datetime(ts.year, ts.month, ts.day)
 
 

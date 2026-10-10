@@ -19,11 +19,11 @@ remains, down to the function. Each area document ends with a checklist. An item
 | 06 | `06_CATALOGUE_INGESTION.md` | source policy, pipeline, extractors, validator, promote | built; run live 2026-10-10 (first two real sourced motors); every box closed, three moved to 18 |
 | 07 | `07_API.md` | FastAPI service, WebSocket for Mode 2, admin | built, tested (05–08 round) |
 | 08 | `08_FRONTEND.md` | Vue 3 + Tailwind pages (not a SPA), 3D viewer | built in the 05–08 round (see the doc for the test state) |
-| 09 | `09_MODE3_LLM.md` | LLM intake and explanation layer | designed; template fallback built |
-| 10 | `10_OUTPUTS.md` | BOM, firmware, wiring, build guide, visual, CAD, explanations | partly built |
-| 11 | `11_WORKSHOP.md` | workshop parts picker rules layer | designed; seed data migrated |
-| 12 | `12_DRONE_SOFTWARE_SITL.md` | companion software, SITL harness, unit tests | designed |
-| 13 | `13_TESTING.md` | test strategy, acceptance tests, how to add | built; growth plan |
+| 09 | `09_MODE3_LLM.md` | LLM intake and explanation layer | built and tested with scripted replies and a rule-based stand-in (09–13 round); the real model's first run waits on the owner's key |
+| 10 | `10_OUTPUTS.md` | BOM, firmware, wiring, build guide, placement, visual, CAD, explanations | built, every box closed (09–13 round) |
+| 11 | `11_WORKSHOP.md` | workshop parts picker rules layer | built on synthetic tools; the sourced tool catalogue is the M5 acceptance |
+| 12 | `12_DRONE_SOFTWARE_SITL.md` | companion software, SITL harness, unit tests | built in the 09–13 round (see the doc for the simulator run and the test state) |
+| 13 | `13_TESTING.md` | test strategy, acceptance tests, CI, how to add | built; CI workflow, golden files, property tests, coverage gate |
 | 14 | `14_DEPLOYMENT.md` | Docker Compose, env, SQLite/Postgres, migrations | designed |
 | 15 | `15_MILESTONE_1_REPORT.md` | what was built, findings, limitations, change log | current |
 | 16 | `16_ROADMAP.md` | milestones 2–7 with acceptance criteria (web UI early, then acquisition) | current |

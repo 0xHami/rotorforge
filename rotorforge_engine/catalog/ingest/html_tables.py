@@ -88,7 +88,7 @@ def thrust_tables(html: str) -> list[dict]:
                     continue
             point: dict = {}
             v, ps = current_v, current_prop
-            for h, c, val in zip(header, aligned_cols, r):
+            for _h, c, val in zip(header, aligned_cols, r):
                 if c == "voltage_v":
                     n = number(val)
                     if n:

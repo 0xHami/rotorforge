@@ -21,12 +21,11 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
 
-from synthetic_catalogue import synthetic_catalogue  # noqa: E402
+from synthetic_catalogue import synthetic_catalogue
 
-from rotorforge_engine.catalog.store import Catalogue  # noqa: E402
-
-from rotorforge_db.engine import make_engine, session_factory  # noqa: E402
-from rotorforge_db.migrate import upgrade  # noqa: E402
+from rotorforge_db.engine import make_engine, session_factory
+from rotorforge_db.migrate import upgrade
+from rotorforge_engine.catalog.store import Catalogue
 
 PG_URL = os.environ.get("ROTORFORGE_TEST_PG_URL")
 PG_SKIP = pytest.mark.skip(reason="ROTORFORGE_TEST_PG_URL is not set; export a postgresql+asyncpg:// URL to run the Postgres leg")

@@ -19,6 +19,8 @@
      "note": "GPL-3.0 configuration files; facts about boards."},
     {"host": "api.github.com", "publisher": "GitHub API", "publisher_class": "firmware_project", "terms": "api_only", "cost": "free", "robots": "allowed", "access": "api", "licence": "commercial_ok", "read_on": "2026-10-10",
      "note": "Unauthenticated: 60 requests per hour; used only to list the unified-targets directory."},
+    {"host": "firmware.ardupilot.org", "publisher": "ArduPilot", "publisher_class": "firmware_project", "terms": "permits", "cost": "free", "robots": "none", "access": "http", "licence": "commercial_ok", "read_on": "2026-10-10",
+     "note": "ArduPilot's firmware server: the prebuilt SITL Copter binary the simulator image downloads (`make sitl`, docs/12); GPL-3.0 software, not catalogue data."},
     {"host": "miniquadtestbench.com", "publisher": "miniquadtestbench", "publisher_class": "professional_database", "terms": "silent", "cost": "free", "robots": "allowed", "access": "http", "licence": "unknown", "read_on": "2026-10-10",
      "note": "robots.txt asks for Crawl-delay: 10 — honour it; copyright notice only; ask before any bulk use (SOURCES.md)."},
     {"host": "ecalc.ch", "publisher": "eCalc", "publisher_class": "professional_database", "terms": "api_only", "cost": "membership", "cost_note": "membership required for the full database; price on ecalc.ch", "access": "browser", "licence": "private_use", "read_on": "2026-10-08",

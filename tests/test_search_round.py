@@ -5,14 +5,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
-from synthetic_catalogue import synthetic_catalogue  # noqa: E402
+from synthetic_catalogue import synthetic_catalogue
 
-from rotorforge_engine import Policy, RequirementSet  # noqa: E402
-from rotorforge_engine.confidence import evaluate as confidence  # noqa: E402
-from rotorforge_engine.optimise import enumerate_candidates, rank  # noqa: E402
-from rotorforge_engine.optimise.search import pin_tolerance_in  # noqa: E402
-from rotorforge_engine.outputs import bom  # noqa: E402
-from rotorforge_engine.schema import Build, Objective, Refusal  # noqa: E402
+from rotorforge_engine import Policy, RequirementSet
+from rotorforge_engine.confidence import evaluate as confidence
+from rotorforge_engine.optimise import enumerate_candidates, rank
+from rotorforge_engine.optimise.search import pin_tolerance_in
+from rotorforge_engine.outputs import bom
+from rotorforge_engine.schema import Build, Objective, Refusal
 
 FIBRE = dict(control_system="fibre_human", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate")
 NOM = {"twr_derated": 2.2, "hover_min": 21.0, "cruise_min": 25.0, "range_km": 12.0, "climb_ms": 8.0,

@@ -23,7 +23,7 @@ def pdf_text(path: str | Path) -> str:
     except ImportError:
         if shutil.which("pdftotext"):
             return subprocess.run(["pdftotext", "-layout", str(path), "-"], capture_output=True, text=True, check=True).stdout
-        raise RuntimeError("install pdfplumber or poppler's pdftotext")
+        raise RuntimeError("install pdfplumber or poppler's pdftotext") from None
 
 
 def pdf_tables(path: str | Path) -> list[list[list[str]]]:

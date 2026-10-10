@@ -82,6 +82,11 @@ PHY 3/5, TST 3/9, LLM 1/10, WSH 1/7, API 0/17, WEB 0/20, SCR 0/34, SIT 0/10, DEP
 On 2026-10-10, after the 05–08 round: 287 items, 194 ticked. By area (done/open): ENG 82/0,
 DAT 21/0, CAT 24/0, PHY 8/0, API 17/0, WEB 20/0, OUT 7/12, TST 7/5, GAT 6/7 (the seven open
 are the owner's actions, docs/18), LLM 1/10, WSH 1/7, SCR 0/34, SIT 0/10, DEP 0/8.
+On 2026-10-10, after the 09–13 round: 288 items, 239 ticked. By area (done/open): ENG 83/0,
+DAT 21/0, CAT 24/0, PHY 8/0, API 17/0, WEB 20/0, OUT 19/0, LLM 11/0, WSH 8/0, SIT 10/0,
+TST 12/0, GAT 6/7 (the owner's actions), SCR 0/34 (milestone 3, docs/17), DEP 0/8 (docs/14).
+Suite: 331 tests passed, 19 skipped (the Postgres legs without the environment variable and the
+YOLO smoke test without weights) in 95 s with the ArduPilot simulator tests included.
 
 ## 03/04 development round (2026-10-09)
 
@@ -143,9 +148,72 @@ DECISIONS were synced. What the round produced:
 - Suite: 188 tests (engine 128 incl. real-document and catalogue-round tests, database 18 × 2
   dialects, API 16, scrape 12, web 18) plus the Postgres legs; `python demo.py` unchanged.
 
+## 09–13 development round (2026-10-10)
+
+Every open box in docs 09, 10, 11, 12 and 13 was closed with a named test or struck with its reason; docs 00, 02, 03,
+08, 16, CLAUDE.md and DECISIONS §8 were synced. What the round produced:
+
+- **Mode 3 (09) built without a key.** `rotorforge_llm/` holds the tool loop, the guardrails and the explanation layer;
+  the model is behind a provider switch (`anthropic` / `fake` / `off`). The `fake` provider is a rule-based stand-in
+  that drives the same eight tools from `field: value` text and says in every reply that it is not a language model;
+  it is what the tests and the Build page's Mode 3 tab run on here. Twelve unit tests on scripted replies prove the
+  loop fills the fibre platform in two turns, relays a refusal's `asked` and `possible` verbatim, strips numbers the
+  model did not get from a tool, refuses margin changes the user did not ask for, falls back to the template when an
+  explanation invents a number, and accounts tokens (cost only with configured prices). `/api/chat` persists every
+  build the conversation makes as an ordinary run. The Anthropic path is constructed, never called: the first real
+  conversation is the owner's step (docs/18 GAT-008).
+- **Outputs (10) complete.** Placement is now the single source of truth for the 3D scene, the top and side SVG
+  drawings (dimensions and the engine's own CG inside its envelope), the printed parts and the wire lengths. The
+  build guide gained per-part steps from the parts' dimensions (screw length from the arm thickness and the policy
+  thread engagement; camera body against the cage; standoffs from the mount pattern), a printed-parts table and a
+  ninth section on software and simulation; it renders to PDF. The scene exports to GLB, callout labels on the
+  standalone page never overlap and highlight from the legend, and a manufacturer model store (licence per file)
+  replaces primitives in the web viewer. CadQuery builds the spool mount, release bracket, camera mount, computer
+  tray, landing-gear extension and the frame-specification plates with their bounding boxes checked; a materials
+  table gives print settings. PX4 parameters appear when the flight controller runs PX4; the Betaflight CLI maps
+  motor resources from the target's pins (now parsed by CAT-016). One real finding: the fixture's 20 mm digital
+  camera does not fit the fixture frames' 19 mm cage. The guide said so first; the round then added proof 25
+  (ENG-138, camera to frame cage) so the engine says so too, and approved the golden-file change it caused.
+- **Workshop (11) built on synthetic tools.** `Category.TOOL` with subtypes and required specs by subtype; eight
+  rules, one function and one test each (soldering station power from the pack-lead gauge, bench supply from the pack
+  voltage, thrust stand and scale from the largest motor and the heaviest aircraft, charger class and channels from
+  the sortie schedule, crimping, consumables from the wiring rows and the geometry, storage, printer or service);
+  every line names its rule and the spec a real tool must meet, priced from the catalogue or "unpriced". With
+  `budget_scope.workshop` the search prices the shop per candidate and the refusal names its share. The thresholds
+  are policy values (v5, 105 values). The real tool catalogue (the former WSH-003) is milestone 5's acceptance.
+  The delegated page build caught a defect in the charging rule: with two builds it priced the last build's charger
+  (a 6S unit for a 12S shop); the rule now takes the carried charger that covers the highest cell count, cheapest first.
+- **Drone-side software and simulation (12)** by a delegated build in the same round. A Docker image with the
+  prebuilt ArduCopter 4.7.1 SITL and MAVProxy; a runner that writes the frame model and the generated parameters,
+  arms, hovers, flies a cruise leg and watches the battery failsafe; a companion scaffold (bounded velocity
+  setpoints, lost link → LAND, the Model 3 state machine, detector and OCR behind interfaces); the fibre AI
+  ground-station scaffold with SBUS/CRSF framing; a Betaflight CLI check against the target's resources. 77 tests,
+  8 of them against the simulator: heartbeat under 0.1 s, learned hover throttle +8.7 % (quad) and +8.9 % (hexa)
+  against the engine's seed, the battery failsafe landing in place both times, the companion's lost-link LAND after
+  2.0 s on a paused container. The simulator taught the engine four things, now in the generated parameters and the
+  guide: a GPS-less aircraft arms in ALT_HOLD and climbs before GUIDED; optical-flow navigation caps height at
+  0.7 × rangefinder range − 1 m and speed at (EK3_FLOW_MAX − 1) × height, so **the autonomous reference build's
+  60 km/h cruise is unreachable on flow alone with a 12 m lidar** (the guide now says so and what would fix it);
+  the autopilot needs its own link-loss failsafe when the companion is the GCS (`FS_GCS_ENABLE 5`); and the lean
+  limit, the cruise speed and the rangefinder range belong in the generated set (`ANGLE_MAX`, `WPNAV_SPEED`,
+  `RNGFND1_MAX/MIN`). The hover-throttle agreement is a consistency check of the generated set against the build's
+  own thrust model, not an independent validation, and the doc says so.
+- **Testing (13).** Hypothesis property tests on the direction of effects; golden-file regression with
+  `--update-golden` as the approval step (it caught, by design, the proof the round added); the CI workflow
+  (ruff over everything, a mypy ratchet on the engine against `.mypy-budget` instead of a faked-green type check,
+  pytest on Python 3.12 and 3.14 with Postgres, node and Chromium, the engine coverage gate at 85 %; measured 89 %
+  over every Python suite on 2026-10-10). Ruff now has a pinned configuration and runs clean; its first pass found
+  two real defects (an undefined name in the validation module's missing-pitch branch and a loop-variable capture in
+  the measured-data import).
+- Struck with reasons: WSH-003 and TST-005 (catalogue population, the milestone acceptance). Moved: WEB-005 into
+  LLM-010 (done), API-010 and WEB-013 into WSH-013 (done).
+
 ## Known limitations
 
 - Two real parts in `catalog_data/sourced` (both motors); every build still runs on the synthetic fixture because propellers, ESCs, packs and frames are not sourced yet (M3). The API and the pages say which catalogue they serve.
+- Mode 3 has run only on scripted replies and the rule-based stand-in; the Anthropic path waits on the owner's key (docs/18 GAT-008). The stand-in understands `field: value` text and a few words, nothing more.
+- The workshop rules run on 38 synthetic tools; the sourced tool catalogue is milestone 5 work.
+- The engine has 476 mypy errors under the ratchet (written before mypy was in the loop); the budget only goes down.
 - The PHY-002 validation covers 24–30 inch propellers; the 3–10 inch leg waits on a gated source (docs/18 GAT-008, GAT-012).
 - Search breadth is a policy beam (`search_beam_per_class`, `search_batteries_per_cells`); set both to 0 for an exhaustive search at the cost of time.
 - Placement is a rule set (policy position fractions), not a drawing: OUT-013 still builds the SVG; CAD is designed, not built.
@@ -164,4 +232,5 @@ DECISIONS were synced. What the round produced:
 - 2026-10-09: docs synced with the code: policy value count 65 (was 54 in 03 and README), checklist totals above (were ≈ 214/61), database placed in M4 (04 said milestone 3), PHY prefix added to the index. `requirements.txt` added mirroring pyproject; `requests` and `anthropic` declared in the ingest extras (the fetch and image extractors import them). Behaviour unchanged.
 - 2026-10-09 (03/04 round): ENG-002, 029–035, 041–043, 054, 055, 063, 064, 071–075, 081–083, 091, 092, 103–107, 111, 112, 121–123, 132, 133 built with named tests; ENG-052, 053, 062, 070, 090, 102 given explicit tests; ENG-134…137 added and built; DAT-010…027 built (026 and 027 were opened and closed in the same round, after the owner pointed out they had been left open); policy at version 2 with 93 values (28 new, each with a meaning); `regulator` category; `return_empty` and `dev_video` request fields; `RunMeta` on every result; `Engine.reevaluate`; 24 proofs; 2,000-part fixture generator (TST-003); acceptance set updated for the range-optimal cruise speed (see DECISIONS §8). Suite 61 → 106 tests.
 - 2026-10-09: documentation extended for acquisition and reordered for the web UI (owner's instructions): new `docs/17_ACQUISITION.md` (prefix SCR, 34 items: discovery, robots and terms, pacing, UC browser sessions, raw captures, refresh cadence, store adapters, deterministic listing matching, FX, shipping, dedupe, paid-source flagging, runbook, tests); access and cost register and a store table in `SOURCES.md`; the listing layer made owned work in 06; roadmap M2 = web UI and API on the JSON catalogue, M3 = acquisition and the real catalogue, database and deployment to M5; new items API-017, WEB-019/020, DAT-023…025, TST-011/012, CAT-024, DEP-008; DECISIONS §8 and CLAUDE.md (rule 11, development cadence) updated. No code changed.
+- 2026-10-10 (09–13 round): `rotorforge_llm/` (LLM-002…011: tool loop, guardrails, number stripping, explanation fallback, Anthropic / scripted / rule-based providers), `/api/chat` and the `ModeChat` island; outputs OUT-011…022 (placement as the single source of truth, SVG drawings, GLB, model asset store, CadQuery parts, materials, PDF guide, wiring diagram, PX4 parameters, Betaflight resources, nine-section guide); proof 25 ENG-138 (camera to frame cage) with the golden files approved for it; workshop WSH-002, 010–014 (`Category.TOOL`, eight rules, `/api/workshop`, the Workshop page, budget scope workshop; policy v5 with 105 values); `rotorforge_sitl/` SIT-001…010 (ArduCopter 4.7.1 simulator in Docker, companion and ground-station scaffolds, Betaflight check; 8 simulator tests) and the simulator findings folded into `ardupilot_params` (`WPNAV_SPEED`, `ANGLE_MAX`, `RNGFND1_MAX/MIN`, `FS_GCS_ENABLE 5`) and the guide (flow-navigation ceilings); TST-004 property tests, TST-006 golden files, TST-009 CI workflow with ruff (pinned configuration, clean) and the mypy ratchet (`.mypy-budget` 476), TST-010 coverage gate (89 % measured); WSH-003 and TST-005 struck as milestone acceptance; fixture gains (arm thickness and tube diameter, motor pins, 38 synthetic tools); docs 00, 02, 03, 08–13, 16, SOURCES, DECISIONS §8, CLAUDE.md synced. Suite 188 → 331 tests. The first CI run's result is recorded below when it completes.
 - 2026-10-10 (05–08 round): PHY-002 validated on 19 real tables (05 §5.11); PHY-005 cold-pack IR and PHY-006 motor-out check (policy v3, 94 values; `with_profile("conservative")` now returns the live table); CAT-011 first live ingestion (KDE6213XF-108 page + sheet merged, T-Motor U8II Pro KV100) into `catalog_data/sourced`; CAT-016…019, CAT-021…024 built (access register `catalog_data/access_register.json`, listing loader, nightly report, licence audit, measured CSV, merge, KDE sheet and firmware parsers); candidate files now `{sources, components}`; normaliser fixes from the real pages; API-001…017 built (`rotorforge_api/`, 16 tests, Postgres leg green); WEB-001…020 built (`rotorforge_web/`, 18 Playwright tests) by a delegated build; OUT-010 build guide; `Feasibility.margins`; `GET /api/builds/{id}` returns the stored requirement; new `docs/18_GATED_SOURCES.md` and `rotorforge_scrape/gated/` (GAT-001…006 built, GAT-007…013 owner actions) with `.env.example`; CAT-012, CAT-013, PHY-004, WEB-005 moved; CAT-014, CAT-015, CAT-020, PHY-003, API-010, WEB-013 struck with reasons; docs 00, 02, 09, 10, 13, 16, SOURCES, DECISIONS §8 synced. Suite 156 → 188 tests.

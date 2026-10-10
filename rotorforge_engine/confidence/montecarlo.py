@@ -46,7 +46,7 @@ def evaluate(
     rng = np.random.default_rng(seed)
     n = policy.monte_carlo_samples
     u = {k: float(v) for k, v in uncertainties.items()}
-    g = lambda key, default: rng.normal(1.0, u.get(key, default), n)  # noqa: E731
+    g = lambda key, default: rng.normal(1.0, u.get(key, default), n)
 
     # correlated thrust / power errors of the rotor unit (ENG-111)
     corr = max(-1.0, min(1.0, policy.thrust_power_correlation))

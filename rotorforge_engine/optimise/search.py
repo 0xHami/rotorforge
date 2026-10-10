@@ -11,21 +11,51 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field, replace
 
-from ..assembly import Assembled, Selection, assemble, motor_max_current
 from .. import margins as margins_mod
+from ..assembly import Assembled, Selection, assemble, motor_max_current
 from ..catalog.store import Catalogue
 from ..compat import proofs as compat_proofs
 from ..confidence import evaluate as confidence_eval
 from ..geometry import frame_fits
-from ..physics import (MissionResult, air_density, hover_state, max_climb_rate_ms, max_payload_g,
-                       optimal_cruise_speed_ms, service_ceiling_m, simulate, speed_of_sound_ms, thrust_to_weight)
-from ..physics.performance import cruise_power_w
+from ..physics import (
+    MissionResult,
+    air_density,
+    hover_state,
+    max_climb_rate_ms,
+    max_payload_g,
+    optimal_cruise_speed_ms,
+    service_ceiling_m,
+    simulate,
+    speed_of_sound_ms,
+    thrust_to_weight,
+)
 from ..physics.atmosphere import G
+from ..physics.performance import cruise_power_w
 from ..policy import Policy
-from ..schema import (ESC, Battery, Category, ControlSystem, FlightController, Frame, Layout,
-                      Motor, Objective, Powertrain, Propeller, Proof, ProofState, RequirementSet,
-                      Stack)
-from .avionics import AvionicsPlan, add_regulators, board_becs, pick_charger, plan_avionics
+from ..schema import (
+    ESC,
+    Battery,
+    Category,
+    ControlSystem,
+    FlightController,
+    Frame,
+    Layout,
+    Motor,
+    Objective,
+    Powertrain,
+    Proof,
+    ProofState,
+    Propeller,
+    RequirementSet,
+    Stack,
+)
+from .avionics import (
+    AvionicsPlan,
+    add_regulators,
+    board_becs,
+    pick_charger,
+    plan_avionics,
+)
 from .reliability import reliability_index
 
 
@@ -108,9 +138,7 @@ def _fc_ok(fc: FlightController, req: RequirementSet, rotors: int) -> bool:
         return False
     if (rotors == 6 or req.motor_out_tolerance) and fw and not ("ardupilot" in fw or "px4" in fw):
         return False
-    if fc.motor_outputs is not None and fc.motor_outputs < rotors:
-        return False
-    return True
+    return not (fc.motor_outputs is not None and fc.motor_outputs < rotors)
 
 
 def _choose(cat: Catalogue, policy: Policy, items: list, objective: Objective):
@@ -133,7 +161,7 @@ def _frame_for(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int,
         if not ok:
             continue
         if motor.mount_patterns and f.motor_mount_patterns:
-            norm = lambda s: s.lower().replace("×", "x").replace(" ", "")  # noqa: E731
+            norm = lambda s: s.lower().replace("×", "x").replace(" ", "")
             if not ({norm(x) for x in motor.mount_patterns} & {norm(x) for x in f.motor_mount_patterns}):
                 continue
         fm = {m.lower().replace(" ", "") for m in f.stack_mounts}
@@ -243,16 +271,25 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
         items_air.append((sel.fc.id, 1))
     if sel.frame:
         items_air.append((sel.frame.id, 1))
-    for role, c in sel.avionics.items():
+    for _role, c in sel.avionics.items():
         items_air.append((c.id, 1))
     cost_air, unknown = _cost_of(cat, items_air)
     cost_ground, unk_g = _cost_of(cat, [(c.id, 1) for c in sel.ground_kit.values()])
     cost_fleet, unk_f = _cost_of(cat, [(c.id, 1) for c in sel.fleet.values()])
     unknown += unk_g + unk_f
 
+    cost_workshop = 0.0
+    if req.budget_usd and req.budget_scope.workshop:  # WSH-014: the shop that builds this candidate, priced from the catalogue's tools
+        from ..outputs.workshop import workshop_cost_estimate
+
+        cost_workshop, ws_unpriced = workshop_cost_estimate(sel.battery.cells, hs.pack_current_a, t_max_total / G * 1000.0, ac.takeoff_mass_g, sel.rotors,
+                                                            ac.wheelbase_mm, req.quantity, req.technicians, policy, cat)
+        unknown += [f"workshop: {n}" for n in ws_unpriced]
     if req.budget_usd:
-        in_scope = (cost_air if req.budget_scope.aircraft else 0.0) + (cost_ground if req.budget_scope.ground_kit else 0.0) + (cost_fleet if req.budget_scope.workshop else 0.0)
-        checks.append(Check("budget", in_scope <= req.budget_usd, f"${req.budget_usd:,.0f}", f"${in_scope:,.0f}", req.budget_usd / max(in_scope, 1e-9)))
+        in_scope = ((cost_air if req.budget_scope.aircraft else 0.0) + (cost_ground if req.budget_scope.ground_kit else 0.0)
+                    + ((cost_fleet + cost_workshop) if req.budget_scope.workshop else 0.0))
+        got = f"${in_scope:,.0f}" + (f" (incl. workshop ${cost_workshop:,.0f})" if req.budget_scope.workshop and cost_workshop else "")
+        checks.append(Check("budget", in_scope <= req.budget_usd, f"${req.budget_usd:,.0f}", got, req.budget_usd / max(in_scope, 1e-9)))
 
     # ---- reliability
     part_rel: dict[str, float] = {}
@@ -312,9 +349,11 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
     if conf.flagged and not conf.refused:
         warnings.append(f"confidence {conf.score*100:.0f} % is below the {policy.confidence_flag_below*100:.0f} % flag line; dominant inputs: {', '.join(conf.dominant_inputs) or 'n/a'}")
 
-    return Candidate(sel, asm, mission, checks, prf, cost_air, cost_ground, cost_fleet, unknown, rel_build, part_rel, conf,
+    cand = Candidate(sel, asm, mission, checks, prf, cost_air, cost_ground, cost_fleet, unknown, rel_build, part_rel, conf,
                      twr_d, twr_p, climb, ceiling, maxpay, 0.0, warnings, dm.as_dict(), cruise_auth, dm.mission_minutes,
                      v_cruise, v_origin, speed_notes, tip[0], tip[1])
+    cand.cost_workshop = cost_workshop  # WSH-014: the shop priced for this candidate when the budget scope asks for it
+    return cand
 
 
 # ----------------------------------------------------------------------------- enumerate
@@ -447,7 +486,7 @@ def _battery_classes(policy: Policy, req: RequirementSet, cat: Catalogue, bats: 
     """Smallest-first packs, one per capacity class (best by the objective inside the class), up to the policy count (ENG-103)."""
     groups: dict[int, list[Battery]] = {}
     for b in bats:
-        groups.setdefault(int(round(b.capacity_mah / 500.0)), []).append(b)
+        groups.setdefault(round(b.capacity_mah / 500.0), []).append(b)
     chosen = []
     for key in sorted(groups):
         chosen.append(_choose(cat, policy, groups[key], req.objective))

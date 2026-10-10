@@ -5,6 +5,7 @@
 // with leader lines to their anchors, so no two label boxes ever overlap. Labels are DOM elements, not sprites.
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 
 import { api, errorMessage } from "../lib/api";
@@ -35,6 +36,10 @@ interface LabelBox {
 const labels = ref<LabelBox[]>([]);
 const hiddenLabels = ref(0);
 const labelled = computed<SceneObject[]>(() => (scene.value?.objects ?? []).filter((o) => !!o.label));
+// manufacturer models (OUT-016): how many objects carry one and how many have loaded and replaced their primitive
+const modelsTotal = computed(() => (scene.value?.objects ?? []).filter((o) => !!o.model).length);
+const modelsLoaded = ref(0);
+const modelsFailed = ref(0);
 
 const LABEL_H = 22;
 const PITCH = 26;
@@ -102,6 +107,7 @@ function setup() {
   three.add(grid);
 
   anchors = [];
+  const loader = modelsTotal.value ? new GLTFLoader() : null;
   for (const o of s.objects) {
     const mat = new THREE.MeshStandardMaterial({ color: o.color, transparent: !!o.opacity, opacity: o.opacity ?? 1 });
     const mesh = new THREE.Mesh(geometryFor(o), mat);
@@ -109,6 +115,7 @@ function setup() {
     if (o.rot_z) mesh.rotation.z = o.rot_z;
     three.add(mesh);
     if (o.label) anchors.push({ obj: o, v: new THREE.Vector3(o.pos[0], o.pos[1], o.pos[2]) });
+    if (o.model && loader) loadModel(loader, o, mesh);
   }
 
   try {
@@ -145,6 +152,38 @@ function setup() {
   });
   resizeObserver.observe(stage.value);
   frame();
+}
+
+/** Replace the primitive with the manufacturer's glTF once it loads: centred on the object's position, rescaled only when
+ *  its size disagrees with the catalogue's dimensions by more than 50 % (a model in metres or centimetres). */
+function loadModel(loader: GLTFLoader, o: SceneObject, placeholder: THREE.Mesh) {
+  if (!o.model) return;
+  loader.load(
+    o.model.url,
+    (gltf) => {
+      if (!three) return;
+      const g = gltf.scene;
+      const box = new THREE.Box3().setFromObject(g);
+      const ext = new THREE.Vector3();
+      box.getSize(ext);
+      const want = Math.max(...o.size);
+      const have = Math.max(ext.x, ext.y, ext.z);
+      if (have > 0 && (have / want > 1.5 || want / have > 1.5)) g.scale.setScalar(want / have);
+      const centre = new THREE.Vector3();
+      new THREE.Box3().setFromObject(g).getCenter(centre);
+      g.position.set(o.pos[0] - centre.x, o.pos[1] - centre.y, o.pos[2] - centre.z);
+      if (o.rot_z) g.rotation.z = o.rot_z;
+      g.userData.rotorforgeModel = o.id;
+      three.remove(placeholder);
+      three.add(g);
+      modelsLoaded.value += 1;
+      requestFrame();
+    },
+    undefined,
+    () => {
+      modelsFailed.value += 1; // the primitive stays; the legend still says a model exists
+    },
+  );
 }
 
 function requestFrame() {
@@ -202,7 +241,7 @@ function leaderEnd(l: LabelBox): { x: number; y: number } {
 </script>
 
 <template>
-  <div data-testid="visual3d">
+  <div data-testid="visual3d" :data-models-total="modelsTotal" :data-models-loaded="modelsLoaded" :data-models-failed="modelsFailed">
     <p v-if="error" class="text-sm text-rose-800" role="alert">{{ error }}</p>
     <p v-else-if="!scene" class="text-sm text-slate-500">Loading the scene…</p>
     <template v-if="scene">
@@ -237,7 +276,7 @@ function leaderEnd(l: LabelBox): { x: number; y: number } {
       <ul class="mt-1 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2" data-testid="visual-legend">
         <li v-for="o in labelled" :key="o.id" class="flex items-start gap-2" data-testid="visual-legend-item">
           <span class="mt-1 inline-block h-3 w-3 shrink-0 rounded-sm border border-slate-300" :style="{ background: o.color }" aria-hidden="true"></span>
-          <span>{{ o.label }}</span>
+          <span>{{ o.label }}<template v-if="o.model"> <span class="text-xs text-slate-500" :title="`licence: ${o.model.licence}`">(manufacturer model)</span></template></span>
         </li>
       </ul>
     </template>

@@ -3,12 +3,12 @@
 {% block title %}Workshop{% endblock %}
 {% block content %}
 <h1 class="text-2xl font-bold tracking-tight text-slate-900">Workshop</h1>
-<section class="rf-card mt-4 max-w-3xl" data-testid="workshop-placeholder">
-  <p class="text-sm text-slate-700">
-    The workshop parts picker sizes the equipment needed to build N aircraft with T technicians (soldering, measuring,
-    charging, test and safety gear). This page waits for the workshop rules layer: <b>the workshop rules layer is WSH-010</b>
-    (docs/11_WORKSHOP.md). Until then the Outputs tab of every build result shows the same placeholder.
-  </p>
-  <p class="mt-2 text-sm"><a href="/build" class="text-sky-800 underline">Build a drone</a></p>
-</section>
+<p class="mt-1 text-sm text-slate-600">
+  The equipment and consumables a shop needs to build and maintain the aircraft you pick, for N aircraft and T technicians. Counts follow the
+  workshop rules (per technician, per bench, propulsion test, charging, crimping, consumables, storage, printer); prices come from listings or the
+  line is marked unpriced with the spec a tool must meet.
+</p>
+<div class="mt-4" data-island="Workshop" data-testid="island-Workshop" data-props='{}'>
+  <p class="text-sm text-slate-500">Loading the workshop…</p>
+</div>
 {% endblock %}

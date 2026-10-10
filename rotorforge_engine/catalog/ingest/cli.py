@@ -141,7 +141,7 @@ def cmd_listings(a) -> int:
 
 
 def cmd_measured(a) -> int:
-    rec, src = import_thrust_stand(a.csv, a.brand, a.mpn, a.prop, a.by, date.fromisoformat(a.on) if a.on else None)
+    rec, _src = import_thrust_stand(a.csv, a.brand, a.mpn, a.prop, a.by, date.fromisoformat(a.on) if a.on else None)
     write_candidates([rec], a.out)
     print(f"{rec.component_id()}: measured table with {len(rec.thrust_tables[0]['points'])} points -> {a.out}; {rec.notes[-1]}")
     return 0

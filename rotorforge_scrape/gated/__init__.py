@@ -81,8 +81,8 @@ REGISTRY: tuple[GatedSource, ...] = (
         env_vars=("ANTHROPIC_API_KEY",),
         manual_steps=("Create the key in the Anthropic console under an organisation that has billing set up.",
                       "Export ANTHROPIC_API_KEY on the acquisition machine (and ROTORFORGE_VISION_MODEL to pin a model).",
-                      "Run the CAT-012 harness: `python -m rotorforge_scrape.gated validate-vision --images <dir> --pdf-candidates <dir>`; "
-                      "it reports the agreement between transcribed and parsed tables; the acceptance is 98 percent of cells within 2 percent.",
+                      ("Run the CAT-012 harness: `python -m rotorforge_scrape.gated validate-vision --images <dir> --pdf-candidates <dir>`; "
+                      "it reports the agreement between transcribed and parsed tables; the acceptance is 98 percent of cells within 2 percent."),
                       "Only then enable the image route in the ingest CLI for a publisher (docs/06 CAT-012)."),
         blocked_items=("CAT-012",),
         notes="The LLM never enters the engine; it only transcribes a picture of numbers into numbers, with a wider uncertainty band.",
@@ -132,8 +132,8 @@ REGISTRY: tuple[GatedSource, ...] = (
              "register holds the host at 'silent' and the owner asks Tyto before any bulk reading, as 17 §17.3 requires for silent terms",
         env_vars=("TYTO_USER", "TYTO_PASSWORD"),
         manual_steps=("Create the account at database.tytorobotics.com/register.",
-                      "Write to Tyto describing Rotorforge and asking for permission to read the public tests nightly; record their answer as the "
-                      "register override on database.tytorobotics.com (by, date, reason).",
+                      ("Write to Tyto describing Rotorforge and asking for permission to read the public tests nightly; record their answer as the "
+                      "register override on database.tytorobotics.com (by, date, reason)."),
                       "Export TYTO_USER and TYTO_PASSWORD on the acquisition machine."),
         blocked_items=("SCR-016", "CAT-015"),
     ),
@@ -185,4 +185,4 @@ def blocked_items(env: Mapping[str, str] | None = None) -> dict[str, list[str]]:
     return out
 
 
-__all__ = ["GatedSource", "GatedSourceError", "REGISTRY", "BY_KEY", "get", "require", "status", "blocked_items"]
+__all__ = ["BY_KEY", "REGISTRY", "GatedSource", "GatedSourceError", "blocked_items", "get", "require", "status"]

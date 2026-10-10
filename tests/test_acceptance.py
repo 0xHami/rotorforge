@@ -4,7 +4,6 @@ They run on the SYNTHETIC fixture catalogue, so they prove the engine's behaviou
 any real part. The expectations are written in terms of class (layout, prop class,
 cells, refusal constraint) rather than exact numbers.
 """
-import pytest
 
 from rotorforge_engine import RequirementSet
 from rotorforge_engine.schema import Build, ProofState, Refusal

@@ -7,7 +7,7 @@ size. A product of Kohi Research Corporation.
 (map of the documentation: every part of the app, built and unbuilt, with checklists) →
 `docs/15_MILESTONE_1_REPORT.md` → `docs/16_ROADMAP.md`.
 
-**Status:** engine, database, API and web pages built and tested (188 tests plus the Postgres legs) on a synthetic fixture catalogue; the first two real sourced motors are in `catalog_data/sourced`; the acquisition layer and the real catalogue are milestone 3; sources that need the owner's membership, key or permission are listed in `docs/18_GATED_SOURCES.md`.
+**Status:** engine, database, API, web pages, Mode 3 conversation layer, outputs (guide, drawings, CAD, GLB), workshop picker and the drone-side software with an ArduPilot simulator harness are built and tested (331 tests green locally, Postgres legs and simulator included; CI runs them without the simulator) on a synthetic fixture catalogue; the first two real sourced motors are in `catalog_data/sourced`; the acquisition layer and the real catalogue are milestone 3; sources that need the owner's membership, key or permission are listed in `docs/18_GATED_SOURCES.md`.
 **No real part data is in the catalogue yet.** The contractor's 73 components are in
 `catalog_data/candidates/` as unsourced candidates that cannot enter a build until
 re-sourced. The ingestion pipeline is written and tested on sample files; it has to be

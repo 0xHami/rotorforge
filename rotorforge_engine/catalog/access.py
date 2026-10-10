@@ -53,7 +53,7 @@ class AccessRule:
 
 def _host(url: str) -> str:
     h = urlparse(url).netloc.lower().split(":")[0]
-    return h[4:] if h.startswith("www.") else h
+    return h.removeprefix("www.")
 
 
 def load_register(path: str | Path | None = None) -> dict[str, AccessRule]:

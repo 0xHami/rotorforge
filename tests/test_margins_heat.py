@@ -22,8 +22,8 @@ def test_hot_ambient_reaches_the_build(engine):
     cool = engine.build(RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm"))
     hot = engine.build(RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm", temperature_c=45))
     assert isinstance(cool, Build) and isinstance(hot, Build)
-    asked = lambda b: next(c for c in b.requirement_checks if c["check"] == "motor_thermal")["asked"]  # noqa: E731
-    pct = lambda s: float(re.search(r"under (\d+) %", s).group(1))  # noqa: E731
+    asked = lambda b: next(c for c in b.requirement_checks if c["check"] == "motor_thermal")["asked"]
+    pct = lambda s: float(re.search(r"under (\d+) %", s).group(1))
     assert pct(asked(hot)) < pct(asked(cool))
     assert hot.margins.derived["ambient_derate"] < 1.0
 

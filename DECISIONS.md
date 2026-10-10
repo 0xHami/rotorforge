@@ -267,3 +267,51 @@ engine is built from. Every entry here was decided in conversation with Hamed Ko
     CAT-020 (M3 acceptance), API-010 (WSH-013), WEB-005 (LLM-010 in docs/09), WEB-013 (WSH-013);
     PHY-003 struck because no publisher prints cruise power with mass, speed and frontal area
     (KRC flight logs through the measured-data path are the honest substitute, M3).
+- 2026-10-10, 09–13 development round (owner-directed: Mode 3, outputs, workshop, drone-side
+  software and simulation, testing):
+  - **Mode 3 has three providers.** `LLM_PROVIDER=anthropic|fake|off`. The real model is the
+    Anthropic SDK with the key the owner sets (docs/18 GAT-008). `fake` is a rule-based stand-in
+    that reads `field: value` text and drives the same eight tools through the same loop; it is
+    not a language model, every reply says so, and it exists so the loop, the guardrails and the
+    page are tested without a key. `off` answers 503 with the way to turn Mode 3 on.
+  - **Numbers the model did not get from a tool or from the user are stripped** before the reply
+    leaves the session (integers 0–10 pass as ordinals; a known number re-rounded or rescaled by
+    1000 or 100 is not invention), and the turn says what was removed. An explanation whose
+    numbers are not all in its input, or that is not 4–8 sentences, is replaced by the template.
+  - **Margins are set by the model only in a turn where the user mentioned margins**; the tool
+    refuses otherwise and the model must explain the profiles and ask. A refusal that passes
+    under another profile is relayed as a question, never applied.
+  - **Token usage is reported, cost only with configured prices** (`ROTORFORGE_LLM_PRICE_*`),
+    otherwise "unpriced": no guessed price per token.
+  - **Placement is the single source of truth** for the 3D scene, the drawings, the printed parts
+    and the wire lengths (`outputs/placement.py`); the CG on the drawing is the engine's own.
+  - **Manufacturer 3D models are an asset store with a licence per file** (`catalog_data/models/
+    index.json`), never a scrape; the index refuses files outside the directory or not glTF.
+  - **CadQuery is an optional kernel**: part specifications (dimensions with their sources, print
+    settings) are pure Python; STEP/STL need the `cad` extra. The printed-bracket wall and the
+    screw thread-engagement rules are policy values (v4); the workshop thresholds and margins are
+    policy values (v5, 105 values).
+  - **The build guide has nine sections**: the ninth names the software and the tests that must
+    pass before the first flight (SIT-010).
+  - **Tools are a component category** (`Category.TOOL`, `Tool` with a subtype; required specs by
+    subtype); chargers stay in `CHARGER` because builds carry them. `budget_scope.workshop` adds
+    the must-have equipment priced from the catalogue's tools to the budget check; the refusal
+    names the workshop's share.
+  - **Golden files are the approval step** for changed acceptance results (`--update-golden`);
+    assertions are not edited to match a new number.
+  - **The type check is a ratchet, not a fake green**: `scripts/typecheck.py` fails when mypy
+    reports more errors on the engine than `.mypy-budget` (476 on 2026-10-10); the budget only
+    goes down. Disabling every error code to make mypy pass would have said nothing.
+  - **Struck as boxes, kept as milestone acceptance:** WSH-003 (≥ 20 sourced tools) and TST-005
+    (acceptance on the sourced catalogue) are catalogue population, like CAT-020.
+  - Fixture additions (synthetic, never data): frame arm thickness and tube diameter, flight
+    controller motor pins, 38 workshop tools with prices.
+  - **What the simulator taught (docs/12, 2026-10-10):** ArduPilot refuses GUIDED arming without a position
+    estimate, so a GPS-less aircraft arms in ALT_HOLD, climbs, then takes GUIDED; under optical-flow navigation
+    EKF3 caps height at 0.7 × rangefinder range − 1 m and ground speed at (EK3_FLOW_MAX − 1) × height, which puts
+    the autonomous reference build's 60 km/h cruise out of reach on flow alone with a 12 m lidar. The generated
+    ArduPilot set now carries `WPNAV_SPEED`, `ANGLE_MAX` (80 % of the tilt the derated thrust can hold),
+    `RNGFND1_MAX/MIN` from the chosen rangefinder and `FS_GCS_ENABLE 5` (land) for onboard autonomy; the guide
+    states the flow ceilings against the build's cruise speed; the engine check that would refuse or flag the
+    mismatch is the next engine round's (candidate ENG-139). The SITL hover-throttle agreement (+9 %) is a
+    consistency check of the generated set against the build's own thrust model, not an independent validation.

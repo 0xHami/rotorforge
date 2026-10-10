@@ -1,0 +1,18 @@
+{
+ "asked": "1 kg cargo at thrust-to-weight 1.90 in calm wind",
+ "constraint": "payload",
+ "nearest": {
+  "cells": 4,
+  "layout": "quad",
+  "prop_in": 3.0
+ },
+ "ok": false,
+ "passes_under_profile": null,
+ "possible": "0.25 kg is the most any catalogue combination lifts at that margin (hexa, 3 in, 4S, 850 mAh)",
+ "what_to_relax": [
+  "payload",
+  "wind",
+  "add larger propulsion to the catalogue",
+  "prop_size_in (pinned to 3 in)"
+ ]
+}

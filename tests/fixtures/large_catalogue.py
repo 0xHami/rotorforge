@@ -7,10 +7,10 @@ copy anything from here into catalog_data/.
 """
 from __future__ import annotations
 
+from synthetic_catalogue import synthetic_catalogue
+
 from rotorforge_engine.catalog.store import Catalogue
 from rotorforge_engine.schema import Battery, Category, Frame, Listing, Motor, Powertrain, Propeller
-
-from synthetic_catalogue import synthetic_catalogue
 
 _SKIP = {Category.POWERTRAIN, Category.STACK}
 

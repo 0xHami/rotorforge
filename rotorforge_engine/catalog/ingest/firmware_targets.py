@@ -31,6 +31,9 @@ def parse_betaflight_config(text: str) -> dict:
     resources = _RES.findall(text)
     motors = {int(n) for kind, n, _ in resources if kind == "MOTOR"}
     out["motor_outputs"] = len(motors)
+    pins = sorted(((int(n), pin) for kind, n, pin in resources if kind == "MOTOR"), key=lambda x: x[0])
+    if pins:
+        out["motor_pins"] = [pin for _, pin in pins]  # resource order, for the Betaflight resource mapping (OUT-022)
     uarts = {int(n) for kind, n, _ in resources if kind in ("SERIAL_TX", "SERIAL_RX")}
     out["uarts"] = len(uarts)
     settings = dict(_SET.findall(text))
@@ -48,7 +51,7 @@ def parse_betaflight_config(text: str) -> dict:
 
 
 def _strip(html: str) -> str:
-    text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html, flags=re.S)
+    text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html, flags=re.DOTALL)
     text = re.sub(r"<[^>]+>", " ", text)
     return re.sub(r"\s+", " ", text)
 
@@ -57,7 +60,7 @@ def parse_ardupilot_index(html: str) -> list[dict]:
     """Boards on ArduPilot's autopilot index: name, relative page, section (Open Hardware / Closed Hardware / Linux Based / Discontinued)."""
     out: list[dict] = []
     section = None
-    for m in re.finditer(r"<h2[^>]*>(.*?)</h2>|<a[^>]+href=\"(common-[a-z0-9-]+\.html)\"[^>]*>(.*?)</a>", html, flags=re.S | re.I):
+    for m in re.finditer(r"<h2[^>]*>(.*?)</h2>|<a[^>]+href=\"(common-[a-z0-9-]+\.html)\"[^>]*>(.*?)</a>", html, flags=re.DOTALL | re.IGNORECASE):
         if m.group(1) is not None:
             section = re.sub(r"<[^>]+>|¶|#", "", m.group(1)).strip()
             continue
@@ -80,7 +83,7 @@ def parse_px4_index(html: str) -> list[dict]:
     """Boards on PX4's flight controller index: name and relative page; every one takes MAVLink offboard control."""
     out: list[dict] = []
     seen: set[str] = set()
-    for m in re.finditer(r"<a[^>]+href=\"(/main/en/flight_controller/([a-z0-9_-]+)\.html)\"[^>]*>(.*?)</a>", html, flags=re.S | re.I):
+    for m in re.finditer(r"<a[^>]+href=\"(/main/en/flight_controller/([a-z0-9_-]+)\.html)\"[^>]*>(.*?)</a>", html, flags=re.DOTALL | re.IGNORECASE):
         page, slug, label = m.group(1), m.group(2), re.sub(r"<[^>]+>", "", m.group(3)).strip()
         if slug in seen or slug in ("index", "autopilot_pixhawk_standard", "autopilot_manufacturer_supported", "autopilot_experimental") or not label:
             continue
@@ -93,12 +96,12 @@ def board_page_facts(html: str) -> dict:
     """UART and PWM output counts and the MCU from a board page's prose, when stated: e.g. '8 PWM outputs', '7 UARTs', 'STM32H743'."""
     t = _strip(html)
     out: dict = {}
-    uarts = [int(x) for x in re.findall(r"(\d{1,2})\s*(?:x\s*)?(?:UARTs?|serial ports?)\b", t, re.I)]
-    uarts += [int(x) for x in re.findall(r"(?:UARTs?|serial ports?)\s*[:=]\s*(\d{1,2})\b", t, re.I)]
+    uarts = [int(x) for x in re.findall(r"(\d{1,2})\s*(?:x\s*)?(?:UARTs?|serial ports?)\b", t, re.IGNORECASE)]
+    uarts += [int(x) for x in re.findall(r"(?:UARTs?|serial ports?)\s*[:=]\s*(\d{1,2})\b", t, re.IGNORECASE)]
     if uarts:
         out["uarts"] = max(uarts)  # pages say "8 UARTs" in the overview and "1 UART" for a connector; the board count is the largest
-    pwm = [int(x) for x in re.findall(r"(\d{1,2})\s*(?:x\s*)?PWM\s*(?:outputs?|servo|channels?)", t, re.I)]
-    pwm += [int(x) for x in re.findall(r"PWM\s*(?:outputs?|channels?)\s*[:=]\s*(\d{1,2})\b", t, re.I)]
+    pwm = [int(x) for x in re.findall(r"(\d{1,2})\s*(?:x\s*)?PWM\s*(?:outputs?|servo|channels?)", t, re.IGNORECASE)]
+    pwm += [int(x) for x in re.findall(r"PWM\s*(?:outputs?|channels?)\s*[:=]\s*(\d{1,2})\b", t, re.IGNORECASE)]
     if pwm:
         out["motor_outputs"] = max(pwm)
     m = re.search(r"\b(STM32[A-Z]\d{3}\w*|AT32F\d{3}\w*)\b", t)

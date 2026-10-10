@@ -8,8 +8,10 @@ the engine and catalogue are complete).
 The pages were built in milestone 2, before the real catalogue (the owner wants the web
 tool early), so every page states which catalogue it is showing (WEB-019) and every price
 shows its store and date (WEB-020). Every item below has one Playwright test in
-`tests_web/test_web.py` (18 tests, 2026-10-10); the two that are not here (Mode 3 chat,
-Workshop page) show a placeholder panel and live with their features (LLM-010, WSH-013).
+`tests_web/test_web.py` (18 tests, 2026-10-10). The Mode 3 conversation island and the
+Workshop page were built in the 09–13 round with their features (LLM-010 in docs/09, WSH-013
+in docs/11; tests in `tests_web/test_chat.py` and `tests_web/test_workshop.py`); the standalone
+visual page's callouts and the manufacturer-model loading have theirs in `tests_web/test_visual_round.py`.
 
 Build and run: `cd rotorforge_web && npm ci && npm run build` (Vite writes `static/dist/`
 with a manifest; `npm run typecheck` runs vue-tsc), then `uvicorn rotorforge_api.main:app`.
@@ -25,18 +27,24 @@ rotorforge_web/
   templates/
     base.html            layout, Tailwind, Vite asset tags (`vite(entry)` from the manifest or the dev server), nav with the UnitsToggle island, catalogue banner
     home.html            CatalogueStats island
-    build/index.html     mode chooser: Mode 1 (ModeProfiles), Mode 2 (ModeLive), Mode 3 (placeholder panel until LLM-010)
+    build/index.html     mode chooser: Mode 1 (ModeProfiles), Mode 2 (ModeLive), Mode 3 (ModeChat, LLM-010; a 503 notice when no provider is configured)
     build/result.html    ResultHeader, PartsTable, Proofs, Performance, Visual3D, Confidence, Outputs
     catalogue/index.html, catalogue/component.html
     admin/policy.html    PolicyEditor
     admin/ingest.html    IngestAdmin: held candidates with reasons, promote
-    workshop.html, designs.html, contractors.html   placeholders (one shared entry)
+    workshop.html        Workshop island (WSH-013): pick stored builds, set technicians/quantity/throughput, the lines by rule, totals, layout
+    designs.html, contractors.html   placeholders (the workshop entry is shared)
   src/
     entries/             home, build, result, catalogue, component, admin_policy, admin_ingest, workshop; each imports its own
                          <name>.css (`@import "../styles.css"`) so the manifest lists the stylesheet under every entry
     islands/
       ModeProfiles.vue   Mode 1: pick a profile, edit fields, Build
       ModeLive.vue       Mode 2: form bound to /ws/live; live feasibility banner; refusal banner with numbers; result preview
+      ModeChat.vue       Mode 3: transcript and input on /api/chat; provider banner (the rule-based stand-in says it is not a language model);
+                         fields panel and missing fields; feasibility tiles; the result card with "Open full result" or the RefusalBanner;
+                         warnings (numbers removed, margin changes refused); usage line; "New conversation"
+      Workshop.vue       the workshop list for selected builds (POST /api/workshop): lines grouped by rule with spec, priority, price or "unpriced"; totals; layout;
+                         `?run_id=<id>` (repeatable) preselects builds, which is how the result page's Outputs tab links to it
       RequirementForm.vue shared form generated from the RequirementSet JSON schema (labels from descriptions; enums; ranges; units)
       LifetimePanel.vue  design lifetime and mission profile; the derived floors (reserve, hover floor, thermal fraction, ESC headroom,
                          cruise-authority floor) with their origin, from the latest result (`margins.derived`): live in Mode 2, after Build in Mode 1
@@ -67,7 +75,8 @@ rotorforge_web/
   past it. Fields the engine cannot satisfy are highlighted with the possible value.
 - **Mode 3**: chat panel; the LLM's tool calls update the fields panel visibly; the engine's
   feasibility and refusals are relayed verbatim; Build runs the same `/api/build`. Built with
-  LLM-010 (docs/09); until then the Build page shows a placeholder panel that says so.
+  LLM-010 (docs/09): the island talks to `/api/chat`, shows which provider answers (and says
+  plainly when it is the rule-based stand-in), and shows the API's 503 notice when Mode 3 is off.
 - **Result page**: everything in 01_PRODUCT "Outputs"; the user can swap any part from
   its alternatives and everything recomputes (ENG-123/API-005); confidence explanation
   shown with the breakdown; 3D visual with labelled components and dimensions.
@@ -103,7 +112,7 @@ All tests in `tests_web/test_web.py` (Playwright, headless Chromium, live server
 - [x] WEB-002 `RequirementForm` generated from the JSON schema with descriptions, enums, ranges, units — test: test_requirement_form_shows_every_field
 - [x] WEB-003 Mode 1 profiles — test: test_mode1_profile_builds_and_lands_on_result
 - [x] WEB-004 Mode 2 live form over WebSocket with feasibility banner and live result — test: test_mode2_live_refusal_shows_the_possible_number (5 kg on a 3-inch shows the refusal with the possible number)
-- [x] WEB-005 ~~Mode 3 chat island (after LLM-010) — test: conversation fills fields and builds~~ — moved 2026-10-10 into LLM-010 (docs/09): the island is that feature's UI and cannot be tested without the route; the Build page shows a placeholder panel that says so
+- [x] WEB-005 ~~Mode 3 chat island (after LLM-010) — test: conversation fills fields and builds~~ — moved 2026-10-10 into LLM-010 (docs/09) and built there the same day: `ModeChat.vue` on `/build?mode=chat` — test: tests_web/test_chat.py::test_mode3_conversation_fills_fields_and_builds
 - [x] WEB-006 Result page islands: header, parts, proofs, performance, confidence — test: test_result_page_renders_all_sections
 - [x] WEB-007 Alternatives "use this" → reevaluate — test: test_use_this_alternative_changes_the_result
 - [x] WEB-008 Visual3D island from `/visual.json` with labels, dimensions, orbit; legend; no overlapping labels (DOM callouts in two columns with leader lines) — test: test_visual3d_legend_matches_labelled_objects (legend count = labelled objects; label boxes do not intersect)
@@ -111,7 +120,7 @@ All tests in `tests_web/test_web.py` (Playwright, headless Chromium, live server
 - [x] WEB-010 Catalogue browser + component page (provenance, listings, findings) — test: test_component_page_shows_source_urls
 - [x] WEB-011 Policy editor with versioning — test: test_policy_editor_versioning_reaches_the_next_build
 - [x] WEB-012 Ingest admin (held list, promote) — test: test_ingest_admin_promotes_from_the_page
-- [x] WEB-013 ~~Workshop page (after WSH-010) — test~~ — struck 2026-10-10: the same box as WSH-013 (docs/11), built with the workshop layer; the placeholder page exists (test_placeholder_pages_exist)
+- [x] WEB-013 ~~Workshop page (after WSH-010) — test~~ — the same box as WSH-013 (docs/11), built 2026-10-10 with the workshop layer: `Workshop.vue` on `/workshop` — test: tests_web/test_workshop.py::test_workshop_page_lists_tools_for_the_selected_builds
 - [x] WEB-014 Units toggle metric/imperial (persisted per browser) — test: test_units_toggle_converts
 - [x] WEB-015 Placeholders for Designs and Contractors nav items — test: test_placeholder_pages_exist
 - [x] WEB-018 `LifetimePanel` with the derived floors and origins; cruise authority on the result page next to thrust-to-weight — test: test_lifetime_panel_single_flight_shows_derived_floors (single flight shows the 3 % reserve and the higher thermal fraction, live in Mode 2)

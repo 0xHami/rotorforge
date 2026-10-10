@@ -13,20 +13,17 @@ from alembic.migration import MigrationContext
 from sqlalchemy import func, inspect, select, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
-from rotorforge_engine import Engine
-from rotorforge_engine.catalog.ingest.base import save_capture
-from rotorforge_engine.catalog.store import Catalogue
-from rotorforge_engine.policy import Policy
-from rotorforge_engine.schema import (ESC, Battery, Build, Category, Derivation, FieldProvenance, Frame, Listing, Motor, Propeller,
-                                      PublisherClass, Refusal, RequirementSet, Source)
-
 from rotorforge_db import from_db, make_engine, to_db
 from rotorforge_db.convert import index_values
 from rotorforge_db.engine import DEFAULT_URL, database_url
 from rotorforge_db.migrate import current_revision, downgrade, upgrade
 from rotorforge_db.models import ALL_TABLES, Base, ListingRow, RawCaptureRow
-from rotorforge_db.repo import (BuildRepo, CandidateRepo, ComponentRepo, FrontierRepo, ListingRepo, MarginPresetRepo, PolicyRepo,
-                                ProfileRepo, RawCaptureRepo, SourceRepo)
+from rotorforge_db.repo import BuildRepo, CandidateRepo, ComponentRepo, FrontierRepo, ListingRepo, MarginPresetRepo, PolicyRepo, ProfileRepo, RawCaptureRepo, SourceRepo
+from rotorforge_engine import Engine
+from rotorforge_engine.catalog.ingest.base import save_capture
+from rotorforge_engine.catalog.store import Catalogue
+from rotorforge_engine.policy import Policy
+from rotorforge_engine.schema import ESC, Battery, Build, Category, Derivation, FieldProvenance, Frame, Listing, Motor, Propeller, PublisherClass, Refusal, RequirementSet, Source
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES_DIR = ROOT / "catalog_data" / "profiles"

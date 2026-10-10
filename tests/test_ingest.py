@@ -2,7 +2,7 @@ from pathlib import Path
 
 from rotorforge_engine.catalog.ingest.apc_dat import parse_per3, prop_from_filename
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, make_source
-from rotorforge_engine.catalog.ingest.html_tables import parse_component_page, spec_pairs, thrust_tables
+from rotorforge_engine.catalog.ingest.html_tables import parse_component_page, spec_pairs
 from rotorforge_engine.catalog.ingest.normalise import cells_range, mount_pattern, normalise_record, prop_size, stator_from_code
 from rotorforge_engine.catalog.ingest.pdf_tables import spec_pairs_from_text, thrust_tables_from_text
 from rotorforge_engine.catalog.validate import validate_all
@@ -55,7 +55,7 @@ def test_candidate_record_becomes_a_sourced_component():
     rep = validate_all([comp])
     assert not rep.errors(comp.id)
     # an impossible published figure (more thrust per watt than momentum theory allows) is flagged
-    from rotorforge_engine.schema import Motor, ThrustTable, ThrustPoint, FieldProvenance
+    from rotorforge_engine.schema import FieldProvenance, Motor, ThrustPoint, ThrustTable
     too_good = Motor(id="RF-MOT-TOOGOOD", category="motor", brand="x", mpn="y", name="too good", kv=1755, mass_g=34, cells_min=4, cells_max=6,
                      thrust_tables=[ThrustTable(voltage_v=22.2, prop_diameter_in=5.1, prop_blades=3, points=[ThrustPoint(thrust_g=1000, current_a=4.0, power_w=88.8), ThrustPoint(thrust_g=2000, current_a=9.0, power_w=200)],
                                                 provenance=FieldProvenance(source_id=src.id, derivation=Derivation.STATED))])

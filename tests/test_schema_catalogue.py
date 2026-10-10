@@ -3,8 +3,7 @@ from datetime import date
 import pytest
 
 from rotorforge_engine.catalog.store import Catalogue
-from rotorforge_engine.schema import (Category, Derivation, FieldProvenance, Licence, Listing, Motor, PublisherClass,
-                                      RequirementSet, Source, relative_uncertainty)
+from rotorforge_engine.schema import Category, Derivation, FieldProvenance, Listing, Motor, PublisherClass, RequirementSet, Source, relative_uncertainty
 
 
 def test_requirements_derive_mission_and_one_way():

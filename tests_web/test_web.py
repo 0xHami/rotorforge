@@ -308,17 +308,19 @@ def test_units_toggle_converts(page: Page, base_url: str):
 
 # ----------------------------------------------------------------------------- WEB-015
 def test_placeholder_pages_exist(page: Page):
-    for path, heading, testid in (("/designs", "Designs", "designs-placeholder"), ("/contractors", "Contractors", "contractors-placeholder"),
-                                  ("/workshop", "Workshop", "workshop-placeholder")):
+    for path, heading, testid in (("/designs", "Designs", "designs-placeholder"), ("/contractors", "Contractors", "contractors-placeholder")):
         page.goto(path)
         expect(page.get_by_role("heading", name=heading, level=1)).to_be_visible()
         expect(page.get_by_test_id(testid)).to_be_visible()
         expect(page.get_by_test_id("catalogue-banner")).to_contain_text("SYNTHETIC FIXTURE")
-        expect(page.get_by_role("navigation", name="Main").get_by_role("link", name=heading)).to_have_count(1 if heading != "Workshop" else 0)
-    expect(page.get_by_test_id("workshop-placeholder")).to_contain_text("WSH-010")
+        expect(page.get_by_role("navigation", name="Main").get_by_role("link", name=heading)).to_have_count(1)
+    # the two former placeholders are islands since the 09-13 round (WSH-013, LLM-010)
+    page.goto("/workshop")
+    expect(page.get_by_role("heading", name="Workshop", level=1)).to_be_visible()
+    expect(page.get_by_test_id("island-Workshop")).to_have_attribute("data-mounted", "true")
+    expect(page.get_by_role("navigation", name="Main").get_by_role("link", name="Workshop")).to_have_count(1)
     page.goto("/build?mode=chat")
-    expect(page.get_by_test_id("mode-chat-placeholder")).to_contain_text("LLM layer")
-    expect(page.get_by_role("button", name=re.compile("Start a conversation"))).to_be_disabled()
+    expect(page.get_by_test_id("island-ModeChat")).to_have_attribute("data-mounted", "true")
 
 
 # ----------------------------------------------------------------------------- WEB-016

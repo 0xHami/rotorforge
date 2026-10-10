@@ -7,10 +7,10 @@ rotorforge/
   rotorforge_engine/        BUILT   pure Python engine; no web, DB or LLM dependency
   rotorforge_api/           BUILT   FastAPI service (async), WebSocket for Mode 2, pages, ingest queue, policy admin endpoints (07)
   rotorforge_db/            BUILT   SQLAlchemy 2 (async) models + Alembic migrations; SQLite and Postgres; from_db/to_db; repositories (04)
-  rotorforge_llm/           TODO    Mode 3 intake (tool-using LLM) and explanation generation
+  rotorforge_llm/           BUILT   Mode 3 intake (tool loop, guardrails, number validation) and explanations; Anthropic client, scripted client, rule-based stand-in (09)
   rotorforge_web/           BUILT   Jinja2 templates with Vue 3 islands, Tailwind, Vite (not a SPA); served by rotorforge_api (08)
-  rotorforge_workshop/      TODO    workshop rules layer (may live inside the engine as outputs/workshop.py)
-  rotorforge_sitl/          TODO    SITL harness + companion-computer software scaffold
+  (workshop)                BUILT   the workshop rules layer lives in the engine as outputs/workshop.py; the API route and the page sit in api and web (11)
+  rotorforge_sitl/          BUILT   ArduPilot SITL harness (Docker, prebuilt binary), companion-computer scaffold, fibre AI ground station scaffold, Betaflight check (12)
   rotorforge_scrape/        PARTLY  gated/ built: the register of gated sources with placeholders and a status command (18);
                                     the fetchers (discovery, robots and pacing, UC sessions, adapters, listing matching) are M3 (17)
   catalog_data/             data: policy, access register, candidates, sourced catalogue (first real parts 2026-10-10), reports, raw captures (git-ignored)
@@ -18,7 +18,10 @@ rotorforge/
   tests_db/                 BUILT   database tests, each on SQLite and Postgres (Postgres via Docker; skipped with a reason when absent)
   tests_api/                BUILT   API tests on the in-process app (Starlette TestClient; Postgres leg by env)
   tests_scrape/             BUILT   gated-source tests; sockets blocked and secrets cleared by the conftest
+  tests_llm/                BUILT   Mode 3 tests with scripted replies and the rule-based stand-in; sockets blocked
+  tests_sitl/               BUILT   drone-side software unit tests; `sitl`-marked integration tests against the Docker simulator
   tests_web/                BUILT   pytest-playwright against a live server on the fixture (08, 13)
+  .github/workflows/ci.yml  BUILT   ruff, the mypy ratchet, pytest on 3.12 and 3.14 with Postgres, node and Chromium, the engine coverage gate (13)
   docs/                     this documentation
 ```
 

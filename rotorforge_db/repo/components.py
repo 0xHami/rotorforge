@@ -7,8 +7,19 @@ from sqlalchemy import delete, select
 
 from rotorforge_engine.schema import ComponentBase
 
-from ..convert import component_from_row, component_values, index_values, thrust_table_values
-from ..models import COMPONENT_STATUSES, ComponentIndexRow, ComponentRow, ThrustTableRow, utcnow
+from ..convert import (
+    component_from_row,
+    component_values,
+    index_values,
+    thrust_table_values,
+)
+from ..models import (
+    COMPONENT_STATUSES,
+    ComponentIndexRow,
+    ComponentRow,
+    ThrustTableRow,
+    utcnow,
+)
 from ._base import Repo, chunks
 from .sources import SourceRepo
 

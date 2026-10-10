@@ -10,8 +10,7 @@ from rotorforge_engine.catalog.ingest.base import RawCapture, read_candidates, w
 from rotorforge_engine.catalog.ingest.cli import _apply_rule
 from rotorforge_engine.catalog.ingest.cli import main as ingest_main
 from rotorforge_engine.catalog.ingest.fetch import ingest_capture
-from rotorforge_engine.catalog.ingest.firmware_targets import (board_page_facts, parse_ardupilot_index, parse_betaflight_config,
-                                                              parse_px4_index)
+from rotorforge_engine.catalog.ingest.firmware_targets import board_page_facts, parse_ardupilot_index, parse_betaflight_config, parse_px4_index
 from rotorforge_engine.catalog.ingest.kde_pdf import is_kde_performance_sheet, parse_kde_performance
 from rotorforge_engine.catalog.ingest.normalise import canonical_key, normalise_record, prop_inches
 from rotorforge_engine.catalog.validate import validate_all

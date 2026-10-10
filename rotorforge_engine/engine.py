@@ -12,16 +12,35 @@ from __future__ import annotations
 
 import hashlib
 import math
-from dataclasses import replace
 
-from .version import __version__
 from .assembly import Selection
 from .catalog.store import Catalogue
 from .optimise import AvionicsPlan, Candidate, enumerate_candidates, evaluate, rank
-from .physics import ALTITUDE_SOLVER_CAP_M, CLIMB_SOLVER_CAP_MS, air_density, display_clamped, hover_state, packs_over_life
+from .physics import (
+    ALTITUDE_SOLVER_CAP_M,
+    CLIMB_SOLVER_CAP_MS,
+    air_density,
+    display_clamped,
+    hover_state,
+    packs_over_life,
+)
 from .policy import Policy
-from .schema import (Build, BuildSummary, Category, ControlSystem, Feasibility, Layout, MarginsUsed, MissionClass,
-                     Objective, Part, Performance, ProofState, Refusal, RequirementSet, RunMeta)
+from .schema import (
+    Build,
+    BuildSummary,
+    ControlSystem,
+    Feasibility,
+    Layout,
+    MarginsUsed,
+    Objective,
+    Part,
+    Performance,
+    ProofState,
+    Refusal,
+    RequirementSet,
+    RunMeta,
+)
+from .version import __version__
 
 
 def _summary(c: Candidate, why_not: str | None = None) -> BuildSummary:
@@ -395,7 +414,7 @@ class Engine:
         lifters = [c for c in cands if all(k.ok for k in c.checks if k.name in ("thrust_to_weight", "pack_power"))
                    and not any(p.state == ProofState.FAIL for p in c.proofs)]
         if name == "cruise_authority":
-            k = [k for k in nearest.checks if k.name == "cruise_authority"][0]
+            k = next(k for k in nearest.checks if k.name == "cruise_authority")
             return Refusal(constraint="cruise_authority", asked=k.asked, possible=f"{k.got} on the closest build; the aircraft lifts the mass but cannot push it through the air at that speed and gust with the policy margin",
                            reason="drag at cruise airspeed plus gust takes more thrust than the propulsion keeps in reserve",
                            nearest_feasible=_summary(nearest), what_to_relax=["cruise speed", "gust_ms / wind", "payload", "min_cruise_authority (margin override)"])
@@ -411,10 +430,20 @@ class Engine:
                            what_to_relax=["endurance", "payload", "reserve"])
         if name == "budget":
             ok_else = [c for c in cands if all(k.ok for k in c.checks if k.name != "budget") and not any(p.state == ProofState.FAIL for p in c.proofs) and not c.confidence.refused]
-            min_cost = min((c.cost_aircraft for c in ok_else), default=float("nan"))
-            return Refusal(constraint="budget", asked=f"${req.budget_usd:,.0f}", possible=f"${min_cost:,.0f} is the cheapest build that meets everything else",
-                           reason="every combination that meets the mission costs more than the budget", nearest_feasible=_summary(nearest),
-                           what_to_relax=["budget", "objective: cheap", "quantity"])
+            scope = req.budget_scope
+
+            def in_scope(c: Candidate) -> float:
+                return ((c.cost_aircraft if scope.aircraft else 0.0) + (c.cost_ground if scope.ground_kit else 0.0)
+                        + ((c.cost_fleet + getattr(c, "cost_workshop", 0.0)) if scope.workshop else 0.0))
+
+            cheapest = min(ok_else, key=in_scope, default=None)
+            min_cost = in_scope(cheapest) if cheapest is not None else float("nan")
+            scope_text = ", ".join(k for k, v in (("aircraft", scope.aircraft), ("ground kit", scope.ground_kit), ("workshop", scope.workshop)) if v)
+            ws = getattr(cheapest, "cost_workshop", 0.0) if cheapest is not None else 0.0
+            ws_text = f"; the workshop that builds it is ${ws:,.0f} of that (WSH-014)" if scope.workshop and ws else ""
+            return Refusal(constraint="budget", asked=f"${req.budget_usd:,.0f} for {scope_text}", possible=f"${min_cost:,.0f} is the cheapest build that meets everything else{ws_text}",
+                           reason=f"every combination that meets the mission costs more than the budget with {scope_text} in scope", nearest_feasible=_summary(nearest),
+                           what_to_relax=["budget", "objective: cheap", "quantity"] + (["budget_scope.workshop"] if scope.workshop else []))
         return Refusal(constraint=name, asked=str([k.asked for k in nearest.checks if k.name == name] or name),
                        possible=str([k.got for k in nearest.checks if k.name == name] or "see nearest build"),
                        reason="the closest combination still fails: " + ", ".join(failed_names), nearest_feasible=_summary(nearest), what_to_relax=failed_names)

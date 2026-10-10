@@ -42,7 +42,8 @@ def fm_for(policy: Policy, d_in: float) -> float:
 def fallback_residuals(table: ThrustTable | dict, policy: Policy, rho: float = 1.225, min_throttle_pct: float = 40.0) -> list[PointResidual]:
     """Residuals of the fallback power model against one published table (no KV, no Rm, no coefficients used)."""
     t = table if isinstance(table, dict) else table.model_dump()
-    d, pitch, blades = t["prop_diameter_in"], t.get("prop_pitch_in") or d * 0.5, t.get("prop_blades") or 2
+    d = t["prop_diameter_in"]
+    pitch, blades = t.get("prop_pitch_in") or d * 0.5, t.get("prop_blades") or 2  # a missing pitch defaults to half the diameter
     pm = PropModel(d, pitch, blades, fm_fallback=fm_for(policy, d))
     mm = MotorModel(kv=1000.0, electrical_efficiency_fallback=policy.electrical_efficiency_fallback)  # KV is irrelevant on the fallback path
     ru = RotorUnit(mm, pm, fallback_uncertainty=policy.fallback_uncertainty)

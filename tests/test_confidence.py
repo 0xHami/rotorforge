@@ -1,7 +1,6 @@
 from rotorforge_engine.confidence import evaluate
 from rotorforge_engine.policy import Policy
 
-
 NOM = {"twr_derated": 2.5, "hover_min": 30.0, "cruise_min": 25.0, "range_km": 12.0, "climb_ms": 8.0,
        "hover_current_fraction": 0.3, "policy_mass_share": 0.1, "parasite_share": 0.3, "avionics_power_share": 0.05, "hover_duty": 0.5}
 REQ = {"min_twr": 2.1, "endurance_min": 20.0, "range_km": 10.0, "min_climb_ms": 3.0, "hover_current_fraction_max": 0.6, "auw_g": 5000, "max_duty": 0.8}

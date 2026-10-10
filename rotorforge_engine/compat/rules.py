@@ -7,12 +7,31 @@ regulators, receiver-handset, goggles-video, charger-pack, GPS placement).
 from __future__ import annotations
 
 from ..assembly import Assembled
-from ..electrical import (bec_check, board_becs, connector_check, esc_check, loads_of, motor_outputs_check,
-                          pack_discharge_check, rail_assignment, uart_check)
+from ..electrical import (
+    bec_check,
+    board_becs,
+    connector_check,
+    esc_check,
+    loads_of,
+    motor_outputs_check,
+    pack_discharge_check,
+    rail_assignment,
+    uart_check,
+)
 from ..physics import hover_state
 from ..policy import Policy
-from ..schema import (VTX, Camera, Category, ControlSystem, FibreKit, Proof, ProofState, Receiver, Regulator,
-                      Release, RequirementSet)
+from ..schema import (
+    VTX,
+    Camera,
+    ControlSystem,
+    FibreKit,
+    Proof,
+    ProofState,
+    Receiver,
+    Regulator,
+    Release,
+    RequirementSet,
+)
 
 
 def _norm(p: str) -> str:
@@ -219,6 +238,20 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
     cam = av.get("camera")
     vtx = av.get("vtx")
     kit = av.get("fibre_kit")
+    # 25 camera body to the frame's camera cage (ENG-138). A WARN, never a FAIL: a printed camera mount (OUT-018) carries a
+    # camera the cage cannot; a missing width on either side is UNVERIFIED.
+    if isinstance(cam, Camera):
+        body = f"{cam.body_width_mm:g} mm body" if cam.body_width_mm else None
+        if sel.frame is None:
+            out.append(_p("Camera to frame cage", body or "camera body width", "frame to be specified", ProofState.WARN, "Frame spec must take the camera",
+                          "the camera mount is a printed part (guide section 7)"))
+        elif cam.body_width_mm is None or sel.frame.camera_width_mm is None:
+            out.append(_unverified("Camera to frame cage", body, f"{sel.frame.camera_width_mm:g} mm cage" if sel.frame.camera_width_mm else None))
+        else:
+            fits = cam.body_width_mm <= sel.frame.camera_width_mm + 1e-9
+            out.append(_p("Camera to frame cage", body, f"{sel.frame.camera_width_mm:g} mm cage", ProofState.OK if fits else ProofState.WARN,
+                          "Camera fits the cage" if fits else "Camera is wider than the cage",
+                          None if fits else f"{cam.body_width_mm - sel.frame.camera_width_mm:g} mm too wide: print the camera mount (guide section 7) or choose a camera up to {sel.frame.camera_width_mm:g} mm"))
     if isinstance(kit, FibreKit):
         if isinstance(cam, Camera):
             want = {"analog": "CVBS"}.get(cam.system, cam.interface or cam.system)

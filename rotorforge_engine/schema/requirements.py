@@ -128,7 +128,7 @@ class RequirementSet(BaseModel):
     technicians: int = Field(1, ge=1, description="Workshop sizing: people building in parallel.")
 
     @model_validator(mode="after")
-    def _derive(self) -> "RequirementSet":
+    def _derive(self) -> RequirementSet:
         if self.control_system is not None and self.mission_class is None:
             self.mission_class = {
                 ControlSystem.RADIO_FPV: MissionClass.TRAINING,
@@ -139,7 +139,7 @@ class RequirementSet(BaseModel):
         if self.one_way is None:
             self.one_way = self.control_system in (ControlSystem.FIBRE_HUMAN, ControlSystem.FIBRE_AI_GROUND)
         if self.pack_reused is None:
-            self.pack_reused = not (self.design_life_flights == 1)
+            self.pack_reused = self.design_life_flights != 1
         if self.motor_out_tolerance and self.layout == Layout.QUAD:
             raise ValueError("motor_out_tolerance requires hexa; a quad cannot survive a motor failure")
         return self

@@ -140,6 +140,18 @@ class Policy(BaseModel):
     climb_display_cap_ms: float = Field(30.0, description="Climb rates above this are reported as '> cap': the solver's figure is not meaningful there.")
     ceiling_display_cap_m: float = Field(6000.0, description="Service ceilings above this are reported as '> cap'.")
     cg_envelope_fraction: float = Field(0.10, description="Longitudinal centre of gravity must stay within this fraction of the wheelbase from the motor-circle centre, spool full and paid out.")
+    screw_engagement_diameters: float = Field(1.5, description="Thread engagement of a motor mount screw into the motor base, as a multiple of the screw diameter; screw length = arm thickness + this x diameter (build guide, OUT-011).")
+    printed_bracket_base_mm: float = Field(3.0, description="Wall thickness of a printed load-bearing bracket at zero load (release bracket, spool mount), mm; the per-kg term adds to it (OUT-018).")
+    printed_bracket_mm_per_kg: float = Field(0.5, description="Extra wall thickness of a printed load-bearing bracket per kilogram of rated load, mm/kg (OUT-018).")
+    # ---- workshop rules (11_WORKSHOP): margins on the shop equipment, not on the aircraft
+    workshop_iron_w_small: float = Field(60.0, description="Soldering station power the workshop needs for builds whose pack leads are thinner than the heavy-lead gauge, W (WSH-010).")
+    workshop_iron_w_heavy: float = Field(100.0, description="Soldering station power when any pack lead is at or thicker than `workshop_heavy_lead_awg`, W (WSH-010).")
+    workshop_heavy_lead_awg: int = Field(10, description="Pack-lead gauge (AWG number; smaller is thicker) from which the heavy soldering station and the crimp tooling are required (WSH-010).")
+    workshop_stand_margin: float = Field(1.2, description="Thrust-stand rating over the largest motor's published maximum thrust (WSH-010).")
+    workshop_scale_margin: float = Field(1.2, description="Precision-scale capacity over the heaviest build's all-up mass (WSH-010).")
+    workshop_charge_hours_per_day: float = Field(8.0, description="Hours per day the chargers run when sizing charger channels from the sortie schedule (WSH-012).")
+    workshop_hours_per_small_aircraft: float = Field(6.0, description="Build hours per aircraft under 2 kg all-up, for throughput planning (WSH-010).")
+    workshop_hours_per_large_aircraft: float = Field(16.0, description="Build hours per aircraft at or above 2 kg all-up, for throughput planning (WSH-010).")
     pack_position_fraction: float = Field(0.0, description="Pack position along the fuselage as a fraction of half the wheelbase (0 = centred, positive aft).")
     cargo_position_fraction: float = Field(0.0, description="Cargo hook position as a fraction of half the wheelbase (0 = under the centre).")
     spool_position_fraction: float = Field(0.35, description="Fibre spool position aft of the centre, as a fraction of half the wheelbase.")
@@ -215,7 +227,7 @@ class Policy(BaseModel):
     def margin_keys(self) -> list[str]:
         return list(self.margin_profiles["conservative"].keys())
 
-    def with_profile(self, name: str) -> "Policy":
+    def with_profile(self, name: str) -> Policy:
         """The policy under a margin profile. 'conservative' means the table's own current values (so an admin edit of a
         default reaches every build); 'standard' and 'minimal' apply their explicit margin dicts on top."""
         if name not in self.margin_profiles:
@@ -230,7 +242,7 @@ class Policy(BaseModel):
         p = self.with_profile(name)
         return {k: getattr(p, k) for k in keys}
 
-    def with_overrides(self, overrides: dict[str, float | str]) -> "Policy":
+    def with_overrides(self, overrides: dict[str, float | str]) -> Policy:
         """Apply per-build overrides after checking each key is adjustable and inside its limits."""
         bad: list[str] = []
         clean: dict = {}
@@ -258,7 +270,7 @@ class Policy(BaseModel):
             raise ValueError("; ".join(bad))
         return self.model_copy(update=clean)
 
-    def effective(self, profile: str = "conservative", overrides: dict | None = None) -> "Policy":
+    def effective(self, profile: str = "conservative", overrides: dict | None = None) -> Policy:
         """The policy for one build: the named profile, then the user's overrides on top."""
         pol = self.with_profile(profile)
         return pol.with_overrides(overrides or {}) if overrides else pol
@@ -276,7 +288,7 @@ class Policy(BaseModel):
         return {"calm": self.wind_ms_calm, "moderate": self.wind_ms_moderate, "strong": self.wind_ms_strong}[wind]
 
     @classmethod
-    def load(cls, path: str | Path) -> "Policy":
+    def load(cls, path: str | Path) -> Policy:
         with open(path) as f:
             return cls.model_validate(json.load(f))
 
@@ -292,7 +304,7 @@ class Policy(BaseModel):
         return out
 
     # ------------------------------------------------------------------ versioning (ENG-002)
-    def diff(self, other: "Policy") -> dict[str, tuple]:
+    def diff(self, other: Policy) -> dict[str, tuple]:
         """{value name: (this, other)} for every value that differs; version and changelog are not values."""
         out: dict[str, tuple] = {}
         for name in type(self).model_fields:
@@ -303,7 +315,7 @@ class Policy(BaseModel):
                 out[name] = (a, b)
         return out
 
-    def bump(self, change: str, who: str = "admin", on: str | None = None) -> "Policy":
+    def bump(self, change: str, who: str = "admin", on: str | None = None) -> Policy:
         """A copy with version + 1 and a changelog entry describing the change."""
         from datetime import date as _date
 

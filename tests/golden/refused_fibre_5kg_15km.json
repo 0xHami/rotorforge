@@ -1,0 +1,19 @@
+{
+ "asked": "15 km",
+ "constraint": "range",
+ "nearest": {
+  "cells": 12,
+  "layout": "hexa",
+  "prop_in": 28.0
+ },
+ "ok": false,
+ "passes_under_profile": "standard",
+ "possible": "5.5 km is the most any combination that lifts the payload achieves",
+ "what_to_relax": [
+  "margin profile: the nearest build passes under 'standard'",
+  "range",
+  "payload",
+  "cruise speed",
+  "reserve"
+ ]
+}

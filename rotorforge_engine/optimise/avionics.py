@@ -11,8 +11,20 @@ from dataclasses import dataclass, field
 from ..catalog.store import Catalogue
 from ..electrical import RailLoad, board_becs, loads_of, rail_assignment  # noqa: F401  (re-exported for the search)
 from ..policy import Policy
-from ..schema import (VTX, Battery, Camera, Category, ComponentBase, ControlSystem, FibreKit, GroundItem,
-                      Objective, Receiver, Regulator, RequirementSet, Sensor, VideoSystem)
+from ..schema import (
+    VTX,
+    Battery,
+    Category,
+    ComponentBase,
+    ControlSystem,
+    FibreKit,
+    Objective,
+    Receiver,
+    Regulator,
+    RequirementSet,
+    Sensor,
+    VideoSystem,
+)
 from .reliability import reliability_index
 
 

@@ -51,4 +51,4 @@ def altitude_for_density(target_rho: float, temperature_c: float = 15.0) -> floa
     return 0.5 * (lo + hi)
 
 
-__all__ = ["air_density", "density_ratio", "altitude_for_density", "pressure_pa", "speed_of_sound_ms", "G", "ALTITUDE_SOLVER_CAP_M"]
+__all__ = ["ALTITUDE_SOLVER_CAP_M", "G", "air_density", "altitude_for_density", "density_ratio", "pressure_pa", "speed_of_sound_ms"]

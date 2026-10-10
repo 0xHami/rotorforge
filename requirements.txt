@@ -12,13 +12,15 @@ pydantic>=2.6
 numpy>=1.26
 scipy>=1.11
 
-# dev — tests (pytest for everything; pytest-asyncio for the database package; httpx for the API; pytest-playwright for the pages)
+# dev — tests (pytest for everything; pytest-asyncio for the database package; httpx for the API; pytest-playwright for the pages), lint and types
 pytest>=8
 pytest-cov
 hypothesis
 pytest-asyncio
 httpx
 pytest-playwright
+ruff
+mypy
 
 # ingest — catalogue extractors (HTML, PDF, images via the Anthropic vision API, eCalc via Playwright)
 requests
@@ -34,14 +36,26 @@ alembic
 aiosqlite
 asyncpg
 
-# api — FastAPI service and the server-rendered pages
+# api — FastAPI service, the server-rendered pages, the PDF build guide
 fastapi
 uvicorn[standard]
 jinja2
+fpdf2
 
-# scrape — acquisition layer (milestone 3; not built yet): undetected-chromedriver on real Chrome
+# llm — Mode 3 intake and explanations (rotorforge_llm); the SDK is only imported when a provider is configured
+anthropic
+
+# scrape — acquisition layer (milestone 3; gated-source placeholders built): undetected-chromedriver on real Chrome
 undetected-chromedriver
 selenium
+
+# sitl — drone-side software and the ArduPilot SITL harness (rotorforge_sitl)
+pymavlink
+
+# cad — parametric parts (CadQuery, STEP/STL) and mesh export (trimesh); CadQuery is a large download
+cadquery
+trimesh
+shapely
 
 # the engine itself, editable, so `import rotorforge_engine` works from any directory
 -e .

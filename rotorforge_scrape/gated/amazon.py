@@ -12,7 +12,7 @@ from datetime import date
 
 from rotorforge_engine.schema.listings import Listing
 
-from . import BY_KEY, GatedSourceError, require
+from . import BY_KEY, GatedSourceError
 
 STORE = "Amazon US"
 PAAPI_HOST = "webservices.amazon.com"

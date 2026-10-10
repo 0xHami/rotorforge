@@ -8,10 +8,10 @@ from pathlib import Path
 from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
-from large_catalogue import large_catalogue  # noqa: E402
+from large_catalogue import large_catalogue
 
-from rotorforge_engine import Engine, Policy, RequirementSet  # noqa: E402
-from rotorforge_engine.schema import Build, Refusal  # noqa: E402
+from rotorforge_engine import Engine, Policy, RequirementSet
+from rotorforge_engine.schema import Build, Refusal
 
 REQUESTS = {
     "5-inch trainer (pinned)": dict(control_system="radio_fpv", prop_size_in=5, wind="calm"),

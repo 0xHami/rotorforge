@@ -11,8 +11,8 @@ from JSON files.
     repositories                         DAT-013…DAT-024   rotorforge_db.repo
     migrations                           python -m rotorforge_db upgrade|downgrade|seed
 """
-from .catalogue import from_db, to_db  # noqa: F401
-from .engine import DEFAULT_URL, database_url, make_engine, session_factory  # noqa: F401
-from .models import Base  # noqa: F401
+from .catalogue import from_db, to_db
+from .engine import DEFAULT_URL, database_url, make_engine, session_factory
+from .models import Base
 
-__all__ = ["Base", "DEFAULT_URL", "database_url", "from_db", "make_engine", "session_factory", "to_db"]
+__all__ = ["DEFAULT_URL", "Base", "database_url", "from_db", "make_engine", "session_factory", "to_db"]

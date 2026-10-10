@@ -4,10 +4,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
-from synthetic_catalogue import synthetic_catalogue  # noqa: E402
+from synthetic_catalogue import synthetic_catalogue
 
-from rotorforge_engine import Engine, Policy, RequirementSet  # noqa: E402
-from rotorforge_engine.schema import Build, ProofState, Refusal  # noqa: E402
+from rotorforge_engine import Engine, Policy, RequirementSet
+from rotorforge_engine.schema import Build, ProofState, Refusal
 
 FIBRE = dict(control_system="fibre_human", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate")
 AUTO = dict(control_system="autonomous_onboard", range_km=1, endurance_min=15, wind="moderate")
@@ -50,7 +50,7 @@ def test_video_system_follows_the_objective(engine):
     best = engine.build(RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm"))
     cheap = engine.build(RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm", objective="cheap"))
     assert isinstance(best, Build) and isinstance(cheap, Build)
-    vtx = lambda b: next(x for x in b.parts if x.role == "vtx").component_id  # noqa: E731
+    vtx = lambda b: next(x for x in b.parts if x.role == "vtx").component_id
     assert vtx(best) == "RF-VTX-SDIG"  # a complete digital set exists, so best-reliable takes it
     assert vtx(cheap) == "RF-VTX-SAN16"
     assert any(p.interface == "Goggles to video system" and p.state == ProofState.OK for p in best.proofs)

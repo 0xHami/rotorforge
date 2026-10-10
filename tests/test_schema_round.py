@@ -4,11 +4,10 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
-from synthetic_catalogue import synthetic_catalogue  # noqa: E402
+from synthetic_catalogue import synthetic_catalogue
 
-from rotorforge_engine import Catalogue  # noqa: E402
-from rotorforge_engine.schema import (AccessRoute, Category, CostClass, FailureReport, Listing, PublisherClass,  # noqa: E402
-                                      Regulator, Source, Terms, parse_component)
+from rotorforge_engine import Catalogue
+from rotorforge_engine.schema import AccessRoute, Category, CostClass, FailureReport, Listing, PublisherClass, Regulator, Source, Terms, parse_component
 
 
 def test_listing_history_and_failure_reports_round_trip_through_the_directory_format(tmp_path):

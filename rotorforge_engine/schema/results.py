@@ -140,7 +140,7 @@ class Build(BaseModel):
     cost_fleet_usd: float = 0.0
     confidence: ConfidenceBreakdown
     warnings: list[str] = Field(default_factory=list)
-    alternatives: list["BuildSummary"] = Field(default_factory=list)
+    alternatives: list[BuildSummary] = Field(default_factory=list)
     firmware: str | None = None
     margins: MarginsUsed | None = None
     run: RunMeta | None = None

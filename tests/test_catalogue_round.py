@@ -7,17 +7,15 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
-from synthetic_catalogue import synthetic_catalogue  # noqa: E402
+from synthetic_catalogue import synthetic_catalogue
 
-from rotorforge_engine import Catalogue  # noqa: E402
-from rotorforge_engine.catalog.access import AccessDenied, check_access, load_register  # noqa: E402
-from rotorforge_engine.catalog.ingest.cli import main as ingest_main  # noqa: E402
-from rotorforge_engine.catalog.ingest.measured import import_thrust_stand, read_thrust_stand_csv  # noqa: E402
-from rotorforge_engine.catalog.ingest.merge import merge_candidates  # noqa: E402
-from rotorforge_engine.catalog.jobs import nightly_validation, stale_after  # noqa: E402
-from rotorforge_engine.catalog.listings_io import apply_listings, load_listing_lines, write_listing_lines  # noqa: E402
-from rotorforge_engine.schema import (CostClass, Derivation, Licence, Listing, PublisherClass, Source, Terms, parse_component,  # noqa: E402
-                                      relative_uncertainty)
+from rotorforge_engine.catalog.access import AccessDenied, check_access, load_register
+from rotorforge_engine.catalog.ingest.cli import main as ingest_main
+from rotorforge_engine.catalog.ingest.measured import import_thrust_stand, read_thrust_stand_csv
+from rotorforge_engine.catalog.ingest.merge import merge_candidates
+from rotorforge_engine.catalog.jobs import nightly_validation, stale_after
+from rotorforge_engine.catalog.listings_io import apply_listings, load_listing_lines, write_listing_lines
+from rotorforge_engine.schema import CostClass, Derivation, Licence, Listing, PublisherClass, Source, Terms, parse_component, relative_uncertainty
 
 ROOT = Path(__file__).parents[1]
 

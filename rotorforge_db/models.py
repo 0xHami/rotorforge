@@ -16,9 +16,19 @@ Conventions this module assumes:
 """
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, MetaData, String
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    MetaData,
+    String,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 COMPONENT_STATUSES: tuple[str, ...] = ("candidate", "sourced", "held", "retired")
@@ -38,7 +48,7 @@ NAMING_CONVENTION = {
 
 def utcnow() -> datetime:
     """Current time as a naive UTC datetime: the one timestamp representation stored in every table."""
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 class Base(DeclarativeBase):

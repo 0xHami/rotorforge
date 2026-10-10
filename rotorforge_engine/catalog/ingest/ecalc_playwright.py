@@ -49,7 +49,7 @@ def read_motor_fields(page) -> dict[str, float | None]:
         try:
             val = page.input_value(sel, timeout=2000)
             out[key] = float(val.replace(",", ".")) if val.strip() else None
-        except Exception:  # noqa: BLE001 - selector missing: report, do not invent
+        except Exception:
             out[key] = None
     return out
 

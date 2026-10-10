@@ -4,11 +4,11 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
-from synthetic_catalogue import synthetic_catalogue  # noqa: E402
+from synthetic_catalogue import synthetic_catalogue
 
-from rotorforge_engine import Policy  # noqa: E402
-from rotorforge_engine.optimise import reliability_index  # noqa: E402
-from rotorforge_engine.schema import FailureReport  # noqa: E402
+from rotorforge_engine import Policy
+from rotorforge_engine.optimise import reliability_index
+from rotorforge_engine.schema import FailureReport
 
 
 def test_reliability_index_is_bounded_and_itemised(cat, policy):

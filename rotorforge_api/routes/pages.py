@@ -24,7 +24,7 @@ def _templates(request: Request):
     if tpl is None:
         tdir = st.settings.path(st.settings.web_dir) / "templates"
         if tdir.exists():
-            from fastapi.templating import Jinja2Templates  # noqa: PLC0415
+            from fastapi.templating import Jinja2Templates
 
             tpl = Jinja2Templates(directory=str(tdir))
             tpl.env.globals["vite"] = vite_tags(st.settings)

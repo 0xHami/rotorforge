@@ -8,8 +8,7 @@ import pytest
 
 from rotorforge_engine.catalog.access import AccessDenied
 from rotorforge_engine.schema import CostClass, Licence
-from rotorforge_scrape.gated import REGISTRY, GatedSourceError, blocked_items, get, require, status
-from rotorforge_scrape.gated import aliexpress, amazon, anthropic_vision, ecalc, mqtb, tyto
+from rotorforge_scrape.gated import REGISTRY, GatedSourceError, aliexpress, amazon, anthropic_vision, blocked_items, ecalc, get, mqtb, require, status, tyto
 from rotorforge_scrape.gated.__main__ import main as gated_main
 
 ROOT = Path(__file__).parents[1]

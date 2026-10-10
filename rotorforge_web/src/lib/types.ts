@@ -244,6 +244,14 @@ export interface BomTotals {
   packs_over_life: number | null;
 }
 
+export interface SceneModel {
+  url: string;
+  format: string;
+  licence: string;
+  source_url?: string | null;
+  retrieved_at?: string | null;
+}
+
 export interface SceneObject {
   id: string;
   shape: "box" | "cylinder" | "disc";
@@ -253,15 +261,23 @@ export interface SceneObject {
   color: string;
   opacity?: number;
   label: string | null;
+  role?: string | null;
+  component_id?: string | null;
+  /** A manufacturer's glTF for this component (OUT-016); the primitive is drawn until it loads. */
+  model?: SceneModel | null;
 }
 
 export interface Scene {
   units: string;
+  axes?: string;
   footprint_mm: number;
   wheelbase_mm: number;
   rotors: number;
   objects: SceneObject[];
   title: string;
+  cg?: { takeoff_mm: number; end_mm: number; envelope_mm: number; inside: boolean };
+  models_available?: string[];
+  notes?: string[];
 }
 
 export interface PolicyDescribe {
@@ -276,6 +292,91 @@ export interface PolicyPayload {
   changelog: Array<{ version: number; date: string; who: string; change: string }>;
   values: Record<string, unknown>;
   describe: PolicyDescribe[];
+}
+
+// --- Mode 3 (LLM-010): POST /api/chat and GET /api/chat/{session_id} -------------------------------------------
+export interface ChatMessage {
+  role: "user" | "assistant";
+  text: string;
+}
+
+export interface ChatUsage {
+  input_tokens: number;
+  output_tokens: number;
+  calls: number;
+  /** Dollars at the configured prices, or null when no price is configured (then `cost_note` says so). */
+  cost_usd: number | null;
+  cost_note: string | null;
+}
+
+export interface ChatState {
+  session_id: string;
+  /** The model name, or "rule-based-fake" for the stand-in; null when no provider is configured. */
+  provider: string | null;
+  reply: string | null;
+  fields: Record<string, unknown>;
+  missing_fields: string[];
+  feasibility: Feasibility | null;
+  /** A Build or a Refusal when this turn ran the engine (also stored as a run), else null. */
+  result: RunResult | null;
+  tool_calls: string[];
+  warnings: string[];
+  usage: ChatUsage;
+  transcript: ChatMessage[];
+  turns: number;
+}
+
+// --- Workshop (WSH-013): GET /api/builds and POST /api/workshop ------------------------------------------------
+export interface StoredRun {
+  run_id: string;
+  created_at: string | null;
+  ok: boolean;
+  layout: string | null;
+  constraint: string | null;
+  owner: string | null;
+}
+
+export interface WorkshopLine {
+  name: string;
+  subtype: string;
+  /** technician | bench | shop | aircraft */
+  per: string;
+  quantity: number;
+  unit: string;
+  /** per_technician | per_bench | propulsion_test | charging | crimping | consumables | storage | printer */
+  rule: string;
+  priority: "must" | "nice" | string;
+  spec: string;
+  component_id: string | null;
+  unit_price_usd: number | null;
+  line_usd: number | null;
+  store: string | null;
+  url: string | null;
+  note: string;
+}
+
+export interface WorkshopLayout {
+  benches: number;
+  technicians: number;
+  charging_area: string;
+  storage_m2: number;
+  propulsion_test: string;
+}
+
+export interface WorkshopTotals {
+  usd: number;
+  usd_must: number;
+  unpriced: string[];
+  lines: number;
+}
+
+export interface WorkshopResult {
+  lines: WorkshopLine[];
+  layout: WorkshopLayout;
+  totals: WorkshopTotals;
+  inputs: Record<string, unknown>;
+  notes: string[];
+  run_ids: string[];
 }
 
 export function isBuild(r: RunResult | null | undefined): r is Build {

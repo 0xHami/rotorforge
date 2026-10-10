@@ -70,7 +70,7 @@ class RotorUnit:
         if thrust_n > t_max:
             return None
         t_eq = thrust_n / (rho / self.rho0)  # equivalent sea-level thrust on the table
-        for (t0, w0, i0), (t1, w1, i1) in zip(curve, curve[1:]):
+        for (t0, w0, _i0), (t1, w1, _i1) in zip(curve, curve[1:]):
             if t0 <= t_eq <= t1:
                 f = (t_eq - t0) / (t1 - t0) if t1 > t0 else 0.0
                 w = (w0 + f * (w1 - w0)) * scale

@@ -172,10 +172,10 @@ def simulate(ac: Aircraft, policy: Policy, altitude_m: float, temperature_c: flo
     unc = hs.uncertainty
 
     def cruise_fn(mass_g: float, _d: float):
-        p, u, _ = cruise_power_w(ac, rho, v_air, mass_g)
+        p, _u, _ = cruise_power_w(ac, rho, v_air, mass_g)
         return p, cruise_speed_ms  # ground speed = cruise speed; headwind only costs power
 
-    cruise_min, dist_m, e_wh, landing_v_c, _ = _discharge(ac, policy, cruise_fn, reserve)
+    cruise_min, dist_m, e_wh, _landing_v_c, _ = _discharge(ac, policy, cruise_fn, reserve)
     if return_empty and not one_way and ac.cargo_g > 0:
         # out loaded, back empty: the turnaround distance R satisfies R = D(R) / 2 where D(R) is the
         # total distance when the cargo is carried for the first R metres. Damped fixed point, then one
@@ -184,7 +184,7 @@ def simulate(ac: Aircraft, policy: Policy, altitude_m: float, temperature_c: flo
         for _ in range(5):
             _, d_try, _, _, _ = _discharge(ac, policy, cruise_fn, reserve, steps=50, cargo_until_m=r_turn)
             r_turn = 0.5 * (r_turn + d_try / 2.0)
-        cruise_min, dist_m, e_wh, landing_v_c, _ = _discharge(ac, policy, cruise_fn, reserve, cargo_until_m=r_turn)
+        cruise_min, dist_m, e_wh, _landing_v_c, _ = _discharge(ac, policy, cruise_fn, reserve, cargo_until_m=r_turn)
         notes.append(f"round trip with the cargo released at the far end: out leg loaded, return leg empty, turnaround at {dist_m / 2000.0:.1f} km")
     p_cruise, u_c, _ = cruise_power_w(ac, rho, v_air, ac.takeoff_mass_g)
     unc = max(unc, u_c)
@@ -241,7 +241,7 @@ def packs_over_life(design_life_flights: int | None, cycle_life: int | None) -> 
     """
     if not design_life_flights or not cycle_life or cycle_life <= 0:
         return None
-    return int(math.ceil(design_life_flights / cycle_life))
+    return math.ceil(design_life_flights / cycle_life)
 
 
 def max_climb_rate_ms(ac: Aircraft, policy: Policy, rho: float) -> float:

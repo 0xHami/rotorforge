@@ -15,11 +15,41 @@ from datetime import date
 from rotorforge_engine.catalog.store import Catalogue
 from rotorforge_engine.physics.motor import MotorModel
 from rotorforge_engine.physics.propeller import PropModel
-from rotorforge_engine.schema import (ESC, GPS, PDB, VTX, Antenna, Battery, BECOutput, Camera, Category,
-                                      Compute, Derivation, Dims, FibreKit, FieldProvenance, FlightController,
-                                      Frame, GroundItem, Licence, Listing, Motor, Powertrain, PropMount,
-                                      Propeller, PublisherClass, Receiver, Regulator, Release, Sensor, Source,
-                                      Stack, Terms, ThrustPoint, ThrustTable)
+from rotorforge_engine.schema import (
+    ESC,
+    GPS,
+    PDB,
+    VTX,
+    Antenna,
+    Battery,
+    BECOutput,
+    Camera,
+    Category,
+    Compute,
+    Derivation,
+    Dims,
+    FibreKit,
+    FieldProvenance,
+    FlightController,
+    Frame,
+    GroundItem,
+    Licence,
+    Listing,
+    Motor,
+    Powertrain,
+    Propeller,
+    PropMount,
+    PublisherClass,
+    Receiver,
+    Regulator,
+    Release,
+    Sensor,
+    Source,
+    Stack,
+    Terms,
+    ThrustPoint,
+    ThrustTable,
+)
 
 SRC = Source(id="src-synthetic-fixture", url="https://example.invalid/synthetic", publisher="SYNTHETIC TEST FIXTURE",
              publisher_class=PublisherClass.MANUFACTURER, licence=Licence.COMMERCIAL_OK, retrieved_at=date(2026, 10, 8),
@@ -98,7 +128,7 @@ PROPS = [
     ("RF-PRP-S2892", "Synthetic 28x9.2x2 CF", 28.0, 9.2, 2, 90.0, PropMount.M6_BOLT, 2),
 ]
 
-V_FOR_CELLS = lambda c: c * 3.7  # noqa: E731
+V_FOR_CELLS = lambda c: c * 3.7
 
 
 def build_motors() -> tuple[list[Motor], list[Propeller]]:
@@ -137,10 +167,10 @@ def build_rest() -> list:
     bec12 = BECOutput(voltage_v=12.0, current_a=3.0)
 
     fc_bf = FlightController(id="RF-FC-SF405", category=Category.FLIGHT_CONTROLLER, brand="Synthetic", mpn="F405", name="Synthetic F405 (Betaflight/INAV)",
-                             mount_mm="30.5x30.5", mcu="STM32F405", imus=["ICM42688"], uarts=6, motor_outputs=8, firmware_support=["betaflight", "inav"],
+                             mount_mm="30.5x30.5", mcu="STM32F405", imus=["ICM42688"], uarts=6, motor_outputs=8, motor_pins=["B00", "B01", "B04", "B05", "B03", "B06", "B07", "B08"], firmware_support=["betaflight", "inav"],
                              offboard_capable=False, cells_min=3, cells_max=6, bec=[bec5, bec9], has_baro=True, has_osd=True, mass_g=10, power_w=1.5)
     fc_h7 = FlightController(id="RF-FC-SH743", category=Category.FLIGHT_CONTROLLER, brand="Synthetic", mpn="H743", name="Synthetic H743 (Betaflight/INAV/ArduPilot)",
-                             mount_mm="30.5x30.5", mcu="STM32H743", imus=["ICM42688", "ICM42688"], uarts=7, motor_outputs=13, firmware_support=["betaflight", "inav", "ardupilot"],
+                             mount_mm="30.5x30.5", mcu="STM32H743", imus=["ICM42688", "ICM42688"], uarts=7, motor_outputs=13, motor_pins=["B00", "B01", "A00", "A01", "A02", "A03", "D12", "D13"], firmware_support=["betaflight", "inav", "ardupilot"],
                              offboard_capable=True, cells_min=3, cells_max=8, bec=[bec5, bec9], has_baro=True, has_osd=True, mass_g=11, power_w=1.8)
     fc_px = FlightController(id="RF-FC-SPIX6C", category=Category.FLIGHT_CONTROLLER, brand="Synthetic", mpn="PIX6C", name="Synthetic Pixhawk-class (ArduPilot/PX4) with power module",
                              mount_mm="none", mcu="STM32H743", imus=["ICM42688", "BMI055"], uarts=6, motor_outputs=16, firmware_support=["ardupilot", "px4"],
@@ -168,23 +198,24 @@ def build_rest() -> list:
     out.append(Regulator(id="RF-REG-S12V5", category=Category.REGULATOR, brand="Synthetic", mpn="REG12V5", name="Synthetic 12 V 5 A regulator (3-14S in)",
                          input_v_min=10, input_v_max=60, output_v=12, cont_current_a=5, mass_g=25))
 
-    # (id, name, arms, wheelbase, max prop, mass, motor patterns, stack mounts, camera width, MTOW, folding, folded dims, payload bay, landing gear height)
+    # (id, name, arms, wheelbase, max prop, mass, motor patterns, stack mounts, camera width, MTOW, folding, folded dims, payload bay, landing gear height,
+    #  arm thickness (plate arms) or None, arm tube diameter (tube arms) or None)
     frames = [
-        ("RF-FRM-S3", "Synthetic 3-inch frame 142 mm", 4, 142, 3.0, 88, ["9x9"], ["20x20"], 19, 600, None, None, None, None),
-        ("RF-FRM-S35", "Synthetic 3.5-inch frame 155 mm", 4, 155, 3.5, 95, ["9x9"], ["20x20"], 19, 700, None, None, None, None),
-        ("RF-FRM-S5", "Synthetic 5-inch frame 224 mm", 4, 224, 5.1, 126, ["16x16"], ["30.5x30.5", "20x20"], 19, 1200, None, None, None, None),
-        ("RF-FRM-S7", "Synthetic 7-inch long-range frame 295 mm", 4, 295, 7.0, 185, ["19x19"], ["30.5x30.5"], 19, 2500, None, None, None, None),
-        ("RF-FRM-S10", "Synthetic 10-inch frame 430 mm", 4, 430, 10.0, 320, ["19x19", "25x25"], ["30.5x30.5"], 19, 4000, None, None, None, None),
-        ("RF-FRM-S15Q", "Synthetic 15-inch quad frame 680 mm", 4, 680, 15.0, 900, ["25x25"], ["30.5x30.5", "none"], None, 10000, None, None, None, None),
-        ("RF-FRM-S18H", "Synthetic 18-inch hexa frame 1100 mm", 6, 1100, 18.0, 1800, ["25x25", "30x30"], ["none"], None, 15000, None, None, None, None),
-        ("RF-FRM-S22H", "Synthetic 22-inch hexa frame 1400 mm", 6, 1400, 22.0, 2600, ["30x30"], ["none"], None, 20000, True, Dims(l_mm=700, w_mm=400, h_mm=350), Dims(l_mm=400, w_mm=300, h_mm=250), 260),
-        ("RF-FRM-S24H", "Synthetic 24-inch hexa frame 1600 mm", 6, 1600, 24.0, 3200, ["30x30", "40x40"], ["none"], None, 25000, True, Dims(l_mm=800, w_mm=450, h_mm=400), Dims(l_mm=450, w_mm=350, h_mm=300), 300),
-        ("RF-FRM-S21Q", "Synthetic 21-inch quad frame 1000 mm", 4, 1000, 21.0, 1600, ["25x25", "30x30"], ["none"], None, 12000, False, None, Dims(l_mm=350, w_mm=250, h_mm=200), 220),
+        ("RF-FRM-S3", "Synthetic 3-inch frame 142 mm", 4, 142, 3.0, 88, ["9x9"], ["20x20"], 19, 600, None, None, None, None, 3.0, None),
+        ("RF-FRM-S35", "Synthetic 3.5-inch frame 155 mm", 4, 155, 3.5, 95, ["9x9"], ["20x20"], 19, 700, None, None, None, None, 3.5, None),
+        ("RF-FRM-S5", "Synthetic 5-inch frame 224 mm", 4, 224, 5.1, 126, ["16x16"], ["30.5x30.5", "20x20"], 19, 1200, None, None, None, None, 5.0, None),
+        ("RF-FRM-S7", "Synthetic 7-inch long-range frame 295 mm", 4, 295, 7.0, 185, ["19x19"], ["30.5x30.5"], 19, 2500, None, None, None, None, 6.0, None),
+        ("RF-FRM-S10", "Synthetic 10-inch frame 430 mm", 4, 430, 10.0, 320, ["19x19", "25x25"], ["30.5x30.5"], 19, 4000, None, None, None, None, None, 16.0),
+        ("RF-FRM-S15Q", "Synthetic 15-inch quad frame 680 mm", 4, 680, 15.0, 900, ["25x25"], ["30.5x30.5", "none"], None, 10000, None, None, None, None, None, 20.0),
+        ("RF-FRM-S18H", "Synthetic 18-inch hexa frame 1100 mm", 6, 1100, 18.0, 1800, ["25x25", "30x30"], ["none"], None, 15000, None, None, None, None, None, 25.0),
+        ("RF-FRM-S22H", "Synthetic 22-inch hexa frame 1400 mm", 6, 1400, 22.0, 2600, ["30x30"], ["none"], None, 20000, True, Dims(l_mm=700, w_mm=400, h_mm=350), Dims(l_mm=400, w_mm=300, h_mm=250), 260, None, 30.0),
+        ("RF-FRM-S24H", "Synthetic 24-inch hexa frame 1600 mm", 6, 1600, 24.0, 3200, ["30x30", "40x40"], ["none"], None, 25000, True, Dims(l_mm=800, w_mm=450, h_mm=400), Dims(l_mm=450, w_mm=350, h_mm=300), 300, None, 30.0),
+        ("RF-FRM-S21Q", "Synthetic 21-inch quad frame 1000 mm", 4, 1000, 21.0, 1600, ["25x25", "30x30"], ["none"], None, 12000, False, None, Dims(l_mm=350, w_mm=250, h_mm=200), 220, None, 25.0),
     ]
-    for fid, name, arms, wb, mp, mass, pats, mounts, cam, mtow, folding, folded, bay, gear in frames:
+    for fid, name, arms, wb, mp, mass, pats, mounts, cam, mtow, folding, folded, bay, gear, arm_t, tube in frames:
         out.append(Frame(id=fid, category=Category.FRAME, brand="Synthetic", mpn=fid, name=name, arms=arms, wheelbase_mm=wb, max_prop_in=mp, mass_g=mass,
                          material="carbon", motor_mount_patterns=pats, stack_mounts=mounts, camera_width_mm=cam, max_takeoff_mass_g=mtow,
-                         folding=folding, folded_dims=folded, payload_bay=bay, landing_gear_height_mm=gear))
+                         folding=folding, folded_dims=folded, payload_bay=bay, landing_gear_height_mm=gear, arm_thickness_mm=arm_t, arm_tube_diameter_mm=tube))
 
     bats = [
         ("RF-BAT-S4S850", "Synthetic 4S 850 mAh LiPo", "lipo", 4, 850, 120, 95, "XT30"),
@@ -238,6 +269,45 @@ def build_rest() -> list:
         GroundItem(id="RF-MSC-SBRIDGE", category=Category.MISC, brand="Synthetic", mpn="BRIDGE", name="Synthetic USB to SBUS/CRSF input bridge", kind="input_bridge", protocol="USB->SBUS/CRSF", mass_g=30, power_w=1),
         GroundItem(id="RF-CHG-S6", category=Category.CHARGER, brand="Synthetic", mpn="CHG6", name="Synthetic 6S dual charger", cells_max=6, power_w=650, channels=2, connectors=["XT60", "XT30"]),
         GroundItem(id="RF-CHG-S14", category=Category.CHARGER, brand="Synthetic", mpn="CHG14", name="Synthetic 14S 1600 W charger", cells_max=14, power_w=1600, channels=1, connectors=["AS150", "XT90"]),
+        # workshop tools and consumables (11_WORKSHOP), synthetic like everything else here
+        Tool(id="RF-TOL-SIRON60", category=Category.TOOL, brand="Synthetic", mpn="IRON60", name="Synthetic 60 W soldering station", subtype=ToolCategory.SOLDERING, per="technician", power_w=60),
+        Tool(id="RF-TOL-SIRON100", category=Category.TOOL, brand="Synthetic", mpn="IRON100", name="Synthetic 100 W soldering station", subtype=ToolCategory.SOLDERING, per="technician", power_w=100),
+        Tool(id="RF-TOL-SFUME", category=Category.TOOL, brand="Synthetic", mpn="FUME", name="Synthetic fume extractor", subtype=ToolCategory.REWORK, per="technician"),
+        Tool(id="RF-TOL-SHOTAIR", category=Category.TOOL, brand="Synthetic", mpn="HOTAIR", name="Synthetic hot-air rework station", subtype=ToolCategory.REWORK, per="bench", power_w=700),
+        Tool(id="RF-TOL-SESD", category=Category.TOOL, brand="Synthetic", mpn="ESD", name="Synthetic ESD mat and wrist strap", subtype=ToolCategory.ESD, per="technician"),
+        Tool(id="RF-TOL-SHEX", category=Category.TOOL, brand="Synthetic", mpn="HEX", name="Synthetic hex driver set 1.5-4 mm", subtype=ToolCategory.HAND_TOOLS, per="technician"),
+        Tool(id="RF-TOL-SHAND", category=Category.TOOL, brand="Synthetic", mpn="HAND", name="Synthetic cutter, stripper and tweezer set (8-30 AWG)", subtype=ToolCategory.HAND_TOOLS, per="technician", awg_min=8, awg_max=30),
+        Tool(id="RF-TOL-SMETER", category=Category.TOOL, brand="Synthetic", mpn="METER", name="Synthetic digital multimeter 600 V", subtype=ToolCategory.MEASUREMENT, per="technician", voltage_max_v=600),
+        Tool(id="RF-TOL-SSMOKE6", category=Category.TOOL, brand="Synthetic", mpn="SMOKE6", name="Synthetic smoke stopper 2-6S", subtype=ToolCategory.BATTERY_SAFETY, per="technician", cells_max=6),
+        Tool(id="RF-TOL-SSMOKE14", category=Category.TOOL, brand="Synthetic", mpn="SMOKE14", name="Synthetic smoke stopper 6-14S", subtype=ToolCategory.BATTERY_SAFETY, per="technician", cells_max=14),
+        Tool(id="RF-TOL-SPSU30", category=Category.TOOL, brand="Synthetic", mpn="PSU30", name="Synthetic bench supply 30 V 10 A", subtype=ToolCategory.POWER_SUPPLY, per="bench", voltage_max_v=30, current_max_a=10),
+        Tool(id="RF-TOL-SPSU60", category=Category.TOOL, brand="Synthetic", mpn="PSU60", name="Synthetic bench supply 60 V 15 A", subtype=ToolCategory.POWER_SUPPLY, per="bench", voltage_max_v=60, current_max_a=15),
+        Tool(id="RF-TOL-SSCOPE", category=Category.TOOL, brand="Synthetic", mpn="SCOPE", name="Synthetic inspection microscope", subtype=ToolCategory.MEASUREMENT, per="bench", priority="nice"),
+        Tool(id="RF-TOL-SSTAND5", category=Category.TOOL, brand="Synthetic", mpn="STAND5", name="Synthetic 5 kg thrust stand", subtype=ToolCategory.THRUST_STAND, thrust_rating_g=5000),
+        Tool(id="RF-TOL-SSTAND40", category=Category.TOOL, brand="Synthetic", mpn="STAND40", name="Synthetic 40 kg thrust stand", subtype=ToolCategory.THRUST_STAND, thrust_rating_g=40000),
+        Tool(id="RF-TOL-STACH", category=Category.TOOL, brand="Synthetic", mpn="TACH", name="Synthetic optical tachometer", subtype=ToolCategory.MEASUREMENT),
+        Tool(id="RF-TOL-SSCALE5", category=Category.TOOL, brand="Synthetic", mpn="SCALE5", name="Synthetic 5 kg / 1 g scale", subtype=ToolCategory.MEASUREMENT, capacity_g=5000, resolution_g=1),
+        Tool(id="RF-TOL-SSCALE50", category=Category.TOOL, brand="Synthetic", mpn="SCALE50", name="Synthetic 50 kg / 10 g scale", subtype=ToolCategory.MEASUREMENT, capacity_g=50000, resolution_g=10),
+        Tool(id="RF-TOL-SCHECK", category=Category.TOOL, brand="Synthetic", mpn="CHECK", name="Synthetic battery checker 2-14S", subtype=ToolCategory.BATTERY_SAFETY, cells_max=14),
+        Tool(id="RF-TOL-SBAG", category=Category.TOOL, brand="Synthetic", mpn="BAG", name="Synthetic fireproof charging bag", subtype=ToolCategory.BATTERY_SAFETY),
+        Tool(id="RF-TOL-SBOX", category=Category.TOOL, brand="Synthetic", mpn="BOX", name="Synthetic fireproof charging box (large packs)", subtype=ToolCategory.BATTERY_SAFETY),
+        Tool(id="RF-TOL-SEXT", category=Category.TOOL, brand="Synthetic", mpn="EXT", name="Synthetic lithium-battery fire extinguisher", subtype=ToolCategory.BATTERY_SAFETY),
+        Tool(id="RF-TOL-SCRIMP", category=Category.TOOL, brand="Synthetic", mpn="CRIMP", name="Synthetic heavy crimp tool (AS150/XT150, 4-10 AWG)", subtype=ToolCategory.CRIMPING, awg_min=4, awg_max=10, connector_types=["AS150", "XT150"]),
+        Tool(id="RF-TOL-SBIN", category=Category.TOOL, brand="Synthetic", mpn="BIN", name="Synthetic parts bin", subtype=ToolCategory.STORAGE),
+        Tool(id="RF-TOL-SSHELF", category=Category.TOOL, brand="Synthetic", mpn="SHELF", name="Synthetic shelving unit 1.5 m²", subtype=ToolCategory.STORAGE),
+        Tool(id="RF-TOL-SPRINTER", category=Category.TOOL, brand="Synthetic", mpn="PRINTER", name="Synthetic enclosed printer (PA-CF capable)", subtype=ToolCategory.PRINTER, power_w=350, enclosed=True, materials=["PETG", "ASA", "PA-CF"]),
+        Tool(id="RF-TOL-SSOLDER", category=Category.TOOL, brand="Synthetic", mpn="SOLDER", name="Synthetic solder 500 g", subtype=ToolCategory.CONSUMABLE, per="aircraft", unit="g"),
+        Tool(id="RF-TOL-SSHRINK", category=Category.TOOL, brand="Synthetic", mpn="SHRINK", name="Synthetic heat-shrink assortment", subtype=ToolCategory.CONSUMABLE, per="aircraft", unit="m"),
+        Tool(id="RF-TOL-SWIRE8", category=Category.TOOL, brand="Synthetic", mpn="WIRE8", name="Synthetic silicone wire 4-12 AWG (per metre)", subtype=ToolCategory.CONSUMABLE, per="aircraft", unit="m", awg_min=4, awg_max=12),
+        Tool(id="RF-TOL-SWIRE14", category=Category.TOOL, brand="Synthetic", mpn="WIRE14", name="Synthetic silicone wire 14-24 AWG (per metre)", subtype=ToolCategory.CONSUMABLE, per="aircraft", unit="m", awg_min=14, awg_max=24),
+        Tool(id="RF-TOL-SWIRE26", category=Category.TOOL, brand="Synthetic", mpn="WIRE26", name="Synthetic signal wire 26-28 AWG (per metre)", subtype=ToolCategory.CONSUMABLE, per="aircraft", unit="m", awg_min=26, awg_max=28),
+        Tool(id="RF-TOL-SXT60", category=Category.TOOL, brand="Synthetic", mpn="XT60", name="Synthetic XT60 connector pairs", subtype=ToolCategory.CONSUMABLE, per="aircraft", unit="pairs", connector_types=["XT60"]),
+        Tool(id="RF-TOL-SAS150", category=Category.TOOL, brand="Synthetic", mpn="AS150", name="Synthetic AS150 connector pair", subtype=ToolCategory.CONSUMABLE, per="aircraft", unit="pairs", connector_types=["AS150"]),
+        Tool(id="RF-TOL-SLUG", category=Category.TOOL, brand="Synthetic", mpn="LUG", name="Synthetic copper lugs 8-10 AWG", subtype=ToolCategory.CONSUMABLE, per="aircraft", unit="pcs", awg_min=8, awg_max=10),
+        Tool(id="RF-TOL-SZIP", category=Category.TOOL, brand="Synthetic", mpn="ZIP", name="Synthetic zip ties, pack of 100", subtype=ToolCategory.CONSUMABLE, per="aircraft", unit="pack of 100"),
+        Tool(id="RF-TOL-SLOCK", category=Category.TOOL, brand="Synthetic", mpn="LOCK", name="Synthetic thread-lock, medium", subtype=ToolCategory.CONSUMABLE, per="aircraft", unit="tube"),
+        Tool(id="RF-TOL-STAPE", category=Category.TOOL, brand="Synthetic", mpn="TAPE", name="Synthetic double-sided foam tape", subtype=ToolCategory.CONSUMABLE, per="aircraft", unit="roll"),
+        Tool(id="RF-TOL-SFIL", category=Category.TOOL, brand="Synthetic", mpn="FIL", name="Synthetic PA-CF filament spool", subtype=ToolCategory.CONSUMABLE, per="aircraft", unit="spool", materials=["PA-CF"]),
     ]
     # an integrated 23-inch powertrain for the heavy end
     pt_motor = Motor(id="RF-MOT-SX6M", category=Category.MOTOR, brand="Synthetic", mpn="X6M", name="Synthetic X6-class motor", kv=130, rm_ohm=0.04, io_a=0.8, io_at_v=24,
@@ -274,6 +344,12 @@ def build_rest() -> list:
 
 
 PRICES = {  # synthetic USD unit prices
+    "RF-TOL-SIRON60": 45, "RF-TOL-SIRON100": 120, "RF-TOL-SFUME": 40, "RF-TOL-SHOTAIR": 60, "RF-TOL-SESD": 25, "RF-TOL-SHEX": 30, "RF-TOL-SHAND": 35,
+    "RF-TOL-SMETER": 40, "RF-TOL-SSMOKE6": 15, "RF-TOL-SSMOKE14": 35, "RF-TOL-SPSU30": 90, "RF-TOL-SPSU60": 260, "RF-TOL-SSCOPE": 150, "RF-TOL-SSTAND5": 350,
+    "RF-TOL-SSTAND40": 1800, "RF-TOL-STACH": 25, "RF-TOL-SSCALE5": 30, "RF-TOL-SSCALE50": 60, "RF-TOL-SCHECK": 12, "RF-TOL-SBAG": 10, "RF-TOL-SBOX": 60,
+    "RF-TOL-SEXT": 70, "RF-TOL-SCRIMP": 55, "RF-TOL-SBIN": 4, "RF-TOL-SSHELF": 120, "RF-TOL-SPRINTER": 900, "RF-TOL-SSOLDER": 0.06, "RF-TOL-SSHRINK": 3,
+    "RF-TOL-SWIRE8": 2.5, "RF-TOL-SWIRE14": 1.0, "RF-TOL-SWIRE26": 0.4, "RF-TOL-SXT60": 1.6, "RF-TOL-SAS150": 12, "RF-TOL-SLUG": 0.8, "RF-TOL-SZIP": 6,
+    "RF-TOL-SLOCK": 8, "RF-TOL-STAPE": 7, "RF-TOL-SFIL": 60,
     "RF-MOT-S1404": 14, "RF-MOT-S2306": 18, "RF-MOT-S2807": 24, "RF-MOT-S3115": 38, "RF-MOT-S4014": 60, "RF-MOT-S5008-340": 95,
     "RF-MOT-S6007-320": 120, "RF-MOT-S6007-160": 150, "RF-MOT-S7005-115": 210, "RF-MOT-S8012-100": 290, "RF-PWT-SX6": 420,
     "RF-PRP-S3025": 9, "RF-PRP-S5146": 12, "RF-PRP-S7040": 16, "RF-PRP-S1045": 14, "RF-PRP-S1550": 40, "RF-PRP-S1758": 55, "RF-PRP-S1861": 60,
@@ -290,6 +366,9 @@ PRICES = {  # synthetic USD unit prices
     "RF-GC-SAI": 1500, "RF-MSC-SBRIDGE": 60, "RF-CHG-S6": 150, "RF-CHG-S14": 450, "RF-REG-S12V5": 20, "RF-ESC-S60x2HV": 150,
     "RF-PWT-SX7": 560, "RF-PRP-SX7P": 170,
 }
+
+
+from rotorforge_engine.schema.components import Tool, ToolCategory
 
 
 def synthetic_catalogue() -> Catalogue:

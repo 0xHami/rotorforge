@@ -1,13 +1,10 @@
-import math
 
-import pytest
 
-from rotorforge_engine.physics import (Aircraft, MotorModel, PackModel, PropModel, RotorUnit, air_density,
-                                       altitude_for_density, calibrate_from_table, cruise_power_w, hover_state,
-                                       simulate)
+from datetime import date
+
+from rotorforge_engine.physics import Aircraft, MotorModel, PackModel, PropModel, RotorUnit, air_density, altitude_for_density, calibrate_from_table, cruise_power_w, hover_state, simulate
 from rotorforge_engine.policy import Policy
 from rotorforge_engine.schema import Derivation, FieldProvenance, ThrustPoint, ThrustTable
-from datetime import date
 
 
 def test_air_density_sea_level_isa():

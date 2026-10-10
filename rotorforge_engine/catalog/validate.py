@@ -9,8 +9,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
-from ..schema import Battery, Category, ComponentBase, Frame, Motor, Propeller
 from ..geometry import min_wheelbase_mm
+from ..schema import Battery, Category, ComponentBase, Frame, Motor, Propeller
 
 G = 9.80665
 RHO = 1.225
