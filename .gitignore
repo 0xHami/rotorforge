@@ -36,6 +36,12 @@ coverage.xml
 
 # raw captures from ingestion: verbatim fetched pages, large, never committed
 catalog_data/raw/
+# acquisition state the scrape host writes and syncs (docs/17 §17.11): the URL frontier, the listing files, the exchange-rate tables
+catalog_data/frontier/
+catalog_data/listings/
+catalog_data/fx/
+# an empty file the compose `web` profile's bind mount can leave behind (the real config is deploy/web/vite.compose.config.ts)
+rotorforge_web/vite.compose.config.ts
 
 # generated outputs
 visual_demo.html

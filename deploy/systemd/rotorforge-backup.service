@@ -1,0 +1,17 @@
+# Rotorforge nightly backup (docs/14 DEP-006): the Postgres dump (pg_dump custom format) or the SQLite file, plus an
+# rsync of catalog_data/raw, into BACKUP_DIR (default %h/rotorforge/backups; keep it on another disk or sync it off
+# the box). scripts/jobs.py backup; deploy/backup.sh is the same command for cron or by hand. Runs on the server box.
+# DATABASE_URL comes from .env: with the compose postgres profile, point it at 127.0.0.1:${DB_PORT:-55432} and install
+# postgresql-client for pg_dump.
+[Unit]
+Description=Rotorforge nightly backup (database dump + raw captures)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/rotorforge
+Environment=PATH=%h/rotorforge/.venv/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-%h/rotorforge/.env
+ExecStart=/usr/bin/env python scripts/jobs.py backup --once
+Nice=10
+IOSchedulingClass=idle

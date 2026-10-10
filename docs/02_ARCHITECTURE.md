@@ -11,13 +11,16 @@ rotorforge/
   rotorforge_web/           BUILT   Jinja2 templates with Vue 3 islands, Tailwind, Vite (not a SPA); served by rotorforge_api (08)
   (workshop)                BUILT   the workshop rules layer lives in the engine as outputs/workshop.py; the API route and the page sit in api and web (11)
   rotorforge_sitl/          BUILT   ArduPilot SITL harness (Docker, prebuilt binary), companion-computer scaffold, fibre AI ground station scaffold, Betaflight check (12)
-  rotorforge_scrape/        PARTLY  gated/ built: the register of gated sources with placeholders and a status command (18);
-                                    the fetchers (discovery, robots and pacing, UC sessions, adapters, listing matching) are M3 (17)
+  rotorforge_scrape/        BUILT   the acquisition layer (17): access register wrapper, RFC 9309 robots, pacing, requests fetcher with conditional GET,
+                                    undetected-chromedriver sessions behind an interface, verbatim capture store, frontier, discovery (sitemaps, platform JSON,
+                                    index pages, browser pagination), adapters (manufacturers / databases / stores), listings (extract, variants, match, fx,
+                                    shipping, writer), jobs, status report and CLI; gated/ holds the sources that wait on the owner (18), incl. the eCalc reader
   catalog_data/             data: policy, access register, candidates, sourced catalogue (first real parts 2026-10-10), reports, raw captures (git-ignored)
   tests/                    BUILT   engine tests + synthetic fixture (+ a 2,000-part generator for timing); real-document parser tests
   tests_db/                 BUILT   database tests, each on SQLite and Postgres (Postgres via Docker; skipped with a reason when absent)
   tests_api/                BUILT   API tests on the in-process app (Starlette TestClient; Postgres leg by env)
-  tests_scrape/             BUILT   gated-source tests; sockets blocked and secrets cleared by the conftest
+  tests_scrape/             BUILT   acquisition tests on saved excerpts under fixtures/<host>/ (fakes for the session and the clock); sockets blocked and
+                                    secrets cleared by the conftest; three `live` tests run only with --live on a KRC machine
   tests_llm/                BUILT   Mode 3 tests with scripted replies and the rule-based stand-in; sockets blocked
   tests_sitl/               BUILT   drone-side software unit tests; `sitl`-marked integration tests against the Docker simulator
   tests_web/                BUILT   pytest-playwright against a live server on the fixture (08, 13)

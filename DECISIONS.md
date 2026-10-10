@@ -315,3 +315,37 @@ engine is built from. Every entry here was decided in conversation with Hamed Ko
     states the flow ceilings against the build's cruise speed; the engine check that would refuse or flag the
     mismatch is the next engine round's (candidate ENG-139). The SITL hover-throttle agreement (+9 %) is a
     consistency check of the generated set against the build's own thrust model, not an independent validation.
+- 2026-10-10, 14–18 + SOURCES development round (owner-directed: deployment, the acquisition layer, gated
+  sources, the source register):
+  - **The engine never opens the network.** `rotorforge_engine.catalog.ingest.fetch` keeps `ingest_capture`
+    only; fetching (register → robots → pacing → conditional GET or browser → verbatim capture) is
+    `rotorforge_scrape`, and the ingest CLI's `url` command points there after consulting the register.
+  - **robots.txt is matched per RFC 9309** (longest rule wins, `Allow` wins ties, `*` and `$`), with our own
+    matcher: Python's `urllib.robotparser` applies rules in file order and read Shopify's 2026
+    `Allow: /`-first files as "everything allowed", `/checkout` included. Found on the first live run.
+  - **A block is a stop on every route.** A host that answers the HTTP client with a CAPTCHA (ReadyMadeRC) or a
+    403 (GetFPV's terms page) is not retried with the browser; it is recorded and handed to the owner.
+  - **Store terms decide listing coverage, not engineering.** RaceDayQuads, NewBeeDrone and Rotor Riot
+    prohibit spidering and scraping in their Shopify-template terms, Pyrodrone restricts its content to
+    shopping use: all four are `prohibits_automation` rows, their adapters are built and gated, and the
+    permission is the owner's email (docs/18 GAT-014). KDE Direct's own store (silent terms) is the live
+    Shopify listing source until then; every other store's parts stay "unpriced" (rule 7).
+  - **Units are never assumed.** A listing sells one unit unless its title or option text says otherwise;
+    the designed per-category pack default ("props are usually sold in sets") was dropped as an invented number.
+  - **Matching evidence** is exactly: GTIN or a known store SKU (1.00), brand + manufacturer part number
+    (0.95), the part number in the title with the variant resolved (0.90) or not (0.85); a contradicting
+    category, brand or variant KV excludes a candidate; attach at ≥ 0.85 with the runner-up below 0.85.
+  - **Exchange rates come from the ECB daily file** (free, attribution recorded on the register row); a
+    currency the file lacks leaves a listing unpriced in USD; a table older than five days is used and noted.
+  - **The eCalc reader is built, its run is gated.** Ported from the Playwright sketch (deleted) to the
+    browser interface; it refuses to run without a targeted list of manufacturers or motors (the membership's
+    "extensive use" clause) and needs one headed login; the data read (CAT-013) waits on GAT-007.
+  - **undetected-chromedriver is the browser, proven on Python 3.14** with `setuptools` (it imports
+    `distutils`) on the snap Chromium 154; the browser profile must live under `~/snap/chromium/common/` on a
+    snap machine. The block detector treats challenge-platform markers as blocks anywhere but the words
+    "CAPTCHA" or "access denied" only in a title or on a near-empty page, after a Shopify product page that
+    loads a reCAPTCHA script for its contact form was flagged as a block.
+  - **Adapters are one module per publisher, built only after the terms are read**; a publisher whose terms
+    are unknown or prohibiting gets a `placeholder` adapter with no seeds and the reason in its note, so the
+    status report lists it and nothing fetches it. The registry consistency test ties every built adapter to
+    a register row and every gated store to a refusal.

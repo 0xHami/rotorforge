@@ -9,8 +9,8 @@ WebSocket for the live form (Mode 2). No LLM calls here except the explanation e
 which reports `source: template` until the LLM layer exists (docs/09).
 
 Persistence is the database package from the start (`rotorforge_db`, SQLite by default,
-Postgres when the URL says so; migrations run on startup when `ROTORFORGE_MIGRATE_ON_START`
-is set): builds, policy versions, profiles, margin presets, candidates. Profiles are seeded
+Postgres when the URL says so; migrations run on startup when `MIGRATE_ON_START` is true, the
+default): builds, policy versions, profiles, margin presets, candidates. Profiles are seeded
 from `catalog_data/profiles/*.json`. The routes do not change when the store behind them
 changes. Tests: `tests_api/test_api.py` (16 tests; the Postgres leg runs when
 `ROTORFORGE_TEST_PG_URL` is set, otherwise skipped with a reason).
@@ -22,9 +22,9 @@ rotorforge_api/
   main.py              create_app(settings, catalogue, policy): startup loads Catalogue + Policy, migrates, seeds profiles,
                        mounts routers, CORS, static; API-key middleware for /api* when a key is configured
   deps.py              get_engine(), get_catalogue(), get_policy(), get_session()
-  settings.py          dataclass Settings.from_env(): ROTORFORGE_DATABASE_URL, _CATALOG_DIR, _CATALOGUE_SOURCE (auto|fixture|dir),
-                       _POLICY_PATH, _PROFILES_DIR, _API_KEY, _LLM_ENABLED, ANTHROPIC_API_KEY, _WEB_DIR, _VITE_DEV_URL,
-                       _MIGRATE_ON_START, _SEED_ON_START, _CORS_ORIGINS
+  settings.py          dataclass Settings.from_env(), unprefixed names (docs/14, .env.example): DATABASE_URL, CATALOG_DIR,
+                       ROTORFORGE_CATALOGUE (auto|fixture|dir), POLICY_PATH, PROFILES_DIR, MODELS_DIR, API_KEY, LLM_ENABLED, LLM_PROVIDER,
+                       ANTHROPIC_API_KEY, ROTORFORGE_LLM_MODEL, WEB_DIR, VITE_DEV_URL, MIGRATE_ON_START, SEED_ON_START, CORS_ORIGINS
   routes/health.py     GET /health
   routes/build.py      POST /api/build (+ alternatives, max_candidates), POST /api/feasibility, POST /api/reevaluate,
                        GET /api/builds, GET /api/builds/{run_id}
@@ -100,7 +100,7 @@ Each message carries a client `seq`; the server echoes it and drops stale respon
 - [x] API-011 ingest endpoints: upload (list or `{sources, components}`), held with reasons, promote into the database and the live catalogue — test: test_ingest_upload_held_and_promote
 - [x] API-012 WebSocket `/ws/live` with seq, cancellation of the running build when a newer message arrives, stale drop — test: test_ws_live_last_message_wins (five rapid messages, the last one's result wins)
 - [x] API-013 OpenAPI + generated Mode 3 tool definitions (`GET /api/tools`) from the same schemas — test: test_openapi_and_mode3_tools_come_from_the_same_schema
-- [x] API-014 API key gate toggle (`X-API-Key` on `/api*` when `ROTORFORGE_API_KEY` is set; pages and `/health` stay open) — test: test_api_key_gate
+- [x] API-014 API key gate toggle (`X-API-Key` on `/api*` when `API_KEY` is set; pages and `/health` stay open) — test: test_api_key_gate
 - [x] API-016 `GET /api/policy/margins` (three profiles' values from the live table, `user_adjustable` with meanings and ranges) and margin presets CRUD with `X-User`; `margin_profile` / `margin_overrides` accepted by build, feasibility and the socket — test: test_margins_endpoint_presets_and_profile_builds (`minimal` recorded; a bad override is the engine's inputs refusal, not a 500)
 - [x] API-015 Run metadata on every result: run_id, engine_version, policy_hash, catalogue_hash (ENG-121, DAT-021) — test: test_build_is_persisted_with_run_metadata_and_read_back
 - [x] API-017 `/health` and `GET /api/stats` report `catalogue_kind` (`synthetic_fixture` | `sourced`), the catalogue hash and listing freshness (oldest and newest `retrieved_at`); every page carries the banner — tests: test_health_reports_catalogue_kind_hashes_and_freshness, test_pages_carry_the_catalogue_banner

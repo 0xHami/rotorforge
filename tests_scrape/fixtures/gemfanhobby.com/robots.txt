@@ -1,0 +1,5 @@
+User-agent: *
+Allow: / 
+
+Sitemap: https://www.gemfanhobby.com/sitemap.xml
+Sitemap: https://www.gemfanhobby.com/llms.txt

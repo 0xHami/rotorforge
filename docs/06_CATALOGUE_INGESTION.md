@@ -14,14 +14,17 @@ records source id, derivation and date; every source carries a licence flag.
 Fetching is the acquisition layer's job: discovery, robots and terms, pacing, raw captures
 and browser sessions are specified in `17_ACQUISITION.md` (`rotorforge_scrape/`). This
 document covers what happens to a captured page: parse → normalise → validate → promote.
-Today `ingest/fetch.py` does one polite GET inside the engine package, and only after the
-access register has allowed the host (`catalog/access.py`, CAT-024); SCR-006 moves the
-network part out and the parsers stay here. `ingest/ecalc_playwright.py` is superseded by
-the gated placeholder `rotorforge_scrape.gated.ecalc` (docs/18).
+Since 2026-10-10 (SCR-006) the engine never opens the network: `rotorforge_scrape.http`
+fetches (access register → robots → pacing → conditional GET → raw capture) and hands the
+capture to `ingest/fetch.py::ingest_capture`, which only parses. The ingest CLI's `url`
+command still consults the register (`catalog/access.py`, CAT-024) and then points to
+`python -m rotorforge_scrape.cli fetch`. The milestone-1 `ingest/ecalc_playwright.py` was
+retired with SCR-017: the eCalc reader lives in `rotorforge_scrape.gated.ecalc` on the
+browser interface (docs/18).
 
 ```
-check_access(url) ─► fetch ─► save_capture (raw bytes, sha256) ─► parse by format ─► normalise_record ─► CandidateRecord
-   (CAT-024)                                                        │
+rotorforge_scrape: register ─► robots ─► pacing ─► GET / browser ─► capture (raw bytes, sha256) ─► ingest_capture ─► parse by format ─► normalise_record ─► CandidateRecord
+   (CAT-024, SCR-002..007)                                                                                           │
                                                                     ├ html_tables.parse_component_page (spec pairs, thrust tables)
                                                                     ├ pdf_tables.parse_pdf (pdfplumber | pdftotext) ─► kde_pdf.parse_kde_performance on KDE sheets
                                                                     ├ apc_dat.parse_per3 (ct0/cp0 from J=0 rows)
@@ -53,9 +56,9 @@ Module reference (`rotorforge_engine/catalog/`):
 | `ingest/merge.py` | `merge_candidates` (per-field best provenance by publisher rank and derivation; thrust tables concatenated; `source_conflict` on disagreement) | built (CAT-018) |
 | `ingest/measured.py` | `read_thrust_stand_csv`, `import_thrust_stand` (publisher class `measured_inhouse`, derivation `measured`, σ 3 %) | built (CAT-023) |
 | `ingest/image_table.py` | `transcribe_image` (Anthropic vision, model from `ROTORFORGE_VISION_MODEL`), `to_schema_tables` | built; **gated** on the API key (docs/18 GAT-008) |
-| `ingest/ecalc_playwright.py` | milestone-1 sketch, kept for its field mapping | superseded by `rotorforge_scrape.gated.ecalc`; **gated** (docs/18 GAT-007) |
-| `ingest/fetch.py` | `fetch_bytes` (descriptive user agent, 3 s pacing), `ingest_url`, `ingest_capture` | built; run live 2026-10-10 |
-| `ingest/cli.py` | `url` (access gate first), `file`, `validate`, `promote` (merge, then the gate), `audit` (licence), `nightly`, `listings`, `measured` | built; run live 2026-10-10 |
+| `ingest/fetch.py` | `ingest_capture` (capture + bytes → candidate through the HTML, PDF and `.dat` parsers); the network half (`fetch_bytes`, `ingest_url`) moved to `rotorforge_scrape.http` on 2026-10-10 (SCR-006) | built; the engine opens no socket |
+| `ingest/cli.py` | `url` (access gate, then points to `rotorforge_scrape.cli fetch`), `file`, `validate`, `promote` (merge, then the gate), `audit` (licence), `nightly`, `listings`, `measured` | built; run live 2026-10-10 |
+| (retired) `ingest/ecalc_playwright.py` | milestone-1 Playwright sketch | removed 2026-10-10; its field mapping and loop live in `rotorforge_scrape.gated.ecalc` (SCR-017), the live run **gated** (docs/18 GAT-007) |
 | `ingest/migrate_contractor.py` | contractor v9 JSON → unsourced candidates (72 components, 311 seller seeds, 72 workshop items) | built, run |
 
 ## 6.3 Promote rules
@@ -142,3 +145,20 @@ refuses for want of parts, as it should.
 - [x] CAT-022 Licence audit: list every component carrying a private_use or paid source; `Catalogue.public_view()` excludes them; `ingest audit` prints them — test: tests/test_catalogue_round.py::test_licence_audit_lists_private_use_and_paid_sources_and_public_view_excludes_them
 - [x] CAT-023 Measured-data import (thrust stand CSV: throttle, thrust, current, voltage, rpm, temperature) with publisher_class measured_inhouse — test: tests/test_catalogue_round.py::test_measured_thrust_stand_csv_imports_with_measured_uncertainty (σ 3 %)
 - [x] CAT-024 Access gate in `ingest url` / `file`: a host without a register row, or whose row says `prohibits_automation` or `unknown`, is refused without a recorded override — test: tests/test_catalogue_round.py::test_access_gate_refuses_unknown_and_prohibited_hosts_unless_overridden (refused, then accepted with the override; the CLI stops before fetching)
+
+### Candidate items for the next catalogue round (found 2026-10-10, not opened as boxes)
+
+The acquisition adapters (docs/17 round) met these parser gaps on real pages; the saved excerpts under
+`tests_scrape/fixtures/` are the test inputs. They become checklist items (CAT-025 onward) when the
+owner names this document for a round; until then the adapters' candidates carry the fields the parsers
+do read, the rest stays unverified, and `promote` holds what lacks a required field:
+
+1. `html_tables.spec_pairs` reads `Key: value` lines only inside `<li>` / `<p>`; UEESHOP sites (HQProp) put them in a `<div>` separated by `<br>` — fixture `hqprop.com/product_ethix-p2_excerpt.html` yields no field today; test to write: the eight pairs parse.
+2. Battery synonyms missing in `normalise.canonical_key`: "Cell Count", "Nominal Voltage", "Discharge Rating", "Output Connector", "Approx. Weight" (the `approx.` prefix defeats the weight match), and a four-cell header row read as two pairs — fixture `chinahobbyline.com/product_speedy-pizza-2200mah-6s_excerpt.html`; test: cells, C rating, connector and mass parse.
+3. Propeller size never lands in `diameter_in` / `pitch_in` / `blades`: `normalise_record` maps a size to an unconsumed `prop_size` key — every propeller publisher (HQProp, Gemfan, APC titles); test: "5x4.3x3" and "T36X3X3" parse to diameter, pitch and blades.
+4. Flight-controller prose: "Power Input: 3S - 6S Lipo" → cells (SpeedyBee), "16- PWM servo outputs" / "3 general purpose serial ports" / "STM32H7 cpus" in `board_page_facts` (ArduPilot), SERIAL0..7 lists counted, and `html_tables` mis-reading "Max input voltage … 0V to 10V" as cells and "32 Bit" as `io_a` (PX4) — fixtures under `speedybee.com/`, `ardupilot.org/`, `docs.px4.io/`; test: the named fields parse and the mis-reads are gone.
+5. A Betaflight `config.h` parser for the current `betaflight/config` repository (4.5+ boards); the adapter reads the archived `unified-targets` `.config` format today — test: a saved `config.h` yields outputs, UARTs, gyro, MCU.
+6. A UIUC propeller data parser (RPM / CT / CP columns, one file per propeller and speed; differs from APC PER3) so the `uiuc` adapter leaves placeholder — fixture to save from one volume page; test: static coefficients from a saved file.
+7. A Markdown spec route for GitBook documentation sites: Holybro serves every page as `<path>.md` (listed by `llms.txt`) while the HTML carries only the table of contents — fixture `docs.holybro.com/page_pixhawk-6c_nav_excerpt.html` shows the shell; save one `.md` page and parse its spec list; test: processor, IMUs, UARTs, mass from the Markdown.
+8. EMAX shop layouts: the per-KV table has the KV as the row key (one candidate per KV variant, not the first value), the thrust tables name the propeller in the `<h3>` above the table (`thrust_tables` drops groups without a propeller: 18 complete load-test tables on one page), and "Prop shaft: M5" is mis-mapped to the propeller range by the `prop` synonym prefix — fixture `shop.emaxmodel.com/product_ecoii-3210_excerpt.html`; test: KV per variant, 2 thrust tables with their propellers, no propeller range from the shaft.
+9. iFlight synonyms "Interphase Resistance" → `rm_ohm`, "Input Volts" → cells, "Max Watt" → `max_power_w`, and several KV variants on one page → one candidate per variant — fixture `shop.iflight.com/product_xing2-2207_excerpt.html`; test: the three fields parse and both KV variants are candidates.

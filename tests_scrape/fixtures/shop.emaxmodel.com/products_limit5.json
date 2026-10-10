@@ -1,0 +1,399 @@
+{
+ "products": [
+  {
+   "id": 9637699354882,
+   "title": "EMAX ECOII 3210 800KV 900KV 1050KV 1200KV Brushless Drone Motor for 8-10inch FPV RC Drone",
+   "handle": "emax-ecoii-3210-800kv-900kv-1050kv-1200kv-brushless-drone-motor-for-8-10inch-fpv-rc-drone",
+   "body_html": "<!--\n  SHOPIFY SEO SETTINGS (enter these in Search engine listing)\n  Page title: EMAX ECO II 3210 Motor \u2013 800 to 1200KV for 8\u201310\" Props | Emax USA\n  Meta description: Upgrade your long-range or heavy-lift build with the ECO II 3210. 4 KV options, 6\u20138S, 99g, 19\u00d719mm mount. Free US shipping at Emax USA.\n-->\n<!-- ECO II 3210 product description. Five infographic images are hosted on Shopify Files. -->\n<style>\n    .emx3210{--red:#ed2029;--black:#08090b;--panel:#101216;--line:#2b2d32;--muted:#aeb3bb;background:var(--black);color:#f7f7f8;font:16px/1.55 Arial,Helvetica,sans-serif;border:1px solid #24",
+   "published_at": "2026-09-18T00:44:04-07:00",
+   "created_at": "2026-09-18T00:31:47-07:00",
+   "updated_at": "2026-10-10T01:24:55-07:00",
+   "vendor": "Emax",
+   "product_type": "Motor",
+   "tags": [],
+   "variants": [
+    {
+     "id": 48520907718914,
+     "title": "800KV",
+     "option1": "800KV",
+     "option2": null,
+     "option3": null,
+     "sku": "0101096182",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": false,
+     "price": "75.44",
+     "grams": 300,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 9637699354882,
+     "created_at": "2026-09-18T00:36:26-07:00",
+     "updated_at": "2026-10-10T01:24:55-07:00"
+    },
+    {
+     "id": 48520907751682,
+     "title": "900KV",
+     "option1": "900KV",
+     "option2": null,
+     "option3": null,
+     "sku": "0101096183",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": false,
+     "price": "75.44",
+     "grams": 300,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 9637699354882,
+     "created_at": "2026-09-18T00:36:26-07:00",
+     "updated_at": "2026-10-10T01:24:55-07:00"
+    },
+    {
+     "id": 48520907784450,
+     "title": "1050KV",
+     "option1": "1050KV",
+     "option2": null,
+     "option3": null,
+     "sku": "0101096184",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": false,
+     "price": "75.44",
+     "grams": 300,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 9637699354882,
+     "created_at": "2026-09-18T00:36:26-07:00",
+     "updated_at": "2026-10-10T01:24:55-07:00"
+    },
+    {
+     "id": 48520907817218,
+     "title": "1200KV",
+     "option1": "1200KV",
+     "option2": null,
+     "option3": null,
+     "sku": "0101096185",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": false,
+     "price": "75.44",
+     "grams": 300,
+     "compare_at_price": null,
+     "position": 4,
+     "product_id": 9637699354882,
+     "created_at": "2026-09-18T00:36:26-07:00",
+     "updated_at": "2026-10-10T01:24:55-07:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 48888597741826,
+     "created_at": "2026-09-18T00:26:22-07:00",
+     "position": 1,
+     "updated_at": "2026-09-18T00:26:24-07:00",
+     "product_id": 9637699354882,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0469/7358/3518/files/1_d9f48735-e7e4-45f8-8d16-0117f3b0fd40.png?v=1789716384",
+     "width": 1254,
+     "height": 1254
+    }
+   ],
+   "options": [
+    {
+     "name": "KV",
+     "position": 1,
+     "values": [
+      "800KV",
+      "900KV",
+      "1050KV",
+      "1200KV"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 9637525750018,
+   "title": "EMAX ECOII 3214 450KV 800KV 900KV 1050KV Brushless Drone Motor for 9-10inch FPV RC Drone",
+   "handle": "emax-eco-ii-3214-brushless-motor",
+   "body_html": "<!--\n  SHOPIFY SEO SETTINGS\n  Product: EMAX ECO II 3214 Brushless Motor\n  Note: Product Description below is preserved exactly from the supplied HTML.\n-->\n<p>\u00a0</p>\n<!-- ECO II 3214 Shopify description: all five graphic src URLs point to verified Shopify Files uploads. -->\n<style>\n    .emx3214{--red:#ed2029;--black:#08090b;--panel:#101216;--line:#2b2d32;--muted:#aeb3bb;background:var(--black);color:#f7f7f8;font:16px/1.55 Arial,Helvetica,sans-serif;border:1px solid #24262b;overflow:hidden;isolation:isolate}\n    .emx3214 *{box-sizing:border-box}.emx3214 img{display:block;max-width:100%;height:aut",
+   "published_at": "2026-09-17T23:35:47-07:00",
+   "created_at": "2026-09-17T23:27:37-07:00",
+   "updated_at": "2026-10-10T01:24:55-07:00",
+   "vendor": "Emax",
+   "product_type": "Motor",
+   "tags": [],
+   "variants": [
+    {
+     "id": 48520129478914,
+     "title": "450KV",
+     "option1": "450KV",
+     "option2": null,
+     "option3": null,
+     "sku": "0101096186",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": false,
+     "price": "90.84",
+     "grams": 300,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 9637525750018,
+     "created_at": "2026-09-17T23:27:37-07:00",
+     "updated_at": "2026-10-10T01:24:55-07:00"
+    },
+    {
+     "id": 48520129511682,
+     "title": "800KV",
+     "option1": "800KV",
+     "option2": null,
+     "option3": null,
+     "sku": "0101096187",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": false,
+     "price": "90.84",
+     "grams": 300,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 9637525750018,
+     "created_at": "2026-09-17T23:27:37-07:00",
+     "updated_at": "2026-10-10T01:24:55-07:00"
+    },
+    {
+     "id": 48520129544450,
+     "title": "900KV",
+     "option1": "900KV",
+     "option2": null,
+     "option3": null,
+     "sku": "0101096188",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": false,
+     "price": "90.84",
+     "grams": 300,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 9637525750018,
+     "created_at": "2026-09-17T23:27:37-07:00",
+     "updated_at": "2026-10-10T01:24:55-07:00"
+    },
+    {
+     "id": 48520129577218,
+     "title": "1050KV",
+     "option1": "1050KV",
+     "option2": null,
+     "option3": null,
+     "sku": "0101096189",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": false,
+     "price": "90.84",
+     "grams": 300,
+     "compare_at_price": null,
+     "position": 4,
+     "product_id": 9637525750018,
+     "created_at": "2026-09-17T23:27:37-07:00",
+     "updated_at": "2026-10-10T01:24:55-07:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 48887372251394,
+     "created_at": "2026-09-17T23:16:04-07:00",
+     "position": 1,
+     "updated_at": "2026-09-17T23:16:06-07:00",
+     "product_id": 9637525750018,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0469/7358/3518/files/1_3aea2d6c-d0f2-4a7e-9a14-a4a705ada87a.png?v=1789712166",
+     "width": 1254,
+     "height": 1254
+    }
+   ],
+   "options": [
+    {
+     "name": "KV",
+     "position": 1,
+     "values": [
+      "450KV",
+      "800KV",
+      "900KV",
+      "1050KV"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 9634794995970,
+   "title": "EMAX 1S 270mAh HV EM2.0 LiPo Battery",
+   "handle": "emax-1s-270mah-hv-em2-0-lipo-battery",
+   "body_html": "<h2>1S 270mAh HV EM2.0 LiPo Battery</h2>\n<p>The go-to pack for ultralight whoop builds and indoor micro FPV flying. The <strong>EMAX 1S 270mAh HV LiPo Battery</strong> with EM2.0 connector is purpose-built for the fast, nimble flying style of indoor whoops \u2014 where low weight means snappier response, tighter gaps, and more fun in small spaces. High-voltage chemistry squeezes every bit of performance out of your 1S build without adding a single unnecessary gram.</p>\n<ul>\n<li>270mAh capacity \u2014 ideal for ultralight whoop and indoor micro FPV builds where weight is everything</li>\n<li>High-voltage ",
+   "published_at": "2026-09-16T20:05:14-07:00",
+   "created_at": "2026-09-16T20:05:13-07:00",
+   "updated_at": "2026-10-10T01:24:55-07:00",
+   "vendor": "Emax",
+   "product_type": "",
+   "tags": [],
+   "variants": [
+    {
+     "id": 48512953155842,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": "0112012047",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": false,
+     "price": "7.53",
+     "grams": 200,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 9634794995970,
+     "created_at": "2026-09-16T20:05:13-07:00",
+     "updated_at": "2026-10-10T01:24:55-07:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 48862567727362,
+     "created_at": "2026-09-16T20:02:35-07:00",
+     "position": 1,
+     "updated_at": "2026-09-16T20:02:37-07:00",
+     "product_id": 9634794995970,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0469/7358/3518/files/270mah_fc495688-e177-41ee-a727-d7cc8c09b410.png?v=1789614157",
+     "width": 1254,
+     "height": 1254
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 9628943352066,
+   "title": "EMAX 1S  EM2.0 300mAh HV LiPo Battery 75C 3.8V",
+   "handle": "emax-1s-em2-0-lipo-300mah-75c-3-8v",
+   "body_html": "<h2>1S 300mAh HV EM2.0 LiPo Battery</h2>\n<p>A little more capacity for a little more air time \u2014 without giving up the lightweight feel that makes indoor whoop flying so addictive. The<span>\u00a0</span><strong>EMAX 1S 300mAh HV LiPo Battery</strong><span>\u00a0</span>with EM2.0 connector is a favorite among whoop pilots who want slightly longer sessions in the living room, basement, or gym without noticeably weighing down their build. High-voltage chemistry keeps the punch sharp from the first throttle input to the last.</p>\n<ul>\n<li>300mAh capacity \u2014 more flight time than the 270mAh with a minimal weig",
+   "published_at": "2026-09-16T20:01:16-07:00",
+   "created_at": "2026-09-14T02:45:45-07:00",
+   "updated_at": "2026-10-10T01:24:55-07:00",
+   "vendor": "Emax",
+   "product_type": "",
+   "tags": [],
+   "variants": [
+    {
+     "id": 48493014221058,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": "0112012049",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": false,
+     "price": "7.53",
+     "grams": 200,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 9628943352066,
+     "created_at": "2026-09-14T02:45:45-07:00",
+     "updated_at": "2026-10-10T01:24:55-07:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 48823178756354,
+     "created_at": "2026-09-14T02:33:08-07:00",
+     "position": 1,
+     "updated_at": "2026-09-14T02:33:10-07:00",
+     "product_id": 9628943352066,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0469/7358/3518/files/300.png?v=1789378390",
+     "width": 1254,
+     "height": 1254
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 9624451875074,
+   "title": "EMAX E3 Series 0702-35000KV Brushless Motors",
+   "handle": "emax-e3-series-0702b-35000kv-brushless-motors",
+   "body_html": "<h4 class=\"MsoNormal\">\n<b><span>Built Tough. Power and Response.</span></b><b><span></span></b>\n</h4>\n<h4 class=\"MsoNormal\">\n<span>\u00a0Meet the Emax </span><span><span style=\"font-family: Calibri;\">E3</span></span><span>\u00a0Series Brushless Motor \u2014 a precision-engineered FPV motor built for pilots who want robust durability without giving up sharp throttle response and consistent power.</span><span></span>\n</h4>\n<h4 class=\"MsoNormal\">\n<span>Whether you're ripping race gates, executing freestyle maneuvers, or pushing cinematic FPV, the </span><span><span style=\"font-family: Calibri;\">E3 </span></span",
+   "published_at": "2026-09-14T18:54:43-07:00",
+   "created_at": "2026-09-11T01:24:36-07:00",
+   "updated_at": "2026-10-10T01:24:55-07:00",
+   "vendor": "Emax",
+   "product_type": "",
+   "tags": [],
+   "variants": [
+    {
+     "id": 48477666345218,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": "0101096168",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "18.46",
+     "grams": 300,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 9624451875074,
+     "created_at": "2026-09-11T01:24:36-07:00",
+     "updated_at": "2026-10-10T01:24:55-07:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 48793395593474,
+     "created_at": "2026-09-11T01:23:40-07:00",
+     "position": 1,
+     "updated_at": "2026-09-11T01:23:42-07:00",
+     "product_id": 9624451875074,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0469/7358/3518/files/1_01171f4c-791a-44cb-81e6-4f8a5b3b9025.png?v=1789115022",
+     "width": 1254,
+     "height": 1254
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  }
+ ]
+}

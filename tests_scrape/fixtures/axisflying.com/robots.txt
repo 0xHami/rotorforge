@@ -1,0 +1,7 @@
+
+User-agent: *
+Disallow: /ajax/
+Disallow: /cdn-cgi/
+Disallow: /v-code/
+
+Sitemap: https://www.axisflying.com/www-axisflying-com-sitemap.xml

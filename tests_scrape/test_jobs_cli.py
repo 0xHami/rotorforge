@@ -1,0 +1,202 @@
+"""Jobs, status and the CLI (SCR-029..034) on the fake session: discovery fills the frontier from products.json and an index
+page, refresh_specs fetches what is due with conditional GET and writes candidates, refresh_listings matches the KDE store
+against the sourced catalogue, refresh_fx saves the day's rates, status reports it all, and the CLI never fetches without
+being asked."""
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+from rotorforge_engine.catalog.ingest.base import read_candidates
+from rotorforge_scrape import cli, jobs
+from rotorforge_scrape.frontier import Frontier
+from rotorforge_scrape.status import render, status
+
+from .fakes import FIXTURES, FakeSession, fixture_bytes, fixture_text, make_runtime, settings_for
+
+KDE_PRODUCT = "https://www.kdedirect.com/products/kde6213xf-108"
+PJ1 = "https://www.kdedirect.com/products.json?limit=250&page=1"
+APC_INDEX = "https://www.apcprop.com/technical-information/performance-data/"
+NOW = datetime(2026, 10, 10, 23, 0, tzinfo=UTC)
+
+
+def kde_session() -> FakeSession:
+    s = FakeSession()
+    s.add(PJ1, 200, fixture_bytes("kdedirect.com", "products_limit3.json"), "application/json")
+    s.add(KDE_PRODUCT, 200, fixture_text("kdedirect.com", "product_kde6213xf-108_excerpt.html"), ETag='"v1"')
+    s.add(APC_INDEX, 200, fixture_text("apcprop.com", "performance-data_excerpt.html"))
+    s.add("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", 200, fixture_bytes("ecb.europa.eu", "eurofxref-daily.xml"), "text/xml")
+    return s
+
+
+def test_discover_files_products_and_dat_links(tmp_path):
+    sess = kde_session()
+    rt = make_runtime(tmp_path, sess, NOW)
+    rep = jobs.discover("kde", rt=rt)
+    assert rep["added"] == 3 and rep["frontier"]["discovered"] == 3 and rep["errors"] == []
+    fr = Frontier(rt.settings.frontier_dir, "kde")
+    assert fr.records[KDE_PRODUCT].meta["category"] == "motor" and fr.records[KDE_PRODUCT].meta["mpn"] == "KDE6213XF-108" and fr.records[KDE_PRODUCT].kind == "product"
+    assert fr.records["https://www.kdedirect.com/products/kdecan-kit-v2"].meta["category"] is None if "https://www.kdedirect.com/products/kdecan-kit-v2" in fr.records else True
+    assert sess.urls() == [PJ1]  # fewer than 250 products: one page, no second request
+    rep = jobs.discover("apc", rt=rt)
+    assert rep["added"] > 50 and all(r.kind == "dat" and r.meta["category"] == "propeller" and r.parent_url == APC_INDEX for r in Frontier(rt.settings.frontier_dir, "apc").records.values())
+    rep = jobs.discover("racedayquads", rt=rt)
+    assert rep["added"] == 0 and "gated" in rep["skipped"] and not any("racedayquads" in u for u in sess.urls())
+    assert jobs.discover("kde", rt=rt, dry_run=True)["skipped"].startswith("dry run")
+    with pytest.raises(KeyError):
+        jobs.discover("nope", rt=rt)
+
+
+def test_refresh_specs_conditional_get_candidates_and_linked_pdfs(tmp_path):
+    sess = kde_session()
+    rt = make_runtime(tmp_path, sess, NOW)
+    jobs.discover("kde", rt=rt)
+    plan = jobs.refresh_specs("kde", rt=rt, dry_run=True)
+    assert plan["due"] == 3 and KDE_PRODUCT in plan["would_fetch"]
+    rep = jobs.refresh_specs("kde", rt=rt)
+    assert rep["fetched"] == 1 and rep["gone"] == 2 and rep["candidates"] == 1 and rep["linked"] >= 1 and rep["blocked"] == 0
+    fr = Frontier(rt.settings.frontier_dir, "kde")
+    assert fr.records[KDE_PRODUCT].status == "fetched" and fr.records[KDE_PRODUCT].etag == '"v1"' and fr.records[KDE_PRODUCT].content_sha
+    pdfs = [r for r in fr.records.values() if r.kind == "pdf"]
+    assert pdfs and all(r.parent_url == KDE_PRODUCT and r.meta["mpn"] == "KDE6213XF-108" and "cdn.shopify.com" in r.url for r in pdfs)
+    sources, comps = read_candidates(rep["candidates_file"])
+    assert len(comps) == 1 and comps[0]["mpn"] == "KDE6213XF-108" and len(sources) == 1 and sources[0].terms.value == "silent"
+    text = Path(rep["candidates_file"]).read_text()
+    assert '"kv": 108' in text
+    # the linked datasheets are now due themselves (SCR-018); the fake CDN answers 404, so they are marked gone and nothing is left due
+    second = jobs.refresh_specs("kde", rt=rt)
+    assert second["due"] == rep["linked"] and second["gone"] == rep["linked"] and all("cdn.shopify.com" in u for u in sess.urls()[-rep["linked"]:])
+    assert jobs.refresh_specs("kde", rt=rt)["due"] == 0
+    # a month later the ETag round-trips and 304 means unchanged
+    sess.add(KDE_PRODUCT, 304, b"", ETag='"v1"')
+    rt.now = NOW + timedelta(days=31)
+    rep = jobs.refresh_specs("kde", rt=rt)
+    assert rep["unchanged"] == 1 and sess.calls[-1][1]["If-None-Match"] == '"v1"'
+    assert Frontier(rt.settings.frontier_dir, "kde").records[KDE_PRODUCT].note == "unchanged"
+
+
+def test_refresh_specs_stops_the_host_on_a_block(tmp_path):
+    sess = kde_session()
+    sess.add(KDE_PRODUCT, 200, "<html><head><title>Just a moment...</title></head><body><script src='/cdn-cgi/challenge-platform/h/b/x'></script></body></html>")
+    rt = make_runtime(tmp_path, sess, NOW)
+    jobs.discover("kde", rt=rt)
+    rep = jobs.refresh_specs("kde", rt=rt)
+    assert rep["blocked"] == 1 and rep["fetched"] == 0 and "challenge" in rep["errors"][0]
+    fr = Frontier(rt.settings.frontier_dir, "kde")
+    # due URLs are visited in order (kde-125uvc-usa → 404, kde6213xf-108 → block); the run stops there and kdecan-kit-v2 is never requested
+    assert sum(1 for r in fr.records.values() if r.status == "blocked") == 1 and len([u for u in sess.urls() if "/products/" in u]) == 2
+    assert fr.records["https://www.kdedirect.com/products/kdecan-kit-v2"].status == "discovered" and not any("kdecan" in u for u in sess.urls())
+
+
+def test_refresh_listings_matches_the_kde_store_against_the_sourced_catalogue(tmp_path):
+    sess = kde_session()
+    rt = make_runtime(tmp_path, sess, NOW)
+    plan = jobs.refresh_listings(dry_run=True, rt=rt)
+    assert any(s["store"] == "kde_store" and s["would_fetch"] == PJ1 for s in plan["stores"]) and sess.calls == []
+    assert {s["store"] for s in plan["skipped"]} >= {"racedayquads", "newbeedrone", "rotorriot", "pyrodrone"}
+    rep = jobs.refresh_listings(store="kde_store", rt=rt)
+    store_rep = rep["stores"][0]
+    assert store_rep["pages"] == 1 and store_rep["attached"] >= 1 and store_rep["unmatched"] >= 1 and store_rep["errors"] == [] and rep["written"] == store_rep["attached"]
+    latest = (rt.settings.listings_dir / "listings_latest.jsonl").read_text().splitlines()
+    rows = [json.loads(l) for l in latest]
+    motor = next(r for r in rows if r["sku"] == "KDE6213XF-108")
+    assert motor["store"] == "kde_store" and motor["price_usd"] > 0 and motor["match_method"] == "brand_mpn" and motor["fx_rate"] == 1.0 and motor["component_id"].startswith("RF-MOT-")
+    assert (rt.settings.listings_dir / "listings_unmatched.jsonl").exists()
+    assert Frontier(rt.settings.frontier_dir, "kde_store").records[PJ1].status == "fetched"
+    again = jobs.refresh_listings(store="kde_store", rt=rt)
+    assert again["skipped"][0]["why"].startswith("not due until")
+    forced = jobs.refresh_listings(store="kde_store", rt=rt, force=True)
+    assert forced["stores"][0]["pages"] == 1
+    assert "error" in jobs.refresh_listings(store="nope", rt=rt)
+    assert jobs.refresh_listings(store="racedayquads", rt=rt)["skipped"][0]["why"].startswith("gated") and not any("racedayquads" in u for u in sess.urls())
+
+
+def test_refresh_fx_saves_the_days_table(tmp_path):
+    sess = kde_session()
+    rt = make_runtime(tmp_path, sess, NOW)
+    assert jobs.refresh_fx(dry_run=True, rt=rt)["would_fetch"].endswith("eurofxref-daily.xml") and sess.calls == []
+    rep = jobs.refresh_fx(rt=rt)
+    assert rep["date"] == "2026-10-09" and rep["usd_per_eur"] == 1.1206 and Path(rep["path"]).exists() and rep["currencies"] == 30  # 29 quoted currencies plus EUR itself
+    bad = make_runtime(tmp_path / "b", sess, NOW, fx_source="openexchangerates")
+    assert "not supported" in jobs.refresh_fx(rt=bad)["error"]
+    assert jobs.hot_component_ids(rt.settings) == set()  # no database configured: weekly cadence for everything
+
+
+def test_status_report_and_render(tmp_path):
+    sess = kde_session()
+    rt = make_runtime(tmp_path, sess, NOW)
+    jobs.discover("kde", rt=rt)
+    jobs.refresh_specs("kde", rt=rt)
+    jobs.refresh_fx(rt=rt)
+    rep = status(rt.settings, NOW)
+    kde = next(s for s in rep["sources"] if s["source"] == "kde")
+    assert kde["frontier"]["fetched"] == 1 and kde["frontier"]["gone"] == 2 and kde["captures"]["www.kdedirect.com"]["fetches"] >= 2 and kde["status"] == "built"
+    assert rep["fx"]["date"] == "2026-10-09" and rep["candidates"]["files"] == 1 and rep["window"]["hours"] == "22-06"
+    assert {p["host"] for p in rep["paid_sources"]} >= {"ecalc.ch", "amazon.com"} and "racedayquads.com" in rep["refused_hosts"] and "getfpv.com" in rep["refused_hosts"]
+    assert rep["paid_calls"] == [] and isinstance(rep["gated"], dict | list)
+    text = render(rep)
+    assert "paid sources" in text and "kde" in text and "ecalc.ch" in text and "refused until the owner acts" in text
+
+
+def test_cli_commands_that_never_fetch(tmp_path, capsys, monkeypatch):
+    assert cli.main(["sources"]) == 0 and "kde_store" in capsys.readouterr().out
+    assert cli.main(["robots", "--host", "www.kdedirect.com", "--file", str(FIXTURES / "kdedirect.com" / "robots.txt"), "--url", "https://www.kdedirect.com/checkout", "--url", KDE_PRODUCT]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["verdicts"]["https://www.kdedirect.com/checkout"] == "disallowed" and out["verdicts"][KDE_PRODUCT] == "allowed"
+    assert cli.main(["match", "--title", "KDE6213XF-108 Brushless Motor for Heavy-Lift", "--brand", "KDE Direct", "--sku", "KDE6213XF-108"]) == 0
+    assert json.loads(capsys.readouterr().out)["method"] == "brand_mpn"
+    assert cli.main(["match", "--title", "Nothing like a part"]) == 1
+    capsys.readouterr()
+    # refused by the register before any socket (the conftest blocks sockets: a fetch attempt would raise, not return 2)
+    assert cli.main(["fetch", "--url", "https://nowhere.example/x", "--category", "motor", "--brand", "x", "--mpn", "y", "--publisher", "x", "--out", str(tmp_path / "o.json")]) == 2
+    assert "refused" in capsys.readouterr().out and not (tmp_path / "o.json").exists()
+    for var, val in (("RAW_DIR", tmp_path / "raw"), ("FRONTIER_DIR", tmp_path / "frontier"), ("LISTINGS_DIR", tmp_path / "listings"), ("FX_DIR", tmp_path / "fx"), ("CANDIDATES_DIR", tmp_path / "cand"), ("STATUS_DIR", tmp_path / "rep")):
+        monkeypatch.setenv(var, str(val))
+    assert cli.main(["status"]) == 0 and "acquisition status" in capsys.readouterr().out
+    assert cli.main(["status", "--json"]) == 0 and json.loads(capsys.readouterr().out)["listings"]["latest"] == 0
+    assert cli.main(["listings", "--dry-run"]) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan["dry_run"] and any(s["store"] == "kde_store" for s in plan["stores"]) and not (tmp_path / "listings").exists()
+    assert cli.main(["discover", "--source", "racedayquads", "--dry-run"]) == 0 and cli.main(["fx", "--dry-run"]) == 0
+    assert cli.main(["specs", "--source", "kde", "--dry-run"]) == 0
+
+
+def test_refresh_specs_uses_the_browser_route_for_javascript_pages(tmp_path):
+    """An adapter with route=browser is fetched through the browser session behind the same register, robots and pacing (SCR-005):
+    the rendered DOM is the capture, parsed like any page; a challenge page stops the host."""
+    from rotorforge_engine.schema.provenance import AccessRoute
+    from rotorforge_scrape.adapters import REGISTRY, register
+    from rotorforge_scrape.adapters.base import SourceAdapter
+    from rotorforge_scrape.browser import FakeBrowser
+
+    challenge = "https://www.kdedirect.com/products/challenge"
+    register(SourceAdapter(name="kde_browser_test", hosts=("kdedirect.com",), publisher="KDE Direct", kind="manufacturer", route=AccessRoute.BROWSER, brand="KDE Direct",
+                           product_url_patterns=(r"kdedirect\.com/products/",), wait_for="table", status="built", seeds=()))
+    try:
+        rt = make_runtime(tmp_path, FakeSession(), NOW)
+        rt.browser = FakeBrowser({KDE_PRODUCT: (fixture_text("kdedirect.com", "product_kde6213xf-108_excerpt.html"), "KDE6213XF-108 | KDE Direct", 200),
+                                  challenge: ("<html><head><title>Just a moment...</title></head><body></body></html>", "Just a moment...", 200)})
+        fr = Frontier(rt.settings.frontier_dir, "kde_browser_test")
+        fr.add(KDE_PRODUCT, "product", meta={"category": "motor", "mpn": "KDE6213XF-108", "title": "KDE6213XF-108"})
+        fr.save()
+        rep = jobs.refresh_specs("kde_browser_test", rt=rt)
+        assert rep["fetched"] == 1 and rep["candidates"] == 1 and rep["blocked"] == 0 and rt.browser.visited == [KDE_PRODUCT]
+        assert rt.fetcher.log[-1]["action"] == "browser" and rt.fetcher.pacer.state("www.kdedirect.com").requests == 1
+        sources, comps = read_candidates(rep["candidates_file"])
+        assert comps[0]["mpn"] == "KDE6213XF-108" and comps[0]["kv"] == 108 and comps[0]["capture"]["path"].startswith(str(tmp_path / "raw" / "www.kdedirect.com"))
+        fr = Frontier(rt.settings.frontier_dir, "kde_browser_test")
+        fr.add(challenge, "product", meta={"category": "motor", "mpn": "X"})
+        fr.save()
+        rep = jobs.refresh_specs("kde_browser_test", rt=rt)
+        assert rep["blocked"] == 1 and Frontier(rt.settings.frontier_dir, "kde_browser_test").records[challenge].status == "blocked"
+        assert rt.fetcher.pacer.state("www.kdedirect.com").blocked
+    finally:
+        REGISTRY.pop("kde_browser_test", None)
+
+
+def test_window_and_settings_are_reported(tmp_path):
+    s = settings_for(tmp_path)
+    assert s.in_window(datetime(2026, 10, 10, 23, 0)) and not s.in_window(datetime(2026, 10, 10, 12, 0))

@@ -1,0 +1,11 @@
+# Nightly at 02:00 local (docs/14 DEP-006). Persistent: a missed run (box off) happens at the next boot.
+[Unit]
+Description=Nightly Rotorforge catalogue validation at 02:00
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

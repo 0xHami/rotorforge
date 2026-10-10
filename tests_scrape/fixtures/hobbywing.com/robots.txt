@@ -1,0 +1,6 @@
+User-agent: *
+Allow:
+Disallow: /en/buy/*
+Disallow: /fwadmin/
+Disallow: /en/fwadmin/
+Disallow: /en/contact/buy/*

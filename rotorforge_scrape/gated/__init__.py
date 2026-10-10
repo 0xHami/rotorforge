@@ -65,11 +65,13 @@ REGISTRY: tuple[GatedSource, ...] = (
         manual_steps=("Create an account at https://www.ecalc.ch and buy the membership (the price is on their membership page).",
                       "Put ECALC_USER and ECALC_PASSWORD in the .env of the machine that runs the acquisition layer (never in the repo).",
                       "Open xcopterCalc once by hand, logged in, and confirm the dropdown and field selectors in ecalc.py match the page (they change).",
-                      "Run `python -m rotorforge_scrape.gated status` and then the ecalc reader; the records carry licence private_use.",
+                      ("Run `python -m rotorforge_scrape.gated status`, then the reader headed once (`ecalc.read_motor_database(out, manufacturers=[...])`: "
+                       "it opens Chrome through undetected-chromedriver, waits for your login, and reads only the motors you list); the records carry licence private_use."),
                       "For a public Rotorforge, ask eCalc for a commercial contract first; until then `Catalogue.public_view()` drops these records."),
-        blocked_items=("SCR-017", "CAT-013", "PHY-004"),
-        notes="eCalc has no export and no API: the reader drives the calculator UI under the owner's login, one part at a time, politely; the "
-              "sign-up page's 'extensive use' clause means the reader fetches the motors Rotorforge needs (targeted lists), not all 15,000 parts.",
+        blocked_items=("CAT-013", "PHY-004"),
+        notes="eCalc has no export and no API: the reader (SCR-017, built on the browser interface and tested on a fake calculator page) drives the "
+              "calculator UI under the owner's login, one part at a time, politely; the sign-up page's 'extensive use' clause means it refuses to run "
+              "without a targeted list of manufacturers or motors, never all 15,000 parts.",
     ),
     GatedSource(
         key="anthropic_vision", name="Anthropic API (vision transcription of image-only tables)", module="anthropic_vision",

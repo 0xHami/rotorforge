@@ -48,7 +48,7 @@ def test_all_gates_closed_without_env_and_status_says_so():
     rows = status()
     assert all(not r["configured"] for r in rows) and all(r["missing_env"] for r in rows)
     blocked = blocked_items()
-    assert {"SCR-017", "CAT-013", "PHY-004", "CAT-012", "SCR-024", "SCR-016", "CAT-015"} <= set(blocked)
+    assert {"CAT-013", "PHY-004", "CAT-012", "SCR-024", "SCR-016", "CAT-015"} <= set(blocked) and "SCR-017" not in blocked  # the reader is built; its live run is CAT-013
     assert blocked["SCR-024"] == ["amazon_paapi", "keepa", "aliexpress"] and blocked["SCR-016"] == ["tyto", "mqtb"]
 
 
@@ -56,7 +56,7 @@ def test_require_names_the_plan_the_steps_and_the_missing_variables():
     with pytest.raises(GatedSourceError) as e:
         require("ecalc")
     msg = str(e.value)
-    assert "membership" in msg and "ECALC_USER" in msg and "SCR-017" in msg and "docs/18" in msg and "1." in msg
+    assert "membership" in msg and "ECALC_USER" in msg and "CAT-013" in msg and "docs/18" in msg and "1." in msg
     with pytest.raises(KeyError):
         get("nope")
 
@@ -79,8 +79,10 @@ def test_placeholders_refuse_closed_gates_and_name_their_item_when_open(tmp_path
     assert "or, without the sales rule" in str(pytest.raises(GatedSourceError, amazon.route).value)
     # with the variables set, each placeholder stops at NotImplementedError carrying the checklist id
     open_env = {v: "x" for g in REGISTRY for v in g.env_vars}
-    with pytest.raises(NotImplementedError, match="SCR-017"):
-        ecalc.read_motor_database(tmp_path / "e.json", env=open_env)
+    with pytest.raises(RuntimeError, match="headed"):  # the reader is built (SCR-017): with the gate open it asks for a headed first login, never starts headless
+        ecalc.read_motor_database(tmp_path / "e.json", env=open_env, headed=False, manufacturers=["KDE Direct"])
+    with pytest.raises(NotImplementedError, match="CAT-013"):
+        ecalc.read_battery_database(tmp_path / "b.json", env=open_env)
     with pytest.raises(NotImplementedError, match="SCR-024"):
         aliexpress.fetch_listing("1", "RF-MOT-X", env=open_env)
     assert amazon.route(open_env) == "paapi" and amazon.route({"KEEPA_API_KEY": "k"}) == "keepa"

@@ -128,6 +128,8 @@ def test_access_gate_refuses_unknown_and_prohibited_hosts_unless_overridden(tmp_
                            "override": {"by": "owner", "date": "2026-10-10", "reason": "permission by email"}}]}
     (tmp_path / "reg.json").write_text(json.dumps(override))
     assert check_access("https://unread.example/motors", load_register(tmp_path / "reg.json")).override["by"] == "owner"
-    # the CLI refuses before fetching
+    # the engine CLI refuses before anything else and never fetches; a permitted host is pointed to the acquisition CLI (SCR-006)
     rc = ingest_main(["url", "--url", "https://unknown-maker.example/motor", "--category", "motor", "--brand", "x", "--mpn", "y", "--publisher", "x", "--out", str(tmp_path / "o.json")])
+    assert rc == 2 and not (tmp_path / "o.json").exists()
+    rc = ingest_main(["url", "--url", "https://www.kdedirect.com/products/kde6213xf-108", "--category", "motor", "--brand", "KDE Direct", "--mpn", "KDE6213XF-108", "--publisher", "KDE Direct", "--out", str(tmp_path / "o.json")])
     assert rc == 2 and not (tmp_path / "o.json").exists()

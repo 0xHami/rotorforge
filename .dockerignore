@@ -1,0 +1,40 @@
+# Build context for the Rotorforge API image (Dockerfile, docs/14_DEPLOYMENT.md DEP-001).
+# The Dockerfile COPYs named paths only; this file keeps the context small (the venv, node_modules and the
+# type-checker cache are hundreds of MB) and keeps secrets, databases and raw captures out of the image.
+.git
+.github
+.venv
+venv
+env
+**/node_modules
+**/__pycache__
+**/*.py[cod]
+*.egg-info
+.pytest_cache
+.hypothesis
+.mypy_cache
+.ruff_cache
+.coverage
+.coverage.*
+htmlcov
+coverage.xml
+.claude
+.vscode
+.idea
+# the front-end assets are built by the image's own node stage, never taken from the host
+rotorforge_web/static
+.vite
+# verbatim captures (large; synced between machines, never shipped in an image) and local databases
+catalog_data/raw
+*.db
+*.sqlite
+*.sqlite3
+# secrets and local configuration
+.env
+.env.*
+!.env.example
+# test artefacts and documentation are not runtime files (tests/fixtures is copied: the api falls back to the synthetic catalogue)
+tests_web/artifacts
+docs
+*.log
+visual_demo.html

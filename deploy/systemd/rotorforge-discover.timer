@@ -1,0 +1,12 @@
+# Weekly, Sunday 22:30 local, inside the acquisition window (SCRAPE_WINDOW, default 22-06): sitemaps are refreshed weekly
+# and category / index pages monthly by the frontier's cadence (docs/17 §17.6); the timer only starts the pass.
+[Unit]
+Description=Weekly Rotorforge source discovery inside the scrape window
+
+[Timer]
+OnCalendar=Sun *-*-* 22:30:00
+Persistent=false
+RandomizedDelaySec=30min
+
+[Install]
+WantedBy=timers.target

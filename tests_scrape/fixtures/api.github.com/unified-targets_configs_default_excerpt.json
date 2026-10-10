@@ -1,0 +1,306 @@
+[
+ {
+  "name": "AFNG-ALIENFLIGHTF4.config",
+  "path": "configs/default/AFNG-ALIENFLIGHTF4.config",
+  "sha": "7051959b9a1210075b1f8b8dd36d809d071ed74a",
+  "size": 3364,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AFNG-ALIENFLIGHTF4.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AFNG-ALIENFLIGHTF4.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/7051959b9a1210075b1f8b8dd36d809d071ed74a",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AFNG-ALIENFLIGHTF4.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AFNG-ALIENFLIGHTF4.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/7051959b9a1210075b1f8b8dd36d809d071ed74a",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AFNG-ALIENFLIGHTF4.config"
+  }
+ },
+ {
+  "name": "AFNG-ALIENFLIGHTNGF7.config",
+  "path": "configs/default/AFNG-ALIENFLIGHTNGF7.config",
+  "sha": "d5d6ac3a455a573f5c37925c5cb3c696f9e8a6b3",
+  "size": 3440,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AFNG-ALIENFLIGHTNGF7.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AFNG-ALIENFLIGHTNGF7.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/d5d6ac3a455a573f5c37925c5cb3c696f9e8a6b3",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AFNG-ALIENFLIGHTNGF7.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AFNG-ALIENFLIGHTNGF7.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/d5d6ac3a455a573f5c37925c5cb3c696f9e8a6b3",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AFNG-ALIENFLIGHTNGF7.config"
+  }
+ },
+ {
+  "name": "AFNG-ALIENFLIGHTNGF7_DUAL.config",
+  "path": "configs/default/AFNG-ALIENFLIGHTNGF7_DUAL.config",
+  "sha": "7bfbbb787d6014ad7508b4457967f5d6a90c51a0",
+  "size": 3160,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AFNG-ALIENFLIGHTNGF7_DUAL.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AFNG-ALIENFLIGHTNGF7_DUAL.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/7bfbbb787d6014ad7508b4457967f5d6a90c51a0",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AFNG-ALIENFLIGHTNGF7_DUAL.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AFNG-ALIENFLIGHTNGF7_DUAL.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/7bfbbb787d6014ad7508b4457967f5d6a90c51a0",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AFNG-ALIENFLIGHTNGF7_DUAL.config"
+  }
+ },
+ {
+  "name": "AFNG-ALIENFLIGHTNGF7_ELRS.config",
+  "path": "configs/default/AFNG-ALIENFLIGHTNGF7_ELRS.config",
+  "sha": "b97673bc8fa0873022edffc802f8d351c4326040",
+  "size": 3336,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AFNG-ALIENFLIGHTNGF7_ELRS.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AFNG-ALIENFLIGHTNGF7_ELRS.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/b97673bc8fa0873022edffc802f8d351c4326040",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AFNG-ALIENFLIGHTNGF7_ELRS.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AFNG-ALIENFLIGHTNGF7_ELRS.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/b97673bc8fa0873022edffc802f8d351c4326040",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AFNG-ALIENFLIGHTNGF7_ELRS.config"
+  }
+ },
+ {
+  "name": "AFNG-ALIENFLIGHTNGF7_RX.config",
+  "path": "configs/default/AFNG-ALIENFLIGHTNGF7_RX.config",
+  "sha": "6d1f204f1444a3f0ee1cc69edd2783c6dc2e7df1",
+  "size": 2883,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AFNG-ALIENFLIGHTNGF7_RX.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AFNG-ALIENFLIGHTNGF7_RX.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/6d1f204f1444a3f0ee1cc69edd2783c6dc2e7df1",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AFNG-ALIENFLIGHTNGF7_RX.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AFNG-ALIENFLIGHTNGF7_RX.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/6d1f204f1444a3f0ee1cc69edd2783c6dc2e7df1",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AFNG-ALIENFLIGHTNGF7_RX.config"
+  }
+ },
+ {
+  "name": "AIKO-AIKONF4.config",
+  "path": "configs/default/AIKO-AIKONF4.config",
+  "sha": "a409f0f6e40d68a27cbf1991a70058d7e3c6e4a0",
+  "size": 2890,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIKO-AIKONF4.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIKO-AIKONF4.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/a409f0f6e40d68a27cbf1991a70058d7e3c6e4a0",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AIKO-AIKONF4.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIKO-AIKONF4.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/a409f0f6e40d68a27cbf1991a70058d7e3c6e4a0",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIKO-AIKONF4.config"
+  }
+ },
+ {
+  "name": "AIKO-AIKONF7.config",
+  "path": "configs/default/AIKO-AIKONF7.config",
+  "sha": "0aa368b7e2addc01926ff6f9320817ecf40f5459",
+  "size": 2848,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIKO-AIKONF7.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIKO-AIKONF7.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/0aa368b7e2addc01926ff6f9320817ecf40f5459",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AIKO-AIKONF7.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIKO-AIKONF7.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/0aa368b7e2addc01926ff6f9320817ecf40f5459",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIKO-AIKONF7.config"
+  }
+ },
+ {
+  "name": "AIRB-AG3XF4.config",
+  "path": "configs/default/AIRB-AG3XF4.config",
+  "sha": "f62d76c11d42ceb0e176f76702e687cfb54ee23c",
+  "size": 3166,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AG3XF4.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AG3XF4.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/f62d76c11d42ceb0e176f76702e687cfb54ee23c",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AIRB-AG3XF4.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AG3XF4.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/f62d76c11d42ceb0e176f76702e687cfb54ee23c",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AG3XF4.config"
+  }
+ },
+ {
+  "name": "AIRB-AG3XF7.config",
+  "path": "configs/default/AIRB-AG3XF7.config",
+  "sha": "5df2886edd69485a3ef83b4a5e31703df3ea0618",
+  "size": 3204,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AG3XF7.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AG3XF7.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/5df2886edd69485a3ef83b4a5e31703df3ea0618",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AIRB-AG3XF7.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AG3XF7.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/5df2886edd69485a3ef83b4a5e31703df3ea0618",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AG3XF7.config"
+  }
+ },
+ {
+  "name": "AIRB-AIRBOTF4.config",
+  "path": "configs/default/AIRB-AIRBOTF4.config",
+  "sha": "a21de98c74d6c5697fdb8756d5c8416fd359eb6e",
+  "size": 2854,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AIRBOTF4.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AIRBOTF4.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/a21de98c74d6c5697fdb8756d5c8416fd359eb6e",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AIRB-AIRBOTF4.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AIRBOTF4.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/a21de98c74d6c5697fdb8756d5c8416fd359eb6e",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AIRBOTF4.config"
+  }
+ },
+ {
+  "name": "AIRB-AIRBOTF4SD.config",
+  "path": "configs/default/AIRB-AIRBOTF4SD.config",
+  "sha": "67009f6e9a67c5b46498f1a7f69bfb56872cdc41",
+  "size": 3130,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AIRBOTF4SD.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AIRBOTF4SD.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/67009f6e9a67c5b46498f1a7f69bfb56872cdc41",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AIRB-AIRBOTF4SD.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AIRBOTF4SD.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/67009f6e9a67c5b46498f1a7f69bfb56872cdc41",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AIRBOTF4SD.config"
+  }
+ },
+ {
+  "name": "AIRB-AIRBOTF4V2.config",
+  "path": "configs/default/AIRB-AIRBOTF4V2.config",
+  "sha": "a58a632b6d1b5d54bc9ea691cef6bd8ae10e33fa",
+  "size": 2182,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AIRBOTF4V2.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AIRBOTF4V2.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/a58a632b6d1b5d54bc9ea691cef6bd8ae10e33fa",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AIRB-AIRBOTF4V2.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AIRBOTF4V2.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/a58a632b6d1b5d54bc9ea691cef6bd8ae10e33fa",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AIRBOTF4V2.config"
+  }
+ },
+ {
+  "name": "AIRB-AIRBOTF7.config",
+  "path": "configs/default/AIRB-AIRBOTF7.config",
+  "sha": "3978bb8488052d433b1fd786854169126b9e43da",
+  "size": 2193,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AIRBOTF7.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AIRBOTF7.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/3978bb8488052d433b1fd786854169126b9e43da",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AIRB-AIRBOTF7.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AIRBOTF7.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/3978bb8488052d433b1fd786854169126b9e43da",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AIRBOTF7.config"
+  }
+ },
+ {
+  "name": "AIRB-AIRBOTF7HDV.config",
+  "path": "configs/default/AIRB-AIRBOTF7HDV.config",
+  "sha": "545c3423e80108cce4d154925ba0bc99de961e3c",
+  "size": 2101,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AIRBOTF7HDV.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AIRBOTF7HDV.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/545c3423e80108cce4d154925ba0bc99de961e3c",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AIRB-AIRBOTF7HDV.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AIRBOTF7HDV.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/545c3423e80108cce4d154925ba0bc99de961e3c",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AIRBOTF7HDV.config"
+  }
+ },
+ {
+  "name": "AIRB-AIRBOTG4AIO.config",
+  "path": "configs/default/AIRB-AIRBOTG4AIO.config",
+  "sha": "475f4040f17af45a6280a7c3a8f605a4872a1c8b",
+  "size": 2591,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AIRBOTG4AIO.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AIRBOTG4AIO.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/475f4040f17af45a6280a7c3a8f605a4872a1c8b",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/AIRB-AIRBOTG4AIO.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/AIRB-AIRBOTG4AIO.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/475f4040f17af45a6280a7c3a8f605a4872a1c8b",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/AIRB-AIRBOTG4AIO.config"
+  }
+ },
+ {
+  "name": "FLAO-FLAOF405X8",
+  "path": "configs/default/FLAO-FLAOF405X8",
+  "sha": "ae59d89b87823cb9154ef1b890aac48b7cf11684",
+  "size": 3058,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/FLAO-FLAOF405X8?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/FLAO-FLAOF405X8",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/ae59d89b87823cb9154ef1b890aac48b7cf11684",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/FLAO-FLAOF405X8",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/FLAO-FLAOF405X8?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/ae59d89b87823cb9154ef1b890aac48b7cf11684",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/FLAO-FLAOF405X8"
+  }
+ },
+ {
+  "name": "HBRO-KAKUTEH7.config",
+  "path": "configs/default/HBRO-KAKUTEH7.config",
+  "sha": "0b147090428bdd1ba6b5a394f332b895757b5f55",
+  "size": 3610,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/HBRO-KAKUTEH7.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/HBRO-KAKUTEH7.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/0b147090428bdd1ba6b5a394f332b895757b5f55",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/HBRO-KAKUTEH7.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/HBRO-KAKUTEH7.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/0b147090428bdd1ba6b5a394f332b895757b5f55",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/HBRO-KAKUTEH7.config"
+  }
+ },
+ {
+  "name": "MTKS-MATEKH743.config",
+  "path": "configs/default/MTKS-MATEKH743.config",
+  "sha": "dda51abe01fbe0da84a6484250152bee6e3db4c0",
+  "size": 4647,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/MTKS-MATEKH743.config?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/MTKS-MATEKH743.config",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/dda51abe01fbe0da84a6484250152bee6e3db4c0",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/MTKS-MATEKH743.config",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/MTKS-MATEKH743.config?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/dda51abe01fbe0da84a6484250152bee6e3db4c0",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/MTKS-MATEKH743.config"
+  }
+ },
+ {
+  "name": "TMTR-TMOTORVELOXF7SE.txt",
+  "path": "configs/default/TMTR-TMOTORVELOXF7SE.txt",
+  "sha": "afcf43844be64facc42e5f0f2b783f0e77dda7f5",
+  "size": 3022,
+  "url": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/TMTR-TMOTORVELOXF7SE.txt?ref=master",
+  "html_url": "https://github.com/betaflight/unified-targets/blob/master/configs/default/TMTR-TMOTORVELOXF7SE.txt",
+  "git_url": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/afcf43844be64facc42e5f0f2b783f0e77dda7f5",
+  "download_url": "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/TMTR-TMOTORVELOXF7SE.txt",
+  "type": "file",
+  "_links": {
+   "self": "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default/TMTR-TMOTORVELOXF7SE.txt?ref=master",
+   "git": "https://api.github.com/repos/betaflight/unified-targets/git/blobs/afcf43844be64facc42e5f0f2b783f0e77dda7f5",
+   "html": "https://github.com/betaflight/unified-targets/blob/master/configs/default/TMTR-TMOTORVELOXF7SE.txt"
+  }
+ }
+]

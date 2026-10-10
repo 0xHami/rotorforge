@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- This is the parent sitemap linking to additional sitemaps for products, collections and pages as shown below. The sitemap can not be edited manually, but is kept up to date in real time. -->
+  <sitemap>
+    <loc>https://www.kdedirect.com/sitemap_agentic_discovery.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.kdedirect.com/sitemap_products_1.xml?from=368759651&amp;to=9738641342689</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.kdedirect.com/sitemap_pages_1.xml?from=16917923&amp;to=115022921953</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.kdedirect.com/sitemap_collections_1.xml?from=23107939&amp;to=88151752750</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.kdedirect.com/sitemap_blogs_1.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.kdedirect.com/sitemap_articles_1.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.kdedirect.com/sitemap_metaobject_pages_1.xml</loc>
+  </sitemap>
+</sitemapindex>

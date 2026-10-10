@@ -16,7 +16,7 @@ jobs:
           cache: pip
       - run: pip install -e ".[dev]"
       - name: ruff
-        run: ruff check rotorforge_engine rotorforge_api rotorforge_db rotorforge_scrape rotorforge_llm rotorforge_sitl tests tests_api tests_db tests_llm tests_scrape tests_sitl tests_web
+        run: ruff check rotorforge_engine rotorforge_api rotorforge_db rotorforge_scrape rotorforge_llm rotorforge_sitl scripts tests tests_api tests_db tests_llm tests_scrape tests_sitl tests_web tests_deploy
       - name: mypy ratchet (engine)
         run: python scripts/typecheck.py
 
@@ -38,6 +38,8 @@ jobs:
     env:
       ROTORFORGE_TEST_PG_URL: postgresql+asyncpg://postgres:rotorforge@localhost:5432/rotorforge
       PYTHONUNBUFFERED: "1"
+      # the four Docker-backed deployment tests (image build, compose up, nginx -t) run on the dev box with `make test`; here they skip with a reason
+      ROTORFORGE_SKIP_DOCKER: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

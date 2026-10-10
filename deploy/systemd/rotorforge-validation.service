@@ -1,0 +1,18 @@
+# Rotorforge nightly catalogue validation (docs/14_DEPLOYMENT.md DEP-006; the job is CAT-021,
+# rotorforge_engine.catalog.jobs.nightly_validation via scripts/jobs.py). Runs on the server box.
+#
+# User unit (~/.config/systemd/user/). The checkout is assumed at %h/rotorforge; deploy/scrape-host/setup.sh rewrites
+# the path when it is elsewhere. %h/rotorforge/.env supplies CATALOG_DIR and friends when present. The venv comes
+# first on PATH so `python` is the checkout's interpreter.
+[Unit]
+Description=Rotorforge nightly catalogue validation (CAT-021)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/rotorforge
+Environment=PATH=%h/rotorforge/.venv/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-%h/rotorforge/.env
+ExecStart=/usr/bin/env python scripts/jobs.py validation --once
+Nice=10
+IOSchedulingClass=idle

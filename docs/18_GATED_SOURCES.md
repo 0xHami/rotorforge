@@ -38,7 +38,7 @@ when the owner has opened the gates (`docs/16_ROADMAP.md`, milestone 3).
 
 | key | source | gives the catalogue | gate | what the owner buys or does | env vars | items waiting |
 |---|---|---|---|---|---|---|
-| `ecalc` | eCalc xcopterCalc database | motor KV, Io, Rm, mass, limits for "over 15,000 predefined components"; battery data; an independent prediction to cross-check our fallback | paid **membership** | **xcopterCalc for multicopters, 12 months** on the owner's account (ecalc.ch/calcmember/signup.php; $11.49 w/o VAT read 2026-10-10); targeted reads only ("extensive use" clause); commercial contract before any public Rotorforge | `ECALC_USER`, `ECALC_PASSWORD` | SCR-017, CAT-013, PHY-004 |
+| `ecalc` | eCalc xcopterCalc database | motor KV, Io, Rm, mass, limits for "over 15,000 predefined components"; battery data; an independent prediction to cross-check our fallback | paid **membership** | **xcopterCalc for multicopters, 12 months** on the owner's account (ecalc.ch/calcmember/signup.php; $11.49 w/o VAT read 2026-10-10); targeted reads only ("extensive use" clause); commercial contract before any public Rotorforge | `ECALC_USER`, `ECALC_PASSWORD` | CAT-013, PHY-004 (the reader itself, SCR-017, is built: `ecalc.read_motor_database` on the browser interface, tested on a fake calculator page) |
 | `anthropic_vision` | Anthropic API, vision | thrust tables and spec blocks published only as images (T-Motor uav-en pages, most FPV motor pages) | **api_key**, pay as you go | API key with billing at console.anthropic.com; no subscription tier | `ANTHROPIC_API_KEY` (optional `ROTORFORGE_VISION_MODEL`) | CAT-012 (and the image half of SCR-013) |
 | `amazon_paapi` | Amazon Product Advertising API 5.0 | US prices, stock, offer counts, ratings by ASIN (listing layer only) | **affiliate_api** with a sales rule | Associates account with qualifying sales, then PA-API credentials | `AMAZON_PAAPI_ACCESS_KEY`, `AMAZON_PAAPI_SECRET_KEY`, `AMAZON_PARTNER_TAG` | SCR-024 |
 | `keepa` | Keepa product API | the same Amazon data, paid, no sales rule (**recommended route**) | **api_key**, paid monthly | Keepa API plan, smallest tier (tokens per minute) | `KEEPA_API_KEY` | SCR-024 |
@@ -46,7 +46,8 @@ when the owner has opened the gates (`docs/16_ROADMAP.md`, milestone 3).
 | `tyto` | Tyto Robotics database | measured thrust-stand tests of motor + propeller pairs | **account**; terms silent (read 2026-10-10) | free account; ask Tyto before bulk reading; record the answer as the register override | `TYTO_USER`, `TYTO_PASSWORD` | SCR-016, CAT-015 |
 | `mqtb` | miniquadtestbench | independent small-motor tests: the small-propeller leg of PHY-002 | **permission** | email the site owner; record the answer as the register override | `ROTORFORGE_MQTB_PERMISSION` | SCR-016, CAT-015 |
 
-Not a gate but an owner confirmation: **KDE Direct** (GAT-013 below).
+Not a gate but an owner confirmation: **KDE Direct** (GAT-013 below). Not a module but an owner decision per
+store: the **US FPV stores whose terms prohibit crawling** (GAT-014, §18.3.8).
 
 ## 18.3 Per source: facts read, what to buy, steps, what it unblocks
 
@@ -91,13 +92,19 @@ eCalc by email before the first run. PHY-004 needs only two setups and is done b
    `rotorforge_scrape/gated/ecalc.py` (`ECALC_SELECTORS`) still match the page; they change.
 4. `python -m rotorforge_scrape.gated status` must show `ecalc open`.
 
-**Then (engineering, no longer blocked).** SCR-017: port the milestone-1 Playwright sketch to the UC session
-(`read_motor_database`, placeholder with the algorithm in its docstring); every record has derivation
-`read_calculator`, licence `private_use`, publisher class professional database. CAT-013: twenty motors
-read, Rm and Io merged into the existing records by `merge_candidates` (CAT-018), test on the merged
-provenance. PHY-004: `ecalc.compare_predictions` is built and tested; the owner copies the eCalc results for
-the 5-inch and 7-inch reference aircraft (hover current, flight time) into `tests/fixtures/ecalc/*.json` as
-numbers, never screenshots, and the test pins the fraction within 10 %.
+**Built already (2026-10-10, SCR-017).** The reader is ported from the Playwright sketch (now deleted) to the
+acquisition layer's browser interface: `ecalc.read_motor_records(page, manufacturers=…)` drives the manufacturer
+and motor dropdowns through a `CalculatorPage` (the real one is `UCCalculatorPage` on an undetected-chromedriver
+session; tests run on `FakeCalculatorPage` with a saved database), reads the selector fields, converts Rm from
+mΩ, and writes `CandidateRecord`s with derivation `read_calculator`, licence `private_use`, publisher class
+professional database and a screenshot per motor as the raw capture. It refuses to run without a targeted list
+(`manufacturers=` / `motors=` / `limit=`), which is how the "extensive use" clause is kept, and the first run
+must be headed so the owner logs in by hand (the UC profile keeps the session). **Then (data, after the
+gate):** CAT-013: twenty motors read, Rm and Io merged into the existing records by `merge_candidates`
+(CAT-018), test on the merged provenance; the battery dropdown selectors are read on that first logged-in visit
+(`read_battery_database` is the one remaining placeholder). PHY-004: `ecalc.compare_predictions` is built and
+tested; the owner copies the eCalc results for the 5-inch and 7-inch reference aircraft (hover current, flight
+time) into `tests/fixtures/ecalc/*.json` as numbers, never screenshots, and the test pins the fraction within 10 %.
 
 ### 18.3.2 Anthropic API for image-only tables (`anthropic_vision`)
 
@@ -205,6 +212,49 @@ and the fetch is allowed by the register, but it is the owner's call to confirm.
 email to KDE Direct describing Rotorforge; record the answer in SOURCES.md. The two KDE documents already
 ingested (product page, performance data sheet) carry licence `commercial_ok` on that reading.
 
+### 18.3.8 Publishers whose terms prohibit crawling, or that blocked the first request (GAT-014)
+
+Read on 2026-10-10 while building the store and manufacturer adapters (SCR-013…015, SCR-022/023). The register
+rows are in `catalog_data/access_register.json`; the adapters exist as `gated` or `placeholder` modules with no
+seeds, and the register refuses the hosts until the owner acts. Rotorforge sends buyers to these publishers' parts,
+so a permission is a reasonable ask; the answer, whatever it is, is recorded on the row.
+
+**Manufacturers (spec layer):**
+
+| Publisher | Platform | What was read | Register row | What the owner does |
+|---|---|---|---|---|
+| Grepow (grepow.com) | custom corporate | terms: a licence "only for the purpose of shopping and not for any commercial use", no reproduction (no robot clause) | `prohibits_automation` | ask Grepow for permission to read the UAV battery series pages monthly; record the answer as the `override` |
+| Foxeer (foxeer.com) | UEESHOP-class store | terms prohibit "data mining, robots, or similar data gathering and extraction tools" | `prohibits_automation` | ask; record |
+| GEPRC (geprc.com) | WooCommerce | terms: Shopify-template §12(i) "spider, crawl, or scrape"; robots.txt itself answered 403 | `prohibits_automation`, robots `none` | ask; record |
+| Diatone (diatone.us) | Shopify | terms: Shopify template §12(i) | `prohibits_automation` | ask; record |
+| Gemfan (gemfanhobby.com) | custom catalogue | the homepage and About page answered 403 to the terms reader; no legal page found; robots allow everything | `unknown` | read the terms in a browser (the site may have none), set the row |
+| Tattu / Gens ace store (genstattu.com) | BigCommerce | terms silent (orders, shipping, warranty only); the first product page over HTTP was a CAPTCHA | `silent`, adapter placeholder | ask Grepow whether the store may be read; otherwise the spec pages are grepow.com (above) |
+| Axisflying (axisflying.com) | UEESHOP (JavaScript product pages) | own terms, silent on automation; §6 reserves copying "without permission" (a copyright reservation, as KDE's) | `silent`, adapter placeholder (browser route) | confirm by email as with KDE (GAT-013); then a rendered-DOM excerpt makes the adapter `built` |
+| DALPROP | — | dalprop.com is parked for sale, dalprops.com does not resolve | `unknown` | tell us the current domain, if any |
+| Hobbywing (hobbywing.com) | custom CMS | the site statement forbids copying, loading onto other servers, storing in a retrieval system or commercial use without written permission | `prohibits_automation` | ask Hobbywing in writing (the clause itself names the way); record |
+| MAD Components (mad-motor.com) | UEESHOP store | terms §11(i): "spider, crawl, or scrape" prohibited | `prohibits_automation` | ask; record |
+| SunnySky (en.rcsunnysky.com, www.rcsunnysky.com; US store sunnyskyusa.com) | custom, plain HTTP only; Shopify (US) | the manufacturer site cannot be read over HTTPS, so its terms are unread; www robots says `Disallow: /`; the US store's terms are the Shopify template | `unknown` (both manufacturer hosts), `prohibits_automation` (US store) | read the terms in a browser over HTTP, set the rows; decide whether the English host's product pages (robots allow) may be read or ask |
+| Holybro store (holybro.com) | Shopify | terms: Shopify template §12(i) | `prohibits_automation` | ask; record (the docs host docs.holybro.com is silent and allowed: the spec route) |
+| BrotherHobby (brotherhobbystore.com) | UEESHOP store | no terms published; robots allow; the first product page (and a repeated robots read) answered HTTP 403 | `silent`, adapter placeholder | ask the store whether monthly reads are welcome; a 403 is never fought |
+| Matek (mateksys.com) | WordPress | no terms published; no robots.txt; the homepage served our client a JavaScript-only shell | `silent`, adapter placeholder (browser route) | decide: the browser route is legitimate for a JavaScript site with silent terms and no robots; one headed check that the shell is the normal page and not a challenge, then a rendered-DOM excerpt makes the adapter built |
+
+**Stores (listing layer):**
+
+| Store | Platform | What the terms say | Register row | What the owner does |
+|---|---|---|---|---|
+| RaceDayQuads (racedayquads.com) | Shopify | §12(i): prohibited "to spam, phish, pharm, pretext, spider, crawl, or scrape" (Shopify template) | `prohibits_automation` | email support asking to read `products.json` weekly (daily for parts in saved builds); record the answer as the row's `override {by, date, reason}` |
+| NewBeeDrone (newbeedrone.com) | Shopify | same template clause | `prohibits_automation` | same |
+| Rotor Riot (rotorriot.com) | Shopify | same template clause | `prohibits_automation` | same |
+| Pyrodrone (pyrodrone.com) | Shopify, custom terms (2022-02-04) | content "only for the purpose of shopping on this site or placing an order", no copying; no automation clause | `prohibits_automation` (content-use restriction, read conservatively) | same |
+| GetFPV (getfpv.com) | Magento | **unread**: `/terms-of-service` and `/terms-and-conditions` answered HTTP 403 to an automated fetch (a block, so stopped) | `unknown` | open the terms in a browser, classify them, set `terms` and `read_on` on the row (and ask, if they prohibit) |
+| ReadyMadeRC (readymaderc.com) | custom | no terms of use published (privacy notice and shipping page only); robots allow with `Crawl-delay: 1`; the first product-page request answered with a CAPTCHA challenge | `silent`; adapter `placeholder` | ask the store whether weekly reads are welcome and whether a feed exists; a CAPTCHA is never fought (17 §17.1) |
+
+Until then: KDE Direct's own store (terms silent, robots allowed) is the live Shopify listing source; every other
+store's parts are "unpriced", never guessed (rule 7). **Steps (owner):** one email per store; record each answer
+on the register row (`override` or `terms: permits`), then `python -m rotorforge_scrape.cli listings --store <name>`
+runs within the pacing of 17 §17.4. **Blocked:** the live half of SCR-022 (four Shopify stores) and SCR-023
+(GetFPV, ReadyMadeRC); the adapters, extraction, matching and writer are built and tested.
+
 ## 18.4 Secrets and machines
 
 - Secrets go in `.env` on the KRC acquisition machine (loaded by the shell or the service unit, docs/14);
@@ -226,6 +276,8 @@ ingested (product page, performance data sheet) carry licence `commercial_ok` on
 5. **Tyto account and terms** (minutes). SCR-016 Tyto part.
 6. **miniquadtestbench permission** (days). SCR-016 mqtb part, PHY-002 small-propeller leg.
 7. **KDE Direct confirmation** (minutes).
+8. **Store permissions** (one email each; days for answers). Unblocks the live listing refresh for the US FPV
+   stores (§18.3.8); until then only KDE Direct's store feeds prices.
 
 ## 18.6 Checklist
 
@@ -246,3 +298,4 @@ owner's explicit instruction (2026-10-10): only the owner can tick them, which i
 - [ ] GAT-011 **Owner:** Tyto account, ask Tyto for permission (terms are silent), record the override, set `TYTO_USER` / `TYTO_PASSWORD` — unblocks SCR-016 Tyto part, CAT-015
 - [ ] GAT-012 **Owner:** miniquadtestbench permission email, record the override, set `ROTORFORGE_MQTB_PERMISSION` — unblocks SCR-016 mqtb part, CAT-015, PHY-002 small-propeller leg
 - [ ] GAT-013 **Owner:** KDE Direct confirmation email on the "ordering or promoting" clause; record the answer in SOURCES.md
+- [ ] GAT-014 **Owner:** publisher permissions (§18.3.8): stores — ask RaceDayQuads, NewBeeDrone, Rotor Riot and Pyrodrone for permission to read `products.json`, read GetFPV's terms in a browser and set its row, ask ReadyMadeRC (CAPTCHA on the first product page); manufacturers — ask Grepow, Foxeer, GEPRC, Diatone, Hobbywing, MAD Components and the Holybro store, read Gemfan's and SunnySky's terms in a browser, ask about the genstattu.com and BrotherHobby stores, confirm Axisflying's copying clause, decide the browser route for Matek, name DALPROP's current domain; record every answer on the register row — unblocks the live half of SCR-022 and SCR-023 and the placeholder adapters of SCR-014/015

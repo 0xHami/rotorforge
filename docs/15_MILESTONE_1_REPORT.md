@@ -87,6 +87,12 @@ DAT 21/0, CAT 24/0, PHY 8/0, API 17/0, WEB 20/0, OUT 19/0, LLM 11/0, WSH 8/0, SI
 TST 12/0, GAT 6/7 (the owner's actions), SCR 0/34 (milestone 3, docs/17), DEP 0/8 (docs/14).
 Suite: 331 tests passed, 19 skipped (the Postgres legs without the environment variable and the
 YOLO smoke test without weights) in 95 s with the ArduPilot simulator tests included.
+On 2026-10-10, after the 14–18 + SOURCES round: 293 items, 285 ticked. By area (done/open): ENG 83/0,
+DAT 21/0, CAT 24/0, PHY 8/0, API 17/0, WEB 20/0, OUT 19/0, LLM 11/0, WSH 8/0, SIT 10/0, TST 12/0,
+SCR 37/0 (docs/17), DEP 9/0 (docs/14), GAT 6/8 (the owner's actions: seven gates and the publisher
+permissions, docs/18). Suite: 484 tests passed, 22 skipped (the Postgres legs without the environment
+variable, the three live acquisition tests without `--live`, the YOLO smoke test without weights) in 159 s
+with the ArduPilot simulator and the four Docker-backed deployment tests included.
 
 ## 03/04 development round (2026-10-09)
 
@@ -208,9 +214,69 @@ Every open box in docs 09, 10, 11, 12 and 13 was closed with a named test or str
 - Struck with reasons: WSH-003 and TST-005 (catalogue population, the milestone acceptance). Moved: WEB-005 into
   LLM-010 (done), API-010 and WEB-013 into WSH-013 (done).
 
+## 14–18 + SOURCES development round (2026-10-10)
+
+Every open box in docs 14 and 17 was closed with a named test; docs 18 gained the owner's store and
+publisher permissions (GAT-014) and the built eCalc reader; SOURCES, 00, 02, 06, 07, 08, 13, 16, CLAUDE.md
+and DECISIONS §8 were synced. What the round produced:
+
+- **The acquisition layer (17) built and run live, politely, on the permitted hosts.** Settings, the
+  register as the fetch run sees it, an RFC 9309 robots matcher, pacing on an injectable clock, a
+  `requests` fetcher with conditional GET, undetected-chromedriver behind an interface with two-tier
+  block detection, the verbatim capture store, the frontier with the cadence table, discovery
+  (sitemaps incl. index and gzip, Shopify and WooCommerce JSON, index pages, browser pagination),
+  the adapter registry, the listings pipeline (JSON-LD → platform JSON → selectors → Open Graph;
+  units from text only; the four matching rules with their thresholds; ECB rates; shipping rules;
+  history / latest / stale / gone), the jobs, the status report and a ten-command CLI. The engine
+  lost its network code (SCR-006): `ingest/fetch.py` only parses now. Live on 2026-10-10: KDE's
+  sitemap, `products.json` and a product page over HTTP and the same page through UC on the snap
+  Chromium 154 (twelve identical fields, 6 s); APC's index (381 PER3 files); a T-Motor category
+  page; ReadyMadeRC's gzip sitemap (4,440 URLs); the ECB file (29 currencies + EUR); robots of
+  every host read.
+- **What the live runs taught (17 §17.13).** Python's `urllib.robotparser` reads Shopify's 2026
+  `Allow: /`-first robots as allow-all (`/checkout` included): the matcher is now RFC 9309. A
+  reCAPTCHA script tag on a normal shop page tripped the first block detector: word markers now
+  count only in the title or on near-empty pages. UC needs `setuptools` on Python 3.12+ and a
+  profile outside hidden directories for the snap. Most US FPV stores prohibit crawling in their
+  Shopify-template terms; two hosts answered the first request with a CAPTCHA; one serves
+  JavaScript shells (now the browser route in `refresh_specs`). Terms, not code, bound the
+  catalogue's reach: of twenty-one publishers read, nine prohibit, three could not be read.
+- **Adapters.** Built: KDE Direct (reference: products.json, pages, datasheets, UC), T-Motor (store
+  HTML tables, 20 category seeds), APC (PER3 index), HQProp, CNHL, SpeedyBee (batch B), the firmware
+  databases (ArduPilot 171 boards, PX4 62, Betaflight unified targets 433 files; `index_entries` and
+  `parse_many` hooks), KDE's own store as the live Shopify listing source, the eCalc reader (SCR-017)
+  on a fake calculator page. Placeholders or gated, each with the terms verdict on its register row
+  and the owner's action in docs/18 GAT-014: RaceDayQuads, NewBeeDrone, Rotor Riot, Pyrodrone, GetFPV,
+  ReadyMadeRC, Amazon, AliExpress (stores); Grepow, Foxeer, GEPRC, Diatone, Gemfan, the Tattu store,
+  Axisflying, DALPROP, T-Motor's image site, UIUC (parser missing), Tyto, miniquadtestbench
+  (manufacturers and databases); batch A (motors, ESCs, flight controllers) by a delegated build in
+  the same round, per publisher in SOURCES.md. The register grew from thirteen rows to the full set,
+  every one with the date its terms were read and the decisive clause.
+- **Matching proven on real identifiers.** The saved KDE `products.json` attaches the KDE6213XF-108
+  to the sourced catalogue by brand + MPN (0.95) and leaves the CAN wiring kit unmatched; the writer
+  keeps history, latest, stale and gone; a listing's price carries its ECB rate and date.
+- **Deployment (14) built by a delegated build.** A 229 MB image answering `/health` with the
+  sourced catalogue; compose profiles `sqlite`, `postgres` (both up and healthy), `web` and `sitl`;
+  nginx with TLS (`nginx -t` in the official image); `scripts/jobs.py` with six jobs and their
+  systemd timers (`systemd-analyze verify`), the backup path (SQLite online backup, `pg_dump`,
+  rsync); the scrape-host setup script and runbook; `make` targets; 57 tests, the four
+  Docker-backed ones run here and skip in CI with a reason. The round added the discovery and
+  spec-refresh jobs and timers and a headed-login command once the acquisition jobs existed, and
+  corrected docs 07 and 08 to the setting names the code reads.
+- **Parser gaps found by the adapters, not patched here** (docs/06 §6.6 candidate items, with the
+  saved excerpts as inputs): `<br>`-separated spec lines (HQProp), battery synonyms (CNHL), propeller
+  sizes never mapped to diameter / pitch / blades, flight-controller prose (SpeedyBee, ArduPilot,
+  PX4), Betaflight `config.h`, the UIUC file layout. Until then those pages' candidates carry what
+  the parsers do read and the rest stays unverified; promote holds what lacks a required field.
+- Decisions recorded (DECISIONS §8): the engine never fetches; RFC 9309 robots; a block stops every
+  route; store and publisher terms decide coverage; units never assumed; the matching evidence set;
+  ECB rates; the eCalc reader built, its run gated; adapters only after the terms are read.
+
 ## Known limitations
 
-- Two real parts in `catalog_data/sourced` (both motors); every build still runs on the synthetic fixture because propellers, ESCs, packs and frames are not sourced yet (M3). The API and the pages say which catalogue they serve.
+- Two real parts in `catalog_data/sourced` (both motors); every build still runs on the synthetic fixture because propellers, ESCs, packs and frames are not sourced yet. The acquisition layer that fills the catalogue is built and scheduled (docs/14, docs/17); the first nightly runs on the KRC machine, the parser gaps of docs/06 §6.6 and the owner's permissions (docs/18 GAT-014) decide how fast it fills. The API and the pages say which catalogue they serve.
+- Listing coverage is KDE Direct's own store until the owner's permission e-mails (GAT-014) are answered; every other store's parts are "unpriced".
+- The browser route is proven on KDE's page in a live run; no JavaScript-only site has a rendered-DOM fixture yet (Axisflying is the first candidate).
 - Mode 3 has run only on scripted replies and the rule-based stand-in; the Anthropic path waits on the owner's key (docs/18 GAT-008). The stand-in understands `field: value` text and a few words, nothing more.
 - The workshop rules run on 38 synthetic tools; the sourced tool catalogue is milestone 5 work.
 - The engine has 172 mypy errors under the ratchet (pydantic plugin on; written before mypy was in the loop); the budget only goes down.
@@ -220,7 +286,7 @@ Every open box in docs 09, 10, 11, 12 and 13 was closed with a named test or str
 - Visual labels overlap on dense builds (OUT-015).
 - The climb/ceiling solvers still stop at 40 m/s / 12,000 m; results at or above the display caps read "> 30 m/s" / "> 6000 m".
 - The cumulative heat model's constants (time constant, rated and allowed rise) are policy defaults, not measured; PHY-002's bench comparison should revisit them.
-- eCalc and the image transcription are gated behind the owner's membership and API key (docs/18); their placeholders refuse until then.
+- eCalc's data read and the image transcription are gated behind the owner's membership and API key (docs/18); the eCalc reader is built and refuses to run without a targeted list, the vision placeholder refuses until the key exists.
 - Coaxial layouts, penta and octo are out of scope by decision.
 
 ## Change log
@@ -234,3 +300,4 @@ Every open box in docs 09, 10, 11, 12 and 13 was closed with a named test or str
 - 2026-10-09: documentation extended for acquisition and reordered for the web UI (owner's instructions): new `docs/17_ACQUISITION.md` (prefix SCR, 34 items: discovery, robots and terms, pacing, UC browser sessions, raw captures, refresh cadence, store adapters, deterministic listing matching, FX, shipping, dedupe, paid-source flagging, runbook, tests); access and cost register and a store table in `SOURCES.md`; the listing layer made owned work in 06; roadmap M2 = web UI and API on the JSON catalogue, M3 = acquisition and the real catalogue, database and deployment to M5; new items API-017, WEB-019/020, DAT-023…025, TST-011/012, CAT-024, DEP-008; DECISIONS §8 and CLAUDE.md (rule 11, development cadence) updated. No code changed.
 - 2026-10-10 (09–13 round): `rotorforge_llm/` (LLM-002…011: tool loop, guardrails, number stripping, explanation fallback, Anthropic / scripted / rule-based providers), `/api/chat` and the `ModeChat` island; outputs OUT-011…022 (placement as the single source of truth, SVG drawings, GLB, model asset store, CadQuery parts, materials, PDF guide, wiring diagram, PX4 parameters, Betaflight resources, nine-section guide); proof 25 ENG-138 (camera to frame cage) with the golden files approved for it; workshop WSH-002, 010–014 (`Category.TOOL`, eight rules, `/api/workshop`, the Workshop page, budget scope workshop; policy v5 with 105 values); `rotorforge_sitl/` SIT-001…010 (ArduCopter 4.7.1 simulator in Docker, companion and ground-station scaffolds, Betaflight check; 8 simulator tests) and the simulator findings folded into `ardupilot_params` (`WPNAV_SPEED`, `ANGLE_MAX`, `RNGFND1_MAX/MIN`, `FS_GCS_ENABLE 5`) and the guide (flow-navigation ceilings); TST-004 property tests, TST-006 golden files, TST-009 CI workflow with ruff (pinned configuration, clean) and the mypy ratchet (`.mypy-budget` 172 with the pydantic plugin), TST-010 coverage gate (89 % measured); WSH-003 and TST-005 struck as milestone acceptance; fixture gains (arm thickness and tube diameter, motor pins, 38 synthetic tools); docs 00, 02, 03, 08–13, 16, SOURCES, DECISIONS §8, CLAUDE.md synced. Suite 188 → 331 tests. CI: the first run never started (GitHub's YAML parser rejected an unquoted colon in a step name); the second ran and failed 17 Playwright tests because a bare `build/` pattern in `.gitignore` had kept `rotorforge_web/templates/build/` out of the repository (fixed: root-only patterns, templates committed); the third failed only the 2,000-part performance bound on the slower Python 3.12 runner (bound now 4× under `CI`); the fourth, run 38033955915, is green on lint-and-types, tests (3.12) and tests (3.14) with 339 passed, 11 skipped and 87.7 % engine coverage in CI.
 - 2026-10-10 (05–08 round): PHY-002 validated on 19 real tables (05 §5.11); PHY-005 cold-pack IR and PHY-006 motor-out check (policy v3, 94 values; `with_profile("conservative")` now returns the live table); CAT-011 first live ingestion (KDE6213XF-108 page + sheet merged, T-Motor U8II Pro KV100) into `catalog_data/sourced`; CAT-016…019, CAT-021…024 built (access register `catalog_data/access_register.json`, listing loader, nightly report, licence audit, measured CSV, merge, KDE sheet and firmware parsers); candidate files now `{sources, components}`; normaliser fixes from the real pages; API-001…017 built (`rotorforge_api/`, 16 tests, Postgres leg green); WEB-001…020 built (`rotorforge_web/`, 18 Playwright tests) by a delegated build; OUT-010 build guide; `Feasibility.margins`; `GET /api/builds/{id}` returns the stored requirement; new `docs/18_GATED_SOURCES.md` and `rotorforge_scrape/gated/` (GAT-001…006 built, GAT-007…013 owner actions) with `.env.example`; CAT-012, CAT-013, PHY-004, WEB-005 moved; CAT-014, CAT-015, CAT-020, PHY-003, API-010, WEB-013 struck with reasons; docs 00, 02, 09, 10, 13, 16, SOURCES, DECISIONS §8 synced. Suite 156 → 188 tests.
+- 2026-10-10 (14–18 + SOURCES round): `rotorforge_scrape` built and run live on the permitted hosts (SCR-001…037: settings, the register as the fetch run sees it, an RFC 9309 robots matcher with a disk cache, pacing on an injectable clock, a `requests` fetcher with conditional GET that keeps a block page as evidence, undetected-chromedriver sessions behind an interface with two-tier block detection, the verbatim capture store, the frontier with the cadence table, discovery (sitemaps, platform JSON, index pages, browser pagination), adapters for twenty-one manufacturers and stores plus the firmware databases, the listings pipeline (extraction, units from text only, the four matching rules, ECB rates, shipping, history / latest / stale / gone), jobs incl. a browser route for JavaScript pages, the status report, a ten-command CLI; the eCalc reader ported from Playwright and the script deleted, SCR-017); the engine's network code removed (SCR-006: `ingest url` points to the scrape CLI); deployment DEP-001…009 by a delegated build (229 MB image, compose profiles `sqlite` / `postgres` / `web` / `sitl`, nginx with TLS, `scripts/jobs.py` with six jobs and their systemd timers, backups, the scrape-host setup) with the Docker-backed tests run here and skipped in CI with a reason; the access register 13 → 47 rows, every manufacturer and store of the round read (13 prohibit automation, 6 could not be read, two answered a CAPTCHA, one serves JavaScript shells) and the owner's permissions collected in docs/18 GAT-014; docs/06 §6.6 lists nine candidate parser items with their saved excerpts; docs 00, 02, 06, 07, 08, 13, 14, 16, 17, 18, SOURCES, README, CLAUDE.md and DECISIONS §8 synced; `.mypy-budget` 172 → 170. Suite 331 → 484 tests (111 acquisition, 57 deployment).

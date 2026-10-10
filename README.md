@@ -7,7 +7,7 @@ size. A product of Kohi Research Corporation.
 (map of the documentation: every part of the app, built and unbuilt, with checklists) →
 `docs/15_MILESTONE_1_REPORT.md` → `docs/16_ROADMAP.md`.
 
-**Status:** engine, database, API, web pages, Mode 3 conversation layer, outputs (guide, drawings, CAD, GLB), workshop picker and the drone-side software with an ArduPilot simulator harness are built and tested (331 tests green locally, Postgres legs and simulator included; CI runs them without the simulator) on a synthetic fixture catalogue; the first two real sourced motors are in `catalog_data/sourced`; the acquisition layer and the real catalogue are milestone 3; sources that need the owner's membership, key or permission are listed in `docs/18_GATED_SOURCES.md`.
+**Status:** engine, database, API, web pages, Mode 3 conversation layer, outputs (guide, drawings, CAD, GLB), workshop picker, the drone-side software with an ArduPilot simulator harness, the acquisition layer (robots and terms, pacing, browser sessions, adapters for 21 publishers, listing matching) and the deployment (Docker image, Compose profiles, nginx, timers, scrape host) are built and tested (484 tests green locally with the Postgres legs, the simulator and the Docker-backed deployment tests; CI runs them without the simulator and the Docker tests) on a synthetic fixture catalogue; the first two real sourced motors are in `catalog_data/sourced` and the nightly acquisition jobs on the KRC machine fill the rest; publishers that need the owner's membership, key or permission are listed in `docs/18_GATED_SOURCES.md`.
 **No real part data is in the catalogue yet.** The contractor's 73 components are in
 `catalog_data/candidates/` as unsourced candidates that cannot enter a build until
 re-sourced. The ingestion pipeline is written and tested on sample files; it has to be
@@ -29,7 +29,7 @@ rotorforge_engine/
   confidence/            Monte Carlo over graded inputs -> probability every requirement is met
   engine.py              Engine.build(req) -> Build | Refusal ; Engine.feasibility(req)
   outputs/               BOM in three buckets, firmware params, wiring, 3D visual (three.js, self-contained), English explanations
-  catalog/               in-memory catalogue, plausibility validator, ingestion (HTML/PDF/APC .dat/image/eCalc), contractor migration
+  catalog/               in-memory catalogue, plausibility validator, ingestion parsers (HTML/PDF/APC .dat/image), contractor migration
 catalog_data/
   policy/default.json    the policy defaults
   candidates/            unsourced candidates (contractor migration) + seller URL seeds + workshop seed
@@ -66,13 +66,18 @@ relax). `eng.feasibility(partial)` gives the envelope for Mode 2 and Mode 3.
 ## Ingestion
 
 ```
-python -m rotorforge_engine.catalog.ingest.cli url --url <manufacturer page> --category motor \
+python -m rotorforge_scrape.cli fetch --url <manufacturer page> --category motor \
     --brand T-Motor --mpn "MN6007 II KV160" --publisher T-Motor --publisher-class manufacturer \
-    --out catalog_data/candidates/tmotor_mn6007ii.json
+    --out catalog_data/candidates/tmotor_mn6007ii.json          # register → robots → pacing → capture → parse (the engine itself never fetches)
+python -m rotorforge_scrape.cli discover --source kde           # seeds → frontier;  specs --source kde  fetches what is due and writes candidates
+python -m rotorforge_scrape.cli listings --dry-run              # store listings (KDE store live; the FPV stores wait on permissions, docs/18)
+python -m rotorforge_scrape.cli status                          # what was fetched, blocked, held, matched; paid sources with their cost
 python -m rotorforge_engine.catalog.ingest.cli promote --candidates catalog_data/candidates --out catalog_data/sourced
 python -m rotorforge_engine.catalog.ingest.cli validate --catalogue catalog_data/sourced
-python -m rotorforge_engine.catalog.ingest.ecalc_playwright --out ecalc_motors.json --headed   # private use, your membership
 ```
+
+The eCalc reader (`rotorforge_scrape.gated.ecalc`, private use under the owner's membership) and the
+other gated sources are described in `docs/18_GATED_SOURCES.md`.
 
 Every fetched page is saved verbatim under `catalog_data/raw/` and every field records
 its source id, derivation (parsed_html, parsed_pdf, parsed_dat, extracted_image,

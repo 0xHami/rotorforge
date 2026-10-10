@@ -93,7 +93,7 @@ quick start for humans.
 ```
 pip install -e ".[dev,ingest,api]"    # engine + ingestion tooling + API
 pip install -r requirements.txt       # everything (mirrors the pyproject extras)
-pytest -q                             # 331 tests after the 09–13 round (engine, database, API, LLM, scrape, SITL, web; the 8 simulator tests run when the Docker image exists); must stay green
+pytest -q                             # 484 tests after the 14–18 round (engine, database, API, LLM, acquisition, deployment, SITL, web; the 8 simulator tests and the 4 Docker-backed deployment tests run when Docker and the image exist); must stay green
 ruff check . && python scripts/typecheck.py      # the CI lint gate (pinned rules in pyproject) and the mypy ratchet
 ROTORFORGE_TEST_PG_URL=postgresql+asyncpg://postgres:rotorforge@localhost:55432/rotorforge pytest tests_db tests_api   # Postgres leg; skipped otherwise
 #   docker run -d --rm --name rotorforge-pg -e POSTGRES_PASSWORD=rotorforge -e POSTGRES_DB=rotorforge -p 55432:5432 postgres:16   (then docker stop rotorforge-pg)
@@ -104,9 +104,10 @@ LLM_PROVIDER=fake uvicorn rotorforge_api.main:app        # Mode 3 with the rule-
 python scripts/typecheck.py [--update]           # mypy ratchet on the engine against .mypy-budget (TST-009); --update lowers the budget
 pytest tests/test_golden.py --update-golden      # approve a changed acceptance result (TST-006); commit the golden file
 make sitl && make sitl-test                      # ArduPilot SITL image and the simulator-backed tests (12); plain `pytest tests_sitl` for the unit tests
-python -m rotorforge_engine.catalog.ingest.cli --help      # url | file | validate | promote | audit | nightly | listings | measured (url checks the access register first)
+python -m rotorforge_engine.catalog.ingest.cli --help      # file | validate | promote | audit | nightly | listings | measured (url only checks the register and points to the scrape CLI: the engine never fetches)
 python -m rotorforge_scrape.gated status         # which gated sources (docs/18) are open on this machine; `steps <key>` prints the owner's to-do list
-python -m rotorforge_scrape.cli --help           # acquisition CLI (M3): discover | fetch | listings | match | status | robots
+python -m rotorforge_scrape.cli --help           # acquisition CLI (17): discover | specs | fetch | listings | fx | match | status | robots | sources; --dry-run plans without the network
+pytest tests_scrape --live                       # the three live acquisition tests (KRC machine; CHROME_BINARY and UC_PROFILE_DIR for the browser one; snap Chromium: profile under ~/snap/chromium/common)
 python demo.py                        # the fourteen acceptance scenarios on the synthetic fixture
 python scripts/checklist.py --open ENG           # checklist progress; open items for an area
 python -m rotorforge_engine.catalog.ingest.migrate_contractor --src <dir> --out catalog_data/candidates

@@ -1,0 +1,15 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /user/
+Disallow: /index/
+Disallow: /captcha.html
+Allow: /
+
+User-agent: Baiduspider
+Disallow: /admin/
+Disallow: /user/
+Disallow: /index/
+Disallow: /weblog/
+Disallow: /captcha.html
+
+Sitemap: https://www.grepow.com/sitemap.xml

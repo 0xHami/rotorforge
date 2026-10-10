@@ -1,0 +1,139 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (SCR-016); see tests_scrape/fixtures/README.md -->
+<html><head><title>Pixhawk 6C 6C Mini Flight Controller &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="pixhawk-6c-6c-mini-flight-controller">
+<span id="common-holybro-pixhawk6c"></span><h1>Pixhawk 6C 6C Mini Flight Controller<a class="headerlink" href="#pixhawk-6c-6c-mini-flight-controller" title="Link to this heading">¶</a></h1>
+<p>Pixhawk6C is the latest update to the successful family of Pixhawk® autopilots made by Holybro, featuring STM32H7 cpus, vibration isolation of IMUs, redundant IMUs, and IMU heating. It comes in two form factors. The 6C Mini reduces the size and has a built-in PWM motor/servo header, at the expense of a bit fewer ports.</p>
+<a class="reference external image-reference" href="../_images/Pixhawk6C.png"></a>
+<a class="reference external image-reference" href="../_images/Pixhawk6C-Mini.jpg"></a>
+<section id="where-to-buy">
+<h2>Where To Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<p>The Pixhawk6 autopilots are sold by <a class="reference external" href="https://shop.holybro.com/c/flight-controllers_0456">Holybro</a></p>
+</section>
+<section id="features-of-pixhawk6-series">
+<h2>Features of Pixhawk6 Series<a class="headerlink" href="#features-of-pixhawk6-series" title="Link to this heading">¶</a></h2>
+<p>(click table below to expand)</p>
+<a class="reference external image-reference" href="../_images/Holybro_6_Comparison.png"></a>
+</section>
+<section id="uart-mapping">
+<h2>UART Mapping<a class="headerlink" href="#uart-mapping" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><ul class="simple">
+<li><p>SERIAL0 -&gt; USB</p></li>
+<li><p>SERIAL1 -&gt; UART7 (Telem1) RTS/CTS pins</p></li>
+<li><p>SERIAL2 -&gt; UART5 (Telem2) RTS/CTS pins</p></li>
+<li><p>SERIAL3 -&gt; USART1 (GPS1)</p></li>
+<li><p>SERIAL4 -&gt; UART8 (GPS2)</p></li>
+<li><p>SERIAL5 -&gt; USART2 (Telem3) RTS/CTS pins (not included on 6C Mini)</p></li>
+<li><p>SERIAL6 -&gt; USART3 (USER) (Debug p)</p></li>
+<li><p>SERIAL7 -&gt; USB (can be used for SLCAN with protocol change)</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>The RCIN pin, which by default is mapped to a timer input, can be used for all ArduPilot supported receiver protocols, except CRSF/ELRS and SRXL2 which require a true UART connection. However, FPort, when connected in this manner, will only provide RC without telemetry.</p>
+<p>To allow CRSF and embedded telemetry available in Fport, CRSF, and SRXL2 receivers, a full UART, such as SERIAL5 (UART3) would need to be used for receiver connections. Below are setups using Serial6. For the 6C Mini, SERIAL1 - SERIAL4 would need to be used.</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#serial5-protocol"><span class="std std-ref">SERIAL5_PROTOCOL</span></a> should be set to “23”.</p></li>
+<li><p>FPort would require <a class="reference internal" href="parameters.html#serial5-options"><span class="std std-ref">SERIAL5_OPTIONS</span></a> be set to “15”.</p></li>
+<li><p>CRSF would require <a class="reference internal" href="parameters.html#serial5-options"><span class="std std-ref">SERIAL5_OPTIONS</span></a> be set to “0”.</p></li>
+<li><p>SRXL2 would require <a class="reference internal" href="parameters.html#serial5-options"><span class="std std-ref">SERIAL5_OPTIONS</span></a> be set to “4” and connects only the TX pin.</p></li>
+</ul>
+<p>Any UART can be used for RC system connections in ArduPilot also, and is compatible with all protocols except PPM. See <a class="reference internal" href="common-rc-systems.html#common-rc-systems"><span class="std std-ref">Radio Control Systems</span></a> for details.</p>
+</section>
+<section id="pwm-output">
+<h2>PWM Output<a class="headerlink" href="#pwm-output" title="Link to this heading">¶</a></h2>
+<p>The Pixhawk6C supports up to 16 PWM outputs. All 16 outputs
+support all normal PWM output formats. All FMU outputs (marked “FMU PWM Output”) also support DShot.</p>
+<p>The 8 FMU PWM outputs are in 4 groups:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>PWM 1, 2, 3 and 4 in group1</p></li>
+<li><p>PWM 5 and 6 in group2</p></li>
+<li><p>PWM 7 and 8 in group3 (not 6C Mini)</p></li>
+</ul>
+</div></blockquote>
+<p>FMU outputs within the same group need to use the same output rate and protocol. If
+any output in a group uses DShot then all channels in that group need
+to use DShot.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>to use BDShot capability on outputs 1-8, use the firmware in the “Pixhawk6C-bdshot” folder on the <a class="reference external" href="https://firmware.ardupilot.org">Firmware Server</a></p>
+</div>
+</section>
+<section id="battery-monitoring">
+<h2>Battery Monitoring<a class="headerlink" href="#battery-monitoring" title="Link to this heading">¶</a></h2>
+<p>The board has 2 dedicated power monitor ports with a 6 pin
+connector. The Pixhawk6C uses analog power monitors on these ports.</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> = 4</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> = 8</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> = 4</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a> = 18.182</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> = 36.364</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt2-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT2_VOLT_PIN</span></a> = 5</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt2-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT2_CURR_PIN</span></a> = 14</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt2-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT2_VOLT_MULT</span></a> = 18.182</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt2-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT2_AMP_PERVLT</span></a> = 36.364</p></li>
+</ul>
+</section>
+<section id="compass">
+<h2>Compass<a class="headerlink" href="#compass" title="Link to this heading">¶</a></h2>
+<p>The Pixhawk6C/Mini has a built-in compass. Due to potential
+interference, the autopilot is usually used with an external I2C compass as
+part of a GPS/Compass combination.</p>
+</section>
+<section id="gpios">
+<h2>GPIOs<a class="headerlink" href="#gpios" title="Link to this heading">¶</a></h2>
+<p>The FMU PWM outputs can be used as GPIOs (relays, buttons, RPM etc). To use them you need to set the output’s <code class="docutils literal notranslate"><span class="pre">SERVOx_FUNCTION</span></code> to -1. See <a class="reference internal" href="common-gpios.html#common-gpios"><span class="std std-ref">GPIOs</span></a> page for more information.</p>
+<p>The numbering of the GPIOs for PIN variables in ArduPilot is:</p>
+<p>FMU pins:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>PWM1 50</p></li>
+<li><p>PWM2 51</p></li>
+<li><p>PWM3 52</p></li>
+<li><p>PWM4 53</p></li>
+<li><p>PWM5 54</p></li>
+<li><p>PWM6 55</p></li>
+<li><p>PWM7 56 (not 6C Mini)</p></li>
+<li><p>PWM8 57 (not 6C Mini)</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="analog-inputs">
+<h2>Analog inputs<a class="headerlink" href="#analog-inputs" title="Link to this heading">¶</a></h2>
+<p>The Pixhawk6C has an analog RSSI input pin:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Analog 3.3V RSSI input pin = 103</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="connectors">
+<h2>Connectors<a class="headerlink" href="#connectors" title="Link to this heading">¶</a></h2>
+<p>Unless noted otherwise all connectors are JST GH</p>
+<p>See <a class="reference external" href="https://docs.holybro.com/autopilot/pixhawk-6c/pixhawk-6c-pinout">Pixhawk6C pinout</a></p>
+<p>or <a class="reference external" href="https://docs.holybro.com/autopilot/pixhawk-6c-mini/pixhawk-6c-mini-ports">Pixhawk6C Mini pinout</a></p>
+</section>
+<section id="loading-firmware">
+<h2>Loading Firmware<a class="headerlink" href="#loading-firmware" title="Link to this heading">¶</a></h2>
+<p>The board comes pre-installed with an ArduPilot compatible bootloader,
+allowing the loading of xxxxxx.apj firmware files with any ArduPilot
+compatible ground station.</p>
+<p>Firmware for these boards can be found <a class="reference external" href="https://firmware.ardupilot.org">here</a> in  sub-folders labeled “Pixhawk6C”.</p>
+</section>
+<section id="layout-and-dimensions">
+<h2>Layout and Dimensions<a class="headerlink" href="#layout-and-dimensions" title="Link to this heading">¶</a></h2>
+<p>See <a class="reference external" href="https://docs.holybro.com/autopilot/pixhawk-6c/dimensions">Pixhawk6C dimensions</a></p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          </div>
+</body></html>

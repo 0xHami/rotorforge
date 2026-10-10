@@ -1,0 +1,20 @@
+# Rotorforge source discovery (docs/14 DEP-006; the job is SCR-009/SCR-019, rotorforge_scrape.jobs.discover for every built
+# adapter with seeds, via scripts/jobs.py). Runs on the scrape host inside the night window: sitemaps, products.json pages
+# and index pages fill the frontier; nothing is parsed here. Exit 1 when a source was blocked (read the status report).
+#
+# User unit; checkout assumed at %h/rotorforge (deploy/scrape-host/setup.sh rewrites the path). .env supplies
+# RAW_DIR, FRONTIER_DIR, CHROME_BINARY, UC_PROFILE_DIR, SCRAPE_WINDOW and the gated-source credentials.
+[Unit]
+Description=Rotorforge source discovery (SCR-009)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/rotorforge
+Environment=PATH=%h/rotorforge/.venv/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-%h/rotorforge/.env
+ExecStart=/usr/bin/env python scripts/jobs.py discover --once
+Nice=10
+IOSchedulingClass=idle

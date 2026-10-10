@@ -1,9 +1,11 @@
 """rotorforge_scrape: the acquisition layer (docs/17_ACQUISITION.md). It runs on KRC machines and never inside the engine.
 
-Milestone 3 fills this package with the undetected-chromedriver fetchers (SCR-003 onward). What exists now is
-`rotorforge_scrape.gated`: the register of the sources Rotorforge cannot reach without the owner's hand, that is a
-paid membership, an API key, a login or a written permission, with the exact steps to unlock each one and the
-checklist items that wait on it (docs/18_GATED_SOURCES.md).
+Layout (docs/17 §17.2): `settings` (paths, pacing, window), `access` (the register as the fetch run sees it), `robots`,
+`pacing`, `http` (requests + conditional GET, the only plain-HTTP path), `browser` (undetected-chromedriver behind an
+interface, with block detection), `capture` (verbatim bodies under catalog_data/raw/<host>/), `frontier` (what is due),
+`discovery` (sitemaps, platform JSON, pagination), `platforms` (Shopify / WooCommerce / JSON-LD), `adapters/` (one object
+per publisher), `listings/` (extract, variants, match, fx, shipping, writer), `jobs`, `status`, `cli`, and `gated` (the
+sources that wait on the owner's hand, docs/18).
 """
 
 __all__ = ["gated"]

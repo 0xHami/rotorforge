@@ -1,0 +1,23 @@
+User-agent: *
+Crawl-delay: 10
+Disallow: /product/search
+Disallow: /search.html
+Disallow: /index.php?route=product/search
+Disallow: /index.php?route=common/cart
+Disallow: /index.php?route=account/order_review
+
+User-agent: Bingbot
+Crawl-delay: 10
+
+User-agent: Baiduspider
+Crawl-delay: 10
+
+User-agent: Sogou web spider
+Crawl-delay: 10
+
+User-agent: Bytespider
+Crawl-delay: 10
+Disallow: /
+
+User-agent: AdsBot-Google
+Crawl-delay: 5

@@ -1,0 +1,732 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests; see tests_scrape/fixtures/README.md -->
+<html><head><title>
+      KDE6213XF-108 | UAS BLDC Brushless Motor | KDE Direct
+    </title></head><body>
+
+<table style="table-layout: fixed;">
+	<tbody>
+		<tr>
+			<td>Kv (Motor Velocity Constant)</td>
+			<td>108 RPM/V</td>
+		</tr>
+		<tr>
+			<td>Kt (Motor Torque Constant)</td>
+			<td>0.0885 Nm/A</td>
+		</tr>
+		<tr>
+			<td>Km (Motor Constant)</td>
+			<td>0.1969 Nm/<span style="background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial; font-size: 10pt; line-height: 14.2667px; font-family: Arial, sans-serif;">√(W)</span></td>
+		</tr>
+		<tr>
+			<td>Maximum Continuous Current*</td>
+			<td>20 A (180 s)</td>
+		</tr>
+		<tr>
+			<td>Maximum Continuous Power*</td>
+			<td>1008 W (180 s)</td>
+		</tr>
+		<tr>
+			<td>Voltage Range</td>
+			<td>25.2 V (6S LiPo) - 58.8 V (14S)</td>
+		</tr>
+		<tr>
+			<td>Io (@10V)</td>
+			<td>0.6 A</td>
+		</tr>
+		<tr>
+			<td>Rm (Phase to Phase Resistance Delta Wound)</td>
+			<td>0.202 Ω</td>
+		</tr>
+		<tr>
+			<td>Stator Poles</td>
+			<td>24 (24S28P)</td>
+		</tr>
+		<tr>
+			<td>Magnetic Poles</td>
+			<td>28 (24S28P)</td>
+		</tr>
+		<tr>
+			<td>Bearings</td>
+			<td>Triple, 698-2RS/608-2RS</td>
+		</tr>
+		<tr>
+			<td>Mount Pattern</td>
+			<td>M4 x <span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф</span>30 mm, M5/M4 x <span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф</span>40 mm</td>
+		</tr>
+		<tr>
+			<td>Stator Class</td>
+			<td>6213, 0.2 mm Japanese</td>
+		</tr>
+		<tr>
+			<td>Shaft Diameter</td>
+			<td>ф4 mm (<span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф8</span> mm Internal)</td>
+		</tr>
+		<tr>
+			<td>Shaft Length</td>
+			<td>5.5 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Diameter</td>
+			<td>ф70 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Rotor Inertia</td>
+			<td>0.983 kg*cm^2</td>
+		</tr>
+		<tr>
+			<td>Motor Length</td>
+			<td>42 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Weight</td>
+			<td>360 g (415 g with Wires/Bullets)</td>
+		</tr>
+		<tr>
+			<td>Propeller Blade Size</td>
+			<td>Up to <strong><a href="https://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf305-dp" target="_blank">30.5"-TP</a></strong> (<strong><a href="https://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf245-dp" target="_blank">24.5"-DP</a></strong> Maximum on 14S)</td>
+		</tr>
+		<tr>
+			<td>Motor Advance Timing</td>
+			<td>22° - 30°</td>
+		</tr>
+		<tr>
+			<td>Motor Drive Frequency</td>
+			<td><span style="line-height: 20.7999992370605px;">16 - 32 kHz</span></td>
+		</tr>
+		<tr>
+			<td>Wire Gauge</td>
+			<td>14 AWG</td>
+		</tr>
+		<tr>
+			<td>Enameled Magnet Wire Thermal Class</td>
+			<td>200 °C</td>
+		</tr>
+	</tbody>
+</table>
+<table style="table-layout: fixed;">
+	<tbody>
+		<tr>
+			<td>Kv (Motor Velocity Constant)</td>
+			<td>108 RPM/V</td>
+		</tr>
+		<tr>
+			<td>Kt (Motor Torque Constant)</td>
+			<td>0.0885 Nm/A</td>
+		</tr>
+		<tr>
+			<td>Km (Motor Constant)</td>
+			<td>0.1969 Nm/<span style="background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial; font-size: 10pt; line-height: 14.2667px; font-family: Arial, sans-serif;">√(W)</span></td>
+		</tr>
+		<tr>
+			<td>Maximum Continuous Current*</td>
+			<td>20 A (180 s)</td>
+		</tr>
+		<tr>
+			<td>Maximum Continuous Power*</td>
+			<td>1008 W (180 s)</td>
+		</tr>
+		<tr>
+			<td>Voltage Range</td>
+			<td>25.2 V (6S LiPo) - 58.8 V (14S)</td>
+		</tr>
+		<tr>
+			<td>Io (@10V)</td>
+			<td>0.6 A</td>
+		</tr>
+		<tr>
+			<td>Rm (Phase to Phase Resistance Delta Wound)</td>
+			<td>0.202 Ω</td>
+		</tr>
+		<tr>
+			<td>Stator Poles</td>
+			<td>24 (24S28P)</td>
+		</tr>
+		<tr>
+			<td>Magnetic Poles</td>
+			<td>28 (24S28P)</td>
+		</tr>
+		<tr>
+			<td>Bearings</td>
+			<td>Triple, 698-2RS/608-2RS</td>
+		</tr>
+		<tr>
+			<td>Mount Pattern</td>
+			<td>M4 x <span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф</span>30 mm, M5/M4 x <span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф</span>40 mm</td>
+		</tr>
+		<tr>
+			<td>Stator Class</td>
+			<td>6213, 0.2 mm Japanese</td>
+		</tr>
+		<tr>
+			<td>Shaft Diameter</td>
+			<td>ф4 mm (<span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф8</span> mm Internal)</td>
+		</tr>
+		<tr>
+			<td>Shaft Length</td>
+			<td>5.5 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Diameter</td>
+			<td>ф70 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Rotor Inertia</td>
+			<td>0.983 kg*cm^2</td>
+		</tr>
+		<tr>
+			<td>Motor Length</td>
+			<td>42 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Weight</td>
+			<td>360 g (415 g with Wires/Bullets)</td>
+		</tr>
+		<tr>
+			<td>Propeller Blade Size</td>
+			<td>Up to <strong><a href="https://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf305-dp" target="_blank">30.5"-TP</a></strong> (<strong><a href="https://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf245-dp" target="_blank">24.5"-DP</a></strong> Maximum on 14S)</td>
+		</tr>
+		<tr>
+			<td>Motor Advance Timing</td>
+			<td>22° - 30°</td>
+		</tr>
+		<tr>
+			<td>Motor Drive Frequency</td>
+			<td><span style="line-height: 20.7999992370605px;">16 - 32 kHz</span></td>
+		</tr>
+		<tr>
+			<td>Wire Gauge</td>
+			<td>14 AWG</td>
+		</tr>
+		<tr>
+			<td>Enameled Magnet Wire Thermal Class</td>
+			<td>200 °C</td>
+		</tr>
+	</tbody>
+</table>
+<table style="table-layout: fixed;">
+	<tbody>
+		<tr>
+			<td>Kv (Motor Velocity Constant)</td>
+			<td>108 RPM/V</td>
+		</tr>
+		<tr>
+			<td>Kt (Motor Torque Constant)</td>
+			<td>0.0885 Nm/A</td>
+		</tr>
+		<tr>
+			<td>Km (Motor Constant)</td>
+			<td>0.1969 Nm/<span style="background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial; font-size: 10pt; line-height: 14.2667px; font-family: Arial, sans-serif;">√(W)</span></td>
+		</tr>
+		<tr>
+			<td>Maximum Continuous Current*</td>
+			<td>20 A (180 s)</td>
+		</tr>
+		<tr>
+			<td>Maximum Continuous Power*</td>
+			<td>1008 W (180 s)</td>
+		</tr>
+		<tr>
+			<td>Voltage Range</td>
+			<td>25.2 V (6S LiPo) - 58.8 V (14S)</td>
+		</tr>
+		<tr>
+			<td>Io (@10V)</td>
+			<td>0.6 A</td>
+		</tr>
+		<tr>
+			<td>Rm (Phase to Phase Resistance Delta Wound)</td>
+			<td>0.202 Ω</td>
+		</tr>
+		<tr>
+			<td>Stator Poles</td>
+			<td>24 (24S28P)</td>
+		</tr>
+		<tr>
+			<td>Magnetic Poles</td>
+			<td>28 (24S28P)</td>
+		</tr>
+		<tr>
+			<td>Bearings</td>
+			<td>Triple, 698-2RS/608-2RS</td>
+		</tr>
+		<tr>
+			<td>Mount Pattern</td>
+			<td>M4 x <span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф</span>30 mm, M5/M4 x <span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф</span>40 mm</td>
+		</tr>
+		<tr>
+			<td>Stator Class</td>
+			<td>6213, 0.2 mm Japanese</td>
+		</tr>
+		<tr>
+			<td>Shaft Diameter</td>
+			<td>ф4 mm (<span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф8</span> mm Internal)</td>
+		</tr>
+		<tr>
+			<td>Shaft Length</td>
+			<td>5.5 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Diameter</td>
+			<td>ф70 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Rotor Inertia</td>
+			<td>0.983 kg*cm^2</td>
+		</tr>
+		<tr>
+			<td>Motor Length</td>
+			<td>42 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Weight</td>
+			<td>360 g (415 g with Wires/Bullets)</td>
+		</tr>
+		<tr>
+			<td>Propeller Blade Size</td>
+			<td>Up to <strong><a href="https://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf305-dp" target="_blank">30.5"-TP</a></strong> (<strong><a href="https://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf245-dp" target="_blank">24.5"-DP</a></strong> Maximum on 14S)</td>
+		</tr>
+		<tr>
+			<td>Motor Advance Timing</td>
+			<td>22° - 30°</td>
+		</tr>
+		<tr>
+			<td>Motor Drive Frequency</td>
+			<td><span style="line-height: 20.7999992370605px;">16 - 32 kHz</span></td>
+		</tr>
+		<tr>
+			<td>Wire Gauge</td>
+			<td>14 AWG</td>
+		</tr>
+		<tr>
+			<td>Enameled Magnet Wire Thermal Class</td>
+			<td>200 °C</td>
+		</tr>
+	</tbody>
+</table>
+<table style="table-layout: fixed;">
+	<tbody>
+		<tr>
+			<td>Kv (Motor Velocity Constant)</td>
+			<td>108 RPM/V</td>
+		</tr>
+		<tr>
+			<td>Kt (Motor Torque Constant)</td>
+			<td>0.0885 Nm/A</td>
+		</tr>
+		<tr>
+			<td>Km (Motor Constant)</td>
+			<td>0.1969 Nm/<span style="background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial; font-size: 10pt; line-height: 14.2667px; font-family: Arial, sans-serif;">√(W)</span></td>
+		</tr>
+		<tr>
+			<td>Maximum Continuous Current*</td>
+			<td>20 A (180 s)</td>
+		</tr>
+		<tr>
+			<td>Maximum Continuous Power*</td>
+			<td>1008 W (180 s)</td>
+		</tr>
+		<tr>
+			<td>Voltage Range</td>
+			<td>25.2 V (6S LiPo) - 58.8 V (14S)</td>
+		</tr>
+		<tr>
+			<td>Io (@10V)</td>
+			<td>0.6 A</td>
+		</tr>
+		<tr>
+			<td>Rm (Phase to Phase Resistance Delta Wound)</td>
+			<td>0.202 Ω</td>
+		</tr>
+		<tr>
+			<td>Stator Poles</td>
+			<td>24 (24S28P)</td>
+		</tr>
+		<tr>
+			<td>Magnetic Poles</td>
+			<td>28 (24S28P)</td>
+		</tr>
+		<tr>
+			<td>Bearings</td>
+			<td>Triple, 698-2RS/608-2RS</td>
+		</tr>
+		<tr>
+			<td>Mount Pattern</td>
+			<td>M4 x <span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф</span>30 mm, M5/M4 x <span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф</span>40 mm</td>
+		</tr>
+		<tr>
+			<td>Stator Class</td>
+			<td>6213, 0.2 mm Japanese</td>
+		</tr>
+		<tr>
+			<td>Shaft Diameter</td>
+			<td>ф4 mm (<span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф8</span> mm Internal)</td>
+		</tr>
+		<tr>
+			<td>Shaft Length</td>
+			<td>5.5 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Diameter</td>
+			<td>ф70 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Rotor Inertia</td>
+			<td>0.983 kg*cm^2</td>
+		</tr>
+		<tr>
+			<td>Motor Length</td>
+			<td>42 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Weight</td>
+			<td>360 g (415 g with Wires/Bullets)</td>
+		</tr>
+		<tr>
+			<td>Propeller Blade Size</td>
+			<td>Up to <strong><a href="https://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf305-dp" target="_blank">30.5"-TP</a></strong> (<strong><a href="https://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf245-dp" target="_blank">24.5"-DP</a></strong> Maximum on 14S)</td>
+		</tr>
+		<tr>
+			<td>Motor Advance Timing</td>
+			<td>22° - 30°</td>
+		</tr>
+		<tr>
+			<td>Motor Drive Frequency</td>
+			<td><span style="line-height: 20.7999992370605px;">16 - 32 kHz</span></td>
+		</tr>
+		<tr>
+			<td>Wire Gauge</td>
+			<td>14 AWG</td>
+		</tr>
+		<tr>
+			<td>Enameled Magnet Wire Thermal Class</td>
+			<td>200 °C</td>
+		</tr>
+	</tbody>
+</table>
+<table style="table-layout: fixed;">
+	<tbody>
+		<tr>
+			<td>Kv (Motor Velocity Constant)</td>
+			<td>108 RPM/V</td>
+		</tr>
+		<tr>
+			<td>Kt (Motor Torque Constant)</td>
+			<td>0.0885 Nm/A</td>
+		</tr>
+		<tr>
+			<td>Km (Motor Constant)</td>
+			<td>0.1969 Nm/<span style="background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial; font-size: 10pt; line-height: 14.2667px; font-family: Arial, sans-serif;">√(W)</span></td>
+		</tr>
+		<tr>
+			<td>Maximum Continuous Current*</td>
+			<td>20 A (180 s)</td>
+		</tr>
+		<tr>
+			<td>Maximum Continuous Power*</td>
+			<td>1008 W (180 s)</td>
+		</tr>
+		<tr>
+			<td>Voltage Range</td>
+			<td>25.2 V (6S LiPo) - 58.8 V (14S)</td>
+		</tr>
+		<tr>
+			<td>Io (@10V)</td>
+			<td>0.6 A</td>
+		</tr>
+		<tr>
+			<td>Rm (Phase to Phase Resistance Delta Wound)</td>
+			<td>0.202 Ω</td>
+		</tr>
+		<tr>
+			<td>Stator Poles</td>
+			<td>24 (24S28P)</td>
+		</tr>
+		<tr>
+			<td>Magnetic Poles</td>
+			<td>28 (24S28P)</td>
+		</tr>
+		<tr>
+			<td>Bearings</td>
+			<td>Triple, 698-2RS/608-2RS</td>
+		</tr>
+		<tr>
+			<td>Mount Pattern</td>
+			<td>M4 x <span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф</span>30 mm, M5/M4 x <span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф</span>40 mm</td>
+		</tr>
+		<tr>
+			<td>Stator Class</td>
+			<td>6213, 0.2 mm Japanese</td>
+		</tr>
+		<tr>
+			<td>Shaft Diameter</td>
+			<td>ф4 mm (<span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф8</span> mm Internal)</td>
+		</tr>
+		<tr>
+			<td>Shaft Length</td>
+			<td>5.5 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Diameter</td>
+			<td>ф70 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Rotor Inertia</td>
+			<td>0.983 kg*cm^2</td>
+		</tr>
+		<tr>
+			<td>Motor Length</td>
+			<td>42 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Weight</td>
+			<td>360 g (415 g with Wires/Bullets)</td>
+		</tr>
+		<tr>
+			<td>Propeller Blade Size</td>
+			<td>Up to <strong><a href="https://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf305-dp" target="_blank">30.5"-TP</a></strong> (<strong><a href="https://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf245-dp" target="_blank">24.5"-DP</a></strong> Maximum on 14S)</td>
+		</tr>
+		<tr>
+			<td>Motor Advance Timing</td>
+			<td>22° - 30°</td>
+		</tr>
+		<tr>
+			<td>Motor Drive Frequency</td>
+			<td><span style="line-height: 20.7999992370605px;">16 - 32 kHz</span></td>
+		</tr>
+		<tr>
+			<td>Wire Gauge</td>
+			<td>14 AWG</td>
+		</tr>
+		<tr>
+			<td>Enameled Magnet Wire Thermal Class</td>
+			<td>200 °C</td>
+		</tr>
+	</tbody>
+</table>
+<table style="table-layout: fixed;">
+	<tbody>
+		<tr>
+			<td>Kv (Motor Velocity Constant)</td>
+			<td>108 RPM/V</td>
+		</tr>
+		<tr>
+			<td>Kt (Motor Torque Constant)</td>
+			<td>0.0885 Nm/A</td>
+		</tr>
+		<tr>
+			<td>Km (Motor Constant)</td>
+			<td>0.1969 Nm/<span style="background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial; font-size: 10pt; line-height: 14.2667px; font-family: Arial, sans-serif;">√(W)</span></td>
+		</tr>
+		<tr>
+			<td>Maximum Continuous Current*</td>
+			<td>20 A (180 s)</td>
+		</tr>
+		<tr>
+			<td>Maximum Continuous Power*</td>
+			<td>1008 W (180 s)</td>
+		</tr>
+		<tr>
+			<td>Voltage Range</td>
+			<td>25.2 V (6S LiPo) - 58.8 V (14S)</td>
+		</tr>
+		<tr>
+			<td>Io (@10V)</td>
+			<td>0.6 A</td>
+		</tr>
+		<tr>
+			<td>Rm (Phase to Phase Resistance Delta Wound)</td>
+			<td>0.202 Ω</td>
+		</tr>
+		<tr>
+			<td>Stator Poles</td>
+			<td>24 (24S28P)</td>
+		</tr>
+		<tr>
+			<td>Magnetic Poles</td>
+			<td>28 (24S28P)</td>
+		</tr>
+		<tr>
+			<td>Bearings</td>
+			<td>Triple, 698-2RS/608-2RS</td>
+		</tr>
+		<tr>
+			<td>Mount Pattern</td>
+			<td>M4 x <span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф</span>30 mm, M5/M4 x <span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф</span>40 mm</td>
+		</tr>
+		<tr>
+			<td>Stator Class</td>
+			<td>6213, 0.2 mm Japanese</td>
+		</tr>
+		<tr>
+			<td>Shaft Diameter</td>
+			<td>ф4 mm (<span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф8</span> mm Internal)</td>
+		</tr>
+		<tr>
+			<td>Shaft Length</td>
+			<td>5.5 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Diameter</td>
+			<td>ф70 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Rotor Inertia</td>
+			<td>0.983 kg*cm^2</td>
+		</tr>
+		<tr>
+			<td>Motor Length</td>
+			<td>42 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Weight</td>
+			<td>360 g (415 g with Wires/Bullets)</td>
+		</tr>
+		<tr>
+			<td>Propeller Blade Size</td>
+			<td>Up to <strong><a href="https://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf305-dp" target="_blank">30.5"-TP</a></strong> (<strong><a href="https://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf245-dp" target="_blank">24.5"-DP</a></strong> Maximum on 14S)</td>
+		</tr>
+		<tr>
+			<td>Motor Advance Timing</td>
+			<td>22° - 30°</td>
+		</tr>
+		<tr>
+			<td>Motor Drive Frequency</td>
+			<td><span style="line-height: 20.7999992370605px;">16 - 32 kHz</span></td>
+		</tr>
+		<tr>
+			<td>Wire Gauge</td>
+			<td>14 AWG</td>
+		</tr>
+		<tr>
+			<td>Enameled Magnet Wire Thermal Class</td>
+			<td>200 °C</td>
+		</tr>
+	</tbody>
+</table>
+<table style="table-layout: fixed;">
+	<tbody>
+		<tr>
+			<td>Kv (Motor Velocity Constant)</td>
+			<td>108 RPM/V</td>
+		</tr>
+		<tr>
+			<td>Kt (Motor Torque Constant)</td>
+			<td>0.0885 Nm/A</td>
+		</tr>
+		<tr>
+			<td>Km (Motor Constant)</td>
+			<td>0.1969 Nm/<span style="background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial; font-size: 10pt; line-height: 14.2667px; font-family: Arial, sans-serif;">√(W)</span></td>
+		</tr>
+		<tr>
+			<td>Maximum Continuous Current*</td>
+			<td>20 A (180 s)</td>
+		</tr>
+		<tr>
+			<td>Maximum Continuous Power*</td>
+			<td>1008 W (180 s)</td>
+		</tr>
+		<tr>
+			<td>Voltage Range</td>
+			<td>25.2 V (6S LiPo) - 58.8 V (14S)</td>
+		</tr>
+		<tr>
+			<td>Io (@10V)</td>
+			<td>0.6 A</td>
+		</tr>
+		<tr>
+			<td>Rm (Phase to Phase Resistance Delta Wound)</td>
+			<td>0.202 Ω</td>
+		</tr>
+		<tr>
+			<td>Stator Poles</td>
+			<td>24 (24S28P)</td>
+		</tr>
+		<tr>
+			<td>Magnetic Poles</td>
+			<td>28 (24S28P)</td>
+		</tr>
+		<tr>
+			<td>Bearings</td>
+			<td>Triple, 698-2RS/608-2RS</td>
+		</tr>
+		<tr>
+			<td>Mount Pattern</td>
+			<td>M4 x <span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф</span>30 mm, M5/M4 x <span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф</span>40 mm</td>
+		</tr>
+		<tr>
+			<td>Stator Class</td>
+			<td>6213, 0.2 mm Japanese</td>
+		</tr>
+		<tr>
+			<td>Shaft Diameter</td>
+			<td>ф4 mm (<span style="font-size: 13.3333330154419px; line-height: 17.3333320617676px;">ф8</span> mm Internal)</td>
+		</tr>
+		<tr>
+			<td>Shaft Length</td>
+			<td>5.5 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Diameter</td>
+			<td>ф70 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Rotor Inertia</td>
+			<td>0.983 kg*cm^2</td>
+		</tr>
+		<tr>
+			<td>Motor Length</td>
+			<td>42 mm</td>
+		</tr>
+		<tr>
+			<td>Motor Weight</td>
+			<td>360 g (415 g with Wires/Bullets)</td>
+		</tr>
+		<tr>
+			<td>Propeller Blade Size</td>
+			<td>Up to <strong><a href="https://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf305-dp" target="_blank">30.5"-TP</a></strong> (<strong><a href="https://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf245-dp" target="_blank">24.5"-DP</a></strong> Maximum on 14S)</td>
+		</tr>
+		<tr>
+			<td>Motor Advance Timing</td>
+			<td>22° - 30°</td>
+		</tr>
+		<tr>
+			<td>Motor Drive Frequency</td>
+			<td><span style="line-height: 20.7999992370605px;">16 - 32 kHz</span></td>
+		</tr>
+		<tr>
+			<td>Wire Gauge</td>
+			<td>14 AWG</td>
+		</tr>
+		<tr>
+			<td>Enameled Magnet Wire Thermal Class</td>
+			<td>200 °C</td>
+		</tr>
+	</tbody>
+</table>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_M-R_Brushless_Motor_Series_Technology_Review.pdf?17151641408256378172" target="_blank">UAS Multi-Rotor Brushless Motor Series Technology Review (PDF)</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf?v=1751908581" target="_blank">KDE6213XF-108 Performance Testing Data Sheet (KDE Direct Propellers)</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_6213XF-28P-108Kv_07022025.pdf?v=1751908883" target="_blank">KDE6213XF-108 Design Geometry Dimensions Specification Sheet</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_62XX_MOUNT_SCHEMATIC_06012016.pdf?v=1751909038" target="_blank">KDE6213XF-108 Universal Mounting Pattern Specification Sheet</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_62XX_COMPONENTS_REV_B.PDF?v=1751909135" target="_blank">KDE6213XF-108 Components and Hardware Specification Sheet</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf?v=1751908581" target="_blank">KDE6213XF-108 Performance Testing Data Sheet (KDE Direct Propellers)</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_M-R_Brushless_Motor_Series_Technology_Review.pdf?17151641408256378172" target="_blank">UAS Multi-Rotor Brushless Motor Series Technology Review (PDF)</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_M-R_Brushless_Motor_Series_Technology_Review.pdf?17151641408256378172" target="_blank">UAS Multi-Rotor Brushless Motor Series Technology Review (PDF)</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf?v=1751908581" target="_blank">KDE6213XF-108 Performance Testing Data Sheet (KDE Direct Propellers)</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_6213XF-28P-108Kv_07022025.pdf?v=1751908883" target="_blank">KDE6213XF-108 Design Geometry Dimensions Specification Sheet</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_62XX_MOUNT_SCHEMATIC_06012016.pdf?v=1751909038" target="_blank">KDE6213XF-108 Universal Mounting Pattern Specification Sheet</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_62XX_COMPONENTS_REV_B.PDF?v=1751909135" target="_blank">KDE6213XF-108 Components and Hardware Specification Sheet</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_M-R_Brushless_Motor_Series_Technology_Review.pdf?17151641408256378172" target="_blank">UAS Multi-Rotor Brushless Motor Series Technology Review (PDF)</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf?v=1751908581" target="_blank">KDE6213XF-108 Performance Testing Data Sheet (KDE Direct Propellers)</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_M-R_Brushless_Motor_Series_Technology_Review.pdf?17151641408256378172" target="_blank">UAS Multi-Rotor Brushless Motor Series Technology Review (PDF)</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_6213XF-28P-108Kv_07022025.pdf?v=1751908883" target="_blank">KDE6213XF-108 Design Geometry Dimensions Specification Sheet</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_62XX_MOUNT_SCHEMATIC_06012016.pdf?v=1751909038" target="_blank">KDE6213XF-108 Universal Mounting Pattern Specification Sheet</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_62XX_COMPONENTS_REV_B.PDF?v=1751909135" target="_blank">KDE6213XF-108 Components and Hardware Specification Sheet</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_6213XF-28P-108Kv_07022025.pdf?v=1751908883" target="_blank">KDE6213XF-108 Design Geometry Dimensions Specification Sheet</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_62XX_MOUNT_SCHEMATIC_06012016.pdf?v=1751909038" target="_blank">KDE6213XF-108 Universal Mounting Pattern Specification Sheet</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_62XX_COMPONENTS_REV_B.PDF?v=1751909135" target="_blank">KDE6213XF-108 Components and Hardware Specification Sheet</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_M-R_Brushless_Motor_Series_Technology_Review.pdf?17151641408256378172" target="_blank">UAS Multi-Rotor Brushless Motor Series Technology Review (PDF)</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf?v=1751908581" target="_blank">KDE6213XF-108 Performance Testing Data Sheet (KDE Direct Propellers)</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf?v=1751908581" target="_blank">KDE6213XF-108 Performance Testing Data Sheet (KDE Direct Propellers)</a>
+<a href="https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_M-R_Brushless_Motor_Series_Technology_Review.pdf?17151641408256378172" target="_blank">UAS Multi-Rotor Brushless Motor Series Technology Review (PDF)</a>
+</body></html>

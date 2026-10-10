@@ -24,11 +24,11 @@ remains, down to the function. Each area document ends with a checklist. An item
 | 11 | `11_WORKSHOP.md` | workshop parts picker rules layer | built on synthetic tools; the sourced tool catalogue is the M5 acceptance |
 | 12 | `12_DRONE_SOFTWARE_SITL.md` | companion software, SITL harness, unit tests | built in the 09–13 round (see the doc for the simulator run and the test state) |
 | 13 | `13_TESTING.md` | test strategy, acceptance tests, CI, how to add | built; CI workflow, golden files, property tests, coverage gate |
-| 14 | `14_DEPLOYMENT.md` | Docker Compose, env, SQLite/Postgres, migrations | designed |
+| 14 | `14_DEPLOYMENT.md` | Docker image and Compose profiles, env, SQLite/Postgres, migrations, nginx, timers, the scrape host | built in the 14–18 round (2026-10-10): image and both profiles run, 54 deployment tests; every box closed |
 | 15 | `15_MILESTONE_1_REPORT.md` | what was built, findings, limitations, change log | current |
 | 16 | `16_ROADMAP.md` | milestones 2–7 with acceptance criteria (web UI early, then acquisition) | current |
-| 17 | `17_ACQUISITION.md` | discovery, crawling, UC browser sessions, store listings — the scraper as owned work | designed; the access register is live and enforced (CAT-024) |
-| 18 | `18_GATED_SOURCES.md` | sources behind a membership, key, account or permission: what the owner buys or does, exact steps, what waits (prefix GAT) | groundwork built (register, placeholders, tests); GAT-007…013 are owner actions |
+| 17 | `17_ACQUISITION.md` | discovery, crawling, UC browser sessions, source and store adapters, listing matching — the scraper as owned work | built in the 14–18 round (2026-10-10); run live against the permitted hosts; every box closed (SCR-001…037) |
+| 18 | `18_GATED_SOURCES.md` | sources behind a membership, key, account or permission: what the owner buys or does, exact steps, what waits (prefix GAT) | groundwork built (register, placeholders, the eCalc reader, tests); GAT-007…014 are owner actions (014: store permissions) |
 | — | `SOURCES.md` | where catalogue data lives, per publisher; the access and cost register | current |
 
 ## Checklist item IDs

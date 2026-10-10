@@ -1,0 +1,14 @@
+# robotstxt.org/
+
+User-agent: *
+Sitemap: https://www.readymaderc.com/system/sitemap.xml.gz
+crawl-delay: 1
+
+Disallow: /video_modal/
+
+User-agent: *
+Disallow: /search/
+
+User-agent: Amazonbot
+Disallow: /
+

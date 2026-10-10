@@ -1,40 +1,16 @@
-"""Fetch a page or file, save the raw bytes, and extract a candidate record.
+"""Turn a saved capture into a candidate record.
 
-Runs on KRC machines. Polite by default (one request at a time, identifiable
-user agent, a delay between calls). Use `python -m rotorforge_engine.catalog.ingest.cli`.
+The engine never opens the network (SCR-006): fetching, pacing, robots and the access register live in
+`rotorforge_scrape.http` (`HttpFetcher`, `fetch_and_ingest`), which hands captures to `ingest_capture` here.
+`python -m rotorforge_engine.catalog.ingest.cli file` ingests a capture already on disk.
 """
 from __future__ import annotations
 
-import time
-from pathlib import Path
-
 from ...schema.provenance import Derivation, Licence, PublisherClass
 from .apc_dat import parse_per3, prop_from_filename
-from .base import CandidateRecord, RawCapture, make_source, save_capture
+from .base import CandidateRecord, RawCapture, make_source
 from .html_tables import parse_component_page
 from .pdf_tables import parse_pdf
-
-UA = "Rotorforge/0.1 (+kohihamed3@gmail.com; catalogue research)"
-
-
-def fetch_bytes(url: str, delay_s: float = 3.0) -> tuple[bytes, str]:
-    """One GET with the descriptive user agent after `delay_s` seconds (17 §17.4 pacing). The access register is checked by the
-    caller (`check_access`), so this function never runs for a host the register refuses."""
-    try:
-        import requests
-    except ImportError as e:  # pragma: no cover
-        raise RuntimeError("pip install requests") from e
-    time.sleep(delay_s)
-    r = requests.get(url, headers={"User-Agent": UA}, timeout=60)
-    r.raise_for_status()
-    return r.content, r.headers.get("content-type", "application/octet-stream")
-
-
-def ingest_url(url: str, category: str, brand: str, mpn: str, publisher: str, publisher_class: PublisherClass,
-               raw_dir: str | Path, licence: Licence = Licence.UNKNOWN, name: str | None = None, delay_s: float = 1.0) -> CandidateRecord:
-    content, ctype = fetch_bytes(url, delay_s)
-    cap = save_capture(raw_dir, url, content, ctype)
-    return ingest_capture(cap, content, category, brand, mpn, publisher, publisher_class, licence, name)
 
 
 def ingest_capture(cap: RawCapture, content: bytes, category: str, brand: str, mpn: str, publisher: str,

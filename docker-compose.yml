@@ -1,0 +1,138 @@
+# Rotorforge Docker Compose (docs/14_DEPLOYMENT.md, DEP-002). Every service sits behind a profile; pick one
+# database profile, add `web` while developing the pages, `sitl` only to build the simulator image.
+#
+#   sqlite     the api alone, SQLite file on the named volume `sqlite-data`   docker compose --profile sqlite up -d --build
+#   postgres   the api + Postgres 16 (healthchecked, api waits for it)        docker compose --profile postgres up -d --build
+#   web        Vite dev server for the pages, proxying /api and /ws to api   VITE_DEV_URL=http://localhost:5173/static docker compose --profile sqlite --profile web up
+#              (the dev server serves under /static/, the project's Vite `base`, so the api's dev tags need that path)
+#   sitl       builds rotorforge_sitl/harness/Dockerfile as rotorforge-sitl   docker compose --profile sitl build   (then make sitl-test; no ports)
+#
+# ./catalog_data is bind-mounted read-write into the api so `POST /api/ingest/promote` and the nightly report write to
+# the checkout. The api runs as UID ${APP_UID:-1000} (Dockerfile) so those writes stay owned by the host user.
+# Variables (${...}) come from the shell or ./.env (names in .env.example); every one has a default here.
+# `sqlite` and `postgres` both publish ${API_PORT:-8000}: enable one of them at a time.
+
+name: rotorforge
+
+x-api-build: &api-build
+  context: .
+  args:
+    APP_UID: ${APP_UID:-1000}
+    APP_GID: ${APP_GID:-1000}
+
+x-api-environment: &api-environment
+  CATALOG_DIR: ${CATALOG_DIR:-catalog_data/sourced}
+  ROTORFORGE_CATALOGUE: ${ROTORFORGE_CATALOGUE:-auto}
+  POLICY_PATH: ${POLICY_PATH:-catalog_data/policy/default.json}
+  PROFILES_DIR: ${PROFILES_DIR:-catalog_data/profiles}
+  MODELS_DIR: ${MODELS_DIR:-catalog_data/models}
+  API_KEY: ${API_KEY:-}
+  LLM_ENABLED: ${LLM_ENABLED:-false}
+  LLM_PROVIDER: ${LLM_PROVIDER:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  ROTORFORGE_LLM_MODEL: ${ROTORFORGE_LLM_MODEL:-}
+  WEB_DIR: ${WEB_DIR:-rotorforge_web}
+  VITE_DEV_URL: ${VITE_DEV_URL:-}
+  MIGRATE_ON_START: ${MIGRATE_ON_START:-true}
+  SEED_ON_START: ${SEED_ON_START:-true}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+
+x-api-healthcheck: &api-healthcheck
+  test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"]
+  interval: 15s
+  timeout: 5s
+  retries: 8
+  start_period: 20s
+
+services:
+  # --- profile sqlite: the api on a SQLite file -------------------------------------------------------------------
+  api:
+    profiles: [sqlite]
+    build: *api-build
+    image: rotorforge-api:latest
+    restart: unless-stopped
+    environment:
+      <<: *api-environment
+      DATABASE_URL: sqlite+aiosqlite:////data/rotorforge.db
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./catalog_data:/app/catalog_data
+      - sqlite-data:/data
+    healthcheck: *api-healthcheck
+
+  # --- profile postgres: the same image on Postgres 16 (reachable as `api` on the compose network too) --------------
+  api-postgres:
+    profiles: [postgres]
+    build: *api-build
+    image: rotorforge-api:latest
+    restart: unless-stopped
+    environment:
+      <<: *api-environment
+      DATABASE_URL: postgresql+asyncpg://rotorforge:${POSTGRES_PASSWORD:-rotorforge}@db:5432/rotorforge
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./catalog_data:/app/catalog_data
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      default:
+        aliases: [api]
+    healthcheck: *api-healthcheck
+
+  db:
+    profiles: [postgres]
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: rotorforge
+      POSTGRES_USER: rotorforge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rotorforge}
+    ports:
+      - "127.0.0.1:${DB_PORT:-55432}:5432"   # host-side psql / pg_dump (scripts/jobs.py backup); never public
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rotorforge -d rotorforge"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # --- profile web: Vite dev server; the api's pages load their scripts from it when VITE_DEV_URL is set -----------
+  web:
+    profiles: [web]
+    image: node:22
+    working_dir: /app/rotorforge_web
+    # node_modules live on a named volume (installed on first start, again when the lock file changes); the dev
+    # server uses deploy/web/vite.compose.config.ts, the project config with the proxy pointed at `api`.
+    command:
+      - sh
+      - -ec
+      - |
+        if [ ! -f node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
+          npm ci --no-audit --no-fund
+        fi
+        exec npm run dev -- --config vite.compose.config.ts --host 0.0.0.0
+    ports:
+      - "${WEB_PORT:-5173}:5173"
+    volumes:
+      - ./rotorforge_web:/app/rotorforge_web
+      - web-node-modules:/app/rotorforge_web/node_modules
+      - ./deploy/web/vite.compose.config.ts:/app/rotorforge_web/vite.compose.config.ts:ro
+
+  # --- profile sitl: the ArduPilot SITL harness image (docs/12); the test runner starts its own containers --------
+  sitl:
+    profiles: [sitl]
+    build:
+      context: rotorforge_sitl/harness
+      args:
+        ARDUPILOT_SITL_URL: ${SITL_URL:-https://firmware.ardupilot.org/Copter/stable/SITL_x86_64_linux_gnu}
+    image: rotorforge-sitl:latest
+    command: ["--help"]
+
+volumes:
+  sqlite-data:
+  pgdata:
+  web-node-modules:

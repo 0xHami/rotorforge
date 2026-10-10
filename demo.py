@@ -8,11 +8,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "tests" / "fixtures"))
-from synthetic_catalogue import synthetic_catalogue  # noqa: E402
+from synthetic_catalogue import synthetic_catalogue
 
-from rotorforge_engine import Catalogue, Engine, Policy, RequirementSet  # noqa: E402
-from rotorforge_engine.outputs import explain_build, explain_refusal, html_page, scene_from_build  # noqa: E402
-from rotorforge_engine.schema import Build  # noqa: E402
+from rotorforge_engine import Catalogue, Engine, Policy, RequirementSet
+from rotorforge_engine.outputs import explain_build, explain_refusal, html_page, scene_from_build
+from rotorforge_engine.schema import Build
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--catalogue", help="directory of a sourced catalogue; default: the synthetic test fixture")

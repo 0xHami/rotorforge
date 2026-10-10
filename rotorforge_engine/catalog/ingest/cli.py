@@ -30,7 +30,7 @@ from ..listings_io import apply_listings, load_listing_lines
 from ..store import Catalogue
 from ..validate import validate_all
 from .base import RawCapture, read_candidates, write_candidates
-from .fetch import ingest_capture, ingest_url
+from .fetch import ingest_capture
 from .measured import import_thrust_stand
 from .merge import merge_candidates
 
@@ -42,17 +42,16 @@ def _apply_rule(src: Source, rule) -> None:
 
 
 def cmd_url(a) -> int:
+    """The engine no longer fetches (SCR-006): the register is still consulted so a refused host is reported here, then the
+    command points to the acquisition CLI, which paces, honours robots and saves the capture before parsing."""
     try:
-        rule = check_access(a.url, load_register(a.register) if a.register else None)
+        check_access(a.url, load_register(a.register) if a.register else None)
     except AccessDenied as e:
         print(f"refused: {e}")
         return 2
-    rec = ingest_url(a.url, a.category, a.brand, a.mpn, a.publisher, PublisherClass(a.publisher_class), a.raw_dir, Licence(a.licence), a.name, a.delay)
-    if rec.source is not None:
-        _apply_rule(rec.source, rule)
-    write_candidates([rec], a.out)
-    print(f"{rec.component_id()}: {len(rec.fields)} fields, {len(rec.thrust_tables)} thrust tables, {len(rec.unmapped)} unmapped -> {a.out}" + (f"; notes: {'; '.join(rec.notes)}" if rec.notes else ""))
-    return 0
+    print("the engine does not open the network; run the acquisition layer instead:\n"
+          f"  python -m rotorforge_scrape.cli fetch --url {a.url} --category {a.category} --brand {a.brand!r} --mpn {a.mpn} --publisher {a.publisher!r} --out {a.out}")
+    return 2
 
 
 def cmd_file(a) -> int:

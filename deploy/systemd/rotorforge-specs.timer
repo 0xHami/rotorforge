@@ -1,0 +1,13 @@
+# Nightly at 00:30 local, inside the acquisition window (SCRAPE_WINDOW, default 22-06; docs/17 §17.4), after the listing
+# refresh has had its hour. The frontier decides what is due (monthly per page, docs/17 §17.6); the per-host budgets spread
+# a large site over several nights. Up to 30 min of jitter spreads the start.
+[Unit]
+Description=Nightly Rotorforge spec refresh inside the scrape window
+
+[Timer]
+OnCalendar=*-*-* 00:30:00
+Persistent=false
+RandomizedDelaySec=30min
+
+[Install]
+WantedBy=timers.target

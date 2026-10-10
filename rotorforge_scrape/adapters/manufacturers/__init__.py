@@ -1,0 +1,26 @@
+"""Manufacturer adapters (SCR-013..015). Each module registers its adapter on import; a manufacturer whose terms are not read,
+prohibit automation, or whose site blocked the first request is a `placeholder` with no seeds and the reason in its note, so
+discovery never fetches it (docs/SOURCES.md has the table; docs/18 GAT-014 the owner's actions)."""
+from . import (  # noqa: F401
+    apc,
+    axisflying,
+    brotherhobby,
+    cnhl,
+    dalprop,
+    diatone,
+    emax,
+    foxeer,
+    gemfan,
+    geprc,
+    hobbywing,
+    holybro,
+    hqprop,
+    iflight,
+    kde,
+    mad,
+    matek,
+    speedybee,
+    sunnysky,
+    tattu,
+    tmotor,
+)

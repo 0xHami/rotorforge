@@ -21,7 +21,7 @@ ingest = ["requests", "beautifulsoup4", "lxml", "pdfplumber", "playwright", "ant
 db = ["sqlalchemy[asyncio]>=2.0", "alembic", "aiosqlite", "asyncpg"]
 api = ["fastapi", "uvicorn[standard]", "jinja2", "fpdf2", "sqlalchemy[asyncio]>=2.0", "alembic", "aiosqlite", "asyncpg", "anthropic"]
 llm = ["anthropic"]
-scrape = ["requests", "undetected-chromedriver", "selenium"]
+scrape = ["requests", "undetected-chromedriver", "selenium", "setuptools", "beautifulsoup4", "lxml"]  # setuptools: distutils shim UC needs on Python 3.12+
 sitl = ["pymavlink>=2.4.50"]  # the companion and the harness; ultralytics, opencv-python and pyserial are lazy optionals (docs/12)
 cad = ["cadquery", "trimesh", "shapely"]
 
@@ -34,7 +34,7 @@ rotorforge_db = ["alembic.ini", "alembic/*", "alembic/versions/*"]
 rotorforge_llm = ["prompts/*.md"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "tests_db", "tests_api", "tests_llm", "tests_scrape", "tests_sitl", "tests_web"]
+testpaths = ["tests", "tests_db", "tests_api", "tests_llm", "tests_scrape", "tests_sitl", "tests_web", "tests_deploy"]
 addopts = "-q"
 
 [tool.ruff]

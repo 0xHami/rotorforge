@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /tmp-
+Disallow: /scripts/
+Disallow: /output/
+Disallow: /.git/
+Disallow: /.tmp
+
+Sitemap: https://emaxmodel.com/sitemap.xml

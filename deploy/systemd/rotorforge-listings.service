@@ -1,0 +1,20 @@
+# Rotorforge listing refresh (docs/14 DEP-006; the job is SCR-030, rotorforge_scrape.jobs.refresh_listings via
+# scripts/jobs.py). Runs on the scrape host (the KRC machine with Chrome and the UC profile), inside the night window.
+# On a checkout without rotorforge_scrape.jobs, jobs.py exits 3 with a message and the unit shows as failed: nothing was fetched.
+#
+# User unit; checkout assumed at %h/rotorforge (deploy/scrape-host/setup.sh rewrites the path). .env supplies
+# RAW_DIR, CHROME_BINARY, UC_PROFILE_DIR, SCRAPE_WINDOW and the gated-source credentials.
+[Unit]
+Description=Rotorforge listing refresh (SCR-030)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/rotorforge
+Environment=PATH=%h/rotorforge/.venv/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-%h/rotorforge/.env
+ExecStart=/usr/bin/env python scripts/jobs.py listings --once
+Nice=10
+IOSchedulingClass=idle

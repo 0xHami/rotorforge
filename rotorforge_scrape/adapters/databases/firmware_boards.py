@@ -1,0 +1,86 @@
+"""Shared pieces of the firmware-project board adapters (SCR-016): scope a docs page to its article, turn the engine parsers'
+output into a flight-controller candidate, and the field policy for prose pages. No parsing happens here: the values come
+from `rotorforge_engine.catalog.ingest.firmware_targets` and `html_tables`; this module only decides which page part the
+parsers see, which of their fields a firmware project's prose page is trusted for, and how the candidate is labelled.
+
+Brand and MPN. A firmware project publishes boards under its own names, not the maker's catalogue numbers, so a record from
+here is identified the way the project identifies it (brand = the project, or the maker id Betaflight publishes; MPN = the
+page slug or the board name) and says so in its notes. Attaching it to the maker's own record (Holybro docs, Matek docs) is
+the merge's job (CAT-018, SCR-026 aliases), never a guess here.
+
+Field policy. `board_page_facts` reads MCU, IMUs, UART and PWM counts from the usual phrasings. The generic key/value parser
+is trusted on these prose pages for mass and dimensions only ("Weight: 59.3g", "Dimensions: 84.8 * 44 * 12.4 mm"): on the
+real Pixhawk 6C page it also reads "Max input voltage: 6V ... 0V to 10V" as a cell range and "32 Bit" as a current, so the
+electrical fields wait for the maker's spec table. Every candidate notes what was read and what was left out.
+"""
+from __future__ import annotations
+
+import re
+from html import unescape
+
+from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture, make_source
+from rotorforge_engine.catalog.ingest.firmware_targets import board_page_facts
+from rotorforge_engine.catalog.ingest.html_tables import parse_component_page
+from rotorforge_engine.schema.provenance import Derivation, Licence, PublisherClass
+
+# FlightController fields (schema/components.py) a firmware source may fill; anything else the parsers return goes to `unmapped`
+FC_FIELDS = frozenset({"mount_mm", "mcu", "imus", "uarts", "motor_outputs", "motor_pins", "firmware_support", "offboard_capable", "cells_min", "cells_max",
+                       "bec", "has_baro", "has_osd", "has_blackbox", "can_ports", "power_w", "mass_g", "dims"})
+PROSE_PAGE_FIELDS = frozenset({"mass_g", "dims"})  # the generic key/value parser is trusted for these on a firmware project's prose page
+BRAND_NOTE = "brand and MPN are the firmware project's own names for the board; the maker's record (manufacturer docs) carries the catalogue brand and part number (CAT-018 merge)"
+
+
+def article(html: str, pattern: str) -> tuple[str, bool]:
+    """(the article part of a docs page, True) when `pattern` (one group) finds it, else (the whole page, False)."""
+    m = re.search(pattern, html, re.S)
+    return (m.group(1), True) if m else (html, False)
+
+
+def page_title(html: str) -> str | None:
+    """The <title> without the site suffix: 'Pixhawk 6C 6C Mini Flight Controller — Copter documentation' → 'Pixhawk 6C 6C Mini Flight Controller'."""
+    m = re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
+    if not m:
+        return None
+    t = unescape(re.sub(r"\s+", " ", m.group(1))).strip()
+    return re.split(r"\s+[—|]\s+", t, maxsplit=1)[0].strip() or None
+
+
+def board_page_candidate(cap: RawCapture, html: str, *, firmware: str, publisher: str, brand: str, mpn: str, name: str | None, licence: Licence,
+                         article_pattern: str) -> CandidateRecord:
+    """One board page → one candidate: `board_page_facts` on the article (MCU, IMUs, UARTs, PWM outputs when the page states them),
+    mass and dimensions from the generic key/value parser, plus the two facts the listing itself proves (firmware support, offboard capable)."""
+    body, scoped = article(html, article_pattern)
+    facts = board_page_facts(body)
+    fields = {k: v for k, v in facts.items() if k in FC_FIELDS}
+    generic, unmapped, _tables = parse_component_page(body, "flight_controller", brand, mpn, name)
+    for k in sorted(PROSE_PAGE_FIELDS):
+        if k in generic and k not in fields:
+            fields[k] = generic[k]
+    dropped = sorted(k for k in generic if k not in PROSE_PAGE_FIELDS)
+    fields["firmware_support"] = [firmware]
+    fields["offboard_capable"] = True
+    title = page_title(html)
+    src = make_source(cap.url, publisher, PublisherClass.FIRMWARE_PROJECT, licence, title=title, retrieved_at=cap.fetched_at)
+    rec = CandidateRecord(category="flight_controller", brand=brand, mpn=mpn, name=name or title or f"{brand} {mpn}", fields=fields, derivation=Derivation.PARSED_HTML,
+                          unmapped={k: v[:120] for k, v in unmapped.items()}, source=src, capture=cap)
+    rec.notes.append(f"{publisher} board page, {'article body' if scoped else 'whole page (article marker not found)'}: board_page_facts read "
+                     f"{', '.join(sorted(facts)) or 'nothing'}; key/value parser gave {', '.join(k for k in sorted(PROSE_PAGE_FIELDS) if k in generic) or 'no mass or dimensions'}")
+    if dropped:
+        rec.notes.append(f"key/value parser also read {', '.join(dropped)} from prose: not trusted on a firmware project's page, left out (the maker's table decides)")
+    rec.notes.append(f"firmware_support and offboard_capable: the board is on {publisher}'s supported list; every listed board takes MAVLink offboard commands (CAT-017)")
+    rec.notes.append(BRAND_NOTE)
+    return rec
+
+
+def index_candidate(cap: RawCapture, *, firmware: str, publisher: str, brand: str, mpn: str, name: str, licence: Licence, title: str | None,
+                    extra: dict[str, str]) -> CandidateRecord:
+    """One row of a firmware project's board index → a candidate carrying the two facts the index proves (firmware support, offboard
+    capable); the board's own page adds UARTs, outputs and sensors on the same component id."""
+    src = make_source(cap.url, publisher, PublisherClass.FIRMWARE_PROJECT, licence, title=title, retrieved_at=cap.fetched_at)
+    rec = CandidateRecord(category="flight_controller", brand=brand, mpn=mpn, name=name, fields={"firmware_support": [firmware], "offboard_capable": True},
+                          derivation=Derivation.PARSED_HTML, unmapped=dict(extra), source=src, capture=cap)
+    rec.notes.append(f"from {publisher}'s board index ({extra.get('section', 'listed')}): supported board, MAVLink offboard capable (CAT-017); UARTs, outputs and sensors come from its own page")
+    if extra.get("discontinued") == "true":
+        rec.notes.append("listed under discontinued boards: still supported by the firmware, no longer sold new")
+    rec.notes.append(BRAND_NOTE)
+    return rec

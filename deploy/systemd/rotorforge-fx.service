@@ -1,0 +1,16 @@
+# Rotorforge daily exchange rates for listings (docs/14 DEP-006; the job is SCR-027/SCR-030,
+# rotorforge_scrape.jobs.refresh_fx via scripts/jobs.py; FX_SOURCE, default ecb). Runs on the scrape host.
+# On a checkout without rotorforge_scrape.jobs, jobs.py exits 3 with a message and the unit shows as failed: nothing was fetched.
+[Unit]
+Description=Rotorforge daily exchange rates (SCR-027)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/rotorforge
+Environment=PATH=%h/rotorforge/.venv/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-%h/rotorforge/.env
+ExecStart=/usr/bin/env python scripts/jobs.py fx --once
+Nice=10

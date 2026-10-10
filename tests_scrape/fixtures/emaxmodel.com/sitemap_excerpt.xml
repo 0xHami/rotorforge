@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- excerpt: 31 of 264 <url> entries of the sitemap saved 2026-10-10; static product directory: motor-detail / control-detail / propeller-detail pages keyed by slug -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url>
+    <loc>https://emaxmodel.com/product-guide.html</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/motors-dark.html</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/servos-dark.html</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/propellers-dark.html</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/controls-dark.html</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/openipc-dark.html</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/inquiry.html</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/motor-detail-dark.html?motor=eco-ii-2004</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/motor-detail-dark.html?motor=e3-2207</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/motor-detail-dark.html?motor=eco-ii-2207</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/motor-detail-dark.html?motor=mt2213-935kv</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/motor-detail-dark.html?motor=eco-ii-2306</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/motor-detail-dark.html?motor=e3-2808</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/motor-detail-dark.html?motor=e3-1303</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/motor-detail-dark.html?motor=eco-ii-3210</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/motor-detail-dark.html?motor=eco-ii-3214</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/servo-detail-dark.html?servo=emax-rc-servos-es9054ii-high-voltage-magnetic-encoder-radio-control-servos</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/fpv-detail-dark.html?product=emax-nanohawk-65mm-1s-whoop-fpv-racing-drone-bnf-frsky-d8-runcam-nano3-camera-25mw-vtx-5a-blheli_s-esc</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/propeller-detail-dark.html?product=2-pairs-emax-avan-tinyhawk-th-turtlemode-propeller-4-blade-40mm-for-indoor-flying-08025-motor</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/propeller-detail-dark.html?product=2-pairs-emax-tinyhawk-indoor-fpv-racing-drone-spare-part-avan-3-blade-propeller-diameter-40mm</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/propeller-detail-dark.html?product=avan-micro-2-inch-propeller-6-cw-6-ccw-bulk-pack</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/propeller-detail-dark.html?product=2-pairs-emax-avan-blur-2-inch-3-blade-propeller-for-babyhawk-r-rc-drone-fpv-racing-multi-rotor</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/propeller-detail-dark.html?product=6-pairs-emax-avan-babyhawk-2-3-inch-2-3x2-7x3-3-blade-rc-drone-fpv-racing-propeller-cw-ccw-t2345-updated</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/control-detail-dark.html?product=babyhawk-ii-hd-part-b-aio-flight-controller-esc-board</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/control-detail-dark.html?product=ez-pilot-pro-spare-part-aio-flight-controller-esc</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/control-detail-dark.html?product=mini-magnum2-parts-vtx-board</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/control-detail-dark.html?product=mini-magnum2-parts-f4-flight-controller-main-board</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/control-detail-dark.html?product=mini-magnum-2-f4-blheli32-35amp-6s</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/control-detail-dark.html?product=emax-tinyhawk-freestyle-all-in-one-fc-esc-vtx-w-ph2-0-dual-connector-long-fpv-antenna</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<url>
+    <loc>https://emaxmodel.com/control-detail-dark.html?product=tinyhawk-ii-parts-all-in-one-fc-esc-vtx-f4-5a-25-100-200mw</loc>
+    <lastmod>2026-09-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+</urlset>

@@ -1,0 +1,12 @@
+# Daily at 18:00 local: the ECB publishes its reference rates around 16:00 CET, which is before 18:00 anywhere in the
+# US or Europe, so the day's rates are there when the listings are refreshed at night.
+[Unit]
+Description=Daily Rotorforge exchange rates at 18:00
+
+[Timer]
+OnCalendar=*-*-* 18:00:00
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

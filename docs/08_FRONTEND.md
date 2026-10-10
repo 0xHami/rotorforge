@@ -15,8 +15,9 @@ visual page's callouts and the manufacturer-model loading have theirs in `tests_
 
 Build and run: `cd rotorforge_web && npm ci && npm run build` (Vite writes `static/dist/`
 with a manifest; `npm run typecheck` runs vue-tsc), then `uvicorn rotorforge_api.main:app`.
-For development `npm run dev` and `ROTORFORGE_VITE_DEV_URL=http://localhost:5173` make the
-templates load from the dev server. Stack as built: Vue 3.5, Vite 6, Tailwind 4
+For development `npm run dev` and `VITE_DEV_URL=http://localhost:5173/static` make the
+templates load from the dev server (the `/static` suffix is the project's Vite `base`; the
+`vite()` template helper appends `/@vite/client` and the entry to the URL as given, docs/14). Stack as built: Vue 3.5, Vite 6, Tailwind 4
 (`@tailwindcss/vite`), three 0.176, TypeScript 5.8.
 
 ## Package layout
