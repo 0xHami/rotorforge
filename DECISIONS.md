@@ -351,7 +351,14 @@ engine is built from. Every entry here was decided in conversation with Hamed Ko
     a register row and every gated store to a refusal.
 - 2026-10-10, after the owner saw the running app: **the service serves sourced parts or nothing.** The synthetic fixture is
   test data under `tests/fixtures/` and never reaches a page: the `ROTORFORGE_CATALOGUE` switch and the fixture fallback are
-  gone, the service loads `catalog_data/sourced` (two motors today) or an empty catalogue, and every page says which
-  categories are still missing for a build. The owner's words: the catalogue is either true or deleted, nothing is built
+  gone, the service loads `catalog_data/sourced` (two motors today) or an empty catalogue, and the pages carry no
+  catalogue status line at all (the state is `/health` and the documentation). The owner's words: the catalogue is either true or deleted, nothing is built
   on vibes. Engine-maintained flags (independent tests, source conflict, warranty, notes) are shown apart from the spec
   fields, not as fields without provenance. The Contractors page was removed. No em dashes anywhere in the user interface.
+- 2026-10-10, the owner's review of the pages: **the user interface follows a design system** (docs/08 §8.2). Two themes from
+  the owner's palettes, light (#464B71 ink, #118AB2 action, #7CD5C7 accent, #F2F2ED paper) as given, and dark derived from his
+  (#35374B / #344955 / #50727B / #78A083 read as an unreadable green wash on review, so the dark theme is a deeper navy with
+  near-white text and cyan actions), switched by a toggle and stored in the browser; Inter and JetBrains Mono from Google
+  Fonts; Lucide SVG icons, never emojis or arrow glyphs; every user-visible string in sentence case and professional wording;
+  no em dashes; a responsive header with a menu on small screens; colours only through the theme tokens. The Contractors page
+  is gone and no page carries a catalogue status line.

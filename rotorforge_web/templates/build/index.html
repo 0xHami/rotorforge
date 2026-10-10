@@ -1,34 +1,34 @@
 {% set entry = "src/entries/build.ts" %}
+{% from "_icons.html" import icon %}
 {% extends "base.html" %}
 {% block title %}Build Drone{% endblock %}
 {% block content %}
 {% set mode = mode if mode in ("profiles", "live", "chat") else "profiles" %}
-{# The Mode 3 provider as the server resolves it (Settings.llm_settings): the island's banner is right before the first reply. #}
+{# The Mode 3 provider as the server resolves it (Settings.llm_settings): the island's notice is right before the first reply. #}
 {% set llm_provider = ((settings.llm_provider or "") | trim | lower) or ("anthropic" if (settings.llm_enabled and settings.anthropic_api_key) else "off") %}
 {% if llm_provider == "anthropic" and not settings.anthropic_api_key %}{% set llm_provider = "off" %}{% endif %}
-<h1 class="text-2xl font-bold tracking-tight text-slate-900">Build Drone</h1>
-<p class="mt-1 text-sm text-slate-600">One engine, three ways to fill the same requirement set. Margins are yours to choose; the physics is not.</p>
+<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Build Drone</h1>
+<p class="mt-2 max-w-3xl text-sm text-muted">One engine, three ways to fill the same requirement set. The margins are yours to choose; the physics is not.</p>
 
-<nav aria-label="Input mode" class="mt-4 flex flex-wrap gap-1 border-b border-slate-200">
-  {% for key, label, hint in [("profiles", "Mode 1 · Profiles", "load a saved requirement set"), ("live", "Mode 2 · Live form", "every change re-runs the engine"), ("chat", "Mode 3 · Conversation", "the assistant fills the fields; the engine does the numbers")] %}
+<nav aria-label="Input mode" class="rf-tabs mt-5">
+  {% for key, label, name, hint in [("profiles", "Mode 1: Profiles", "list", "Load a saved requirement set"), ("live", "Mode 2: Live form", "activity", "Every change re-runs the engine"), ("chat", "Mode 3: Conversation", "message-square", "The assistant fills the fields; the engine does the numbers")] %}
     <a href="/build?mode={{ key }}{% if profile and key == 'profiles' %}&profile={{ profile | urlencode }}{% endif %}"
-       class="-mb-px rounded-t-md border px-3 py-1.5 text-sm {% if mode == key %}border-slate-200 border-b-slate-50 bg-slate-50 font-semibold text-slate-900{% else %}border-transparent text-slate-600 hover:text-slate-900{% endif %}"
-       {% if mode == key %}aria-current="page"{% endif %} title="{{ hint }}">{{ label }}</a>
+       class="rf-tab" {% if mode == key %}aria-current="page"{% endif %} title="{{ hint }}">{{ icon(name, "h-4 w-4") }}<span>{{ label }}</span></a>
   {% endfor %}
 </nav>
 
-<div class="mt-4">
+<div class="mt-5">
   {% if mode == "profiles" %}
     <div data-island="ModeProfiles" data-testid="island-ModeProfiles" data-props='{{ {"profile": profile} | tojson }}'>
-      <p class="text-sm text-slate-500">Loading Mode 1…</p>
+      <p class="text-sm text-muted">Loading Mode 1</p>
     </div>
   {% elif mode == "live" %}
     <div data-island="ModeLive" data-testid="island-ModeLive" data-props='{}'>
-      <p class="text-sm text-slate-500">Loading Mode 2…</p>
+      <p class="text-sm text-muted">Loading Mode 2</p>
     </div>
   {% else %}
     <div data-island="ModeChat" data-testid="island-ModeChat" data-props='{{ {"provider": llm_provider} | tojson }}'>
-      <p class="text-sm text-slate-500">Loading Mode 3…</p>
+      <p class="text-sm text-muted">Loading Mode 3</p>
     </div>
   {% endif %}
 </div>

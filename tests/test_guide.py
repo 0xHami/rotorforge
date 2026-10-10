@@ -17,4 +17,4 @@ def test_fibre_guide_has_every_section_and_every_part(engine, cat, policy):
     assert "Run `" in md and "policy" in md  # run metadata names the engine, policy and catalogue the guide was computed with
     html = guide_html(md, "Rotorforge build guide")
     assert "<h2" in html and "<table>" in html and "<title>Rotorforge build guide</title>" in html
-    assert "SYNTHETIC FIXTURE" in md and "do not order from it" in html  # a guide computed on the fixture says so (API-017 / WEB-019)
+    assert "Synthetic test catalogue" in md and "do not order from it" in html  # a guide computed on the fixture says so (API-017 / WEB-019)

@@ -8,8 +8,6 @@ from pathlib import Path
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 
-from .health import health_payload
-
 router = APIRouter(tags=["pages"])
 
 PAGES = {
@@ -52,30 +50,11 @@ def vite_tags(settings):
     return tags
 
 
-NEEDED_FOR_A_BUILD = {"motor": "motors", "propeller": "propellers", "esc": "ESCs", "battery": "packs", "frame": "frames"}
-
-
-def banner(request: Request) -> dict:
-    """WEB-019: every page says which catalogue it shows. The service only ever loads the sourced directory; the fixture text
-    appears solely when a test injects the synthetic catalogue."""
-    h = health_payload(request)
-    if h["catalogue_kind"] == "synthetic_fixture":
-        text = "SYNTHETIC FIXTURE: not real parts"
-    else:
-        f = h["listing_freshness"]
-        text = f"catalogue {h['catalogue_hash']}: {h['sourced_components']} sourced parts"
-        text += f", prices {f['oldest']} to {f['newest']}" if f["oldest"] else ", no listings yet"
-        present = {getattr(c.category, "value", c.category) for c in request.app.state.cat.components.values()}
-        missing = [label for cat, label in NEEDED_FOR_A_BUILD.items() if cat not in present]
-        if missing:
-            text += f"; no {', '.join(missing)} yet, so every build refuses until the acquisition runs fill the catalogue"
-    return {"kind": h["catalogue_kind"], "text": text, "health": h}
-
-
 def _placeholder(request: Request, path: str) -> HTMLResponse:
-    b = banner(request)
+    """Served only when the front end is not built: the pages carry no catalogue status line (owner's instruction, 2026-10-10);
+    the catalogue state is /health and the documentation."""
     return HTMLResponse(f"<!doctype html><html><head><meta charset='utf-8'><title>Rotorforge</title></head><body>"
-                        f"<p data-testid='catalogue-banner'>{b['text']}</p><h1>Rotorforge</h1><p>Front end not built yet for {path}. "
+                        f"<h1>Rotorforge</h1><p>The front end is not built for {path}. "
                         f"The API is live: <a href='/docs'>/docs</a>, <a href='/health'>/health</a>.</p></body></html>")
 
 
@@ -83,7 +62,7 @@ def _render(request: Request, template: str, **ctx):
     tpl = _templates(request)
     if tpl is None or not (Path(tpl.env.loader.searchpath[0]) / template).exists():  # type: ignore[union-attr]
         return _placeholder(request, request.url.path)
-    return tpl.TemplateResponse(request, template, {"banner": banner(request), "settings": request.app.state.settings, **ctx})
+    return tpl.TemplateResponse(request, template, {"settings": request.app.state.settings, **ctx})
 
 
 @router.get("/", response_class=HTMLResponse)

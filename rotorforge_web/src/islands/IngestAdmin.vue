@@ -1,9 +1,11 @@
 <script setup lang="ts">
 // Ingest admin (WEB-012): the held candidates with the reasons they are held, candidate upload (a JSON file or
 // pasted JSON as the ingest CLI writes it), and the promote button; catalogue stats beside it.
+import { ChevronDown, ChevronRight, CircleCheck, CircleX, Database, Upload } from "lucide-vue-next";
 import { onMounted, ref } from "vue";
 
 import { api, errorMessage } from "../lib/api";
+import { catalogueKindLabel, sentence } from "../lib/labels";
 
 interface Held {
   id: number;
@@ -67,7 +69,7 @@ async function upload() {
   try {
     payload = JSON.parse(jsonText.value);
   } catch {
-    error.value = "the candidate text is not valid JSON";
+    error.value = "The candidate text is not valid JSON";
     return;
   }
   busy.value = true;
@@ -94,92 +96,145 @@ async function promote() {
   }
 }
 
+/** Why a candidate is held, in the engine's words: failed checks, then the provenance gate, else the state. */
 function reasons(h: Held): string[] {
   const out: string[] = [];
   const v = h.validation ?? {};
   for (const f of v.findings ?? []) if (f.severity === "error") out.push(`${f.check}: ${f.detail}`);
-  if (v.unsourced_fields?.length) out.push(`unsourced fields: ${v.unsourced_fields.join(", ")}`);
-  if (!out.length) out.push(`state ${h.state}`);
+  if (v.unsourced_fields?.length) out.push(`Held as unsourced: no provenance for ${v.unsourced_fields.join(", ")}`);
+  else if (v.sourced === false) out.push("Held as unsourced: the record does not pass the provenance gate");
+  if (!out.length) out.push(`State: ${h.state}`);
+  return out;
+}
+
+/** A category key such as flight_controller shown as "Flight controller". */
+function categoryLabel(c: string): string {
+  return sentence(c.replace(/_/g, " "));
+}
+
+function stateClass(state: string): string {
+  if (state === "new" || state === "queued" || state === "accepted") return "rf-badge-ok";
+  if (state === "held") return "rf-badge-warn";
+  return "rf-badge-danger";
+}
+
+/** The details a validation report item carries besides its state and id, one clause each. */
+function itemDetails(it: Report["items"][number]): string[] {
+  const out: string[] = [];
+  if (it.reason) out.push(sentence(it.reason));
+  if (it.unsourced_fields?.length) out.push(`Unsourced fields: ${it.unsourced_fields.join(", ")}`);
+  for (const e of it.errors ?? []) out.push(`${e.check}: ${e.detail}`);
   return out;
 }
 </script>
 
 <template>
   <div data-testid="ingest-admin" class="space-y-4">
-    <p v-if="error" class="rounded-md border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900" role="alert" data-testid="ingest-error">{{ error }}</p>
+    <p v-if="error" class="rf-alert-danger flex items-start gap-2" role="alert" data-testid="ingest-error">
+      <CircleX class="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+      <span>{{ error }}</span>
+    </p>
 
     <section class="rf-card" aria-labelledby="ingest-stats-title">
-      <h3 id="ingest-stats-title" class="text-sm font-semibold text-slate-800">Catalogue stats</h3>
-      <p v-if="!stats" class="text-sm text-slate-500">Loading…</p>
+      <h3 id="ingest-stats-title" class="text-sm font-semibold">Catalogue statistics</h3>
+      <p v-if="!stats" class="mt-2 text-sm text-muted">Loading</p>
       <template v-else>
-        <dl class="mt-1 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4" data-testid="ingest-stats">
-          <div>
+        <dl class="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4" data-testid="ingest-stats">
+          <div class="rounded-lg bg-surface-2 p-3">
             <dt class="rf-tile-label">Catalogue</dt>
-            <dd class="font-semibold">{{ stats.catalogue_kind.replace("_", " ") }} <span class="font-mono text-xs font-normal">{{ stats.hash }}</span></dd>
+            <dd class="mt-1 font-semibold">{{ catalogueKindLabel(stats.catalogue_kind) }}</dd>
+            <dd class="font-mono text-xs text-muted break-all">{{ stats.hash }}</dd>
           </div>
-          <div>
+          <div class="rounded-lg bg-surface-2 p-3">
             <dt class="rf-tile-label">Components</dt>
-            <dd class="font-semibold">{{ stats.components }}</dd>
+            <dd class="mt-1 font-semibold">{{ stats.components }}</dd>
           </div>
-          <div>
+          <div class="rounded-lg bg-surface-2 p-3">
             <dt class="rf-tile-label">Listings</dt>
-            <dd class="font-semibold">{{ stats.listings }} <span class="text-xs font-normal text-slate-600">{{ stats.listing_freshness.oldest }} to {{ stats.listing_freshness.newest }}</span></dd>
+            <dd class="mt-1 font-semibold">{{ stats.listings }}</dd>
+            <dd v-if="stats.listing_freshness.newest" class="text-xs text-muted">Retrieved {{ stats.listing_freshness.oldest }} to {{ stats.listing_freshness.newest }}</dd>
+            <dd v-else class="text-xs text-muted">No listing dates</dd>
           </div>
-          <div>
+          <div class="rounded-lg bg-surface-2 p-3">
             <dt class="rf-tile-label">Sources</dt>
-            <dd class="font-semibold">{{ stats.sources }}</dd>
+            <dd class="mt-1 font-semibold">{{ stats.sources }}</dd>
           </div>
         </dl>
-        <p class="mt-2 text-xs text-slate-600">
-          <span v-for="(v, k) in stats.by_category" :key="k" class="mr-2 inline-block">{{ k }} {{ v.sourced }}/{{ v.total }}</span>
-        </p>
+        <h4 class="mt-4 text-xs font-semibold">Sourced components by category</h4>
+        <ul class="mt-2 flex flex-wrap gap-2 text-xs">
+          <li v-for="(v, k) in stats.by_category" :key="k" class="rounded-md bg-surface-2 px-2.5 py-1">
+            <span class="font-medium">{{ categoryLabel(k) }}</span> <span class="text-muted">{{ v.sourced }} of {{ v.total }}</span>
+          </li>
+        </ul>
       </template>
     </section>
 
     <section class="rf-card" aria-labelledby="ingest-upload-title">
-      <h3 id="ingest-upload-title" class="text-sm font-semibold text-slate-800">Upload candidates</h3>
-      <p class="rf-help">A list of component records, or {"source": {...}, "components": [...]} as the ingest CLI writes. Each record is validated; sourced ones are queued, the rest held with reasons.</p>
-      <div class="mt-2 grid grid-cols-1 gap-3">
+      <h3 id="ingest-upload-title" class="text-sm font-semibold">Upload candidates</h3>
+      <p class="rf-help">
+        A list of component records, or <code class="font-mono">{"source": {...}, "components": [...]}</code> as the ingest CLI writes it. Each record is
+        validated; sourced records are queued, the rest are held with their reasons.
+      </p>
+      <div class="mt-3 grid grid-cols-1 gap-4">
         <div>
           <label for="ingest-file" class="rf-label">Candidate file (JSON)</label>
-          <input id="ingest-file" type="file" accept="application/json,.json" class="block text-sm" @change="onFile" />
+          <input
+            id="ingest-file"
+            type="file"
+            accept="application/json,.json"
+            class="mt-1 block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border file:border-edge file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-text hover:file:bg-surface-2"
+            @change="onFile"
+          />
         </div>
         <div>
           <label for="ingest-json" class="rf-label">Candidate JSON</label>
-          <textarea id="ingest-json" class="rf-input font-mono text-xs" rows="8" v-model="jsonText" placeholder='{"source": {...}, "components": [...]}'></textarea>
+          <textarea id="ingest-json" class="rf-input mt-1 font-mono text-xs" rows="8" v-model="jsonText" placeholder='{"source": {...}, "components": [...]}'></textarea>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" class="rf-btn-primary" :disabled="busy || !jsonText.trim()" data-testid="ingest-upload" @click="upload">Upload</button>
-          <button type="button" class="rf-btn" :disabled="busy" data-testid="ingest-promote" @click="promote">Promote queued candidates</button>
+          <button type="button" class="rf-btn-primary" :disabled="busy || !jsonText.trim()" data-testid="ingest-upload" @click="upload">
+            <Upload class="h-4 w-4" aria-hidden="true" />Upload
+          </button>
+          <button type="button" class="rf-btn" :disabled="busy" data-testid="ingest-promote" @click="promote">
+            <Database class="h-4 w-4" aria-hidden="true" />Promote queued candidates
+          </button>
         </div>
       </div>
-      <div v-if="report" class="mt-3 rounded-md border border-slate-200 bg-slate-50 p-2 text-sm" role="status" data-testid="ingest-report">
-        <p>
-          <b>Validation report:</b> accepted {{ report.accepted }} · held {{ report.held }} · rejected {{ report.rejected }}
-        </p>
-        <ul class="mt-1 space-y-0.5 text-xs">
-          <li v-for="(it, i) in report.items" :key="i">
-            <span class="rf-badge mr-1" :class="it.state === 'new' ? 'bg-emerald-100 text-emerald-900' : it.state === 'held' ? 'bg-amber-100 text-amber-900' : 'bg-rose-100 text-rose-900'">{{ it.state }}</span>
-            <span class="font-mono">{{ it.id ?? "(no id)" }}</span>
-            <template v-if="it.reason">: {{ it.reason }}</template>
-            <template v-if="it.unsourced_fields?.length">; unsourced: {{ it.unsourced_fields.join(", ") }}</template>
-            <template v-if="it.errors?.length">; {{ it.errors.map((e) => `${e.check}: ${e.detail}`).join("; ") }}</template>
+      <div v-if="report" class="rf-alert-info mt-4" role="status" data-testid="ingest-report">
+        <p class="font-medium">Validation report: accepted {{ report.accepted }}, held {{ report.held }}, rejected {{ report.rejected }}</p>
+        <ul class="mt-2 space-y-1.5 text-xs">
+          <li v-for="(it, i) in report.items" :key="i" class="flex flex-wrap items-start gap-x-2 gap-y-1">
+            <span :class="stateClass(it.state)">{{ sentence(it.state) }}</span>
+            <span class="font-mono">{{ it.id ?? "No id" }}</span>
+            <span v-if="itemDetails(it).length" class="basis-full text-muted sm:basis-auto">{{ itemDetails(it).join("; ") }}</span>
           </li>
         </ul>
       </div>
-      <div v-if="promoteResult" class="mt-3 rounded-md border border-emerald-200 bg-emerald-50 p-2 text-sm" role="status" data-testid="promote-result">
-        <p>
-          <b>Promoted.</b> Added to the live catalogue: <span data-testid="promote-added">{{ promoteResult.added_to_live_catalogue }}</span> · catalogue hash now
-          <span class="font-mono text-xs">{{ promoteResult.catalogue_hash }}</span>
+      <div v-if="promoteResult" class="mt-4 rounded-lg border border-ok/45 bg-ok-soft px-3.5 py-3 text-sm" role="status" data-testid="promote-result">
+        <p class="flex items-start gap-2">
+          <CircleCheck class="mt-0.5 h-4 w-4 shrink-0 text-ok" aria-hidden="true" />
+          <span>
+            <strong class="font-semibold">Promoted.</strong> Added to the live catalogue: <span class="font-semibold" data-testid="promote-added">{{ promoteResult.added_to_live_catalogue }}</span>. The
+            catalogue hash is now <code class="font-mono text-xs break-all">{{ promoteResult.catalogue_hash }}</code>.
+          </span>
         </p>
-        <p class="mt-1 font-mono text-xs text-slate-600">{{ JSON.stringify(promoteResult) }}</p>
+        <details class="group mt-2 text-xs">
+          <summary class="flex cursor-pointer list-none items-center gap-1 font-medium text-muted hover:text-text [&::-webkit-details-marker]:hidden">
+            <ChevronRight class="h-4 w-4 group-open:hidden" aria-hidden="true" />
+            <ChevronDown class="hidden h-4 w-4 group-open:block" aria-hidden="true" />
+            Full response
+          </summary>
+          <pre class="rf-scroll mt-2 bg-surface p-2 font-mono text-text">{{ JSON.stringify(promoteResult, null, 1) }}</pre>
+        </details>
       </div>
     </section>
 
     <section class="rf-card" aria-labelledby="ingest-held-title">
-      <h3 id="ingest-held-title" class="text-sm font-semibold text-slate-800">Held candidates <span class="font-normal text-slate-500">({{ held.length }})</span></h3>
-      <p v-if="!held.length" class="text-sm text-slate-500" data-testid="held-empty">nothing is held</p>
-      <div v-else class="rf-scroll mt-1">
+      <h3 id="ingest-held-title" class="text-sm font-semibold">Held candidates <span class="font-normal text-muted">({{ held.length }})</span></h3>
+      <p v-if="!held.length" class="mt-2 flex items-center gap-2 text-sm text-muted" data-testid="held-empty">
+        <CircleCheck class="h-4 w-4 shrink-0 text-ok" aria-hidden="true" />
+        <span>Nothing is held</span>
+      </p>
+      <div v-else class="rf-scroll mt-3">
         <table class="rf-table" data-testid="held-table">
           <thead>
             <tr>
@@ -191,17 +246,24 @@ function reasons(h: Held): string[] {
           </thead>
           <tbody>
             <tr v-for="h in held" :key="h.id">
-              <td class="font-mono text-xs">{{ h.component_id ?? "(no id)" }}<div class="text-slate-500">{{ h.record?.name }}</div></td>
-              <td class="text-xs">{{ h.state }}</td>
-              <td class="text-xs">
-                <ul class="list-inside list-disc">
+              <td class="font-mono text-xs">
+                {{ h.component_id ?? "No id" }}
+                <div class="text-muted">{{ h.record?.name }}</div>
+              </td>
+              <td><span :class="stateClass(h.state)">{{ sentence(h.state) }}</span></td>
+              <td class="min-w-64 text-xs whitespace-normal">
+                <ul class="list-inside list-disc space-y-0.5">
                   <li v-for="r in reasons(h)" :key="r">{{ r }}</li>
                 </ul>
               </td>
               <td>
-                <details class="text-xs">
-                  <summary class="cursor-pointer">show</summary>
-                  <pre class="rf-scroll mt-1 max-h-64 rounded bg-slate-100 p-2 font-mono">{{ JSON.stringify(h.record, null, 1) }}</pre>
+                <details class="group text-xs">
+                  <summary class="flex cursor-pointer list-none items-center gap-1 font-medium text-muted hover:text-text [&::-webkit-details-marker]:hidden">
+                    <ChevronRight class="h-4 w-4 group-open:hidden" aria-hidden="true" />
+                    <ChevronDown class="hidden h-4 w-4 group-open:block" aria-hidden="true" />
+                    Show the record
+                  </summary>
+                  <pre class="rf-scroll mt-2 max-h-64 bg-surface-2 p-2 font-mono">{{ JSON.stringify(h.record, null, 1) }}</pre>
                 </details>
               </td>
             </tr>

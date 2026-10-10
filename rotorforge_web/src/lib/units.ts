@@ -131,7 +131,7 @@ export function windSpeed(ms: number | null | undefined, system: UnitSystem = un
 }
 
 export function usd(x: number | null | undefined): string {
-  if (x === null || x === undefined || Number.isNaN(x)) return "unpriced";
+  if (x === null || x === undefined || Number.isNaN(x)) return "Unpriced";
   return x.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: x >= 100 ? 0 : 2 });
 }
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Confidence (WEB-006): the score, per-check pass fractions, sigma margins, dominant inputs and the English
 // explanation from /explain (deterministic template; the LLM layer may replace it later, never the numbers).
+import { CircleCheck, CircleX, TriangleAlert } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 
 import { api, errorMessage } from "../lib/api";
@@ -25,21 +26,31 @@ onMounted(async () => {
 });
 
 const checks = computed(() => Object.entries(conf.value?.pass_fraction_by_check ?? {}).sort((a, b) => a[1] - b[1]));
+
+/** Bar colour by pass fraction: 90 % and above reads as fine, 60 % as a caution, less as a problem. */
+function barClass(v: number): string {
+  return v >= 0.9 ? "bg-ok" : v >= 0.6 ? "bg-warn" : "bg-danger";
+}
 </script>
 
 <template>
   <div data-testid="confidence">
-    <p v-if="run.status === 'loading'" class="text-sm text-slate-500">Loading confidence…</p>
-    <p v-else-if="run.status === 'error'" class="text-sm text-rose-800" role="alert">{{ run.error }}</p>
-    <p v-else-if="!build || !conf" class="text-sm text-slate-500">This run is a refusal: no confidence was computed.</p>
+    <p v-if="run.status === 'loading'" class="text-sm text-muted">Loading</p>
+    <p v-else-if="run.status === 'error'" class="rf-alert-danger flex items-start gap-2" role="alert">
+      <CircleX class="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+      <span>{{ run.error }}</span>
+    </p>
+    <p v-else-if="!build || !conf" class="text-sm text-muted">This run is a refusal: no confidence was computed.</p>
     <div v-else class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <section aria-labelledby="conf-breakdown-title">
-        <h3 id="conf-breakdown-title" class="text-sm font-semibold text-slate-800">
-          Confidence <span class="font-mono" data-testid="confidence-score">{{ pct(conf.score) }}</span>
-          <span class="font-normal text-slate-500"> · {{ conf.samples.toLocaleString("en-US") }} simulated variants</span>
-        </h3>
+      <section class="rf-card" aria-labelledby="conf-breakdown-title">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 id="conf-breakdown-title" class="text-sm font-semibold">
+            Confidence <span class="font-mono text-base" data-testid="confidence-score">{{ pct(conf.score) }}</span>
+          </h3>
+          <span class="text-xs text-muted">{{ conf.samples.toLocaleString("en-US") }} simulated variants</span>
+        </div>
         <p class="rf-help">Share of variants that met every requirement with its margin, with the catalogue's uncertainty on each input.</p>
-        <div class="rf-scroll mt-2">
+        <div class="rf-scroll mt-3">
           <table class="rf-table" data-testid="confidence-checks">
             <thead>
               <tr>
@@ -53,45 +64,50 @@ const checks = computed(() => Object.entries(conf.value?.pass_fraction_by_check 
                 <th scope="row" class="text-left font-mono text-xs font-normal">{{ k }}</th>
                 <td>
                   <div class="flex items-center gap-2">
-                    <div class="h-2 w-28 rounded bg-slate-200" aria-hidden="true">
-                      <div class="h-2 rounded" :class="v >= 0.9 ? 'bg-emerald-500' : v >= 0.6 ? 'bg-amber-400' : 'bg-rose-500'" :style="{ width: `${Math.round(v * 100)}%` }"></div>
+                    <div class="h-2 w-28 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+                      <div class="h-2 rounded-full" :class="barClass(v)" :style="{ width: `${Math.round(v * 100)}%` }"></div>
                     </div>
                     <span class="font-mono text-xs">{{ pct(v, 1) }}</span>
                   </div>
                 </td>
-                <td class="font-mono text-xs">{{ conf.sigma_margin_by_check[k] === undefined ? "n/a" : `${num(conf.sigma_margin_by_check[k], 2)} σ` }}</td>
+                <td class="font-mono text-xs">{{ conf.sigma_margin_by_check[k] === undefined ? "n/a" : num(conf.sigma_margin_by_check[k], 2) }}</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <dl class="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
-          <div>
+        <dl class="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <div class="rounded-lg bg-surface-2 p-3">
             <dt class="rf-tile-label">Dominant inputs</dt>
-            <dd class="font-mono text-xs" data-testid="dominant-inputs">{{ conf.dominant_inputs.join(", ") || "n/a" }}</dd>
+            <dd class="mt-1 font-mono text-xs break-words" data-testid="dominant-inputs">{{ conf.dominant_inputs.join(", ") || "n/a" }}</dd>
           </div>
-          <div>
-            <dt class="rf-tile-label">Thrust / power correlation</dt>
-            <dd class="font-mono text-xs">{{ num(conf.thrust_power_correlation, 2) }}</dd>
+          <div class="rounded-lg bg-surface-2 p-3">
+            <dt class="rf-tile-label">Thrust and power correlation</dt>
+            <dd class="mt-1 font-mono text-xs">{{ num(conf.thrust_power_correlation, 2) }}</dd>
           </div>
-          <div class="sm:col-span-2">
-            <dt class="rf-tile-label">Input uncertainty (relative 1 σ)</dt>
-            <dd class="font-mono text-xs">
-              <span v-for="(u, k) in conf.inputs_uncertainty" :key="k" class="mr-2 inline-block">{{ k }} {{ pct(u, 0) }}</span>
+          <div class="rounded-lg bg-surface-2 p-3 sm:col-span-2">
+            <dt class="rf-tile-label">Input uncertainty (relative, one sigma)</dt>
+            <dd class="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs">
+              <span v-for="(u, k) in conf.inputs_uncertainty" :key="k">{{ k }} {{ pct(u, 0) }}</span>
             </dd>
           </div>
         </dl>
-        <p class="mt-2 flex gap-2 text-xs">
-          <span class="rf-badge" :class="conf.flagged ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'">{{ conf.flagged ? "flagged" : "not flagged" }}</span>
-          <span class="rf-badge" :class="conf.refused ? 'bg-rose-100 text-rose-900' : 'bg-slate-100 text-slate-800'">{{ conf.refused ? "below the refuse threshold" : "above the refuse threshold" }}</span>
+        <p class="mt-3 flex flex-wrap gap-2 text-xs">
+          <span v-if="conf.flagged" class="rf-badge-warn"><TriangleAlert class="h-4 w-4" aria-hidden="true" />Flagged</span>
+          <span v-else class="rf-badge-ok"><CircleCheck class="h-4 w-4" aria-hidden="true" />Not flagged</span>
+          <span v-if="conf.refused" class="rf-badge-danger"><CircleX class="h-4 w-4" aria-hidden="true" />Below the refuse threshold</span>
+          <span v-else class="rf-badge-neutral">Above the refuse threshold</span>
         </p>
       </section>
-      <section aria-labelledby="conf-explain-title">
-        <h3 id="conf-explain-title" class="text-sm font-semibold text-slate-800">Explanation</h3>
-        <p v-if="explainError" class="text-sm text-rose-800" role="alert">{{ explainError }}</p>
-        <p v-else-if="!explanation" class="text-sm text-slate-500">Loading the explanation…</p>
+      <section class="rf-card" aria-labelledby="conf-explain-title">
+        <h3 id="conf-explain-title" class="text-sm font-semibold">Explanation</h3>
+        <p v-if="explainError" class="rf-alert-danger mt-2 flex items-start gap-2" role="alert">
+          <CircleX class="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+          <span>{{ explainError }}</span>
+        </p>
+        <p v-else-if="!explanation" class="mt-2 text-sm text-muted">Loading</p>
         <template v-else>
-          <p class="mt-1 text-sm leading-relaxed text-slate-800" data-testid="explanation">{{ explanation.text }}</p>
-          <p class="rf-help mt-2">source: {{ explanation.source }}<template v-if="explanation.note"> · {{ explanation.note }}</template></p>
+          <p class="mt-2 text-sm leading-relaxed" data-testid="explanation">{{ explanation.text }}</p>
+          <p class="rf-help mt-3">Source: {{ explanation.source }}<template v-if="explanation.note">; {{ explanation.note }}</template></p>
         </template>
       </section>
     </div>

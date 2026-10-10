@@ -1,8 +1,11 @@
 <script setup lang="ts">
 // Compatibility proofs, field against field (WEB-006): OK / FAIL / WARN / UNVERIFIED with the margin. A missing
-// figure is UNVERIFIED, never a silent pass (CLAUDE.md rule 5).
-import { computed } from "vue";
+// figure is UNVERIFIED, never a silent pass (CLAUDE.md rule 5). The status word stays as the engine states it;
+// an icon sits beside it so the state reads without colour.
+import { CircleCheck, CircleHelp, CircleX, TriangleAlert } from "lucide-vue-next";
+import { computed, type Component } from "vue";
 
+import { sentence } from "../lib/labels";
 import { useRun } from "../lib/run";
 import { isBuild, type Proof } from "../lib/types";
 
@@ -16,50 +19,70 @@ const counts = computed(() => {
   return c;
 });
 
-const STATE_CLASS: Record<Proof["state"], string> = {
-  ok: "bg-emerald-100 text-emerald-900",
-  fail: "bg-rose-100 text-rose-900",
-  warn: "bg-amber-100 text-amber-900",
-  unverified: "bg-slate-200 text-slate-800",
+interface StateStyle {
+  badge: string;
+  icon: Component;
+  word: string;
+}
+
+const STATES: Record<Proof["state"], StateStyle> = {
+  ok: { badge: "rf-badge-ok", icon: CircleCheck, word: "OK" },
+  fail: { badge: "rf-badge-danger", icon: CircleX, word: "FAIL" },
+  warn: { badge: "rf-badge-warn", icon: TriangleAlert, word: "WARN" },
+  unverified: { badge: "rf-badge-neutral", icon: CircleHelp, word: "UNVERIFIED" },
 };
+
+/** The badge for a proof state; an unknown state from a newer engine is shown neutral with its own word. */
+function styleOf(state: string): StateStyle {
+  return STATES[state as Proof["state"]] ?? { badge: "rf-badge-neutral", icon: CircleHelp, word: state.toUpperCase() };
+}
 </script>
 
 <template>
   <div data-testid="proofs">
-    <p v-if="run.status === 'loading'" class="text-sm text-slate-500">Loading proofs…</p>
-    <p v-else-if="run.status === 'error'" class="text-sm text-rose-800" role="alert">{{ run.error }}</p>
-    <p v-else-if="!build" class="text-sm text-slate-500">This run is a refusal: no interfaces were proved.</p>
+    <p v-if="run.status === 'loading'" class="text-sm text-muted">Loading</p>
+    <p v-else-if="run.status === 'error'" class="rf-alert-danger" role="alert">{{ run.error }}</p>
+    <p v-else-if="!build" class="text-sm text-muted">This run is a refusal, so no interfaces were proved.</p>
     <template v-else>
-      <p class="mb-2 flex flex-wrap gap-2 text-sm">
-        <span class="rf-badge bg-emerald-100 text-emerald-900">{{ counts.ok }} OK</span>
-        <span class="rf-badge bg-rose-100 text-rose-900">{{ counts.fail }} FAIL</span>
-        <span class="rf-badge bg-amber-100 text-amber-900">{{ counts.warn }} WARN</span>
-        <span class="rf-badge bg-slate-200 text-slate-800">{{ counts.unverified }} UNVERIFIED</span>
-      </p>
+      <div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+        <span class="rf-badge-ok"><CircleCheck class="h-4 w-4" aria-hidden="true" />{{ counts.ok }} OK</span>
+        <span class="rf-badge-danger"><CircleX class="h-4 w-4" aria-hidden="true" />{{ counts.fail }} FAIL</span>
+        <span class="rf-badge-warn"><TriangleAlert class="h-4 w-4" aria-hidden="true" />{{ counts.warn }} WARN</span>
+        <span class="rf-badge-neutral"><CircleHelp class="h-4 w-4" aria-hidden="true" />{{ counts.unverified }} UNVERIFIED</span>
+      </div>
       <div class="rf-scroll">
         <table class="rf-table" data-testid="proofs-table">
           <thead>
             <tr>
               <th scope="col">Interface</th>
+              <th scope="col">Status</th>
               <th scope="col">Requirement</th>
               <th scope="col">Chosen</th>
-              <th scope="col">State</th>
               <th scope="col">Result</th>
               <th scope="col">Margin</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="(p, i) in build.proofs" :key="i">
-              <th scope="row" class="text-left font-medium">{{ p.interface }}</th>
-              <td>{{ p.requirement }}</td>
-              <td>{{ p.chosen }}</td>
-              <td><span class="rf-badge" :class="STATE_CLASS[p.state]">{{ p.state.toUpperCase() }}</span></td>
-              <td>{{ p.result }}</td>
-              <td class="text-xs text-slate-600">{{ p.margin ?? "" }}</td>
+              <th scope="row" class="text-left font-medium text-text">{{ sentence(p.interface) }}</th>
+              <td>
+                <span :class="styleOf(p.state).badge"><component :is="styleOf(p.state).icon" class="h-4 w-4" aria-hidden="true" />{{ styleOf(p.state).word }}</span>
+              </td>
+              <td>
+                <div class="max-w-xs whitespace-normal">{{ sentence(p.requirement) }}</div>
+              </td>
+              <td>
+                <div class="max-w-xs whitespace-normal">{{ sentence(p.chosen) }}</div>
+              </td>
+              <td>
+                <div class="max-w-xs whitespace-normal">{{ sentence(p.result) }}</div>
+              </td>
+              <td class="text-xs text-muted">{{ p.margin ? sentence(p.margin) : "n/a" }}</td>
             </tr>
           </tbody>
         </table>
       </div>
+      <p class="rf-help">Each interface is proved field against field. A missing figure reads UNVERIFIED; it is never a silent pass.</p>
     </template>
   </div>
 </template>

@@ -16,7 +16,7 @@ expect.set_options(timeout=20_000)
 
 FIBRE = {"control_system": "fibre_human", "payload_kg": 3, "range_km": 10, "fibre_length_km": 10, "wind": "moderate"}
 SEVEN_INCH = {"control_system": "radio_fpv", "prop_size_in": 7, "range_km": 5, "wind": "calm"}
-PAGES_WITH_BANNER = ("/", "/build", "/build?mode=live", "/build?mode=chat", "/catalogue", "/catalogue/RF-MOT-S2306", "/admin/policy", "/admin/ingest",
+PAGES = ("/", "/build", "/build?mode=live", "/build?mode=chat", "/catalogue", "/catalogue/RF-MOT-S2306", "/admin/policy", "/admin/ingest",
                      "/workshop", "/designs")
 
 
@@ -45,7 +45,7 @@ def test_page_renders_with_mounted_island(page: Page):
     expect(host).to_have_attribute("data-mounted", "true")
     stats = page.get_by_test_id("home-stats")
     expect(stats).to_contain_text("components")
-    expect(stats).to_contain_text("synthetic fixture")
+    expect(stats).to_contain_text("Synthetic test catalogue")
     expect(page.get_by_test_id("island-UnitsToggle")).to_have_attribute("data-mounted", "true")
     expect(page.get_by_label("Units", exact=True)).to_have_value("metric")
     nav = page.get_by_role("navigation", name="Main")
@@ -69,7 +69,7 @@ def test_requirement_form_shows_every_field(page: Page, base_url: str):
     control = page.get_by_label("Control system", exact=True)
     expect(control).to_be_visible()
     options = control.get_by_role("option").all_inner_texts()
-    assert {o.strip().replace(" ", "_") for o in options} >= {"radio_fpv", "fibre_human", "fibre_ai_ground", "autonomous_onboard"}
+    assert {o.strip().lower().replace(" ", "_") for o in options} >= {"radio_fpv", "fibre_human", "fibre_ai_ground", "autonomous_onboard"}  # labels are sentence case, values the identifiers
     expect(page.get_by_label("Wind", exact=True)).to_have_value("moderate")
     expect(page.get_by_label("Reserve (%)", exact=True)).to_have_attribute("max", "50")
     payload.fill("3")
@@ -79,7 +79,7 @@ def test_requirement_form_shows_every_field(page: Page, base_url: str):
 # ----------------------------------------------------------------------------- WEB-003
 def test_mode1_profile_builds_and_lands_on_result(page: Page):
     page.goto("/build?mode=profiles")
-    page.get_by_label("Profile", exact=True).select_option(label="fibre, human pilot, 3 kg, 10 km")
+    page.get_by_label("Profile", exact=True).select_option(label="Fibre, human pilot, 3 kg, 10 km")
     expect(page.get_by_label("Payload (kg)", exact=True)).to_have_value("3")
     expect(page.get_by_label("Fibre length (km)", exact=True)).to_have_value("10")
     expect(page.get_by_label("Control system", exact=True)).to_have_value("fibre_human")
@@ -201,7 +201,7 @@ def test_bom_totals_change_with_quantity(page: Page, base_url: str):
 def test_component_page_shows_source_urls(page: Page):
     page.goto("/catalogue/RF-MOT-S2306")
     expect(page.get_by_role("heading", name="Synthetic 2306 1755KV")).to_be_visible()
-    expect(page.get_by_test_id("sourced-badge")).to_have_text("sourced")
+    expect(page.get_by_test_id("sourced-badge")).to_have_text("Sourced")
     links = page.get_by_test_id("source-link")
     expect(links.first).to_have_attribute("href", "https://example.invalid/synthetic")
     assert links.count() >= 5
@@ -265,7 +265,7 @@ def test_ingest_admin_promotes_from_the_page(page: Page, base_url: str):
     import json
 
     page.goto("/admin/ingest")
-    expect(page.get_by_test_id("ingest-stats")).to_contain_text("synthetic fixture")
+    expect(page.get_by_test_id("ingest-stats")).to_contain_text("Synthetic test catalogue")
     page.get_by_label("Candidate JSON", exact=True).fill(json.dumps(payload))
     page.get_by_role("button", name="Upload").click()
     report = page.get_by_test_id("ingest-report")
@@ -313,7 +313,6 @@ def test_placeholder_pages_exist(page: Page):
         page.goto(path)
         expect(page.get_by_role("heading", name=heading, level=1)).to_be_visible()
         expect(page.get_by_test_id(testid)).to_be_visible()
-        expect(page.get_by_test_id("catalogue-banner")).to_contain_text("SYNTHETIC FIXTURE")
         expect(page.get_by_role("navigation", name="Main").get_by_role("link", name=heading)).to_have_count(1)
     # the two former placeholders are islands since the 09-13 round (WSH-013, LLM-010)
     page.goto("/workshop")
@@ -391,14 +390,14 @@ def test_lifetime_panel_single_flight_shows_derived_floors(page: Page):
     expect(page.get_by_test_id("derived-floors")).to_contain_text("pack reused: no")
 
 
-# ----------------------------------------------------------------------------- WEB-019
-def test_catalogue_banner_on_every_page(page: Page, base_url: str):
+# ----------------------------------------------------------------------------- WEB-019 (struck 2026-10-10: no status line on the pages)
+def test_pages_carry_no_catalogue_status_line(page: Page, base_url: str):
+    """The owner's instruction: the catalogue state lives in /health and the documentation, never as a banner on the pages."""
     b = api_build(page, base_url, FIBRE)
-    for path in PAGES_WITH_BANNER + (f"/build/{b['run']['run_id']}",):
+    for path in PAGES + (f"/build/{b['run']['run_id']}",):
         page.goto(path)
-        banner = page.get_by_test_id("catalogue-banner")
-        expect(banner).to_be_visible()
-        expect(banner).to_have_text("SYNTHETIC FIXTURE: not real parts")
+        expect(page.get_by_test_id("catalogue-banner")).to_have_count(0)
+        assert "SYNTHETIC FIXTURE" not in page.content()
 
 
 # ----------------------------------------------------------------------------- WEB-020
@@ -412,7 +411,7 @@ def test_parts_table_shows_price_date_and_stale_marker(page: Page, base_url: str
     expect(price.get_by_role("link", name="Synthetic CN Store")).to_have_attribute("href", re.compile(r"^https://example\.invalid/"))
     expect(price).to_contain_text("2026-10-08")
     frame = page.get_by_test_id("parts-aircraft").get_by_role("row").filter(has_text="Frame spec")
-    expect(frame.get_by_test_id("part-price")).to_have_text("unpriced")
+    expect(frame.get_by_test_id("part-price")).to_have_text("Unpriced")
     expect(page.get_by_test_id("price-stale")).to_have_count(0)  # the fixture's listings are all current
     # No API endpoint marks a listing stale, so the stale marker is proved on the same island fed a part whose
     # listing is stale (price_stale=true as the engine sets it from Listing.stale), served from the same origin.
@@ -421,7 +420,6 @@ def test_parts_table_shows_price_date_and_stale_marker(page: Page, base_url: str
     stale_build = dict(b)
     stale_build["parts"] = [dict(p, price_stale=True, price_retrieved_at="2026-08-01") if p["role"] == "battery" else p for p in b["parts"]]
     html = ("<!doctype html><html><head><meta charset='utf-8'><title>stale</title>" + vite_tags(MANIFEST, "src/entries/result.ts") + "</head><body>"
-            "<p data-testid='catalogue-banner'>SYNTHETIC FIXTURE: not real parts</p>"
             f"<div data-island='PartsTable' data-props='{json.dumps({'build': stale_build}).replace(chr(39), '&#39;')}'></div></body></html>")
     page.route(f"{base_url}/__web_test/stale", lambda route: route.fulfill(status=200, content_type="text/html", body=html))
     page.goto("/__web_test/stale")
@@ -430,3 +428,84 @@ def test_parts_table_shows_price_date_and_stale_marker(page: Page, base_url: str
     expect(marker).to_have_text("stale")
     stale_row = page.get_by_test_id("parts-aircraft").get_by_role("row").filter(has_text="22000 mAh")
     expect(stale_row).to_contain_text("2026-08-01")
+
+
+# ----------------------------------------------------------------------------- WEB-021
+def test_theme_toggle_switches_and_persists(page: Page):
+    page.goto("/")
+    html = page.locator("html")
+    expect(html).to_have_attribute("data-theme", "light")  # Playwright's default colour scheme is light
+    paper_light = page.evaluate("() => getComputedStyle(document.body).backgroundColor")
+    toggle = page.get_by_test_id("theme-toggle")
+    expect(toggle).to_have_attribute("aria-label", "Switch to the dark theme")
+    toggle.click()
+    expect(html).to_have_attribute("data-theme", "dark")
+    expect(toggle).to_have_attribute("aria-label", "Switch to the light theme")
+    paper_dark = page.evaluate("() => getComputedStyle(document.body).backgroundColor")
+    assert paper_light == "rgb(242, 242, 237)" and paper_dark == "rgb(28, 30, 46)", (paper_light, paper_dark)  # the light palette as given; the dark canvas derived from it
+    page.reload()
+    expect(html).to_have_attribute("data-theme", "dark")  # persisted in localStorage, applied before the first paint
+    page.get_by_test_id("theme-toggle").click()
+    expect(html).to_have_attribute("data-theme", "light")
+
+
+# ----------------------------------------------------------------------------- WEB-022
+def test_header_collapses_to_a_menu_on_small_screens(page: Page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto("/catalogue")
+    expect(page.get_by_role("navigation", name="Main")).to_be_hidden()
+    toggle = page.get_by_test_id("nav-toggle")
+    expect(toggle).to_be_visible()
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    toggle.click()
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+    mobile = page.get_by_test_id("nav-mobile")
+    expect(mobile).to_be_visible()
+    expect(mobile.get_by_role("link")).to_have_count(6)
+    expect(mobile.get_by_role("link", name="Catalogue")).to_have_attribute("aria-current", "page")
+    widths = page.evaluate("() => ({scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth})")
+    assert widths["scroll"] <= widths["client"], widths
+    page.set_viewport_size({"width": 1280, "height": 900})
+    expect(page.get_by_role("navigation", name="Main")).to_be_visible()
+    expect(toggle).to_be_hidden()
+
+
+# ----------------------------------------------------------------------------- WEB-023
+GLYPHS = re.compile(r"[\U0001F300-\U0001FAFF☀-➿→←↑↓↔✓✔✗✘•▶◀★☆▸▾▪➜➔—…]")
+
+
+def test_fonts_icons_and_no_glyphs_on_every_page(page: Page, base_url: str):
+    b = api_build(page, base_url, FIBRE)
+    page.goto("/")
+    assert 'href="https://fonts.googleapis.com/css2?family=Inter' in page.content()
+    assert "Inter" in page.evaluate("() => getComputedStyle(document.body).fontFamily")
+    nav = page.get_by_role("navigation", name="Main")
+    assert nav.get_by_role("link", name="Catalogue").locator("svg").count() == 1, "navigation entries carry an SVG icon"
+    for path in PAGES + (f"/build/{b['run']['run_id']}",):
+        page.goto(path)
+        page.wait_for_load_state("networkidle")
+        text = page.inner_text("body")
+        bad = sorted(set(GLYPHS.findall(text)))
+        assert not bad, f"{path} renders banned glyphs {bad}"
+
+
+# ----------------------------------------------------------------------------- WEB-024
+def test_ui_copy_rules_hold_in_the_sources():
+    """Static guard on the templates and islands: no banned glyphs; placeholders, titles, aria-labels and option labels start with a capital."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "rotorforge_web"
+    files = list((root / "templates").rglob("*.html")) + list((root / "src").rglob("*.vue")) + list((root / "src").rglob("*.ts"))
+    glyph_hits, case_hits = [], []
+    attr = re.compile(r'(?<![:\w])(?:placeholder|title|aria-label)="([a-z][^"{]*)"')
+    option = re.compile(r">\s*([a-z][a-z ,'()/-]{3,})\s*</option>")
+    for f in files:
+        text = f.read_text()
+        for m in GLYPHS.finditer(text):
+            glyph_hits.append(f"{f.relative_to(root)}: {m.group(0)!r}")
+        for m in attr.finditer(text):
+            case_hits.append(f"{f.relative_to(root)}: {m.group(0)}")
+        for m in option.finditer(text):
+            case_hits.append(f"{f.relative_to(root)}: option {m.group(1)!r}")
+    assert not glyph_hits, glyph_hits
+    assert not case_hits, case_hits

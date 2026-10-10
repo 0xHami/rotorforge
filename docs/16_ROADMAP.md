@@ -16,7 +16,7 @@ Acceptance: `pytest -q` green (61); `python demo.py` runs the fourteen scenarios
 
 ## M2 — Web UI and API on the JSON catalogue (Modes 1 and 2) — API DONE 2026-10-10 (05–08 round); web pages in the same round
 Items: DEP-003, DEP-007, API-001…017 (all closed 2026-10-10, persistence through `rotorforge_db` since the database package already existed; API-010 folded into WSH-013), WEB-001, WEB-002, WEB-003, WEB-004, WEB-006, WEB-008, WEB-009, WEB-014, WEB-015, WEB-017, WEB-018, WEB-019, TST-011, TST-007 (closed), TST-008.
-The service serves `catalog_data/sourced` and nothing else (since 2026-10-10): every page names the catalogue, its part count and the categories still missing for a build (WEB-019); the synthetic fixture is test-only.
+The service serves `catalog_data/sourced` and nothing else (since 2026-10-10); the pages carry no catalogue status line (owner's instruction: the state is `/health` and the documentation; WEB-019 struck); the synthetic fixture is test-only.
 Acceptance: `make api` serves the pages; in Mode 1 a user loads the fibre profile and lands on a result page with parts, proofs, performance, confidence, margins and the 3D visual; in Mode 2 typing 5 kg on a 3-inch shows the refusal with the possible number as they type; the BOM for 10 aircraft downloads; the fixture banner is visible; `pytest tests_api tests_web` green in headless Chromium.
 
 ## M3 — Acquisition and the real catalogue for the six reference aircraft — acquisition layer built 2026-10-10 (14–18 round); the catalogue fills from the KRC timers

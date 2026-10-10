@@ -167,7 +167,7 @@ def test_outputs_endpoints(client):
     md = client.get(f"/api/builds/{rid}/guide")
     assert md.status_code == 200 and md.text.startswith("# Rotorforge build guide") and "## 8." in md.text
     html = client.get(f"/api/builds/{rid}/guide?format=html")
-    assert html.status_code == 200 and "<table>" in html.text and "SYNTHETIC FIXTURE" in html.text
+    assert html.status_code == 200 and "<table>" in html.text and "Synthetic test catalogue" in html.text
     scene = client.get(f"/api/builds/{rid}/visual.json").json()
     assert scene["rotors"] == 6 and any(o["id"] == "spool" for o in scene["objects"])
     page = client.get(f"/api/builds/{rid}/visual.html")
@@ -264,7 +264,8 @@ def test_margins_endpoint_presets_and_profile_builds(client):
 
 
 # ----------------------------------------------------------------------------- pages (placeholder until rotorforge_web exists)
-def test_pages_carry_the_catalogue_banner(client):
+def test_pages_render_without_a_catalogue_status_line(client):
+    """The pages carry no catalogue status line (owner's instruction, 2026-10-10): the catalogue state is /health and the docs."""
     for path in ("/", "/build", "/catalogue", "/designs", "/admin/policy"):
         r = client.get(path)
-        assert r.status_code == 200 and "SYNTHETIC FIXTURE" in r.text
+        assert r.status_code == 200 and "catalogue-banner" not in r.text and "SYNTHETIC FIXTURE" not in r.text

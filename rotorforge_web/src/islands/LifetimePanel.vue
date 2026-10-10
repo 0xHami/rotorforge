@@ -85,54 +85,61 @@ watch(
 
 <template>
   <section class="rf-card" data-testid="lifetime-panel" aria-labelledby="lifetime-title">
-    <h3 id="lifetime-title" class="text-sm font-semibold text-slate-800">Design lifetime and mission profile</h3>
+    <h3 id="lifetime-title" class="text-sm font-semibold">Design lifetime and mission profile</h3>
     <p class="rf-help">The margins that protect cumulative heat and pack cycle life follow these; the physics does not change.</p>
-    <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div>
         <label :for="id('design_life_flights')" class="rf-label">Design life</label>
-        <select :id="id('design_life_flights')" class="rf-input" data-testid="field-design_life_flights" :aria-describedby="`${id('design_life_flights')}-help`" :value="lifeMode" @change="onLifeMode">
-          <option value="reusable">reusable for years (default)</option>
-          <option value="single">single flight</option>
-          <option value="n">a set number of flights</option>
+        <select
+          :id="id('design_life_flights')"
+          class="rf-input mt-1"
+          data-testid="field-design_life_flights"
+          :aria-describedby="`${id('design_life_flights')}-help`"
+          :value="lifeMode"
+          @change="onLifeMode"
+        >
+          <option value="reusable">Reusable for years (default)</option>
+          <option value="single">Single flight</option>
+          <option value="n">A set number of flights</option>
         </select>
         <p :id="`${id('design_life_flights')}-help`" class="rf-help">{{ desc("design_life_flights") }}</p>
-        <div v-if="lifeMode === 'n'" class="mt-2">
+        <div v-if="lifeMode === 'n'" class="mt-3">
           <label :for="id('design_life_n')" class="rf-label">Flights</label>
-          <input :id="id('design_life_n')" type="number" min="2" step="1" class="rf-input" :value="nFlights" @input="onNFlights" />
+          <input :id="id('design_life_n')" type="number" min="2" step="1" class="rf-input mt-1" :value="nFlights" @input="onNFlights" />
         </div>
       </div>
       <div>
         <label :for="id('pack_reused')" class="rf-label">Pack reused</label>
         <select
           :id="id('pack_reused')"
-          class="rf-input"
+          class="rf-input mt-1"
           data-testid="field-pack_reused"
           :aria-describedby="`${id('pack_reused')}-help`"
           :value="fields.pack_reused === undefined ? '' : String(fields.pack_reused)"
           @change="onPackReused"
         >
-          <option value="">engine default</option>
-          <option value="true">yes, recharged and flown again</option>
-          <option value="false">no, flown once</option>
+          <option value="">Engine default</option>
+          <option value="true">Yes, recharged and flown again</option>
+          <option value="false">No, flown once</option>
         </select>
         <p :id="`${id('pack_reused')}-help`" class="rf-help">{{ desc("pack_reused") }}</p>
       </div>
       <div>
         <div class="flex items-center gap-2">
-          <input :id="id('hover_share_set')" type="checkbox" class="h-4 w-4 rounded border-slate-300" :checked="hoverShareSet" @change="onHoverShareSet" />
+          <input :id="id('hover_share_set')" type="checkbox" class="h-4 w-4 rounded border-edge accent-action" :checked="hoverShareSet" @change="onHoverShareSet" />
           <label :for="id('hover_share_set')" class="rf-label">Set the hover share</label>
         </div>
-        <label :for="id('hover_share')" class="rf-label mt-1">
-          Hover share
-          <span class="font-mono text-slate-600">{{ hoverShareSet ? (fields.hover_share as number).toFixed(2) : "engine default by mission class" }}</span>
-        </label>
+        <div class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3">
+          <label :for="id('hover_share')" class="rf-label">Hover share</label>
+          <span class="font-mono text-xs text-muted">{{ hoverShareSet ? (fields.hover_share as number).toFixed(2) : "Engine default by mission class" }}</span>
+        </div>
         <input
           :id="id('hover_share')"
           type="range"
           min="0"
           max="1"
           step="0.05"
-          class="w-full"
+          class="mt-1 w-full accent-action"
           data-testid="field-hover_share"
           :aria-describedby="`${id('hover_share')}-help`"
           :disabled="!hoverShareSet"
@@ -146,7 +153,7 @@ watch(
           <input
             :id="id('precision_landing')"
             type="checkbox"
-            class="mt-1 h-4 w-4 rounded border-slate-300"
+            class="mt-1 h-4 w-4 rounded border-edge accent-action"
             data-testid="field-precision_landing"
             :aria-describedby="`${id('precision_landing')}-help`"
             :checked="(fields.precision_landing as boolean | undefined) ?? true"
@@ -157,8 +164,8 @@ watch(
             <p :id="`${id('precision_landing')}-help`" class="rf-help">{{ desc("precision_landing") }}</p>
           </div>
         </div>
-        <label :for="id('gust_ms')" class="rf-label mt-3">Gust (m/s)</label>
-        <div class="flex items-center gap-2">
+        <label :for="id('gust_ms')" class="rf-label mt-4">Gust (m/s)</label>
+        <div class="mt-1 flex items-center gap-2">
           <input
             :id="id('gust_ms')"
             type="number"
@@ -167,16 +174,16 @@ watch(
             class="rf-input"
             data-testid="field-gust_ms"
             :aria-describedby="`${id('gust_ms')}-help`"
-            placeholder="wind speed × policy gust factor"
+            placeholder="Wind speed times the policy gust factor"
             :value="(fields.gust_ms as number | undefined) ?? ''"
             @input="onGust"
           />
-          <span v-if="gustHint" class="shrink-0 text-xs text-slate-500">{{ gustHint }}</span>
+          <span v-if="gustHint" class="shrink-0 text-xs text-muted">{{ gustHint }}</span>
         </div>
         <p :id="`${id('gust_ms')}-help`" class="rf-help">{{ desc("gust_ms") }}</p>
       </div>
     </div>
-    <h4 class="mt-4 text-sm font-semibold text-slate-800">Derived floors</h4>
-    <DerivedFloors class="mt-1" :derived="derived" />
+    <h4 class="mt-5 text-sm font-semibold">Derived floors</h4>
+    <DerivedFloors class="mt-2" :derived="derived" />
   </section>
 </template>

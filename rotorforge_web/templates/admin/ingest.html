@@ -1,12 +1,14 @@
 {% set entry = "src/entries/admin_ingest.ts" %}
+{% from "_icons.html" import icon %}
 {% extends "base.html" %}
-{% block title %}Ingest{% endblock %}
+{% block title %}Ingestion{% endblock %}
 {% block content %}
-<nav aria-label="Admin" class="flex gap-3 text-sm">
-  <a href="/admin/policy" class="text-slate-700 hover:text-slate-900">Policy</a>
-  <a href="/admin/ingest" class="font-semibold text-sky-800 underline" aria-current="page">Ingest</a>
+<nav aria-label="Admin" class="rf-tabs">
+  <a href="/admin/policy" class="rf-tab">{{ icon("sliders", "h-4 w-4") }}<span>Policy</span></a>
+  <a href="/admin/ingest" class="rf-tab" aria-current="page">{{ icon("box", "h-4 w-4") }}<span>Ingestion</span></a>
 </nav>
-<h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Ingestion queue</h1>
-<p class="mt-1 text-sm text-slate-600">Candidates are validated and gated on provenance; held ones list why. Promote moves every candidate that passes into the live catalogue.</p>
-<div class="mt-4" data-island="IngestAdmin" data-testid="island-IngestAdmin" data-props='{}'><p class="text-sm text-slate-500">Loading…</p></div>
+<p class="rf-kicker mt-5">Administration</p>
+<h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Ingestion queue</h1>
+<p class="mt-2 max-w-3xl text-sm text-muted">Candidates are validated and gated on provenance; held candidates state why. Promote moves every candidate that passes into the live catalogue.</p>
+<div class="mt-5" data-island="IngestAdmin" data-testid="island-IngestAdmin" data-props='{}'><p class="text-sm text-muted">Loading the queue</p></div>
 {% endblock %}

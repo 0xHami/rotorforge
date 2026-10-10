@@ -2,6 +2,7 @@
 // Policy table editor (WEB-011): every value with its one-line meaning (GET /api/policy describe), edits saved
 // with PUT /api/policy under optimistic concurrency (expected_version), a change note and who; the new version
 // is shown and the history listed. The engine uses the new version on the next build.
+import { CircleCheck, CircleX, RefreshCw, Save, Search } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 
 import { ApiError, api, errorMessage } from "../lib/api";
@@ -104,7 +105,7 @@ async function save() {
     return;
   }
   if (!Object.keys(changed).length) {
-    message.value = "nothing changed";
+    message.value = "Nothing changed";
     return;
   }
   saving.value = true;
@@ -114,7 +115,10 @@ async function save() {
     policy.value = p;
     edits.value = {};
     history.value = await api.get<HistoryRow[]>("/api/policy/history");
-    message.value = p.version > before ? `saved as version ${p.version} (hash ${p.hash}); the engine uses it on the next build` : `no value changed; still version ${p.version}`;
+    message.value =
+      p.version > before
+        ? `The policy was saved as version ${p.version} (hash ${p.hash}); the engine uses it on the next build`
+        : `No value changed; the policy is still version ${p.version}`;
     changeNote.value = "";
   } catch (e) {
     if (e instanceof ApiError && e.status === 409) {
@@ -135,24 +139,27 @@ function discard() {
 
 <template>
   <div data-testid="policy-editor">
-    <p v-if="error" class="mb-3 rounded-md border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900" role="alert" data-testid="policy-error">
-      {{ error }}
-      <button v-if="conflict" type="button" class="rf-btn ml-2" @click="load">Reload the current version</button>
-    </p>
-    <p v-if="!policy && !error" class="text-sm text-slate-500">Loading the policy…</p>
+    <div v-if="error" class="rf-alert-danger mb-4 flex flex-wrap items-start gap-2" role="alert" data-testid="policy-error">
+      <CircleX class="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+      <span class="grow">{{ error }}</span>
+      <button v-if="conflict" type="button" class="rf-btn" @click="load"><RefreshCw class="h-4 w-4" aria-hidden="true" />Reload the current version</button>
+    </div>
+    <p v-if="!policy && !error" class="text-sm text-muted">Loading the policy</p>
     <template v-if="policy">
-      <div class="rf-card flex flex-wrap items-center justify-between gap-2">
-        <p class="text-sm" data-testid="policy-version">
-          Policy version <b>{{ policy.version }}</b> · hash <span class="font-mono text-xs">{{ policy.hash }}</span>
-          <span v-if="changedCount" class="rf-badge ml-2 bg-amber-100 text-amber-900">{{ changedCount }} unsaved change{{ changedCount === 1 ? "" : "s" }}</span>
+      <div class="rf-card flex flex-wrap items-center justify-between gap-3">
+        <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-testid="policy-version">
+          <span>Policy version <strong class="font-semibold">{{ policy.version }}</strong></span>
+          <span class="text-muted">Hash <span class="font-mono text-xs">{{ policy.hash }}</span></span>
+          <span v-if="changedCount" class="rf-badge-warn">{{ changedCount }} unsaved change{{ changedCount === 1 ? "" : "s" }}</span>
         </p>
-        <div>
+        <div class="relative w-full sm:w-72">
           <label for="policy-filter" class="sr-only">Filter values</label>
-          <input id="policy-filter" type="search" class="rf-input" placeholder="filter by name or meaning" v-model="filter" />
+          <Search class="pointer-events-none absolute inset-y-0 left-3 my-auto h-4 w-4 text-faint" aria-hidden="true" />
+          <input id="policy-filter" type="search" class="rf-input pl-9" placeholder="Filter by name or meaning" v-model="filter" />
         </div>
       </div>
 
-      <div class="rf-scroll mt-3">
+      <div class="rf-scroll mt-4">
         <table class="rf-table" data-testid="policy-table">
           <thead>
             <tr>
@@ -162,44 +169,52 @@ function discard() {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="d in rows" :key="d.name" :class="isChanged(d) ? 'bg-amber-50' : ''">
+            <tr v-for="d in rows" :key="d.name" :class="isChanged(d) ? 'bg-warn-soft' : ''">
               <th scope="row" class="text-left align-top">
                 <label :for="`pol-${d.name}`" class="font-mono text-xs font-medium">{{ d.name }}</label>
               </th>
               <td class="align-top">
                 <template v-if="typeof d.value === 'boolean'">
-                  <input :id="`pol-${d.name}`" type="checkbox" class="h-4 w-4 rounded border-slate-300" :checked="currentText(d) === 'true'" @change="onEdit(d, $event)" />
+                  <input :id="`pol-${d.name}`" type="checkbox" class="h-4 w-4 rounded border-edge accent-action" :checked="currentText(d) === 'true'" @change="onEdit(d, $event)" />
                 </template>
                 <input v-else-if="typeof d.value === 'number'" :id="`pol-${d.name}`" type="number" step="any" class="rf-input w-36" :value="currentText(d)" @input="onEdit(d, $event)" />
-                <input v-else-if="typeof d.value === 'string'" :id="`pol-${d.name}`" type="text" class="rf-input" :value="currentText(d)" @input="onEdit(d, $event)" />
+                <input v-else-if="typeof d.value === 'string'" :id="`pol-${d.name}`" type="text" class="rf-input min-w-48" :value="currentText(d)" @input="onEdit(d, $event)" />
                 <textarea v-else :id="`pol-${d.name}`" class="rf-input min-w-64 font-mono text-xs" rows="3" :value="currentText(d)" @input="onEdit(d, $event)"></textarea>
-                <span v-if="!isScalar(d.value)" class="rf-help">structured value: edit as JSON</span>
+                <span v-if="!isScalar(d.value)" class="rf-help block">Structured value: edit it as JSON</span>
               </td>
-              <td class="align-top text-sm text-slate-700">{{ d.meaning ?? "" }}</td>
+              <td class="min-w-72 align-top text-sm whitespace-normal">{{ d.meaning ?? "" }}</td>
+            </tr>
+            <tr v-if="!rows.length">
+              <td colspan="3" class="text-center text-muted">No value matches this filter</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <div class="rf-card mt-3">
+      <div class="rf-card mt-4">
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_12rem_auto_auto] sm:items-end">
           <div>
             <label for="policy-change" class="rf-label">Change note</label>
-            <input id="policy-change" type="text" class="rf-input" placeholder="one line: what changed and why" v-model="changeNote" />
+            <input id="policy-change" type="text" class="rf-input mt-1" placeholder="One line: what changed and why" v-model="changeNote" />
           </div>
           <div>
             <label for="policy-who" class="rf-label">Who</label>
-            <input id="policy-who" type="text" class="rf-input" v-model="who" />
+            <input id="policy-who" type="text" class="rf-input mt-1" v-model="who" />
           </div>
-          <button type="button" class="rf-btn-primary" :disabled="saving || !changedCount" data-testid="policy-save" @click="save">{{ saving ? "Saving…" : "Save as a new version" }}</button>
+          <button type="button" class="rf-btn-primary" :disabled="saving || !changedCount" data-testid="policy-save" @click="save">
+            <Save class="h-4 w-4" aria-hidden="true" />{{ saving ? "Saving" : "Save as a new version" }}
+          </button>
           <button type="button" class="rf-btn" :disabled="!changedCount" @click="discard">Discard edits</button>
         </div>
-        <p v-if="message" class="mt-2 text-sm text-emerald-800" role="status" data-testid="policy-message">{{ message }}</p>
+        <p v-if="message" class="mt-3 flex items-start gap-2 text-sm text-ok" role="status" data-testid="policy-message">
+          <CircleCheck class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{{ message }}</span>
+        </p>
       </div>
 
-      <section class="mt-4" aria-labelledby="policy-history-title">
-        <h3 id="policy-history-title" class="text-sm font-semibold text-slate-800">History</h3>
-        <div class="rf-scroll mt-1">
+      <section class="rf-card mt-4" aria-labelledby="policy-history-title">
+        <h3 id="policy-history-title" class="text-sm font-semibold">History</h3>
+        <div class="rf-scroll mt-3">
           <table class="rf-table" data-testid="policy-history">
             <thead>
               <tr>
@@ -213,10 +228,13 @@ function discard() {
             <tbody>
               <tr v-for="h in [...history].reverse()" :key="h.id">
                 <td class="font-semibold">{{ h.version }}</td>
-                <td class="whitespace-nowrap text-xs">{{ h.changelog_tail[0]?.date ?? (h.created_at ? h.created_at.slice(0, 10) : "") }}</td>
-                <td class="text-xs">{{ h.changelog_tail[0]?.who ?? h.created_by ?? "" }}</td>
-                <td class="text-sm">{{ h.changelog_tail[0]?.change ?? "" }}</td>
+                <td class="text-xs">{{ h.changelog_tail[0]?.date ?? (h.created_at ? h.created_at.slice(0, 10) : "n/a") }}</td>
+                <td class="text-xs">{{ h.changelog_tail[0]?.who ?? h.created_by ?? "n/a" }}</td>
+                <td class="min-w-64 text-sm whitespace-normal">{{ h.changelog_tail[0]?.change ?? "" }}</td>
                 <td class="font-mono text-xs">{{ h.hash }}</td>
+              </tr>
+              <tr v-if="!history.length">
+                <td colspan="5" class="text-center text-muted">No saved versions yet</td>
               </tr>
             </tbody>
           </table>

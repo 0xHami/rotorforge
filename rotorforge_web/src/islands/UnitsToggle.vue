@@ -8,17 +8,18 @@ function onChange(e: Event) {
 </script>
 
 <template>
-  <div class="flex items-center gap-1.5 text-xs text-slate-600">
-    <label for="units-toggle">Units</label>
+  <div class="flex items-center gap-1.5 text-xs text-muted">
+    <label for="units-toggle" class="hidden sm:inline">Units</label>
     <select
       id="units-toggle"
-      class="rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-xs text-slate-800"
+      class="rounded-lg border border-edge bg-surface px-2 py-1 text-xs text-text"
       data-testid="units-toggle"
+      aria-label="Units"
       :value="units"
       @change="onChange"
     >
-      <option value="metric">metric</option>
-      <option value="imperial">imperial</option>
+      <option value="metric">Metric</option>
+      <option value="imperial">Imperial</option>
     </select>
   </div>
 </template>

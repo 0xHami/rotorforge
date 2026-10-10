@@ -170,7 +170,7 @@ def guide_markdown(build: Build, req: RequirementSet, policy: Policy, cat: Catal
     if build.run:
         lines += [f"Run `{build.run.run_id}` · engine {build.run.engine_version} · policy {build.run.policy_hash} · catalogue {build.run.catalogue_hash}", ""]
     if cat is not None and cat.kind == "synthetic_fixture":
-        lines += ["> **SYNTHETIC FIXTURE: not real parts.** This guide was generated on test data; do not order from it.", ""]
+        lines += ["> **Synthetic test catalogue: not real parts.** This guide was generated on test data; do not order from it.", ""]
 
     # 1 summary and numbers
     lines += ["## 1. Summary and numbers", "", explain_build(build), ""]

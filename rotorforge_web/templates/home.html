@@ -1,39 +1,64 @@
 {% set entry = "src/entries/home.ts" %}
+{% from "_icons.html" import icon %}
 {% extends "base.html" %}
 {% block title %}Home{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-bold tracking-tight text-slate-900">Rotorforge</h1>
-<p class="mt-2 max-w-3xl text-slate-700">
-  A deterministic, physics-based parts picker: a mission in, a complete, compatible, sourced, buildable multirotor out,
-  with every number traceable, every assumption explicit and a computed confidence. Quad and hexa, any size: the only
-  limits are physics and what the catalogue holds.
-</p>
+<section class="rf-card overflow-hidden">
+  <div class="grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-center">
+    <div>
+      <p class="rf-kicker">Deterministic, physics-based parts picking</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Rotorforge</h1>
+      <p class="mt-3 max-w-2xl text-base text-muted">
+        A mission in, a complete, compatible, sourced and buildable multirotor out, with every number traceable to its source,
+        every assumption explicit and a computed confidence. Quad and hexa, any size: the only limits are physics and what the
+        catalogue holds.
+      </p>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a href="/build" class="rf-btn-primary">{{ icon("wrench", "h-4 w-4") }}Build a drone</a>
+        <a href="/catalogue" class="rf-btn">{{ icon("database", "h-4 w-4") }}Browse the catalogue</a>
+      </div>
+    </div>
+    <ul class="grid gap-2 text-sm">
+      <li class="flex items-start gap-3 rounded-lg bg-surface-2 p-3"><span class="mt-0.5 text-action">{{ icon("check", "h-4 w-4") }}</span><span><strong class="text-ink">Sourced parts only.</strong> A specification enters a build only with its manufacturer's or a professional database's document behind it.</span></li>
+      <li class="flex items-start gap-3 rounded-lg bg-surface-2 p-3"><span class="mt-0.5 text-action">{{ icon("shield", "h-4 w-4") }}</span><span><strong class="text-ink">Margins you choose.</strong> Every margin is a policy value with a meaning; the physics never changes, only the reserve of authority.</span></li>
+      <li class="flex items-start gap-3 rounded-lg bg-surface-2 p-3"><span class="mt-0.5 text-action">{{ icon("info", "h-4 w-4") }}</span><span><strong class="text-ink">Refusals carry numbers.</strong> When a mission cannot be built, the answer names the constraint, what is possible and what to relax.</span></li>
+    </ul>
+  </div>
+</section>
 
-<div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-  <a href="/build?mode=profiles" class="rf-card block hover:border-sky-400">
-    <h2 class="text-base font-semibold text-slate-900">Mode 1 · Profiles</h2>
-    <p class="mt-1 text-sm text-slate-600">Load one of the saved requirement sets (the six reference aircraft), change what you like, build.</p>
+<h2 class="mt-8 text-lg font-semibold">Three ways to describe a mission</h2>
+<div class="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
+  <a href="/build?mode=profiles" class="rf-card-link">
+    <div class="flex items-center gap-2 text-action">{{ icon("list", "h-5 w-5") }}<span class="rf-kicker">Mode 1</span></div>
+    <h3 class="mt-2 text-base font-semibold">Profiles</h3>
+    <p class="mt-1 text-sm text-muted">Load one of the saved requirement sets, the six reference aircraft, change what you like and build.</p>
   </a>
-  <a href="/build?mode=live" class="rf-card block hover:border-sky-400">
-    <h2 class="text-base font-semibold text-slate-900">Mode 2 · Live form</h2>
-    <p class="mt-1 text-sm text-slate-600">Type the mission; price, parts and feasibility update as you type. Impossible requests are refused with the number that is possible.</p>
+  <a href="/build?mode=live" class="rf-card-link">
+    <div class="flex items-center gap-2 text-action">{{ icon("activity", "h-5 w-5") }}<span class="rf-kicker">Mode 2</span></div>
+    <h3 class="mt-2 text-base font-semibold">Live form</h3>
+    <p class="mt-1 text-sm text-muted">Type the mission; price, parts and feasibility update as you type. Impossible requests are refused with the number that is possible.</p>
   </a>
-  <a href="/build?mode=chat" class="rf-card block hover:border-sky-400">
-    <h2 class="text-base font-semibold text-slate-900">Mode 3 · Conversation</h2>
-    <p class="mt-1 text-sm text-slate-600">Describe the mission in words; the assistant fills the fields and relays the engine's answers. Arrives with the LLM layer.</p>
+  <a href="/build?mode=chat" class="rf-card-link">
+    <div class="flex items-center gap-2 text-action">{{ icon("message-square", "h-5 w-5") }}<span class="rf-kicker">Mode 3</span></div>
+    <h3 class="mt-2 text-base font-semibold">Conversation</h3>
+    <p class="mt-1 text-sm text-muted">Describe the mission in words; the assistant fills the fields and relays the engine's answers. It never computes a number itself.</p>
   </a>
 </div>
 
-<div class="mt-6" data-island="CatalogueStats" data-testid="island-CatalogueStats"></div>
+<div class="mt-8" data-island="CatalogueStats" data-testid="island-CatalogueStats"></div>
 
-<div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-  <a href="/catalogue" class="rf-card block hover:border-sky-400">
-    <h2 class="text-base font-semibold text-slate-900">Catalogue</h2>
-    <p class="mt-1 text-sm text-slate-600">Every part with its provenance, listings and validation findings.</p>
+<div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+  <a href="/catalogue" class="rf-card-link">
+    <div class="flex items-center gap-2 text-action">{{ icon("database", "h-5 w-5") }}<h3 class="text-base font-semibold text-ink">Catalogue</h3></div>
+    <p class="mt-1 text-sm text-muted">Every part with its provenance, listings and validation findings.</p>
   </a>
-  <a href="/admin/policy" class="rf-card block hover:border-sky-400">
-    <h2 class="text-base font-semibold text-slate-900">Admin</h2>
-    <p class="mt-1 text-sm text-slate-600">The policy table with the meaning of every value, and the ingestion queue.</p>
+  <a href="/workshop" class="rf-card-link">
+    <div class="flex items-center gap-2 text-action">{{ icon("hammer", "h-5 w-5") }}<h3 class="text-base font-semibold text-ink">Workshop</h3></div>
+    <p class="mt-1 text-sm text-muted">The equipment and consumables a shop needs for the aircraft you build, sized by fleet and technicians.</p>
+  </a>
+  <a href="/admin/policy" class="rf-card-link">
+    <div class="flex items-center gap-2 text-action">{{ icon("sliders", "h-5 w-5") }}<h3 class="text-base font-semibold text-ink">Administration</h3></div>
+    <p class="mt-1 text-sm text-muted">The policy table with the meaning of every value, and the ingestion queue.</p>
   </a>
 </div>
 {% endblock %}

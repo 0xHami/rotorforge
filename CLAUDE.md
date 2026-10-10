@@ -125,6 +125,12 @@ python -m rotorforge_engine.catalog.ingest.migrate_contractor --src <dir> --out 
   (momentum theory, policy mass estimate), it must say so in its returned notes.
 - Prefer small pure functions; the search loop is the only place with branching state.
 - No print statements in library code; return structured results.
+- **User-interface copy and look (docs/08 §8.2, owner's instructions 2026-10-10).** Every user-visible string starts with a
+  capital letter and reads as professional, complete wording; no em dashes, no emojis, no arrow or bullet glyphs: icons are
+  Lucide SVGs (inline macro in the templates, `lucide-vue-next` in the islands). Colours come only from the theme tokens in
+  `rotorforge_web/src/styles.css` (the owner's light and dark palettes); fonts are Inter and JetBrains Mono from Google
+  Fonts. The pages carry no catalogue status line: the catalogue state is `/health` and the documentation. Missing values
+  read `n/a`. The synthetic fixture never reaches the service except through a test's `create_app(catalogue=...)`.
 
 ## 6. If something in the docs and the code disagree
 

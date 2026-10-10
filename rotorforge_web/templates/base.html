@@ -1,3 +1,4 @@
+{% from "_icons.html" import icon %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,41 +6,92 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Rotorforge{% endblock %} · Rotorforge</title>
   <meta name="description" content="Rotorforge: a deterministic, physics-based drone parts picker by Kohi Research Corporation.">
+  <meta name="color-scheme" content="light dark">
+  {# The theme is applied before the first paint: the stored choice, else the system preference (docs/08 §8.2). #}
+  <script>
+    (function () {
+      try {
+        var stored = window.localStorage.getItem("rf-theme");
+        var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", stored === "dark" || stored === "light" ? stored : (dark ? "dark" : "light"));
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   {% block head %}{% endblock %}
   {{ vite(entry) | safe }}
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900">
-  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:shadow">Skip to content</a>
+<body class="min-h-screen bg-paper text-text">
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:shadow">Skip to content</a>
 
-  {# WEB-019: every page says which catalogue it is showing #}
-  <div role="status" data-testid="catalogue-banner"
-       class="px-4 py-1.5 text-center text-xs font-semibold tracking-wide {% if banner.kind == 'synthetic_fixture' %}bg-amber-300 text-amber-950{% else %}bg-slate-800 text-slate-100{% endif %}">
-    {{ banner.text }}
-  </div>
+  <header class="sticky top-0 z-40 border-b border-edge bg-surface/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
+      <a href="/" class="flex items-center gap-2.5 no-underline" aria-label="Rotorforge home">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-paper">{{ icon("logo", "h-5 w-5") }}</span>
+        <span class="text-base font-bold tracking-tight text-ink">Rotorforge</span>
+      </a>
 
-  <header class="border-b border-slate-200 bg-white">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2">
-      <a href="/" class="text-lg font-bold tracking-tight text-slate-900">Rotorforge</a>
-      <nav aria-label="Main" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        {% set path = request.url.path %}
-        {% for href, label in [("/", "Home"), ("/build", "Build Drone"), ("/designs", "Designs"), ("/workshop", "Workshop"), ("/catalogue", "Catalogue"), ("/admin/policy", "Admin")] %}
+      {% set path = request.url.path %}
+      <nav id="main-nav" aria-label="Main" class="hidden md:flex md:items-center md:gap-1 text-sm">
+        {% for href, label, name in [("/", "Home", "home"), ("/build", "Build Drone", "wrench"), ("/designs", "Designs", "layers"), ("/workshop", "Workshop", "hammer"), ("/catalogue", "Catalogue", "database"), ("/admin/policy", "Admin", "sliders")] %}
           {% set active = (path == href) or (href != "/" and path.startswith(href)) or (href == "/admin/policy" and path.startswith("/admin")) %}
           <a href="{{ href }}"
-             class="rounded px-1.5 py-1 {% if active %}font-semibold text-sky-800 underline decoration-2 underline-offset-4{% else %}text-slate-700 hover:text-slate-900{% endif %}"
-             {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
+             class="inline-flex items-center gap-2 rounded-lg px-3 py-2 no-underline transition-colors {% if active %}bg-surface-2 font-semibold text-ink{% else %}text-muted hover:bg-surface-2 hover:text-text{% endif %}"
+             {% if active %}aria-current="page"{% endif %}>{{ icon(name, "h-4 w-4") }}<span>{{ label }}</span></a>
         {% endfor %}
       </nav>
-      <div data-island="UnitsToggle" data-testid="island-UnitsToggle"></div>
+
+      <div class="flex items-center gap-2">
+        <div data-island="UnitsToggle" data-testid="island-UnitsToggle"></div>
+        <div data-island="ThemeToggle" data-testid="island-ThemeToggle"></div>
+        <button type="button" id="nav-toggle" class="rf-btn-ghost md:hidden" aria-controls="main-nav" aria-expanded="false" aria-label="Open the menu" data-testid="nav-toggle">
+          <span data-icon="open">{{ icon("menu", "h-5 w-5") }}</span>
+          <span data-icon="close" class="hidden">{{ icon("x", "h-5 w-5") }}</span>
+        </button>
+      </div>
+    </div>
+    {# On small screens the same navigation opens as a panel under the header. #}
+    <div id="main-nav-mobile" class="hidden border-t border-edge bg-surface md:hidden" data-testid="nav-mobile">
+      <nav aria-label="Main, small screens" class="mx-auto grid max-w-7xl gap-1 px-4 py-3 text-sm">
+        {% for href, label, name in [("/", "Home", "home"), ("/build", "Build Drone", "wrench"), ("/designs", "Designs", "layers"), ("/workshop", "Workshop", "hammer"), ("/catalogue", "Catalogue", "database"), ("/admin/policy", "Admin", "sliders")] %}
+          {% set active = (path == href) or (href != "/" and path.startswith(href)) or (href == "/admin/policy" and path.startswith("/admin")) %}
+          <a href="{{ href }}" class="inline-flex items-center gap-3 rounded-lg px-3 py-2.5 no-underline {% if active %}bg-surface-2 font-semibold text-ink{% else %}text-muted hover:bg-surface-2 hover:text-text{% endif %}"{% if active %} aria-current="page"{% endif %}>{{ icon(name, "h-4 w-4") }}<span>{{ label }}</span></a>
+        {% endfor %}
+      </nav>
     </div>
   </header>
 
-  <main id="main" class="mx-auto w-full max-w-7xl px-4 py-6">
+  <main id="main" class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="mx-auto max-w-7xl px-4 py-6 text-xs text-slate-500">
-    Rotorforge is a product of Kohi Research Corporation. Deterministic physics; every number sourced or labelled as a policy estimate; refusals carry numbers.
-    <a href="/docs" class="underline">API docs</a> · <a href="/health" class="underline">health</a>
+  <footer class="mt-8 border-t border-edge">
+    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <p>Rotorforge is a product of Kohi Research Corporation. Deterministic physics; every number is sourced or labelled as a policy estimate; refusals carry numbers.</p>
+      <p class="flex items-center gap-3">
+        <a href="/docs" class="rf-link inline-flex items-center gap-1">API documentation {{ icon("external-link", "h-3.5 w-3.5") }}</a>
+        <a href="/health" class="rf-link inline-flex items-center gap-1">Service health {{ icon("external-link", "h-3.5 w-3.5") }}</a>
+      </p>
+    </div>
   </footer>
+
+  <script>
+    (function () {
+      var button = document.getElementById("nav-toggle");
+      var panel = document.getElementById("main-nav-mobile");
+      if (!button || !panel) return;
+      button.addEventListener("click", function () {
+        var open = panel.classList.toggle("hidden") === false;
+        button.setAttribute("aria-expanded", open ? "true" : "false");
+        button.setAttribute("aria-label", open ? "Close the menu" : "Open the menu");
+        button.querySelector("[data-icon=open]").classList.toggle("hidden", open);
+        button.querySelector("[data-icon=close]").classList.toggle("hidden", !open);
+      });
+    })();
+  </script>
 </body>
 </html>

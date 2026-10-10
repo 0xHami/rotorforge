@@ -2,13 +2,13 @@
 {% extends "base.html" %}
 {% block title %}Workshop{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-bold tracking-tight text-slate-900">Workshop</h1>
-<p class="mt-1 text-sm text-slate-600">
-  The equipment and consumables a shop needs to build and maintain the aircraft you pick, for N aircraft and T technicians. Counts follow the
-  workshop rules (per technician, per bench, propulsion test, charging, crimping, consumables, storage, printer); prices come from listings or the
-  line is marked unpriced with the spec a tool must meet.
+<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Workshop</h1>
+<p class="mt-2 max-w-3xl text-sm text-muted">
+  The equipment and consumables a shop needs to build and maintain the aircraft you pick, for a given fleet size and number of technicians.
+  Counts follow the workshop rules (per technician, per bench, propulsion test, charging, crimping, consumables, storage, printer); prices come
+  from listings, or the line is marked unpriced with the specification a tool must meet.
 </p>
-<div class="mt-4" data-island="Workshop" data-testid="island-Workshop" data-props='{}'>
-  <p class="text-sm text-slate-500">Loading the workshop…</p>
+<div class="mt-5" data-island="Workshop" data-testid="island-Workshop" data-props='{}'>
+  <p class="text-sm text-muted">Loading the workshop</p>
 </div>
 {% endblock %}

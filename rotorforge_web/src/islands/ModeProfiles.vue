@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Mode 1 (WEB-003): load a saved profile, edit the fields, Build -> the result page. A refusal that computed
 // nothing (bad inputs, no run id) is shown here; one with a run id has its own page like any other result.
+import { sentence } from "../lib/labels";
+import { ChevronDown, ChevronRight, CircleX, Save, Wrench } from "lucide-vue-next";
 import { computed, onMounted, reactive, ref, watch } from "vue";
 
 import RefusalBanner from "../components/RefusalBanner.vue";
@@ -92,7 +94,7 @@ async function saveProfile() {
     const row = await api.post<Profile>("/api/profiles", { name, requirement: cleanFields(fields) });
     profiles.value = [...profiles.value.filter((p) => p.name !== row.name), row];
     selected.value = row.name;
-    saveMessage.value = `saved profile "${row.name}"`;
+    saveMessage.value = `Saved the profile "${row.name}"`;
     saveName.value = "";
   } catch (e) {
     saveMessage.value = errorMessage(e);
@@ -114,22 +116,25 @@ watch(
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
         <div>
           <label for="profile-select" class="rf-label">Profile</label>
-          <select id="profile-select" class="rf-input" :value="selected" @change="loadProfile(($event.target as HTMLSelectElement).value)">
-            <option value="">start from an empty requirement</option>
-            <option v-for="p in profiles" :key="p.name" :value="p.name">{{ p.name }}<template v-if="p.owner"> ({{ p.owner }})</template></option>
+          <select id="profile-select" class="rf-input mt-1" :value="selected" @change="loadProfile(($event.target as HTMLSelectElement).value)">
+            <option value="">Start from an empty requirement</option>
+            <option v-for="p in profiles" :key="p.name" :value="p.name">{{ sentence(p.name) }}<template v-if="p.owner"> ({{ p.owner }})</template></option>
           </select>
-          <p class="rf-help">A profile is a saved requirement set. Load one, change what you like, then Build.</p>
+          <p class="rf-help">A profile is a saved requirement set. Load one, change what you like, then build.</p>
         </div>
-        <button type="button" class="rf-btn-primary" data-testid="build-button" :disabled="building || !schema" @click="build">
-          {{ building ? "Building…" : "Build" }}
+        <button type="button" class="rf-btn-primary sm:mb-5" data-testid="build-button" :disabled="building || !schema" @click="build">
+          <Wrench class="h-4 w-4" aria-hidden="true" />{{ building ? "Building" : "Build" }}
         </button>
       </div>
     </div>
 
-    <p v-if="error" class="rounded-md border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900" role="alert" data-testid="build-error">{{ error }}</p>
+    <p v-if="error" class="rf-alert-danger flex items-start gap-2" role="alert" data-testid="build-error">
+      <CircleX class="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+      <span>{{ error }}</span>
+    </p>
     <RefusalBanner v-if="refusal && !marginsError" :refusal="refusal" :can-rerun="true" @rerun="rerunUnder" />
 
-    <p v-if="!schema && !error" class="text-sm text-slate-500">Loading the requirement schema…</p>
+    <p v-if="!schema && !error" class="text-sm text-muted">Loading the requirement schema</p>
     <template v-else-if="schema">
       <RequirementForm :fields="fields" :schema="schema" :exclude="exclude" :invalid="invalid" id-prefix="m1" />
       <LifetimePanel :fields="fields" :schema="schema" :derived="derived" id-prefix="m1" />
@@ -140,15 +145,21 @@ watch(
       <div class="flex flex-wrap items-end gap-2">
         <div class="grow">
           <label for="save-profile-name" class="rf-label">Save these fields as a profile</label>
-          <input id="save-profile-name" type="text" class="rf-input" placeholder="profile name" v-model="saveName" />
+          <input id="save-profile-name" type="text" class="rf-input mt-1" placeholder="Profile name" v-model="saveName" />
         </div>
-        <button type="button" class="rf-btn" @click="saveProfile">Save profile</button>
-        <button type="button" class="rf-btn-primary" :disabled="building || !schema" @click="build">{{ building ? "Building…" : "Build" }}</button>
+        <button type="button" class="rf-btn" @click="saveProfile"><Save class="h-4 w-4" aria-hidden="true" />Save profile</button>
+        <button type="button" class="rf-btn-primary" :disabled="building || !schema" @click="build">
+          <Wrench class="h-4 w-4" aria-hidden="true" />{{ building ? "Building" : "Build" }}
+        </button>
       </div>
       <p v-if="saveMessage" class="rf-help" role="status">{{ saveMessage }}</p>
-      <details class="mt-2 text-xs text-slate-600">
-        <summary class="cursor-pointer">Fields that will be sent</summary>
-        <pre class="rf-scroll mt-1 rounded bg-slate-100 p-2 font-mono" data-testid="fields-preview">{{ payloadPreview }}</pre>
+      <details class="group mt-3 text-xs text-muted">
+        <summary class="flex cursor-pointer list-none items-center gap-1 font-medium hover:text-text [&::-webkit-details-marker]:hidden">
+          <ChevronRight class="h-4 w-4 group-open:hidden" aria-hidden="true" />
+          <ChevronDown class="hidden h-4 w-4 group-open:block" aria-hidden="true" />
+          Fields that will be sent
+        </summary>
+        <pre class="rf-scroll mt-2 bg-surface-2 p-2 font-mono text-text" data-testid="fields-preview">{{ payloadPreview }}</pre>
       </details>
     </div>
   </div>

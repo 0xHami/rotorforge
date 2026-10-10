@@ -34,7 +34,7 @@ rotorforge_api/
   routes/outputs.py    GET /api/builds/{run_id}/bom?quantity=N, /firmware, /wiring, /guide (md|html), /visual.json, /visual.html, /explain
   routes/ingest.py     POST /api/ingest/candidates (list or {sources, components}), GET /api/ingest/held, POST /api/ingest/promote
   routes/tools.py      GET /api/tools: the Mode 3 tool definitions generated from the RequirementSet schema
-  routes/pages.py      Jinja2 pages (templates in rotorforge_web/templates; Vite manifest or dev server); the catalogue banner
+  routes/pages.py      Jinja2 pages (templates in rotorforge_web/templates; Vite manifest or dev server); no catalogue status line on the pages since 2026-10-10 (the state is /health)
   ws/live.py           WebSocket /ws/live: Mode 2 session (seq, cancellation, stale drop, results persisted)
   schemas.py           request/response wrappers; util.py json_safe/respond
   (workshop endpoint)  not here: API-010 is built with the workshop layer as WSH-013 (docs/11)
@@ -69,7 +69,7 @@ rotorforge_api/
 | GET | `/api/ingest/held` | | held candidates with reasons | |
 | GET | `/api/tools` | | the Mode 3 tool definitions (8) generated from the RequirementSet schema | API-013 |
 | GET | `/health` | | version, catalogue kind and hash, listing freshness, policy version and hash | |
-| GET | `/`, `/build`, `/builds/{run_id}`, `/catalogue`, `/policy` | | server-rendered pages with Vue islands (docs/08); every page carries the catalogue banner | API-017 / WEB-019 |
+| GET | `/`, `/build`, `/builds/{run_id}`, `/catalogue`, `/policy` | | server-rendered pages with Vue islands (docs/08); the pages carry no catalogue status line (owner's instruction, 2026-10-10) | API-017 / WEB-019 |
 
 ## WebSocket `/ws/live` (Mode 2)
 
@@ -103,4 +103,4 @@ Each message carries a client `seq`; the server echoes it and drops stale respon
 - [x] API-014 API key gate toggle (`X-API-Key` on `/api*` when `API_KEY` is set; pages and `/health` stay open) — test: test_api_key_gate
 - [x] API-016 `GET /api/policy/margins` (three profiles' values from the live table, `user_adjustable` with meanings and ranges) and margin presets CRUD with `X-User`; `margin_profile` / `margin_overrides` accepted by build, feasibility and the socket — test: test_margins_endpoint_presets_and_profile_builds (`minimal` recorded; a bad override is the engine's inputs refusal, not a 500)
 - [x] API-015 Run metadata on every result: run_id, engine_version, policy_hash, catalogue_hash (ENG-121, DAT-021) — test: test_build_is_persisted_with_run_metadata_and_read_back
-- [x] API-017 `/health` and `GET /api/stats` report `catalogue_kind` (`sourced`; `synthetic_fixture` only when a test injects the fixture, since 2026-10-10 the service never loads it), the catalogue hash and listing freshness (oldest and newest `retrieved_at`); every page carries the banner — tests: test_health_reports_catalogue_kind_hashes_and_freshness, test_pages_carry_the_catalogue_banner
+- [x] API-017 `/health` and `GET /api/stats` report `catalogue_kind` (`sourced`; `synthetic_fixture` only when a test injects the fixture, since 2026-10-10 the service never loads it), the catalogue hash and listing freshness (oldest and newest `retrieved_at`); the pages themselves carry no catalogue status line since 2026-10-10 (owner's instruction; the former banner is struck in docs/08 WEB-019) — tests: test_health_reports_catalogue_kind_hashes_and_freshness, test_pages_carry_the_catalogue_banner

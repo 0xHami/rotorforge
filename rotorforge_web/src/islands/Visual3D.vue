@@ -3,12 +3,15 @@
 // real size and position (mm), orbit and zoom, a legend, and labels laid out as callouts: the labelled objects
 // are projected through the camera, then the labels are stacked in a left and a right column at a fixed pitch
 // with leader lines to their anchors, so no two label boxes ever overlap. Labels are DOM elements, not sprites.
+// Colours follow the theme: the scene background and the grid are read from the design tokens on <html>
+// (styles.css) and re-applied when data-theme changes; the labels and leaders use the same tokens through CSS.
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 
 import { api, errorMessage } from "../lib/api";
+import { sentence } from "../lib/labels";
 import type { Scene, SceneObject } from "../lib/types";
 import { lengthMm } from "../lib/units";
 
@@ -49,8 +52,11 @@ let camera: THREE.PerspectiveCamera | null = null;
 let renderer: THREE.WebGLRenderer | null = null;
 let controls: OrbitControls | null = null;
 let three: THREE.Scene | null = null;
+let grid: THREE.GridHelper | null = null;
+let span = 1;
 let anchors: Array<{ obj: SceneObject; v: THREE.Vector3 }> = [];
 let resizeObserver: ResizeObserver | null = null;
+let themeObserver: MutationObserver | null = null;
 let frameRequested = false;
 
 onMounted(async () => {
@@ -65,6 +71,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  themeObserver?.disconnect();
   resizeObserver?.disconnect();
   controls?.dispose();
   renderer?.dispose();
@@ -84,15 +91,37 @@ function geometryFor(o: SceneObject): THREE.BufferGeometry {
   return geo;
 }
 
+/** A design token from <html> (styles.css), empty when the stylesheet does not define it. */
+function token(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+/** Scene background and grid from the current theme's tokens; called at setup and whenever data-theme changes. */
+function applyTheme() {
+  if (!three) return;
+  const background = token("--rf-surface-2");
+  three.background = background ? new THREE.Color(background) : null; // null: the stage's own themed background shows through
+  if (grid) {
+    three.remove(grid);
+    grid.geometry.dispose();
+    for (const m of Array.isArray(grid.material) ? grid.material : [grid.material]) m.dispose();
+  }
+  const centre = token("--rf-edge-strong");
+  const lines = token("--rf-edge");
+  grid = centre && lines ? new THREE.GridHelper(span * 2, 20, new THREE.Color(centre), new THREE.Color(lines)) : new THREE.GridHelper(span * 2, 20);
+  grid.rotation.x = Math.PI / 2;
+  three.add(grid);
+  requestFrame();
+}
+
 function setup() {
   const s = scene.value;
   if (!s || !stage.value) return;
   measure();
   const { w, h } = size.value;
-  const span = Math.max(1, s.footprint_mm);
+  span = Math.max(1, s.footprint_mm);
 
   three = new THREE.Scene();
-  three.background = new THREE.Color(0x0f1115);
   camera = new THREE.PerspectiveCamera(45, w / h, 1, span * 50);
   camera.up.set(0, 0, 1);
   camera.position.set(span * 0.9, -span * 1.1, span * 0.8);
@@ -102,9 +131,7 @@ function setup() {
   const dl = new THREE.DirectionalLight(0xffffff, 0.8);
   dl.position.set(span, -span, span * 2);
   three.add(dl);
-  const grid = new THREE.GridHelper(span * 2, 20, 0x334455, 0x223344);
-  grid.rotation.x = Math.PI / 2;
-  three.add(grid);
+  applyTheme();
 
   anchors = [];
   const loader = modelsTotal.value ? new GLTFLoader() : null;
@@ -151,6 +178,10 @@ function setup() {
     requestFrame();
   });
   resizeObserver.observe(stage.value);
+
+  // the theme toggle flips data-theme on <html>; the scene follows (docs/08 §8.2)
+  themeObserver = new MutationObserver(() => applyTheme());
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   frame();
 }
 
@@ -242,28 +273,36 @@ function leaderEnd(l: LabelBox): { x: number; y: number } {
 
 <template>
   <div data-testid="visual3d" :data-models-total="modelsTotal" :data-models-loaded="modelsLoaded" :data-models-failed="modelsFailed">
-    <p v-if="error" class="text-sm text-rose-800" role="alert">{{ error }}</p>
-    <p v-else-if="!scene" class="text-sm text-slate-500">Loading the scene…</p>
+    <p v-if="error" class="rf-alert-danger" role="alert">{{ error }}</p>
+    <p v-else-if="!scene" class="text-sm text-muted">Loading</p>
     <template v-if="scene">
-      <p class="mb-2 text-sm text-slate-700" data-testid="visual-dimensions">
-        <b>{{ scene.title }}</b> · footprint {{ lengthMm(scene.footprint_mm) }} across propeller tips · wheelbase {{ lengthMm(scene.wheelbase_mm) }} · {{ scene.rotors }} rotors.
-        Drag to orbit, scroll to zoom. Shapes are simplified; sizes and positions are the engine's, in mm.
+      <p class="mb-3 text-sm text-text" data-testid="visual-dimensions">
+        <span class="font-semibold text-ink">{{ sentence(scene.title) }}</span>: {{ scene.rotors }} rotors, footprint {{ lengthMm(scene.footprint_mm) }} across the propeller tips, wheelbase
+        {{ lengthMm(scene.wheelbase_mm) }}.
       </p>
-      <div ref="stage" class="relative w-full max-w-full touch-none overflow-hidden rounded-lg bg-[#0f1115] select-none" :style="{ height: `${size.h}px` }" role="img" :aria-label="`3D visual: ${scene.title}`">
+      <div
+        ref="stage"
+        class="relative w-full max-w-full touch-none overflow-hidden rounded-lg border border-edge bg-surface-2 select-none"
+        :style="{ height: `${size.h}px` }"
+        role="img"
+        :aria-label="`3D visual of ${sentence(scene.title)}`"
+      >
         <div ref="canvasHost" class="absolute inset-0"></div>
-        <p v-if="!webgl" class="absolute top-2 left-1/2 -translate-x-1/2 rounded bg-slate-800/80 px-2 py-1 text-xs text-slate-200">WebGL is not available here; labels and dimensions are still placed from the scene.</p>
-        <svg class="pointer-events-none absolute inset-0" :width="size.w" :height="size.h" aria-hidden="true">
+        <p v-if="!webgl" class="rf-alert-info absolute top-2 left-2 right-2 mx-auto max-w-sm text-xs">
+          WebGL is not available here. Labels and dimensions are still placed from the scene.
+        </p>
+        <svg class="pointer-events-none absolute inset-0 text-muted" :width="size.w" :height="size.h" aria-hidden="true">
           <g v-for="l in labels" :key="`lead-${l.id}`">
-            <line :x1="l.ax" :y1="l.ay" :x2="leaderEnd(l).x" :y2="leaderEnd(l).y" stroke="#8aa0b4" stroke-width="1" />
-            <circle :cx="l.ax" :cy="l.ay" r="2.5" :fill="l.color" stroke="#dfe6ee" stroke-width="0.8" />
+            <line :x1="l.ax" :y1="l.ay" :x2="leaderEnd(l).x" :y2="leaderEnd(l).y" stroke="currentColor" stroke-width="1" />
+            <circle :cx="l.ax" :cy="l.ay" r="2.5" :fill="l.color" stroke="currentColor" stroke-width="0.8" />
           </g>
         </svg>
         <div class="pointer-events-none absolute inset-0">
           <div
             v-for="l in labels"
             :key="l.id"
-            class="absolute overflow-hidden rounded border border-slate-600 bg-[#0f1115]/85 px-1.5 text-xs leading-[20px] text-slate-100 whitespace-nowrap"
-            :style="{ left: `${l.x}px`, top: `${l.y}px`, width: `${l.w}px`, height: `${l.h}px`, textOverflow: 'ellipsis' }"
+            class="absolute truncate rounded border border-edge bg-surface/90 px-1.5 text-xs leading-[20px] text-text"
+            :style="{ left: `${l.x}px`, top: `${l.y}px`, width: `${l.w}px`, height: `${l.h}px` }"
             :title="l.text"
             data-testid="visual-label"
           >
@@ -271,12 +310,13 @@ function leaderEnd(l: LabelBox): { x: number; y: number } {
           </div>
         </div>
       </div>
-      <p v-if="hiddenLabels" class="rf-help">{{ hiddenLabels }} label(s) did not fit beside the drawing; the legend lists them all.</p>
-      <h3 class="mt-3 text-sm font-semibold text-slate-800">Legend</h3>
-      <ul class="mt-1 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2" data-testid="visual-legend">
+      <p class="rf-help">Drag to orbit and scroll to zoom. Shapes are simplified; sizes and positions are the engine's, in mm.</p>
+      <p v-if="hiddenLabels" class="rf-help">Labels without room beside the drawing: {{ hiddenLabels }}. The legend lists every part.</p>
+      <h3 class="mt-4 text-sm font-semibold">Legend</h3>
+      <ul class="mt-2 grid grid-cols-1 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-2" data-testid="visual-legend">
         <li v-for="o in labelled" :key="o.id" class="flex items-start gap-2" data-testid="visual-legend-item">
-          <span class="mt-1 inline-block h-3 w-3 shrink-0 rounded-sm border border-slate-300" :style="{ background: o.color }" aria-hidden="true"></span>
-          <span>{{ o.label }}<template v-if="o.model"> <span class="text-xs text-slate-500" :title="`licence: ${o.model.licence}`">(manufacturer model)</span></template></span>
+          <span class="mt-1 inline-block h-3 w-3 shrink-0 rounded-sm border border-edge" :style="{ background: o.color }" aria-hidden="true"></span>
+          <span>{{ o.label }}<template v-if="o.model"> <span class="text-xs text-muted" :title="`Licence: ${o.model.licence}`">(manufacturer model)</span></template></span>
         </li>
       </ul>
     </template>

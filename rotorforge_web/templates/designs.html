@@ -1,13 +1,17 @@
 {% set entry = "src/entries/workshop.ts" %}
+{% from "_icons.html" import icon %}
 {% extends "base.html" %}
 {% block title %}Designs{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-bold tracking-tight text-slate-900">Designs</h1>
-<section class="rf-card mt-4 max-w-3xl" data-testid="designs-placeholder">
-  <p class="text-sm text-slate-700">
-    Designs will show finished, verified aircraft designs ready to build or order. This is a placeholder until the engine
-    and the catalogue are complete (owner's instruction, docs/08_FRONTEND.md WEB-015).
-  </p>
-  <p class="mt-2 text-sm">Meanwhile every build result has a permanent page: <a href="/build" class="text-sky-800 underline">build a drone</a>.</p>
+<p class="rf-kicker">Designs</p>
+<h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Designs</h1>
+<section class="rf-card mt-5 max-w-3xl" data-testid="designs-placeholder">
+  <div class="flex items-start gap-3">
+    <span class="mt-0.5 text-action">{{ icon("layers", "h-5 w-5") }}</span>
+    <div class="rf-prose text-sm">
+      <p>Designs will present finished, verified aircraft designs ready to build or order. This section opens once the catalogue holds the parts the reference aircraft need.</p>
+      <p>Until then every build result has a permanent page of its own: <a href="/build" class="rf-link">build a drone</a>.</p>
+    </div>
+  </div>
 </section>
 {% endblock %}
