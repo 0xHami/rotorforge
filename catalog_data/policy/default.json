@@ -1,11 +1,17 @@
 {
-  "version": 2,
+  "version": 3,
   "changelog": [
     {
       "version": 2,
       "date": "2026-10-09",
       "who": "Claude Code (owner-directed round)",
       "change": "03/04 round: motor heat (ambient derate, cumulative model), tip Mach, display caps, CG envelope and placement, compass standoff, cruise-speed optimisation, prop pin tolerance, alternatives default, search beam and battery classes, thrust-power correlation, failure-report penalty, reliability weights incl. price stability"
+    },
+    {
+      "version": 3,
+      "date": "2026-10-10",
+      "who": "Claude Code (owner-directed round)",
+      "change": "05-08 round: PHY-005 cold-pack internal resistance (ir_temp_coeff_per_c, ir_reference_c), PHY-006 motor-out thrust ratio (motor_out_twr, user-adjustable 1.0-3.0)"
     }
   ],
   "thrust_derate": 0.7,
@@ -32,12 +38,12 @@
   "connector_cont_margin": 1.5,
   "pack_burst_factor_default": 1.5,
   "connector_limits_a": {
-    "XT30": 30,
-    "XT60": 60,
-    "XT90": 90,
-    "AS150": 150,
-    "XT150": 150,
-    "EC5": 120
+    "XT30": 30.0,
+    "XT60": 60.0,
+    "XT90": 90.0,
+    "AS150": 150.0,
+    "XT150": 150.0,
+    "EC5": 120.0
   },
   "tip_clearance_fraction": 0.1,
   "tip_clearance_min_mm": 15.0,
@@ -272,6 +278,9 @@
     ]
   ],
   "esc_headroom_single_flight": 0.05,
+  "ir_temp_coeff_per_c": 0.03,
+  "ir_reference_c": 25.0,
+  "motor_out_twr": 1.2,
   "motor_thermal_derate_per_10c": 0.05,
   "motor_rating_reference_c": 25.0,
   "motor_thermal_time_constant_s": 600.0,
@@ -395,7 +404,8 @@
     "single_flight_reserve_pct",
     "esc_headroom_single_flight",
     "max_tip_mach",
-    "cg_envelope_fraction"
+    "cg_envelope_fraction",
+    "motor_out_twr"
   ],
   "override_limits": {
     "thrust_derate": [
@@ -521,6 +531,10 @@
     "cg_envelope_fraction": [
       0.02,
       0.3
+    ],
+    "motor_out_twr": [
+      1.0,
+      3.0
     ]
   }
 }

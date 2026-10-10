@@ -196,3 +196,4 @@ class Feasibility(BaseModel):
     missing_fields: list[str] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
     run: RunMeta | None = None
+    margins: MarginsUsed | None = None  # profile, overrides and the derived floors for these inputs, so the UI can show them before a build

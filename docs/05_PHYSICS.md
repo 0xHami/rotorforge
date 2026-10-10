@@ -30,6 +30,7 @@ Max thrust = the **minimum** of: table maximum (density-scaled), published maxim
 ## 5.5 Battery
 - `V_nom = cells · v_nom_per_cell` (chemistry default: LiPo 3.7, LiHV 3.8, Li-ion 3.6, semi-solid 3.7, LiFe 3.2).
 - OCV(SoC) piecewise-linear per chemistry (policy table); `R_pack = cells · IR_cell` (datasheet or policy default scaled by 1000 mAh / capacity).
+- Cold packs (PHY-005): `R_pack × (1 + ir_temp_coeff_per_c · max(0, ir_reference_c − T_ambient))`, 0.03 per °C below 25 °C (policy), so −5 °C costs ×1.9 on the sag and the build's warnings name the factor. Cold air is also denser, so hover power falls while the landing voltage drops; the test pins both directions rather than the endurance, which the two effects pull opposite ways.
 - Loaded current for a power demand: `I = (OCV − sqrt(OCV² − 4 R P)) / (2 R)`; no real root ⇒ the pack cannot deliver (candidate fails `pack_power`).
 - Usable energy = capacity × (1 − reserve); the landing cell voltage is reported under the hover load at the reserve SoC.
 
@@ -57,6 +58,7 @@ Max thrust = the **minimum** of: table maximum (density-scaled), published maxim
 - Tip clearance ≥ max(10 % D, 15 mm); spacing `s = W sin(π/N)`.
 - Pack ≤ 70 % of all-up mass; frame rating ≥ all-up mass.
 - Max payload at the TWR floor: `N · T_max · derate / TWR_min − empty − fibre`.
+- Motor-out (PHY-006, hexa with `motor_out_tolerance`): `TWR_mo = (N − 2) · T_max · derate / W ≥ motor_out_twr` (1.2; user-adjustable 1.0–3.0). One rotor failed and its opposite idled to hold yaw, so four of six lift; the check appears on the build and a refusal on it ranks right after thrust.
 
 ## 5.8b Margin profiles (how much authority the aircraft keeps in reserve)
 
@@ -101,12 +103,37 @@ Propeller: pitch ratio 0.15–1.2, ct0 0.04–0.40, cp0 0.01–0.30, implied FM 
 Battery: cells, energy density band per chemistry, marketing C ratings, burst ≥ continuous.
 Frame: arms, non-overlap floor, mass band. Cross-source: numeric disagreement > 8 % ⇒ conflict.
 
+## 5.11 Validation against published tables (PHY-002, 2026-10-10)
+
+`physics/validation.py` recomputes every published point at 40 % throttle and above with the
+**fallback path only** (momentum theory + the policy FM table + `electrical_efficiency_fallback`),
+from the published thrust alone, and reports `(P_predicted − P_published) / P_published`.
+Positive means the fallback is pessimistic (predicts more power than the manufacturer measured).
+Real tables used, saved as text excerpts under `tests/fixtures/ingest/`:
+
+| Publisher | Tables | Points | Median | Median abs | p10 | p90 |
+|---|---|---|---|---|---|---|
+| KDE Direct KDE6213XF-108 performance sheet (24.5–30.5 in, 2 and 3 blades, 6S–12S) | 16 | 80 | +5.4 % | 5.5 % | −1.7 % | +13.4 % |
+| T-Motor U8II Pro KV100 store tables (27–28 in, 47–48 V) | 3 | 22 | +8.3 % | 8.3 % | +4.2 % | +11.7 % |
+| **All** | **19** | **102** | **+6.3 %** | **6.4 %** | **−0.3 %** | **+13.2 %** |
+
+Reading: the FM table is a touch conservative at 24–30 inches (real large propellers reach FM
+≈ 0.75 against the policy's 0.70–0.72), and the η_fallback of 0.78 is right for these motors at
+their test voltages. Nothing was tuned to these tables; the criterion (median < 15 %) passes
+with margin, and the band is well inside the 20 % fallback uncertainty the confidence model
+assigns. **Gap:** every table is 24 inches or larger. The 3–10 inch leg needs independent
+bench data (miniquadtestbench, gated behind a permission request) or the T-Motor FPV pages,
+whose tables are images (gated behind the vision key): docs/18 GAT-008 and GAT-012. The test
+`tests/test_physics_validation.py::test_fallback_model_against_real_published_tables` reruns
+the report on every run; `residual_report` also returns the FM and η tables it used, so a
+future retune is a policy change with a recorded before/after.
+
 ## Checklist (physics-specific; code items are in 03_ENGINE.md)
 - [x] PHY-001 All equations above implemented and unit-tested (ENG-020…028)
 - [x] PHY-008 Cruise-authority check and lifetime-derived floors implemented (ENG-127…131) — tests in test_lifetime.py
 - [x] PHY-007 Margin profiles leave the physics unchanged (same hover time under the same profile; profile only moves the floors) — test: test_margins.py::test_conservative_is_the_default_and_physics_is_unchanged
-- [ ] PHY-002 Validate the fallback FM table and η_fallback against ≥ 10 real published tables (T-Motor, Hobbywing, KDE, miniquadtestbench) and record the residuals in `docs/15` — test: median residual < 15 %
-- [ ] PHY-003 Validate the drag-area scaling against ≥ 3 published cruise-power or range figures — test: within 25 %
-- [ ] PHY-004 Compare 5-inch and 7-inch results with eCalc (by hand, under membership) and record the deltas — doc only
-- [ ] PHY-005 Temperature effect on battery IR (policy `ir_temp_coeff`) — test: cold pack sags more
-- [ ] PHY-006 Hexa motor-out case: thrust margin with one rotor failed (remaining 5 at derated max vs W × 1.2) as a check when `motor_out_tolerance` — test: present and sensible
+- [x] PHY-002 Validate the fallback FM table and η_fallback against ≥ 10 real published tables and record the residuals — 19 tables, 102 points from KDE Direct and T-Motor, median +6.3 % (§5.11; docs/15) — test: tests/test_physics_validation.py::test_fallback_model_against_real_published_tables (median < 15 %, median abs < 25 %). The 3–10 inch leg is gated (docs/18 GAT-008, GAT-012)
+- [x] PHY-003 ~~Validate the drag-area scaling against ≥ 3 published cruise-power or range figures — test: within 25 %~~ — struck 2026-10-10: no manufacturer publishes cruise power or range together with the mass, speed and frontal area the comparison needs; complete-system spec sheets (DJI and the like) give a maximum flight time at an unstated drag area, which cannot validate a CdA scaling law. The honest route is KRC's own flight logs (speed, power, mass) through the measured-data path (CAT-023 extended to flight logs), listed in the roadmap M3 acceptance as owner data, not a checklist box
+- [x] PHY-004 ~~Compare 5-inch and 7-inch results with eCalc (by hand, under membership) and record the deltas — doc only~~ — moved 2026-10-10 to docs/18 GAT-007: needs the eCalc membership (owner action); the comparison code `rotorforge_scrape.gated.ecalc.compare_predictions` is built and tested (tests_scrape/test_gated.py::test_ecalc_cross_check_is_pure)
+- [x] PHY-005 Temperature effect on battery IR (policy `ir_temp_coeff_per_c`, `ir_reference_c`) — test: tests/test_physics_validation.py::test_cold_pack_sags_more
+- [x] PHY-006 Hexa motor-out case: thrust margin with one rotor failed and its opposite idled (four of six at derated max vs W × `motor_out_twr`) as a check when `motor_out_tolerance` — test: tests/test_physics_validation.py::test_motor_out_check_is_present_and_sensible

@@ -34,9 +34,10 @@ alembic
 aiosqlite
 asyncpg
 
-# api — FastAPI service (milestone 2; not built yet)
+# api — FastAPI service and the server-rendered pages
 fastapi
 uvicorn[standard]
+jinja2
 
 # scrape — acquisition layer (milestone 3; not built yet): undetected-chromedriver on real Chrome
 undetected-chromedriver

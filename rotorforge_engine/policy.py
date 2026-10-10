@@ -123,6 +123,11 @@ class Policy(BaseModel):
     )
     esc_headroom_single_flight: float = Field(0.05, description="ESC headroom for a single-flight aircraft, where cumulative heat damage is irrelevant.")
 
+    # --- battery temperature and motor-out (PHY-005, PHY-006) --------------------------------
+    ir_temp_coeff_per_c: float = Field(0.03, description="Fractional rise of a cell's internal resistance per degree C of ambient below the datasheet reference; a LiPo roughly doubles its resistance between 25 C and 0 C. Cold packs sag more and land earlier.")
+    ir_reference_c: float = Field(25.0, description="Ambient temperature at which datasheet internal resistance is quoted.")
+    motor_out_twr: float = Field(1.2, description="With one motor failed on a hexa and its opposite throttled back for yaw balance, the four remaining rotors' derated thrust over weight must reach this to hold altitude and land under control.")
+
     # --- motor heat (ENG-030, ENG-132) ---------------------------------------------------
     motor_thermal_derate_per_10c: float = Field(0.05, description="Share of a motor's continuous current rating lost per 10 C of ambient above the rating reference.")
     motor_rating_reference_c: float = Field(25.0, description="Ambient temperature at which motor continuous ratings are quoted.")
@@ -190,7 +195,7 @@ class Policy(BaseModel):
                                  "headwind_fraction_one_way", "headwind_fraction_round_trip", "wind_ms_calm", "wind_ms_moderate", "wind_ms_strong",
                                  "ceiling_twr", "confidence_flag_below", "confidence_refuse_below", "twr_at_voltage",
                                  "min_twr_transit", "min_cruise_authority", "hover_share_threshold", "gust_factor", "single_flight_reserve_pct", "esc_headroom_single_flight",
-                                 "max_tip_mach", "cg_envelope_fraction"],
+                                 "max_tip_mach", "cg_envelope_fraction", "motor_out_twr"],
         description="Policy values a user may override for a single build (margins and assumptions, never physics constants).",
     )
     override_limits: dict[str, list[float]] = Field(
@@ -203,7 +208,7 @@ class Policy(BaseModel):
                                  "confidence_flag_below": [0.0, 1.0], "confidence_refuse_below": [0.0, 1.0],
                                  "min_twr_transit": [1.15, 4.0], "min_cruise_authority": [1.05, 4.0], "hover_share_threshold": [0.0, 1.0], "gust_factor": [1.0, 3.0],
                                  "single_flight_reserve_pct": [0.0, 30.0], "esc_headroom_single_flight": [0.0, 1.0],
-                                 "max_tip_mach": [0.4, 0.9], "cg_envelope_fraction": [0.02, 0.3]},
+                                 "max_tip_mach": [0.4, 0.9], "cg_envelope_fraction": [0.02, 0.3], "motor_out_twr": [1.0, 3.0]},
         description="Allowed range for each user override. A thrust-to-weight floor below 1.15 cannot hover with any authority, so it is refused.",
     )
 
@@ -211,9 +216,19 @@ class Policy(BaseModel):
         return list(self.margin_profiles["conservative"].keys())
 
     def with_profile(self, name: str) -> "Policy":
+        """The policy under a margin profile. 'conservative' means the table's own current values (so an admin edit of a
+        default reaches every build); 'standard' and 'minimal' apply their explicit margin dicts on top."""
         if name not in self.margin_profiles:
             raise ValueError(f"unknown margin profile '{name}'; known: {', '.join(self.margin_profiles)}")
+        if name == "conservative":
+            return self.model_copy()
         return self.model_copy(update=dict(self.margin_profiles[name]))
+
+    def profile_values(self, name: str) -> dict[str, float]:
+        """The margin values a profile would use, for display: conservative reads the live table."""
+        keys = self.margin_keys()
+        p = self.with_profile(name)
+        return {k: getattr(p, k) for k in keys}
 
     def with_overrides(self, overrides: dict[str, float | str]) -> "Policy":
         """Apply per-build overrides after checking each key is adjustable and inside its limits."""

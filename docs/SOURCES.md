@@ -20,13 +20,15 @@ the route.
 
 | Source | Cost class | What it buys | Terms | Route | Holder / price page |
 |---|---|---|---|---|---|
-| eCalc (ecalc.ch) | **membership** (paid) | xcopterCalc motor and battery database, read through the UI | private use granted without restriction, copyright applies, no copying to other servers; commercial use needs a contract | `browser` (UC, logged in; SCR-017) | KRC membership; price on ecalc.ch |
-| Amazon product data | **paid_data** likely | price, stock, rating, review count for listings | scraping prohibited; the Product Advertising API needs an Associates account that keeps qualifying sales | `api` (PA-API) or a paid product-data API; **never UC** | account to be opened; provider's price page |
-| AliExpress | `account_required` | listings labelled by `ships_from` | Affiliate API with an account | `api`, else `browser` | KRC affiliate account |
-| Tyto Robotics database | `free` as of 2026-10-08; account may be required | thrust-stand tests | **terms unknown — resolve before any bulk fetch** | `structured` / `browser` | — |
-| miniquadtestbench.com | `free` | bench tests of mini-quad motors and ESCs | copyright notice only; **ask before bulk use** | `http` | — |
+| eCalc (ecalc.ch) | **membership** (paid) — **gated, docs/18 GAT-007** | xcopterCalc motor and battery database, read through the UI | private use granted without restriction, copyright applies, no copying to other servers; commercial use needs a contract; the sign-up page adds "any misuse or extensive use will result in expiration of your membership without refund" | `browser` (UC, logged in; SCR-017), targeted lists only | plan: *xcopterCalc for multicopters, 12 months*, $11.49 w/o VAT read 2026-10-10 on ecalc.ch/calcmember/signup.php; re-read at purchase |
+| Amazon product data | **paid_data** — **gated, docs/18 GAT-009** | price, stock, rating, review count for listings | scraping prohibited (register row `prohibits_automation`); PA-API 5.0 needs an approved Associates account with qualifying sales and lapses after 30 days without them | `api` (PA-API, or Keepa as the recommended paid route); **never UC** | Keepa API plan by tokens per minute (price on keepa.com) or Associates |
+| AliExpress | `account_required` — **gated, docs/18 GAT-010** | listings labelled by `ships_from` | Affiliate API with an approved open-platform app | `api` | KRC affiliate account + app key/secret + tracking id |
+| Tyto Robotics database | `account_required`; `free` as of 2026-10-08 — **gated, docs/18 GAT-011** | thrust-stand tests | terms of service read 2026-10-10: **silent** on automated access and copying → ask before bulk use | `browser` (logged in) | — |
+| miniquadtestbench.com | `free` — **gated, docs/18 GAT-012** | bench tests of mini-quad motors and ESCs | copyright notice only; robots `Crawl-delay: 10`; **ask before bulk use** | `http` at the crawl delay | — |
 | UIUC propeller data | `free` | wind-tunnel Ct/Cp | academic; cite | `http` | — |
-| APC performance `.dat` | `free` | computed Ct/Cp per prop | check the terms page | `http` | — |
+| APC performance `.dat` | `free` | computed Ct/Cp per prop | files published for download on the performance-data page; robots disallows only `/wp-admin/`; the terms page link returned 404 on 2026-10-10 (re-check) → `silent` | `http` | — |
+| KDE Direct (kdedirect.com, files on cdn.shopify.com) | `free` | motor spec pages, performance data sheets (PDF) | terms silent on automation; copyright clause permits copying "for the purposes of ordering or promoting KDE Direct products" — **owner to confirm by email (docs/18 GAT-013)** | `structured` (Shopify products.json) / `http` | — |
+| T-Motor (store.tmotor.com, uav-en.tmotor.com) | `free` | spec and test tables (HTML on the store; images on uav-en) | silent; no robots.txt; copyright line only | `http`; images through the gated vision route (GAT-008) | — |
 | Betaflight unified targets; ArduPilot / PX4 docs | `free` (open source) | board resources, UARTs, outputs | permits | `http` (GitHub raw, docs) | — |
 | Exchange rates | `free` (ECB reference rates) | currency conversion for listings | permits | `api` | a paid provider only if ECB coverage is insufficient — would be flagged here first |
 | Residential proxy | **paid_proxy** — none planned | only if a source blocks the KRC office IP and the owner decides to proceed | — | — | owner decision, recorded here before use |
@@ -39,9 +41,9 @@ gets its register row before its adapter (SCR-002).
 
 | Publisher | Categories | What they publish | Format | Extractor | Licence flag | Status |
 |---|---|---|---|---|---|---|
-| T-Motor (store.tmotor.com) | motors 13–40", integrated powertrains, props, ESCs | spec table, thrust tables per prop/voltage, some test-report downloads, outline drawings | HTML spec table; thrust tables as images or PDF/XLSX test reports | html_tables, pdf_tables, image_table | commercial_ok (facts) | planned |
+| T-Motor (store.tmotor.com) | motors 13–40", integrated powertrains, props, ESCs | spec table, thrust tables per prop/voltage, some test-report downloads, outline drawings | HTML spec table; thrust tables as HTML on the store, as images on uav-en.tmotor.com | html_tables (image_table gated) | commercial_ok (facts) | **verified** 2026-10-10: U8II Pro KV100 page → 8 fields + 3 thrust tables, promoted (06 §6.6) |
 | Hobbywing (hobbywing.com) | X-series powertrains, XRotor motors/ESCs | datasheets and manuals with thrust tables | PDF (text) | pdf_tables | commercial_ok | planned |
-| KDE Direct (kdedirect.com) | heavy-lift motors, ESCs, props | performance data per motor/prop | PDF, HTML | pdf_tables, html_tables | commercial_ok | planned |
+| KDE Direct (kdedirect.com) | heavy-lift motors, ESCs, props | spec page per motor; performance data sheet per motor (one table per propeller and voltage, KDE's sea-level estimate and the measured thrust) | HTML (Shopify), PDF | html_tables, pdf_tables → kde_pdf | commercial_ok (owner confirmation pending, GAT-013) | **verified** 2026-10-10: KDE6213XF-108 page (14 fields) + sheet (16 tables) merged and promoted (06 §6.6) |
 | iFlight (shop.iflight.com) | 3–10" motors, frames, stacks, Li-ion packs | spec table, thrust test table | HTML table; often an image | html_tables, image_table | commercial_ok | planned |
 | GEPRC (geprc.com) | motors, frames, stacks | spec table, thrust chart | HTML; images | html_tables, image_table | commercial_ok | planned |
 | BrotherHobby, Emax, Axisflying, Flywoo, BetaFPV | small motors | spec table + thrust image | HTML; images | html_tables, image_table | commercial_ok | planned |
@@ -69,9 +71,9 @@ gets its register row before its adapter (SCR-002).
 
 | Publisher | What | Format | Extractor | Licence flag | Status |
 |---|---|---|---|---|---|
-| eCalc (ecalc.ch) — xcopterCalc motor database, "over 15'000 predefined components" | motor KV, no-load current, resistance, mass, limits; battery data | calculator UI only, no export, no API | UC browser session, logged in (SCR-017; replaces `ecalc_playwright`) | **private_use** — "The private use is granted without restrictions. The copyright applies." Commercial use needs a contract. Content may not be copied to other websites or servers. | planned |
-| Tyto Robotics database (database.tytorobotics.com) | thrust-stand tests: 121 motors, 191 props, 55 ESCs, 1,518 propulsion systems (as of 2026-10-08), user-uploaded | browse/filter web pages | html_tables (site adapter) | check their terms of service | planned |
-| miniquadtestbench.com (Ryan Harrell) | standardised bench tests of mini-quad motors/ESCs, data logged at 4 ms | HTML results pages, data explorer | html_tables (site adapter) | copyright notice only; ask before bulk use | planned |
+| eCalc (ecalc.ch) — xcopterCalc motor database, "over 15'000 predefined components" | motor KV, no-load current, resistance, mass, limits; battery data | calculator UI only, no export, no API | UC browser session, logged in (SCR-017; `rotorforge_scrape.gated.ecalc` placeholder) | **private_use** — "The private use is granted without restrictions. The copyright applies." Commercial use needs a contract. Content may not be copied to other websites or servers. Membership "for personal use only"; "extensive use" ends it. | **gated** (docs/18 GAT-007) |
+| Tyto Robotics database (database.tytorobotics.com) | thrust-stand tests: 121 motors, 191 props, 55 ESCs, 1,518 propulsion systems (as of 2026-10-08), user-uploaded | browse/filter web pages | html_tables (site adapter, SCR-016) | terms of service silent (read 2026-10-10); ask before bulk use | **gated** (docs/18 GAT-011) |
+| miniquadtestbench.com (Ryan Harrell) | standardised bench tests of mini-quad motors/ESCs, data logged at 4 ms | HTML results pages, data explorer | html_tables (site adapter, SCR-016) | copyright notice only; `Crawl-delay: 10`; ask before bulk use | **gated** (docs/18 GAT-012) |
 | UIUC Propeller Data Site (m-selig.ae.illinois.edu/props) | wind-tunnel propeller data (Ct, Cp vs J) | text files | apc_dat-style parser | academic, cite | planned |
 | APC performance data | computed Ct/Cp for every APC prop (also listed above) | .dat | apc_dat | commercial_ok (check terms) | planned |
 

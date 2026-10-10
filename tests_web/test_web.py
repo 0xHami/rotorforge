@@ -1,0 +1,429 @@
+"""docs/08 WEB-001 … WEB-020, one Playwright test per checklist item (WEB-005 Mode 3 and WEB-013 Workshop wait for
+LLM-010 and WSH-010). Locators are roles, labels and test ids, never CSS paths; the numbers asserted are the
+class-level ones the engine returns for the synthetic fixture (docs/13)."""
+from __future__ import annotations
+
+import re
+
+import pytest
+from playwright.sync_api import Page, expect
+
+from .conftest import MANIFEST, vite_tags
+
+pytestmark = pytest.mark.web
+
+expect.set_options(timeout=20_000)
+
+FIBRE = {"control_system": "fibre_human", "payload_kg": 3, "range_km": 10, "fibre_length_km": 10, "wind": "moderate"}
+SEVEN_INCH = {"control_system": "radio_fpv", "prop_size_in": 7, "range_km": 5, "wind": "calm"}
+PAGES_WITH_BANNER = ("/", "/build", "/build?mode=live", "/build?mode=chat", "/catalogue", "/catalogue/RF-MOT-S2306", "/admin/policy", "/admin/ingest",
+                     "/workshop", "/designs", "/contractors")
+
+
+def api_build(page: Page, base_url: str, payload: dict) -> dict:
+    """A stored run through the API, so a test can open its result page directly."""
+    r = page.request.post(f"{base_url}/api/build", data=payload)
+    assert r.ok, r.text()
+    return r.json()
+
+
+def number_in(text: str) -> float:
+    m = re.search(r"-?\d[\d,]*(?:\.\d+)?", text)
+    assert m, f"no number in {text!r}"
+    return float(m.group(0).replace(",", ""))
+
+
+def boxes_intersect(a: dict, b: dict) -> bool:
+    return a["x"] < b["x"] + b["width"] and b["x"] < a["x"] + a["width"] and a["y"] < b["y"] + b["height"] and b["y"] < a["y"] + a["height"]
+
+
+# ----------------------------------------------------------------------------- WEB-001
+def test_page_renders_with_mounted_island(page: Page):
+    page.goto("/")
+    expect(page.get_by_role("heading", level=1)).to_have_text("Rotorforge")
+    host = page.get_by_test_id("island-CatalogueStats")
+    expect(host).to_have_attribute("data-mounted", "true")
+    stats = page.get_by_test_id("home-stats")
+    expect(stats).to_contain_text("components")
+    expect(stats).to_contain_text("synthetic fixture")
+    expect(page.get_by_test_id("island-UnitsToggle")).to_have_attribute("data-mounted", "true")
+    expect(page.get_by_label("Units", exact=True)).to_have_value("metric")
+    nav = page.get_by_role("navigation", name="Main")
+    for name in ("Home", "Build Drone", "Designs", "Contractors", "Catalogue", "Admin"):
+        expect(nav.get_by_role("link", name=name)).to_be_visible()
+
+
+# ----------------------------------------------------------------------------- WEB-002
+def test_requirement_form_shows_every_field(page: Page, base_url: str):
+    schema = page.request.get(f"{base_url}/openapi.json").json()["components"]["schemas"]["RequirementSet"]
+    page.goto("/build?mode=live")
+    expect(page.get_by_test_id("field-payload_kg")).to_be_visible()
+    missing = [name for name in schema["properties"] if page.get_by_test_id(f"field-{name}").count() != 1]
+    assert not missing, f"fields without exactly one control: {missing}"
+    # labels, descriptions, enums, ranges, units
+    payload = page.get_by_label("Payload (kg)", exact=True)
+    expect(payload).to_be_visible()
+    expect(payload).to_have_attribute("min", "0")
+    assert schema["properties"]["payload_kg"]["description"] in page.get_by_test_id("requirement-form").inner_text()
+    control = page.get_by_label("Control system", exact=True)
+    expect(control).to_be_visible()
+    options = control.get_by_role("option").all_inner_texts()
+    assert {o.strip().replace(" ", "_") for o in options} >= {"radio_fpv", "fibre_human", "fibre_ai_ground", "autonomous_onboard"}
+    expect(page.get_by_label("Wind", exact=True)).to_have_value("moderate")
+    expect(page.get_by_label("Reserve (%)", exact=True)).to_have_attribute("max", "50")
+    payload.fill("3")
+    expect(page.get_by_test_id("imperial-hint").first).to_contain_text("lb")
+
+
+# ----------------------------------------------------------------------------- WEB-003
+def test_mode1_profile_builds_and_lands_on_result(page: Page):
+    page.goto("/build?mode=profiles")
+    page.get_by_label("Profile", exact=True).select_option(label="fibre, human pilot, 3 kg, 10 km")
+    expect(page.get_by_label("Payload (kg)", exact=True)).to_have_value("3")
+    expect(page.get_by_label("Fibre length (km)", exact=True)).to_have_value("10")
+    expect(page.get_by_label("Control system", exact=True)).to_have_value("fibre_human")
+    page.get_by_role("button", name="Build").first.click()
+    page.wait_for_url(re.compile(r"/build/[0-9a-f]+$"), timeout=60_000)
+    expect(page.get_by_test_id("tile-layout")).to_contain_text("hexa")
+    expect(page.get_by_test_id("tile-cells")).to_contain_text("12S")
+    expect(page.get_by_role("heading", name="Parts")).to_be_visible()
+
+
+# ----------------------------------------------------------------------------- WEB-004
+def test_mode2_live_refusal_shows_the_possible_number(page: Page):
+    page.goto("/build?mode=live")
+    expect(page.get_by_test_id("feasibility-banner")).to_contain_text("control_system")  # missing until chosen
+    page.get_by_label("Control system", exact=True).select_option("radio_fpv")
+    page.get_by_label("Wind", exact=True).select_option("calm")
+    page.get_by_label("Prop size (in)", exact=True).fill("3")
+    expect(page.get_by_test_id("live-preview")).to_be_visible(timeout=30_000)  # a 3-inch trainer builds
+    page.get_by_label("Payload (kg)", exact=True).fill("5")
+    refusal = page.get_by_test_id("refusal-banner")
+    expect(refusal).to_be_visible(timeout=30_000)
+    expect(page.get_by_test_id("refusal-constraint")).to_have_text("payload")
+    expect(page.get_by_test_id("refusal-possible")).to_contain_text(re.compile(r"\d+(\.\d+)?\s*kg"))
+    expect(page.get_by_test_id("refusal-relax")).to_contain_text("payload")
+    expect(page.get_by_test_id("field-payload_kg")).to_have_attribute("aria-invalid", "true")
+    expect(page.get_by_test_id("live-preview")).to_have_count(0)  # the user cannot open a result past a refusal
+    expect(page.get_by_test_id("feas-max-payload")).to_contain_text(re.compile(r"\d"))
+
+
+# ----------------------------------------------------------------------------- WEB-006
+def test_result_page_renders_all_sections(page: Page, base_url: str):
+    b = api_build(page, base_url, FIBRE)
+    assert b["ok"]
+    page.goto(f"/build/{b['run']['run_id']}")
+    for name in ("Parts", "Compatibility proofs", "Performance", "3D visual", "Confidence", "Outputs"):
+        expect(page.get_by_role("heading", name=name, level=2)).to_be_visible()
+    expect(page.get_by_test_id("tile-layout")).to_contain_text("hexa")
+    expect(page.get_by_test_id("tile-twr")).to_contain_text(re.compile(r"^\d\.\d\d"))
+    expect(page.get_by_test_id("tile-cruise-authority")).to_contain_text(re.compile(r"^\d\.\d\d"))
+    expect(page.get_by_test_id("tile-confidence")).to_contain_text("%")
+    expect(page.get_by_test_id("parts-aircraft")).to_contain_text("battery")
+    expect(page.get_by_test_id("parts-ground_kit")).to_contain_text("radio")
+    expect(page.get_by_test_id("proofs-table")).to_contain_text("OK")
+    expect(page.get_by_test_id("proofs-table")).to_contain_text("Propeller to motor")
+    expect(page.get_by_test_id("performance-table")).to_contain_text("Landing voltage")
+    expect(page.get_by_test_id("mass-table")).to_contain_text("spec")
+    expect(page.get_by_test_id("confidence-score")).to_contain_text("%")
+    expect(page.get_by_test_id("explanation")).to_contain_text("Confidence")
+    expect(page.get_by_test_id("margins-used")).to_contain_text("conservative")
+    expect(page.get_by_test_id("derived-reserve_pct")).to_contain_text("10 %")
+    expect(page.get_by_test_id("visual-legend-item").first).to_be_visible()
+    expect(page.get_by_role("tab", name="BOM")).to_be_visible()
+
+
+# ----------------------------------------------------------------------------- WEB-007
+def test_use_this_alternative_changes_the_result(page: Page, base_url: str):
+    b = api_build(page, base_url, SEVEN_INCH)
+    assert b["ok"] and b["alternatives"]
+    page.goto(f"/build/{b['run']['run_id']}")
+    hover = page.get_by_test_id("tile-hover")
+    expect(hover).to_contain_text("min")
+    before = hover.inner_text()
+    row = page.get_by_test_id("alternative-row").filter(has_text="4000 mAh Li-ion")
+    expect(row).to_have_count(1)
+    row.get_by_role("button", name="Use this").click()
+    page.wait_for_url(lambda url: b["run"]["run_id"] not in url and re.search(r"/build/[0-9a-f]+$", url) is not None, timeout=60_000)
+    expect(page.get_by_test_id("tile-hover")).to_contain_text("min")
+    assert page.get_by_test_id("tile-hover").inner_text() != before
+    expect(page.get_by_test_id("first-warning")).to_contain_text("re-evaluated with swapped parts")
+    expect(page.get_by_test_id("parts-aircraft")).to_contain_text("4000 mAh Li-ion")
+
+
+# ----------------------------------------------------------------------------- WEB-008
+def test_visual3d_legend_matches_labelled_objects(page: Page, base_url: str):
+    b = api_build(page, base_url, FIBRE)
+    rid = b["run"]["run_id"]
+    scene = page.request.get(f"{base_url}/api/builds/{rid}/visual.json").json()
+    labelled = [o for o in scene["objects"] if o.get("label")]
+    assert len(labelled) >= 6
+    page.goto(f"/build/{rid}")
+    legend = page.get_by_test_id("visual-legend-item")
+    expect(legend).to_have_count(len(labelled))
+    assert legend.all_inner_texts() == [o["label"] for o in labelled]
+    labels = page.get_by_test_id("visual-label")
+    expect(labels).to_have_count(len(labelled))
+    boxes = [lab.bounding_box() for lab in labels.all()]
+    assert all(bx is not None and bx["width"] > 0 and bx["height"] > 0 for bx in boxes)
+    for i, a in enumerate(boxes):
+        for c in boxes[i + 1:]:
+            assert not boxes_intersect(a, c), f"label boxes overlap: {a} / {c}"
+    expect(page.get_by_test_id("visual-dimensions")).to_contain_text("footprint")
+    expect(page.get_by_test_id("visual-dimensions")).to_contain_text(f"{scene['rotors']} rotors")
+
+
+# ----------------------------------------------------------------------------- WEB-009
+def test_bom_totals_change_with_quantity(page: Page, base_url: str):
+    b = api_build(page, base_url, FIBRE)
+    page.goto(f"/build/{b['run']['run_id']}")
+    page.get_by_role("tab", name="BOM").click()
+    total = page.get_by_test_id("bom-total-aircraft")
+    expect(total).to_contain_text("$")
+    one = number_in(total.inner_text())
+    assert one > 0
+    page.get_by_label("Quantity", exact=True).fill("3")
+    expect(page.get_by_test_id("bom-totals")).to_contain_text("Aircraft × 3")
+    expect(total).not_to_contain_text(f"{one:,.0f}")
+    three = number_in(total.inner_text())
+    assert abs(three - 3 * one) <= 2, (one, three)
+    expect(page.get_by_test_id("bom-unpriced")).to_contain_text("Frame spec")
+    page.get_by_role("tab", name="Firmware").click()
+    expect(page.get_by_role("tabpanel", name="Firmware")).to_contain_text("FRAME_CLASS")
+    page.get_by_role("tab", name="Wiring").click()
+    expect(page.get_by_test_id("wiring-table")).to_contain_text("AWG")
+    page.get_by_role("tab", name="Build guide").click()
+    expect(page.get_by_test_id("guide-frame")).to_be_visible()  # the guide is the API's HTML in a sandboxed frame
+
+
+# ----------------------------------------------------------------------------- WEB-010
+def test_component_page_shows_source_urls(page: Page):
+    page.goto("/catalogue/RF-MOT-S2306")
+    expect(page.get_by_role("heading", name="Synthetic 2306 1755KV")).to_be_visible()
+    expect(page.get_by_test_id("sourced-badge")).to_have_text("sourced")
+    links = page.get_by_test_id("source-link")
+    expect(links.first).to_have_attribute("href", "https://example.invalid/synthetic")
+    assert links.count() >= 5
+    expect(page.get_by_role("link", name="https://example.invalid/synthetic").first).to_be_visible()
+    expect(page.get_by_test_id("provenance-table")).to_contain_text("stated")
+    expect(page.get_by_test_id("provenance-table")).to_contain_text("2026-10-08")
+    listings = page.get_by_test_id("listings")
+    expect(listings).to_contain_text("Synthetic US Store")
+    expect(listings).to_contain_text("Synthetic CN Store")
+    expect(listings).to_contain_text("2026-10-08")
+    expect(page.get_by_test_id("findings")).to_be_visible()
+    # the browser filters and links to component pages
+    page.goto("/catalogue")
+    page.get_by_label("Category", exact=True).select_option("motor")
+    expect(page.get_by_test_id("catalogue-count")).to_contain_text(re.compile(r"of 10 components"))
+    page.get_by_label("Cells (S)", exact=True).fill("6")
+    expect(page.get_by_test_id("catalogue-count")).to_contain_text(re.compile(r"of [3-9] components"))
+    expect(page.get_by_role("link", name="Synthetic 2306 1755KV")).to_be_visible()
+
+
+# ----------------------------------------------------------------------------- WEB-011
+def test_policy_editor_versioning_reaches_the_next_build(page: Page, base_url: str):
+    p0 = page.request.get(f"{base_url}/api/policy").json()
+    v0, original = p0["version"], p0["values"]["thrust_derate"]
+    try:
+        page.goto("/admin/policy")
+        expect(page.get_by_test_id("policy-version")).to_contain_text(f"Policy version {v0}")
+        field = page.get_by_label("thrust_derate", exact=True)
+        expect(field).to_have_value(str(original))
+        field.fill("0.75")
+        page.get_by_label("Change note", exact=True).fill("WEB-011 test: raise the thrust derate")
+        page.get_by_label("Who", exact=True).fill("web-tester")
+        page.get_by_role("button", name="Save as a new version").click()
+        expect(page.get_by_test_id("policy-message")).to_contain_text(f"saved as version {v0 + 1}")
+        expect(page.get_by_test_id("policy-version")).to_contain_text(f"Policy version {v0 + 1}")
+        expect(page.get_by_test_id("policy-history")).to_contain_text("web-tester")
+        expect(page.get_by_test_id("policy-history")).to_contain_text("WEB-011 test")
+        # the next build runs on the new version
+        b = api_build(page, base_url, {"control_system": "radio_fpv", "prop_size_in": 5, "wind": "calm"})
+        assert b["ok"] and b["margins"]["defaults"]["thrust_derate"] == 0.75
+        page.goto(f"/build/{b['run']['run_id']}")
+        expect(page.get_by_test_id("margin-used-thrust_derate")).to_have_text("0.75")
+        # a stale editor is refused with the server's reason
+        page.goto("/admin/policy")
+        page.request.put(f"{base_url}/api/policy", data={"policy": {"thrust_derate": 0.76}, "change": "moved underneath the editor", "who": "other"})
+        page.get_by_label("thrust_derate", exact=True).fill("0.74")
+        page.get_by_role("button", name="Save as a new version").click()
+        expect(page.get_by_test_id("policy-error")).to_contain_text("reload")
+    finally:
+        page.request.put(f"{base_url}/api/policy", data={"policy": {"thrust_derate": original}, "change": "WEB-011 test: restore", "who": "web-tester"})
+
+
+# ----------------------------------------------------------------------------- WEB-012
+def test_ingest_admin_promotes_from_the_page(page: Page, base_url: str):
+    detail = page.request.get(f"{base_url}/api/components/RF-MOT-S2306").json()
+    good = dict(detail["component"])
+    good.update({"id": "RF-MOT-WEBUPLOAD1", "mpn": "WEB-UPLOAD-1", "name": "web-uploaded synthetic motor"})
+    bad = {k: v for k, v in good.items() if k != "provenance"}
+    bad.update({"id": "RF-MOT-WEBUPLOAD2", "mpn": "WEB-UPLOAD-2", "name": "web-uploaded motor without provenance", "provenance": {}})
+    payload = {"source": detail["sources"][0], "components": [good, bad]}
+    import json
+
+    page.goto("/admin/ingest")
+    expect(page.get_by_test_id("ingest-stats")).to_contain_text("synthetic fixture")
+    page.get_by_label("Candidate JSON", exact=True).fill(json.dumps(payload))
+    page.get_by_role("button", name="Upload").click()
+    report = page.get_by_test_id("ingest-report")
+    expect(report).to_contain_text("accepted 1")
+    expect(report).to_contain_text("held 1")
+    held = page.get_by_test_id("held-table")
+    expect(held).to_contain_text("RF-MOT-WEBUPLOAD2")
+    expect(held).to_contain_text("unsourced")
+    page.get_by_role("button", name="Promote queued candidates").click()
+    expect(page.get_by_test_id("promote-added")).to_have_text(re.compile(r"^[1-9]\d*$"))
+    assert page.request.get(f"{base_url}/api/components/RF-MOT-WEBUPLOAD1").ok
+    assert page.request.get(f"{base_url}/api/components/RF-MOT-WEBUPLOAD2").status == 404
+    page.goto("/catalogue/RF-MOT-WEBUPLOAD1")
+    expect(page.get_by_role("heading", name="web-uploaded synthetic motor")).to_be_visible()
+
+
+# ----------------------------------------------------------------------------- WEB-014
+def test_units_toggle_converts(page: Page, base_url: str):
+    b = api_build(page, base_url, FIBRE)
+    page.goto(f"/build/{b['run']['run_id']}")
+    auw = page.get_by_test_id("tile-auw")
+    expect(auw).to_contain_text("kg")
+    kg = number_in(auw.inner_text())
+    assert abs(kg - b["performance"]["auw_g"] / 1000) < 0.01
+    rng = page.get_by_test_id("tile-range")
+    expect(rng).to_contain_text("km")
+    km = number_in(rng.inner_text())
+    page.get_by_label("Units", exact=True).select_option("imperial")
+    expect(auw).to_contain_text("lb")
+    lb = number_in(auw.inner_text())
+    assert abs(lb - kg * 2.2046226) < 0.05, (kg, lb)
+    expect(rng).to_contain_text("mi")
+    assert abs(number_in(rng.inner_text()) - km * 0.6213712) < 0.1
+    expect(page.get_by_test_id("performance-table")).to_contain_text("mph")
+    page.reload()
+    expect(page.get_by_label("Units", exact=True)).to_have_value("imperial")  # persisted in localStorage
+    expect(page.get_by_test_id("tile-auw")).to_contain_text("lb")
+    page.get_by_label("Units", exact=True).select_option("metric")
+    expect(page.get_by_test_id("tile-auw")).to_contain_text("kg")
+
+
+# ----------------------------------------------------------------------------- WEB-015
+def test_placeholder_pages_exist(page: Page):
+    for path, heading, testid in (("/designs", "Designs", "designs-placeholder"), ("/contractors", "Contractors", "contractors-placeholder"),
+                                  ("/workshop", "Workshop", "workshop-placeholder")):
+        page.goto(path)
+        expect(page.get_by_role("heading", name=heading, level=1)).to_be_visible()
+        expect(page.get_by_test_id(testid)).to_be_visible()
+        expect(page.get_by_test_id("catalogue-banner")).to_contain_text("SYNTHETIC FIXTURE")
+        expect(page.get_by_role("navigation", name="Main").get_by_role("link", name=heading)).to_have_count(1 if heading != "Workshop" else 0)
+    expect(page.get_by_test_id("workshop-placeholder")).to_contain_text("WSH-010")
+    page.goto("/build?mode=chat")
+    expect(page.get_by_test_id("mode-chat-placeholder")).to_contain_text("LLM layer")
+    expect(page.get_by_role("button", name=re.compile("Start a conversation"))).to_be_disabled()
+
+
+# ----------------------------------------------------------------------------- WEB-016
+def test_result_page_has_no_horizontal_scroll_at_390px(page: Page, base_url: str):
+    b = api_build(page, base_url, FIBRE)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"/build/{b['run']['run_id']}")
+    expect(page.get_by_test_id("parts-aircraft")).to_be_visible()
+    expect(page.get_by_test_id("visual-legend-item").first).to_be_visible()
+    expect(page.get_by_test_id("explanation")).to_be_visible()
+    expect(page.get_by_test_id("bom-table")).to_be_visible()
+    widths = page.evaluate("() => ({scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth, body: document.body.scrollWidth})")
+    assert widths["scroll"] <= widths["client"], widths
+    assert widths["body"] <= widths["client"], widths
+    # labels and controls stay usable: the units toggle has a label, tiles are visible
+    expect(page.get_by_label("Units", exact=True)).to_be_visible()
+    expect(page.get_by_test_id("tile-auw")).to_be_visible()
+
+
+# ----------------------------------------------------------------------------- WEB-017
+def test_margins_panel_minimal_rebuilds_and_bad_override_shows_reason(page: Page):
+    page.goto("/build?mode=profiles")
+    page.get_by_label("Profile", exact=True).select_option(label="5-inch trainer, cheapest")
+    expect(page.get_by_label("Prop size (in)", exact=True)).to_have_value("5")
+    expect(page.get_by_test_id("margins-badge")).to_have_count(0)
+    page.get_by_role("button", name="Margins").click()
+    page.get_by_label("Margin profile", exact=True).select_option("minimal")
+    expect(page.get_by_test_id("margins-badge")).to_have_text("minimal")
+    expect(page.get_by_test_id("margins-panel")).to_contain_text("expendable")
+    page.get_by_role("button", name="Build").first.click()
+    page.wait_for_url(re.compile(r"/build/[0-9a-f]+$"), timeout=60_000)
+    expect(page.get_by_test_id("margins-profile")).to_contain_text("minimal")
+    expect(page.get_by_test_id("margin-used-min_twr_calm")).not_to_have_text("1.9")
+    # a bad override: the engine's inputs refusal reason appears inline, nothing navigates
+    page.goto("/build?mode=profiles")
+    page.get_by_label("Profile", exact=True).select_option(label="5-inch trainer, cheapest")
+    page.get_by_role("button", name="Margins").click()
+    page.get_by_role("button", name="Advanced").click()
+    page.get_by_label("min_twr_calm", exact=True).fill("1.0")
+    expect(page.get_by_test_id("margins-badge")).to_contain_text("1 override")
+    page.get_by_role("button", name="Build").first.click()
+    err = page.get_by_test_id("margins-error")
+    expect(err).to_contain_text("min_twr_calm")
+    expect(err).to_contain_text("outside the allowed range 1.15-5.0")
+    assert "/build?mode=profiles" in page.url
+    page.get_by_role("button", name="Reset to defaults").click()
+    expect(page.get_by_test_id("margins-badge")).to_have_count(0)
+
+
+# ----------------------------------------------------------------------------- WEB-018
+def test_lifetime_panel_single_flight_shows_derived_floors(page: Page):
+    page.goto("/build?mode=live")
+    page.get_by_label("Control system", exact=True).select_option("radio_fpv")
+    page.get_by_label("Wind", exact=True).select_option("calm")
+    page.get_by_label("Prop size (in)", exact=True).fill("5")
+    reserve = page.get_by_test_id("derived-reserve_pct")
+    thermal = page.get_by_test_id("derived-thermal_fraction_max")
+    expect(reserve).to_contain_text("10 %", timeout=30_000)
+    before = number_in(thermal.inner_text())
+    page.get_by_label("Design life", exact=True).select_option("single")
+    expect(reserve).to_contain_text("3 %", timeout=30_000)
+    expect(page.get_by_test_id("derived-floors")).to_contain_text("single flight")
+    after = number_in(thermal.inner_text())
+    assert after > before, (before, after)
+    assert abs(after - 0.85) < 1e-6
+    expect(page.get_by_test_id("derived-esc_headroom")).to_contain_text("0.05")
+    expect(page.get_by_test_id("derived-floors")).to_contain_text("pack reused: no")
+
+
+# ----------------------------------------------------------------------------- WEB-019
+def test_catalogue_banner_on_every_page(page: Page, base_url: str):
+    b = api_build(page, base_url, FIBRE)
+    for path in PAGES_WITH_BANNER + (f"/build/{b['run']['run_id']}",):
+        page.goto(path)
+        banner = page.get_by_test_id("catalogue-banner")
+        expect(banner).to_be_visible()
+        expect(banner).to_have_text("SYNTHETIC FIXTURE — not real parts")
+
+
+# ----------------------------------------------------------------------------- WEB-020
+def test_parts_table_shows_price_date_and_stale_marker(page: Page, base_url: str):
+    b = api_build(page, base_url, FIBRE)
+    page.goto(f"/build/{b['run']['run_id']}")
+    battery = page.get_by_test_id("parts-aircraft").get_by_role("row").filter(has_text="22000 mAh")
+    expect(battery).to_have_count(1)
+    price = battery.get_by_test_id("part-price")
+    expect(price).to_contain_text("$")
+    expect(price.get_by_role("link", name="Synthetic CN Store")).to_have_attribute("href", re.compile(r"^https://example\.invalid/"))
+    expect(price).to_contain_text("2026-10-08")
+    frame = page.get_by_test_id("parts-aircraft").get_by_role("row").filter(has_text="Frame spec")
+    expect(frame.get_by_test_id("part-price")).to_have_text("unpriced")
+    expect(page.get_by_test_id("price-stale")).to_have_count(0)  # the fixture's listings are all current
+    # No API endpoint marks a listing stale, so the stale marker is proved on the same island fed a part whose
+    # listing is stale (price_stale=true as the engine sets it from Listing.stale), served from the same origin.
+    import json
+
+    stale_build = dict(b)
+    stale_build["parts"] = [dict(p, price_stale=True, price_retrieved_at="2026-08-01") if p["role"] == "battery" else p for p in b["parts"]]
+    html = ("<!doctype html><html><head><meta charset='utf-8'><title>stale</title>" + vite_tags(MANIFEST, "src/entries/result.ts") + "</head><body>"
+            "<p data-testid='catalogue-banner'>SYNTHETIC FIXTURE — not real parts</p>"
+            f"<div data-island='PartsTable' data-props='{json.dumps({'build': stale_build}).replace(chr(39), '&#39;')}'></div></body></html>")
+    page.route(f"{base_url}/__web_test/stale", lambda route: route.fulfill(status=200, content_type="text/html", body=html))
+    page.goto("/__web_test/stale")
+    marker = page.get_by_test_id("price-stale")
+    expect(marker).to_have_count(1)
+    expect(marker).to_have_text("stale")
+    stale_row = page.get_by_test_id("parts-aircraft").get_by_role("row").filter(has_text="22000 mAh")
+    expect(stale_row).to_contain_text("2026-08-01")

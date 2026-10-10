@@ -1,0 +1,8 @@
+{% set entry = "src/entries/component.ts" %}
+{% extends "base.html" %}
+{% block title %}Component {{ component_id }}{% endblock %}
+{% block content %}
+<p class="text-sm"><a href="/catalogue" class="text-sky-800 underline">← Catalogue</a></p>
+<h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Component <span class="font-mono">{{ component_id }}</span></h1>
+<div class="mt-4" data-island="ComponentPage" data-testid="island-ComponentPage" data-props='{{ {"component_id": component_id} | tojson }}'><p class="text-sm text-slate-500">Loading…</p></div>
+{% endblock %}

@@ -20,8 +20,12 @@ Return ONLY JSON of this shape, with numbers as numbers and nothing invented:
 Leave out any field you cannot read with certainty. Do not estimate. If a cell is unreadable, omit that point."""
 
 
-def transcribe_image(path: str | Path, model: str = "claude-sonnet-4-5") -> dict:
-    """Call the vision model on one image. Returns the parsed JSON dict."""
+DEFAULT_MODEL = "claude-sonnet-5-5"  # overridable with ROTORFORGE_VISION_MODEL; the gated harness in rotorforge_scrape.gated.anthropic_vision picks it up
+
+
+def transcribe_image(path: str | Path, model: str | None = None) -> dict:
+    """Call the vision model on one image. Returns the parsed JSON dict. Gated by ANTHROPIC_API_KEY (docs/18 §18.3)."""
+    model = model or os.environ.get("ROTORFORGE_VISION_MODEL") or DEFAULT_MODEL
     try:
         import anthropic
     except ImportError as e:  # pragma: no cover

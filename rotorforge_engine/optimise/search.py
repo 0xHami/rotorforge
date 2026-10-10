@@ -196,6 +196,11 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
     cruise_auth = t_max_total * policy.thrust_derate * sel.rotors / max(t_cruise_req, 1e-9)
     checks.append(Check("cruise_authority", cruise_auth >= dm.cruise_authority_floor, f"{dm.cruise_authority_floor:.2f} at {v_air*3.6:.0f} km/h airspeed (cruise + gust)",
                         f"{cruise_auth:.2f}", cruise_auth / dm.cruise_authority_floor))
+    if req.motor_out_tolerance and sel.rotors >= 6:  # PHY-006: one motor failed, its opposite idled for yaw balance
+        lifting = sel.rotors - 2
+        twr_mo = t_max_total * policy.thrust_derate * lifting / max(w_n, 1e-9)
+        checks.append(Check("motor_out", twr_mo >= policy.motor_out_twr, f"{policy.motor_out_twr:.2f} with one motor out ({lifting} of {sel.rotors} rotors lifting)",
+                            f"{twr_mo:.2f}", twr_mo / policy.motor_out_twr))
     if req.endurance_min:
         checks.append(Check("endurance", mission.hover_min >= req.endurance_min, f"{req.endurance_min:g} min", f"{mission.hover_min:.1f} min hover", mission.hover_min / req.endurance_min))
     if req.range_km:

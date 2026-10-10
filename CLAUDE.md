@@ -17,6 +17,7 @@ Read in this order. Each file is the authority for its area; `DECISIONS.md` wins
 | 4 | `docs/16_ROADMAP.md` | Milestones 2 onward with acceptance criteria. Pick work from here. |
 | 5 | `docs/02_ARCHITECTURE.md` | Packages, data flow, stack, environments. |
 | 6 | The document for the area you are working on (`docs/03`–`docs/14`, `docs/17`). Every function in the app is listed there with its status and checklist ID. |
+| 7 | `docs/18_GATED_SOURCES.md` before touching any source that needs a membership, API key, account or permission: what the owner has to buy or do, and which items wait on it. |
 
 `docs/SOURCES.md` is the register of where catalogue data comes from. `README.md` is the
 quick start for humans.
@@ -90,15 +91,19 @@ quick start for humans.
 ## 4. Commands
 
 ```
-pip install -e ".[dev,ingest]"        # engine + ingestion tooling
+pip install -e ".[dev,ingest,api]"    # engine + ingestion tooling + API
 pip install -r requirements.txt       # everything (mirrors the pyproject extras)
-pytest -q                             # 61 tests at milestone 1; 110 engine + 18 database tests (x2 dialects) after the 03/04 round; must stay green
-ROTORFORGE_TEST_PG_URL=postgresql+asyncpg://postgres:rotorforge@localhost:55432/rotorforge pytest tests_db   # Postgres leg (docker run postgres:16 on 55432); skipped otherwise
-playwright install chromium           # browser for the web UI tests (pytest-playwright), from M2
-python -m rotorforge_scrape.cli --help         # acquisition CLI (M3): discover | fetch | listings | match | status | robots
+pytest -q                             # 188 tests after the 05–08 round (engine, database, API, scrape, web); must stay green
+ROTORFORGE_TEST_PG_URL=postgresql+asyncpg://postgres:rotorforge@localhost:55432/rotorforge pytest tests_db tests_api   # Postgres leg; skipped otherwise
+#   docker run -d --rm --name rotorforge-pg -e POSTGRES_PASSWORD=rotorforge -e POSTGRES_DB=rotorforge -p 55432:5432 postgres:16   (then docker stop rotorforge-pg)
+playwright install chromium           # browser for the web UI tests (pytest-playwright)
+(cd rotorforge_web && npm ci && npm run build)   # Vite assets for the pages and tests_web (node 22; on the dev machine it is in ~/.local/bin)
+uvicorn rotorforge_api.main:app --reload         # the API and the pages on http://127.0.0.1:8000 (fixture catalogue until catalog_data/sourced has parts)
+python -m rotorforge_engine.catalog.ingest.cli --help      # url | file | validate | promote | audit | nightly | listings | measured (url checks the access register first)
+python -m rotorforge_scrape.gated status         # which gated sources (docs/18) are open on this machine; `steps <key>` prints the owner's to-do list
+python -m rotorforge_scrape.cli --help           # acquisition CLI (M3): discover | fetch | listings | match | status | robots
 python demo.py                        # the fourteen acceptance scenarios on the synthetic fixture
-python -m rotorforge_engine.catalog.ingest.cli --help
-python scripts/checklist.py --open ENG         # checklist progress; open items for an area
+python scripts/checklist.py --open ENG           # checklist progress; open items for an area
 python -m rotorforge_engine.catalog.ingest.migrate_contractor --src <dir> --out catalog_data/candidates
 ```
 

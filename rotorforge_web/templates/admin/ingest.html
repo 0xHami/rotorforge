@@ -1,0 +1,12 @@
+{% set entry = "src/entries/admin_ingest.ts" %}
+{% extends "base.html" %}
+{% block title %}Ingest{% endblock %}
+{% block content %}
+<nav aria-label="Admin" class="flex gap-3 text-sm">
+  <a href="/admin/policy" class="text-slate-700 hover:text-slate-900">Policy</a>
+  <a href="/admin/ingest" class="font-semibold text-sky-800 underline" aria-current="page">Ingest</a>
+</nav>
+<h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Ingestion queue</h1>
+<p class="mt-1 text-sm text-slate-600">Candidates are validated and gated on provenance; held ones list why. Promote moves every candidate that passes into the live catalogue.</p>
+<div class="mt-4" data-island="IngestAdmin" data-testid="island-IngestAdmin" data-props='{}'><p class="text-sm text-slate-500">Loading…</p></div>
+{% endblock %}

@@ -222,6 +222,11 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
     ir = bat.ir_mohm_per_cell if bat.ir_mohm_per_cell is not None else default_ir_mohm(bat.chemistry, bat.capacity_mah, policy.default_ir_mohm_per_cell[bat.chemistry])
     if bat.ir_mohm_per_cell is None:
         unc["pack_ir"] = policy.fallback_uncertainty
+    cold = max(0.0, policy.ir_reference_c - req.temperature_c)
+    if cold > 0:  # PHY-005: a cold pack sags more
+        factor = 1.0 + policy.ir_temp_coeff_per_c * cold
+        ir *= factor
+        notes.append(f"pack internal resistance x{factor:.2f} for {req.temperature_c:g} C ambient (policy ir_temp_coeff_per_c {policy.ir_temp_coeff_per_c:g} per C below {policy.ir_reference_c:g} C)")
     pack = PackModel(bat.chemistry, bat.cells, bat.capacity_mah * sel.packs_parallel, policy.ocv_per_cell[bat.chemistry],
                      ir_mohm_per_cell=ir / sel.packs_parallel, c_rating_cont=bat.c_rating_cont,
                      v_nom_per_cell=bat.v_nom_per_cell, v_min_per_cell=bat.v_min_per_cell)

@@ -1,0 +1,12 @@
+{% set entry = "src/entries/admin_policy.ts" %}
+{% extends "base.html" %}
+{% block title %}Policy{% endblock %}
+{% block content %}
+<nav aria-label="Admin" class="flex gap-3 text-sm">
+  <a href="/admin/policy" class="font-semibold text-sky-800 underline" aria-current="page">Policy</a>
+  <a href="/admin/ingest" class="text-slate-700 hover:text-slate-900">Ingest</a>
+</nav>
+<h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Policy table</h1>
+<p class="mt-1 text-sm text-slate-600">Every margin and assumption the engine uses, each with its meaning. Saving creates a new version; the engine uses it on the next build. Physics constants are not policy.</p>
+<div class="mt-4" data-island="PolicyEditor" data-testid="island-PolicyEditor" data-props='{}'><p class="text-sm text-slate-500">Loading the policy…</p></div>
+{% endblock %}

@@ -1,0 +1,3 @@
+/* Per-entry stylesheet: each page entry imports its own copy so the Vite manifest lists the CSS under the entry
+   (the API's vite() tag helper reads css from the entry record only, not from shared chunks). */
+@import "../styles.css";

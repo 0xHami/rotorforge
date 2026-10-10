@@ -5,17 +5,20 @@
 ```
 rotorforge/
   rotorforge_engine/        BUILT   pure Python engine; no web, DB or LLM dependency
-  rotorforge_api/           TODO    FastAPI service (async), WebSocket for Mode 2, admin endpoints
+  rotorforge_api/           BUILT   FastAPI service (async), WebSocket for Mode 2, pages, ingest queue, policy admin endpoints (07)
   rotorforge_db/            BUILT   SQLAlchemy 2 (async) models + Alembic migrations; SQLite and Postgres; from_db/to_db; repositories (04)
   rotorforge_llm/           TODO    Mode 3 intake (tool-using LLM) and explanation generation
-  rotorforge_web/           TODO    Jinja2 pages with Vue 3 islands, Tailwind, Vite (not a SPA)
+  rotorforge_web/           BUILT   Jinja2 templates with Vue 3 islands, Tailwind, Vite (not a SPA); served by rotorforge_api (08)
   rotorforge_workshop/      TODO    workshop rules layer (may live inside the engine as outputs/workshop.py)
   rotorforge_sitl/          TODO    SITL harness + companion-computer software scaffold
-  rotorforge_scrape/        TODO    acquisition: discovery, robots and pacing, UC browser sessions, source and store adapters, listing matching (17)
-  catalog_data/             data: policy, candidates, sourced catalogue, raw captures
-  tests/                    BUILT   engine tests + synthetic fixture (+ a 2,000-part generator for timing)
+  rotorforge_scrape/        PARTLY  gated/ built: the register of gated sources with placeholders and a status command (18);
+                                    the fetchers (discovery, robots and pacing, UC sessions, adapters, listing matching) are M3 (17)
+  catalog_data/             data: policy, access register, candidates, sourced catalogue (first real parts 2026-10-10), reports, raw captures (git-ignored)
+  tests/                    BUILT   engine tests + synthetic fixture (+ a 2,000-part generator for timing); real-document parser tests
   tests_db/                 BUILT   database tests, each on SQLite and Postgres (Postgres via Docker; skipped with a reason when absent)
-  tests_api/ tests_web/ tests_scrape/   TODO   (httpx; pytest-playwright; saved fixtures with a no-network guard)
+  tests_api/                BUILT   API tests on the in-process app (Starlette TestClient; Postgres leg by env)
+  tests_scrape/             BUILT   gated-source tests; sockets blocked and secrets cleared by the conftest
+  tests_web/                BUILT   pytest-playwright against a live server on the fixture (08, 13)
   docs/                     this documentation
 ```
 

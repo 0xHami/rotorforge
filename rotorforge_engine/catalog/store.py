@@ -185,6 +185,46 @@ class Catalogue:
         """Sources that cost money (CAT-022 audit input; 17 §17.10)."""
         return [s for s in self.sources.values() if s.is_paid]
 
+    def licence_audit(self) -> dict[str, list[str]]:
+        """CAT-022: component id -> the flags that keep it out of a public Rotorforge: 'private_use:<source>' for a private-use
+        licence on any of its fields, 'paid:<source>:<cost>' for a paid source. Empty when nothing is flagged."""
+        out: dict[str, list[str]] = {}
+        for cid, c in self.components.items():
+            flags: list[str] = []
+            sids = {p.source_id for p in c.provenance.values()} | {t.provenance.source_id for t in getattr(c, "thrust_tables", [])}
+            for sid in sorted(sids):
+                s = self.sources.get(sid)
+                if s is None:
+                    continue
+                if s.licence.value == "private_use":
+                    flags.append(f"private_use:{sid}")
+                if s.is_paid:
+                    flags.append(f"paid:{sid}:{s.cost.value}")
+            if flags:
+                out[cid] = flags
+        return out
+
+    def public_view(self) -> "Catalogue":
+        """A copy without the components the licence audit flags: what a public Rotorforge may ship (CAT-022)."""
+        flagged = set(self.licence_audit())
+        pub = Catalogue()
+        pub.kind = self.kind
+        pub.allow_unsourced = self.allow_unsourced
+        for s in self.sources.values():
+            pub.add_source(s)
+        for cid, c in self.components.items():
+            if cid in flagged:
+                continue
+            pub.add_component(c)
+            for l in self.listings.get(cid, []):
+                pub.add_listing(l)
+            for l in self.listing_history.get(cid, []):
+                pub.add_listing_history(l)
+            for r in self.failure_reports.get(cid, []):
+                pub.add_failure_report(r)
+        pub.rebuild_summaries()
+        return pub
+
     def listing_freshness(self) -> tuple[str | None, str | None]:
         """(oldest, newest) retrieved_at across all listings as ISO dates, for the UI banner (API-017)."""
         dates = [l.retrieved_at for ls in self.listings.values() for l in ls]

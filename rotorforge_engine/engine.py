@@ -355,8 +355,8 @@ class Engine:
                            reason="; ".join(sorted(set(skipped))[:6]) or "no candidates", what_to_relax=["add components to the catalogue"])
         # nearest: the candidate whose worst failed check is least bad. Thrust comes first:
         # when the aircraft cannot lift the mass, every other failure is a consequence.
-        order = {"thrust_to_weight": 0, "pack_power": 1, "cruise_authority": 2, "range": 3, "endurance": 4, "budget": 5, "sub_250g": 6, "max_dimension": 7,
-                 "pack_fraction": 8, "motor_thermal": 9, "throttle_headroom": 10, "climb": 11}
+        order = {"thrust_to_weight": 0, "pack_power": 1, "motor_out": 2, "cruise_authority": 3, "range": 4, "endurance": 5, "budget": 6, "sub_250g": 7, "max_dimension": 8,
+                 "pack_fraction": 9, "motor_thermal": 10, "throttle_headroom": 11, "climb": 12}
 
         def failures(c: Candidate) -> list[tuple[int, float, str]]:
             bad = [(order.get(k.name, 20), k.ratio, k.name) for k in c.checks if not k.ok]
@@ -434,10 +434,12 @@ class Engine:
             env.notes.append(f"margin overrides rejected: {e}")
             return env
         env.run = self.run_meta(probe, pol)
+        env.margins = MarginsUsed(**self.policy.margins_used(req.margin_profile.value, req.margin_overrides))
         cands, skipped = enumerate_candidates(self.cat, pol, probe, seed=env.run.seed)
         if not cands:
             env.notes += sorted(set(skipped))[:5]
             return env
+        env.margins.derived = cands[0].derived  # the lifetime-derived floors for these inputs (same for every candidate)
         lifters = [c for c in cands if all(k.ok for k in c.checks if k.name == "thrust_to_weight") and not any(p.state == ProofState.FAIL for p in c.proofs)]
         env.max_payload_g = max((c.max_payload_g for c in cands), default=None)
         if lifters:

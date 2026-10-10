@@ -227,3 +227,43 @@ engine is built from. Every entry here was decided in conversation with Hamed Ko
     was pulled forward from M5 and built in the same round; the engine still imports nothing
     from it. Builds store the requirement and result JSON with the run id; the six reference
     aircraft live as requirement profiles under `catalog_data/profiles/`.
+- 2026-10-10, 05–08 development round (owner-directed: physics validation, catalogue and
+  ingestion, API, front end; plus the gated-sources groundwork at the owner's request):
+  - **Admin edits live in the conservative profile.** `Policy.with_profile("conservative")`
+    returns the live table unchanged (the stored `conservative` dict only documents the
+    defaults); `standard` and `minimal` are deltas applied on top. Before this a PUT to the
+    policy was silently undone on the next build.
+  - **PHY-005 cold packs:** internal resistance × `(1 + ir_temp_coeff_per_c × (ir_reference_c − T))`
+    below the reference (0.03 per °C below 25 °C). Denser cold air lowers hover power at the
+    same time, so the test pins the lower landing voltage, not a shorter flight.
+  - **PHY-006 motor-out check** for hexas when `motor_out_tolerance`: four of six rotors lift
+    (one failed, its opposite idled for yaw) against `motor_out_twr` (1.2, user-adjustable
+    1.0–3.0). A refusal on it ranks right after thrust. Policy at version 3 with 94 values.
+  - **The access register is enforced in code** (`catalog_data/access_register.json`,
+    `catalog/access.py`): `ingest url` refuses a host without a row, or with terms `unknown` or
+    `prohibits_automation` and no recorded owner override, before any request leaves the
+    machine. Thirteen hosts have rows with the date their terms were read; none is `unknown`.
+  - **Candidate files carry their sources** (`{"sources": [...], "components": [...]}`); the
+    bare list is still read. The first live promote had held every field as unsourced because
+    the writer never stored the `Source`, which proved the gate and exposed the defect.
+  - **First real sourced parts** (2026-10-10): KDE Direct KDE6213XF-108 (product page and
+    performance sheet merged, 16 thrust tables) and T-Motor U8II Pro KV100 (store page, 3
+    tables), both through the gate with the validator clean. Raw captures are git-ignored;
+    candidates and the sourced records are committed with their provenance.
+  - **PHY-002 passed on real data without tuning:** fallback model against 102 published points
+    from the two publishers, median residual +6.3 % (pessimistic), p10 −0.3 %, p90 +13.2 %.
+    All tables are 24–30 inch; the small-propeller leg waits on a gated source.
+  - **Gated sources get their own document (18) and package** (`rotorforge_scrape/gated/`),
+    per the owner's instruction: for every source behind a membership, API key, account or
+    permission the register names the exact plan to buy (no invented prices; a price read on a
+    page is quoted with its date), the environment variables, the owner's steps and the checklist
+    items waiting; each fetcher is a placeholder that refuses with that list while closed. The
+    GAT-007…013 boxes are the owner's and stay open until done; everything in docs 00–17 that
+    needed a gate was moved there or struck with its reason, so no other box waits on the owner.
+  - eCalc's sign-up conditions ("personal use only", "any misuse or extensive use will result in
+    expiration of your membership without refund") rule out sweeping the whole database: the
+    reader works from targeted lists at a human pace, and PHY-004 is two setups by hand.
+  - **Items struck as duplicates or as the milestone itself:** CAT-014/015 (SCR-013/014/016),
+    CAT-020 (M3 acceptance), API-010 (WSH-013), WEB-005 (LLM-010 in docs/09), WEB-013 (WSH-013);
+    PHY-003 struck because no publisher prints cruise power with mass, speed and frontal area
+    (KRC flight logs through the measured-data path are the honest substitute, M3).

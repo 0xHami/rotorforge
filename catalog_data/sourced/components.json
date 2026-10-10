@@ -1,0 +1,1761 @@
+[
+ {
+  "id": "RF-MOT-934037FA",
+  "category": "motor",
+  "brand": "KDE Direct",
+  "mpn": "KDE6213XF-108",
+  "name": "KDE6213XF-108",
+  "mass_g": 360.0,
+  "dims": null,
+  "provenance": {
+   "kv": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "max_current_a": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "max_power_w": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "io_a": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "rm_ohm": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "mount_screw": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "stator_dia_mm": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "stator_len_mm": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "shaft_mm": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "prop_min_in": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "prop_max_in": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "thrust_tables": {
+    "source_id": "src-6024adb51d",
+    "derivation": "parsed_pdf",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 2 documents: https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf; https://www.kdedirect.com/products/kde6213xf-108",
+  "gtin": null,
+  "sku_aliases": [],
+  "kv": 108.0,
+  "rm_ohm": 0.202,
+  "io_a": 0.6,
+  "io_at_v": null,
+  "max_current_a": 20.0,
+  "max_power_w": 1008.0,
+  "cells_min": 6,
+  "cells_max": 14,
+  "stator_dia_mm": 62.0,
+  "stator_len_mm": 13.0,
+  "shaft_mm": 4.0,
+  "mount_patterns": [],
+  "mount_screw": "M4",
+  "prop_mount": null,
+  "prop_min_in": 24.5,
+  "prop_max_in": 30.5,
+  "max_altitude_m": null,
+  "thrust_tables": [
+   {
+    "voltage_v": 25.2,
+    "prop_diameter_in": 27.5,
+    "prop_pitch_in": 8.9,
+    "prop_blades": 2,
+    "prop_name": "27.5x8.9 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 402.0,
+      "current_a": 1.0,
+      "power_w": 26.0,
+      "rpm": 875.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 14.12
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 751.0,
+      "current_a": 1.7,
+      "power_w": 44.0,
+      "rpm": 1200.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 15.57
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 1064.0,
+      "current_a": 2.5,
+      "power_w": 64.0,
+      "rpm": 1430.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 15.16
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 1587.0,
+      "current_a": 4.3,
+      "power_w": 109.0,
+      "rpm": 1740.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 13.28
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 2043.0,
+      "current_a": 6.2,
+      "power_w": 155.0,
+      "rpm": 1980.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 12.02
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 2627.0,
+      "current_a": 8.9,
+      "power_w": 223.0,
+      "rpm": 2250.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 10.74
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 3075.0,
+      "current_a": 10.8,
+      "power_w": 271.0,
+      "rpm": 2410.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 10.35
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 25.2,
+    "prop_diameter_in": 27.5,
+    "prop_pitch_in": 8.9,
+    "prop_blades": 3,
+    "prop_name": "27.5x8.9 3-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 446.0,
+      "current_a": 1.2,
+      "power_w": 31.0,
+      "rpm": 845.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 13.13
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 849.0,
+      "current_a": 2.1,
+      "power_w": 54.0,
+      "rpm": 1135.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 14.33
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 1273.0,
+      "current_a": 3.3,
+      "power_w": 82.0,
+      "rpm": 1355.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 14.16
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 1906.0,
+      "current_a": 5.7,
+      "power_w": 143.0,
+      "rpm": 1635.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 12.15
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 2413.0,
+      "current_a": 8.0,
+      "power_w": 202.0,
+      "rpm": 1850.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 10.89
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 3025.0,
+      "current_a": 10.9,
+      "power_w": 274.0,
+      "rpm": 2055.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 10.07
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 3593.0,
+      "current_a": 13.9,
+      "power_w": 350.0,
+      "rpm": 2250.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 9.36
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 25.2,
+    "prop_diameter_in": 30.5,
+    "prop_pitch_in": 9.7,
+    "prop_blades": 2,
+    "prop_name": "30.5x9.7 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 545.0,
+      "current_a": 1.3,
+      "power_w": 33.0,
+      "rpm": 835.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 15.06
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1012.0,
+      "current_a": 2.3,
+      "power_w": 57.0,
+      "rpm": 1120.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 16.19
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 1453.0,
+      "current_a": 3.5,
+      "power_w": 89.0,
+      "rpm": 1340.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 14.89
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 2076.0,
+      "current_a": 6.0,
+      "power_w": 151.0,
+      "rpm": 1605.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 12.54
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 2685.0,
+      "current_a": 8.5,
+      "power_w": 214.0,
+      "rpm": 1820.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 11.44
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 3326.0,
+      "current_a": 11.5,
+      "power_w": 290.0,
+      "rpm": 2010.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 10.46
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 3980.0,
+      "current_a": 14.9,
+      "power_w": 375.0,
+      "rpm": 2210.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 9.68
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 25.2,
+    "prop_diameter_in": 30.5,
+    "prop_pitch_in": 9.7,
+    "prop_blades": 3,
+    "prop_name": "30.5x9.7 3-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 599.0,
+      "current_a": 1.5,
+      "power_w": 38.0,
+      "rpm": 810.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 14.37
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1127.0,
+      "current_a": 2.7,
+      "power_w": 69.0,
+      "rpm": 1065.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 14.9
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 1572.0,
+      "current_a": 4.3,
+      "power_w": 108.0,
+      "rpm": 1270.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 13.27
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 2233.0,
+      "current_a": 7.0,
+      "power_w": 176.0,
+      "rpm": 1510.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 11.57
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 3005.0,
+      "current_a": 10.2,
+      "power_w": 256.0,
+      "rpm": 1715.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 10.7
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 3586.0,
+      "current_a": 13.5,
+      "power_w": 340.0,
+      "rpm": 1895.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 9.62
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 4344.0,
+      "current_a": 17.6,
+      "power_w": 443.0,
+      "rpm": 2065.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 8.94
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 33.6,
+    "prop_diameter_in": 24.5,
+    "prop_pitch_in": 8.1,
+    "prop_blades": 2,
+    "prop_name": "24.5x8.1 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 469.0,
+      "current_a": 1.0,
+      "power_w": 34.0,
+      "rpm": 1180.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 12.59
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 934.0,
+      "current_a": 1.8,
+      "power_w": 60.0,
+      "rpm": 1610.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 14.2
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 1297.0,
+      "current_a": 2.7,
+      "power_w": 89.0,
+      "rpm": 1910.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 13.29
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 2001.0,
+      "current_a": 5.1,
+      "power_w": 172.0,
+      "rpm": 2400.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 10.61
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 2599.0,
+      "current_a": 7.3,
+      "power_w": 244.0,
+      "rpm": 2740.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 9.71
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 3126.0,
+      "current_a": 9.3,
+      "power_w": 313.0,
+      "rpm": 3005.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 9.11
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 3670.0,
+      "current_a": 11.6,
+      "power_w": 390.0,
+      "rpm": 3245.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.58
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 33.6,
+    "prop_diameter_in": 24.5,
+    "prop_pitch_in": 8.1,
+    "prop_blades": 3,
+    "prop_name": "24.5x8.1 3-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 585.0,
+      "current_a": 1.2,
+      "power_w": 40.0,
+      "rpm": 1145.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 13.33
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1039.0,
+      "current_a": 2.1,
+      "power_w": 72.0,
+      "rpm": 1530.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 13.15
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 1519.0,
+      "current_a": 3.4,
+      "power_w": 113.0,
+      "rpm": 1835.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 12.26
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 2325.0,
+      "current_a": 6.3,
+      "power_w": 212.0,
+      "rpm": 2290.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 10.0
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 3049.0,
+      "current_a": 9.1,
+      "power_w": 304.0,
+      "rpm": 2595.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 9.14
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 3595.0,
+      "current_a": 11.6,
+      "power_w": 388.0,
+      "rpm": 2830.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.45
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 4215.0,
+      "current_a": 14.6,
+      "power_w": 492.0,
+      "rpm": 3070.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 7.81
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 33.6,
+    "prop_diameter_in": 27.5,
+    "prop_pitch_in": 8.9,
+    "prop_blades": 2,
+    "prop_name": "27.5x8.9 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 687.0,
+      "current_a": 1.3,
+      "power_w": 43.0,
+      "rpm": 1130.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 14.56
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1172.0,
+      "current_a": 2.3,
+      "power_w": 76.0,
+      "rpm": 1495.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 14.07
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 1738.0,
+      "current_a": 3.7,
+      "power_w": 125.0,
+      "rpm": 1815.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 12.68
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 2633.0,
+      "current_a": 6.9,
+      "power_w": 233.0,
+      "rpm": 2240.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 10.3
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 3378.0,
+      "current_a": 9.8,
+      "power_w": 329.0,
+      "rpm": 2530.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 9.36
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 4057.0,
+      "current_a": 12.7,
+      "power_w": 426.0,
+      "rpm": 2770.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.68
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 4807.0,
+      "current_a": 15.9,
+      "power_w": 534.0,
+      "rpm": 2995.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.21
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 33.6,
+    "prop_diameter_in": 27.5,
+    "prop_pitch_in": 8.9,
+    "prop_blades": 3,
+    "prop_name": "27.5x8.9 3-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 820.0,
+      "current_a": 1.6,
+      "power_w": 53.0,
+      "rpm": 1085.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 14.11
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1444.0,
+      "current_a": 2.9,
+      "power_w": 99.0,
+      "rpm": 1425.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 13.3
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 2090.0,
+      "current_a": 4.9,
+      "power_w": 163.0,
+      "rpm": 1715.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 11.69
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 2883.0,
+      "current_a": 7.9,
+      "power_w": 264.0,
+      "rpm": 2010.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 9.96
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 3879.0,
+      "current_a": 12.4,
+      "power_w": 415.0,
+      "rpm": 2335.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.52
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 4768.0,
+      "current_a": 16.1,
+      "power_w": 540.0,
+      "rpm": 2555.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.05
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 5543.0,
+      "current_a": 20.3,
+      "power_w": 682.0,
+      "rpm": 2765.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 7.41
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 33.6,
+    "prop_diameter_in": 30.5,
+    "prop_pitch_in": 9.7,
+    "prop_blades": 2,
+    "prop_name": "30.5x9.7 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 934.0,
+      "current_a": 1.7,
+      "power_w": 57.0,
+      "rpm": 1070.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 14.95
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1740.0,
+      "current_a": 3.1,
+      "power_w": 102.0,
+      "rpm": 1395.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 15.56
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 2321.0,
+      "current_a": 5.2,
+      "power_w": 174.0,
+      "rpm": 1680.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 12.16
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 3247.0,
+      "current_a": 8.4,
+      "power_w": 284.0,
+      "rpm": 1980.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 10.43
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 4257.0,
+      "current_a": 13.2,
+      "power_w": 444.0,
+      "rpm": 2265.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.74
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 5142.0,
+      "current_a": 17.1,
+      "power_w": 574.0,
+      "rpm": 2480.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.17
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 6117.0,
+      "current_a": 22.0,
+      "power_w": 738.0,
+      "rpm": 2690.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 7.56
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 33.6,
+    "prop_diameter_in": 30.5,
+    "prop_pitch_in": 9.7,
+    "prop_blades": 3,
+    "prop_name": "30.5x9.7 3-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 1048.0,
+      "current_a": 2.0,
+      "power_w": 69.0,
+      "rpm": 1020.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 13.86
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1780.0,
+      "current_a": 3.7,
+      "power_w": 124.0,
+      "rpm": 1320.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 13.09
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 2517.0,
+      "current_a": 6.1,
+      "power_w": 204.0,
+      "rpm": 1580.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 11.25
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 3411.0,
+      "current_a": 10.0,
+      "power_w": 336.0,
+      "rpm": 1850.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 9.26
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 4514.0,
+      "current_a": 14.8,
+      "power_w": 497.0,
+      "rpm": 2095.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.28
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 5408.0,
+      "current_a": 19.8,
+      "power_w": 665.0,
+      "rpm": 2295.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 7.42
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 6490.0,
+      "current_a": 25.5,
+      "power_w": 858.0,
+      "rpm": 2495.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 6.9
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 42.0,
+    "prop_diameter_in": 24.5,
+    "prop_pitch_in": 8.1,
+    "prop_blades": 2,
+    "prop_name": "24.5x8.1 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 718.0,
+      "current_a": 1.2,
+      "power_w": 50.0,
+      "rpm": 1440.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 13.1
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1317.0,
+      "current_a": 2.3,
+      "power_w": 95.0,
+      "rpm": 1910.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 12.64
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 2023.0,
+      "current_a": 4.2,
+      "power_w": 176.0,
+      "rpm": 2410.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 10.48
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 2878.0,
+      "current_a": 6.7,
+      "power_w": 282.0,
+      "rpm": 2850.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 9.3
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 3778.0,
+      "current_a": 9.9,
+      "power_w": 415.0,
+      "rpm": 3290.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 8.3
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 4643.0,
+      "current_a": 13.2,
+      "power_w": 554.0,
+      "rpm": 3605.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 7.64
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 5218.0,
+      "current_a": 15.6,
+      "power_w": 654.0,
+      "rpm": 3850.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 7.28
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 42.0,
+    "prop_diameter_in": 24.5,
+    "prop_pitch_in": 8.1,
+    "prop_blades": 3,
+    "prop_name": "24.5x8.1 3-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 848.0,
+      "current_a": 1.5,
+      "power_w": 62.0,
+      "rpm": 1395.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 12.47
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1467.0,
+      "current_a": 2.7,
+      "power_w": 114.0,
+      "rpm": 1815.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 11.74
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 2361.0,
+      "current_a": 5.3,
+      "power_w": 221.0,
+      "rpm": 2310.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 9.74
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 3249.0,
+      "current_a": 8.2,
+      "power_w": 342.0,
+      "rpm": 2690.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 8.66
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 4137.0,
+      "current_a": 11.7,
+      "power_w": 493.0,
+      "rpm": 3035.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 7.65
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 5168.0,
+      "current_a": 16.5,
+      "power_w": 693.0,
+      "rpm": 3395.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 6.8
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 5981.0,
+      "current_a": 19.7,
+      "power_w": 827.0,
+      "rpm": 3610.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 6.59
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 42.0,
+    "prop_diameter_in": 27.5,
+    "prop_pitch_in": 8.9,
+    "prop_blades": 3,
+    "prop_name": "27.5x8.9 3-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 1202.0,
+      "current_a": 2.0,
+      "power_w": 85.0,
+      "rpm": 1300.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 12.89
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1993.0,
+      "current_a": 3.7,
+      "power_w": 156.0,
+      "rpm": 1680.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 11.65
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 2973.0,
+      "current_a": 6.5,
+      "power_w": 274.0,
+      "rpm": 2020.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 9.89
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 4137.0,
+      "current_a": 11.0,
+      "power_w": 462.0,
+      "rpm": 2405.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 8.16
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 5259.0,
+      "current_a": 15.8,
+      "power_w": 664.0,
+      "rpm": 2695.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 7.22
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 6361.0,
+      "current_a": 21.0,
+      "power_w": 883.0,
+      "rpm": 2960.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 6.57
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 7545.0,
+      "current_a": 27.5,
+      "power_w": 1157.0,
+      "rpm": 3200.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 5.95
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 42.0,
+    "prop_diameter_in": 30.5,
+    "prop_pitch_in": 9.7,
+    "prop_blades": 2,
+    "prop_name": "30.5x9.7 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 1365.0,
+      "current_a": 2.2,
+      "power_w": 92.0,
+      "rpm": 1290.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 13.53
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 2250.0,
+      "current_a": 4.0,
+      "power_w": 167.0,
+      "rpm": 1645.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 12.29
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 3166.0,
+      "current_a": 6.8,
+      "power_w": 286.0,
+      "rpm": 1975.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 10.09
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 4608.0,
+      "current_a": 11.9,
+      "power_w": 501.0,
+      "rpm": 2340.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 8.39
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 5823.0,
+      "current_a": 16.8,
+      "power_w": 707.0,
+      "rpm": 2605.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 7.51
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 6893.0,
+      "current_a": 22.3,
+      "power_w": 937.0,
+      "rpm": 2855.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 6.71
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 8171.0,
+      "current_a": 29.3,
+      "power_w": 1229.0,
+      "rpm": 3075.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 6.06
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 50.4,
+    "prop_diameter_in": 24.5,
+    "prop_pitch_in": 8.1,
+    "prop_blades": 2,
+    "prop_name": "24.5x8.1 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 1002.0,
+      "current_a": 1.5,
+      "power_w": 74.0,
+      "rpm": 1690.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 12.35
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1695.0,
+      "current_a": 2.7,
+      "power_w": 138.0,
+      "rpm": 2220.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 11.2
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 2727.0,
+      "current_a": 5.3,
+      "power_w": 269.0,
+      "rpm": 2800.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 9.25
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 3811.0,
+      "current_a": 8.6,
+      "power_w": 435.0,
+      "rpm": 3295.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 7.99
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 4919.0,
+      "current_a": 12.4,
+      "power_w": 622.0,
+      "rpm": 3740.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 7.21
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 5931.0,
+      "current_a": 16.2,
+      "power_w": 816.0,
+      "rpm": 4095.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 6.63
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 6924.0,
+      "current_a": 20.1,
+      "power_w": 1014.0,
+      "rpm": 4405.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 6.23
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 50.4,
+    "prop_diameter_in": 27.5,
+    "prop_pitch_in": 8.9,
+    "prop_blades": 2,
+    "prop_name": "27.5x8.9 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 1353.0,
+      "current_a": 2.0,
+      "power_w": 99.0,
+      "rpm": 1600.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 12.46
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 2317.0,
+      "current_a": 3.7,
+      "power_w": 187.0,
+      "rpm": 2075.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 11.3
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 3388.0,
+      "current_a": 6.9,
+      "power_w": 349.0,
+      "rpm": 2540.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 8.85
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 4731.0,
+      "current_a": 10.9,
+      "power_w": 550.0,
+      "rpm": 2975.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 7.84
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 6077.0,
+      "current_a": 16.1,
+      "power_w": 810.0,
+      "rpm": 3375.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 6.84
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 7229.0,
+      "current_a": 21.8,
+      "power_w": 1099.0,
+      "rpm": 3670.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 6.0
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 8722.0,
+      "current_a": 28.0,
+      "power_w": 1409.0,
+      "rpm": 3950.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 5.64
+     }
+    ],
+    "provenance": {
+     "source_id": "src-6024adb51d",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "RF-MOT-8C0D3B4B",
+  "category": "motor",
+  "brand": "T-Motor",
+  "mpn": "U8II Pro KV100",
+  "name": "T-Motor U8II Pro KV100",
+  "mass_g": 287.0,
+  "dims": null,
+  "provenance": {
+   "shaft_mm": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "kv": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "io_a": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "rm_ohm": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "max_current_a": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "max_power_w": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "thrust_tables": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/goods.php?id=1197",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"Motor Size\": \"\\u03a687.3*29.55mm\", \"Lead Cable\": \"90mm\", \"Copper Wire\": \"220\\u2103 high temperature resistance\", \"Configuration\": \"36N42P\", \"Coil Insulation Test\": \"1000V/5s\", \"Rotor Dynamic Balance Standard\": \"\\u226415Mg\", \"Bearing\": \"Imported 6901ZZ\", \"IP\": \"IP56\", \"Magnet Level\": \"180\\u2103 high temperature resistance\", \"Packing Size\": \"130*111*50.6mm\", \"Package Weight\": \"454g\", \"Available points\": \"15000 Points Points reward: 309 Points\", \"Mob\": \"+86-18679051337\", \"E-mail\": \"onlinesales@tm",
+  "gtin": null,
+  "sku_aliases": [],
+  "kv": 100.0,
+  "rm_ohm": 0.134,
+  "io_a": 1.0,
+  "io_at_v": null,
+  "max_current_a": 31.0,
+  "max_power_w": 1450.0,
+  "cells_min": 12,
+  "cells_max": 12,
+  "stator_dia_mm": null,
+  "stator_len_mm": null,
+  "shaft_mm": 12.0,
+  "mount_patterns": [],
+  "mount_screw": null,
+  "prop_mount": null,
+  "prop_min_in": null,
+  "prop_max_in": null,
+  "max_altitude_m": null,
+  "thrust_tables": [
+   {
+    "voltage_v": 48.0,
+    "prop_diameter_in": 27.0,
+    "prop_pitch_in": 8.8,
+    "prop_blades": 2,
+    "prop_name": null,
+    "points": [
+     {
+      "throttle_pct": 40.0,
+      "thrust_g": 2038.0,
+      "current_a": 3.47,
+      "power_w": 165.0,
+      "rpm": 1935.0,
+      "voltage_v": 48.0,
+      "efficiency_g_w": 12.33
+     },
+     {
+      "throttle_pct": 45.0,
+      "thrust_g": 2542.0,
+      "current_a": 4.68,
+      "power_w": 223.0,
+      "rpm": 2155.0,
+      "voltage_v": 48.0,
+      "efficiency_g_w": 11.42
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 3000.0,
+      "current_a": 5.95,
+      "power_w": 283.0,
+      "rpm": 2330.0,
+      "voltage_v": 48.0,
+      "efficiency_g_w": 10.6
+     },
+     {
+      "throttle_pct": 55.0,
+      "thrust_g": 3458.0,
+      "current_a": 7.24,
+      "power_w": 344.0,
+      "rpm": 2489.0,
+      "voltage_v": 48.0,
+      "efficiency_g_w": 10.05
+     }
+    ],
+    "provenance": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 47.0,
+    "prop_diameter_in": 27.0,
+    "prop_pitch_in": 8.8,
+    "prop_blades": 2,
+    "prop_name": null,
+    "points": [
+     {
+      "throttle_pct": 60.0,
+      "thrust_g": 3956.0,
+      "current_a": 8.72,
+      "power_w": 414.0,
+      "rpm": 2651.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 9.55
+     },
+     {
+      "throttle_pct": 65.0,
+      "thrust_g": 4491.0,
+      "current_a": 10.43,
+      "power_w": 495.0,
+      "rpm": 2808.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 9.08
+     },
+     {
+      "throttle_pct": 70.0,
+      "thrust_g": 4888.0,
+      "current_a": 11.87,
+      "power_w": 561.0,
+      "rpm": 2926.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 8.72
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 5442.0,
+      "current_a": 13.9,
+      "power_w": 656.0,
+      "rpm": 3078.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 8.29
+     },
+     {
+      "throttle_pct": 80.0,
+      "thrust_g": 5958.0,
+      "current_a": 16.05,
+      "power_w": 756.0,
+      "rpm": 3220.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 7.88
+     },
+     {
+      "throttle_pct": 90.0,
+      "thrust_g": 7052.0,
+      "current_a": 20.75,
+      "power_w": 973.0,
+      "rpm": 3488.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 7.25
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 8442.0,
+      "current_a": 27.64,
+      "power_w": 1289.0,
+      "rpm": 3794.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 6.55
+     }
+    ],
+    "provenance": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 47.0,
+    "prop_diameter_in": 28.0,
+    "prop_pitch_in": 9.2,
+    "prop_blades": 2,
+    "prop_name": null,
+    "points": [
+     {
+      "throttle_pct": 40.0,
+      "thrust_g": 2260.0,
+      "current_a": 3.92,
+      "power_w": 186.0,
+      "rpm": 1900.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 12.15
+     },
+     {
+      "throttle_pct": 45.0,
+      "thrust_g": 2843.0,
+      "current_a": 5.43,
+      "power_w": 257.0,
+      "rpm": 2120.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 11.05
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 3307.0,
+      "current_a": 6.71,
+      "power_w": 317.0,
+      "rpm": 2277.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 10.43
+     },
+     {
+      "throttle_pct": 55.0,
+      "thrust_g": 3787.0,
+      "current_a": 8.19,
+      "power_w": 387.0,
+      "rpm": 2434.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 9.79
+     },
+     {
+      "throttle_pct": 60.0,
+      "thrust_g": 4323.0,
+      "current_a": 9.87,
+      "power_w": 466.0,
+      "rpm": 2586.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 9.28
+     },
+     {
+      "throttle_pct": 65.0,
+      "thrust_g": 4851.0,
+      "current_a": 11.71,
+      "power_w": 551.0,
+      "rpm": 2729.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 8.81
+     },
+     {
+      "throttle_pct": 70.0,
+      "thrust_g": 5396.0,
+      "current_a": 13.79,
+      "power_w": 647.0,
+      "rpm": 2863.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 8.35
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 5905.0,
+      "current_a": 15.72,
+      "power_w": 736.0,
+      "rpm": 2991.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 8.02
+     },
+     {
+      "throttle_pct": 80.0,
+      "thrust_g": 6479.0,
+      "current_a": 17.96,
+      "power_w": 840.0,
+      "rpm": 3120.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 7.71
+     },
+     {
+      "throttle_pct": 90.0,
+      "thrust_g": 7663.0,
+      "current_a": 23.31,
+      "power_w": 1088.0,
+      "rpm": 3367.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 7.04
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 9122.0,
+      "current_a": 31.11,
+      "power_w": 1450.0,
+      "rpm": 3673.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 6.29
+     }
+    ],
+    "provenance": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   }
+  ]
+ }
+]

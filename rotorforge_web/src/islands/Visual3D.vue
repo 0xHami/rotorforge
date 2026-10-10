@@ -1,0 +1,245 @@
+<script setup lang="ts">
+// The 3D visual (WEB-008): every component of the scene from /visual.json as a box, cylinder or disc at its
+// real size and position (mm), orbit and zoom, a legend, and labels laid out as callouts: the labelled objects
+// are projected through the camera, then the labels are stacked in a left and a right column at a fixed pitch
+// with leader lines to their anchors, so no two label boxes ever overlap. Labels are DOM elements, not sprites.
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+
+import { api, errorMessage } from "../lib/api";
+import type { Scene, SceneObject } from "../lib/types";
+import { lengthMm } from "../lib/units";
+
+const props = defineProps<{ run_id: string }>();
+
+const scene = ref<Scene | null>(null);
+const error = ref<string | null>(null);
+const webgl = ref(true);
+const stage = ref<HTMLDivElement | null>(null);
+const canvasHost = ref<HTMLDivElement | null>(null);
+const size = ref({ w: 640, h: 400 });
+
+interface LabelBox {
+  id: string;
+  text: string;
+  color: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  ax: number;
+  ay: number;
+  side: "left" | "right";
+}
+const labels = ref<LabelBox[]>([]);
+const hiddenLabels = ref(0);
+const labelled = computed<SceneObject[]>(() => (scene.value?.objects ?? []).filter((o) => !!o.label));
+
+const LABEL_H = 22;
+const PITCH = 26;
+const PAD = 6;
+
+let camera: THREE.PerspectiveCamera | null = null;
+let renderer: THREE.WebGLRenderer | null = null;
+let controls: OrbitControls | null = null;
+let three: THREE.Scene | null = null;
+let anchors: Array<{ obj: SceneObject; v: THREE.Vector3 }> = [];
+let resizeObserver: ResizeObserver | null = null;
+let frameRequested = false;
+
+onMounted(async () => {
+  try {
+    scene.value = await api.get<Scene>(`/api/builds/${encodeURIComponent(props.run_id)}/visual.json`);
+  } catch (e) {
+    error.value = errorMessage(e);
+    return;
+  }
+  await nextTick();
+  setup();
+});
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect();
+  controls?.dispose();
+  renderer?.dispose();
+});
+
+function measure() {
+  const w = Math.max(240, stage.value?.clientWidth ?? 640);
+  const h = Math.round(Math.min(520, Math.max(280, w * 0.62)));
+  size.value = { w, h };
+}
+
+function geometryFor(o: SceneObject): THREE.BufferGeometry {
+  const [a, b, c] = o.size;
+  if (o.shape === "box") return new THREE.BoxGeometry(a, b, c);
+  const geo = o.shape === "cylinder" ? new THREE.CylinderGeometry(a / 2, b / 2, c, 32) : new THREE.CylinderGeometry(a / 2, a / 2, c, 48);
+  geo.rotateX(Math.PI / 2); // the scene is z-up
+  return geo;
+}
+
+function setup() {
+  const s = scene.value;
+  if (!s || !stage.value) return;
+  measure();
+  const { w, h } = size.value;
+  const span = Math.max(1, s.footprint_mm);
+
+  three = new THREE.Scene();
+  three.background = new THREE.Color(0x0f1115);
+  camera = new THREE.PerspectiveCamera(45, w / h, 1, span * 50);
+  camera.up.set(0, 0, 1);
+  camera.position.set(span * 0.9, -span * 1.1, span * 0.8);
+  camera.lookAt(0, 0, 0);
+
+  three.add(new THREE.AmbientLight(0xffffff, 0.7));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.8);
+  dl.position.set(span, -span, span * 2);
+  three.add(dl);
+  const grid = new THREE.GridHelper(span * 2, 20, 0x334455, 0x223344);
+  grid.rotation.x = Math.PI / 2;
+  three.add(grid);
+
+  anchors = [];
+  for (const o of s.objects) {
+    const mat = new THREE.MeshStandardMaterial({ color: o.color, transparent: !!o.opacity, opacity: o.opacity ?? 1 });
+    const mesh = new THREE.Mesh(geometryFor(o), mat);
+    mesh.position.set(o.pos[0], o.pos[1], o.pos[2]);
+    if (o.rot_z) mesh.rotation.z = o.rot_z;
+    three.add(mesh);
+    if (o.label) anchors.push({ obj: o, v: new THREE.Vector3(o.pos[0], o.pos[1], o.pos[2]) });
+  }
+
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(w, h);
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = `${h}px`;
+    canvasHost.value?.appendChild(renderer.domElement);
+  } catch {
+    webgl.value = false; // no WebGL here: the labels, legend and dimensions still work from the camera maths
+    renderer = null;
+  }
+
+  controls = new OrbitControls(camera, stage.value);
+  controls.enableDamping = false;
+  controls.minDistance = span * 0.4;
+  controls.maxDistance = span * 6;
+  controls.addEventListener("change", requestFrame);
+
+  resizeObserver = new ResizeObserver(() => {
+    measure();
+    const { w: nw, h: nh } = size.value;
+    if (camera) {
+      camera.aspect = nw / nh;
+      camera.updateProjectionMatrix();
+    }
+    if (renderer) {
+      renderer.setSize(nw, nh);
+      renderer.domElement.style.height = `${nh}px`;
+    }
+    requestFrame();
+  });
+  resizeObserver.observe(stage.value);
+  frame();
+}
+
+function requestFrame() {
+  if (frameRequested) return;
+  frameRequested = true;
+  requestAnimationFrame(() => {
+    frameRequested = false;
+    frame();
+  });
+}
+
+function frame() {
+  if (renderer && three && camera) renderer.render(three, camera);
+  layoutLabels();
+}
+
+/** Callout layout: anchors projected to screen, labels stacked per side at a fixed pitch, kept inside the stage. */
+function layoutLabels() {
+  if (!camera) return;
+  const { w, h } = size.value;
+  const colW = Math.max(90, Math.floor(w * 0.42));
+  const fit = Math.max(1, Math.floor((h - 2 * PAD - LABEL_H) / PITCH) + 1);
+  const items = anchors.map(({ obj, v }) => {
+    const p = v.clone().project(camera!);
+    return { obj, ax: ((p.x + 1) / 2) * w, ay: ((1 - p.y) / 2) * h };
+  });
+  const left = items.filter((i) => i.ax < w / 2).sort((a, b) => a.ay - b.ay);
+  const right = items.filter((i) => i.ax >= w / 2).sort((a, b) => a.ay - b.ay);
+  while (left.length > fit && right.length < fit) right.push(left.pop()!);
+  while (right.length > fit && left.length < fit) left.push(right.pop()!);
+  left.sort((a, b) => a.ay - b.ay);
+  right.sort((a, b) => a.ay - b.ay);
+  let hidden = 0;
+  const out: LabelBox[] = [];
+  const place = (col: typeof items, side: "left" | "right") => {
+    const visible = col.slice(0, fit);
+    hidden += col.length - visible.length;
+    const ys = visible.map((i) => i.ay - LABEL_H / 2);
+    for (let i = 0; i < ys.length; i++) ys[i] = Math.max(i === 0 ? PAD : ys[i - 1] + PITCH, ys[i]);
+    const maxY = h - PAD - LABEL_H;
+    for (let i = ys.length - 1; i >= 0; i--) ys[i] = Math.min(i === ys.length - 1 ? maxY : ys[i + 1] - PITCH, ys[i]);
+    visible.forEach((it, i) => {
+      out.push({ id: it.obj.id, text: it.obj.label ?? "", color: it.obj.color, x: side === "left" ? PAD : w - PAD - colW, y: ys[i], w: colW, h: LABEL_H, ax: it.ax, ay: it.ay, side });
+    });
+  };
+  place(left, "left");
+  place(right, "right");
+  labels.value = out;
+  hiddenLabels.value = hidden;
+}
+
+function leaderEnd(l: LabelBox): { x: number; y: number } {
+  return { x: l.side === "left" ? l.x + l.w : l.x, y: l.y + l.h / 2 };
+}
+</script>
+
+<template>
+  <div data-testid="visual3d">
+    <p v-if="error" class="text-sm text-rose-800" role="alert">{{ error }}</p>
+    <p v-else-if="!scene" class="text-sm text-slate-500">Loading the scene…</p>
+    <template v-if="scene">
+      <p class="mb-2 text-sm text-slate-700" data-testid="visual-dimensions">
+        <b>{{ scene.title }}</b> · footprint {{ lengthMm(scene.footprint_mm) }} across propeller tips · wheelbase {{ lengthMm(scene.wheelbase_mm) }} · {{ scene.rotors }} rotors.
+        Drag to orbit, scroll to zoom. Shapes are simplified; sizes and positions are the engine's, in mm.
+      </p>
+      <div ref="stage" class="relative w-full max-w-full touch-none overflow-hidden rounded-lg bg-[#0f1115] select-none" :style="{ height: `${size.h}px` }" role="img" :aria-label="`3D visual: ${scene.title}`">
+        <div ref="canvasHost" class="absolute inset-0"></div>
+        <p v-if="!webgl" class="absolute top-2 left-1/2 -translate-x-1/2 rounded bg-slate-800/80 px-2 py-1 text-xs text-slate-200">WebGL is not available here; labels and dimensions are still placed from the scene.</p>
+        <svg class="pointer-events-none absolute inset-0" :width="size.w" :height="size.h" aria-hidden="true">
+          <g v-for="l in labels" :key="`lead-${l.id}`">
+            <line :x1="l.ax" :y1="l.ay" :x2="leaderEnd(l).x" :y2="leaderEnd(l).y" stroke="#8aa0b4" stroke-width="1" />
+            <circle :cx="l.ax" :cy="l.ay" r="2.5" :fill="l.color" stroke="#dfe6ee" stroke-width="0.8" />
+          </g>
+        </svg>
+        <div class="pointer-events-none absolute inset-0">
+          <div
+            v-for="l in labels"
+            :key="l.id"
+            class="absolute overflow-hidden rounded border border-slate-600 bg-[#0f1115]/85 px-1.5 text-xs leading-[20px] text-slate-100 whitespace-nowrap"
+            :style="{ left: `${l.x}px`, top: `${l.y}px`, width: `${l.w}px`, height: `${l.h}px`, textOverflow: 'ellipsis' }"
+            :title="l.text"
+            data-testid="visual-label"
+          >
+            <span class="mr-1 inline-block h-2 w-2 rounded-sm align-middle" :style="{ background: l.color }" aria-hidden="true"></span>{{ l.text }}
+          </div>
+        </div>
+      </div>
+      <p v-if="hiddenLabels" class="rf-help">{{ hiddenLabels }} label(s) did not fit beside the drawing; the legend lists them all.</p>
+      <h3 class="mt-3 text-sm font-semibold text-slate-800">Legend</h3>
+      <ul class="mt-1 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2" data-testid="visual-legend">
+        <li v-for="o in labelled" :key="o.id" class="flex items-start gap-2" data-testid="visual-legend-item">
+          <span class="mt-1 inline-block h-3 w-3 shrink-0 rounded-sm border border-slate-300" :style="{ background: o.color }" aria-hidden="true"></span>
+          <span>{{ o.label }}</span>
+        </li>
+      </ul>
+    </template>
+  </div>
+</template>

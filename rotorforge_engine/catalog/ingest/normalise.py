@@ -12,13 +12,14 @@ import re
 SYNONYMS: dict[str, list[str]] = {
     "kv": ["kv", "kv value", "motor kv", "kv (rpm/v)", "rpm/v", "kv rating"],
     "mass_g": ["weight", "weight (g)", "motor weight", "weight(g)", "net weight", "mass", "weight incl. cables", "weight(incl. cable)", "weight (excluding cable)"],
-    "max_current_a": ["max current", "max. current", "maximum current", "max continuous current", "max current (a)", "continuous current", "max.continuous current", "peak current", "max current(180s)", "max current (60s)"],
-    "max_power_w": ["max power", "max. power", "maximum power", "max power (w)", "max continuous power", "peak power"],
+    "max_current_a": ["max current", "max. current", "maximum current", "max continuous current", "maximum continuous current", "max current (a)", "continuous current", "max.continuous current", "peak current", "max current(180s)", "max current (60s)"],
+    "max_power_w": ["max power", "max. power", "maximum power", "max power (w)", "max continuous power", "maximum continuous power", "peak power"],
     "rm_ohm": ["internal resistance", "resistance", "rm", "winding resistance", "phase resistance", "internal resistance (mω)", "internal resistance(mω)"],
     "io_a": ["no load current", "no-load current", "io", "idle current", "no load current (a)", "no load current@10v"],
-    "cells": ["lipo cells", "cells", "battery cells", "voltage range", "recommended lipo", "lipo", "input voltage", "operating voltage", "voltage"],
+    "cells": ["lipo cells", "cells", "battery cells", "voltage range", "recommended lipo", "rated voltage", "lipo", "input voltage", "operating voltage", "voltage"],
     "shaft_mm": ["shaft diameter", "shaft", "shaft dia", "motor shaft", "shaft size"],
     "stator": ["stator size", "stator", "stator dimensions", "stator diameter x height"],
+    "prop_max_only": ["propeller blade size", "max propeller size", "maximum propeller", "propeller size (max)"],
     "mount_patterns": ["mounting holes", "mount pattern", "mounting pattern", "bolt pattern", "motor mounting holes", "mounting hole", "mount holes"],
     "prop_range": ["recommended prop", "recommended propeller", "prop size", "propeller", "suitable prop", "prop", "compatible propellers"],
     "capacity_mah": ["capacity", "capacity (mah)", "nominal capacity", "battery capacity"],
@@ -51,16 +52,38 @@ AMBIGUOUS = {  # (synonym -> field) by category when a key means different thing
 }
 
 
+# keys that look like a synonym's prefix but mean something else (learned on real pages: KDE Direct, 2026-10-10)
+_NOT_THIS = {
+    "shaft_mm": ("length",),  # "Shaft Length" is not the shaft diameter
+    "stator": ("pole", "poles"),  # "Stator Poles" is a winding count, not a size
+    "mass_g": ("rotor inertia",),
+}
+
+
 def canonical_key(key: str, category: str | None = None) -> str | None:
     k = re.sub(r"\s+", " ", key.strip().lower().rstrip(":")).strip()
-    if category and k in AMBIGUOUS and category in AMBIGUOUS[k]:
-        return AMBIGUOUS[k][category]
+    k = re.sub(r"[*†‡]+$", "", k).strip()  # footnote marks: "Maximum Continuous Current*"
+    if category:
+        for amb, by_cat in AMBIGUOUS.items():
+            if (k == amb or k.startswith(amb)) and category in by_cat:  # "Peak Current(180s)" on a motor page
+                return by_cat[category]
     if k in _REVERSE:
         return _REVERSE[k]
-    for syn, field in _REVERSE.items():
+    for syn, field in sorted(_REVERSE.items(), key=lambda kv: -len(kv[0])):  # longest synonym first
         if k.startswith(syn):
+            if any(bad in k for bad in _NOT_THIS.get(field, ())):
+                return None
             return field
     return None
+
+
+_INCH = re.compile(r'(\d{1,2}(?:\.\d+)?)\s*(?:"|”|in\b|inch|-inch|″)', re.IGNORECASE)
+
+
+def prop_inches(s: str) -> list[float]:
+    """Propeller diameters written with an inch mark: '27.5" x 8.9' -> [27.5]; 'Up to 30.5"-TP (24.5"-DP Maximum on 14S)' -> [30.5, 24.5].
+    The pitch after the x and the cell count are not sizes."""
+    return [float(x) for x in _INCH.findall(s)]
 
 
 _NUM = r"(-?\d+(?:[.,]\d+)?)"
@@ -178,10 +201,19 @@ def normalise_record(raw: dict[str, str], category: str | None = None) -> tuple[
             pats = mount_pattern(v)
             if pats:
                 fields["mount_mm"] = pats[0]
-        elif f == "prop_range":
-            ns = [x for x in numbers(v) if 1 <= x <= 60]
+        elif f in ("prop_range", "prop_max_only"):
+            inches = prop_inches(v)
+            if inches and re.search(r"\d\s*(?:-|–|~|to)\s*\d", v):  # "5 - 5.1 inch": the whole range, not only the number before the mark
+                ns = [x for x in numbers(v) if 1 <= x <= 60]
+            elif inches:
+                ns = inches
+            else:
+                sizes = re.findall(r"(\d{1,2}(?:\.\d+)?)\s*[x×*]\s*\d", v)  # '21x6.3', '5.1x4.6x3': the diameter before the x
+                ns = [float(x) for x in sizes] or [x for x in numbers(v) if 1 <= x <= 60]
             if ns:
-                fields["prop_min_in"], fields["prop_max_in"] = min(ns), max(ns)
+                # several keys may speak about propellers; the record keeps the widest range they describe
+                fields["prop_min_in"] = min(fields["prop_min_in"], min(ns)) if "prop_min_in" in fields else min(ns)
+                fields["prop_max_in"] = max(fields.get("prop_max_in", 0.0), max(ns))
         elif f == "connector":
             fields["connector"] = v.strip().upper().replace("XT-", "XT")
         elif f == "dims":

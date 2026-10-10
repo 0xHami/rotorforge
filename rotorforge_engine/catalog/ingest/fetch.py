@@ -14,10 +14,12 @@ from .base import CandidateRecord, RawCapture, make_source, save_capture
 from .html_tables import parse_component_page
 from .pdf_tables import parse_pdf
 
-UA = "RotorforgeIngest/0.1 (+catalogue research; contact: KRC)"
+UA = "Rotorforge/0.1 (+kohihamed3@gmail.com; catalogue research)"
 
 
-def fetch_bytes(url: str, delay_s: float = 1.0) -> tuple[bytes, str]:
+def fetch_bytes(url: str, delay_s: float = 3.0) -> tuple[bytes, str]:
+    """One GET with the descriptive user agent after `delay_s` seconds (17 §17.4 pacing). The access register is checked by the
+    caller (`check_access`), so this function never runs for a host the register refuses."""
     try:
         import requests
     except ImportError as e:  # pragma: no cover
@@ -41,7 +43,8 @@ def ingest_capture(cap: RawCapture, content: bytes, category: str, brand: str, m
     rec = CandidateRecord(category=category, brand=brand, mpn=mpn, name=name or f"{brand} {mpn}", source=src, capture=cap)
     ct = cap.content_type.split(";")[0]
     if ct == "application/pdf" or cap.path.endswith(".pdf"):
-        fields, unmapped, tables = parse_pdf(cap.path, category)
+        fields, unmapped, tables, pdf_notes = parse_pdf(cap.path, category)
+        rec.notes += pdf_notes
         rec.derivation = Derivation.PARSED_PDF
     elif cap.path.endswith(".dat"):
         d = parse_per3(content.decode("utf-8", "replace"))

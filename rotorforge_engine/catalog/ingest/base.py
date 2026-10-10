@@ -93,10 +93,28 @@ def save_capture(raw_dir: str | Path, url: str, content: bytes, content_type: st
 
 
 def write_candidates(records: list[CandidateRecord], out_path: str | Path) -> None:
-    out = []
+    """Write `{"sources": [...], "components": [...]}`: the sources travel with the records, so `promote` and the API upload
+    register them before the sourced gate runs (a record whose source is unknown is unsourced by definition). Readers also
+    accept the older bare list."""
+    out: list[dict] = []
+    sources: dict[str, dict] = {}
     for r in records:
         d = r.to_component_dict()
         if r.capture:
             d["capture"] = {"url": r.capture.url, "sha256": r.capture.sha256, "path": r.capture.path, "fetched_at": r.capture.fetched_at.isoformat()}
+        if r.source is not None:
+            sources[r.source.id] = r.source.model_dump(mode="json")
         out.append(d)
-    Path(out_path).write_text(json.dumps(out, indent=1))
+    Path(out_path).write_text(json.dumps({"sources": list(sources.values()), "components": out}, indent=1))
+
+
+def read_candidates(path: str | Path) -> tuple[list[Source], list[dict]]:
+    """(sources, component dicts) from a candidates file in either format."""
+    data = json.loads(Path(path).read_text())
+    if isinstance(data, list):
+        items = data
+        srcs = [d["source"] for d in items if isinstance(d.get("source"), dict)]
+    else:
+        items = data.get("components", [])
+        srcs = list(data.get("sources", [])) + ([data["source"]] if data.get("source") else [])
+    return [Source.model_validate(s) for s in srcs], items

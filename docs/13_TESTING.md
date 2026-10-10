@@ -3,7 +3,11 @@
 `pytest -q` from the repo root. 61 tests at milestone 1; after the 03/04 round 110 engine
 tests in `tests/` plus 18 database tests in `tests_db/`, each run on SQLite and again on
 Postgres when `ROTORFORGE_TEST_PG_URL` points at a server (otherwise that leg is skipped with
-a reason), all green. The synthetic fixture (`tests/fixtures/synthetic_catalogue.py`) is generated from the
+a reason), all green. The 05–08 round (2026-10-10) added the API suite (`tests_api/`, 16),
+the gated-source suite (`tests_scrape/`, 12, no network), the real-document parser tests and
+the catalogue round (`tests/test_ingest_real.py`, `tests/test_catalogue_round.py`,
+`tests/test_physics_validation.py`), and the Playwright web suite (`tests_web/`); the counts
+after the round are in `docs/15`. The synthetic fixture (`tests/fixtures/synthetic_catalogue.py`) is generated from the
 engine's own physics with values placed where real part classes sit; it is **not data** and
 never enters `catalog_data/`. `tests/fixtures/large_catalogue.py` clones it to 2,000 parts
 for the performance test (TST-003).
@@ -32,6 +36,13 @@ for the performance test (TST-003).
 | `test_proofs_explicit.py` (5) | explicit tests for ENG-052/053/062/070/102 |
 | `test_schema_round.py` (4) | acquisition fields round trip, stale listings, source cost flags, regulator and gtin gate |
 | `test_performance_large.py` (1) | a 2,000-part catalogue builds in under the time budget |
+| `test_physics_validation.py` (3) | PHY-005 cold pack sags more, PHY-006 motor-out check, PHY-002 fallback model against 19 real published tables (median residual < 15 %) |
+| `test_ingest_real.py` (6) | real documents saved as excerpts: KDE performance sheet (16 tables), KDE page normaliser facts, the T-Motor page through candidate → promote (CAT-011), Betaflight unified targets, ArduPilot/PX4 board lists |
+| `test_catalogue_round.py` (6) | merge (CAT-018), listing loader (CAT-019), nightly job (CAT-021), licence audit and public view (CAT-022), measured CSV import (CAT-023), access gate incl. the CLI refusing before a fetch (CAT-024) |
+| `tests_api/test_api.py` (16; the Postgres leg × env) | API-001…017 against the in-process app on the fixture and a temporary SQLite database: health, settings, build persistence and run metadata, feasibility, reevaluate, catalogue filters, policy versioning, profiles, outputs, ingest queue, WebSocket last-wins, OpenAPI and tools, API key, margins and presets, page banner |
+| `tests_scrape/test_gated.py` (12) | the gated-source register (docs/18): closed gates refuse with the owner's steps, open gates reach the placeholder naming its item, the pure CAT-012 and PHY-004 helpers, doc 18 and `.env.example` kept in sync; sockets blocked and secrets cleared by the conftest |
+| `tests_web/test_web.py` (18, Playwright) | one test per WEB item: island mounts, schema-driven form, Mode 1 profile → result, Mode 2 live refusal with the possible number, result sections, "use this" alternative, 3D legend, BOM quantity, component page sources, policy editor versioning, ingest admin promote, units toggle, placeholder pages, 390 px layout, margins panel, lifetime panel, banner on every page, price date and stale marker |
+| `test_guide.py` (1) | OUT-010: the fibre build guide has all eight sections and every part by name; HTML has a title and tables |
 | `tests_db/test_db.py` (14 × 2 dialects) | engine and sessions, migrate up/down, catalogue round trip, component index, listings append-only, builds, profiles, policy versions, candidates promote, raw captures, listing history variance, catalogue hash, margin presets, frontier due query |
 | `tests_db/test_cli.py` (2, one × 2 dialects) | `python -m rotorforge_db` help; upgrade → seed (idempotent) → downgrade on a fresh database |
 | `tests_db/test_repos_extra.py` (2 × 2 dialects) | workshop items seed, filter and upsert; users with unique email and roles |
@@ -77,7 +88,9 @@ name their test; each milestone's acceptance names the suites that must be green
 
 ## How to add a test
 Every checklist item names its test. Put engine tests in `tests/`, API tests in
-`tests_api/` (httpx `AsyncClient`), web tests in `tests_web/` (Playwright). A physics change
+`tests_api/` (Starlette `TestClient` on `create_app()` with a temporary SQLite database; the
+module-scoped `client` fixture in `tests_api/conftest.py`), web tests in `tests_web/`
+(Playwright), acquisition tests in `tests_scrape/` (no network; saved pages only). A physics change
 needs a property-style test (direction of effect) and a round-trip or sanity bound, not a
 magic number copied from the output.
 
@@ -88,9 +101,9 @@ magic number copied from the output.
 - [ ] TST-004 Property tests with Hypothesis for the physics (monotonic effects of mass, density, voltage) — tests
 - [ ] TST-005 Acceptance set re-run on `catalog_data/sourced` with number-level bands recorded from the first real results — after CAT-020
 - [ ] TST-006 Golden-file regression: store each acceptance result's JSON; diff on change with an explicit approval step — tests
-- [ ] TST-007 API test suite (tests_api) with SQLite and Postgres matrix — after API-001
-- [ ] TST-008 Web tests (`tests_web/`, pytest-playwright, headless Chromium) for the three modes and the result page — after WEB-003
+- [x] TST-007 API test suite (`tests_api/`, Starlette `TestClient` in-process; SQLite always, Postgres when `ROTORFORGE_TEST_PG_URL` is set) — tests: tests_api/test_api.py (16), Postgres leg test_app_runs_on_postgres_when_configured
+- [x] TST-008 Web tests (`tests_web/test_web.py`, pytest-playwright, headless Chromium): Modes 1 and 2, the result page and its islands, catalogue, admin pages, units, margins, lifetime, banner, prices — 18 tests, one per WEB item (Mode 3 arrives with LLM-010)
 - [ ] TST-009 CI workflow (GitHub Actions): lint (ruff), type check (mypy on the engine), pytest matrix — workflow file present and green
 - [ ] TST-010 Coverage gate ≥ 85 % on the engine — pytest-cov in CI
-- [ ] TST-011 pytest-playwright harness: live-server fixture on a free port with the synthetic catalogue, `base_url`, screenshot and console log on failure, `web` marker — test: a smoke test opens Home and sees the catalogue banner
-- [ ] TST-012 `tests_scrape/` fixtures layout and the no-network guard (same as SCR-033) — test: a test that opens a socket fails unless marked `live`
+- [x] TST-011 pytest-playwright harness (`tests_web/conftest.py`): uvicorn on a free port serving `create_app()` on the synthetic fixture with a temporary SQLite database and the built Vite assets, `base_url`, screenshot and console log under `tests_web/artifacts/` on failure — tests: test_page_renders_with_mounted_island, test_catalogue_banner_on_every_page
+- [x] TST-012 `tests_scrape/` with the no-network guard (sockets blocked, gated secrets cleared; SCR-033 reuses it) — test: tests_scrape/test_gated.py::test_network_is_blocked_here; the `tests_scrape/fixtures/<host>/` layout fills with SCR-012 onward

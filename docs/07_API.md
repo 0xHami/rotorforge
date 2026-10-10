@@ -1,31 +1,43 @@
-# 07 — API service (`rotorforge_api/`) — designed, not built
+# 07 — API service (`rotorforge_api/`) — built (05–08 round, 2026-10-10)
 
 FastAPI, async, Pydantic v2 schemas reused from the engine. The service owns the
-catalogue in memory (loaded from the DB or `catalog_data/sourced`), the policy, and the
-engine instance; it exposes REST for builds and catalogue queries and a WebSocket for the
-live form (Mode 2). No LLM calls here except the explanation endpoint delegating to
-`rotorforge_llm` with the template fallback.
+catalogue in memory (loaded from `catalog_data/sourced`, merged with the components the
+database holds; the synthetic fixture when the sourced directory is empty, and every result
+and page says so), the policy (the database's latest version wins when it is newer than the
+file), and the engine instance; it exposes REST for builds and catalogue queries and a
+WebSocket for the live form (Mode 2). No LLM calls here except the explanation endpoint,
+which reports `source: template` until the LLM layer exists (docs/09).
 
-Milestone 2 ships this service early, on the JSON catalogue, with file persistence
-(`data/builds/<run_id>.json`, `catalog_data/profiles/*.json`) until the database arrives
-in M5. The routes do not change when the store behind them changes.
+Persistence is the database package from the start (`rotorforge_db`, SQLite by default,
+Postgres when the URL says so; migrations run on startup when `ROTORFORGE_MIGRATE_ON_START`
+is set): builds, policy versions, profiles, margin presets, candidates. Profiles are seeded
+from `catalog_data/profiles/*.json`. The routes do not change when the store behind them
+changes. Tests: `tests_api/test_api.py` (16 tests; the Postgres leg runs when
+`ROTORFORGE_TEST_PG_URL` is set, otherwise skipped with a reason).
 
 ## Package layout
 
 ```
 rotorforge_api/
-  main.py              create_app(): lifespan loads Catalogue + Policy, mounts routers, CORS, static
+  main.py              create_app(settings, catalogue, policy): startup loads Catalogue + Policy, migrates, seeds profiles,
+                       mounts routers, CORS, static; API-key middleware for /api* when a key is configured
   deps.py              get_engine(), get_catalogue(), get_policy(), get_session()
-  settings.py          pydantic-settings: DATABASE_URL, CATALOG_DIR, POLICY_PATH, ANTHROPIC_API_KEY, LLM_ENABLED
-  routes/build.py      POST /api/build, POST /api/feasibility, POST /api/reevaluate, GET /api/builds/{run_id}
+  settings.py          dataclass Settings.from_env(): ROTORFORGE_DATABASE_URL, _CATALOG_DIR, _CATALOGUE_SOURCE (auto|fixture|dir),
+                       _POLICY_PATH, _PROFILES_DIR, _API_KEY, _LLM_ENABLED, ANTHROPIC_API_KEY, _WEB_DIR, _VITE_DEV_URL,
+                       _MIGRATE_ON_START, _SEED_ON_START, _CORS_ORIGINS
+  routes/health.py     GET /health
+  routes/build.py      POST /api/build (+ alternatives, max_candidates), POST /api/feasibility, POST /api/reevaluate,
+                       GET /api/builds, GET /api/builds/{run_id}
   routes/catalogue.py  GET /api/components, GET /api/components/{id}, GET /api/listings/{component_id}, GET /api/stats
-  routes/policy.py     GET /api/policy, PUT /api/policy, GET /api/policy/history
-  routes/profiles.py   GET/POST/DELETE /api/profiles
-  routes/outputs.py    GET /api/builds/{run_id}/bom?quantity=N, /firmware, /wiring, /guide, /visual.json, /visual.html, /explain
-  routes/workshop.py   POST /api/workshop (build run_id + quantity + technicians) -> workshop list
-  routes/ingest.py     POST /api/ingest/candidates (upload candidate JSON), POST /api/ingest/promote, GET /api/ingest/held
-  ws/live.py           WebSocket /ws/live: Mode 2 session
-  schemas.py           request/response wrappers (RunResult = Build | Refusal with run_id, engine_version, policy_hash, catalogue_hash)
+  routes/policy.py     GET/PUT /api/policy, GET /api/policy/history, GET /api/policy/margins, margin presets CRUD
+  routes/profiles.py   GET/POST/DELETE /api/profiles (delete needs X-User and ownership)
+  routes/outputs.py    GET /api/builds/{run_id}/bom?quantity=N, /firmware, /wiring, /guide (md|html), /visual.json, /visual.html, /explain
+  routes/ingest.py     POST /api/ingest/candidates (list or {sources, components}), GET /api/ingest/held, POST /api/ingest/promote
+  routes/tools.py      GET /api/tools: the Mode 3 tool definitions generated from the RequirementSet schema
+  routes/pages.py      Jinja2 pages (templates in rotorforge_web/templates; Vite manifest or dev server); the catalogue banner
+  ws/live.py           WebSocket /ws/live: Mode 2 session (seq, cancellation, stale drop, results persisted)
+  schemas.py           request/response wrappers; util.py json_safe/respond
+  (workshop endpoint)  not here: API-010 is built with the workshop layer as WSH-013 (docs/11)
 ```
 
 ## Endpoints
@@ -51,11 +63,13 @@ rotorforge_api/
 | GET | `/api/builds/{run_id}/guide` | | the build guide (10_OUTPUTS) | |
 | GET | `/api/builds/{run_id}/visual.json` / `.html` | | scene JSON / self-contained page | |
 | GET | `/api/builds/{run_id}/explain` | `llm=true|false` | English explanation | template fallback when LLM off |
-| POST | `/api/workshop` | `{run_id, quantity, technicians, throughput_per_week}` | workshop list | 11_WORKSHOP |
-| POST | `/api/ingest/candidates` | candidate JSON | validation report | |
-| POST | `/api/ingest/promote` | | promoted/held counts | |
+| POST | `/api/workshop` | `{run_id, quantity, technicians, throughput_per_week}` | workshop list | built with the workshop layer (WSH-013, docs/11) |
+| POST | `/api/ingest/candidates` | candidate JSON (list, or `{sources, components}` as the CLI writes) | validation report: accepted / held (with reasons) / rejected | held candidates are queued in state `held` |
+| POST | `/api/ingest/promote` | | promoted/held counts, components added to the live catalogue, new catalogue hash | |
 | GET | `/api/ingest/held` | | held candidates with reasons | |
-| GET | `/health` | | version, catalogue hash, policy hash | |
+| GET | `/api/tools` | | the Mode 3 tool definitions (8) generated from the RequirementSet schema | API-013 |
+| GET | `/health` | | version, catalogue kind and hash, listing freshness, policy version and hash | |
+| GET | `/`, `/build`, `/builds/{run_id}`, `/catalogue`, `/policy` | | server-rendered pages with Vue islands (docs/08); every page carries the catalogue banner | API-017 / WEB-019 |
 
 ## WebSocket `/ws/live` (Mode 2)
 
@@ -72,21 +86,21 @@ Each message carries a client `seq`; the server echoes it and drops stale respon
 - Auth: none in v1 (private use); a single API key header for the KRC deployment (`X-API-Key`) toggled by settings.
 - OpenAPI served at `/docs`; the Mode 3 tool definitions are generated from the same schemas.
 
-## Checklist
-- [ ] API-001 `create_app()` with lifespan loading Catalogue + Policy; `/health` — test: tests_api/test_health.py
-- [ ] API-002 settings from env; SQLite default, Postgres when `DATABASE_URL` says so — test: both
-- [ ] API-003 `POST /api/build` + persistence (JSON file store under `data/builds/` until DAT-015) + `GET /api/builds/{run_id}` — test: build returns Build or Refusal; stored and re-read
-- [ ] API-004 `POST /api/feasibility` — test: envelope on partial input
-- [ ] API-005 `POST /api/reevaluate` (after ENG-123) — test: swap recomputes
-- [ ] API-006 catalogue endpoints with paging and filters — test: filter by category/cells
-- [ ] API-007 policy GET/PUT with versioning (DAT-017) — test: PUT creates version; engine uses the new values on the next build
-- [ ] API-008 profiles CRUD + seeds — test: six profiles present
-- [ ] API-009 outputs endpoints (bom, firmware, wiring, guide, visual, explain) — test each returns 200 with the expected shape
-- [ ] API-010 workshop endpoint (after WSH-010) — test
-- [ ] API-011 ingest endpoints — test: upload candidate → held/promoted
-- [ ] API-012 WebSocket `/ws/live` with seq, debounce-tolerant cancellation — test: send 5 rapid messages, last result wins
-- [ ] API-013 OpenAPI + generated Mode 3 tool definitions from the same schemas — test: schema contains RequirementSet fields with descriptions
-- [ ] API-014 API key gate toggle — test: 401 when enabled and missing
-- [ ] API-016 `GET /api/policy/margins` and margin presets CRUD; `RequirementSet.margin_profile/margin_overrides` accepted by build/feasibility/ws (they already are fields of the schema) — test: a build with `margin_profile=minimal` returns `margins.profile == "minimal"`; a bad override returns the engine's inputs refusal (not a 500)
-- [ ] API-015 Run metadata on every result: run_id, engine_version, policy_hash, catalogue_hash (ENG-121, DAT-021) — test
-- [ ] API-017 `/health` and `GET /api/stats` report `catalogue_kind` (`synthetic_fixture` | `sourced`), the catalogue hash and listing freshness (oldest and newest `retrieved_at`) so the page banner is truthful (WEB-019) — test: the fixture reports `synthetic_fixture`
+## Checklist (all tests in `tests_api/test_api.py`)
+- [x] API-001 `create_app()` with startup loading Catalogue + Policy; `/health` — test: test_health_reports_catalogue_kind_hashes_and_freshness
+- [x] API-002 settings from env; SQLite default, Postgres when the URL says so — tests: test_settings_from_env_and_sqlite_default; test_app_runs_on_postgres_when_configured (runs against the Docker `postgres:16` when `ROTORFORGE_TEST_PG_URL` is set, skipped with a reason otherwise)
+- [x] API-003 `POST /api/build` + persistence (`rotorforge_db` builds table; the database existed before the API, so no file store) + `GET /api/builds`, `GET /api/builds/{run_id}` — test: test_build_is_persisted_with_run_metadata_and_read_back
+- [x] API-004 `POST /api/feasibility` — test: test_feasibility_on_partial_input
+- [x] API-005 `POST /api/reevaluate` (ENG-123) — test: test_reevaluate_swaps_a_part (404 unknown run, 409 on a refusal, 422 on a bad role)
+- [x] API-006 catalogue endpoints with paging and filters (category, q, cells, prop_in) and the detail with sources, listings and validation findings — test: test_catalogue_endpoints_filter_and_detail
+- [x] API-007 policy GET/PUT with versioning (DAT-017): PUT bumps the version, 409 on a stale `expected_version`, 422 on an invalid table; the engine uses the new values on the next build — test: test_policy_put_creates_a_version_the_engine_uses
+- [x] API-008 profiles CRUD + seeds (six aircraft from `catalog_data/profiles/`) — test: test_profiles_seeded_and_crud
+- [x] API-009 outputs endpoints (bom, firmware, wiring, guide md and html, visual json and html, explain; 409 for a refusal) — test: test_outputs_endpoints
+- [x] API-010 ~~workshop endpoint (after WSH-010) — test~~ — struck 2026-10-10: the same box as WSH-013 (docs/11), which carries the endpoint and its test with the workshop layer
+- [x] API-011 ingest endpoints: upload (list or `{sources, components}`), held with reasons, promote into the database and the live catalogue — test: test_ingest_upload_held_and_promote
+- [x] API-012 WebSocket `/ws/live` with seq, cancellation of the running build when a newer message arrives, stale drop — test: test_ws_live_last_message_wins (five rapid messages, the last one's result wins)
+- [x] API-013 OpenAPI + generated Mode 3 tool definitions (`GET /api/tools`) from the same schemas — test: test_openapi_and_mode3_tools_come_from_the_same_schema
+- [x] API-014 API key gate toggle (`X-API-Key` on `/api*` when `ROTORFORGE_API_KEY` is set; pages and `/health` stay open) — test: test_api_key_gate
+- [x] API-016 `GET /api/policy/margins` (three profiles' values from the live table, `user_adjustable` with meanings and ranges) and margin presets CRUD with `X-User`; `margin_profile` / `margin_overrides` accepted by build, feasibility and the socket — test: test_margins_endpoint_presets_and_profile_builds (`minimal` recorded; a bad override is the engine's inputs refusal, not a 500)
+- [x] API-015 Run metadata on every result: run_id, engine_version, policy_hash, catalogue_hash (ENG-121, DAT-021) — test: test_build_is_persisted_with_run_metadata_and_read_back
+- [x] API-017 `/health` and `GET /api/stats` report `catalogue_kind` (`synthetic_fixture` | `sourced`), the catalogue hash and listing freshness (oldest and newest `retrieved_at`); every page carries the banner — tests: test_health_reports_catalogue_kind_hashes_and_freshness, test_pages_carry_the_catalogue_banner

@@ -1,0 +1,135 @@
+"""CAT-018 merge, CAT-019 listing loader, CAT-021 nightly job, CAT-022 licence audit, CAT-023 measured import, CAT-024 access gate."""
+import json
+import sys
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
+from synthetic_catalogue import synthetic_catalogue  # noqa: E402
+
+from rotorforge_engine import Catalogue  # noqa: E402
+from rotorforge_engine.catalog.access import AccessDenied, check_access, load_register  # noqa: E402
+from rotorforge_engine.catalog.ingest.cli import main as ingest_main  # noqa: E402
+from rotorforge_engine.catalog.ingest.measured import import_thrust_stand, read_thrust_stand_csv  # noqa: E402
+from rotorforge_engine.catalog.ingest.merge import merge_candidates  # noqa: E402
+from rotorforge_engine.catalog.jobs import nightly_validation, stale_after  # noqa: E402
+from rotorforge_engine.catalog.listings_io import apply_listings, load_listing_lines, write_listing_lines  # noqa: E402
+from rotorforge_engine.schema import (CostClass, Derivation, Licence, Listing, PublisherClass, Source, Terms, parse_component,  # noqa: E402
+                                      relative_uncertainty)
+
+ROOT = Path(__file__).parents[1]
+
+
+def _rec(src: Source, deriv: Derivation, **fields) -> dict:
+    d = {"id": "RF-MOT-SAME0001", "category": "motor", "brand": "Maker", "mpn": "M-1", "name": "Maker M-1", **fields}
+    d["provenance"] = {k: {"source_id": src.id, "derivation": deriv.value, "retrieved_at": "2026-10-10"} for k in fields}
+    d["datasheet_url"] = src.url
+    return d
+
+
+def test_merge_takes_the_best_provenance_per_field_and_flags_conflicts():
+    pdf = Source(id="src-pdf", url="https://maker.example/m1.pdf", publisher="Maker", publisher_class=PublisherClass.MANUFACTURER, retrieved_at=date(2026, 10, 10))
+    bench = Source(id="src-bench", url="https://bench.example/m1", publisher="Bench", publisher_class=PublisherClass.PRO_DATABASE, retrieved_at=date(2026, 10, 10))
+    image = Source(id="src-img", url="https://maker.example/m1.png", publisher="Maker", publisher_class=PublisherClass.MANUFACTURER, retrieved_at=date(2026, 10, 10))
+    pub = {s.id: s.publisher_class for s in (pdf, bench, image)}
+    a = _rec(pdf, Derivation.PARSED_PDF, kv=1000, mass_g=100, cells_min=4, cells_max=6)
+    b = _rec(bench, Derivation.MEASURED, mass_g=101, rm_ohm=0.05, io_a=0.8)  # the bench measured it: best for shared fields
+    c = _rec(image, Derivation.EXTRACTED_IMAGE, kv=1300, max_current_a=40)  # a transcribed image disagrees on KV by 30 %
+    merged, conflicts = merge_candidates([a, b, c], pub)
+    assert len(merged) == 1
+    m = merged[0]
+    assert m["mass_g"] == 101 and m["provenance"]["mass_g"]["source_id"] == "src-bench"  # pro database beats manufacturer
+    assert m["kv"] == 1000 and m["provenance"]["kv"]["source_id"] == "src-pdf"  # parsed PDF beats a transcribed image
+    assert m["rm_ohm"] == 0.05 and m["max_current_a"] == 40 and m["cells_max"] == 6
+    assert m["source_conflict"] is True and any("kv" in f.detail for f in conflicts)
+    assert "merged from 3 documents" in m["notes"]
+    comp = parse_component({k: v for k, v in m.items() if k not in ("source",)})
+    assert comp.is_sourced(pub)
+    other = _rec(pdf, Derivation.PARSED_PDF, kv=900) | {"id": "RF-MOT-OTHER001", "mpn": "M-2"}
+    assert len(merge_candidates([a, other], pub)[0]) == 2
+
+
+def test_listing_lines_load_into_the_catalogue_with_history_and_stale(tmp_path):
+    cat = synthetic_catalogue()
+    m = cat.get("RF-MOT-S2306")
+    before = len(cat.listings[m.id])
+    newer = Listing(component_id=m.id, store="Synthetic US Store", url=f"https://example.invalid/us/{m.id}", price_usd=21.0, retrieved_at=date(2026, 10, 10))
+    newstore = Listing(component_id=m.id, store="Other Store", url="https://other.invalid/x", price_usd=25.0, retrieved_at=date(2026, 10, 9), stale=True)
+    ghost = Listing(component_id="RF-MOT-NOPE", store="Other Store", url="https://other.invalid/y", price_usd=5.0, retrieved_at=date(2026, 10, 9))
+    path = tmp_path / "listings.jsonl"
+    write_listing_lines([newer, newstore, ghost], path)
+    loaded = load_listing_lines(path)
+    assert len(loaded) == 3
+    counts = apply_listings(cat, loaded)
+    assert counts["current"] == 2 and counts["history"] == 1 and counts["unknown_component"] == 1 and counts["stale"] == 1
+    assert len(cat.listings[m.id]) == before + 1 and len(cat.listing_history[m.id]) == 1
+    assert cat.summary(m.id).seller_count == 2  # the stale Other Store listing is not counted
+    assert cat.unit_price(m.id) == 13.5  # the CN store is still cheapest
+    with pytest.raises(ValueError):
+        (tmp_path / "bad.jsonl").write_text('{"component_id": 1}\n')
+        load_listing_lines(tmp_path / "bad.jsonl")
+
+
+def test_nightly_validation_writes_a_report_and_marks_stale(tmp_path):
+    cat = synthetic_catalogue()
+    cat.save_dir(tmp_path / "cat")
+    rep = nightly_validation(tmp_path / "cat", tmp_path / "reports", today=date(2026, 10, 10))
+    assert rep["components"] == len(cat.components) and rep["validation"]["errors"] == 0
+    assert rep["listings"]["total"] > 100 and rep["listings"]["old"] == 0 and rep["licence_flags"] == {}
+    assert Path(rep["report_path"]).exists() and json.loads(Path(rep["report_path"]).read_text())["catalogue_hash"] == rep["catalogue_hash"]
+    later = nightly_validation(tmp_path / "cat", today=date(2026, 11, 20))
+    assert later["listings"]["old"] == later["listings"]["total"]
+    n = stale_after(cat, date(2026, 11, 20))
+    assert n > 0 and all(l.stale for ls in cat.listings.values() for l in ls)
+
+
+def test_licence_audit_lists_private_use_and_paid_sources_and_public_view_excludes_them():
+    cat = synthetic_catalogue()
+    ecalc = Source(id="src-ecalc", url="https://www.ecalc.ch/xcoptercalc.php", publisher="eCalc", publisher_class=PublisherClass.PRO_DATABASE, licence=Licence.PRIVATE_USE,
+                   retrieved_at=date(2026, 10, 10), cost=CostClass.MEMBERSHIP, terms=Terms.API_ONLY)
+    cat.add_source(ecalc)
+    m = cat.get("RF-MOT-S2306")
+    m.provenance["rm_ohm"] = m.provenance["rm_ohm"].model_copy(update={"source_id": ecalc.id, "derivation": Derivation.READ_CALCULATOR})
+    cat.rebuild_summaries()
+    flags = cat.licence_audit()
+    assert flags == {m.id: ["paid:src-ecalc:membership", "private_use:src-ecalc"]} or set(flags[m.id]) == {"private_use:src-ecalc", "paid:src-ecalc:membership"}
+    pub = cat.public_view()
+    assert m.id not in pub.components and len(pub.components) == len(cat.components) - 1 and m.id not in pub.listings
+
+
+def test_measured_thrust_stand_csv_imports_with_measured_uncertainty(tmp_path):
+    csv_path = tmp_path / "run.csv"
+    csv_path.write_text("throttle,thrust_g,current_a,voltage_v,rpm,temperature_c\n0.4,1200,4.1,25.0,2100,31\n0.6,2100,8.9,24.8,2700,34\n0.8,3000,14.2,24.5,3100,38\n1.0,3600,19.0,24.2,3300,41\n")
+    pts = read_thrust_stand_csv(csv_path)
+    assert len(pts) == 4 and pts[0]["throttle_pct"] == 40 and pts[0]["power_w"] == 102.5 and pts[-1]["temperature_c"] == 41
+    rec, src = import_thrust_stand(csv_path, "Maker", "M-1", "27.5x8.9x2", measured_by="H. Kohi", measured_on=date(2026, 10, 10))
+    assert src.publisher_class == PublisherClass.MEASURED_INHOUSE and rec.derivation == Derivation.MEASURED
+    assert relative_uncertainty(src.publisher_class, rec.derivation) == 0.03
+    t = rec.thrust_tables[0]
+    assert t["prop_diameter_in"] == 27.5 and t["prop_blades"] == 2 and t["voltage_v"] == 24.6 and len(t["points"]) == 4
+    d = rec.to_component_dict()
+    assert d["thrust_tables"][0]["provenance"]["derivation"] == "measured"
+
+
+def test_access_gate_refuses_unknown_and_prohibited_hosts_unless_overridden(tmp_path):
+    reg = load_register(ROOT / "catalog_data" / "access_register.json")
+    assert check_access("https://www.kdedirect.com/products/kde6213xf-108", reg).publisher == "KDE Direct"
+    assert check_access("https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf", reg).cost == CostClass.FREE
+    with pytest.raises(AccessDenied, match="no row"):
+        check_access("https://unknown-maker.example/motor", reg)
+    with pytest.raises(AccessDenied, match="prohibit"):
+        check_access("https://www.amazon.com/dp/B000", reg)
+    assert check_access("https://database.tytorobotics.com/motors", reg).terms.value == "silent"  # terms read 2026-10-10: silent, ask before bulk
+    unread = {"hosts": [{"host": "unread.example", "publisher": "Unread", "publisher_class": "manufacturer", "terms": "unknown"}]}
+    (tmp_path / "unread.json").write_text(json.dumps(unread))
+    with pytest.raises(AccessDenied, match="not read yet"):
+        check_access("https://www.unread.example/motors", load_register(tmp_path / "unread.json"))
+    override = {"hosts": [{"host": "unread.example", "publisher": "Unread", "publisher_class": "manufacturer", "terms": "unknown",
+                           "override": {"by": "owner", "date": "2026-10-10", "reason": "permission by email"}}]}
+    (tmp_path / "reg.json").write_text(json.dumps(override))
+    assert check_access("https://unread.example/motors", load_register(tmp_path / "reg.json")).override["by"] == "owner"
+    # the CLI refuses before fetching
+    rc = ingest_main(["url", "--url", "https://unknown-maker.example/motor", "--category", "motor", "--brand", "x", "--mpn", "y", "--publisher", "x", "--out", str(tmp_path / "o.json")])
+    assert rc == 2 and not (tmp_path / "o.json").exists()

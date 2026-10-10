@@ -49,7 +49,7 @@ viewer; exploded view toggle.
 - [x] OUT-004 Wiring list from component interfaces — covered
 - [x] OUT-005 3D scene JSON + self-contained three.js page with labels and dimensions — covered; rendered headless in the sandbox
 - [x] OUT-006 Deterministic explanations — covered
-- [ ] OUT-010 `guide.py` Markdown + HTML build guide with the eight sections — test: fibre build guide contains all sections and every part
+- [x] OUT-010 `guide.py` Markdown + HTML build guide with the eight sections (`guide_markdown`, `guide_html`, `tools_for`; served by `GET /api/builds/{run_id}/guide?format=md|html`) — tests: tests/test_guide.py::test_fibre_guide_has_every_section_and_every_part (all eight sections, every part by name); tests_api/test_api.py::test_outputs_endpoints
 - [ ] OUT-011 Per-part build steps from data (screw length from frame arm thickness + motor base; cage width; stack standoffs) — test: steps mention the real values
 - [ ] OUT-012 PDF rendering of the guide (API) — test: PDF produced
 - [ ] OUT-013 `placement.py` top/side SVG with dimensions and CG (ENG-041) — test: SVG contains wheelbase label and CG marker inside envelope

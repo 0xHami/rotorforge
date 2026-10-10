@@ -79,6 +79,9 @@ reserve 3 % — and under the `minimal` profile the same mission builds on a 24-
 Run the script for the live numbers. On 2026-10-09, after the 03/04 development round:
 274 items, 127 ticked. By area (done/open): ENG 82/0, DAT 21/0, CAT 10/14, OUT 6/13,
 PHY 3/5, TST 3/9, LLM 1/10, WSH 1/7, API 0/17, WEB 0/20, SCR 0/34, SIT 0/10, DEP 0/8.
+On 2026-10-10, after the 05–08 round: 287 items, 194 ticked. By area (done/open): ENG 82/0,
+DAT 21/0, CAT 24/0, PHY 8/0, API 17/0, WEB 20/0, OUT 7/12, TST 7/5, GAT 6/7 (the seven open
+are the owner's actions, docs/18), LLM 1/10, WSH 1/7, SCR 0/34, SIT 0/10, DEP 0/8.
 
 ## 03/04 development round (2026-10-09)
 
@@ -94,15 +97,62 @@ database package adds 18 tests run on SQLite and again on Postgres (postgres:16 
 hash differed between the code defaults and a reloaded copy because integer defaults serialised
 differently; the policy now validates its defaults.
 
+## 05–08 development round (2026-10-10)
+
+Every open box in docs 05, 06, 07 and 08 was closed with a named test, struck with its reason,
+or moved to the new docs/18 as an owner action; docs 00, 02, 09, 10, 13, 16, SOURCES and
+DECISIONS were synced. What the round produced:
+
+- **Physics validated on real data (PHY-002).** The fallback model against 102 published points
+  from two manufacturers' tables (19 tables, 24.5–30.5 inch, 6S–12S): median residual +6.3 %
+  (pessimistic), median absolute 6.4 %, p10 −0.3 %, p90 +13.2 %, nothing tuned (05 §5.11).
+  Cold-pack internal resistance (PHY-005) and the hexa motor-out check (PHY-006) added; the
+  policy is at version 3 with 94 values. The cold-pack test taught something: denser cold air
+  lowers hover power more than the extra sag shortens the flight, so the test pins the landing
+  voltage, not the endurance.
+- **First real sourced parts (CAT-011).** The ingest CLI fetched the KDE Direct KDE6213XF-108
+  product page and performance data sheet and the T-Motor U8II Pro KV100 store page through the
+  access register; the KDE page and sheet merged into one record (CAT-018) with 14 fields and 16
+  thrust tables; both motors promoted with the validator clean (06 §6.6). The live run found two
+  defects the samples had hidden: the candidate writer never stored the `Source` (every field was
+  held as unsourced, which proved the gate), and the normaliser mis-read several KDE labels.
+- **Catalogue tooling.** Access gate with a register of thirteen hosts (CAT-024), listing loader
+  (CAT-019), nightly validation report (CAT-021), licence audit and public view (CAT-022),
+  thrust-stand CSV import (CAT-023), real-document parsers for KDE sheets, Betaflight unified
+  targets and the ArduPilot / PX4 board lists (CAT-016, CAT-017).
+- **API (07) built and tested:** 17 items, 16 tests on SQLite and again on Postgres 16 in Docker
+  (51 passed with the database suite on 2026-10-10). Persistence goes through `rotorforge_db` from
+  the start since the database package already existed. Two defects found by the tests: admin
+  policy edits were undone on the next build because the conservative profile re-applied its
+  stored defaults (fixed: the live table is the conservative profile), and any user could delete a
+  shared profile (fixed: owner only).
+- **Front end (08) built** by a delegated build in the same round: Vue 3 islands on Jinja2 pages,
+  18 Playwright tests, one per WEB item; Mode 3 and the Workshop page are placeholders that live
+  with their features. Finding worth keeping: Rollup moves a stylesheet shared by every entry into
+  the shared chunk, so no entry listed any CSS in the manifest; each entry now imports its own
+  one-line stylesheet. Two API changes the front end asked for were made: `GET /api/builds/{id}`
+  returns the stored requirement, and `Feasibility` carries `margins`.
+- **Gated sources (docs/18)** at the owner's request: a register in code of the seven sources
+  Rotorforge cannot reach without the owner (eCalc membership, Anthropic key, Amazon PA-API or
+  Keepa, AliExpress affiliate app, Tyto account, miniquadtestbench permission, plus the KDE terms
+  confirmation), with the exact plan, variables, steps and blocked items; placeholders that refuse
+  with the owner's to-do list; the pure CAT-012 and PHY-004 helpers built now; `.env.example`.
+  Reading the publishers' pages changed two plans: eCalc's sign-up conditions forbid "extensive
+  use", so the reader works from targeted lists; Tyto's terms are silent, so the register row
+  moved from `unknown` to `silent` and the remaining step is a permission email.
+- Suite: 188 tests (engine 128 incl. real-document and catalogue-round tests, database 18 × 2
+  dialects, API 16, scrape 12, web 18) plus the Postgres legs; `python demo.py` unchanged.
+
 ## Known limitations
 
-- No real part in the catalogue; everything above is synthetic.
+- Two real parts in `catalog_data/sourced` (both motors); every build still runs on the synthetic fixture because propellers, ESCs, packs and frames are not sourced yet (M3). The API and the pages say which catalogue they serve.
+- The PHY-002 validation covers 24–30 inch propellers; the 3–10 inch leg waits on a gated source (docs/18 GAT-008, GAT-012).
 - Search breadth is a policy beam (`search_beam_per_class`, `search_batteries_per_cells`); set both to 0 for an exhaustive search at the cost of time.
 - Placement is a rule set (policy position fractions), not a drawing: OUT-013 still builds the SVG; CAD is designed, not built.
 - Visual labels overlap on dense builds (OUT-015).
 - The climb/ceiling solvers still stop at 40 m/s / 12,000 m; results at or above the display caps read "> 30 m/s" / "> 6000 m".
 - The cumulative heat model's constants (time constant, rated and allowed rise) are policy defaults, not measured; PHY-002's bench comparison should revisit them.
-- eCalc selectors and the image transcription are untested against the live site/API.
+- eCalc and the image transcription are gated behind the owner's membership and API key (docs/18); their placeholders refuse until then.
 - Coaxial layouts, penta and octo are out of scope by decision.
 
 ## Change log
@@ -114,3 +164,4 @@ differently; the policy now validates its defaults.
 - 2026-10-09: docs synced with the code: policy value count 65 (was 54 in 03 and README), checklist totals above (were ≈ 214/61), database placed in M4 (04 said milestone 3), PHY prefix added to the index. `requirements.txt` added mirroring pyproject; `requests` and `anthropic` declared in the ingest extras (the fetch and image extractors import them). Behaviour unchanged.
 - 2026-10-09 (03/04 round): ENG-002, 029–035, 041–043, 054, 055, 063, 064, 071–075, 081–083, 091, 092, 103–107, 111, 112, 121–123, 132, 133 built with named tests; ENG-052, 053, 062, 070, 090, 102 given explicit tests; ENG-134…137 added and built; DAT-010…027 built (026 and 027 were opened and closed in the same round, after the owner pointed out they had been left open); policy at version 2 with 93 values (28 new, each with a meaning); `regulator` category; `return_empty` and `dev_video` request fields; `RunMeta` on every result; `Engine.reevaluate`; 24 proofs; 2,000-part fixture generator (TST-003); acceptance set updated for the range-optimal cruise speed (see DECISIONS §8). Suite 61 → 106 tests.
 - 2026-10-09: documentation extended for acquisition and reordered for the web UI (owner's instructions): new `docs/17_ACQUISITION.md` (prefix SCR, 34 items: discovery, robots and terms, pacing, UC browser sessions, raw captures, refresh cadence, store adapters, deterministic listing matching, FX, shipping, dedupe, paid-source flagging, runbook, tests); access and cost register and a store table in `SOURCES.md`; the listing layer made owned work in 06; roadmap M2 = web UI and API on the JSON catalogue, M3 = acquisition and the real catalogue, database and deployment to M5; new items API-017, WEB-019/020, DAT-023…025, TST-011/012, CAT-024, DEP-008; DECISIONS §8 and CLAUDE.md (rule 11, development cadence) updated. No code changed.
+- 2026-10-10 (05–08 round): PHY-002 validated on 19 real tables (05 §5.11); PHY-005 cold-pack IR and PHY-006 motor-out check (policy v3, 94 values; `with_profile("conservative")` now returns the live table); CAT-011 first live ingestion (KDE6213XF-108 page + sheet merged, T-Motor U8II Pro KV100) into `catalog_data/sourced`; CAT-016…019, CAT-021…024 built (access register `catalog_data/access_register.json`, listing loader, nightly report, licence audit, measured CSV, merge, KDE sheet and firmware parsers); candidate files now `{sources, components}`; normaliser fixes from the real pages; API-001…017 built (`rotorforge_api/`, 16 tests, Postgres leg green); WEB-001…020 built (`rotorforge_web/`, 18 Playwright tests) by a delegated build; OUT-010 build guide; `Feasibility.margins`; `GET /api/builds/{id}` returns the stored requirement; new `docs/18_GATED_SOURCES.md` and `rotorforge_scrape/gated/` (GAT-001…006 built, GAT-007…013 owner actions) with `.env.example`; CAT-012, CAT-013, PHY-004, WEB-005 moved; CAT-014, CAT-015, CAT-020, PHY-003, API-010, WEB-013 struck with reasons; docs 00, 02, 09, 10, 13, 16, SOURCES, DECISIONS §8 synced. Suite 156 → 188 tests.

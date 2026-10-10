@@ -1,0 +1,39 @@
+{% set entry = "src/entries/home.ts" %}
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold tracking-tight text-slate-900">Rotorforge</h1>
+<p class="mt-2 max-w-3xl text-slate-700">
+  A deterministic, physics-based parts picker: a mission in, a complete, compatible, sourced, buildable multirotor out,
+  with every number traceable, every assumption explicit and a computed confidence. Quad and hexa, any size: the only
+  limits are physics and what the catalogue holds.
+</p>
+
+<div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+  <a href="/build?mode=profiles" class="rf-card block hover:border-sky-400">
+    <h2 class="text-base font-semibold text-slate-900">Mode 1 · Profiles</h2>
+    <p class="mt-1 text-sm text-slate-600">Load one of the saved requirement sets (the six reference aircraft), change what you like, build.</p>
+  </a>
+  <a href="/build?mode=live" class="rf-card block hover:border-sky-400">
+    <h2 class="text-base font-semibold text-slate-900">Mode 2 · Live form</h2>
+    <p class="mt-1 text-sm text-slate-600">Type the mission; price, parts and feasibility update as you type. Impossible requests are refused with the number that is possible.</p>
+  </a>
+  <a href="/build?mode=chat" class="rf-card block hover:border-sky-400">
+    <h2 class="text-base font-semibold text-slate-900">Mode 3 · Conversation</h2>
+    <p class="mt-1 text-sm text-slate-600">Describe the mission in words; the assistant fills the fields and relays the engine's answers. Arrives with the LLM layer.</p>
+  </a>
+</div>
+
+<div class="mt-6" data-island="CatalogueStats" data-testid="island-CatalogueStats"></div>
+
+<div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+  <a href="/catalogue" class="rf-card block hover:border-sky-400">
+    <h2 class="text-base font-semibold text-slate-900">Catalogue</h2>
+    <p class="mt-1 text-sm text-slate-600">Every part with its provenance, listings and validation findings.</p>
+  </a>
+  <a href="/admin/policy" class="rf-card block hover:border-sky-400">
+    <h2 class="text-base font-semibold text-slate-900">Admin</h2>
+    <p class="mt-1 text-sm text-slate-600">The policy table with the meaning of every value, and the ingestion queue.</p>
+  </a>
+</div>
+{% endblock %}

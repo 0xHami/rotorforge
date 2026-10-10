@@ -15,10 +15,10 @@ remains, down to the function. Each area document ends with a checklist. An item
 | 02 | `02_ARCHITECTURE.md` | packages, data flow, stack, environments | engine built; service/web designed |
 | 03 | `03_ENGINE.md` | the engine package, function by function | built, tested; every item closed in the 03/04 round (2026-10-09) |
 | 04 | `04_DATA_MODEL.md` | Pydantic schema and database schema | schema built; DB package built in the 03/04 round (see the doc for the test state) |
-| 05 | `05_PHYSICS.md` | equations, assumptions, fallbacks, validation | built, tested |
-| 06 | `06_CATALOGUE_INGESTION.md` | source policy, pipeline, extractors, validator, promote | built on samples; not yet run live |
-| 07 | `07_API.md` | FastAPI service, WebSocket for Mode 2, admin | designed |
-| 08 | `08_FRONTEND.md` | Vue 3 + Tailwind pages (not a SPA), 3D viewer | designed |
+| 05 | `05_PHYSICS.md` | equations, assumptions, fallbacks, validation | built, tested; fallback model validated on 19 real published tables (2026-10-10); every box closed |
+| 06 | `06_CATALOGUE_INGESTION.md` | source policy, pipeline, extractors, validator, promote | built; run live 2026-10-10 (first two real sourced motors); every box closed, three moved to 18 |
+| 07 | `07_API.md` | FastAPI service, WebSocket for Mode 2, admin | built, tested (05–08 round) |
+| 08 | `08_FRONTEND.md` | Vue 3 + Tailwind pages (not a SPA), 3D viewer | built in the 05–08 round (see the doc for the test state) |
 | 09 | `09_MODE3_LLM.md` | LLM intake and explanation layer | designed; template fallback built |
 | 10 | `10_OUTPUTS.md` | BOM, firmware, wiring, build guide, visual, CAD, explanations | partly built |
 | 11 | `11_WORKSHOP.md` | workshop parts picker rules layer | designed; seed data migrated |
@@ -27,8 +27,9 @@ remains, down to the function. Each area document ends with a checklist. An item
 | 14 | `14_DEPLOYMENT.md` | Docker Compose, env, SQLite/Postgres, migrations | designed |
 | 15 | `15_MILESTONE_1_REPORT.md` | what was built, findings, limitations, change log | current |
 | 16 | `16_ROADMAP.md` | milestones 2–7 with acceptance criteria (web UI early, then acquisition) | current |
-| 17 | `17_ACQUISITION.md` | discovery, crawling, UC browser sessions, store listings — the scraper as owned work | designed |
-| — | `SOURCES.md` | where catalogue data lives, per publisher | current |
+| 17 | `17_ACQUISITION.md` | discovery, crawling, UC browser sessions, store listings — the scraper as owned work | designed; the access register is live and enforced (CAT-024) |
+| 18 | `18_GATED_SOURCES.md` | sources behind a membership, key, account or permission: what the owner buys or does, exact steps, what waits (prefix GAT) | groundwork built (register, placeholders, tests); GAT-007…013 are owner actions |
+| — | `SOURCES.md` | where catalogue data lives, per publisher; the access and cost register | current |
 
 ## Checklist item IDs
 
@@ -49,6 +50,7 @@ Every checklist item has an ID: `<AREA>-<nnn>`.
 | TST | testing | 13 |
 | DEP | deployment | 14 |
 | SCR | acquisition: crawling, browser sessions, source and store adapters, listing matching | 17 |
+| GAT | gated sources: the register in code, placeholders, and the owner's actions that open each gate | 18 |
 
 Item format:
 
@@ -64,8 +66,13 @@ Rules: tick only with a passing test; never delete an item (strike it through wi
 reason if it is dropped); add new items at the end of the list with the next number. A round
 on a document ends with every box in it either ticked or struck through with the reason;
 an item opened during a round is built in that round or struck, never left open for the owner.
+A struck item keeps its ticked box and its id, with `~~` around the old text and the reason
+after it, so `scripts/checklist.py` counts it as resolved. The one exception to "never left
+open for the owner" is docs/18: its `GAT-007` onward are actions only the owner can take
+(buying a membership, creating an account, asking a publisher), written there at the owner's
+request on 2026-10-10; they stay open until the owner does them.
 
 ## Reading order for a new session
 
 1. `CLAUDE.md` → 2. `DECISIONS.md` → 3. `15_MILESTONE_1_REPORT.md` → 4. `16_ROADMAP.md` →
-5. the area doc for the chosen item (03–14, 17).
+5. the area doc for the chosen item (03–14, 17); 18 before touching any gated source.

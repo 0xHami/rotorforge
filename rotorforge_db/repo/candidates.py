@@ -46,15 +46,18 @@ class CandidateRepo(Repo):
     from when not given); a record citing an unknown source is unsourced by definition.
     """
 
-    async def add(self, record: Mapping[str, Any], capture_sha: str | None = None, validation: Mapping[str, Any] | None = None) -> CandidateRow:
-        """Queue one component dict (the `write_candidates` format) in state new."""
-        return (await self.add_many([record], capture_sha, validation))[0]
+    async def add(self, record: Mapping[str, Any], capture_sha: str | None = None, validation: Mapping[str, Any] | None = None,
+                  state: str = "new") -> CandidateRow:
+        """Queue one component dict (the `write_candidates` format); state new unless the caller already ran the gate and holds it."""
+        return (await self.add_many([record], capture_sha, validation, state))[0]
 
     async def add_many(self, records: Iterable[Mapping[str, Any]], capture_sha: str | None = None,
-                       validation: Mapping[str, Any] | None = None) -> list[CandidateRow]:
+                       validation: Mapping[str, Any] | None = None, state: str = "new") -> list[CandidateRow]:
         """Queue many records from the same capture; returns rows in input order."""
+        if state not in CANDIDATE_STATES:
+            raise ValueError(f"unknown candidate state '{state}'; known: {', '.join(CANDIDATE_STATES)}")
         rows = [CandidateRow(component_id=r.get("id"), record=dict(r), capture_sha=capture_sha,
-                             validation=dict(validation) if validation else None, state="new") for r in records]
+                             validation=dict(validation) if validation else None, state=state) for r in records]
         self.session.add_all(rows)
         await self.session.flush()
         return rows

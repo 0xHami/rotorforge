@@ -1,0 +1,27 @@
+{
+ "run_at": "2026-10-10",
+ "catalogue": "catalog_data/sourced",
+ "catalogue_hash": "dd871971c8d0a081",
+ "components": 2,
+ "sourced": 2,
+ "unsourced": [],
+ "validation": {
+  "errors": 0,
+  "warnings": 0,
+  "infos": 0
+ },
+ "findings": [],
+ "conflicts": [],
+ "listings": {
+  "total": 0,
+  "stale": 0,
+  "older_than_days": 14,
+  "old": 0
+ },
+ "unpriced_components": [
+  "RF-MOT-934037FA",
+  "RF-MOT-8C0D3B4B"
+ ],
+ "paid_sources": [],
+ "licence_flags": {}
+}

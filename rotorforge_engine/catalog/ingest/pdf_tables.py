@@ -118,13 +118,21 @@ def thrust_tables_from_text(text: str) -> list[dict]:
     return out
 
 
-def parse_pdf(path: str | Path, category: str) -> tuple[dict, dict[str, str], list[dict]]:
+def parse_pdf(path: str | Path, category: str) -> tuple[dict, dict[str, str], list[dict], list[str]]:
+    """(fields, unmapped, thrust tables, notes). Publisher layouts with their own parser (KDE Direct performance sheets) are detected from the text."""
+    from .kde_pdf import is_kde_performance_sheet, parse_kde_performance
+
     text = pdf_text(path)
     fields, unmapped = normalise_record(spec_pairs_from_text(text), category)
     tables: list[dict] = []
+    notes: list[str] = []
     if category == "motor":
-        for t in pdf_tables(path):
-            tables += thrust_tables_from_rows(t)
-        if not tables:
-            tables = thrust_tables_from_text(text)
-    return fields, unmapped, tables
+        if is_kde_performance_sheet(text):
+            tables, notes = parse_kde_performance(text)
+            notes.append("parsed as a KDE Direct performance data sheet")
+        else:
+            for t in pdf_tables(path):
+                tables += thrust_tables_from_rows(t)
+            if not tables:
+                tables = thrust_tables_from_text(text)
+    return fields, unmapped, tables, notes

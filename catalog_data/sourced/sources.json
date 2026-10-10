@@ -1,0 +1,50 @@
+[
+ {
+  "id": "src-6024adb51d",
+  "url": "https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf",
+  "publisher": "KDE Direct",
+  "publisher_class": "manufacturer",
+  "licence": "commercial_ok",
+  "retrieved_at": "2026-10-10",
+  "title": null,
+  "note": null,
+  "access": "http",
+  "cost": "free",
+  "cost_note": null,
+  "terms": "silent",
+  "robots": "allowed",
+  "robots_override": null
+ },
+ {
+  "id": "src-1e5df81d0d",
+  "url": "https://www.kdedirect.com/products/kde6213xf-108",
+  "publisher": "KDE Direct",
+  "publisher_class": "manufacturer",
+  "licence": "commercial_ok",
+  "retrieved_at": "2026-10-10",
+  "title": null,
+  "note": null,
+  "access": "structured",
+  "cost": "free",
+  "cost_note": null,
+  "terms": "silent",
+  "robots": "allowed",
+  "robots_override": null
+ },
+ {
+  "id": "src-c141af2cef",
+  "url": "https://store.tmotor.com/goods.php?id=1197",
+  "publisher": "T-Motor",
+  "publisher_class": "manufacturer",
+  "licence": "commercial_ok",
+  "retrieved_at": "2026-10-10",
+  "title": null,
+  "note": null,
+  "access": "http",
+  "cost": "free",
+  "cost_note": null,
+  "terms": "silent",
+  "robots": "none",
+  "robots_override": null
+ }
+]

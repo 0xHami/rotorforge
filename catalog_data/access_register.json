@@ -1,0 +1,31 @@
+{
+  "_comment": "Access and cost register (docs/17 §17.3, docs/SOURCES.md). One row per publisher host. terms: permits | silent | api_only | prohibits_automation | unknown. cost: free | account_required | membership | paid_api | paid_data | paid_proxy. A host that is not here, or is 'unknown' / 'prohibits_automation' without an override, is refused by the ingest CLI. read_on is the date the terms were read.",
+  "hosts": [
+    {"host": "kdedirect.com", "publisher": "KDE Direct", "publisher_class": "manufacturer", "terms": "silent", "cost": "free", "robots": "allowed", "access": "structured", "licence": "commercial_ok", "read_on": "2026-10-10",
+     "note": "Shopify store with products.json; terms of service silent on automated access; copyright clause permits copying 'for the purposes of ordering or promoting KDE Direct products' and prohibits other uses — the owner should confirm a parts picker that orders their motors is inside that permission (flagged in SOURCES.md)."},
+    {"host": "cdn.shopify.com", "publisher": "KDE Direct (files hosted on Shopify's CDN)", "publisher_class": "manufacturer", "terms": "silent", "cost": "free", "robots": "allowed", "access": "http", "licence": "commercial_ok", "read_on": "2026-10-10",
+     "note": "Only the KDE Direct performance and datasheet PDFs linked from kdedirect.com product pages; the host serves many stores, so the ingest command must be given the publisher explicitly."},
+    {"host": "store.tmotor.com", "publisher": "T-Motor", "publisher_class": "manufacturer", "terms": "silent", "cost": "free", "robots": "none", "access": "http", "licence": "commercial_ok", "read_on": "2026-10-10",
+     "note": "Product pages (goods.php?id=...) carry the specification and test-data tables as HTML; no robots.txt; copyright line only."},
+    {"host": "uav-en.tmotor.com", "publisher": "T-Motor", "publisher_class": "manufacturer", "terms": "silent", "cost": "free", "robots": "none", "access": "browser", "licence": "commercial_ok", "read_on": "2026-10-10",
+     "note": "Specifications are images on these pages: the gated image-transcription route (docs/18) applies."},
+    {"host": "apcprop.com", "publisher": "APC Propellers", "publisher_class": "professional_database", "terms": "silent", "cost": "free", "robots": "allowed", "access": "http", "licence": "commercial_ok", "read_on": "2026-10-10",
+     "note": "PER3_*.dat performance files are published for download on the performance-data page; robots disallows only /wp-admin/; the terms page link returned 404 on 2026-10-10 (re-check)."},
+    {"host": "ardupilot.org", "publisher": "ArduPilot", "publisher_class": "firmware_project", "terms": "permits", "cost": "free", "robots": "allowed", "access": "http", "licence": "commercial_ok", "read_on": "2026-10-10",
+     "note": "Open documentation (CC BY-SA); robots.txt allows everything."},
+    {"host": "docs.px4.io", "publisher": "PX4", "publisher_class": "firmware_project", "terms": "permits", "cost": "free", "robots": "allowed", "access": "http", "licence": "commercial_ok", "read_on": "2026-10-10",
+     "note": "Open documentation (CC BY)."},
+    {"host": "raw.githubusercontent.com", "publisher": "Betaflight unified targets (GitHub)", "publisher_class": "firmware_project", "terms": "permits", "cost": "free", "robots": "allowed", "access": "http", "licence": "commercial_ok", "read_on": "2026-10-10",
+     "note": "GPL-3.0 configuration files; facts about boards."},
+    {"host": "api.github.com", "publisher": "GitHub API", "publisher_class": "firmware_project", "terms": "api_only", "cost": "free", "robots": "allowed", "access": "api", "licence": "commercial_ok", "read_on": "2026-10-10",
+     "note": "Unauthenticated: 60 requests per hour; used only to list the unified-targets directory."},
+    {"host": "miniquadtestbench.com", "publisher": "miniquadtestbench", "publisher_class": "professional_database", "terms": "silent", "cost": "free", "robots": "allowed", "access": "http", "licence": "unknown", "read_on": "2026-10-10",
+     "note": "robots.txt asks for Crawl-delay: 10 — honour it; copyright notice only; ask before any bulk use (SOURCES.md)."},
+    {"host": "ecalc.ch", "publisher": "eCalc", "publisher_class": "professional_database", "terms": "api_only", "cost": "membership", "cost_note": "membership required for the full database; price on ecalc.ch", "access": "browser", "licence": "private_use", "read_on": "2026-10-08",
+     "note": "Gated: docs/18. Private use granted, no copying to other servers; commercial use needs a contract. Read only through a logged-in UC session (SCR-017)."},
+    {"host": "amazon.com", "publisher": "Amazon", "publisher_class": "manufacturer", "terms": "prohibits_automation", "cost": "paid_data", "cost_note": "Product Advertising API needs an Associates account with qualifying sales; otherwise a paid product-data API", "access": "api", "licence": "unknown", "read_on": "2026-10-10",
+     "note": "Listing layer only. Never a browser against Amazon (docs/17, docs/18)."},
+    {"host": "database.tytorobotics.com", "publisher": "Tyto Robotics", "publisher_class": "professional_database", "terms": "silent", "cost": "account_required", "access": "browser", "licence": "unknown", "read_on": "2026-10-10",
+     "note": "Terms of service (tytorobotics.com/pages/terms-of-service) say nothing about automated access, copying or the database; silent means ask before bulk use (17 §17.3): gated behind the owner's account and permission, docs/18 §18.3.5."}
+  ]
+}

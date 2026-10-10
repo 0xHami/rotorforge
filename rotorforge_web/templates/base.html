@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Rotorforge{% endblock %} · Rotorforge</title>
+  <meta name="description" content="Rotorforge: a deterministic, physics-based drone parts picker by Kohi Research Corporation.">
+  {% block head %}{% endblock %}
+  {{ vite(entry) | safe }}
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:shadow">Skip to content</a>
+
+  {# WEB-019: every page says which catalogue it is showing #}
+  <div role="status" data-testid="catalogue-banner"
+       class="px-4 py-1.5 text-center text-xs font-semibold tracking-wide {% if banner.kind == 'synthetic_fixture' %}bg-amber-300 text-amber-950{% else %}bg-slate-800 text-slate-100{% endif %}">
+    {{ banner.text }}
+  </div>
+
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2">
+      <a href="/" class="text-lg font-bold tracking-tight text-slate-900">Rotorforge</a>
+      <nav aria-label="Main" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        {% set path = request.url.path %}
+        {% for href, label in [("/", "Home"), ("/build", "Build Drone"), ("/designs", "Designs"), ("/contractors", "Contractors"), ("/catalogue", "Catalogue"), ("/admin/policy", "Admin")] %}
+          {% set active = (path == href) or (href != "/" and path.startswith(href)) or (href == "/admin/policy" and path.startswith("/admin")) %}
+          <a href="{{ href }}"
+             class="rounded px-1.5 py-1 {% if active %}font-semibold text-sky-800 underline decoration-2 underline-offset-4{% else %}text-slate-700 hover:text-slate-900{% endif %}"
+             {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <div data-island="UnitsToggle" data-testid="island-UnitsToggle"></div>
+    </div>
+  </header>
+
+  <main id="main" class="mx-auto w-full max-w-7xl px-4 py-6">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="mx-auto max-w-7xl px-4 py-6 text-xs text-slate-500">
+    Rotorforge is a product of Kohi Research Corporation. Deterministic physics; every number sourced or labelled as a policy estimate; refusals carry numbers.
+    <a href="/docs" class="underline">API docs</a> · <a href="/health" class="underline">health</a>
+  </footer>
+</body>
+</html>

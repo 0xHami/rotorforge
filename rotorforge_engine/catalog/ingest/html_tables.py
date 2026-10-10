@@ -34,6 +34,10 @@ def spec_pairs(html: str) -> dict[str, str]:
             cells = [_cell_text(c) for c in tr.find_all(["td", "th"])]
             if len(cells) == 2 and cells[0] and cells[1]:
                 pairs.setdefault(cells[0], cells[1])
+            elif len(cells) == 4 and cells[0] and cells[1] and cells[2] and cells[3] and not any(c.endswith("%") for c in cells):
+                # two key/value pairs side by side (T-Motor's store, 2026-10-10)
+                pairs.setdefault(cells[0], cells[1])
+                pairs.setdefault(cells[2], cells[3])
     for dl in soup.find_all("dl"):
         dts, dds = dl.find_all("dt"), dl.find_all("dd")
         for dt, dd in zip(dts, dds):
@@ -62,20 +66,29 @@ def thrust_tables(html: str) -> list[dict]:
         # a table may carry several voltages / props; group by (voltage, prop) carried in cells or in rows
         groups: dict[tuple, list[dict]] = {}
         current_v, current_prop = None, None
+        throttle_idx = cols.index("throttle_pct") if "throttle_pct" in cols else None
         for r in rows[1:]:
+            aligned_cols = cols
             if len(r) != len(header):
-                # single-cell section rows like "22.2V 5.1x4.6x3"
-                txt = " ".join(r)
-                v = number(txt) if "v" in txt.lower() else None
-                ps = prop_size(txt)
-                if v:
-                    current_v = v
-                if ps:
-                    current_prop = ps
-                continue
+                # rows under a row-spanned "type / propeller" cell come up short (T-Motor's store): align them on the
+                # throttle column when the first cell is a percentage, else on the trailing columns
+                if len(r) < len(header) and len(r) >= 3 and throttle_idx is not None and r[0].strip().endswith("%"):
+                    aligned_cols = cols[throttle_idx: throttle_idx + len(r)]
+                elif len(r) < len(header) and len(r) >= 3 and all(c in (None, "prop") for c in cols[: len(header) - len(r)]):
+                    aligned_cols = cols[len(header) - len(r):]
+                else:
+                    # single-cell section rows like "22.2V 5.1x4.6x3"
+                    txt = " ".join(r)
+                    v = number(txt) if "v" in txt.lower() else None
+                    ps = prop_size(txt)
+                    if v:
+                        current_v = v
+                    if ps:
+                        current_prop = ps
+                    continue
             point: dict = {}
             v, ps = current_v, current_prop
-            for h, c, val in zip(header, cols, r):
+            for h, c, val in zip(header, aligned_cols, r):
                 if c == "voltage_v":
                     n = number(val)
                     if n:
@@ -85,6 +98,7 @@ def thrust_tables(html: str) -> list[dict]:
                     p = prop_size(val)
                     if p:
                         ps = p
+                        current_prop = p
                 elif c is not None:
                     n = number(val)
                     if n is not None:
@@ -93,6 +107,8 @@ def thrust_tables(html: str) -> list[dict]:
                 continue
             if "power_w" not in point and "current_a" in point and v:
                 point["power_w"] = round(v * point["current_a"], 1)
+            if v is not None:
+                current_v = v
             groups.setdefault((v, ps), []).append(point)
         for (v, ps), pts in groups.items():
             if v is None or ps is None:

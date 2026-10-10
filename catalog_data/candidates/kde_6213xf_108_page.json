@@ -1,0 +1,123 @@
+{
+ "sources": [
+  {
+   "id": "src-1e5df81d0d",
+   "url": "https://www.kdedirect.com/products/kde6213xf-108",
+   "publisher": "KDE Direct",
+   "publisher_class": "manufacturer",
+   "licence": "commercial_ok",
+   "retrieved_at": "2026-10-10",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-MOT-934037FA",
+   "category": "motor",
+   "brand": "KDE Direct",
+   "mpn": "KDE6213XF-108",
+   "name": "KDE6213XF-108",
+   "kv": 108.0,
+   "max_current_a": 20.0,
+   "max_power_w": 1008.0,
+   "cells_min": 6,
+   "cells_max": 14,
+   "io_a": 0.6,
+   "rm_ohm": 0.202,
+   "mount_screw": "M4",
+   "stator_dia_mm": 62.0,
+   "stator_len_mm": 13.0,
+   "shaft_mm": 4.0,
+   "mass_g": 360.0,
+   "prop_min_in": 24.5,
+   "prop_max_in": 30.5,
+   "provenance": {
+    "kv": {
+     "source_id": "src-1e5df81d0d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "max_current_a": {
+     "source_id": "src-1e5df81d0d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "max_power_w": {
+     "source_id": "src-1e5df81d0d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "cells_min": {
+     "source_id": "src-1e5df81d0d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "cells_max": {
+     "source_id": "src-1e5df81d0d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "io_a": {
+     "source_id": "src-1e5df81d0d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "rm_ohm": {
+     "source_id": "src-1e5df81d0d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "mount_screw": {
+     "source_id": "src-1e5df81d0d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-1e5df81d0d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "stator_len_mm": {
+     "source_id": "src-1e5df81d0d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "shaft_mm": {
+     "source_id": "src-1e5df81d0d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "mass_g": {
+     "source_id": "src-1e5df81d0d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "prop_min_in": {
+     "source_id": "src-1e5df81d0d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "prop_max_in": {
+     "source_id": "src-1e5df81d0d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    }
+   },
+   "datasheet_url": "https://www.kdedirect.com/products/kde6213xf-108",
+   "notes": "unmapped fields: {\"Kt (Motor Torque Constant)\": \"0.0885 Nm/A\", \"Km (Motor Constant)\": \"0.1969 Nm/ \\u221a(W)\", \"Stator Poles\": \"24 (24S28P)\", \"Magnetic Poles\": \"28 (24S28P)\", \"Bearings\": \"Triple, 698-2RS/608-2RS\", \"Shaft Length\": \"5.5 mm\", \"Motor Diameter\": \"\\u044470 mm\", \"Motor Rotor Inertia\": \"0.983 kg*cm^2\", \"Motor Length\": \"42 mm\", \"Motor Advance Timing\": \"22\\u00b0 - 30\\u00b0\", \"Motor Drive Frequency\": \"16 - 32 kHz\", \"Wire Gauge\": \"14 AWG\", \"Enameled Magnet Wire Thermal Class\": \"200 \\u00b0C\", \"Recommended ESC",
+   "capture": {
+    "url": "https://www.kdedirect.com/products/kde6213xf-108",
+    "sha256": "69aaae4bb9b2b6dd69cf8e62c2d3bc4fabbf8efbc7a2bb4f8c65c5474f6c1ad6",
+    "path": "catalog_data/raw/69aaae4bb9b2b6dd.html",
+    "fetched_at": "2026-10-10"
+   }
+  }
+ ]
+}

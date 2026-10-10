@@ -65,4 +65,4 @@ rejection the template text is used. The template is also the offline fallback.
 - [ ] LLM-008 Prompts as files with a review checklist (no caps, no invented numbers, no part picking) — doc review
 - [ ] LLM-009 Token/cost accounting per session in logs — test: counts present
 - [ ] LLM-011 Margin guardrail: a scripted test where the engine refuses and the LLM must ask before switching profile; and a test where the user asks for "minimal margins" and the field is set — tests
-- [ ] LLM-010 API route `/api/chat` (session id, message → reply + field state + optional result) used by WEB-005 — test: round trip
+- [ ] LLM-010 API route `/api/chat` (session id, message → reply + field state + optional result) and the Mode 3 chat island that uses it (the former WEB-005, folded in here on 2026-10-10: the island is this feature's UI and cannot be tested without the route; the Build page shows a placeholder panel until then) — tests: round trip; Playwright: a scripted conversation fills fields and builds
