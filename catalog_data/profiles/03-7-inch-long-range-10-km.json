@@ -1,0 +1,9 @@
+{
+ "name": "7-inch long range, 10 km",
+ "requirement": {
+  "control_system": "radio_fpv",
+  "prop_size_in": 7,
+  "wind": "calm",
+  "range_km": 10
+ }
+}

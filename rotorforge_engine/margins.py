@@ -11,6 +11,7 @@ The physics never changes here. Only the floors do.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -33,6 +34,7 @@ class DerivedMargins:
     hover_share: float
     gust_ms: float
     mission_minutes: float
+    ambient_derate: float = 1.0  # factor applied to the thermal fraction for ambient above the rating reference (ENG-030)
     notes: list[str] = field(default_factory=list)
 
     def as_dict(self) -> dict:
@@ -41,15 +43,17 @@ class DerivedMargins:
             "hover_floor": self.hover_floor, "hover_floor_origin": self.hover_floor_origin,
             "cruise_authority_floor": self.cruise_authority_floor, "thermal_fraction_max": round(self.thermal_fraction_max, 3),
             "thermal_origin": self.thermal_origin, "esc_headroom": self.esc_headroom, "hover_share": self.hover_share,
-            "gust_ms": self.gust_ms, "mission_minutes": round(self.mission_minutes, 1),
+            "gust_ms": self.gust_ms, "mission_minutes": round(self.mission_minutes, 1), "ambient_derate": round(self.ambient_derate, 3),
         }
 
 
-def estimate_mission_minutes(req: RequirementSet, policy: Policy, hover_share: float) -> float:
-    """Time in the air implied by the request: transit from range and cruise speed, plus the hover share."""
+def estimate_mission_minutes(req: RequirementSet, policy: Policy, hover_share: float, cruise_speed_kmh: float | None = None) -> float:
+    """Time in the air implied by the request: transit from range and cruise speed, plus the hover share.
+
+    `cruise_speed_kmh` is the speed the build actually flies (user, range-optimal or class default)."""
     if req.endurance_min:
         return float(req.endurance_min)
-    v = req.cruise_speed_kmh or policy.cruise_speed_kmh_default[req.mission_class.value]
+    v = cruise_speed_kmh or req.cruise_speed_kmh or policy.cruise_speed_kmh_default[req.mission_class.value]
     if req.range_km:
         transit = req.range_km / max(v, 1e-9) * 60.0 * (1.0 if req.one_way else 2.0)
         return transit / max(1.0 - min(hover_share, 0.9), 0.1)
@@ -57,17 +61,39 @@ def estimate_mission_minutes(req: RequirementSet, policy: Policy, hover_share: f
 
 
 def thermal_fraction(minutes: float, policy: Policy) -> float:
+    """Per-flight heat: the share of the continuous rating that stays safe for a flight of N minutes (policy curve)."""
     xs = [p[0] for p in policy.thermal_fraction_by_minutes]
     ys = [p[1] for p in policy.thermal_fraction_by_minutes]
     return float(np.interp(minutes, xs, ys))
 
 
-def derive(req: RequirementSet, policy: Policy) -> DerivedMargins:
+def cumulative_heat_fraction(minutes: float, policy: Policy) -> float:
+    """Allowed current fraction for a reusable airframe from a first-order thermal model (ENG-132).
+
+    Winding temperature rise follows dT(t) = dT_rated * f^2 * (1 - exp(-t / tau)) for a current
+    fraction f of the continuous rating. The fraction that reaches the allowed rise exactly at the
+    end of the flight is sqrt(allowed / (rated * (1 - exp(-t/tau)))), capped at 1. Longer flights
+    allow less; very short flights allow the full rating.
+    """
+    t = max(minutes, 0.0) * 60.0
+    heat = 1.0 - math.exp(-t / max(policy.motor_thermal_time_constant_s, 1e-9))
+    if heat <= 1e-9:
+        return 1.0
+    return min(1.0, math.sqrt(policy.motor_temp_rise_allowed_c / (policy.motor_temp_rise_rated_c * heat)))
+
+
+def ambient_derate(temperature_c: float, policy: Policy) -> float:
+    """Factor on the allowed current fraction for ambient above the rating reference (ENG-030): 1 at or below it."""
+    above = max(0.0, temperature_c - policy.motor_rating_reference_c)
+    return max(0.0, 1.0 - policy.motor_thermal_derate_per_10c * above / 10.0)
+
+
+def derive(req: RequirementSet, policy: Policy, cruise_speed_kmh: float | None = None) -> DerivedMargins:
     notes: list[str] = []
     single = req.single_flight
     reused = bool(req.pack_reused) if req.pack_reused is not None else not single
     hover_share = req.hover_share if req.hover_share is not None else policy.hover_share_default[req.mission_class.value]
-    minutes = estimate_mission_minutes(req, policy, hover_share)
+    minutes = estimate_mission_minutes(req, policy, hover_share, cruise_speed_kmh)
 
     # reserve: the user's number if set; otherwise the single-flight default when the pack is not reused
     if req.reserve_was_set() or reused:
@@ -86,22 +112,32 @@ def derive(req: RequirementSet, policy: Policy) -> DerivedMargins:
         hover_floor = wind_floor
         origin = f"hover/landing phases in {req.wind.value} wind: profile floor"
 
-    # thermal: per-flight heat always; cumulative-life cap only for a reusable airframe
+    # thermal: per-flight heat always; for a reusable airframe also the cumulative heat model and the profile cap
     per_flight = thermal_fraction(minutes, policy)
+    amb = ambient_derate(req.temperature_c, policy)
     if single:
         thermal = per_flight
         t_origin = f"single flight of ~{minutes:.0f} min: per-flight heat only (policy thermal_fraction_by_minutes)"
-        notes.append(f"single-flight airframe: motor thermal limit {thermal:.2f} of rating for a {minutes:.0f} min flight; cumulative life not a factor")
+        notes.append(f"single-flight airframe: motor thermal limit {thermal * amb:.2f} of rating for a {minutes:.0f} min flight; cumulative life not a factor")
     else:
-        thermal = min(per_flight, policy.hover_current_fraction_max)
-        t_origin = f"reusable: min(per-flight {per_flight:.2f}, life cap {policy.hover_current_fraction_max:.2f})"
+        heat = cumulative_heat_fraction(minutes, policy)
+        cap = policy.hover_current_fraction_max
+        thermal = min(per_flight, heat, cap)
+        binding = "per-flight curve" if thermal == per_flight else ("cumulative heat model" if thermal == heat else "profile cap")
+        t_origin = (f"reusable: min(per-flight {per_flight:.2f}, heat model {heat:.2f} for {minutes:.0f} min "
+                    f"[rise {policy.motor_temp_rise_allowed_c:g} of {policy.motor_temp_rise_rated_c:g} C, tau {policy.motor_thermal_time_constant_s:g} s], "
+                    f"profile cap {cap:.2f}) -> {binding}")
+    if amb < 1.0:
+        thermal *= amb
+        t_origin += f"; x{amb:.2f} for {req.temperature_c:g} C ambient ({policy.motor_thermal_derate_per_10c * 100:g} % per 10 C above {policy.motor_rating_reference_c:g} C)"
+        notes.append(f"ambient {req.temperature_c:g} C: motor continuous rating derated to {amb * 100:.0f} %")
 
     esc_headroom = min(policy.esc_headroom, policy.esc_headroom_single_flight) if single else policy.esc_headroom
     gust = req.gust_ms if req.gust_ms is not None else policy.wind_ms(req.wind.value) * policy.gust_factor
     return DerivedMargins(
         reserve_pct=reserve, hover_floor=hover_floor, hover_floor_origin=origin, cruise_authority_floor=policy.min_cruise_authority,
         thermal_fraction_max=thermal, thermal_origin=t_origin, esc_headroom=esc_headroom, pack_reused=reused, single_flight=single,
-        hover_share=hover_share, gust_ms=gust, mission_minutes=minutes, notes=notes,
+        hover_share=hover_share, gust_ms=gust, mission_minutes=minutes, ambient_derate=amb, notes=notes,
     )
 
 

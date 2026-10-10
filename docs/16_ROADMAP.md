@@ -23,12 +23,12 @@ Acceptance: `make api` serves the pages; in Mode 1 a user loads the fibre profil
 Items: SCR-001…029, SCR-031, SCR-033, SCR-034, CAT-011, CAT-012, CAT-013, CAT-014, CAT-015, CAT-016, CAT-017, CAT-018, CAT-019, CAT-020, CAT-023, CAT-024, DAT-023, DAT-025, PHY-002, PHY-003, PHY-004, TST-005, TST-012, WEB-010, WEB-012, WEB-020, API-011, DEP-008.
 Acceptance: the access and cost register has no `unknown` row; `demo.py --catalogue catalog_data/sourced` and the web UI build all six aircraft from sourced parts; the training aircraft need no frame spec; every number traceable to a source URL; every sourced part has at least one US listing with a dated price; residual report in 15 updated.
 
-## M4 — Engine hardening and performance
-Items: ENG-002, ENG-029, ENG-035, ENG-132, ENG-133, ENG-030, ENG-031, ENG-032, ENG-033, ENG-034, ENG-041, ENG-042, ENG-043, ENG-054, ENG-055, ENG-063, ENG-064, ENG-071…075, ENG-081…083, ENG-091, ENG-103…107, ENG-111, ENG-112, ENG-121…123, PHY-005, PHY-006, TST-003, TST-004, TST-006.
-Acceptance: < 1 s per build on a 2,000-part fixture; alternatives include both layouts when feasible; swap-and-reevaluate works; run metadata on every result.
+## M4 — Engine hardening and performance — engine items DONE 2026-10-09 (03/04 round)
+Items: ENG-002, ENG-029, ENG-035, ENG-132, ENG-133, ENG-030, ENG-031, ENG-032, ENG-033, ENG-034, ENG-041, ENG-042, ENG-043, ENG-054, ENG-055, ENG-063, ENG-064, ENG-071…075, ENG-081…083, ENG-091, ENG-103…107, ENG-111, ENG-112, ENG-121…123, TST-003 (all closed); remaining: PHY-005, PHY-006, TST-004, TST-006.
+Acceptance: < 1 s per build on a 2,000-part fixture (measured 0.2–0.9 s ✔); alternatives include both layouts when feasible ✔; swap-and-reevaluate works ✔; run metadata on every result ✔.
 
 ## M5 — Database, deployment, admin, remaining outputs and the workshop
-Items: DAT-010…022, DAT-024, API-002, API-005, API-007, API-010, API-014, API-015, DEP-001, DEP-002, DEP-004, DEP-005, DEP-006, TST-009, TST-010, CAT-021, CAT-022, SCR-030, SCR-032, ENG-092, WEB-007, WEB-011, WEB-013, WEB-016, OUT-010…015, OUT-020…022, WSH-002, WSH-003, WSH-010…014.
+Items: DAT-010…022, DAT-024 and ENG-092 (closed 2026-10-09 in the 03/04 round), DAT-026, DAT-027, API-002, API-005, API-007, API-010, API-014, API-015, DEP-001, DEP-002, DEP-004, DEP-005, DEP-006, TST-009, TST-010, CAT-021, CAT-022, SCR-030, SCR-032, WEB-007, WEB-011, WEB-013, WEB-016, OUT-010…015, OUT-020…022, WSH-002, WSH-003, WSH-010…014.
 Acceptance: `docker compose --profile sqlite up` serves the app; the same suites green on Postgres; builds persisted with run ids; policy versioned from the admin page; listing history and the scheduled refresh running with the status report; a user swaps a part and everything recomputes; the build guide downloads; the workshop list for 10 aircraft and 2 technicians is produced.
 
 ## M6 — Mode 3 and explanations

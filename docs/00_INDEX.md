@@ -13,8 +13,8 @@ remains, down to the function. Each area document ends with a checklist. An item
 | 00 | `00_INDEX.md` | this map and the checklist conventions | current |
 | 01 | `01_PRODUCT.md` | what Rotorforge is, users, modes, non-negotiables | current |
 | 02 | `02_ARCHITECTURE.md` | packages, data flow, stack, environments | engine built; service/web designed |
-| 03 | `03_ENGINE.md` | the engine package, function by function | built, tested |
-| 04 | `04_DATA_MODEL.md` | Pydantic schema (built) and database schema (designed) | schema built; DB designed |
+| 03 | `03_ENGINE.md` | the engine package, function by function | built, tested; every item closed in the 03/04 round (2026-10-09) |
+| 04 | `04_DATA_MODEL.md` | Pydantic schema and database schema | schema built; DB package built in the 03/04 round (see the doc for the test state) |
 | 05 | `05_PHYSICS.md` | equations, assumptions, fallbacks, validation | built, tested |
 | 06 | `06_CATALOGUE_INGESTION.md` | source policy, pipeline, extractors, validator, promote | built on samples; not yet run live |
 | 07 | `07_API.md` | FastAPI service, WebSocket for Mode 2, admin | designed |

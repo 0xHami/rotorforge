@@ -1,0 +1,8 @@
+{
+ "name": "3-inch trainer",
+ "requirement": {
+  "control_system": "radio_fpv",
+  "prop_size_in": 3,
+  "wind": "calm"
+ }
+}

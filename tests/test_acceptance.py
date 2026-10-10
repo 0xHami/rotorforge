@@ -74,8 +74,16 @@ def test_autonomous_model3_small_platform(engine):
 
 # --- the contractor's requests -----------------------------------------------------
 def test_autonomous_2kg_12km_refused_on_range_with_a_number(engine):
-    r = engine.build(RequirementSet(control_system="autonomous_onboard", payload_kg=2, range_km=12, wind="moderate"))
-    assert isinstance(r, Refusal) and r.constraint == "range"
+    # the contractor's request: on this fixture the engine either refuses on range with the possible number, or builds and
+    # shows the range-optimal speed it chose (ENG-033) with the range it reaches; it never returns a build short of 12 km
+    free = engine.build(RequirementSet(control_system="autonomous_onboard", payload_kg=2, range_km=12, wind="moderate"))
+    if isinstance(free, Build):
+        assert free.performance.cruise_speed_origin == "range-optimal" and free.performance.range_km >= 12
+    else:
+        assert free.constraint in ("range", "payload_and_range") and "km" in free.possible and free.nearest_feasible is not None
+    # the same cargo over 20 km is beyond every lifter in the catalogue: refused with a number and a nearest build
+    r = engine.build(RequirementSet(control_system="autonomous_onboard", payload_kg=2, range_km=20, wind="moderate", cruise_speed_kmh=25))
+    assert isinstance(r, Refusal) and r.constraint in ("range", "payload_and_range")
     assert "km" in r.possible and r.nearest_feasible is not None
 
 

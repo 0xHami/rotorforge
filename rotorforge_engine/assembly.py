@@ -12,7 +12,7 @@ import numpy as np
 
 from .catalog.store import Catalogue
 from .electrical import hardware_mass_g
-from .geometry import Geometry, frame_fits, geometry_for
+from .geometry import CGItem, CGResult, Geometry, estimate_cg, frame_fits, geometry_for
 from .physics import (Aircraft, MotorModel, PackModel, PropModel, RotorUnit, default_ir_mohm,
                       drag_area_m2, match_table)
 from .physics.propeller import calibrate_from_table
@@ -101,6 +101,15 @@ class Assembled:
     motor_max_current_a: float
     notes: list[str]
     uncertainties: dict[str, float]  # input name -> relative 1-sigma
+    cg: CGResult | None = None  # longitudinal CG from the policy placement rules (ENG-041)
+
+
+# Rotor units are expensive to build (table matching, coefficient calibration) and identical for the same
+# motor, propeller, voltage, density and fallback policy; the search asks for the same ones thousands of
+# times (ENG-103). Keyed on object identity; every entry also holds references to its motor and propeller so
+# their ids cannot be recycled by a later object while the entry lives, which keeps the key sound.
+_ROTOR_CACHE: dict[tuple, tuple[RotorUnit, dict[str, float], list[str], object, object]] = {}
+_ROTOR_CACHE_MAX = 50000
 
 
 def _fm_for(policy: Policy, d_in: float) -> float:
@@ -120,6 +129,21 @@ def _prov_unc(cat: Catalogue, comp: ComponentBase, field_name: str, policy: Poli
 
 
 def build_rotor_unit(cat: Catalogue, motor: Motor, prop: Propeller, v_pack: float, policy: Policy, rho: float) -> tuple[RotorUnit, dict[str, float], list[str]]:
+    """Rotor unit for this motor + prop at this voltage and density; cached per identical inputs (ENG-103)."""
+    key = (id(motor), id(prop), round(v_pack, 3), round(rho, 5), policy.electrical_efficiency_fallback,
+           policy.fallback_uncertainty, tuple(tuple(p) for p in policy.figure_of_merit_by_diameter))
+    hit = _ROTOR_CACHE.get(key)
+    if hit is not None and hit[3] is motor and hit[4] is prop:
+        ru, unc, notes, _, _ = hit
+        return ru, dict(unc), list(notes)
+    if len(_ROTOR_CACHE) >= _ROTOR_CACHE_MAX:
+        _ROTOR_CACHE.clear()
+    ru, unc, notes = _build_rotor_unit(cat, motor, prop, v_pack, policy, rho)
+    _ROTOR_CACHE[key] = (ru, dict(unc), list(notes), motor, prop)
+    return ru, unc, notes
+
+
+def _build_rotor_unit(cat: Catalogue, motor: Motor, prop: Propeller, v_pack: float, policy: Policy, rho: float) -> tuple[RotorUnit, dict[str, float], list[str]]:
     notes: list[str] = []
     unc: dict[str, float] = {}
     mm = MotorModel(kv=motor.kv, rm_ohm=motor.rm_ohm, io_a=motor.io_a, max_current_a=motor.max_current_a,
@@ -225,8 +249,9 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
             mt.append(MassItem(item=f"{sel.esc_units} x ESC {sel.esc.name if sel.esc else ''}", mass_g=escs_g, provenance="spec"))
             if sel.fc:
                 mt.append(MassItem(item=f"flight controller {sel.fc.name}", mass_g=sel.fc.mass_g or 0.0, provenance="spec"))
-        if sel.powertrain is None and sel.prop is not None:
-            mt.append(MassItem(item=f"{n} x propeller {prop.name}", mass_g=(prop.mass_g_each or prop.mass_g or 0.0) * n, provenance="spec"))
+        mt.append(MassItem(item=f"{n} x propeller {prop.name}", mass_g=(prop.mass_g_each or prop.mass_g or 0.0) * n, provenance="spec"))
+    if sel.powertrain and sel.powertrain.prop is None:  # integrated unit sold without a propeller: the catalogue prop is added (ENG-063)
+        mt.append(MassItem(item=f"{n} x propeller {prop.name}", mass_g=(prop.mass_g_each or prop.mass_g or 0.0) * n, provenance="spec"))
     if sel.powertrain and sel.fc:
         mt.append(MassItem(item=f"flight controller {sel.fc.name}", mass_g=sel.fc.mass_g or 0.0, provenance="spec"))
     mt.append(MassItem(item=f"{sel.packs_parallel} x battery {bat.name}", mass_g=(bat.mass_g or 0.0) * sel.packs_parallel, provenance="spec"))
@@ -267,5 +292,36 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
     mmc = motor_max_current(motor, prop, pack.v_nom)
     if mmc is None:
         notes.append("motor maximum current unknown: ESC headroom cannot be verified")
+    cg = cg_for(sel, geo, policy, bat_mass_g=(bat.mass_g or 0.0) * sel.packs_parallel, cargo_g=req.payload_kg * 1000.0,
+                fibre_mass_g=fibre_mass, hw_mass_g=hw, centred_mass_g=frame_mass + motors_g + escs_g + ((prop.mass_g_each or prop.mass_g or 0.0) * n if not sel.powertrain else 0.0)
+                + ((sel.fc.mass_g or 0.0) if (sel.fc and not sel.stack) else 0.0))
     return Assembled(sel, ac, geo, mt, ru.table and "table" or ("model" if (ru.prop.ct0 and ru.prop.cp0 and ru.motor.has_dc_model) else "fallback"),
-                     mmc or 0.0, notes, unc)
+                     mmc or 0.0, notes, unc, cg)
+
+
+_FORWARD_ROLES = ("compute", "camera", "cam_down", "cam_fwd", "vtx", "dev_vtx", "dev_camera", "rangefinder", "optical_flow")
+
+
+def cg_for(sel: Selection, geo: Geometry, policy: Policy, bat_mass_g: float, cargo_g: float, fibre_mass_g: float,
+           hw_mass_g: float, centred_mass_g: float) -> CGResult:
+    """Longitudinal CG from the policy placement rules (ENG-041).
+
+    Assumes the motor circle, frame, ESCs, propellers, flight controller and hardware are symmetric about the
+    centre; the pack, cargo, spool and forward avionics sit at the policy fractions of half the wheelbase. The
+    fibre pays out and the cargo is released by the end of the mission; the canister and airborne unit stay.
+    """
+    half = geo.wheelbase_mm / 2.0
+    items = [CGItem("airframe", centred_mass_g + hw_mass_g, 0.0),
+             CGItem("pack", bat_mass_g, policy.pack_position_fraction * half)]
+    if cargo_g > 0:
+        items.append(CGItem("cargo", cargo_g, policy.cargo_position_fraction * half, True, False))
+    for role, comp in sel.avionics.items():
+        m = comp.mass_g or 0.0
+        if isinstance(comp, FibreKit):
+            canister = max(0.0, comp.spool_mass_g - fibre_mass_g) + (comp.airborne_unit_mass_g or 0.0)
+            items.append(CGItem("fibre", fibre_mass_g, policy.spool_position_fraction * half, True, False))
+            items.append(CGItem("spool canister + airborne unit", canister, policy.spool_position_fraction * half))
+            continue
+        x = policy.compute_position_fraction * half if role in _FORWARD_ROLES else 0.0
+        items.append(CGItem(role, m, x))
+    return estimate_cg(geo.wheelbase_mm, items, policy.cg_envelope_fraction)

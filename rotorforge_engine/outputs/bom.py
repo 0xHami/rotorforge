@@ -53,6 +53,7 @@ def bom(build: Build, quantity: int, sp: SparesPolicy | None = None) -> tuple[li
     sp = sp or SparesPolicy()
     lines: list[BomLine] = []
     n_packs, pack_note = packs_needed(build, sp)
+    life_packs = build.performance.packs_over_life  # ENG-133: packs consumed over the design life at the datasheet cycle life
     for p in build.parts:
         spares = 0.0
         note = ""
@@ -60,8 +61,18 @@ def bom(build: Build, quantity: int, sp: SparesPolicy | None = None) -> tuple[li
             spares = p.quantity * sp.prop_sets_per_aircraft
             note = f"{sp.prop_sets_per_aircraft:g} spare set(s) per aircraft (user policy)"
         elif p.role == "battery":
-            spares = (n_packs - 1) + sp.extra_packs_per_aircraft
+            rotation = (n_packs - 1) + sp.extra_packs_per_aircraft
+            spares = rotation
             note = pack_note
+            if life_packs:
+                over_life = life_packs * p.quantity - p.quantity  # replacements beyond the first set over the airframe's life
+                if over_life > spares:
+                    spares = over_life
+                    note += f"; {build.performance.design_life_flights} flights at a cycle life of {build.performance.pack_cycle_life} consume {life_packs} pack(s) per slot over the airframe's life"
+                else:
+                    note += f"; the {life_packs} pack(s) the design life consumes are covered by the rotation"
+            elif build.performance.design_life_flights:
+                note += "; pack cycle life not published, packs over the design life not counted"
         elif p.role in sp.other_spares:
             spares = sp.other_spares[p.role]
             note = "user-set spares"
@@ -81,4 +92,5 @@ def bom(build: Build, quantity: int, sp: SparesPolicy | None = None) -> tuple[li
         totals[b] = {"usd": sum(known), "unpriced": unknown}
     totals["quantity"] = quantity
     totals["packs_per_aircraft"] = n_packs + sp.extra_packs_per_aircraft
+    totals["packs_over_life"] = life_packs
     return lines, totals

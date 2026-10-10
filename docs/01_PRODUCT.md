@@ -44,8 +44,8 @@ Plus the contractor's seven requests and the refusals (see `13_TESTING.md`).
 ## Outputs the product must deliver for a build
 
 1. Parts list with store listings (three buckets: aircraft / pilot-or-ground kit / fleet).
-2. Mass table, performance (hover, cruise, range, climb, ceiling, landing voltage, max payload).
-3. Compatibility proofs, field against field.
+2. Mass table, performance (hover, cruise at the user's or the range-optimal speed, range, climb, ceiling, landing voltage, max payload, tip Mach, footprint, centre of gravity, packs consumed over the design life).
+3. Compatibility proofs, field against field (24 interfaces, including handset, goggles, charger, regulator, cargo bay and landing gear).
 4. Confidence score with a breakdown and an English explanation.
 5. Wiring list and diagram; placement and CG drawing; 3D labelled visual.
 6. Firmware parameter set; build guide with bench and first-flight steps.
@@ -64,8 +64,9 @@ Margins also follow the **design lifetime and mission profile**: how many flight
 airframe must survive, whether the pack is reused, how much of the mission is hovering,
 whether it ends in a precision landing, and the gust it must push through. A single-flight
 transit aircraft is held to per-flight heat, take-off authority and cruise authority; a
-reusable aircraft that hovers in gusts is held to the full set. Every derived value and its
-origin is on the result.
+reusable aircraft that hovers in gusts is held to the full set. Motor heat follows the ambient
+temperature and, for reusable airframes, a cumulative heat model. Every derived value and its
+origin is on the result, and every result carries a run id that reproduces it.
 
 ## Non-negotiables (from DECISIONS.md)
 

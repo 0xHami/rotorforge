@@ -50,6 +50,41 @@ RELIABLE_CLASSES = {
 }
 
 
+class AccessRoute(str, Enum):
+    """How the source is actually reached (17_ACQUISITION §17.3)."""
+
+    API = "api"
+    STRUCTURED = "structured"  # sitemap, Shopify products.json, JSON-LD
+    HTTP = "http"
+    BROWSER = "browser"  # undetected-chromedriver session
+    MANUAL_CAPTURE = "manual_capture"  # a person saved the page; URL recorded
+
+
+class CostClass(str, Enum):
+    """Anything but FREE is flagged in the access and cost register (owner's instruction: pay for reliability, flag it)."""
+
+    FREE = "free"
+    ACCOUNT_REQUIRED = "account_required"
+    MEMBERSHIP = "membership"
+    PAID_API = "paid_api"
+    PAID_DATA = "paid_data"
+    PAID_PROXY = "paid_proxy"
+
+
+class Terms(str, Enum):
+    PERMITS = "permits"
+    SILENT = "silent"
+    API_ONLY = "api_only"
+    PROHIBITS_AUTOMATION = "prohibits_automation"
+    UNKNOWN = "unknown"  # no bulk fetch until read
+
+
+class RobotsState(str, Enum):
+    ALLOWED = "allowed"
+    DISALLOWED = "disallowed"
+    NONE = "none"  # no robots.txt
+
+
 class Source(BaseModel):
     """One published document / page / dataset."""
 
@@ -61,6 +96,17 @@ class Source(BaseModel):
     retrieved_at: date
     title: str | None = None
     note: str | None = None
+    # --- access and cost register (DAT-025; decided in docs/SOURCES.md, enforced by rotorforge_scrape.access) ---
+    access: AccessRoute | None = Field(None, description="Route used to reach this source.")
+    cost: CostClass = Field(CostClass.FREE, description="Cost class; anything but 'free' is flagged.")
+    cost_note: str | None = Field(None, description="The publisher's own price basis, never an invented figure.")
+    terms: Terms = Field(Terms.UNKNOWN, description="What the publisher's terms say about automated access.")
+    robots: RobotsState | None = Field(None, description="robots.txt verdict for our user agent at the last check.")
+    robots_override: dict | None = Field(None, description="The owner's recorded exception: {by, date, reason}; absent = obey robots.")
+
+    @property
+    def is_paid(self) -> bool:
+        return self.cost != CostClass.FREE
 
 
 class FieldProvenance(BaseModel):

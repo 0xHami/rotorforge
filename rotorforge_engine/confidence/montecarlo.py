@@ -3,15 +3,29 @@
 Each uncertain input is sampled around its nominal value with the 1-sigma given by its
 provenance (or the policy fallback for estimated figures). Performance is re-derived to
 first order for every sample (fast, vectorised), the per-check pass fractions are
-reported, and the inputs whose deviations best separate failing from passing samples
-are named as the dominant ones. The LLM writes English from this; it never changes it.
+reported, each check's distance from its limit in standard deviations is reported
+(ENG-112), and the inputs whose deviations best separate failing from passing samples
+are named as the dominant ones. Thrust and power errors of the rotor unit are sampled
+with the policy correlation (ENG-111): a unit that makes less thrust than published
+usually also draws more power. The LLM writes English from this; it never changes it.
 """
 from __future__ import annotations
+
+import math
 
 import numpy as np
 
 from ..policy import Policy
 from ..schema import ConfidenceBreakdown
+
+
+def _sigma_margin(values: np.ndarray, limit: float, upper_is_pass: bool) -> float:
+    """(nominal distance to the limit) / (spread of the sampled value); positive = on the passing side."""
+    sd = float(values.std())
+    if sd < 1e-12:
+        return float("inf") if ((values.mean() >= limit) == upper_is_pass) else float("-inf")
+    d = (float(values.mean()) - limit) / sd
+    return d if upper_is_pass else -d
 
 
 def evaluate(
@@ -27,14 +41,19 @@ def evaluate(
     uncertainties keys (relative 1-sigma): thrust, power, capacity, hardware_mass, frame_mass, cd_a, avionics_w
     requirements keys: min_twr, endurance_min (optional), range_km (optional), min_climb_ms,
                        hover_current_fraction_max, sub_250 (optional, 1/0), auw_g (nominal), max_duty (optional)
+    The seed makes the result reproducible for a given run (ENG-121).
     """
     rng = np.random.default_rng(seed)
     n = policy.monte_carlo_samples
     u = {k: float(v) for k, v in uncertainties.items()}
     g = lambda key, default: rng.normal(1.0, u.get(key, default), n)  # noqa: E731
 
-    thrust = g("thrust", policy.fallback_uncertainty)
-    power = g("power", policy.fallback_uncertainty)
+    # correlated thrust / power errors of the rotor unit (ENG-111)
+    corr = max(-1.0, min(1.0, policy.thrust_power_correlation))
+    z1 = rng.standard_normal(n)
+    z2 = rng.standard_normal(n)
+    thrust = 1.0 + u.get("thrust", policy.fallback_uncertainty) * z1
+    power = 1.0 + u.get("power", policy.fallback_uncertainty) * (corr * z1 + math.sqrt(max(0.0, 1.0 - corr * corr)) * z2)
     capacity = g("capacity", 0.05)
     pol_mass = g("hardware_mass", policy.fallback_uncertainty)  # applies to the policy-estimated share of AUW
     cda = g("cd_a", 0.30)
@@ -56,21 +75,30 @@ def evaluate(
     auw = requirements.get("auw_g", 0.0) * mass_factor
 
     checks: dict[str, np.ndarray] = {"thrust_to_weight": twr >= requirements["min_twr"]}
+    margins: dict[str, float] = {"thrust_to_weight": _sigma_margin(twr, requirements["min_twr"], True)}
     if requirements.get("min_cruise_authority") and nominal.get("cruise_authority"):
         ds = nominal.get("cruise_drag_share", 0.3)
         req_thrust_factor = (1.0 - ds) * mass_factor + ds * cda  # weight part moves with mass, drag part with CdA
-        checks["cruise_authority"] = nominal["cruise_authority"] * thrust / req_thrust_factor >= requirements["min_cruise_authority"]
+        ca = nominal["cruise_authority"] * thrust / req_thrust_factor
+        checks["cruise_authority"] = ca >= requirements["min_cruise_authority"]
+        margins["cruise_authority"] = _sigma_margin(ca, requirements["min_cruise_authority"], True)
     if requirements.get("endurance_min"):
         checks["endurance"] = hover_min >= requirements["endurance_min"]
+        margins["endurance"] = _sigma_margin(hover_min, requirements["endurance_min"], True)
     if requirements.get("range_km"):
         checks["range"] = range_km >= requirements["range_km"]
+        margins["range"] = _sigma_margin(range_km, requirements["range_km"], True)
     checks["climb"] = climb >= requirements["min_climb_ms"]
+    margins["climb"] = _sigma_margin(climb, requirements["min_climb_ms"], True)
     checks["motor_thermal"] = hover_frac <= requirements["hover_current_fraction_max"]
+    margins["motor_thermal"] = _sigma_margin(hover_frac, requirements["hover_current_fraction_max"], False)
     if requirements.get("sub_250"):
         checks["sub_250g"] = auw < 250.0
+        margins["sub_250g"] = _sigma_margin(auw, 250.0, False)
     if requirements.get("max_duty") and nominal.get("hover_duty"):
         duty = nominal["hover_duty"] * np.sqrt(mass_factor) / thrust**0.5
         checks["throttle_headroom"] = duty <= requirements["max_duty"]
+        margins["throttle_headroom"] = _sigma_margin(duty, requirements["max_duty"], False)
 
     all_pass = np.ones(n, dtype=bool)
     for arr in checks.values():
@@ -89,8 +117,10 @@ def evaluate(
         sep.sort(reverse=True)
         dominant = [k for d, k in sep if d > 0.2][:3]
 
+    finite = {k: (round(v, 2) if math.isfinite(v) else (99.0 if v > 0 else -99.0)) for k, v in margins.items()}
     return ConfidenceBreakdown(
         score=score, samples=n, pass_fraction_by_check=pass_by, dominant_inputs=dominant,
         inputs_uncertainty={k: u.get(k, policy.fallback_uncertainty) for k in ("thrust", "power", "capacity", "hardware_mass", "cd_a", "avionics_w")},
         flagged=score < policy.confidence_flag_below, refused=score < policy.confidence_refuse_below,
+        sigma_margin_by_check=finite, thrust_power_correlation=corr,
     )

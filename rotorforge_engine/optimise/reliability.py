@@ -2,7 +2,9 @@
 
 Inputs (DECISIONS.md §4): completeness of the manufacturer's own published data,
 independent test coverage, aggregated store ratings and review volume, warranty or
-support presence, sourcing depth. Margin-to-limits is applied at build level.
+support presence, sourcing depth, price stability from the listing history (ENG-092),
+minus the owner's recorded field failure reports (ENG-091). The weights live in the policy
+(`reliability_weights`). Margin-to-limits is applied at build level.
 """
 from __future__ import annotations
 
@@ -32,6 +34,7 @@ KEY_FIELDS: dict[Category, list[str]] = {
     Category.GPS: ["constellations", "has_compass", "interface", "mass_g"],
     Category.RELEASE: ["rated_load_kg", "stall_current_a", "mass_g"],
     Category.PDB: ["cont_current_a", "cells_max", "bec", "mass_g"],
+    Category.REGULATOR: ["input_v_min", "input_v_max", "output_v", "cont_current_a", "mass_g"],
 }
 
 
@@ -49,7 +52,28 @@ def data_completeness(c: ComponentBase, cat: Catalogue) -> float:
     return present / len(keys)
 
 
+def failure_penalty(c: ComponentBase, cat: Catalogue, policy: Policy) -> float:
+    """Deduction for owner-recorded field failures (ENG-091): count x penalty, capped. Not a failure rate."""
+    reports = cat.failure_reports.get(c.id, [])
+    n = sum(r.count for r in reports)
+    return min(policy.failure_report_penalty_max, policy.failure_report_penalty * n) if n else 0.0
+
+
 def reliability_index(c: ComponentBase, cat: Catalogue, policy: Policy) -> tuple[float, dict[str, float]]:
+    """Reliability index and its parts; memoised on the catalogue for the policy inputs it depends on (ENG-103)."""
+    key = (id(c), policy.min_us_seller_bonus, policy.failure_report_penalty, policy.failure_report_penalty_max,
+           tuple(sorted(policy.reliability_weights.items())))
+    cache = getattr(cat, "_rel_cache", None)
+    if cache is not None and key in cache:
+        score, parts = cache[key]
+        return score, dict(parts)
+    score, parts = _reliability_index(c, cat, policy)
+    if cache is not None:
+        cache[key] = (score, dict(parts))
+    return score, parts
+
+
+def _reliability_index(c: ComponentBase, cat: Catalogue, policy: Policy) -> tuple[float, dict[str, float]]:
     s = cat.summary(c.id)
     parts: dict[str, float] = {}
     parts["data_completeness"] = data_completeness(c, cat)
@@ -61,10 +85,13 @@ def reliability_index(c: ComponentBase, cat: Catalogue, policy: Policy) -> tuple
         depth = min(1.0, depth + policy.min_us_seller_bonus)
     parts["sourcing_depth"] = depth
     parts["support"] = 1.0 if (c.warranty_months or 0) >= 6 else (0.5 if c.datasheet_url else 0.0)
-    weights = {"data_completeness": 0.35, "independent_tests": 0.15, "store_rating": 0.15,
-               "review_volume": 0.10, "sourcing_depth": 0.15, "support": 0.10}
-    score = sum(parts[k] * w for k, w in weights.items())
+    parts["price_stability"] = s.price_stability if s.price_stability is not None else 0.5  # neutral without history
+    score = sum(parts.get(k, 0.0) * w for k, w in policy.reliability_weights.items())
     if c.source_conflict:
         score *= 0.5
         parts["source_conflict_penalty"] = 0.5
+    pen = failure_penalty(c, cat, policy)
+    if pen:
+        parts["failure_report_penalty"] = pen
+        score = max(0.0, score - pen)
     return score, parts

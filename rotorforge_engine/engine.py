@@ -3,27 +3,62 @@
     engine = Engine(catalogue, policy)
     result = engine.build(requirements)        -> Build | Refusal
     env    = engine.feasibility(requirements)  -> Feasibility (works on partial inputs)
+    again  = engine.reevaluate(build, {"battery": "RF-BAT-..."})  -> Build | Refusal (ENG-123)
+
+Every result carries run metadata (ENG-121): the same request on the same catalogue and policy
+gives the same run_id, the same Monte Carlo seed and therefore the same numbers.
 """
 from __future__ import annotations
 
+import hashlib
 import math
+from dataclasses import replace
 
+from .version import __version__
+from .assembly import Selection
 from .catalog.store import Catalogue
-from .optimise import Candidate, enumerate_candidates, rank
-from .physics import air_density, hover_state
+from .optimise import AvionicsPlan, Candidate, enumerate_candidates, evaluate, rank
+from .physics import ALTITUDE_SOLVER_CAP_M, CLIMB_SOLVER_CAP_MS, air_density, display_clamped, hover_state, packs_over_life
 from .policy import Policy
-from .schema import (Build, BuildSummary, Category, ControlSystem, Feasibility, MarginsUsed, MissionClass, Objective,
-                     Part, Performance, ProofState, Refusal, RequirementSet)
+from .schema import (Build, BuildSummary, Category, ControlSystem, Feasibility, Layout, MarginsUsed, MissionClass,
+                     Objective, Part, Performance, ProofState, Refusal, RequirementSet, RunMeta)
 
 
-def _summary(c: Candidate) -> BuildSummary:
+def _summary(c: Candidate, why_not: str | None = None) -> BuildSummary:
     s = c.sel
     return BuildSummary(
         layout=s.layout, prop_in=s.prop.diameter_in, cells=s.battery.cells, rotors=s.rotors,
-        motor=(s.powertrain.name if s.powertrain else s.motor.name), battery=s.battery.name,
+        motor=(s.powertrain.name if s.powertrain else s.motor.name), battery=s.battery.name + (f" x{s.packs_parallel}" if s.packs_parallel > 1 else ""),
         auw_g=c.asm.aircraft.takeoff_mass_g, hover_min=c.mission.hover_min if math.isfinite(c.mission.hover_min) else 0.0, range_km=c.mission.range_km,
         twr_derated=c.twr_derated, cost_aircraft_usd=c.cost_aircraft, confidence=c.confidence.score, reliability=c.reliability,
+        score_terms=dict(c.score_terms), why_not_chosen=why_not, selection=_selection_dict(c),
     )
+
+
+def _selection_dict(c: Candidate) -> dict:
+    """Everything needed to rebuild the candidate without a search (ENG-123)."""
+    s = c.sel
+    roles: dict[str, str] = {}
+    if s.powertrain:
+        roles["powertrain"] = s.powertrain.id
+    else:
+        roles["motor"] = s.motor.id
+        if s.stack:
+            roles["stack"] = s.stack.id
+        else:
+            roles["esc"] = s.esc.id
+            roles["flight_controller"] = s.fc.id
+    if s.powertrain and s.fc:
+        roles["flight_controller"] = s.fc.id
+    roles["propeller"] = s.prop.id
+    roles["battery"] = s.battery.id
+    if s.frame:
+        roles["frame"] = s.frame.id
+    return {"layout": s.layout, "rotors": s.rotors, "packs_parallel": s.packs_parallel, "esc_units": s.esc_units,
+            "roles": roles, "avionics": {r: c_.id for r, c_ in s.avionics.items()}, "ground_kit": {r: c_.id for r, c_ in s.ground_kit.items()},
+            "fleet": {r: c_.id for r, c_ in s.fleet.items()},
+            "frame_spec": None if s.frame else {"arms": s.frame_spec.arms, "wheelbase_mm": s.frame_spec.wheelbase_mm, "max_prop_in": s.frame_spec.max_prop_in,
+                                               "motor_mount_patterns": s.frame_spec.motor_mount_patterns, "mass_g": s.frame_spec.mass_g} if s.frame_spec else None}
 
 
 def _firmware(req: RequirementSet, c: Candidate) -> str:
@@ -34,17 +69,55 @@ def _firmware(req: RequirementSet, c: Candidate) -> str:
     return "betaflight" if ("betaflight" in fw or not fw) else fw[0]
 
 
+def _why_not(best: Candidate, alt: Candidate, objective: Objective) -> str:
+    """The terms on which the chosen build beat this alternative (ENG-122)."""
+    if objective == Objective.CHEAP:
+        if alt.score_terms.get("below_reliability_floor"):
+            return "below the reliability floor for the cheap objective"
+        return f"costs ${alt.cost_aircraft:,.0f} against ${best.cost_aircraft:,.0f}"
+    diffs = []
+    for k in ("reliability", "confidence", "cost", "performance_margin", "hover_band"):
+        d = best.score_terms.get(k, 0.0) - alt.score_terms.get(k, 0.0)
+        if d > 1e-6:
+            diffs.append((d, k))
+    diffs.sort(reverse=True)
+    labels = {"reliability": f"reliability {alt.reliability:.2f} vs {best.reliability:.2f}", "confidence": f"confidence {alt.confidence.score*100:.0f} % vs {best.confidence.score*100:.0f} %",
+              "cost": f"cost ${alt.cost_aircraft:,.0f} vs ${best.cost_aircraft:,.0f}", "performance_margin": "less margin over the mission",
+              "hover_band": "hover throttle further from the preferred band"}
+    return "; ".join(labels[k] for _, k in diffs[:2]) or "equal score; ranked lower by order"
+
+
 class Engine:
     def __init__(self, catalogue: Catalogue, policy: Policy | None = None) -> None:
         self.cat = catalogue
         self.policy = policy or Policy()
+
+    # ------------------------------------------------------------------ run identity (ENG-121)
+    def run_meta(self, req: RequirementSet, pol: Policy) -> RunMeta:
+        """Deterministic run id from the request, the effective policy, the catalogue and the engine version."""
+        ph, ch = pol.hash(), self.cat.hash()
+        digest = hashlib.sha256((req.model_dump_json() + ph + ch + __version__).encode()).hexdigest()
+        return RunMeta(run_id=digest[:12], engine_version=__version__, policy_hash=ph, catalogue_hash=ch, seed=int(digest[:8], 16) % (2**31 - 1))
 
     # ------------------------------------------------------------------ build
     def effective_policy(self, req: RequirementSet) -> Policy:
         """The policy for this build: the chosen margin profile, then the user's overrides. Raises ValueError on bad overrides."""
         return self.policy.effective(req.margin_profile.value, req.margin_overrides)
 
-    def build(self, req: RequirementSet, alternatives: int = 4) -> Build | Refusal:
+    def _pins(self, req: RequirementSet) -> list[str]:
+        """What the user pinned, named in a refusal's what_to_relax (ENG-106)."""
+        pins = []
+        if req.cells:
+            pins.append(f"cells (pinned to {req.cells}S)")
+        if req.prop_size_in:
+            pins.append(f"prop_size_in (pinned to {req.prop_size_in:g} in)")
+        if req.layout != Layout.AUTO:
+            pins.append(f"layout (pinned to {req.layout.value})")
+        return pins
+
+    def build(self, req: RequirementSet, alternatives: int | None = None, max_candidates: int | None = None) -> Build | Refusal:
+        """Best build for the request, or a refusal with numbers. `alternatives` and `max_candidates` are the
+        caller's knobs (ENG-107); the policy supplies the default number of alternatives."""
         missing = req.missing_fields()
         if missing:
             return Refusal(constraint="inputs", asked="a build", possible="nothing until these are filled",
@@ -54,35 +127,56 @@ class Engine:
         except ValueError as e:
             return Refusal(constraint="inputs", asked=f"margin overrides {req.margin_overrides}", possible="adjustable values inside their limits",
                            reason=str(e), what_to_relax=["margin_overrides"], missing_fields=[])
+        n_alts = alternatives if alternatives is not None else pol.alternatives_default
+        meta = self.run_meta(req, pol)
         margins = MarginsUsed(**self.policy.margins_used(req.margin_profile.value, req.margin_overrides))
-        cands, skipped = enumerate_candidates(self.cat, pol, req)
+        cands, skipped = enumerate_candidates(self.cat, pol, req, max_candidates=max_candidates, seed=meta.seed)
         ranked = rank(cands, pol, req.objective, req.mission_class.value, req.endurance_min, req.range_km)
         if not ranked:
             r = self._refuse(req, cands, skipped, pol)
             if cands:
                 margins.derived = cands[0].derived
             r.margins = margins
+            r.run = meta
             r.passes_under_profile = self._passes_under(req, r, pol)
             if r.passes_under_profile:
                 r.what_to_relax = [f"margin profile: the nearest build passes under '{r.passes_under_profile}'"] + r.what_to_relax
+            r.what_to_relax += [p for p in self._pins(req) if p not in r.what_to_relax]
             return r
         best = ranked[0]
-        seen = {best.key}
-        alts = []
-        for c in ranked[1:]:
-            if c.key in seen:
-                continue
-            seen.add(c.key)
-            alts.append(_summary(c))
-            if len(alts) >= alternatives:
-                break
-        b = self._to_build(req, best, alts, pol)
+        alts = self._alternatives(ranked, best, n_alts, req.objective)
+        b = self._to_build(req, best, alts, pol, meta)
         margins.derived = best.derived
         b.margins = margins
         if margins.differs():
             b.warnings.insert(0, f"built with the '{margins.profile}' margin profile" + (" and user overrides" if margins.overrides else "")
                               + ": " + ", ".join(f"{k} {v[1]} (default {v[0]})" for k, v in margins.differs().items()))
         return b
+
+    def _alternatives(self, ranked: list[Candidate], best: Candidate, n: int, objective: Objective) -> list[BuildSummary]:
+        """Up to n alternatives, distinct in layout / prop / cells / packs. Diversity rule (ENG-104): the best build of the
+        other layout and the cheapest feasible build are always included when they exist and differ from the best."""
+        seen = {best.key}
+        chosen: list[Candidate] = []
+
+        def take(c: Candidate) -> None:
+            if c.key not in seen:
+                seen.add(c.key)
+                chosen.append(c)
+
+        other = next((c for c in ranked if c.sel.layout != best.sel.layout), None)
+        if other is not None:
+            take(other)
+        cheapest = min(ranked, key=lambda c: c.cost_aircraft)
+        if cheapest is not best:
+            take(cheapest)
+        for c in ranked[1:]:
+            if len(chosen) >= n:
+                break
+            take(c)
+        chosen = chosen[:max(n, len([c for c in chosen if c is other or c is cheapest]))]
+        chosen.sort(key=lambda c: c.score, reverse=True)
+        return [_summary(c, _why_not(best, c, objective)) for c in chosen]
 
     def _passes_under(self, req: RequirementSet, r: Refusal, pol: Policy) -> str | None:
         """Re-run the search under the less conservative profiles; name the first that yields a build."""
@@ -99,7 +193,74 @@ class Engine:
                 return name
         return None
 
-    def _to_build(self, req: RequirementSet, c: Candidate, alts: list[BuildSummary], pol: Policy | None = None) -> Build:
+    # ------------------------------------------------------------------ reevaluate (ENG-123)
+    def reevaluate(self, build: Build, swaps: dict[str, str], req: RequirementSet | None = None) -> Build | Refusal:
+        """Swap parts by role (component ids from the catalogue) and recompute everything without a search.
+
+        Roles: motor, propeller, battery, esc, flight_controller, stack, powertrain, frame, or any avionics /
+        ground-kit / fleet role in the build. Assumes the build carries its selection and requirement (every
+        Engine.build result does). A swap that breaks the physics or a proof comes back as a Refusal.
+        """
+        if build.selection is None or (req is None and build.requirement is None):
+            raise ValueError("this build carries no selection / requirement; it cannot be re-evaluated")
+        req = req or RequirementSet.model_validate(build.requirement)
+        pol = self.effective_policy(req)
+        sel = self._selection_from(build.selection, swaps)
+        meta = self.run_meta(req.model_copy(update={"margin_overrides": {**req.margin_overrides, "__swaps__": str(sorted(swaps.items()))}}), pol) if swaps else self.run_meta(req, pol)
+        plan = AvionicsPlan(aircraft=dict(sel.avionics), ground_kit=dict(sel.ground_kit))
+        c = evaluate(self.cat, pol, req, sel, plan, seed=meta.seed)
+        margins = MarginsUsed(**self.policy.margins_used(req.margin_profile.value, req.margin_overrides))
+        margins.derived = c.derived
+        if not c.feasible:
+            fails = c.failing()
+            k = next((k for k in c.checks if not k.ok), None)
+            r = Refusal(constraint=fails[0] if fails else "unknown", asked=k.asked if k else "the swapped parts", possible=k.got if k else "see the proofs",
+                        reason="the swapped parts do not meet: " + ", ".join(fails), nearest_feasible=_summary(c),
+                        what_to_relax=["swap back or choose another part for: " + ", ".join(swaps)], margins=margins, run=meta)
+            return r
+        rank([c], pol, req.objective, req.mission_class.value, req.endurance_min, req.range_km)
+        b = self._to_build(req, c, [], pol, meta)
+        b.margins = margins
+        b.warnings.insert(0, "re-evaluated with swapped parts: " + ", ".join(f"{k} -> {v}" for k, v in swaps.items()))
+        return b
+
+    def _selection_from(self, sd: dict, swaps: dict[str, str]) -> Selection:
+        roles = dict(sd["roles"])
+        av = dict(sd.get("avionics", {}))
+        gk = dict(sd.get("ground_kit", {}))
+        fl = dict(sd.get("fleet", {}))
+        for role, cid in swaps.items():
+            if cid not in self.cat.components:
+                raise ValueError(f"unknown component id {cid}")
+            if role in roles or role in ("motor", "propeller", "battery", "esc", "flight_controller", "stack", "powertrain", "frame"):
+                roles[role] = cid
+            elif role in gk:
+                gk[role] = cid
+            elif role in fl:
+                fl[role] = cid
+            else:
+                av[role] = cid
+        get = self.cat.get
+        motor = get(roles["motor"]) if "motor" in roles else None
+        pt = get(roles["powertrain"]) if "powertrain" in roles else None
+        stack = get(roles["stack"]) if "stack" in roles else None
+        esc = get(roles["esc"]) if "esc" in roles else None
+        fc = get(roles["flight_controller"]) if "flight_controller" in roles else None
+        frame = get(roles["frame"]) if "frame" in roles and roles["frame"] in self.cat.components else None
+        layout = sd["layout"]
+        if roles["propeller"] in self.cat.components:
+            prop = get(roles["propeller"])
+        elif pt is not None and pt.prop is not None and pt.prop.id == roles["propeller"]:
+            prop = pt.prop  # the propeller bundled with an integrated powertrain is not a catalogue component of its own
+        else:
+            raise ValueError(f"unknown component id {roles['propeller']}")
+        return Selection(layout=layout, rotors=sd["rotors"], motor=motor if pt is None else None, prop=prop, battery=get(roles["battery"]),
+                         esc=esc if stack is None else None, fc=fc if stack is None else None, stack=stack, powertrain=pt, frame=frame,
+                         avionics={r: get(i) for r, i in av.items()}, ground_kit={r: get(i) for r, i in gk.items()}, fleet={r: get(i) for r, i in fl.items()},
+                         packs_parallel=sd.get("packs_parallel", 1))
+
+    # ------------------------------------------------------------------ result assembly
+    def _to_build(self, req: RequirementSet, c: Candidate, alts: list[BuildSummary], pol: Policy | None = None, meta: RunMeta | None = None) -> Build:
         pol = pol or self.policy
         cat, s = self.cat, c.sel
         rho = air_density(req.altitude_m, req.temperature_c)
@@ -109,9 +270,11 @@ class Engine:
         def part(role: str, comp, qty: float, bucket: str = "aircraft", why: str | None = None) -> None:
             price = cat.unit_price(comp.id)
             summ = cat.summary(comp.id)
+            best = cat.best_listing(comp.id)
             parts.append(Part(role=role, component_id=comp.id, name=comp.name, quantity=qty, unit_price_usd=price,
                               line_usd=(price * qty) if price is not None else None, store=summ.best_store, url=summ.best_listing_url,
-                              reliability=c.part_reliability.get(role), bucket=bucket, why=why))
+                              reliability=c.part_reliability.get(role), bucket=bucket, why=why,
+                              price_retrieved_at=best.retrieved_at.isoformat() if best else None, price_stale=bool(best.stale) if best else False))
 
         if s.frame:
             part("frame", s.frame, 1, why=f"{s.frame.arms} arms, {s.frame.wheelbase_mm:.0f} mm, takes {s.frame.max_prop_in:g} in")
@@ -121,7 +284,9 @@ class Engine:
                               reliability=pol.frame_spec_reliability,
                               why=f"specification only: motor pattern {', '.join(fs.motor_mount_patterns) or 'see motor'}; estimated {fs.mass_g:.0f} g"))
         if s.powertrain:
-            part("powertrain", s.powertrain, s.rotors, why="integrated motor + ESC unit")
+            part("powertrain", s.powertrain, s.rotors, why="integrated motor + ESC unit" + ("" if s.powertrain.prop else " (propeller chosen from the catalogue)"))
+            if s.fc:
+                part("flight_controller", s.fc, 1, why=", ".join(s.fc.firmware_support) or None)
         else:
             part("motor", s.motor, s.rotors, why=f"{s.motor.kv:g} KV, {s.battery.cells}S, {s.prop.diameter_in:g} in")
             if s.stack:
@@ -131,7 +296,7 @@ class Engine:
                 part("flight_controller", s.fc, 1, why=", ".join(s.fc.firmware_support) or None)
         if not (s.powertrain and s.powertrain.prop is not None):
             part("propeller", s.prop, s.rotors / max(s.prop.units_per_pack, 1), why=f"{s.prop.diameter_in:g} x {s.prop.pitch_in:g} x {s.prop.blades}")
-        part("battery", s.battery, s.packs_parallel, why=f"{s.battery.cells}S {s.battery.capacity_mah:.0f} mAh {s.battery.chemistry}")
+        part("battery", s.battery, s.packs_parallel, why=f"{s.battery.cells}S {s.battery.capacity_mah:.0f} mAh {s.battery.chemistry}" + (" x2 in parallel" if s.packs_parallel > 1 else ""))
         for role, comp in s.avionics.items():
             part(role, comp, 1)
         for role, comp in s.ground_kit.items():
@@ -141,25 +306,44 @@ class Engine:
 
         ac = c.asm.aircraft
         tmax_n, _ = ac.rotor.max_thrust_n(rho, ac.pack.v_nom)
+        climb_disp, climb_clamped = display_clamped(c.climb_ms, CLIMB_SOLVER_CAP_MS, pol.climb_display_cap_ms, "m/s")
+        ceil_disp, ceil_clamped = display_clamped(c.ceiling_m, ALTITUDE_SOLVER_CAP_M, pol.ceiling_display_cap_m, "m", 0)
+        folded = None
+        if s.frame and s.frame.folding and s.frame.folded_dims:
+            folded = [s.frame.folded_dims.l_mm, s.frame.folded_dims.w_mm, s.frame.folded_dims.h_mm]
+        life_packs = packs_over_life(req.design_life_flights, s.battery.cycle_life)
+        notes = [f"propulsion figures from: {c.asm.rotor_source}",
+                 f"thrust derate {pol.thrust_derate:g}; thrust-to-weight floor {pol.min_twr(req.wind.value):g} in {req.wind.value} wind"] + hs.notes + list(c.speed_notes)
+        if climb_clamped or ceil_clamped:
+            notes.append("climb and/or ceiling sit on the solver's bound and are shown as '> cap'")
+        if req.design_life_flights and life_packs is None:
+            notes.append("pack cycle life not published: packs over the design life cannot be counted")
+        elif life_packs:
+            notes.append(f"{req.design_life_flights} flights at the datasheet cycle life of {s.battery.cycle_life} (assumed at the mission depth of discharge) consume {life_packs} pack(s)")
+        if c.asm.cg is not None and not c.asm.cg.inside:
+            notes += c.asm.cg.notes
         perf = Performance(
             auw_g=ac.takeoff_mass_g, empty_g=ac.empty_mass_g, cargo_g=ac.cargo_g, rotors=s.rotors, prop_in=s.prop.diameter_in,
             cells=s.battery.cells, pack_v_nom=ac.pack.v_nom, hover_thrust_per_rotor_g=hs.thrust_per_rotor_n / 9.80665 * 1000.0,
             hover_throttle_fraction=(hs.thrust_per_rotor_n / (tmax_n * pol.thrust_derate)) if tmax_n else 0.0,
-            hover_current_a=hs.pack_current_a, hover_power_w=hs.pack_w, hover_min=c.mission.hover_min,
-            cruise_speed_kmh=req.cruise_speed_kmh or pol.cruise_speed_kmh_default[req.mission_class.value],
+            hover_current_a=hs.pack_current_a, hover_power_w=hs.pack_w, motor_max_current_a=c.asm.motor_max_current_a or None, hover_min=c.mission.hover_min,
+            cruise_speed_kmh=c.cruise_speed_ms * 3.6, cruise_speed_origin=c.cruise_speed_origin,
             cruise_power_w=c.mission.cruise_power_w, cruise_min=c.mission.cruise_min, range_km=c.mission.range_km,
-            twr_derated=c.twr_derated, twr_published=c.twr_published, climb_rate_ms=c.climb_ms, landing_cell_v=c.mission.landing_cell_v,
-            max_payload_g=max(0.0, c.max_payload_g), ceiling_m=c.ceiling_m, cruise_authority=c.cruise_authority, mission_minutes=c.mission_minutes,
+            twr_derated=c.twr_derated, twr_published=c.twr_published, climb_rate_ms=c.climb_ms, climb_rate_display=climb_disp, climb_rate_clamped=climb_clamped,
+            landing_cell_v=c.mission.landing_cell_v, max_payload_g=max(0.0, c.max_payload_g), ceiling_m=c.ceiling_m, ceiling_display=ceil_disp, ceiling_clamped=ceil_clamped,
+            cruise_authority=c.cruise_authority, mission_minutes=c.mission_minutes,
             design_life_flights=req.design_life_flights, wheelbase_mm=c.asm.geometry.wheelbase_mm,
-            tip_clearance_mm=c.asm.geometry.tip_clearance_mm, pack_wh=ac.pack.energy_wh,
-            efficiency_g_per_w=ac.takeoff_mass_g / max(hs.pack_w, 1e-9),
-            notes=[f"propulsion figures from: {c.asm.rotor_source}", f"thrust derate {pol.thrust_derate:g}; thrust-to-weight floor {pol.min_twr(req.wind.value):g} in {req.wind.value} wind"] + hs.notes,
+            tip_clearance_mm=c.asm.geometry.tip_clearance_mm, overall_diameter_mm=c.asm.geometry.footprint_mm, footprint_folded_mm=folded,
+            tip_mach=c.tip_mach, cg_offset_mm_full=c.asm.cg.x_takeoff_mm if c.asm.cg else None, cg_offset_mm_empty=c.asm.cg.x_end_mm if c.asm.cg else None,
+            packs_over_life=life_packs, pack_cycle_life=s.battery.cycle_life, pack_wh=ac.pack.energy_wh,
+            efficiency_g_per_w=ac.takeoff_mass_g / max(hs.pack_w, 1e-9), notes=notes,
         )
         return Build(
             layout=s.layout, parts=parts, mass_table=c.asm.mass_table, performance=perf, proofs=c.proofs,
-            requirement_checks=[{"check": k.name, "ok": k.ok, "asked": k.asked, "got": k.got} for k in c.checks],
+            requirement_checks=[{"check": k.name, "ok": k.ok, "asked": k.asked, "got": k.got, "margin": round(k.margin, 4)} for k in c.checks],
             cost_aircraft_usd=c.cost_aircraft, cost_ground_kit_usd=c.cost_ground, cost_fleet_usd=c.cost_fleet,
             confidence=c.confidence, warnings=c.warnings, alternatives=alts, firmware=_firmware(req, c),
+            run=meta, requirement=req.model_dump(mode="json"), selection=_selection_dict(c), score_terms=dict(c.score_terms),
         )
 
     # ------------------------------------------------------------------ refusal
@@ -249,7 +433,8 @@ class Engine:
         except ValueError as e:
             env.notes.append(f"margin overrides rejected: {e}")
             return env
-        cands, skipped = enumerate_candidates(self.cat, pol, probe)
+        env.run = self.run_meta(probe, pol)
+        cands, skipped = enumerate_candidates(self.cat, pol, probe, seed=env.run.seed)
         if not cands:
             env.notes += sorted(set(skipped))[:5]
             return env

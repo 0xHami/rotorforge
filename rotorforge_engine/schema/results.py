@@ -36,6 +36,8 @@ class Part(BaseModel):
     reliability: float | None = None
     bucket: str = "aircraft"  # aircraft | ground_kit | fleet
     why: str | None = None
+    price_retrieved_at: str | None = None  # ISO date of the listing behind unit_price_usd (WEB-020)
+    price_stale: bool = False
 
 
 class MassItem(BaseModel):
@@ -56,22 +58,35 @@ class Performance(BaseModel):
     hover_throttle_fraction: float  # of derated max thrust
     hover_current_a: float  # total pack current at hover, avionics included
     hover_power_w: float
+    motor_max_current_a: float | None = None  # per motor at full throttle on this prop and voltage (wiring runs, ENG-055)
     hover_min: float  # endurance at hover to the reserve
     cruise_speed_kmh: float
+    cruise_speed_origin: str | None = None  # "user" | "range-optimal" | "class default"
     cruise_power_w: float
     cruise_min: float
     range_km: float
     twr_derated: float
     twr_published: float
     climb_rate_ms: float
+    climb_rate_display: str | None = None  # "> 30 m/s" when the solver sits on its cap (ENG-029)
+    climb_rate_clamped: bool = False
     landing_cell_v: float
     max_payload_g: float  # extra cargo liftable at the required TWR, at this battery
     ceiling_m: float | None = None
+    ceiling_display: str | None = None  # "> 6000 m" when clamped (ENG-029)
+    ceiling_clamped: bool = False
     cruise_authority: float | None = None  # derated max thrust over the thrust needed at cruise airspeed + gust
     mission_minutes: float | None = None  # estimated time in the air for the mission as specified
     design_life_flights: int | None = None
     wheelbase_mm: float
     tip_clearance_mm: float
+    overall_diameter_mm: float | None = None  # motor circle plus one propeller: the unfolded footprint (ENG-043)
+    footprint_folded_mm: list[float] | None = None  # [l, w, h] when the frame folds and the manufacturer states it (ENG-043)
+    tip_mach: float | None = None  # propeller tip Mach at full throttle (ENG-034)
+    cg_offset_mm_full: float | None = None  # longitudinal CG offset from the motor-circle centre at take-off (ENG-041)
+    cg_offset_mm_empty: float | None = None  # ... with the spool paid out and the cargo released
+    packs_over_life: int | None = None  # packs consumed over design_life_flights at the datasheet cycle life (ENG-133)
+    pack_cycle_life: int | None = None
     pack_wh: float
     efficiency_g_per_w: float
     notes: list[str] = Field(default_factory=list)
@@ -85,6 +100,8 @@ class ConfidenceBreakdown(BaseModel):
     inputs_uncertainty: dict[str, float]  # relative 1-sigma used per input
     flagged: bool
     refused: bool
+    sigma_margin_by_check: dict[str, float] = Field(default_factory=dict, description="How far each check's nominal value sits from its limit, in standard deviations of the sampled value (ENG-112).")
+    thrust_power_correlation: float = 0.0
 
 
 class MarginsUsed(BaseModel):
@@ -100,6 +117,16 @@ class MarginsUsed(BaseModel):
         return {k: (self.defaults.get(k), v) for k, v in self.values.items() if self.defaults.get(k) != v}
 
 
+class RunMeta(BaseModel):
+    """Reproducibility: the same inputs on the same catalogue and policy give the same run_id (ENG-121)."""
+
+    run_id: str
+    engine_version: str
+    policy_hash: str
+    catalogue_hash: str
+    seed: int
+
+
 class Build(BaseModel):
     ok: bool = True
     layout: str
@@ -107,7 +134,7 @@ class Build(BaseModel):
     mass_table: list[MassItem]
     performance: Performance
     proofs: list[Proof]
-    requirement_checks: list[dict]
+    requirement_checks: list[dict]  # {check, ok, asked, got, margin}: margin = how far above (+) or below (-) the limit, as a fraction (ENG-035)
     cost_aircraft_usd: float
     cost_ground_kit_usd: float = 0.0
     cost_fleet_usd: float = 0.0
@@ -116,6 +143,10 @@ class Build(BaseModel):
     alternatives: list["BuildSummary"] = Field(default_factory=list)
     firmware: str | None = None
     margins: MarginsUsed | None = None
+    run: RunMeta | None = None
+    requirement: dict | None = Field(None, description="The RequirementSet this build answers, serialised, so reevaluate and persistence need nothing else.")
+    selection: dict | None = Field(None, description="Component ids by role plus layout, rotors, packs_parallel, esc_units: enough to rebuild the candidate for Engine.reevaluate (ENG-123).")
+    score_terms: dict[str, float] = Field(default_factory=dict, description="The ranking terms of the chosen build (ENG-122).")
 
 
 class BuildSummary(BaseModel):
@@ -132,6 +163,9 @@ class BuildSummary(BaseModel):
     cost_aircraft_usd: float
     confidence: float
     reliability: float
+    score_terms: dict[str, float] = Field(default_factory=dict, description="The ranking terms of this alternative (ENG-122).")
+    why_not_chosen: str | None = Field(None, description="The terms on which the chosen build beat this one (ENG-122).")
+    selection: dict | None = None
 
 
 class Refusal(BaseModel):
@@ -147,6 +181,7 @@ class Refusal(BaseModel):
     missing_fields: list[str] = Field(default_factory=list)
     margins: MarginsUsed | None = None
     passes_under_profile: str | None = Field(None, description="A less conservative margin profile under which the nearest build passes, if any.")
+    run: RunMeta | None = None
 
 
 class Feasibility(BaseModel):
@@ -160,3 +195,4 @@ class Feasibility(BaseModel):
     feasible_prop_sizes_in: list[float] = Field(default_factory=list)
     missing_fields: list[str] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
+    run: RunMeta | None = None

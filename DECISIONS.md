@@ -190,3 +190,40 @@ engine is built from. Every entry here was decided in conversation with Hamed Ko
   deployment and admin move to M5. Testing standard: pytest for everything; the web UI is
   tested with Playwright through `pytest-playwright`; endpoints may be smoke-checked with
   curl; acquisition tests run on saved pages with no network.
+- 2026-10-09, 03/04 development round (owner-directed; all 37 open engine items and the
+  database package built):
+  - **Cruise speed defaults to the range-optimal speed** (policy `optimise_cruise_speed`,
+    scan `cruise_speed_search_kmh`) when the user leaves it blank; the class default remains
+    the fallback and the result names the origin of the speed. Consequence on the fixture: the
+    contractor's "autonomous 2 kg over 12 km" request, refused at the 25 km/h class default,
+    builds at 45 km/h; the acceptance test records both outcomes.
+  - **Return leg empty is opt-in** (`return_empty`, default off): the cargo is assumed to come
+    back unless the user says it is released at the far end.
+  - **Search breadth is policy, never a hidden cap**: `search_beam_per_class` and
+    `search_batteries_per_cells` replace milestone 1's hard-coded six batteries; 0 means
+    exhaustive. Every propeller class is still searched; a candidate budget passed by a caller
+    is reported in the refusal's reasons when it bites.
+  - New component category `regulator`; the engine adds one for any load the pack and the
+    board rails cannot feed (ENG-054). Chargers enter the fleet bucket per build and are proved
+    against the pack (ENG-073). Receiver–handset, goggles–video, cargo–bay/gear, regulator,
+    tip Mach, CG and GPS placement are proved (ENG-071…075, 034, 041, 042).
+  - **Tip Mach and CG are WARN proofs, never FAIL**: compressibility is a loss, and placement
+    is the builder's to change; the CG proof states the pack shift that would centre it.
+  - Reliability weights live in the policy (`reliability_weights`, sum 1) and now include price
+    stability from the listing history; owner-recorded field failure reports deduct a capped
+    penalty (`failure_report_penalty`). Still no invented failure rates.
+  - Motor heat: the allowed hover fraction is derated with ambient above 25 °C and, for reusable
+    airframes, bounded by a first-order cumulative heat model next to the per-flight curve and the
+    profile cap; the binding one is named on every result.
+  - Every result carries `RunMeta` (run id, engine version, policy hash, catalogue hash, seed):
+    the same request on the same catalogue and policy reproduces the same numbers. Builds carry
+    their requirement and selection so `Engine.reevaluate` swaps parts without a search.
+  - Alternatives always include the best build of the other layout and the cheapest feasible
+    build when they exist; each says why it was not chosen.
+  - The policy table carries a version and changelog and validates its defaults so a reloaded
+    copy hashes identically; `catalog_data/policy/default.json` is at version 2 and a test fails
+    when it drifts from the code defaults.
+  - The database package `rotorforge_db/` (SQLAlchemy 2 async + Alembic, SQLite and Postgres)
+    was pulled forward from M5 and built in the same round; the engine still imports nothing
+    from it. Builds store the requirement and result JSON with the run id; the six reference
+    aircraft live as requirement profiles under `catalog_data/profiles/`.

@@ -1,15 +1,17 @@
 """Compatibility proofs: every interface compared field against field.
 
-A missing figure yields UNVERIFIED, never a silent pass (DECISIONS.md §5).
+A missing figure yields UNVERIFIED, never a silent pass (DECISIONS.md §5). Interfaces 1-16 are
+the milestone-1 set; 17-24 were added in the 03/04 round (tip Mach, CG, cargo bay and gear,
+regulators, receiver-handset, goggles-video, charger-pack, GPS placement).
 """
 from __future__ import annotations
 
 from ..assembly import Assembled
-from ..electrical import (bec_check, connector_check, esc_check, motor_outputs_check,
-                          pack_discharge_check, uart_check)
+from ..electrical import (bec_check, board_becs, connector_check, esc_check, loads_of, motor_outputs_check,
+                          pack_discharge_check, rail_assignment, uart_check)
 from ..physics import hover_state
 from ..policy import Policy
-from ..schema import (VTX, Camera, Category, ControlSystem, FibreKit, Proof, ProofState,
+from ..schema import (VTX, Camera, Category, ControlSystem, FibreKit, Proof, ProofState, Receiver, Regulator,
                       Release, RequirementSet)
 
 
@@ -26,7 +28,16 @@ def _unverified(interface: str, req: str | None, chosen: str | None) -> Proof:
               "Cannot verify", "a figure is missing from the catalogue; check by hand before ordering")
 
 
-def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float) -> list[Proof]:
+def _systems_shown(g) -> set[str]:
+    systems = {s.lower() for s in (getattr(g, "video_systems", None) or [])}
+    if not systems and getattr(g, "protocol", None):
+        systems = {g.protocol.lower()}
+    return systems
+
+
+def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_mach: tuple[float, str] | None = None) -> list[Proof]:
+    """All interface proofs for an assembled candidate. `tip_mach` (mach, source) is passed in when the caller
+    already computed it (ENG-034); otherwise it is computed here from the rotor unit at the request's temperature."""
     sel = asm.sel
     motor, prop, bat = sel.motor_spec, sel.prop, sel.battery
     esc, fc = sel.esc_spec, sel.fc_spec
@@ -147,13 +158,13 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float) -> l
     out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if (c.ok and "cannot" not in c.margin) else (ProofState.UNVERIFIED if "cannot" in c.margin else ProofState.FAIL),
                   "Rated for the current" if c.ok and "cannot" not in c.margin else ("Cannot verify" if "cannot" in c.margin else "Connector under-rated"), c.margin))
 
-    # 10 hover current against the motor's continuous rating (thermal)
+    # 10 hover current against the motor's continuous rating (thermal; the policy carries the derived fraction, ENG-030/132)
     if motor.max_current_a:
         frac = hs.pack_current_a / sel.rotors / motor.max_current_a
         ok = frac <= policy.hover_current_fraction_max
         out.append(_p("Hover current to motor rating", f"hover {hs.pack_current_a / sel.rotors:.1f} A per motor",
                       f"motor max {motor.max_current_a:.0f} A continuous", ProofState.OK if ok else ProofState.FAIL,
-                      "Cool at hover" if ok else "Motor runs hot at hover", f"{frac*100:.0f} % of the rating, policy limit {policy.hover_current_fraction_max*100:.0f} %"))
+                      "Cool at hover" if ok else "Motor runs hot at hover", f"{frac*100:.0f} % of the rating, allowed {policy.hover_current_fraction_max*100:.0f} % (derived for this mission and ambient)"))
 
     # 11 control system vs firmware
     if fc is not None:
@@ -174,25 +185,39 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float) -> l
 
     # 12 avionics interfaces
     av = sel.avionics
-    vtx = av.get("vtx")
+    gk = sel.ground_kit
+    for vtx_role, cam_role, ant_role, gog_role in (("vtx", "camera", "antenna", "goggles"), ("dev_vtx", "dev_camera", "dev_antenna", "dev_goggles")):
+        vtx = av.get(vtx_role)
+        cam = av.get(cam_role)
+        ant = av.get(ant_role)
+        if isinstance(vtx, VTX) and isinstance(cam, Camera):
+            ok = (vtx.system == cam.system) or (vtx.system == "analog" and cam.system == "analog")
+            out.append(_p("Camera to video transmitter", f"camera {cam.system}", f"VTX {vtx.system}",
+                          ProofState.OK if ok else ProofState.FAIL, "Same video system" if ok else "Different video systems"))
+        if isinstance(vtx, VTX) and ant is not None:
+            ok = _norm(ant.connector).split("90")[0] == _norm(vtx.antenna_connector or "").split("90")[0] if vtx.antenna_connector else None
+            if ok is None:
+                out.append(_unverified("Antenna to video transmitter", ant.connector, None))
+            else:
+                out.append(_p("Antenna to video transmitter", f"antenna {ant.connector}", f"VTX {vtx.antenna_connector}",
+                              ProofState.OK if ok else ProofState.FAIL, "Same fitting" if ok else "Different fitting"))
+        if isinstance(vtx, VTX):
+            if vtx.cells_max is not None:
+                ok = bat.cells <= vtx.cells_max
+                out.append(_p("Video transmitter to battery", f"VTX rated to {vtx.cells_max}S", f"battery {bat.cells}S",
+                              ProofState.OK if ok else ProofState.WARN, "Can run from the pack" if ok else "Needs a regulated rail"))
+            # 18 goggles to video system (ENG-072)
+            gog = gk.get(gog_role)
+            if gog is not None:
+                shown = _systems_shown(gog)
+                if not shown:
+                    out.append(_unverified("Goggles to video system", f"{vtx.system} video", gog.name))
+                else:
+                    ok = vtx.system.lower() in shown
+                    out.append(_p("Goggles to video system", f"{vtx.system} video from {vtx.name}", f"{gog.name} shows {', '.join(sorted(shown))}",
+                                  ProofState.OK if ok else ProofState.FAIL, "Goggles show this video system" if ok else "Goggles cannot show this video system"))
     cam = av.get("camera")
-    ant = av.get("antenna")
-    if isinstance(vtx, VTX) and isinstance(cam, Camera):
-        ok = (vtx.system == cam.system) or (vtx.system == "analog" and cam.system == "analog")
-        out.append(_p("Camera to video transmitter", f"camera {cam.system}", f"VTX {vtx.system}",
-                      ProofState.OK if ok else ProofState.FAIL, "Same video system" if ok else "Different video systems"))
-    if isinstance(vtx, VTX) and ant is not None:
-        ok = _norm(ant.connector).split("90")[0] == _norm(vtx.antenna_connector or "").split("90")[0] if vtx.antenna_connector else None
-        if ok is None:
-            out.append(_unverified("Antenna to video transmitter", ant.connector, None))
-        else:
-            out.append(_p("Antenna to video transmitter", f"antenna {ant.connector}", f"VTX {vtx.antenna_connector}",
-                          ProofState.OK if ok else ProofState.FAIL, "Same fitting" if ok else "Different fitting"))
-    if isinstance(vtx, VTX):
-        if vtx.cells_max is not None:
-            ok = bat.cells <= vtx.cells_max
-            out.append(_p("Video transmitter to battery", f"VTX rated to {vtx.cells_max}S", f"battery {bat.cells}S",
-                          ProofState.OK if ok else ProofState.WARN, "Can run from the pack" if ok else "Needs a regulated rail"))
+    vtx = av.get("vtx")
     kit = av.get("fibre_kit")
     if isinstance(kit, FibreKit):
         if isinstance(cam, Camera):
@@ -208,6 +233,17 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float) -> l
         ok = kit.length_m / 1000.0 >= need_km
         out.append(_p("Fibre length to mission", f"{need_km:g} km", f"{kit.length_m/1000:g} km spool",
                       ProofState.OK if ok else ProofState.FAIL, "Long enough" if ok else "Spool too short"))
+        # 18b monitor to the ground unit's video output (ENG-072)
+        mon = gk.get("monitor")
+        if mon is not None:
+            outs = {o.lower() for o in kit.ground_video_out}
+            shown = _systems_shown(mon)
+            if not outs or not shown:
+                out.append(_unverified("Monitor to fibre ground unit", ", ".join(kit.ground_video_out) or None, mon.name))
+            else:
+                ok = bool(outs & shown)
+                out.append(_p("Monitor to fibre ground unit", f"ground unit outputs {', '.join(sorted(outs))}", f"{mon.name} shows {', '.join(sorted(shown))}",
+                              ProofState.OK if ok else ProofState.FAIL, "Monitor takes the ground unit's video" if ok else "No common video format"))
     rel = av.get("release")
     if isinstance(rel, Release) and req.payload_kg > 0:
         ok = rel.rated_load_kg >= req.payload_kg
@@ -215,7 +251,7 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float) -> l
                       ProofState.OK if ok else ProofState.FAIL, "Rated above the cargo" if ok else "Under-rated for the cargo"))
     comp = av.get("compute")
     if comp is not None:
-        cams = [c for r, c in av.items() if isinstance(c, Camera) and r != "camera"]
+        cams = [c for r, c in av.items() if isinstance(c, Camera) and r not in ("camera", "dev_camera")]
         csi = getattr(comp, "csi_ports", None)
         need_csi = sum(1 for c in cams if (c.interface or "").upper() in ("MIPI", "CSI", "MIPI-CSI"))
         if csi is not None:
@@ -225,32 +261,58 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float) -> l
         else:
             out.append(_unverified("Cameras to onboard computer", f"{need_csi} MIPI cameras", None))
 
-    # 13 regulated rails: only loads whose input range excludes the pack voltage need a BEC
-    v_pack = asm.aircraft.pack.v_nom
-    becs: list[tuple[float, float]] = []
-    for c in (esc, fc, av.get("pdb")):
-        for b in (getattr(c, "bec", None) or []):
-            becs.append((b.voltage_v, b.current_a))
-    rails: dict[float, float] = {}
-    for role, c in av.items():
-        pw = getattr(c, "power_w", None) or getattr(c, "power_w_typ", None)
-        vmin, vmax = getattr(c, "input_v_min", None), getattr(c, "input_v_max", None)
-        cmax = getattr(c, "cells_max", None)
-        if not pw:
-            continue
-        direct = (vmin is not None and vmax is not None and vmin <= v_pack <= vmax) or (cmax is not None and bat.cells <= cmax)
-        if direct or (vmin is None and cmax is None):
-            continue
-        usable = [bv for bv, _ in becs if (vmin is None or bv >= vmin - 0.3) and (vmax is None or bv <= vmax + 0.3)]
-        if usable:
-            v = max(usable)
-            rails[v] = rails.get(v, 0.0) + pw
+    # 17 receiver to radio handset: protocol and band (ENG-071)
+    rx = av.get("receiver")
+    radio = gk.get("radio")
+    if isinstance(rx, Receiver) and radio is not None:
+        if not radio.protocol:
+            out.append(_unverified("Receiver to radio handset", f"{rx.protocol} on {rx.band_mhz:g} MHz", radio.name))
+        elif radio.protocol.lower() != rx.protocol.lower():
+            out.append(_p("Receiver to radio handset", f"receiver {rx.protocol} {rx.band_mhz:g} MHz", f"handset {radio.protocol}",
+                          ProofState.FAIL, "Different link protocols", "the handset cannot bind to this receiver"))
         else:
-            out.append(_p(f"Power for {role}", f"{c.name} needs {vmin:g}-{vmax:g} V", f"pack {v_pack:.1f} V, BEC rails {', '.join(f'{b:g} V' for b, _ in becs) or 'none'}",
-                          ProofState.WARN, "Needs its own regulator", "add a regulator in this component's input range"))
+            bands = getattr(radio, "bands_mhz", None) or []
+            if not bands:
+                out.append(_p("Receiver to radio handset", f"receiver {rx.protocol} {rx.band_mhz:g} MHz", f"handset {radio.protocol}, bands not in catalogue",
+                              ProofState.UNVERIFIED, "Protocol matches; band cannot be verified", "confirm the handset transmits on the receiver's band"))
+            else:
+                ok = any(abs(b - rx.band_mhz) / max(rx.band_mhz, 1e-9) < 0.05 for b in bands)
+                out.append(_p("Receiver to radio handset", f"receiver {rx.protocol} {rx.band_mhz:g} MHz", f"handset {radio.protocol} on {', '.join(f'{b:g}' for b in bands)} MHz",
+                              ProofState.OK if ok else ProofState.FAIL, "Same protocol and band" if ok else "Handset does not transmit on the receiver's band"))
+
+    # 13 regulated rails: loads whose input range excludes the pack voltage need a BEC or a regulator (ENG-054)
+    v_pack = asm.aircraft.pack.v_nom
+    v_full = bat.cells * (bat.v_max_per_cell or 4.2)
+    becs = board_becs(esc, fc, av.get("pdb"))
+    regs = {role: c for role, c in av.items() if isinstance(c, Regulator)}
+    becs += [(r.output_v, r.cont_current_a) for r in regs.values()]
+    rails, _served, unmet = rail_assignment(loads_of(av), becs, v_pack, bat.cells)
+    for ld in unmet:
+        out.append(_p(f"Power for {ld.role}", f"{ld.name} needs {ld.input_v_min:g}-{ld.input_v_max:g} V" if ld.input_v_min is not None and ld.input_v_max is not None else f"{ld.name} input range",
+                      f"pack {v_pack:.1f} V, rails {', '.join(f'{b:g} V' for b, _ in becs) or 'none'}",
+                      ProofState.WARN, "Needs its own regulator", "no regulator in the catalogue fits; add one in this component's input range"))
     for c in bec_check(rails, becs, policy):
         out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if c.ok else ProofState.WARN,
                       "Rail can feed it" if c.ok else "Add a dedicated regulator for this rail", c.margin or None))
+    # 20 regulator to its load and to the pack (ENG-074)
+    for key, r in regs.items():
+        role = key.removeprefix("regulator_")
+        load = av.get(role)
+        if load is None:
+            continue
+        vmin, vmax = getattr(load, "input_v_min", None), getattr(load, "input_v_max", None)
+        pw = getattr(load, "power_w", None) or getattr(load, "power_w_typ", None) or 0.0
+        in_ok = r.input_v_min <= v_pack and r.input_v_max >= v_full
+        cur_ok = r.cont_current_a >= pw / r.output_v * (1.0 + policy.bec_headroom)
+        if vmin is None:
+            out.append(_unverified(f"Regulator to {role}", f"{load.name} input range", f"{r.output_v:g} V from {r.name}"))
+            continue
+        out_ok = vmin - 0.3 <= r.output_v <= (vmax or 1e9) + 0.3
+        ok = in_ok and out_ok and cur_ok
+        why = "Regulator feeds it" if ok else ("output outside the load's input range" if not out_ok else ("input range does not cover the pack" if not in_ok else "regulator current too low"))
+        out.append(_p(f"Regulator to {role}", f"{load.name} takes {vmin:g}-{vmax:g} V, {pw:g} W; pack {v_pack:.1f}-{v_full:.1f} V",
+                      f"{r.name}: in {r.input_v_min:g}-{r.input_v_max:g} V, out {r.output_v:g} V, {r.cont_current_a:g} A",
+                      ProofState.OK if ok else ProofState.FAIL, why, f"{r.cont_current_a / max(pw / r.output_v, 1e-9):.1f} x the load current"))
 
     # 14 serial ports
     if fc is not None:
@@ -285,4 +347,72 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float) -> l
         ok = asm.aircraft.takeoff_mass_g <= sel.frame.max_takeoff_mass_g
         out.append(_p("Frame takeoff mass rating", f"{asm.aircraft.takeoff_mass_g:.0f} g all-up", f"frame rated {sel.frame.max_takeoff_mass_g:.0f} g",
                       ProofState.OK if ok else ProofState.FAIL, "Inside the rating" if ok else "Over the frame's rating"))
+
+    # 19 cargo to the frame's payload bay and landing-gear height (ENG-042)
+    if req.cargo_dims is not None and req.payload_kg > 0:
+        cd = req.cargo_dims
+        if sel.frame is not None:
+            fr = sel.frame
+            if fr.payload_bay is not None:
+                bay = sorted([fr.payload_bay.l_mm, fr.payload_bay.w_mm, fr.payload_bay.h_mm])
+                box = sorted([cd.l_mm, cd.w_mm, cd.h_mm])
+                ok = all(b <= y + 1e-9 for b, y in zip(box, bay))
+                out.append(_p("Cargo to payload bay", f"cargo {cd.l_mm:g} x {cd.w_mm:g} x {cd.h_mm:g} mm",
+                              f"bay {fr.payload_bay.l_mm:g} x {fr.payload_bay.w_mm:g} x {fr.payload_bay.h_mm:g} mm",
+                              ProofState.OK if ok else ProofState.FAIL, "Cargo fits the bay" if ok else "Cargo does not fit the bay"))
+            else:
+                out.append(_unverified("Cargo to payload bay", f"cargo {cd.l_mm:g} x {cd.w_mm:g} x {cd.h_mm:g} mm", None))
+            if fr.landing_gear_height_mm is not None:
+                ok = cd.h_mm <= fr.landing_gear_height_mm
+                out.append(_p("Cargo height to landing gear", f"cargo {cd.h_mm:g} mm tall under the frame", f"landing gear {fr.landing_gear_height_mm:g} mm",
+                              ProofState.OK if ok else ProofState.FAIL, "Clears the ground" if ok else "Cargo would touch the ground",
+                              f"{fr.landing_gear_height_mm - cd.h_mm:.0f} mm clearance" if ok else "raise the gear or shorten the cargo"))
+            else:
+                out.append(_unverified("Cargo height to landing gear", f"cargo {cd.h_mm:g} mm tall", None))
+        else:
+            out.append(_p("Cargo height to landing gear", f"cargo {cd.h_mm:g} mm tall under the frame", "frame to be specified",
+                          ProofState.WARN, "Frame spec must provide the clearance",
+                          f"specify landing gear of at least {cd.h_mm:g} mm and a bay of {cd.l_mm:g} x {cd.w_mm:g} mm"))
+
+    # 21 propeller tip Mach at full throttle (ENG-034)
+    if tip_mach is None:
+        from ..physics import speed_of_sound_ms
+        tip_mach = asm.aircraft.rotor.tip_mach(rho, v_pack, speed_of_sound_ms(req.temperature_c))
+    mach, src = tip_mach
+    ok = mach <= policy.max_tip_mach
+    out.append(_p("Propeller tip speed", f"tip Mach under {policy.max_tip_mach:g} at full throttle", f"Mach {mach:.2f} ({src} rpm)",
+                  ProofState.OK if ok else ProofState.WARN, "Tips stay subsonic with margin" if ok else "Tips run into compressibility and noise",
+                  f"{policy.max_tip_mach - mach:+.2f} Mach to the limit"))
+
+    # 22 centre of gravity from placement (ENG-041)
+    if asm.cg is not None:
+        cg = asm.cg
+        out.append(_p("Centre of gravity", f"within +/-{cg.envelope_mm:.0f} mm of the motor-circle centre, spool full and paid out",
+                      f"{cg.x_takeoff_mm:+.0f} mm at take-off, {cg.x_end_mm:+.0f} mm at the end of the mission",
+                      ProofState.OK if cg.inside else ProofState.WARN, "Balanced with the policy placement" if cg.inside else "Move the pack to balance",
+                      None if cg.inside else f"shift the pack {cg.pack_shift_to_centre_mm:+.0f} mm (aft positive)"))
+
+    # 23 charger to pack (ENG-073)
+    ch = sel.fleet.get("charger")
+    if ch is not None:
+        cm = getattr(ch, "cells_max", None)
+        if cm is None:
+            out.append(_unverified("Charger to battery", f"{bat.cells}S {bat.connector or ''}", ch.name))
+        elif cm < bat.cells:
+            out.append(_p("Charger to battery", f"{bat.cells}S pack", f"{ch.name} charges up to {cm}S", ProofState.FAIL, "Charger cannot balance this pack"))
+        else:
+            conns = {x.split(" ")[0].upper() for x in (getattr(ch, "connectors", None) or [])}
+            fam = (bat.connector or "").split("/")[0].strip().split(" ")[0].upper()
+            if conns and fam:
+                ok = fam in conns
+                out.append(_p("Charger to battery", f"{bat.cells}S pack with {bat.connector}", f"{ch.name}: up to {cm}S, leads {', '.join(sorted(conns))}",
+                              ProofState.OK if ok else ProofState.WARN, "Charger takes the pack" if ok else "Adapter lead needed", None if ok else f"{fam} to {'/'.join(sorted(conns))} lead"))
+            else:
+                out.append(_p("Charger to battery", f"{bat.cells}S pack", f"{ch.name}: up to {cm}S", ProofState.OK, "Cell count covered", "connector lead not in catalogue; check the lead"))
+
+    # 24 GPS / compass placement (ENG-075)
+    gps = av.get("gps")
+    if gps is not None:
+        out.append(_p("GPS / compass placement", f"compass at least {policy.compass_standoff_mm:g} mm from pack leads and ESCs", gps.name,
+                      ProofState.WARN, "Mount on a mast", f"keep {policy.compass_standoff_mm:g} mm from the pack leads and ESCs; run the compass calibration after mounting"))
     return out

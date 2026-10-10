@@ -1,0 +1,10 @@
+{
+ "name": "fibre, AI ground station, 3 kg, 10 km",
+ "requirement": {
+  "control_system": "fibre_ai_ground",
+  "payload_kg": 3,
+  "range_km": 10,
+  "fibre_length_km": 10,
+  "wind": "moderate"
+ }
+}

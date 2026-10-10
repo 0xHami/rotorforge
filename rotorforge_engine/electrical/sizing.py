@@ -81,6 +81,70 @@ def connector_check(pack_connector: str | None, hover_current_a: float, max_tota
                            f"{limit - hover_current_a:.0f} A spare at hover" if ok else f"use {needed}")
 
 
+@dataclass
+class RailLoad:
+    """A continuous load and the input range it accepts (None = not in the catalogue)."""
+
+    role: str
+    name: str
+    power_w: float
+    input_v_min: float | None
+    input_v_max: float | None
+    cells_max: int | None
+
+
+def rail_assignment(loads: list[RailLoad], bec_outputs: list[tuple[float, float]], v_pack: float, cells: int,
+                    tolerance_v: float = 0.3) -> tuple[dict[float, float], list[RailLoad], list[RailLoad]]:
+    """Which loads run straight from the pack, which rail each other load uses, and which have no rail at all.
+
+    A load whose published input range (or cell rating) covers the pack voltage is fed directly. Otherwise it
+    takes the highest BEC/regulator output inside its range. Returns (rail watts by voltage, loads fed
+    directly or by a rail, loads with no usable supply). A load with no input data at all is treated as
+    direct and left to the proofs to flag as UNVERIFIED.
+    """
+    rails: dict[float, float] = {}
+    served: list[RailLoad] = []
+    unmet: list[RailLoad] = []
+    for ld in loads:
+        if ld.power_w <= 0:
+            continue
+        direct = (ld.input_v_min is not None and ld.input_v_max is not None and ld.input_v_min <= v_pack <= ld.input_v_max) or \
+                 (ld.cells_max is not None and cells <= ld.cells_max)
+        if direct or (ld.input_v_min is None and ld.cells_max is None):
+            served.append(ld)
+            continue
+        usable = [bv for bv, _ in bec_outputs if (ld.input_v_min is None or bv >= ld.input_v_min - tolerance_v) and (ld.input_v_max is None or bv <= ld.input_v_max + tolerance_v)]
+        if usable:
+            v = max(usable)
+            rails[v] = rails.get(v, 0.0) + ld.power_w
+            served.append(ld)
+        else:
+            unmet.append(ld)
+    return rails, served, unmet
+
+
+def loads_of(avionics: dict) -> list[RailLoad]:
+    """Continuous loads among the avionics with the input range each publishes; regulators are supplies, not loads."""
+    out: list[RailLoad] = []
+    for role, c in avionics.items():
+        if getattr(c, "category", None) is not None and getattr(c.category, "value", c.category) == "regulator":
+            continue
+        pw = getattr(c, "power_w", None) or getattr(c, "power_w_typ", None)
+        if not pw:
+            continue
+        out.append(RailLoad(role, c.name, float(pw), getattr(c, "input_v_min", None), getattr(c, "input_v_max", None), getattr(c, "cells_max", None)))
+    return out
+
+
+def board_becs(*boards) -> list[tuple[float, float]]:
+    """(volts, amps) of every BEC output on the given boards (ESC, flight controller, PDB); None entries are skipped."""
+    becs: list[tuple[float, float]] = []
+    for c in boards:
+        for b in (getattr(c, "bec", None) or []):
+            becs.append((b.voltage_v, b.current_a))
+    return becs
+
+
 def bec_check(rail_loads_w: dict[float, float], bec_outputs: list[tuple[float, float]], policy: Policy) -> list[ElectricalCheck]:
     """rail_loads_w: {voltage: watts}. bec_outputs: [(voltage, amps)]."""
     out = []

@@ -9,10 +9,17 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Policy(BaseModel):
+    # Defaults are validated so that Policy() and a reloaded copy hold identical values (30.0, not 30) and the same hash (ENG-121).
+    model_config = ConfigDict(validate_default=True)
+
+    # --- identity (ENG-002) -----------------------------------------------------------
+    version: int = Field(1, description="Policy version; bumped on every saved change so a result can name the table it was computed with.")
+    changelog: list[dict] = Field(default_factory=list, description="One entry per saved change: {version, date, who, change}.")
+
     # --- thrust and margins -----------------------------------------------------
     thrust_derate: float = Field(0.70, description="Usable fraction of published max thrust (bench, full throttle, still air).")
     min_twr_calm: float = Field(1.9, description="Minimum thrust-to-weight on derated thrust, calm wind.")
@@ -116,6 +123,44 @@ class Policy(BaseModel):
     )
     esc_headroom_single_flight: float = Field(0.05, description="ESC headroom for a single-flight aircraft, where cumulative heat damage is irrelevant.")
 
+    # --- motor heat (ENG-030, ENG-132) ---------------------------------------------------
+    motor_thermal_derate_per_10c: float = Field(0.05, description="Share of a motor's continuous current rating lost per 10 C of ambient above the rating reference.")
+    motor_rating_reference_c: float = Field(25.0, description="Ambient temperature at which motor continuous ratings are quoted.")
+    motor_thermal_time_constant_s: float = Field(600.0, description="First-order thermal time constant of a multirotor motor: how fast it approaches its steady temperature.")
+    motor_temp_rise_rated_c: float = Field(60.0, description="Steady-state winding temperature rise at the continuous current rating; the rise scales with current squared.")
+    motor_temp_rise_allowed_c: float = Field(45.0, description="Temperature rise a reusable airframe's motors may reach by the end of a flight; below the rated rise so windings last hundreds of flights.")
+
+    # --- geometry, display and placement (ENG-029, ENG-034, ENG-041, ENG-075) ------------
+    max_tip_mach: float = Field(0.60, description="Propeller tip Mach at full throttle above which compressibility losses and noise rise sharply; a WARN proof.")
+    climb_display_cap_ms: float = Field(30.0, description="Climb rates above this are reported as '> cap': the solver's figure is not meaningful there.")
+    ceiling_display_cap_m: float = Field(6000.0, description="Service ceilings above this are reported as '> cap'.")
+    cg_envelope_fraction: float = Field(0.10, description="Longitudinal centre of gravity must stay within this fraction of the wheelbase from the motor-circle centre, spool full and paid out.")
+    pack_position_fraction: float = Field(0.0, description="Pack position along the fuselage as a fraction of half the wheelbase (0 = centred, positive aft).")
+    cargo_position_fraction: float = Field(0.0, description="Cargo hook position as a fraction of half the wheelbase (0 = under the centre).")
+    spool_position_fraction: float = Field(0.35, description="Fibre spool position aft of the centre, as a fraction of half the wheelbase.")
+    compute_position_fraction: float = Field(-0.25, description="Onboard computer and forward avionics position, forward of the centre (negative), as a fraction of half the wheelbase; balances a spool.")
+    compass_standoff_mm: float = Field(80.0, description="Distance a GPS/compass should keep from pack leads and ESCs; given as guidance on a WARN proof.")
+
+    # --- search (ENG-033, ENG-105, ENG-107) ---------------------------------------------
+    optimise_cruise_speed: bool = Field(True, description="When the user leaves cruise speed blank, fly the speed that maximises range (the Glauert bowl minimum) instead of the class default.")
+    cruise_speed_search_kmh: list[float] = Field(default_factory=lambda: [20.0, 150.0, 5.0], description="[min, max, step] in km/h scanned for the range-optimal cruise speed.")
+    prop_pin_tolerance_small_in: float = Field(0.3, description="A pinned propeller size matches catalogue props within this many inches below the large-prop threshold.")
+    prop_pin_tolerance_large_in: float = Field(1.0, description="... and within this many inches at or above the threshold.")
+    prop_pin_large_threshold_in: float = Field(13.0, description="Propeller diameter from which the large pin tolerance applies.")
+    alternatives_default: int = Field(4, description="Alternatives returned next to the best build when the caller does not say.")
+    search_beam_per_class: int = Field(3, description="Motor + propeller combinations evaluated per layout and propeller diameter, ranked by published thrust per unit mass and then by the objective (ENG-103). Raise it for a wider search; 0 evaluates every combination. Not a cap on what can be built: every class is still searched.")
+    search_batteries_per_cells: int = Field(6, description="Distinct capacity classes tried per cell count, smallest first, best of each class by the objective (ENG-103). 0 tries every pack.")
+
+    # --- confidence and reliability inputs (ENG-111, ENG-091, ENG-092) ------------------
+    thrust_power_correlation: float = Field(-0.5, description="Correlation between a rotor unit's thrust error and its power error in the Monte Carlo: negative means a unit making less thrust than published also draws more power for the same thrust.")
+    failure_report_penalty: float = Field(0.10, description="Reliability index deducted per owner-recorded field failure report (catalogue failure_reports.json), up to failure_report_penalty_max.")
+    failure_report_penalty_max: float = Field(0.40, description="Largest total deduction field failure reports may apply to one component.")
+    reliability_weights: dict[str, float] = Field(
+        default_factory=lambda: {"data_completeness": 0.35, "independent_tests": 0.15, "store_rating": 0.15, "review_volume": 0.10,
+                                 "sourcing_depth": 0.10, "support": 0.10, "price_stability": 0.05},
+        description="Weights of the reliability index inputs (they sum to 1). price_stability comes from the listing history: a part whose price swings is a part whose supply is unsettled.",
+    )
+
     # --- margin profiles: defaults the user starts from, and what a user may change per build ----
     margin_profiles: dict[str, dict[str, float]] = Field(
         default_factory=lambda: {
@@ -144,7 +189,8 @@ class Policy(BaseModel):
                                  "bec_headroom", "max_pack_mass_fraction", "min_climb_rate_ms", "tip_clearance_fraction", "tip_clearance_min_mm",
                                  "headwind_fraction_one_way", "headwind_fraction_round_trip", "wind_ms_calm", "wind_ms_moderate", "wind_ms_strong",
                                  "ceiling_twr", "confidence_flag_below", "confidence_refuse_below", "twr_at_voltage",
-                                 "min_twr_transit", "min_cruise_authority", "hover_share_threshold", "gust_factor", "single_flight_reserve_pct", "esc_headroom_single_flight"],
+                                 "min_twr_transit", "min_cruise_authority", "hover_share_threshold", "gust_factor", "single_flight_reserve_pct", "esc_headroom_single_flight",
+                                 "max_tip_mach", "cg_envelope_fraction"],
         description="Policy values a user may override for a single build (margins and assumptions, never physics constants).",
     )
     override_limits: dict[str, list[float]] = Field(
@@ -156,7 +202,8 @@ class Policy(BaseModel):
                                  "wind_ms_moderate": [0.0, 30.0], "wind_ms_strong": [0.0, 40.0], "ceiling_twr": [1.05, 3.0],
                                  "confidence_flag_below": [0.0, 1.0], "confidence_refuse_below": [0.0, 1.0],
                                  "min_twr_transit": [1.15, 4.0], "min_cruise_authority": [1.05, 4.0], "hover_share_threshold": [0.0, 1.0], "gust_factor": [1.0, 3.0],
-                                 "single_flight_reserve_pct": [0.0, 30.0], "esc_headroom_single_flight": [0.0, 1.0]},
+                                 "single_flight_reserve_pct": [0.0, 30.0], "esc_headroom_single_flight": [0.0, 1.0],
+                                 "max_tip_mach": [0.4, 0.9], "cg_envelope_fraction": [0.02, 0.3]},
         description="Allowed range for each user override. A thrust-to-weight floor below 1.15 cannot hover with any authority, so it is refused.",
     )
 
@@ -228,3 +275,29 @@ class Policy(BaseModel):
         for name, field in type(self).model_fields.items():
             out.append({"name": name, "value": getattr(self, name), "meaning": field.description})
         return out
+
+    # ------------------------------------------------------------------ versioning (ENG-002)
+    def diff(self, other: "Policy") -> dict[str, tuple]:
+        """{value name: (this, other)} for every value that differs; version and changelog are not values."""
+        out: dict[str, tuple] = {}
+        for name in type(self).model_fields:
+            if name in ("version", "changelog"):
+                continue
+            a, b = getattr(self, name), getattr(other, name)
+            if a != b:
+                out[name] = (a, b)
+        return out
+
+    def bump(self, change: str, who: str = "admin", on: str | None = None) -> "Policy":
+        """A copy with version + 1 and a changelog entry describing the change."""
+        from datetime import date as _date
+
+        entry = {"version": self.version + 1, "date": on or _date.today().isoformat(), "who": who, "change": change}
+        return self.model_copy(update={"version": self.version + 1, "changelog": [*self.changelog, entry]})
+
+    def hash(self) -> str:
+        """sha256 (16 hex) of the policy values, version and changelog excluded: names the table a result was computed with (ENG-121)."""
+        import hashlib
+
+        data = self.model_dump(exclude={"version", "changelog"})
+        return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()[:16]

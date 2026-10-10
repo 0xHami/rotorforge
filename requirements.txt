@@ -12,10 +12,13 @@ pydantic>=2.6
 numpy>=1.26
 scipy>=1.11
 
-# dev — tests
+# dev — tests (pytest for everything; pytest-asyncio for the database package; httpx for the API; pytest-playwright for the pages)
 pytest>=8
 pytest-cov
 hypothesis
+pytest-asyncio
+httpx
+pytest-playwright
 
 # ingest — catalogue extractors (HTML, PDF, images via the Anthropic vision API, eCalc via Playwright)
 requests
@@ -25,13 +28,19 @@ pdfplumber
 playwright
 anthropic
 
-# api — FastAPI service and database layer (milestone 4; these packages are not built yet)
-fastapi
-uvicorn[standard]
+# db — rotorforge_db (SQLAlchemy 2 async + Alembic; SQLite and Postgres)
 sqlalchemy[asyncio]>=2.0
 alembic
 aiosqlite
 asyncpg
+
+# api — FastAPI service (milestone 2; not built yet)
+fastapi
+uvicorn[standard]
+
+# scrape — acquisition layer (milestone 3; not built yet): undetected-chromedriver on real Chrome
+undetected-chromedriver
+selenium
 
 # the engine itself, editable, so `import rotorforge_engine` works from any directory
 -e .

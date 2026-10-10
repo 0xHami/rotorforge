@@ -26,9 +26,18 @@ def density_ratio(altitude_m: float, temperature_c: float, rho0: float = 1.225) 
     return air_density(altitude_m, temperature_c) / rho0
 
 
+GAMMA_AIR = 1.4
+ALTITUDE_SOLVER_CAP_M = 12000.0  # the bisection's upper bound; displayed as "> cap" by ENG-029
+
+
+def speed_of_sound_ms(temperature_c: float = 15.0) -> float:
+    """a = sqrt(gamma R T) for dry air at the actual temperature (propeller tip Mach, ENG-034)."""
+    return math.sqrt(GAMMA_AIR * R_AIR * (temperature_c + 273.15))
+
+
 def altitude_for_density(target_rho: float, temperature_c: float = 15.0) -> float:
     """Altitude (m) at which density equals target_rho, holding the given temperature. Bisection."""
-    lo, hi = -500.0, 12000.0
+    lo, hi = -500.0, ALTITUDE_SOLVER_CAP_M
     if air_density(lo, temperature_c) < target_rho:
         return lo
     if air_density(hi, temperature_c) > target_rho:
@@ -42,4 +51,4 @@ def altitude_for_density(target_rho: float, temperature_c: float = 15.0) -> floa
     return 0.5 * (lo + hi)
 
 
-__all__ = ["air_density", "density_ratio", "altitude_for_density", "pressure_pa", "G"]
+__all__ = ["air_density", "density_ratio", "altitude_for_density", "pressure_pa", "speed_of_sound_ms", "G", "ALTITUDE_SOLVER_CAP_M"]

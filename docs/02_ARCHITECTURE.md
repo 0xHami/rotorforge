@@ -6,14 +6,15 @@
 rotorforge/
   rotorforge_engine/        BUILT   pure Python engine; no web, DB or LLM dependency
   rotorforge_api/           TODO    FastAPI service (async), WebSocket for Mode 2, admin endpoints
-  rotorforge_db/            TODO    SQLAlchemy 2 (async) models + Alembic migrations; SQLite and Postgres
+  rotorforge_db/            BUILT   SQLAlchemy 2 (async) models + Alembic migrations; SQLite and Postgres; from_db/to_db; repositories (04)
   rotorforge_llm/           TODO    Mode 3 intake (tool-using LLM) and explanation generation
   rotorforge_web/           TODO    Jinja2 pages with Vue 3 islands, Tailwind, Vite (not a SPA)
   rotorforge_workshop/      TODO    workshop rules layer (may live inside the engine as outputs/workshop.py)
   rotorforge_sitl/          TODO    SITL harness + companion-computer software scaffold
   rotorforge_scrape/        TODO    acquisition: discovery, robots and pacing, UC browser sessions, source and store adapters, listing matching (17)
   catalog_data/             data: policy, candidates, sourced catalogue, raw captures
-  tests/                    BUILT   engine tests + synthetic fixture
+  tests/                    BUILT   engine tests + synthetic fixture (+ a 2,000-part generator for timing)
+  tests_db/                 BUILT   database tests, each on SQLite and Postgres (Postgres via Docker; skipped with a reason when absent)
   tests_api/ tests_web/ tests_scrape/   TODO   (httpx; pytest-playwright; saved fixtures with a no-network guard)
   docs/                     this documentation
 ```
@@ -47,9 +48,9 @@ RequirementSet (Mode 1/2/3)  --->  Engine.build / Engine.feasibility  --->  Buil
 
 | Component | Tech | Notes |
 |---|---|---|
-| Engine | Python 3.12, numpy, scipy, Pydantic v2 | 20–600 ms per build on the synthetic catalogue; keep it under 1 s on a 2,000-part catalogue (ROADMAP M3 has the performance work) |
+| Engine | Python 3.12, numpy, scipy, Pydantic v2 | 0.2–0.9 s per build on a 2,000-part synthetic catalogue (ENG-103 done 2026-10-09; the search breadth is a policy value) |
 | API | FastAPI (async), uvicorn | REST for build/feasibility/catalogue/policy; WebSocket `/ws/live` for Mode 2; OpenAPI from the Pydantic schemas |
-| DB | SQLAlchemy 2 async + Alembic; SQLite (aiosqlite) and Postgres (asyncpg) | ORM-only features; JSON columns for spec payloads; both dialects in CI |
+| DB | SQLAlchemy 2 async + Alembic; SQLite (aiosqlite) and Postgres (asyncpg) | built (`rotorforge_db/`); ORM-only features; JSON columns for spec payloads; both dialects tested, Postgres through a Docker container |
 | Web | server-rendered Jinja2 templates + Vue 3 components mounted per page; Tailwind; Vite bundling | pages: Home, Build Drone (modes 1/2/3), Build result, Catalogue browser, Policy admin, Workshop |
 | LLM | Anthropic API via SDK, tool use | tools: `get_requirement_schema`, `set_fields`, `feasibility`, `build`, `explain`; deterministic template fallback |
 | 3D visual | three.js (vendored r160) from the scene JSON | GLB export later via trimesh |

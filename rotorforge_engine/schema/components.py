@@ -34,6 +34,7 @@ class Category(str, Enum):
     GPS = "gps"
     RELEASE = "release"  # servo cargo release
     PDB = "pdb"
+    REGULATOR = "regulator"  # stand-alone voltage regulator (BEC module) for loads the pack and FC rails cannot feed
     RADIO = "radio"  # handset (ground kit)
     GOGGLES = "goggles"  # or monitor (ground kit)
     GROUND_COMPUTER = "ground_computer"  # AI ground station (ground kit)
@@ -102,12 +103,16 @@ class ComponentBase(BaseModel):
     independent_tests: int = 0  # number of professional-database tests covering this part
     source_conflict: bool = False  # two reliable sources disagree on a field
     notes: str | None = None
+    # Identifiers for listing matching (17_ACQUISITION §17.9). gtin is a published fact and carries
+    # provenance like any spec field; sku_aliases are store part numbers learned by the matcher, not a spec.
+    gtin: str | None = Field(None, description="GTIN / UPC / EAN as published by the manufacturer.")
+    sku_aliases: list[str] = Field(default_factory=list, description="Store SKUs or alternative part numbers known to denote this part.")
 
     def spec_fields(self) -> dict[str, object]:
         """Non-null spec fields that must carry provenance."""
         skip = {
             "id", "category", "brand", "mpn", "name", "provenance", "datasheet_url",
-            "warranty_months", "independent_tests", "source_conflict", "notes",
+            "warranty_months", "independent_tests", "source_conflict", "notes", "sku_aliases",
         }
         return {k: v for k, v in self.model_dump().items() if k not in skip and v is not None and v != [] and v != {}}
 
@@ -155,6 +160,7 @@ REQUIRED_FIELDS: dict[Category, list[str]] = {
     Category.GPS: ["mass_g"],
     Category.RELEASE: ["rated_load_kg", "mass_g"],
     Category.PDB: ["cont_current_a", "cells_max", "mass_g"],
+    Category.REGULATOR: ["input_v_min", "input_v_max", "output_v", "cont_current_a", "mass_g"],
     Category.RADIO: ["protocol"],
     Category.GOGGLES: ["protocol"],
     Category.GROUND_COMPUTER: ["power_w"],
@@ -292,9 +298,12 @@ class Frame(ComponentBase):
     stack_mounts: list[str] = Field(default_factory=list)
     camera_width_mm: float | None = None
     battery_bay: Dims | None = None
+    payload_bay: Dims | None = None  # space under the frame for cargo (ENG-042)
+    landing_gear_height_mm: float | None = None  # ground clearance under the frame plate (ENG-042)
     max_takeoff_mass_g: float | None = None
     payload_rails: bool | None = None
     folding: bool | None = None
+    folded_dims: Dims | None = None  # transport footprint when folded (ENG-043)
 
 
 class Receiver(ComponentBase):
@@ -396,8 +405,19 @@ class PDB(ComponentBase):
     bec: list[BECOutput] = Field(default_factory=list)
 
 
+class Regulator(ComponentBase):
+    """Stand-alone voltage regulator: feeds a load whose input range the pack and the FC/ESC/PDB rails cannot cover."""
+
+    category: Literal[Category.REGULATOR] = Category.REGULATOR
+    input_v_min: float
+    input_v_max: float
+    output_v: float
+    cont_current_a: float
+    adjustable_output: bool | None = None
+
+
 class GroundItem(ComponentBase):
-    """Radio handset, goggles/monitor, ground computer, charger: ground kit and fleet gear."""
+    """Radio handset, goggles/monitor, ground computer, charger, misc: ground kit and fleet gear."""
 
     category: Literal[
         Category.RADIO, Category.GOGGLES, Category.GROUND_COMPUTER, Category.CHARGER, Category.MISC
@@ -406,12 +426,16 @@ class GroundItem(ComponentBase):
     cells_max: int | None = None  # charger
     power_w: float | None = None
     channels: int | None = None
+    kind: str | None = None  # misc subtype, e.g. "input_bridge" (USB -> SBUS/CRSF for the AI ground station)
+    bands_mhz: list[float] = Field(default_factory=list)  # radio handset: RF bands it transmits on (2400, 915 ...)
+    video_systems: list[str] = Field(default_factory=list)  # goggles / monitor: video inputs it displays (analog, dji, hdzero, walksnail, hdmi)
+    connectors: list[str] = Field(default_factory=list)  # charger: pack connectors it accepts (XT60, XT90, AS150 ...)
 
 
 Component = (
     Motor | Propeller | Powertrain | ESC | FlightController | Stack | Frame | Battery
     | Receiver | VTX | Camera | Antenna | FibreKit | Compute | Sensor | GPS | Release | PDB
-    | GroundItem
+    | Regulator | GroundItem
 )
 
 CATEGORY_MODEL: dict[Category, type[ComponentBase]] = {
@@ -433,6 +457,7 @@ CATEGORY_MODEL: dict[Category, type[ComponentBase]] = {
     Category.GPS: GPS,
     Category.RELEASE: Release,
     Category.PDB: PDB,
+    Category.REGULATOR: Regulator,
     Category.RADIO: GroundItem,
     Category.GOGGLES: GroundItem,
     Category.GROUND_COMPUTER: GroundItem,

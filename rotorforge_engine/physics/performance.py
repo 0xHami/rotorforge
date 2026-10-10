@@ -105,10 +105,11 @@ def cruise_power_w(ac: Aircraft, rho: float, v_air_ms: float, mass_g: float) -> 
     return p, unc, st.notes
 
 
-def _discharge(ac: Aircraft, policy: Policy, power_fn, reserve_frac: float, steps: int = 100):
-    """Integrate the pack from full to the reserve. power_fn(mass_g, distance_m) -> W.
+def _discharge(ac: Aircraft, policy: Policy, power_fn, reserve_frac: float, steps: int = 100, cargo_until_m: float | None = None):
+    """Integrate the pack from full to the reserve. power_fn(mass_g, distance_m) -> (W, ground speed m/s).
 
-    Returns (minutes, distance_m, energy_wh, landing_cell_v, max_current_a).
+    `cargo_until_m`: when set, the cargo is carried only until this distance (released at the far
+    end of a round trip, ENG-031). Returns (minutes, distance_m, energy_wh, landing_cell_v, max_current_a).
     """
     pack = ac.pack
     soc = 1.0
@@ -119,9 +120,15 @@ def _discharge(ac: Aircraft, policy: Policy, power_fn, reserve_frac: float, step
     fibre_left = ac.fibre_mass_g
     i_max = 0.0
     last_i = 0.0
+    last_mass, last_pv = None, None  # the power depends on mass only; a constant-mass leg costs one evaluation (ENG-103)
     for _ in range(steps):
-        mass = ac.empty_mass_g + ac.cargo_g + fibre_left
-        p, v = power_fn(mass, dist)
+        cargo = ac.cargo_g if (cargo_until_m is None or dist < cargo_until_m) else 0.0
+        mass = ac.empty_mass_g + cargo + fibre_left
+        if last_mass is not None and abs(mass - last_mass) < 1e-6:
+            p, v = last_pv
+        else:
+            p, v = power_fn(mass, dist)
+            last_mass, last_pv = mass, (p, v)
         i = pack.current_for_power(soc, p)
         if not math.isfinite(i):
             return float("inf"), dist, e_wh, 0.0, float("inf")  # pack cannot deliver
@@ -140,7 +147,15 @@ def _discharge(ac: Aircraft, policy: Policy, power_fn, reserve_frac: float, step
 
 
 def simulate(ac: Aircraft, policy: Policy, altitude_m: float, temperature_c: float,
-             cruise_speed_ms: float, wind_ms: float, one_way: bool, reserve_pct: float) -> MissionResult:
+             cruise_speed_ms: float, wind_ms: float, one_way: bool, reserve_pct: float,
+             return_empty: bool = False) -> MissionResult:
+    """Hover endurance, cruise endurance and mission range by step discharge.
+
+    Assumes level flight at `cruise_speed_ms` ground speed with the policy's share of the wind as
+    headwind, the reserve left in the pack at landing, and, for a round trip with `return_empty`,
+    the cargo released at the far end so the return leg flies at empty mass (ENG-031). Fallback
+    propulsion figures are reported in the notes.
+    """
     rho = air_density(altitude_m, temperature_c)
     reserve = reserve_pct / 100.0
     hs = hover_state(ac, rho)
@@ -161,6 +176,16 @@ def simulate(ac: Aircraft, policy: Policy, altitude_m: float, temperature_c: flo
         return p, cruise_speed_ms  # ground speed = cruise speed; headwind only costs power
 
     cruise_min, dist_m, e_wh, landing_v_c, _ = _discharge(ac, policy, cruise_fn, reserve)
+    if return_empty and not one_way and ac.cargo_g > 0:
+        # out loaded, back empty: the turnaround distance R satisfies R = D(R) / 2 where D(R) is the
+        # total distance when the cargo is carried for the first R metres. Damped fixed point, then one
+        # final integration at the converged R.
+        r_turn = dist_m / 2.0
+        for _ in range(5):
+            _, d_try, _, _, _ = _discharge(ac, policy, cruise_fn, reserve, steps=50, cargo_until_m=r_turn)
+            r_turn = 0.5 * (r_turn + d_try / 2.0)
+        cruise_min, dist_m, e_wh, landing_v_c, _ = _discharge(ac, policy, cruise_fn, reserve, cargo_until_m=r_turn)
+        notes.append(f"round trip with the cargo released at the far end: out leg loaded, return leg empty, turnaround at {dist_m / 2000.0:.1f} km")
     p_cruise, u_c, _ = cruise_power_w(ac, rho, v_air, ac.takeoff_mass_g)
     unc = max(unc, u_c)
     # Mission range: one-way uses the full distance; a round trip covers half of it out and back.
@@ -174,8 +199,55 @@ def simulate(ac: Aircraft, policy: Policy, altitude_m: float, temperature_c: flo
     )
 
 
+CLIMB_SOLVER_CAP_MS = 40.0  # the bisection's upper bound; displayed as "> cap" by ENG-029
+
+
+def display_clamped(value: float, solver_cap: float, display_cap: float, unit: str, decimals: int = 1) -> tuple[str, bool]:
+    """How a solver result is shown (ENG-029): a value at or above the display cap reads '> cap unit' and is
+    flagged clamped, because the solver's figure above that point is an artefact of its own bound, not physics."""
+    if value >= min(display_cap, solver_cap) - 1e-9:
+        return f"> {display_cap:g} {unit}", True
+    return f"{value:.{decimals}f} {unit}", False
+
+
+def optimal_cruise_speed_ms(ac: Aircraft, rho: float, wind_ms: float, headwind_fraction: float, policy: Policy) -> tuple[float, list[str]]:
+    """The ground speed that minimises energy per metre (the Glauert bowl minimum, ENG-033).
+
+    Scans policy.cruise_speed_search_kmh at take-off mass with the policy headwind share; assumes
+    level flight. Returns (m/s, notes). Falls back to the slowest scanned speed if the pack cannot
+    deliver any of them.
+    """
+    lo, hi, step = policy.cruise_speed_search_kmh
+    best_v, best_e = None, float("inf")
+    v_kmh = lo
+    while v_kmh <= hi + 1e-9:
+        v = v_kmh / 3.6
+        p, _, _ = cruise_power_w(ac, rho, v + wind_ms * headwind_fraction, ac.takeoff_mass_g)
+        if math.isfinite(p) and p > 0:
+            e_per_m = p / v
+            if e_per_m < best_e:
+                best_e, best_v = e_per_m, v
+        v_kmh += step
+    if best_v is None:
+        return lo / 3.6, ["cruise speed: no scanned speed was flyable; slowest scanned speed used"]
+    return best_v, [f"cruise speed {best_v * 3.6:.0f} km/h chosen for maximum range (least energy per metre at take-off mass, {wind_ms * headwind_fraction:.0f} m/s headwind share)"]
+
+
+def packs_over_life(design_life_flights: int | None, cycle_life: int | None) -> int | None:
+    """Packs consumed over the airframe's life at the datasheet cycle life (ENG-133); None when either is unknown.
+
+    Assumes one flight per pack cycle and the datasheet's own depth-of-discharge basis; the note on
+    the result says so. Never invents a cycle life.
+    """
+    if not design_life_flights or not cycle_life or cycle_life <= 0:
+        return None
+    return int(math.ceil(design_life_flights / cycle_life))
+
+
 def max_climb_rate_ms(ac: Aircraft, policy: Policy, rho: float) -> float:
-    """Climb rate where the rotor power at mission mass reaches the power available at derated max thrust."""
+    """Climb rate where the rotor power at mission mass reaches the power available at derated max thrust.
+
+    The bisection is bounded at CLIMB_SOLVER_CAP_MS; callers display values near the cap as '> cap' (ENG-029)."""
     t_max_n, _ = ac.rotor.max_thrust_n(rho, twr_voltage(ac, policy))
     t_avail = t_max_n * policy.thrust_derate
     w_per = ac.takeoff_mass_g / 1000.0 * G / ac.rotors
@@ -188,7 +260,7 @@ def max_climb_rate_ms(ac: Aircraft, policy: Policy, rho: float) -> float:
     def p_climb(vc: float) -> float:
         return p_hover * (vc / 2.0 + math.sqrt((vc / 2.0) ** 2 + v_h**2)) / v_h
 
-    lo, hi = 0.0, 40.0
+    lo, hi = 0.0, CLIMB_SOLVER_CAP_MS
     if p_climb(hi) < p_avail:
         return hi
     for _ in range(50):

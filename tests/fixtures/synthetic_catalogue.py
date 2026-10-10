@@ -18,12 +18,12 @@ from rotorforge_engine.physics.propeller import PropModel
 from rotorforge_engine.schema import (ESC, GPS, PDB, VTX, Antenna, Battery, BECOutput, Camera, Category,
                                       Compute, Derivation, Dims, FibreKit, FieldProvenance, FlightController,
                                       Frame, GroundItem, Licence, Listing, Motor, Powertrain, PropMount,
-                                      Propeller, PublisherClass, Receiver, Release, Sensor, Source, Stack,
-                                      ThrustPoint, ThrustTable)
+                                      Propeller, PublisherClass, Receiver, Regulator, Release, Sensor, Source,
+                                      Stack, Terms, ThrustPoint, ThrustTable)
 
 SRC = Source(id="src-synthetic-fixture", url="https://example.invalid/synthetic", publisher="SYNTHETIC TEST FIXTURE",
              publisher_class=PublisherClass.MANUFACTURER, licence=Licence.COMMERCIAL_OK, retrieved_at=date(2026, 10, 8),
-             note="generated test data; not a real source")
+             note="generated test data; not a real source", terms=Terms.PERMITS)
 TODAY = date(2026, 10, 8)
 RHO = 1.225
 
@@ -157,27 +157,34 @@ def build_rest() -> list:
                   cells_min=6, cells_max=14, protocols=["PWM", "DShot"], mass_g=55)
     esc80hv = ESC(id="RF-ESC-S80HV", category=Category.ESC, brand="Synthetic", mpn="80HV", name="Synthetic 80 A HV single ESC (6-14S)", channels=1, cont_current_a=80, burst_current_a=100,
                   cells_min=6, cells_max=14, protocols=["PWM", "DShot"], mass_g=82)
+    esc60x2 = ESC(id="RF-ESC-S60x2HV", category=Category.ESC, brand="Synthetic", mpn="60x2HV", name="Synthetic 60 A dual-channel HV ESC (6-14S)", channels=2, cont_current_a=60, burst_current_a=80,
+                  cells_min=6, cells_max=14, protocols=["PWM", "DShot"], mass_g=95)  # ENG-064: three of these drive a hexa
     st_f405 = Stack(id="RF-STK-SF405-50", category=Category.STACK, brand="Synthetic", mpn="F405-50", name="Synthetic F405 + 50 A stack",
                     fc=fc_bf.model_copy(update={"id": "RF-FC-SF405B"}), esc=esc50.model_copy(update={"id": "RF-ESC-S50x4B"}), mass_g=24)
     st_mini = Stack(id="RF-STK-SF405M-35", category=Category.STACK, brand="Synthetic", mpn="F405M-35", name="Synthetic F405 mini + 35 A stack (20x20)",
                     fc=fc_bf.model_copy(update={"id": "RF-FC-SF405M", "mount_mm": "20x20", "mass_g": 6}), esc=esc35.model_copy(update={"id": "RF-ESC-S35x4B"}), mass_g=15)
-    out += [fc_bf, fc_h7, fc_px, esc35, esc50, esc65, esc40s, esc60hv, esc80hv, st_f405, st_mini]
+    out += [fc_bf, fc_h7, fc_px, esc35, esc50, esc65, esc40s, esc60hv, esc80hv, esc60x2, st_f405, st_mini]
+    # a stand-alone 12 V regulator so loads the board rails cannot carry (an onboard computer) get their own supply (ENG-054)
+    out.append(Regulator(id="RF-REG-S12V5", category=Category.REGULATOR, brand="Synthetic", mpn="REG12V5", name="Synthetic 12 V 5 A regulator (3-14S in)",
+                         input_v_min=10, input_v_max=60, output_v=12, cont_current_a=5, mass_g=25))
 
+    # (id, name, arms, wheelbase, max prop, mass, motor patterns, stack mounts, camera width, MTOW, folding, folded dims, payload bay, landing gear height)
     frames = [
-        ("RF-FRM-S3", "Synthetic 3-inch frame 142 mm", 4, 142, 3.0, 88, ["9x9"], ["20x20"], 19, 600),
-        ("RF-FRM-S35", "Synthetic 3.5-inch frame 155 mm", 4, 155, 3.5, 95, ["9x9"], ["20x20"], 19, 700),
-        ("RF-FRM-S5", "Synthetic 5-inch frame 224 mm", 4, 224, 5.1, 126, ["16x16"], ["30.5x30.5", "20x20"], 19, 1200),
-        ("RF-FRM-S7", "Synthetic 7-inch long-range frame 295 mm", 4, 295, 7.0, 185, ["19x19"], ["30.5x30.5"], 19, 2500),
-        ("RF-FRM-S10", "Synthetic 10-inch frame 430 mm", 4, 430, 10.0, 320, ["19x19", "25x25"], ["30.5x30.5"], 19, 4000),
-        ("RF-FRM-S15Q", "Synthetic 15-inch quad frame 680 mm", 4, 680, 15.0, 900, ["25x25"], ["30.5x30.5", "none"], None, 10000),
-        ("RF-FRM-S18H", "Synthetic 18-inch hexa frame 1100 mm", 6, 1100, 18.0, 1800, ["25x25", "30x30"], ["none"], None, 15000),
-        ("RF-FRM-S22H", "Synthetic 22-inch hexa frame 1400 mm", 6, 1400, 22.0, 2600, ["30x30"], ["none"], None, 20000),
-        ("RF-FRM-S24H", "Synthetic 24-inch hexa frame 1600 mm", 6, 1600, 24.0, 3200, ["30x30", "40x40"], ["none"], None, 25000),
-        ("RF-FRM-S21Q", "Synthetic 21-inch quad frame 1000 mm", 4, 1000, 21.0, 1600, ["25x25", "30x30"], ["none"], None, 12000),
+        ("RF-FRM-S3", "Synthetic 3-inch frame 142 mm", 4, 142, 3.0, 88, ["9x9"], ["20x20"], 19, 600, None, None, None, None),
+        ("RF-FRM-S35", "Synthetic 3.5-inch frame 155 mm", 4, 155, 3.5, 95, ["9x9"], ["20x20"], 19, 700, None, None, None, None),
+        ("RF-FRM-S5", "Synthetic 5-inch frame 224 mm", 4, 224, 5.1, 126, ["16x16"], ["30.5x30.5", "20x20"], 19, 1200, None, None, None, None),
+        ("RF-FRM-S7", "Synthetic 7-inch long-range frame 295 mm", 4, 295, 7.0, 185, ["19x19"], ["30.5x30.5"], 19, 2500, None, None, None, None),
+        ("RF-FRM-S10", "Synthetic 10-inch frame 430 mm", 4, 430, 10.0, 320, ["19x19", "25x25"], ["30.5x30.5"], 19, 4000, None, None, None, None),
+        ("RF-FRM-S15Q", "Synthetic 15-inch quad frame 680 mm", 4, 680, 15.0, 900, ["25x25"], ["30.5x30.5", "none"], None, 10000, None, None, None, None),
+        ("RF-FRM-S18H", "Synthetic 18-inch hexa frame 1100 mm", 6, 1100, 18.0, 1800, ["25x25", "30x30"], ["none"], None, 15000, None, None, None, None),
+        ("RF-FRM-S22H", "Synthetic 22-inch hexa frame 1400 mm", 6, 1400, 22.0, 2600, ["30x30"], ["none"], None, 20000, True, Dims(l_mm=700, w_mm=400, h_mm=350), Dims(l_mm=400, w_mm=300, h_mm=250), 260),
+        ("RF-FRM-S24H", "Synthetic 24-inch hexa frame 1600 mm", 6, 1600, 24.0, 3200, ["30x30", "40x40"], ["none"], None, 25000, True, Dims(l_mm=800, w_mm=450, h_mm=400), Dims(l_mm=450, w_mm=350, h_mm=300), 300),
+        ("RF-FRM-S21Q", "Synthetic 21-inch quad frame 1000 mm", 4, 1000, 21.0, 1600, ["25x25", "30x30"], ["none"], None, 12000, False, None, Dims(l_mm=350, w_mm=250, h_mm=200), 220),
     ]
-    for fid, name, arms, wb, mp, mass, pats, mounts, cam, mtow in frames:
+    for fid, name, arms, wb, mp, mass, pats, mounts, cam, mtow, folding, folded, bay, gear in frames:
         out.append(Frame(id=fid, category=Category.FRAME, brand="Synthetic", mpn=fid, name=name, arms=arms, wheelbase_mm=wb, max_prop_in=mp, mass_g=mass,
-                         material="carbon", motor_mount_patterns=pats, stack_mounts=mounts, camera_width_mm=cam, max_takeoff_mass_g=mtow))
+                         material="carbon", motor_mount_patterns=pats, stack_mounts=mounts, camera_width_mm=cam, max_takeoff_mass_g=mtow,
+                         folding=folding, folded_dims=folded, payload_bay=bay, landing_gear_height_mm=gear))
 
     bats = [
         ("RF-BAT-S4S850", "Synthetic 4S 850 mAh LiPo", "lipo", 4, 850, 120, 95, "XT30"),
@@ -196,7 +203,8 @@ def build_rest() -> list:
     for bid, name, chem, cells, cap, c, mass, conn in bats:
         out.append(Battery(id=bid, category=Category.BATTERY, brand="Synthetic", mpn=bid, name=name, chemistry=chem, cells=cells, capacity_mah=cap,
                            c_rating_cont=c, mass_g=mass, connector=conn, v_nom_per_cell={"lipo": 3.7, "liion": 3.6, "semisolid": 3.7}[chem],
-                           v_max_per_cell=4.2, v_min_per_cell=3.3 if chem != "liion" else 2.8, hazmat_class="UN3480", dims=Dims(l_mm=100, w_mm=40, h_mm=30)))
+                           v_max_per_cell=4.2, v_min_per_cell=3.3 if chem != "liion" else 2.8, hazmat_class="UN3480", dims=Dims(l_mm=100, w_mm=40, h_mm=30),
+                           cycle_life={"lipo": 300, "liion": 500, "semisolid": 400}[chem]))
 
     out += [
         Receiver(id="RF-RX-SELRS24", category=Category.RECEIVER, brand="Synthetic", mpn="ELRS24", name="Synthetic ELRS 2.4 GHz receiver", protocol="ELRS", band_mhz=2400, output_protocol="CRSF", mass_g=1.0, power_w=0.5),
@@ -221,13 +229,15 @@ def build_rest() -> list:
         Release(id="RF-REL-S10", category=Category.RELEASE, brand="Synthetic", mpn="REL10", name="Synthetic 10 kg servo release", rated_load_kg=10, stall_current_a=2.5, voltage_v=7.4, mass_g=60),
         PDB(id="RF-PDB-S12S", category=Category.PDB, brand="Synthetic", mpn="PDB12S", name="Synthetic 12S 200 A PDB with 5 V / 12 V BEC", cont_current_a=200, cells_max=14, bec=[bec5, bec12], mass_g=60),
         PDB(id="RF-PDB-S6S", category=Category.PDB, brand="Synthetic", mpn="PDB6S", name="Synthetic 6S 100 A PDB with 5 V / 12 V BEC", cont_current_a=100, cells_max=6, bec=[bec5, bec12], mass_g=20),
-        GroundItem(id="RF-RAD-SELRS", category=Category.RADIO, brand="Synthetic", mpn="RADIO", name="Synthetic ELRS radio handset", protocol="ELRS", mass_g=500),
-        GroundItem(id="RF-GOG-SAN", category=Category.GOGGLES, brand="Synthetic", mpn="GOGAN", name="Synthetic analog goggles", protocol="analog", mass_g=300),
-        GroundItem(id="RF-GOG-SDIG", category=Category.GOGGLES, brand="Synthetic", mpn="GOGDIG", name="Synthetic digital HD goggles", protocol="dji", mass_g=400),
-        GroundItem(id="RF-GOG-SMON", category=Category.GOGGLES, brand="Synthetic", mpn="MON7", name="Synthetic 7-inch ground monitor with speaker", protocol="hdmi", mass_g=600),
+        GroundItem(id="RF-RAD-SELRS", category=Category.RADIO, brand="Synthetic", mpn="RADIO", name="Synthetic ELRS dual-band radio handset", protocol="ELRS", bands_mhz=[2400, 915], mass_g=500),
+        GroundItem(id="RF-RAD-SELRS24", category=Category.RADIO, brand="Synthetic", mpn="RADIO24", name="Synthetic ELRS 2.4 GHz-only radio handset", protocol="ELRS", bands_mhz=[2400], mass_g=420),
+        GroundItem(id="RF-GOG-SAN", category=Category.GOGGLES, brand="Synthetic", mpn="GOGAN", name="Synthetic analog goggles", protocol="analog", video_systems=["analog"], mass_g=300),
+        GroundItem(id="RF-GOG-SDIG", category=Category.GOGGLES, brand="Synthetic", mpn="GOGDIG", name="Synthetic digital HD goggles", protocol="dji", video_systems=["dji"], mass_g=400),
+        GroundItem(id="RF-GOG-SMON", category=Category.GOGGLES, brand="Synthetic", mpn="MON7", name="Synthetic 7-inch ground monitor with speaker", protocol="hdmi", video_systems=["hdmi", "analog"], mass_g=600),
         GroundItem(id="RF-GC-SAI", category=Category.GROUND_COMPUTER, brand="Synthetic", mpn="GCAI", name="Synthetic ground AI computer (GPU)", mass_g=2000, power_w=150),
-        GroundItem(id="RF-CHG-S6", category=Category.CHARGER, brand="Synthetic", mpn="CHG6", name="Synthetic 6S dual charger", cells_max=6, power_w=650, channels=2),
-        GroundItem(id="RF-CHG-S14", category=Category.CHARGER, brand="Synthetic", mpn="CHG14", name="Synthetic 14S 1600 W charger", cells_max=14, power_w=1600, channels=1),
+        GroundItem(id="RF-MSC-SBRIDGE", category=Category.MISC, brand="Synthetic", mpn="BRIDGE", name="Synthetic USB to SBUS/CRSF input bridge", kind="input_bridge", protocol="USB->SBUS/CRSF", mass_g=30, power_w=1),
+        GroundItem(id="RF-CHG-S6", category=Category.CHARGER, brand="Synthetic", mpn="CHG6", name="Synthetic 6S dual charger", cells_max=6, power_w=650, channels=2, connectors=["XT60", "XT30"]),
+        GroundItem(id="RF-CHG-S14", category=Category.CHARGER, brand="Synthetic", mpn="CHG14", name="Synthetic 14S 1600 W charger", cells_max=14, power_w=1600, channels=1, connectors=["AS150", "XT90"]),
     ]
     # an integrated 23-inch powertrain for the heavy end
     pt_motor = Motor(id="RF-MOT-SX6M", category=Category.MOTOR, brand="Synthetic", mpn="X6M", name="Synthetic X6-class motor", kv=130, rm_ohm=0.04, io_a=0.8, io_at_v=24,
@@ -244,6 +254,22 @@ def build_rest() -> list:
     pt_prp.provenance = all_prov(pt_prp)
     out.append(Powertrain(id="RF-PWT-SX6", category=Category.POWERTRAIN, brand="Synthetic", mpn="X6", name="Synthetic X6-class integrated powertrain (motor + ESC + 23 in prop)",
                           motor=pt_motor, esc=pt_esc, prop=pt_prp, tube_diameter_mm=30, cells_min=12, cells_max=14, mass_g=900))
+    # an integrated powertrain sold WITHOUT a propeller (ENG-063): the engine must pick a clamp-mount prop in its range
+    x7_motor = Motor(id="RF-MOT-SX7M", category=Category.MOTOR, brand="Synthetic", mpn="X7M", name="Synthetic X7-class motor", kv=100, rm_ohm=0.03, io_a=0.9, io_at_v=24,
+                     max_current_a=55, cells_min=12, cells_max=14, shaft_mm=8, mount_patterns=["clamp"], prop_mount=PropMount.CLAMP, prop_min_in=26, prop_max_in=28, mass_g=700)
+    rm7, cp0_x7, _ = solve_motor(100, 44.4, 0.9, 0.112, 28.0, 9500, 55)  # deliberately less efficient than the 8012 so it never displaces the reference builds
+    x7_prop_model = PropModel(28.0, 9.2, 2, ct0=0.112, cp0=cp0_x7)
+    x7_motor.rm_ohm = round(rm7, 4)
+    x7_motor.thrust_tables = [make_table(100, rm7, 0.9, 44.4, x7_prop_model, "28x9.2x2")]
+    x7_motor.provenance = all_prov(x7_motor)
+    x7_esc = ESC(id="RF-ESC-SX7E", category=Category.ESC, brand="Synthetic", mpn="X7E", name="Synthetic X7-class ESC", channels=1, cont_current_a=80, burst_current_a=100, cells_min=12, cells_max=14, protocols=["PWM"], mass_g=0)
+    x7_esc.provenance = all_prov(x7_esc)
+    out.append(Powertrain(id="RF-PWT-SX7", category=Category.POWERTRAIN, brand="Synthetic", mpn="X7", name="Synthetic X7-class integrated powertrain (motor + ESC, propeller sold separately)",
+                          motor=x7_motor, esc=x7_esc, prop=None, tube_diameter_mm=35, cells_min=12, cells_max=14, mass_g=1050))
+    clamp_prop = Propeller(id="RF-PRP-SX7P", category=Category.PROPELLER, brand="Synthetic", mpn="X7P", name="Synthetic 28x9.2 folding CF (clamp)", diameter_in=28, pitch_in=9.2, blades=2,
+                           mass_g_each=95, mass_g=95, mount=PropMount.CLAMP, ct0=0.112, cp0=cp0_x7, units_per_pack=1)
+    clamp_prop.provenance = all_prov(clamp_prop)
+    out.append(clamp_prop)
     return out
 
 
@@ -260,13 +286,15 @@ PRICES = {  # synthetic USD unit prices
     "RF-BAT-S6S10000": 140, "RF-BAT-S6S16000": 220, "RF-BAT-S12S10000": 330, "RF-BAT-S12S16000": 520, "RF-BAT-S12S22000": 700, "RF-BAT-S12S30000SS": 1100,
     "RF-RX-SELRS24": 15, "RF-RX-SELRS915": 25, "RF-VTX-SAN16": 30, "RF-VTX-SDIG": 230, "RF-CAM-SAN19": 25, "RF-CAM-SDIG": 0.01, "RF-CAM-SGSMIPI": 110,
     "RF-ANT-SMMCX": 12, "RF-FIB-S5": 420, "RF-FIB-S10": 750, "RF-FIB-S20": 1400, "RF-CMP-SORIN": 300, "RF-SEN-SRF": 40, "RF-SEN-SOF": 35, "RF-GPS-SM10": 30,
-    "RF-REL-S5": 30, "RF-REL-S10": 60, "RF-PDB-S12S": 45, "RF-PDB-S6S": 20, "RF-RAD-SELRS": 180, "RF-GOG-SAN": 300, "RF-GOG-SDIG": 500, "RF-GOG-SMON": 120,
-    "RF-GC-SAI": 1500, "RF-CHG-S6": 150, "RF-CHG-S14": 450,
+    "RF-REL-S5": 30, "RF-REL-S10": 60, "RF-PDB-S12S": 45, "RF-PDB-S6S": 20, "RF-RAD-SELRS": 180, "RF-RAD-SELRS24": 120, "RF-GOG-SAN": 300, "RF-GOG-SDIG": 500, "RF-GOG-SMON": 120,
+    "RF-GC-SAI": 1500, "RF-MSC-SBRIDGE": 60, "RF-CHG-S6": 150, "RF-CHG-S14": 450, "RF-REG-S12V5": 20, "RF-ESC-S60x2HV": 150,
+    "RF-PWT-SX7": 560, "RF-PRP-SX7P": 170,
 }
 
 
 def synthetic_catalogue() -> Catalogue:
     cat = Catalogue()
+    cat.kind = "synthetic_fixture"
     cat.add_source(SRC)
     motors, props = build_motors()
     comps = motors + props + build_rest()

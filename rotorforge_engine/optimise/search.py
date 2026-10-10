@@ -1,12 +1,15 @@
 """Mission-driven search: enumerate propulsion, pack, frame and avionics from the catalogue,
 evaluate every candidate with the physics, keep what passes, rank by objective.
 
-No caps anywhere: the search space is whatever the catalogue holds (DECISIONS.md §1).
+No caps anywhere: the search space is whatever the catalogue holds (DECISIONS.md §1). The
+only limits are pruning rules that skip branches the physics has already lost (a pack too
+small for the endurance, a lifter below the thrust floor) and the caller's optional
+candidate budget (ENG-107), which is reported when it bites.
 """
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from ..assembly import Assembled, Selection, assemble, motor_max_current
 from .. import margins as margins_mod
@@ -15,14 +18,14 @@ from ..compat import proofs as compat_proofs
 from ..confidence import evaluate as confidence_eval
 from ..geometry import frame_fits
 from ..physics import (MissionResult, air_density, hover_state, max_climb_rate_ms, max_payload_g,
-                       service_ceiling_m, simulate, thrust_to_weight)
+                       optimal_cruise_speed_ms, service_ceiling_m, simulate, speed_of_sound_ms, thrust_to_weight)
 from ..physics.performance import cruise_power_w
 from ..physics.atmosphere import G
 from ..policy import Policy
 from ..schema import (ESC, Battery, Category, ControlSystem, FlightController, Frame, Layout,
                       Motor, Objective, Powertrain, Propeller, Proof, ProofState, RequirementSet,
                       Stack)
-from .avionics import AvionicsPlan, plan_avionics
+from .avionics import AvionicsPlan, add_regulators, board_becs, pick_charger, plan_avionics
 from .reliability import reliability_index
 
 
@@ -33,6 +36,11 @@ class Check:
     asked: str
     got: str
     ratio: float  # got/asked (>=1 passes) for shortfall ranking
+
+    @property
+    def margin(self) -> float:
+        """How far the value sits above (+) or below (-) its limit, as a fraction of the limit (ENG-035)."""
+        return self.ratio - 1.0
 
 
 @dataclass
@@ -59,6 +67,12 @@ class Candidate:
     derived: dict = field(default_factory=dict)
     cruise_authority: float = 0.0
     mission_minutes: float = 0.0
+    cruise_speed_ms: float = 0.0
+    cruise_speed_origin: str = "class default"
+    speed_notes: list[str] = field(default_factory=list)
+    tip_mach: float | None = None
+    tip_mach_source: str = ""
+    score_terms: dict[str, float] = field(default_factory=dict)
 
     @property
     def feasible(self) -> bool:
@@ -66,7 +80,10 @@ class Candidate:
 
     @property
     def key(self) -> tuple:
-        return (self.sel.layout, self.sel.prop.diameter_in, self.sel.battery.cells)
+        return (self.sel.layout, self.sel.prop.diameter_in, self.sel.battery.cells, self.sel.packs_parallel)
+
+    def failing(self) -> list[str]:
+        return [k.name for k in self.checks if not k.ok] + [f"compatibility: {p.interface}" for p in self.proofs if p.state == ProofState.FAIL] + (["confidence"] if self.confidence.refused else [])
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -133,16 +150,34 @@ def _frame_for(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int,
     return _choose(cat, policy, [f for f in fits if f.max_prop_in <= smallest + 1.0], req.objective)
 
 
+def choose_cruise_speed(ac, req: RequirementSet, policy: Policy, rho: float) -> tuple[float, str, list[str]]:
+    """The cruise ground speed a candidate flies (ENG-033): the user's, else the range-optimal speed when the
+    policy says so, else the class default. Returns (m/s, origin, notes)."""
+    if req.cruise_speed_kmh:
+        return req.cruise_speed_kmh / 3.6, "user", []
+    if policy.optimise_cruise_speed:
+        headwind = policy.headwind_fraction_one_way if req.one_way else policy.headwind_fraction_round_trip
+        v, notes = optimal_cruise_speed_ms(ac, rho, policy.wind_ms(req.wind.value), headwind, policy)
+        return v, "range-optimal", notes
+    return policy.cruise_speed_kmh_default[req.mission_class.value] / 3.6, "class default", []
+
+
 # ----------------------------------------------------------------------------- evaluate
-def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection, plan: AvionicsPlan, steps_hint: int = 100) -> Candidate:
+def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection, plan: AvionicsPlan, steps_hint: int = 100, seed: int = 7) -> Candidate:
+    """Physics, checks, proofs, cost, reliability and confidence for one selection.
+
+    Assumes the policy passed in is the request's effective policy (profile + overrides); the
+    design-lifetime margins are derived here with the cruise speed the candidate actually flies.
+    """
     rho = air_density(req.altitude_m, req.temperature_c)
     wind = req.wind.value
-    dm = margins_mod.derive(req, policy)
-    policy = margins_mod.apply(policy, dm, wind)  # derived floors for this request; physics untouched
-    asm = assemble(cat, sel, req, policy, rho)
+    asm = assemble(cat, sel, req, policy, rho)  # assembly reads no derived floor, so it can run before apply()
     ac = asm.aircraft
-    v_cruise = (req.cruise_speed_kmh or policy.cruise_speed_kmh_default[req.mission_class.value]) / 3.6
-    mission = simulate(ac, policy, req.altitude_m, req.temperature_c, v_cruise, policy.wind_ms(wind), bool(req.one_way), dm.reserve_pct)
+    v_cruise, v_origin, speed_notes = choose_cruise_speed(ac, req, policy, rho)
+    dm = margins_mod.derive(req, policy, cruise_speed_kmh=v_cruise * 3.6)
+    policy = margins_mod.apply(policy, dm, wind)  # derived floors for this request; physics untouched
+    mission = simulate(ac, policy, req.altitude_m, req.temperature_c, v_cruise, policy.wind_ms(wind), bool(req.one_way), dm.reserve_pct,
+                       return_empty=bool(req.return_empty))
     twr_d, twr_p, _ = thrust_to_weight(ac, policy, rho)
     climb = max_climb_rate_ms(ac, policy, rho)
     ceiling = service_ceiling_m(ac, policy, req.temperature_c)
@@ -153,11 +188,10 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
     mt = policy.min_twr(wind)
     checks.append(Check("thrust_to_weight", twr_d >= mt, f"{mt:.2f} ({'transit floor' if 'transit' in dm.hover_floor_origin else wind + ' wind'})", f"{twr_d:.2f} on derated thrust", twr_d / mt))
     # cruise authority: derated max thrust against the thrust needed at cruise airspeed plus gust
-    import math as _m
     v_air = v_cruise + dm.gust_ms
     w_n = ac.takeoff_mass_g / 1000.0 * G
     drag_n = 0.5 * rho * v_air**2 * ac.cd_a_m2
-    t_cruise_req = _m.hypot(w_n, drag_n)
+    t_cruise_req = math.hypot(w_n, drag_n)
     t_max_total, _src = ac.rotor.max_thrust_n(rho, ac.pack.v_nom)
     cruise_auth = t_max_total * policy.thrust_derate * sel.rotors / max(t_cruise_req, 1e-9)
     checks.append(Check("cruise_authority", cruise_auth >= dm.cruise_authority_floor, f"{dm.cruise_authority_floor:.2f} at {v_air*3.6:.0f} km/h airspeed (cruise + gust)",
@@ -169,7 +203,7 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
     checks.append(Check("climb", climb >= policy.min_climb_rate_ms, f"{policy.min_climb_rate_ms:g} m/s", f"{climb:.1f} m/s", climb / policy.min_climb_rate_ms))
     if sel.motor_spec.max_current_a:
         frac = hs.pack_current_a / sel.rotors / sel.motor_spec.max_current_a
-        checks.append(Check("motor_thermal", frac <= policy.hover_current_fraction_max, f"hover under {policy.hover_current_fraction_max*100:.0f} % of motor rating", f"{frac*100:.0f} %", policy.hover_current_fraction_max / max(frac, 1e-9)))
+        checks.append(Check("motor_thermal", frac <= policy.hover_current_fraction_max, f"hover under {policy.hover_current_fraction_max*100:.0f} % of motor rating ({dm.thermal_origin.split(':')[0]})", f"{frac*100:.0f} %", policy.hover_current_fraction_max / max(frac, 1e-9)))
     if hs.duty is not None:
         checks.append(Check("throttle_headroom", hs.duty <= policy.max_duty_hover, f"hover duty under {policy.max_duty_hover:.2f}", f"{hs.duty:.2f}", policy.max_duty_hover / max(hs.duty, 1e-9)))
     if req.sub_250g:
@@ -240,8 +274,9 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
     margin = min(1.0, (twr_d / mt) - 0.0) if mt else 1.0
     rel_build = rel * (0.85 + 0.15 * min(1.0, max(0.0, margin - 1.0)))
 
-    # ---- proofs
-    prf = compat_proofs(asm, req, policy, rho)
+    # ---- proofs (tip Mach computed once here and shared with the result, ENG-034)
+    tip = ac.rotor.tip_mach(rho, ac.pack.v_nom, speed_of_sound_ms(req.temperature_c))
+    prf = compat_proofs(asm, req, policy, rho, tip_mach=tip)
 
     # ---- confidence
     policy_mass = sum(m.mass_g for m in asm.mass_table if m.provenance == "policy")
@@ -262,7 +297,7 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
             "min_climb_ms": policy.min_climb_rate_ms, "hover_current_fraction_max": policy.hover_current_fraction_max,
             "sub_250": 1.0 if req.sub_250g else 0.0, "auw_g": ac.takeoff_mass_g, "max_duty": policy.max_duty_hover if hs.duty is not None else 0.0,
             "min_cruise_authority": dm.cruise_authority_floor}
-    conf = confidence_eval(nominal, unc, reqs, policy)
+    conf = confidence_eval(nominal, unc, reqs, policy, seed=seed)
 
     warnings = list(dm.notes) + list(asm.notes) + list(mission.notes) + list(plan.notes)
     if unknown:
@@ -273,7 +308,8 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
         warnings.append(f"confidence {conf.score*100:.0f} % is below the {policy.confidence_flag_below*100:.0f} % flag line; dominant inputs: {', '.join(conf.dominant_inputs) or 'n/a'}")
 
     return Candidate(sel, asm, mission, checks, prf, cost_air, cost_ground, cost_fleet, unknown, rel_build, part_rel, conf,
-                     twr_d, twr_p, climb, ceiling, maxpay, 0.0, warnings, dm.as_dict(), cruise_auth, dm.mission_minutes)
+                     twr_d, twr_p, climb, ceiling, maxpay, 0.0, warnings, dm.as_dict(), cruise_auth, dm.mission_minutes,
+                     v_cruise, v_origin, speed_notes, tip[0], tip[1])
 
 
 # ----------------------------------------------------------------------------- enumerate
@@ -313,7 +349,8 @@ def _cells_range(motor: Motor, req: RequirementSet) -> list[int]:
 
 
 def _escs_for(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int, motor: Motor, prop: Propeller, v_nom: float, cells: int) -> list[tuple[ESC | None, Stack | None]]:
-    """Standalone ESC or a stack (FC+ESC). Returns options as (esc, stack)."""
+    """Standalone ESC (one per arm, or a multi-channel board: 4-in-1 for a quad, dual-channel units for any layout, ENG-064)
+    or a stack (FC+ESC). Returns options as (esc, stack)."""
     need_a = (motor_max_current(motor, prop, v_nom) or motor.max_current_a or 0.0) * (1.0 + policy.esc_headroom)
     opts: list[tuple[ESC | None, Stack | None]] = []
     for e in cat.of(Category.ESC):
@@ -333,14 +370,102 @@ def _escs_for(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int, 
     return opts
 
 
-def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, max_batteries: int = 6) -> tuple[list[Candidate], list[str]]:
-    """All evaluated candidates (feasible or not) and the reasons whole branches were skipped."""
+def pin_tolerance_in(pin_in: float, policy: Policy) -> float:
+    """Tolerance around a pinned propeller size, by class (ENG-105)."""
+    return policy.prop_pin_tolerance_large_in if pin_in >= policy.prop_pin_large_threshold_in else policy.prop_pin_tolerance_small_in
+
+
+def _energy_hopeless(ac, req: RequirementSet, policy: Policy, rho: float, reserve_pct: float) -> bool:
+    """A pack whose energy cannot cover the endurance even at ideal (figure of merit 1) hover power is skipped (ENG-103 pruning)."""
+    if not req.endurance_min:
+        return False
+    t_total = ac.takeoff_mass_g / 1000.0 * G
+    p_ideal = ac.rotors * (t_total / ac.rotors) * math.sqrt(t_total / ac.rotors / (2.0 * rho * ac.rotor.prop.disk_area_m2))
+    usable_wh = ac.pack.energy_wh * (1.0 - reserve_pct / 100.0)
+    return usable_wh / max(p_ideal, 1e-9) * 60.0 < req.endurance_min
+
+
+def finish_selection(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection) -> list[str]:
+    """Per-candidate picks that depend on the propulsion: fleet charger (ENG-073) and stand-alone regulators (ENG-054)."""
+    notes: list[str] = []
+    ch = pick_charger(cat, policy, sel.battery, req.objective)
+    if ch is not None:
+        sel.fleet["charger"] = ch
+    v_nom = sel.battery.cells * (sel.battery.v_nom_per_cell or {"lipo": 3.7, "lihv": 3.8, "liion": 3.6, "semisolid": 3.7, "life": 3.2}[sel.battery.chemistry])
+    becs = board_becs(sel.esc_spec, sel.fc_spec, sel.avionics.get("pdb"))
+    regs, r_notes = add_regulators(cat, policy, sel.avionics, becs, sel.battery, v_nom, req.objective)
+    sel.avionics.update(regs)
+    notes += r_notes
+    return notes
+
+
+def _published_thrust_g(motor: Motor, prop: Propeller) -> float:
+    """Largest published thrust at this propeller diameter (0 when the motor has no table there)."""
+    best = 0.0
+    for t in motor.thrust_tables:
+        if abs(t.prop_diameter_in - prop.diameter_in) < 0.15:
+            best = max(best, max(p.thrust_g for p in t.points))
+    return best
+
+
+def _beam(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int,
+          propulsion: list[tuple[Motor, Propeller, Powertrain | None]]) -> list[tuple[Motor, Propeller, Powertrain | None]]:
+    """Keep the policy's beam of motor + propeller combinations per propeller diameter (ENG-103).
+
+    Ranked by published thrust per unit of propulsion mass (the cheapest feasibility proxy there is, no
+    assembly needed) and then by the objective. Every diameter class survives; only the weaker duplicates
+    inside a class are dropped. `search_beam_per_class = 0` keeps everything."""
+    k = policy.search_beam_per_class
+    if k <= 0:
+        return propulsion
+    classes: dict[float, list] = {}
+    for m, p, pt in propulsion:
+        classes.setdefault(round(p.diameter_in, 1), []).append((m, p, pt))
+    out = []
+    for combos in classes.values():
+        def proxy(c):
+            m, p, pt = c
+            unit_mass = (pt.mass_g if pt else (m.mass_g or 0.0)) + (p.mass_g_each or p.mass_g or 0.0)
+            tpm = _published_thrust_g(m, p) / max(unit_mass, 1e-9)
+            comp = pt or m
+            if req.objective == Objective.CHEAP:
+                tie = -(cat.unit_price(comp.id) or 1e9)
+            else:
+                tie = reliability_index(comp, cat, policy)[0]
+            return (round(tpm, 1), tie)
+        combos.sort(key=proxy, reverse=True)
+        out += combos[:k]
+    return out
+
+
+def _battery_classes(policy: Policy, req: RequirementSet, cat: Catalogue, bats: list[Battery]) -> list[Battery]:
+    """Smallest-first packs, one per capacity class (best by the objective inside the class), up to the policy count (ENG-103)."""
+    groups: dict[int, list[Battery]] = {}
+    for b in bats:
+        groups.setdefault(int(round(b.capacity_mah / 500.0)), []).append(b)
+    chosen = []
+    for key in sorted(groups):
+        chosen.append(_choose(cat, policy, groups[key], req.objective))
+    n = policy.search_batteries_per_cells
+    return chosen if n <= 0 else chosen[:n]
+
+
+def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, max_batteries: int | None = None,
+                         max_candidates: int | None = None, seed: int = 7) -> tuple[list[Candidate], list[str]]:
+    """All evaluated candidates (feasible or not) and the reasons whole branches were skipped.
+
+    `max_candidates` is the caller's budget (ENG-107); when it stops the search the last entry of the
+    skipped list says so, so a refusal never pretends the catalogue was exhausted. `max_batteries`
+    overrides the policy's capacity classes per cell count when given."""
     rho = air_density(req.altitude_m, req.temperature_c)
     cands: list[Candidate] = []
     skipped: list[str] = []
     wind = req.wind.value
     min_twr = policy.min_twr(wind)
     cargo_g = req.payload_kg * 1000.0
+    dm0 = margins_mod.derive(req, policy)
+    if max_batteries is not None:
+        policy = policy.model_copy(update={"search_batteries_per_cells": max_batteries})
 
     motors: list[Motor] = list(cat.of(Category.MOTOR))
     powertrains: list[Powertrain] = list(cat.of(Category.POWERTRAIN))
@@ -348,6 +473,11 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
     batteries = list(cat.of(Category.BATTERY))
 
     plan_cache: dict[tuple[int, bool], AvionicsPlan] = {}
+    props_cache: dict[str, list[Propeller]] = {}
+    esc_cache: dict[tuple, list] = {}
+    fc_cache: dict[tuple, FlightController | None] = {}
+    frame_cache: dict[tuple, Frame | None] = {}
+    bat_cache: dict[int, list[Battery]] = {}
 
     def plan_for(rotors: int, need_pdb: bool) -> AvionicsPlan:
         k = (rotors, need_pdb)
@@ -355,31 +485,76 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
             plan_cache[k] = plan_avionics(cat, req, policy, rotors, need_pdb)
         return plan_cache[k]
 
+    def props_for(m: Motor) -> list[Propeller]:
+        if m.id not in props_cache:
+            props_cache[m.id] = _props_for_motor(cat, m)
+        return props_cache[m.id]
+
+    def escs_for(rotors, motor, prop, v_nom, cells):
+        k = (rotors, motor.id, prop.id, cells)
+        if k not in esc_cache:
+            esc_cache[k] = _escs_for(cat, policy, req, rotors, motor, prop, v_nom, cells)
+        return esc_cache[k]
+
+    def fc_for(rotors, cells):
+        k = (rotors, cells)
+        if k not in fc_cache:
+            opts = [f for f in fcs if _fc_ok(f, req, rotors) and (f.cells_max is None or f.cells_min is None or (f.cells_min <= cells <= f.cells_max))]
+            fc_cache[k] = _choose(cat, policy, opts, req.objective)
+        return fc_cache[k]
+
+    def frame_for(rotors, prop, motor, mount, auw_est):
+        k = (rotors, prop.id, motor.id, mount, int(auw_est / 250.0))
+        if k not in frame_cache:
+            frame_cache[k] = _frame_for(cat, policy, req, rotors, prop, motor, mount, auw_est)
+        return frame_cache[k]
+
+    def bats_for(cells):
+        if cells not in bat_cache:
+            bat_cache[cells] = _battery_classes(policy, req, cat, sorted([b for b in batteries if b.cells == cells], key=lambda b: b.capacity_mah))
+        return bat_cache[cells]
+
+    def budget_hit() -> bool:
+        if max_candidates is not None and len(cands) >= max_candidates:
+            if not skipped or not skipped[-1].startswith("candidate budget"):
+                skipped.append(f"candidate budget of {max_candidates} reached; the search stopped before exhausting the catalogue")
+            return True
+        return False
+
+    tol = pin_tolerance_in(req.prop_size_in, policy) if req.prop_size_in else None
+
     for layout, rotors in _layouts(req):
         propulsion: list[tuple[Motor, Propeller, Powertrain | None]] = []
         for m in motors:
-            for p in _props_for_motor(cat, m):
-                if req.prop_size_in and abs(p.diameter_in - req.prop_size_in) > 0.3:
+            for p in props_for(m):
+                if tol is not None and abs(p.diameter_in - req.prop_size_in) > tol + 1e-9:
                     continue
                 propulsion.append((m, p, None))
         for pt in powertrains:
             if pt.prop is not None:
-                if req.prop_size_in and abs(pt.prop.diameter_in - req.prop_size_in) > 0.3:
+                if tol is not None and abs(pt.prop.diameter_in - req.prop_size_in) > tol + 1e-9:
                     continue
                 propulsion.append((pt.motor, pt.prop, pt))
+            else:  # integrated unit sold without a propeller: pick catalogue props in its range (ENG-063)
+                for p in props_for(pt.motor):
+                    if tol is not None and abs(p.diameter_in - req.prop_size_in) > tol + 1e-9:
+                        continue
+                    propulsion.append((pt.motor, p, pt))
         if not propulsion:
             skipped.append(f"{layout}: no motor + propeller combination in the catalogue")
             continue
+        propulsion = _beam(cat, policy, req, rotors, propulsion)
 
         for motor, prop, pt in propulsion:
+            if budget_hit():
+                return cands, skipped
             for cells in _cells_range(motor, req):
-                bats = sorted([b for b in batteries if b.cells == cells], key=lambda b: b.capacity_mah)
+                bats = bats_for(cells)
                 if not bats:
                     skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name}: no {cells}S battery in the catalogue")
                     continue
                 v_nom = cells * {"lipo": 3.7, "lihv": 3.8, "liion": 3.6, "semisolid": 3.7, "life": 3.2}[bats[0].chemistry]
-                # quick thrust pruning with the lightest pack: empty estimate = motors + escs + smallest pack + 15 %
-                esc_opts = [(None, None)] if pt else _escs_for(cat, policy, req, rotors, motor, prop, v_nom, cells)
+                esc_opts = [(None, None)] if pt else escs_for(rotors, motor, prop, v_nom, cells)
                 if not esc_opts:
                     skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} {cells}S: no ESC with policy headroom")
                     continue
@@ -387,21 +562,20 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                 if plan.missing:
                     skipped.append(f"{req.control_system.value}: catalogue has no {', '.join(plan.missing)}")
                     return cands, skipped
-                fc_opts = [f for f in fcs if _fc_ok(f, req, rotors) and (f.cells_max is None or f.cells_min is None or (f.cells_min <= cells <= f.cells_max))]
                 tried = 0
                 for bat in bats:
-                    if tried >= max_batteries:
+                    if budget_hit():
                         break
                     options = []
                     for esc, stack in esc_opts:
                         fc = None
                         if stack is None:
-                            fc = _choose(cat, policy, fc_opts, req.objective)
+                            fc = fc_for(rotors, cells)
                             if fc is None:
                                 break
                         mount = stack.fc.mount_mm if stack else (fc.mount_mm if fc else None)
                         auw_est = (motor.mass_g or 0) * rotors * 1.6 + (bat.mass_g or 0) + cargo_g + 200
-                        frame = _frame_for(cat, policy, req, rotors, prop, motor, mount, auw_est)
+                        frame = frame_for(rotors, prop, motor, mount, auw_est)
                         unit = stack or esc
                         rel = reliability_index(unit, cat, policy)[0] if unit else 0.0
                         price = cat.unit_price(unit.id) if unit else None
@@ -414,6 +588,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                         sel = Selection(layout=layout, rotors=rotors, motor=None if pt else motor, prop=prop, battery=bat,
                                         esc=esc, fc=fc, stack=stack, powertrain=pt, frame=frame,
                                         avionics=dict(plan.aircraft), ground_kit=dict(plan.ground_kit))
+                        fin_notes = finish_selection(cat, policy, req, sel)
                         asm_quick = assemble(cat, sel, req, policy, rho)
                         t_max_n, _ = asm_quick.aircraft.rotor.max_thrust_n(rho, asm_quick.aircraft.pack.v_nom)
                         w_n = asm_quick.aircraft.takeoff_mass_g / 1000.0 * G
@@ -421,8 +596,24 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                             skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name}: no thrust figure in the catalogue for this propeller")
                             break
                         twr_quick = t_max_n * policy.thrust_derate * rotors / w_n
+                        if _energy_hopeless(asm_quick.aircraft, req, policy, rho, dm0.reserve_pct) and twr_quick >= min_twr * 0.8:
+                            skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} {bat.name}: pack too small for {req.endurance_min:g} min even at ideal hover power")
+                            break
                         tried += 1
-                        cands.append(evaluate(cat, policy, req, sel, plan))
+                        c = evaluate(cat, policy, req, sel, plan, seed=seed)
+                        c.warnings += fin_notes
+                        cands.append(c)
+                        # parallel packs (ENG-032): when only energy fails (the confidence refusal that comes with it does not
+                        # count) and the mass fraction allows, try 2P of the same pack
+                        energy_only = set(c.failing()) - {"confidence"}
+                        if not c.feasible and energy_only and energy_only <= {"range", "endurance"} and sel.packs_parallel == 1:
+                            frac2 = (bat.mass_g or 0.0) * 2 / (asm_quick.aircraft.takeoff_mass_g + (bat.mass_g or 0.0))
+                            if frac2 <= policy.max_pack_mass_fraction:
+                                sel2 = replace(sel, packs_parallel=2, avionics=dict(sel.avionics), ground_kit=dict(sel.ground_kit), fleet=dict(sel.fleet))
+                                c2 = evaluate(cat, policy, req, sel2, plan, seed=seed)
+                                c2.warnings += fin_notes
+                                c2.warnings.append("two packs in parallel (2P): a single pack met the thrust margin but not the energy")
+                                cands.append(c2)
                         if twr_quick < min_twr * 0.8:
                             break  # heavier packs only make it worse
                         if has_frame:
@@ -436,6 +627,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
 
 def rank(cands: list[Candidate], policy: Policy, objective: Objective, mission_class: str = "training",
          endurance_req: float | None = None, range_req: float | None = None) -> list[Candidate]:
+    """Feasible candidates by score; every candidate's score terms are recorded for the why-not explanation (ENG-122)."""
     feas = [c for c in cands if c.feasible]
     if not feas:
         return []
@@ -454,9 +646,16 @@ def rank(cands: list[Candidate], policy: Policy, objective: Objective, mission_c
             margins.append(min(1.5, c.mission.range_km / range_req) / 1.5)
         perf_term = sum(margins) / len(margins) if margins else 0.5
         if objective == Objective.CHEAP:
-            c.score = -(c.cost_aircraft + (1e6 if c.reliability < policy.reliability_floor_cheap else 0.0)) + 0.01 * c.confidence.score
+            penalty = 1e6 if c.reliability < policy.reliability_floor_cheap else 0.0
+            c.score = -(c.cost_aircraft + penalty) + 0.01 * c.confidence.score
+            c.score_terms = {"cost_usd": round(c.cost_aircraft, 2), "below_reliability_floor": penalty > 0, "confidence": round(c.confidence.score, 3),
+                             "reliability": round(c.reliability, 3)}
         else:
-            c.score = (0.45 * c.reliability + 0.20 * c.confidence.score + 0.15 * (1.0 - c.cost_aircraft / cmax)
-                       + 0.10 * perf_term + band_weight * band_term)
+            terms = {"reliability": 0.45 * c.reliability, "confidence": 0.20 * c.confidence.score, "cost": 0.15 * (1.0 - c.cost_aircraft / cmax),
+                     "performance_margin": 0.10 * perf_term, "hover_band": band_weight * band_term}
+            c.score = sum(terms.values())
+            c.score_terms = {k: round(v, 4) for k, v in terms.items()}
+            c.score_terms.update({"reliability_raw": round(c.reliability, 3), "confidence_raw": round(c.confidence.score, 3),
+                                  "cost_usd": round(c.cost_aircraft, 2), "hover_fraction": round(hover_frac, 3)})
     feas.sort(key=lambda c: c.score, reverse=True)
     return feas

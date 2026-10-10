@@ -1,4 +1,13 @@
 {
+  "version": 2,
+  "changelog": [
+    {
+      "version": 2,
+      "date": "2026-10-09",
+      "who": "Claude Code (owner-directed round)",
+      "change": "03/04 round: motor heat (ambient derate, cumulative model), tip Mach, display caps, CG envelope and placement, compass standoff, cruise-speed optimisation, prop pin tolerance, alternatives default, search beam and battery classes, thrust-power correlation, failure-report penalty, reliability weights incl. price stability"
+    }
+  ],
   "thrust_derate": 0.7,
   "min_twr_calm": 1.9,
   "min_twr_moderate": 2.1,
@@ -263,6 +272,44 @@
     ]
   ],
   "esc_headroom_single_flight": 0.05,
+  "motor_thermal_derate_per_10c": 0.05,
+  "motor_rating_reference_c": 25.0,
+  "motor_thermal_time_constant_s": 600.0,
+  "motor_temp_rise_rated_c": 60.0,
+  "motor_temp_rise_allowed_c": 45.0,
+  "max_tip_mach": 0.6,
+  "climb_display_cap_ms": 30.0,
+  "ceiling_display_cap_m": 6000.0,
+  "cg_envelope_fraction": 0.1,
+  "pack_position_fraction": 0.0,
+  "cargo_position_fraction": 0.0,
+  "spool_position_fraction": 0.35,
+  "compute_position_fraction": -0.25,
+  "compass_standoff_mm": 80.0,
+  "optimise_cruise_speed": true,
+  "cruise_speed_search_kmh": [
+    20.0,
+    150.0,
+    5.0
+  ],
+  "prop_pin_tolerance_small_in": 0.3,
+  "prop_pin_tolerance_large_in": 1.0,
+  "prop_pin_large_threshold_in": 13.0,
+  "alternatives_default": 4,
+  "search_beam_per_class": 3,
+  "search_batteries_per_cells": 6,
+  "thrust_power_correlation": -0.5,
+  "failure_report_penalty": 0.1,
+  "failure_report_penalty_max": 0.4,
+  "reliability_weights": {
+    "data_completeness": 0.35,
+    "independent_tests": 0.15,
+    "store_rating": 0.15,
+    "review_volume": 0.1,
+    "sourcing_depth": 0.1,
+    "support": 0.1,
+    "price_stability": 0.05
+  },
   "margin_profiles": {
     "conservative": {
       "thrust_derate": 0.7,
@@ -346,7 +393,9 @@
     "hover_share_threshold",
     "gust_factor",
     "single_flight_reserve_pct",
-    "esc_headroom_single_flight"
+    "esc_headroom_single_flight",
+    "max_tip_mach",
+    "cg_envelope_fraction"
   ],
   "override_limits": {
     "thrust_derate": [
@@ -464,6 +513,14 @@
     "esc_headroom_single_flight": [
       0.0,
       1.0
+    ],
+    "max_tip_mach": [
+      0.4,
+      0.9
+    ],
+    "cg_envelope_fraction": [
+      0.02,
+      0.3
     ]
   }
 }

@@ -127,6 +127,24 @@ class RotorUnit:
         rpm_max = self.motor.max_rpm_at_voltage(v_pack, torque_at_rpm)
         return self.prop.thrust_at_rps(rpm_max / 60.0, rho) or 0.0
 
+    def max_rpm(self, rho: float, v_pack: float) -> tuple[float, str]:
+        """Full-throttle rpm: the DC model against the prop torque curve when both exist, else the matched
+        table's highest rpm, else the loaded-droop fallback (0.9 KV V). Returns (rpm, source)."""
+        if self.prop.ct0 and self.prop.cp0 and self.motor.has_dc_model:
+            rpm = self.motor.max_rpm_at_voltage(v_pack, lambda r: self.prop.torque_at_rps(r / 60.0, rho) or 0.0)
+            return rpm, "model"
+        if self.table is not None:
+            rpms = [p.rpm for p in self.table.points if p.rpm]
+            if rpms:
+                return max(rpms), "table"
+        return self.motor.max_rpm_at_voltage(v_pack, lambda r: 0.0), "fallback"
+
+    def tip_mach(self, rho: float, v_pack: float, speed_of_sound_ms: float) -> tuple[float, str]:
+        """Propeller tip Mach at full throttle (ENG-034): pi D n / a."""
+        rpm, src = self.max_rpm(rho, v_pack)
+        tip_ms = math.pi * self.prop.diameter_m * rpm / 60.0
+        return tip_ms / speed_of_sound_ms, src
+
     def max_thrust_n(self, rho: float, v_pack: float) -> tuple[float, str]:
         """Best available full-throttle thrust at this density: (newtons, source).
 

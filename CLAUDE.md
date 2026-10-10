@@ -92,7 +92,8 @@ quick start for humans.
 ```
 pip install -e ".[dev,ingest]"        # engine + ingestion tooling
 pip install -r requirements.txt       # everything (mirrors the pyproject extras)
-pytest -q                             # 61 tests at milestone 1; must stay green
+pytest -q                             # 61 tests at milestone 1; 110 engine + 14 database tests (x2 dialects) after the 03/04 round; must stay green
+ROTORFORGE_TEST_PG_URL=postgresql+asyncpg://postgres:rotorforge@localhost:55432/rotorforge pytest tests_db   # Postgres leg (docker run postgres:16 on 55432); skipped otherwise
 playwright install chromium           # browser for the web UI tests (pytest-playwright), from M2
 python -m rotorforge_scrape.cli --help         # acquisition CLI (M3): discover | fetch | listings | match | status | robots
 python demo.py                        # the fourteen acceptance scenarios on the synthetic fixture

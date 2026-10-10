@@ -24,10 +24,10 @@ promote → contractor migration as unsourced candidates. 6,900 lines of Python,
 | 3-inch trainer | quad 3 in 4S, 0.41 kg, 8 min hover, $214, confidence 98 % |
 | 5-inch trainer, cheapest | quad 5.1 in 6S 1300 mAh, 0.67 kg, 16 min, TWR 8.1, $256 |
 | 7-inch long range, 10 km | quad 7 in 6S 10 Ah, 1.95 kg, 27 min, 14 km, $393 |
-| Fibre, 3 kg, 10 km, moderate wind | hexa 23 in 12S 22 Ah integrated powertrain, 18.4 kg all-up, 26 min hover, 12.7 km one way, TWR 2.20, $3,368, confidence 59 % (flagged: frame is a spec) |
-| Fibre AI ground | same aircraft; ground kit +$1,125 (AI computer) |
-| Model 3 autonomous, 15 min, 1 km | quad 7 in 6S 10 Ah with compute, two global-shutter cameras, rangefinder, optical flow; 22 min; $812 |
-| Autonomous 2 kg 12 km | refused: range — 10.8 km is the most any lifter achieves |
+| Fibre, 3 kg, 10 km, moderate wind | hexa 23 in 12S 22 Ah integrated powertrain, 18.4 kg all-up, 26 min hover, 12.7 km one way at the 40 km/h class default (12.8 km at the range-optimal 35 km/h since the 03/04 round), TWR 2.20, $3,368, confidence 59 % (flagged: frame is a spec) |
+| Fibre AI ground | same aircraft; ground kit +$1,125 (AI computer) and the input bridge |
+| Model 3 autonomous, 15 min, 1 km | quad 7 in 6S 10 Ah with compute (own 12 V regulator since the 03/04 round), two global-shutter cameras, rangefinder, optical flow; 22 min; $812 |
+| Autonomous 2 kg 12 km | at the 25 km/h class default: refused on range — 10.8 km is the most any lifter achieves. Since the 03/04 round the engine chooses the speed: builds at 45 km/h, 14 km (a 23 in hexa). Over 20 km: refused |
 | Fibre 5 kg 15 km | refused: range — 5.5 km is the most any lifter achieves |
 | 3-inch carrying 1 kg | refused: payload — 0.19 kg at the margin |
 | Cargo in strong wind | refused: payload_and_range — lifters reach ≤ 3.6 km; a bigger pack breaks the thrust margin |
@@ -76,18 +76,32 @@ reserve 3 % — and under the `minimal` profile the same mission builds on a 24-
 
 ## Checklist state (`python scripts/checklist.py`)
 
-Run the script for the live numbers. On 2026-10-09, after the margin-profile and
-design-lifetime work and the acquisition documentation: 268 items, 67 ticked. By area
-(done/open): ENG 41/37, CAT 10/14, OUT 6/13, DAT 3/16, PHY 3/5, TST 2/10, LLM 1/10,
-WSH 1/7, API 0/17, WEB 0/20, SCR 0/34, SIT 0/10, DEP 0/8.
+Run the script for the live numbers. On 2026-10-09, after the 03/04 development round:
+274 items, 125 ticked. By area (done/open): ENG 82/0, DAT 19/2, CAT 10/14, OUT 6/13,
+PHY 3/5, TST 3/9, LLM 1/10, WSH 1/7, API 0/17, WEB 0/20, SCR 0/34, SIT 0/10, DEP 0/8.
+
+## 03/04 development round (2026-10-09)
+
+All 37 open engine items (03) were built with named tests, plus the database package (04, by a
+delegated build in the same round) and four engine additions found along the way (ENG-134…137).
+What changed in the numbers on the fixture: cruise speed is now range-optimal when blank, so the
+fibre reference flies 35 km/h for 12.8 km (was 40 km/h, 12.7 km; same aircraft, same price) and
+the contractor's "autonomous 2 kg over 12 km" request builds at 45 km/h with 14 km of range
+instead of being refused at 25 km/h (it is still refused over 20 km). A 2,000-part synthetic
+catalogue builds in 0.17–0.34 s pinned and 0.8–0.9 s unpinned. The engine suite is 106 tests; the
+database package adds 14 tests run on SQLite and again on Postgres (postgres:16 in Docker on
+2026-10-09, 28 passed). The database build also found and fixed a reproducibility bug: the policy
+hash differed between the code defaults and a reloaded copy because integer defaults serialised
+differently; the policy now validates its defaults.
 
 ## Known limitations
 
 - No real part in the catalogue; everything above is synthetic.
-- Search is exhaustive with simple pruning; fine at 80 parts, needs ENG-103 before thousands.
-- CG, cargo bay, placement and CAD are designed, not built.
+- Search breadth is a policy beam (`search_beam_per_class`, `search_batteries_per_cells`); set both to 0 for an exhaustive search at the cost of time.
+- Placement is a rule set (policy position fractions), not a drawing: OUT-013 still builds the SVG; CAD is designed, not built.
 - Visual labels overlap on dense builds (OUT-015).
-- Climb/ceiling solvers clamp at 40 m/s / 12,000 m and display the clamp (ENG-029).
+- The climb/ceiling solvers still stop at 40 m/s / 12,000 m; results at or above the display caps read "> 30 m/s" / "> 6000 m".
+- The cumulative heat model's constants (time constant, rated and allowed rise) are policy defaults, not measured; PHY-002's bench comparison should revisit them.
 - eCalc selectors and the image transcription are untested against the live site/API.
 - Coaxial layouts, penta and octo are out of scope by decision.
 
@@ -98,4 +112,5 @@ WSH 1/7, API 0/17, WEB 0/20, SCR 0/34, SIT 0/10, DEP 0/8.
 - 2026-10-09: margin profiles and per-build overrides (ENG-003, ENG-124…126, PHY-007); 4 new tests; DECISIONS §2 and §8 updated; API/WEB/LLM/DAT items added for the UI and presets.
 - 2026-10-09: design-lifetime and mission-profile margins (ENG-127…131, ENG-113, PHY-008); `cruise_authority` check; 5 new tests; `demo.py` scenario; docs 01/03/04/05/08/09/13 updated.
 - 2026-10-09: docs synced with the code: policy value count 65 (was 54 in 03 and README), checklist totals above (were ≈ 214/61), database placed in M4 (04 said milestone 3), PHY prefix added to the index. `requirements.txt` added mirroring pyproject; `requests` and `anthropic` declared in the ingest extras (the fetch and image extractors import them). Behaviour unchanged.
+- 2026-10-09 (03/04 round): ENG-002, 029–035, 041–043, 054, 055, 063, 064, 071–075, 081–083, 091, 092, 103–107, 111, 112, 121–123, 132, 133 built with named tests; ENG-052, 053, 062, 070, 090, 102 given explicit tests; ENG-134…137 added and built; DAT-021, 023, 025 built; policy at version 2 with 93 values (28 new, each with a meaning); `regulator` category; `return_empty` and `dev_video` request fields; `RunMeta` on every result; `Engine.reevaluate`; 24 proofs; 2,000-part fixture generator (TST-003); acceptance set updated for the range-optimal cruise speed (see DECISIONS §8). Suite 61 → 106 tests.
 - 2026-10-09: documentation extended for acquisition and reordered for the web UI (owner's instructions): new `docs/17_ACQUISITION.md` (prefix SCR, 34 items: discovery, robots and terms, pacing, UC browser sessions, raw captures, refresh cadence, store adapters, deterministic listing matching, FX, shipping, dedupe, paid-source flagging, runbook, tests); access and cost register and a store table in `SOURCES.md`; the listing layer made owned work in 06; roadmap M2 = web UI and API on the JSON catalogue, M3 = acquisition and the real catalogue, database and deployment to M5; new items API-017, WEB-019/020, DAT-023…025, TST-011/012, CAT-024, DEP-008; DECISIONS §8 and CLAUDE.md (rule 11, development cadence) updated. No code changed.

@@ -1,9 +1,12 @@
 # 13 — Testing
 
-`pytest -q` from the repo root. 61 tests at milestone 1, all green. The synthetic
-fixture (`tests/fixtures/synthetic_catalogue.py`) is generated from the engine's own
-physics with values placed where real part classes sit; it is **not data** and never
-enters `catalog_data/`.
+`pytest -q` from the repo root. 61 tests at milestone 1; after the 03/04 round 110 engine
+tests in `tests/` plus 14 database tests in `tests_db/`, each run on SQLite and again on
+Postgres when `ROTORFORGE_TEST_PG_URL` points at a server (otherwise that leg is skipped with
+a reason), all green. The synthetic fixture (`tests/fixtures/synthetic_catalogue.py`) is generated from the
+engine's own physics with values placed where real part classes sit; it is **not data** and
+never enters `catalog_data/`. `tests/fixtures/large_catalogue.py` clones it to 2,000 parts
+for the performance test (TST-003).
 
 ## Suites (built)
 
@@ -18,6 +21,18 @@ enters `catalog_data/`.
 | `test_margins.py` (4) | profiles and overrides validation, profile changes the answer and is recorded, bad overrides refused, defaults unchanged |
 | `test_lifetime.py` (5) | single-flight releases life insurance not physics; per-flight heat by flight length; transit floor and cruise authority; visible on the build; cruise authority is a real check |
 | `test_acceptance.py` (17) | the six aircraft, the contractor's seven requests, refusals, missing fields, motor-out, feasibility, provenance labelling, altitude |
+| `test_policy_version.py` (2) | version, changelog, diff, hash; the saved default policy equals the code defaults |
+| `test_physics_round.py` (5) | display clamps, return-leg-empty range, range-optimal cruise speed, tip Mach proof |
+| `test_geometry_round.py` (4) | CG estimate and proof, cargo bay and landing gear, footprint and folded dims |
+| `test_electrical_round.py` (3) | regulator added for the computer, wiring gauges per run, dual-channel ESC units |
+| `test_avionics_round.py` (7) | handset band, goggles video system, charger, GPS placement, video by objective, input bridge, development video |
+| `test_margins_heat.py` (3) | ambient derate, cumulative heat model |
+| `test_reliability_round.py` (3) | index bounds and parts, failure reports, price stability |
+| `test_search_round.py` (12) | 2P packs, powertrain without prop, diverse alternatives, pin tolerance, pins in refusals, search knobs, correlation, sigma margins, run ids, catalogue hash, reevaluate, packs over life |
+| `test_proofs_explicit.py` (5) | explicit tests for ENG-052/053/062/070/102 |
+| `test_schema_round.py` (4) | acquisition fields round trip, stale listings, source cost flags, regulator and gtin gate |
+| `test_performance_large.py` (1) | a 2,000-part catalogue builds in under the time budget |
+| `tests_db/test_db.py` (14 × 2 dialects) | engine and sessions, migrate up/down, catalogue round trip, component index, listings append-only, builds, profiles, policy versions, candidates promote, raw captures, listing history variance, catalogue hash, margin presets, frontier due query |
 
 ## Acceptance set (definition of "the engine works")
 
@@ -29,7 +44,7 @@ enters `catalog_data/`.
 | Fibre human, 3 kg, 10 km, moderate | hexa, ≥ 21 in, 12S, TWR ≥ 2.1, range ≥ 10, ArduPilot, kit/release/receiver/camera, radio+monitor | test_fibre_human_3kg_10km |
 | Fibre AI ground, same | same aircraft parts; ground kit adds the AI computer; higher ground cost | test_fibre_ai_ground_same_aircraft_different_ground_kit |
 | Autonomous, no payload, 1 km, 15 min | 5–10 in, ArduPilot, compute + 2 cameras + rangefinder + flow, no VTX/fibre/GPS, hover ≥ 15 | test_autonomous_model3_small_platform |
-| Autonomous, 2 kg, 12 km | refused on range with a number and a nearest build | test_autonomous_2kg_12km_refused_on_range_with_a_number |
+| Autonomous, 2 kg, 12 km | either refused on range with a number and a nearest build, or built at the range-optimal speed with range ≥ 12 km (ENG-033); 2 kg over 20 km is refused with a number | test_autonomous_2kg_12km_refused_on_range_with_a_number |
 | Fibre, 5 kg, 15 km | refused (range / payload / payload_and_range) with nearest and what-to-relax | test_fibre_5kg_15km_refused_with_nearest |
 | Radio, 3 in, carry 1 kg | refused: payload, with the possible kg | test_3_inch_cannot_carry_a_kilo |
 | Any build, strong wind | refused or TWR ≥ 2.5 | test_strong_wind_demands_more_thrust |
@@ -67,7 +82,7 @@ magic number copied from the output.
 ## Checklist
 - [x] TST-001 61 engine tests green on the synthetic fixture
 - [x] TST-002 Acceptance set encoded with class-level expectations
-- [ ] TST-003 Fixture generator for a large synthetic catalogue (2,000 parts) for performance tests (ENG-103) — test: build < 1 s
+- [x] TST-003 Fixture generator for a large synthetic catalogue (2,000 parts) for performance tests (ENG-103) — `tests/fixtures/large_catalogue.py`; test: tests/test_performance_large.py::test_large_catalogue_builds_quickly (measured 0.17–0.9 s; bound 1.5 s)
 - [ ] TST-004 Property tests with Hypothesis for the physics (monotonic effects of mass, density, voltage) — tests
 - [ ] TST-005 Acceptance set re-run on `catalog_data/sourced` with number-level bands recorded from the first real results — after CAT-020
 - [ ] TST-006 Golden-file regression: store each acceptance result's JSON; diff on change with an explicit approval step — tests

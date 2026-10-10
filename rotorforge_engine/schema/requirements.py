@@ -81,6 +81,7 @@ class RequirementSet(BaseModel):
     range_km: float | None = Field(None, ge=0, description="Distance the mission covers. Round trip unless one_way.")
     endurance_min: float | None = Field(None, ge=0, description="Time in the air required, hover-equivalent.")
     one_way: bool | None = Field(None, description="True for one-way missions. Defaults to True on fibre.")
+    return_empty: bool = Field(False, description="Round trip only: the cargo is released at the far end and the return leg flies empty. Off by default (the cargo is assumed to come back); ignored one-way.")
     cruise_speed_kmh: float | None = Field(None, gt=0, description="Cruise speed. Engine default by class if omitted.")
     wind: Wind = Field(Wind.MODERATE, description="Wind the aircraft must work in; sets the thrust margin.")
     motor_out_tolerance: bool = Field(False, description="Must survive one motor failure. Forces hexa.")
@@ -89,6 +90,7 @@ class RequirementSet(BaseModel):
     sub_250g: bool = Field(False, description="All-up mass must stay under 250 g.")
     video_system: VideoSystem = Field(VideoSystem.AUTO, description="analog, digital, or engine choice.")
     needs_gps: bool = Field(False, description="GPS is optional; set true to include one.")
+    dev_video: bool = Field(False, description="Onboard autonomy only: fit an analog video transmitter and camera for development monitoring (plus goggles in the ground kit).")
     ip_rated: bool = Field(False, description="Flag: weather resistance wanted (v1: flag only).")
 
     # --- environment ----------------------------------------------------------------

@@ -1,0 +1,9 @@
+{
+ "name": "5-inch trainer, cheapest",
+ "requirement": {
+  "control_system": "radio_fpv",
+  "prop_size_in": 5,
+  "wind": "calm",
+  "objective": "cheap"
+ }
+}
