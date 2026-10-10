@@ -107,8 +107,9 @@ name their test; each milestone's acceptance names the suites that must be green
   (`[tool.ruff]`: defects kept, style that fights the codebase's long lines left out), then the **mypy ratchet**
   `python scripts/typecheck.py`: `mypy rotorforge_engine` must not report more errors than `.mypy-budget` holds. The
   budget only goes down: fix errors, then `python scripts/typecheck.py --update` records the lower count. On
-  2026-10-10 the budget is 476 (the engine was written before mypy was in the loop; a faked-green run with every
-  error code disabled would say nothing, the ratchet says "no worse").
+  2026-10-10 the budget is 172 with the pydantic mypy plugin (without the plugin mypy demands every field at `Policy()`
+  and reports 476, all noise). The engine was written before mypy was in the loop; a faked-green run with every error
+  code disabled would say nothing, the ratchet says "no worse".
 - **tests** on Python 3.12 and 3.14 with a Postgres 16 service (so the database legs run), node 22 (the Vite build) and
   Playwright's Chromium: `pytest` over every suite with `--cov=rotorforge_engine --cov-fail-under=85`. CadQuery is not
   installed in CI (a 300 MB kernel); its tests skip with a reason, the part specifications are tested everywhere. SITL

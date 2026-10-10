@@ -49,14 +49,14 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: rotorforge_web/package-lock.json
-      - name: python dependencies (CadQuery is left out: its tests skip with a reason without it)
+      - name: "python dependencies (CadQuery is left out; its tests skip with a reason without it)"
         run: pip install -e ".[dev,ingest,db,api,llm,sitl]" trimesh shapely
       - name: front-end assets
         run: npm ci --no-audit --no-fund && npm run build
         working-directory: rotorforge_web
       - name: playwright browser
         run: python -m playwright install --with-deps chromium
-      - name: pytest (every suite; SITL integration tests skip without the Docker image) with the engine coverage gate (TST-010)
+      - name: "pytest, every suite (SITL integration tests skip without the Docker image), with the engine coverage gate (TST-010)"
         run: pytest -q -p no:cacheprovider -o addopts="" --cov=rotorforge_engine --cov-report=term --cov-fail-under=85
       - name: upload Playwright failure artifacts
         if: failure()

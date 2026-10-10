@@ -300,8 +300,8 @@ engine is built from. Every entry here was decided in conversation with Hamed Ko
   - **Golden files are the approval step** for changed acceptance results (`--update-golden`);
     assertions are not edited to match a new number.
   - **The type check is a ratchet, not a fake green**: `scripts/typecheck.py` fails when mypy
-    reports more errors on the engine than `.mypy-budget` (476 on 2026-10-10); the budget only
-    goes down. Disabling every error code to make mypy pass would have said nothing.
+    reports more errors on the engine than `.mypy-budget` (172 on 2026-10-10 with the pydantic plugin,
+    which removes the spurious missing-field errors at `Policy()`); the budget only goes down. Disabling every error code to make mypy pass would have said nothing.
   - **Struck as boxes, kept as milestone acceptance:** WSH-003 (≥ 20 sourced tools) and TST-005
     (acceptance on the sourced catalogue) are catalogue population, like CAT-020.
   - Fixture additions (synthetic, never data): frame arm thickness and tube diameter, flight

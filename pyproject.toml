@@ -72,3 +72,4 @@ ignore = [
 python_version = "3.12"
 ignore_missing_imports = true
 warn_unused_ignores = false
+plugins = ["pydantic.mypy"]  # without it mypy demands every Policy field at Policy(): noise, not errors
