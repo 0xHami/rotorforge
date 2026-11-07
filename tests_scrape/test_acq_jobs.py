@@ -405,6 +405,34 @@ def test_refresh_specs_names_the_saved_iflight_page_from_an_empty_frontier_entry
     assert Frontier(rt.settings.frontier_dir, "iflight").records[IFLIGHT_PAGE].meta == {}, "the frontier keeps what discovery knew; the page is read again next time"
 
 
+def test_the_naming_note_is_written_once_whatever_the_engine_writer_copies(tmp_path, monkeypatch):
+    """The engine's writer may fill a component's `notes` with the unmapped keys only or with the record's notes ahead of them;
+    either way the candidates file carries the naming note once, at the head."""
+    from rotorforge_engine.catalog.ingest.base import CandidateRecord
+
+    def notes_written(run: str) -> str:
+        sess = FakeSession()
+        sess.add(IFLIGHT_PAGE, 200, fixture_text("shop.iflight.com", "product_xing2-2207_excerpt.html"))
+        rt = make_runtime(tmp_path / run, sess, NOW)
+        file_one(rt, "iflight", IFLIGHT_PAGE, {})
+        return read_candidates(jobs.refresh_specs("iflight", rt=rt)["candidates_file"])[1][0]["notes"]
+
+    plain = CandidateRecord.to_component_dict
+    as_is = notes_written("as-is")
+
+    def with_record_notes(self):
+        d = plain(self)
+        notes = [*self.notes, *([f"unmapped fields: {json.dumps(self.unmapped)[:500]}"] if self.unmapped else [])]
+        if notes:
+            d["notes"] = "; ".join(notes)
+        return d
+
+    monkeypatch.setattr(CandidateRecord, "to_component_dict", with_record_notes)
+    copied = notes_written("copied")
+    note = "Named from the page: category motor from the JSON-LD Product name, MPN XING2 2207 from the JSON-LD Product name"
+    assert as_is == copied and copied.startswith(f"{note}; unmapped fields: ") and copied.count(jobs.NAMED_PREFIX) == 1
+
+
 def test_only_what_the_frontier_entry_lacks_comes_from_the_page():
     a = REGISTRY["iflight"]
     page = fixture_bytes("shop.iflight.com", "product_xing2-2207_excerpt.html")

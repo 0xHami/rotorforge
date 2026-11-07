@@ -342,7 +342,7 @@ def _parse_capture(a: SourceAdapter, rec: FrontierRecord, naming: Naming, cap: C
             out["held"].append({"url": rec.url, "why": why})
             continue
         if naming.note:
-            cand.notes.append(naming.note)
+            cand.notes.insert(0, naming.note)  # the naming note heads the candidate's notes
         apply_rule(cand, rule)
         kept.append(cand)
     return kept
@@ -355,18 +355,22 @@ def _candidates_path(rt: Runtime, source: str, suffix: str = "") -> Path:
 
 
 def _write_candidates(records: list[CandidateRecord], path: Path) -> None:
-    """The engine's candidates file, with the naming note of a record a page's markup named (SCR-040: its own page, or the page
-    that links the file) in the component's `notes`: the engine's writer fills that field with the unmapped keys only, and
-    the file must say which page and which page field named the part."""
+    """The engine's candidates file, with the naming note of each record a page's markup named (SCR-040: its own page, or the
+    page that links the file) at the head of the component's `notes`, once: the file must say which page and which page
+    field named the part, whether the engine's writer puts the record's notes in that field or only the unmapped keys."""
     write_candidates(records, path)
     named = [next((n for n in r.notes if n.startswith(NAMED_PREFIX)), None) for r in records]
     if not any(named):
         return
     data = json.loads(path.read_text())
+    missing = False
     for comp, note in zip(data["components"], named, strict=True):
-        if note:
-            comp["notes"] = f"{note}; {comp['notes']}" if comp.get("notes") else note
-    path.write_text(json.dumps(data, indent=1))
+        have = comp.get("notes") or ""
+        if note and note not in have:
+            comp["notes"] = f"{note}; {have}" if have else note
+            missing = True
+    if missing:
+        path.write_text(json.dumps(data, indent=1))
 
 
 def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runtime | None = None, limit: int | None = None, dry_run: bool = False) -> dict:
