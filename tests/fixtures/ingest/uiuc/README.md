@@ -7,7 +7,8 @@ layer's `HttpFetcher` (register row `m-selig.ae.illinois.edu`, terms silent; rob
 saved verbatim under `catalog_data/raw/m-selig.ae.illinois.edu/` and extracted beside it under `propDB/`. The layout
 mirrors the archive's `UIUC-propDB/` folder. Cite as: J.B. Brandt, R.W. Deters, G.K. Ananda, O.D. Dantsker, and M.S. Selig
 (2026-11-07), UIUC Propeller Database, Vols 1-4, University of Illinois at Urbana-Champaign, retrieved from
-https://m-selig.ae.illinois.edu/props/propDB.html.
+https://m-selig.ae.illinois.edu/props/propDB.html. The test holds the sha256 and the line counts stated here, and where the
+capture is at hand (`RAW_DIR`) it checks every file here against its member of the zip.
 
 | File | Copied | What it is for |
 |---|---|---|
@@ -22,4 +23,4 @@ https://m-selig.ae.illinois.edu/props/propDB.html.
 | `volume-3/data/ancf_9x4_static_0889od.txt` | whole, verbatim | 8 to 10 in (Aero-Naut CAM folding) |
 | `volume-3/data/ancf_125x6_static_0924od.txt` | whole, verbatim | 10 in and over: the page states "12.5 x 6", the name drops the decimal point |
 | `volume-4/data/apce_14x85_static_1014od.txt` | whole, verbatim | 10 in and over: "14 x 8.5" on the page; two blades from the volume 4 introduction ("2-bladed") |
-| `volume-N/propDB-volume-N.html` (N = 1 to 4) | excerpt: whole lines in page order, nothing added or edited: the `<h2>` title and the introduction up to the first brand anchor, then for each file above its brand heading, the series and size lines the page walker reads for it, and its Data line (volume 1: 78 of 936 lines; 2: 79 of 615; 3: 64 of 376; 4: 45 of 222) | the size and blade statements `uiuc_dat.page_files` and `page_blades` read |
+| `volume-N/propDB-volume-N.html` (N = 1 to 4) | excerpt: whole lines in page order, nothing added or edited: the `<h2>` title and the introduction up to the first brand anchor, then for each file above its brand heading, the series and size lines the page walker reads for it, and its Data line (volume 1: 78 of 935 lines; 2: 79 of 614; 3: 64 of 375; 4: 45 of 221) | the size and blade statements `uiuc_dat.page_files` and `page_blades` read |

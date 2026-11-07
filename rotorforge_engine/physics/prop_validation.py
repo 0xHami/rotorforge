@@ -80,10 +80,16 @@ class StaticPoint:
 
     @property
     def fallback_error(self) -> float:
+        """The fallback's implied hover-power error at this point, (fallback_w - measured_w) / measured_w: positive when momentum
+        theory with the policy's figure of merit asks for more power than the propeller needed. Assumes measured_w is above zero
+        (`static_points` keeps only points with positive RPM, CT and CP)."""
         return (self.fallback_w - self.measured_w) / self.measured_w
 
     @property
     def coefficient_error(self) -> float:
+        """The coefficient path's implied hover-power error at this point, (coefficient_w - measured_w) / measured_w: positive
+        when PropModel with the file's ct0 and cp0 asks for more power than the propeller needed. Assumes measured_w is above
+        zero (`static_points` keeps only points with positive RPM, CT and CP)."""
         return (self.coefficient_w - self.measured_w) / self.measured_w
 
 
@@ -98,6 +104,8 @@ class _FileResult:
     skipped: int = 0
 
     def as_dict(self) -> dict:
+        """The file's row of the report: per-file values rounded to four decimals; the point medians and extremes are None when
+        no point had positive RPM, CT and CP."""
         fb = [p.fallback_error for p in self.points]
         co = [p.coefficient_error for p in self.points]
         return {"file": self.m.label, "key": self.m.key or self.m.label, "diameter_in": _r(self.m.diameter_in, 4), "class": self.cls, "points": len(self.points),

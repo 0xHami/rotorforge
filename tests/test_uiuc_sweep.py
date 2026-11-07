@@ -5,20 +5,32 @@ UIUC-propDB.zip of 2026-11-07, with verbatim-line excerpts of the four volume pa
 archive was read: the size of each static file from its name checked against the volume page's size line, the blade count
 where a name, a page line or a volume introduction states it, ct0 and cp0 as the median over the file's points. Then the
 fallback (momentum theory with the policy's figure of merit by diameter) and the coefficient path (PropModel with the file's
-ct0 and cp0) against every published point, by diameter class. The subset's report is pinned; the saved report of the whole
-archive (catalog_data/reports/validation_uiuc_2026-11-07.json) holds the same per-file results for these files."""
+ct0 and cp0) against every published point, by diameter class. The subset's report is pinned.
+
+The saved report of the whole archive (catalog_data/reports/validation_uiuc_2026-11-07.json) names the capture the README
+names, with the sha256 pinned here. Every number in it is computed again from its own 262 records, whose points (rows) are the
+published ones: by the engine's report code for every block, and by the formulas alone for the headline numbers. Its results
+are pinned. Where the capture itself is at hand (RAW_DIR, a KRC machine), the saved records, the data files and the page
+excerpts are checked against the zip."""
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import os
+import re
+import zipfile
 from datetime import date
 from pathlib import Path
+from statistics import median
 
 import numpy as np
 import pytest
+from scipy.stats import spearmanr
 
 from rotorforge_engine import Policy
 from rotorforge_engine.catalog.ingest.uiuc_dat import (
+    ARCHIVE_URL,
     catalogue_readiness,
     page_blades,
     page_files,
@@ -29,18 +41,42 @@ from rotorforge_engine.catalog.ingest.uiuc_dat import (
     static_records,
     static_size,
 )
-from rotorforge_engine.physics.prop_validation import DIAMETER_CLASSES, StaticMeasurement, diameter_class, static_points, static_residual_report
+from rotorforge_engine.physics.prop_validation import (
+    DIAMETER_CLASSES,
+    PITCH_RATIO_BANDS,
+    StaticMeasurement,
+    diameter_class,
+    static_points,
+    static_residual_report,
+)
 from rotorforge_engine.physics.validation import fm_for
 
 REPO = Path(__file__).resolve().parents[1]
 FIX = Path(__file__).parent / "fixtures" / "ingest" / "uiuc"
 REPORT = REPO / "catalog_data" / "reports" / "validation_uiuc_2026-11-07.json"
 SQRT_2_PI = math.sqrt(2.0 / math.pi)
+ARCHIVE_SHA256 = "089b66db10391b9a3ad53aac1b95fa63d24bb7130f0dc1e6a4e7d971c5645995"  # the capture of 2026-11-07 that the README names
+EXCERPT_LINES = {1: (78, 935), 2: (79, 614), 3: (64, 375), 4: (45, 221)}  # volume: (lines of the excerpt, lines of the whole page), as the README states
+MEMBER = re.compile(r"UIUC-propDB/volume-[^/]+/(?:data/[^/]*_static_[^/]*\.txt|propDB-volume-[^/]+\.html)")  # the members the sweep reads and verifies
+PER_FILE = ("class", "points", "points_skipped", "fm_measured", "fm_policy", "fallback_error", "fallback_points_median", "coefficient_points_median",
+            "coefficient_points_min", "coefficient_points_max")
+AS_READ = ("page", "volume", "brand", "series", "size_line", "prop", "key", "run", "diameter_in", "pitch_in", "size_from", "blades", "blades_from", "rpm_range", "rows")
 
 
 @pytest.fixture(scope="module")
 def subset() -> tuple[list[dict], list[dict]]:
     return static_records(FIX)
+
+
+def _saved() -> dict:
+    return json.loads(REPORT.read_text())
+
+
+def _capture() -> Path | None:
+    """The captured archive under RAW_DIR (default catalog_data/raw), when this machine holds it."""
+    raw = Path(os.environ.get("RAW_DIR") or REPO / "catalog_data" / "raw")
+    z = raw / "m-selig.ae.illinois.edu" / f"{ARCHIVE_SHA256}.zip"
+    return z if z.is_file() else None
 
 
 def test_static_file_names_give_what_they_print_and_nothing_more():
@@ -219,12 +255,16 @@ def test_residual_report_on_the_saved_subset_is_pinned(subset):
         (0.5325, 0.4434, 0.2011), (0.5672, 0.426, 0.3314), (0.7512, 0.64, 0.1738)]
 
 
-def test_saved_whole_archive_report_holds_these_files_and_adds_up(subset):
-    """The saved report of the whole archive names its capture and citation, its counts add up to every static file in the
-    archive, its policy table is the policy's, and its per-file results for the twelve saved files are what the code gives."""
-    rep = json.loads(REPORT.read_text())
+def test_saved_whole_archive_report_names_its_capture_and_holds_these_files(subset):
+    """The saved report of the whole archive names the capture the README names (the sha256 pinned here, its size and
+    Last-Modified date, the 268 members verified against it) and its citation; its counts add up to every static file in the
+    archive; its policy table is the policy's; and for the twelve saved files its records hold what the code reads from them
+    (the points as published, size, blade count and where they came from) and the per-file results the code gives."""
+    rep = _saved()
     src = rep["source"]
-    assert src["url"] == "https://m-selig.ae.illinois.edu/props/download/UIUC-propDB.zip" and len(src["sha256"]) == 64 and src["retrieved"] == "2026-11-07"
+    assert src["url"] == ARCHIVE_URL == "https://m-selig.ae.illinois.edu/props/download/UIUC-propDB.zip" and src["retrieved"] == "2026-11-07"
+    assert src["sha256"] == ARCHIVE_SHA256 and src["capture"] == f"catalog_data/raw/m-selig.ae.illinois.edu/{ARCHIVE_SHA256}.zip"
+    assert (src["bytes"], src["last_modified"], src["verified_members"]) == (90906721, "Mon, 27 Jun 2022 21:31:48 GMT", 268)
     assert src["citation"].startswith("J.B. Brandt, R.W. Deters, G.K. Ananda, O.D. Dantsker, and M.S. Selig (2026-11-07), UIUC Propeller Database, Vols 1-4")
     assert src["licence"] == "unknown" and "silent" in src["terms"]
     assert rep["files"]["static"] == rep["files"]["used"] + rep["files"]["excluded"] == len(rep["records"]) + len(rep["excluded"])
@@ -235,13 +275,146 @@ def test_saved_whole_archive_report_holds_these_files_and_adds_up(subset):
     saved = {r["file"]: r for r in rep["records"]}
     for f in mine["files"]:
         s = saved[f["file"]]
-        for k in ("class", "points", "fm_measured", "fm_policy", "fallback_error", "fallback_points_median", "coefficient_points_median", "coefficient_points_min",
-                  "coefficient_points_max"):
+        for k in PER_FILE:
             assert s[k] == f[k], (f["file"], k)
     for r in records:
         s = saved[r["file"]]
-        assert (s["ct0"], s["cp0"], s["diameter_in"], s["pitch_in"], s["blades"], s["size_from"], s["blades_from"]) == (
-            round(r["ct0"], 7), round(r["cp0"], 7), r["diameter_in"], r["pitch_in"], r["blades"], r["size_from"], r["blades_from"])
+        assert {k: s[k] for k in AS_READ} == {k: r[k] for k in AS_READ}, r["file"]
+        assert (s["ct0"], s["cp0"]) == (round(r["ct0"], 7), round(r["cp0"], 7))
+
+
+def test_saved_whole_archive_report_rebuilds_from_its_own_records():
+    """Every number of the saved whole-archive report follows from its own 262 records. Each record's ct0, cp0, spreads and RPM
+    range are those of its published points (rows); the engine's residual report on the records gives the saved classes,
+    overall, measured FM by class and by pitch-ratio band, and every record's per-file results; catalogue_readiness on them
+    gives the saved catalogue block; the method's bins are the code's. A hand edit to any of these numbers fails here."""
+    rep = _saved()
+    ms = []
+    for r in rep["records"]:
+        rpms, cts, cps = ([row[i] for row in r["rows"]] for i in range(3))
+        ct0, cp0 = median(cts), median(cps)
+        assert (r["ct0"], r["cp0"], r["ct_spread"], r["cp_spread"], r["rpm_range"]) == (
+            round(ct0, 7), round(cp0, 7), round((max(cts) - min(cts)) / ct0, 4), round((max(cps) - min(cps)) / cp0, 4), [min(rpms), max(rpms)]), r["file"]
+        assert len(r["rows"]) == r["points"] + r["points_skipped"], r["file"]
+        ms.append(StaticMeasurement.from_record(dict(r, ct0=ct0, cp0=cp0)))
+    mine = static_residual_report(ms, Policy())
+    assert (mine["rho"], mine["fm_table"]) == (rep["method"]["rho"], rep["policy"]["figure_of_merit_by_diameter"])
+    for block in ("classes", "overall", "measured_fm_by_class", "measured_fm_by_pitch_ratio"):
+        assert mine[block] == rep[block], block
+    for f, s in zip(mine["files"], rep["records"], strict=True):
+        assert f["file"] == s["file"] and {k: f[k] for k in PER_FILE} == {k: s[k] for k in PER_FILE}, s["file"]
+    assert catalogue_readiness(rep["records"], date.fromisoformat(rep["source"]["retrieved"])) == rep["catalogue"]
+    assert rep["method"]["classes"] == [[n, lo, None if hi == math.inf else hi] for n, lo, hi in DIAMETER_CLASSES]
+    assert rep["method"]["pitch_ratio_bands"] == [[n, lo, None if hi == math.inf else hi] for n, lo, hi in PITCH_RATIO_BANDS]
+
+
+def test_whole_archive_headline_numbers_follow_from_the_points_by_formula():
+    """The headline numbers again from the saved points with no report code: per file, ct0 and cp0 the median of its points,
+    FM = sqrt(2 / pi) ct0^1.5 / cp0 against the report's policy table interpolated linearly (held at its ends), the fallback
+    error FM / FM_policy - 1; per point, the coefficient path's (CT / ct0)^1.5 cp0 / CP - 1; then medians and p10 / p90 by linear
+    interpolation. Overall, in each diameter class and in each pitch-ratio band they are the saved report's numbers."""
+    rep = _saved()
+    xs, ys = zip(*rep["policy"]["figure_of_merit_by_diameter"], strict=True)
+    files = []  # (diameter, pitch ratio or None, measured FM, fallback error, coefficient-path errors at its points)
+    for r in rep["records"]:
+        rows = np.array(r["rows"])
+        ct0, cp0 = float(np.median(rows[:, 1])), float(np.median(rows[:, 2]))
+        pos = rows[(rows > 0).all(axis=1)]
+        fm = SQRT_2_PI * ct0**1.5 / cp0
+        files.append((r["diameter_in"], r["pitch_in"] / r["diameter_in"] if r["pitch_in"] is not None else None, fm,
+                      fm / float(np.interp(r["diameter_in"], xs, ys)) - 1.0, (pos[:, 1] / ct0) ** 1.5 * cp0 / pos[:, 2] - 1.0))
+
+    def q(v) -> list[float]:
+        return [round(float(np.median(v)), 3), round(float(np.percentile(v, 10)), 3), round(float(np.percentile(v, 90)), 3)]
+
+    def saved(s: dict) -> list[float]:
+        return [s["median"], s["p10"], s["p90"]]
+
+    assert q([f[3] for f in files]) == saved(rep["overall"]["fallback"]) == [-0.016, -0.335, 0.174]
+    assert q(np.concatenate([f[4] for f in files])) == saved(rep["overall"]["coefficient_points"]) == [0.002, -0.146, 0.082]
+    for name, lo, hi in DIAMETER_CLASSES:
+        fs = [f for f in files if lo <= f[0] < hi]
+        c = rep["classes"][name]
+        assert (len(fs), round(float(np.median([f[2] for f in fs])), 3), q([f[3] for f in fs]), q(np.concatenate([f[4] for f in fs]))) == (
+            c["files"], c["fm_measured"]["median"], saved(c["fallback"]), saved(c["coefficient_points"])), name
+    for band, (name, lo, hi) in zip(rep["measured_fm_by_pitch_ratio"], PITCH_RATIO_BANDS, strict=True):
+        fs = [f for f in files if f[1] is not None and lo <= f[1] < hi]
+        assert (band["band"], band["files"], band["fm_measured"], band["fallback_median"]) == (
+            name, len(fs), round(float(np.median([f[2] for f in fs])), 3), round(float(np.median([f[3] for f in fs])), 3))
+
+
+def test_whole_archive_results_are_pinned():
+    """The PHY-010 results as the saved report states them, held here so that a changed number is a visible change: 264 static
+    files, 262 used and the two the page does not link left out; each diameter class and the whole set (counts, measured FM,
+    the fallback over files, both errors over points); the measured FM by class, the table proposed beside the policy's; the
+    measured FM and fallback error by pitch-ratio band; the catalogue readiness; where every size and blade count came from;
+    and the rank correlation of measured FM with pitch ratio over the files that state a pitch."""
+    rep = _saved()
+    assert rep["files"] == {"static": 264, "used": 262, "excluded": 2} and rep["excluded"] == WHOLE_EXCLUDED
+    assert rep["classes"] == WHOLE_CLASSES and rep["overall"] == WHOLE_OVERALL
+    assert rep["measured_fm_by_class"] == WHOLE_BY_CLASS and rep["measured_fm_by_pitch_ratio"] == WHOLE_BY_PITCH
+    assert rep["catalogue"] == WHOLE_CATALOGUE
+    sizes = {"name and page agree (inches)": 0, "page millimetres (the name prints them)": 0, "page inches (the name drops the decimal point)": 0,
+             "page diameter (the name prints no size)": 0}
+    blades = {"none stated": 0, "name infix and page line": 0, "page series line": 0, "volume introduction": 0}
+    for r in rep["records"]:
+        s, b = r["size_from"], r["blades_from"]
+        sizes[next(k for k, hit in zip(sizes, (s.endswith(" agree (inches)"), "the file name prints the millimetres" in s, s.endswith("without the decimal point"),
+                                               s.endswith("the file name prints no size")), strict=True) if hit)] += 1
+        blades[next(k for k, hit in zip(blades, (b is None, b is not None and b.startswith("file name infix") and "; volume page line" in b,
+                                                 b is not None and b.startswith("volume page line"), b is not None and b.startswith("volume introduction: ")),
+                                        strict=True) if hit)] += 1
+    assert sizes == {"name and page agree (inches)": 236, "page millimetres (the name prints them)": 5, "page inches (the name drops the decimal point)": 7,
+                     "page diameter (the name prints no size)": 14}
+    assert blades == {"none stated": 229, "name infix and page line": 11, "page series line": 5, "volume introduction": 17}  # no conflict among the 33
+    assert sorted({r["brand"] for r in rep["records"] if r["blades_from"] and r["blades_from"].startswith("volume page line")}) == ["Micro Invent"]
+    pitched = [r for r in rep["records"] if r["pitch_in"] is not None]
+    rank = spearmanr([r["pitch_in"] / r["diameter_in"] for r in pitched], [r["fm_measured"] for r in pitched])
+    assert len(pitched) == 248 and round(float(rank.statistic), 3) == -0.489 and float(rank.pvalue) == pytest.approx(2.69e-16, rel=0.01)
+
+
+def test_fixture_readme_names_the_capture_and_counts_the_excerpt_lines():
+    """The README under fixtures/ingest/uiuc names the capture the saved report names (sha256, size, Last-Modified) and the line
+    counts of the page excerpts, which are the saved excerpts' counts (the whole pages' counts are checked against the capture
+    where it is at hand)."""
+    readme = (FIX / "README.md").read_text()
+    src = _saved()["source"]
+    assert f"sha256 `{ARCHIVE_SHA256}`" in readme and f"{src['bytes']:,} bytes" in readme and f"`Last-Modified` {src['last_modified']}" in readme
+    assert "volume 1: {} of {} lines; 2: {} of {}; 3: {} of {}; 4: {} of {}".format(*(n for v in EXCERPT_LINES.values() for n in v)) in readme
+    for vol, (excerpt, _page) in EXCERPT_LINES.items():
+        assert len((FIX / f"volume-{vol}" / f"propDB-volume-{vol}.html").read_bytes().splitlines()) == excerpt, vol
+
+
+@pytest.mark.skipif(_capture() is None, reason="the capture of UIUC-propDB.zip is not under RAW_DIR on this machine (catalog_data/raw is git-ignored; KRC machines hold it)")
+def test_saved_report_and_fixtures_are_the_capture(tmp_path):
+    """Where the capture is at hand: its sha256 is the one the report and the README name; it holds the 264 static files and
+    four volume pages the report counts; every saved data file is its archive member byte for byte; every page excerpt is whole
+    lines of its member page in page order (nothing added or edited) with the line counts the README states; and the whole
+    archive read again from the zip gives the saved report's records (points, sizes, blade counts and where they came from)
+    and its two exclusions."""
+    z = _capture()
+    assert z is not None and hashlib.sha256(z.read_bytes()).hexdigest() == ARCHIVE_SHA256
+    rep = _saved()
+    with zipfile.ZipFile(z) as zf:
+        members = [n for n in zf.namelist() if MEMBER.fullmatch(n)]
+        assert len(members) == rep["source"]["verified_members"] == rep["files"]["static"] + 4
+        for f in sorted(FIX.glob("volume-*/data/*.txt")):
+            assert zf.read(f"UIUC-propDB/{f.relative_to(FIX).as_posix()}") == f.read_bytes(), f.name
+        for vol, lines in EXCERPT_LINES.items():
+            page = zf.read(f"UIUC-propDB/volume-{vol}/propDB-volume-{vol}.html").splitlines(keepends=True)
+            excerpt = (FIX / f"volume-{vol}" / f"propDB-volume-{vol}.html").read_bytes().splitlines(keepends=True)
+            rest = iter(page)
+            assert all(line in rest for line in excerpt), vol  # each excerpt line is a whole page line, in page order
+            assert (len(excerpt), len(page)) == lines, vol
+        for name in members:  # the names match MEMBER, so every path stays under tmp_path
+            out = tmp_path.joinpath(*name.split("/"))
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(zf.read(name))
+    records, excluded = static_records(tmp_path / "UIUC-propDB")
+    assert excluded == rep["excluded"] and [r["file"] for r in records] == [s["file"] for s in rep["records"]]
+    for r, s in zip(records, rep["records"], strict=True):
+        assert {k: s[k] for k in AS_READ} == {k: r[k] for k in AS_READ}, r["file"]
+        assert (s["ct0"], s["cp0"], s["ct_spread"], s["cp_spread"]) == (round(r["ct0"], 7), round(r["cp0"], 7), round(r["ct_spread"], 4), round(r["cp_spread"], 4))
 
 
 def test_catalogue_readiness_against_the_required_propeller_fields(subset):
@@ -281,3 +454,43 @@ PINNED_BY_PITCH = [{"band": "under 0.5", "files": 3, "fm_measured": 0.601, "fall
                    {"band": "0.5 to 0.75", "files": 3, "fm_measured": 0.567, "fallback_median": 0.201},
                    {"band": "0.75 to 1.0", "files": 5, "fm_measured": 0.49, "fallback_median": 0.021},
                    {"band": "1.0 and over", "files": 0, "fm_measured": None, "fallback_median": None}]
+
+# The whole archive's report (262 static files, policy version 1) as saved on 2026-11-07: the numbers PHY-010 reports.
+WHOLE_EXCLUDED = [{"file": "volume-1/data/magf_10x6_static_pg0728.txt", "reason": "not linked from its volume page"},
+                  {"file": "volume-1/data/mas_11x6_static_kt0696.txt", "reason": "not linked from its volume page"}]
+WHOLE_CLASSES = {
+    "under 4 in": {"files": 16, "propellers": 14, "points": 309, "diameter_in": [1.85, 3.94], "fm_measured": {"median": 0.478, "p10": 0.401, "p90": 0.565}, "fm_policy": [0.42, 0.448],
+                   "fallback": {"n": 16, "median": 0.139, "median_abs": 0.139, "p10": -0.067, "p90": 0.337},
+                   "fallback_points": {"n": 309, "median": 0.112, "median_abs": 0.153, "p10": -0.187, "p90": 0.35},
+                   "coefficient_points": {"n": 309, "median": 0.008, "median_abs": 0.046, "p10": -0.185, "p90": 0.093}},
+    "4 to 6 in": {"files": 33, "propellers": 31, "points": 533, "diameter_in": [4.0, 5.51], "fm_measured": {"median": 0.49, "p10": 0.381, "p90": 0.591}, "fm_policy": [0.45, 0.498],
+                  "fallback": {"n": 33, "median": 0.021, "median_abs": 0.134, "p10": -0.206, "p90": 0.256},
+                  "fallback_points": {"n": 533, "median": 0.009, "median_abs": 0.154, "p10": -0.285, "p90": 0.257},
+                  "coefficient_points": {"n": 533, "median": 0.003, "median_abs": 0.044, "p10": -0.158, "p90": 0.084}},
+    "6 to 8 in": {"files": 6, "propellers": 6, "points": 96, "diameter_in": [7.0, 7.8], "fm_measured": {"median": 0.345, "p10": 0.266, "p90": 0.422}, "fm_policy": [0.55, 0.563],
+                  "fallback": {"n": 6, "median": -0.384, "median_abs": 0.384, "p10": -0.517, "p90": -0.241},
+                  "fallback_points": {"n": 96, "median": -0.403, "median_abs": 0.403, "p10": -0.591, "p90": -0.168},
+                  "coefficient_points": {"n": 96, "median": -0.009, "median_abs": 0.049, "p10": -0.109, "p90": 0.109}},
+    "8 to 10 in": {"files": 80, "propellers": 78, "points": 1334, "diameter_in": [8.0, 9.0], "fm_measured": {"median": 0.545, "p10": 0.353, "p90": 0.63}, "fm_policy": [0.567, 0.583],
+                   "fallback": {"n": 80, "median": -0.061, "median_abs": 0.103, "p10": -0.39, "p90": 0.092},
+                   "fallback_points": {"n": 1334, "median": -0.086, "median_abs": 0.12, "p10": -0.398, "p90": 0.087},
+                   "coefficient_points": {"n": 1334, "median": -0.001, "median_abs": 0.042, "p10": -0.121, "p90": 0.079}},
+    "10 in and over": {"files": 127, "propellers": 127, "points": 1873, "diameter_in": [10.0, 21.0], "fm_measured": {"median": 0.613, "p10": 0.433, "p90": 0.737},
+                       "fm_policy": [0.6, 0.7], "fallback": {"n": 127, "median": 0.01, "median_abs": 0.125, "p10": -0.303, "p90": 0.167},
+                       "fallback_points": {"n": 1873, "median": -0.014, "median_abs": 0.128, "p10": -0.358, "p90": 0.172},
+                       "coefficient_points": {"n": 1873, "median": 0.003, "median_abs": 0.039, "p10": -0.164, "p90": 0.078}}}
+WHOLE_OVERALL = {"files": 262, "propellers": 256, "points": 4145, "diameter_in": [1.85, 21.0], "fm_measured": {"median": 0.562, "p10": 0.379, "p90": 0.704}, "fm_policy": [0.42, 0.7],
+                 "fallback": {"n": 262, "median": -0.016, "median_abs": 0.127, "p10": -0.335, "p90": 0.174},
+                 "fallback_points": {"n": 4145, "median": -0.034, "median_abs": 0.134, "p10": -0.376, "p90": 0.179},
+                 "coefficient_points": {"n": 4145, "median": 0.002, "median_abs": 0.042, "p10": -0.146, "p90": 0.082}}
+WHOLE_BY_CLASS = [{"class": "under 4 in", "diameter_in": 2.5, "fm_measured": 0.478, "files": 16, "fm_policy": 0.42, "pitch_ratio": 0.53},
+                  {"class": "4 to 6 in", "diameter_in": 5.0, "fm_measured": 0.49, "files": 33, "fm_policy": 0.48, "pitch_ratio": 0.75},
+                  {"class": "6 to 8 in", "diameter_in": 7.2, "fm_measured": 0.345, "files": 6, "fm_policy": 0.553, "pitch_ratio": 0.88},
+                  {"class": "8 to 10 in", "diameter_in": 9.0, "fm_measured": 0.545, "files": 80, "fm_policy": 0.583, "pitch_ratio": 0.67},
+                  {"class": "10 in and over", "diameter_in": 11.0, "fm_measured": 0.613, "files": 127, "fm_policy": 0.61, "pitch_ratio": 0.64}]
+WHOLE_BY_PITCH = [{"band": "under 0.5", "files": 45, "fm_measured": 0.569, "fallback_median": 0.001},
+                  {"band": "0.5 to 0.75", "files": 119, "fm_measured": 0.607, "fallback_median": 0.035},
+                  {"band": "0.75 to 1.0", "files": 69, "fm_measured": 0.49, "fallback_median": -0.128},
+                  {"band": "1.0 and over", "files": 15, "fm_measured": 0.285, "fallback_median": -0.509}]
+WHOLE_CATALOGUE = {"required": ["diameter_in", "pitch_in", "blades"], "records": 262, "stating": {"diameter_in": 262, "pitch_in": 248, "blades": 33}, "stating_all_required": 29,
+                   "schema_refuses": {"pitch_in": 14}, "parsed": 248, "sourced": 0, "unsourced_fields": {"blades": 219, "units_per_pack": 248}}

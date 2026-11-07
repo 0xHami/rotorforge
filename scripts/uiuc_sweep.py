@@ -10,7 +10,9 @@ folder is compared byte for byte with its member in the captured zip; one differ
 `uiuc_dat.static_records` (size from the name and the volume page, blade count where stated, ct0 / cp0 as the median over the
 points), `prop_validation.static_residual_report` (the fallback and the coefficient path against every published point, by
 diameter class) and `uiuc_dat.catalogue_readiness` (the records against the propeller's required fields and the sourced gate).
-Writes `catalog_data/reports/validation_uiuc_<date>.json`. Nothing here opens the network. This is a command line, so it prints.
+Writes `catalog_data/reports/validation_uiuc_<date>.json`. Every record keeps its published points (rows: RPM, CT, CP, the
+numbers its file prints), so every number of the report can be computed again from the report alone
+(`tests/test_uiuc_sweep.py` does). Nothing here opens the network. This is a command line, so it prints.
 """
 from __future__ import annotations
 
@@ -33,7 +35,7 @@ from rotorforge_engine.physics.prop_validation import DIAMETER_CLASSES, PITCH_RA
 HOST = "m-selig.ae.illinois.edu"
 MEMBER_ROOT = "UIUC-propDB"
 RECORD_KEYS = ("file", "page", "volume", "brand", "series", "size_line", "prop", "key", "run", "diameter_in", "pitch_in", "size_from", "blades", "blades_from",
-               "ct0", "cp0", "ct_spread", "cp_spread", "rpm_range")
+               "ct0", "cp0", "ct_spread", "cp_spread", "rpm_range", "rows")
 
 
 def newest_capture(raw_dir: Path) -> dict:
@@ -64,6 +66,10 @@ def _round7(x: float | None) -> float | None:
 
 
 def build_report(root: Path, cap: dict, run_date: dt.date, verified: int) -> dict:
+    """The report of the extracted archive under root: the capture it came from (cap, a row of the host's capture index, and the
+    number of members verify_against_zip compared), the method, the policy values used, the summary blocks of
+    `static_residual_report` and `catalogue_readiness`, every record with its published points and per-file results, and every
+    exclusion with its reason. Assumes root was verified against the capture first; reads files only."""
     retrieved = dt.date.fromisoformat(cap["fetched_at"][:10])
     pol = Policy()
     records, excluded = static_records(root)
@@ -89,7 +95,7 @@ def build_report(root: Path, cap: dict, run_date: dt.date, verified: int) -> dic
         "method": {
             "records": "every *_static_*.txt file of volumes 1 to 4 (uiuc_dat.static_records): diameter and pitch where the volume page's size line above the file's link "
                        "confirms the name (size_from), blade count where a name, a page line or a volume introduction states it (blades_from), ct0 and cp0 the median "
-                       "over the file's published points, all read from the archive member named in file and page",
+                       "over the file's published points (rows: RPM, CT, CP, the numbers the file prints), all read from the archive member named in file and page",
             "fallback_error": "PropModel without coefficients (momentum theory, figure of merit from the policy table at the diameter) over PropModel with the file's ct0 "
                               "and cp0, minus one: FM_measured / FM_policy - 1, the same at any thrust",
             "fallback_points": "at every published point: the fallback's shaft power for the point's measured thrust over the point's measured shaft power, minus one",
@@ -124,6 +130,8 @@ def dumps(report: dict) -> str:
 
 
 def main(argv: list[str]) -> int:
+    """Verify the extracted archive against the newest capture under RAW_DIR, build the report, check that it reads back as
+    written, save it and print the per-class summary. Exits with the reason when there is no capture or a file differs."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     raw = Path(os.environ.get("RAW_DIR") or ROOT / "catalog_data" / "raw")
     ap.add_argument("--root", type=Path, default=raw / HOST / "propDB" / MEMBER_ROOT, help="the extracted archive's UIUC-propDB folder")
