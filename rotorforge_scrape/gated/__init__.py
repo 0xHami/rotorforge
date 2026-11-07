@@ -74,14 +74,17 @@ REGISTRY: tuple[GatedSource, ...] = (
               "without a targeted list of manufacturers or motors, never all 15,000 parts.",
     ),
     GatedSource(
-        key="anthropic_vision", name="Anthropic API (vision transcription of image-only tables)", module="anthropic_vision",
+        key="anthropic_vision", name="Anthropic API (the ordinary Claude models reading image-only tables; no separate vision model exists)",
+        module="anthropic_vision",
         gives="thrust tables and spec blocks that manufacturers publish only as images (T-Motor uav-en pages, many FPV motor pages) "
               "transcribed to numbers with derivation extracted_image, then validated against PDF-parsed tables of the same parts",
         gate="api_key", cost_class="paid_api", licence="commercial_ok",
-        plan="an Anthropic API account with pay-as-you-go billing (console.anthropic.com, no subscription tier needed); the harness uses "
-             "the model named by ROTORFORGE_VISION_MODEL, default claude-sonnet-5-5",
+        plan="an API key from a console.anthropic.com organisation with billing or prepaid credit (pay as you go, no subscription tier); "
+             "nothing named vision exists in the console to pick or enable: every current Claude model reads images and the harness "
+             "names the model itself (ROTORFORGE_VISION_MODEL, default claude-sonnet-5-5)",
         env_vars=("ANTHROPIC_API_KEY",),
-        manual_steps=("Create the key in the Anthropic console under an organisation that has billing set up.",
+        manual_steps=(("Create an API key at console.anthropic.com (Settings, API keys) under an organisation with billing or prepaid credit; "
+                       "do not look for a vision model or setting, none exists: the code picks the model."),
                       "Export ANTHROPIC_API_KEY on the acquisition machine (and ROTORFORGE_VISION_MODEL to pin a model).",
                       ("Run the CAT-012 harness: `python -m rotorforge_scrape.gated validate-vision --images <dir> --pdf-candidates <dir>`; "
                       "it reports the agreement between transcribed and parsed tables; the acceptance is 98 percent of cells within 2 percent."),
