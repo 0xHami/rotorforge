@@ -251,4 +251,7 @@ def test_the_saved_field_strings_read_to_the_values_the_motor_read_wrote():
     wrote = next(c for c in comps if c["mpn"] == "BL2210-25")  # the record of the 2026-11-07 read, verbatim
     assert [(r.brand, r.mpn) for r in recs] == [("EMAX", "BL2210-25")]
     assert recs[0].fields == {k: wrote[k] for k in wrote["provenance"]}  # kv, Io and its voltage, Rm, mass, the limit in W
-    assert recs[0].to_component_dict()["notes"] == wrote["notes"]  # case length and pole count kept unmapped, as written
+    notes = recs[0].to_component_dict()["notes"]
+    assert notes.endswith(wrote["notes"])  # case length and pole count kept unmapped, as the read wrote them
+    # the parser's own notes now reach the record (CAT-030's to_component_dict), so the private-use note travels with it
+    assert "private-use membership" in notes
