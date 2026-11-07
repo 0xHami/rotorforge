@@ -1,21 +1,23 @@
 """Betaflight targets (SCR-016; feeds CAT-016 and CAT-029), in both repository layouts the engine parses (`parse_betaflight_target`):
 
 * unified targets, github.com/betaflight/unified-targets, `configs/default/<MFR>-<BOARD>.config` (Betaflight 4.0 to 4.4): resource lines
-  → motor outputs and pins, UARTs; the `# Betaflight / <MCU>` header; baro / OSD / blackbox settings. The directory is listed once through
+  → motor outputs and pins, UARTs; the `# Betaflight / <MCU>` header; the baro, OSD and blackbox the target declares (`#define USE_*`),
+  wires (chip-select resources) or sets as the blackbox device, never from a bus setting alone. The directory is listed once through
   the GitHub contents API (api.github.com, register terms `api_only`, 60 requests per hour unauthenticated; 433 entries on 2026-10-10) and
   each target file is read from raw.githubusercontent.com. This is the seed.
-* config headers, github.com/betaflight/config (default branch master, GPL-3.0), `configs/<MFR>/<BOARD>/config.h` (Betaflight 4.5+):
-  `#define MOTORn_PIN`, `UARTn_TX/RX_PIN`, `FC_TARGET_MCU`, `USE_GYRO_SPI_*` and the device defines. Listed through the contents API on
-  2026-11-07: `configs` holds 145 folders named by manufacturer id (SPBE, HBRO, MTKS ...), each holding one folder per board (SPBE: 16);
-  the board's header is `config.h` in its folder (read for SPEEDYBEEF405V4). A record at a header's raw URL is parsed with the header
-  parser (the content picks the parser, the path names the manufacturer and the board), and a contents listing whose file entry is a
-  `config.h` is filed by its path; directory entries are not target files. Not seeded: the contents API lists one folder per request, so
-  the repository takes 1 + 145 listings, more than the 60 unauthenticated requests an hour; GitHub's recursive tree listing returns every
-  path in one request (`CONFIG_TREE`, not read yet; docs/TODO.md).
+* config headers, github.com/betaflight/config (repository record of 2026-11-07: default branch master, GPL-3.0),
+  `configs/<MFR>/<BOARD>/config.h` (Betaflight 4.5+): `#define MOTORn_PIN`, `UARTn_TX/RX_PIN`, `FC_TARGET_MCU`, `USE_GYRO_SPI_*` and the
+  device defines. Listed through the contents API on 2026-11-07: `configs` holds 145 folders named by manufacturer id (SPBE, HBRO,
+  MTKS ...), each holding one folder per board (SPBE: 16); a board folder holds the board's `config.h` (SPBE/SPEEDYBEEF405V4: that one
+  file, with its git blob id, size and raw `download_url`). A record at a header's raw URL is parsed with the header parser (the content
+  picks the parser, the path names the manufacturer and the board), and a board folder's contents listing files its `config.h` entry at
+  the `download_url`; directory entries are not target files. Not seeded: the contents API lists one folder per request, so the
+  repository takes 1 + 145 listings and one more per board, more than the 60 unauthenticated requests an hour; GitHub's recursive tree
+  listing returns every path in one request (`CONFIG_TREE`, not read yet; docs/TODO.md).
 
 Brand is the manufacturer id Betaflight publishes in the file, or the manufacturer folder a header sits in (HBRO, MTKS, SPBE ...), MPN the
-board name. Mapping the id to the maker's name needs Betaflight's own manufacturer table (`Manufacturers.md` at the top of betaflight/config,
-not read yet; see the notes). Pins from a header are written in the CLI resource form (PB6 → B06), the form the generated CLI uses (OUT-022)."""
+board name. Mapping the id to the maker's name needs Betaflight's own manufacturer table (not read yet; see the notes). Pins from a header
+are written in the CLI resource form (PB6 → B06), the form the generated CLI uses (OUT-022)."""
 from __future__ import annotations
 
 import json
@@ -33,7 +35,7 @@ LISTING = "https://api.github.com/repos/betaflight/unified-targets/contents/conf
 CONFIG_TREE = "https://api.github.com/repos/betaflight/config/git/trees/master?recursive=1"  # GitHub's recursive tree listing of betaflight/config; not read, not a seed yet
 _TARGET = re.compile(r"(?:^|/)([A-Z0-9]{2,4})-([A-Z0-9_]+)\.config(?:$|[?#])", re.I)
 _HEADER = re.compile(r"(?:^|/)configs/([A-Z0-9]{2,4})/([A-Z0-9_]+)/config\.h(?:$|[?#])", re.I)
-_UNVERIFIED = (0, [], False)  # no resource lines, pin defines or device of that kind in the file: a missing figure, not a zero
+_UNVERIFIED = (0, [], False)  # no resource lines, pin defines or declared or wired device of that kind in the file: a missing figure, not a zero
 
 
 class BetaflightAdapter(SourceAdapter):
@@ -98,16 +100,19 @@ class BetaflightAdapter(SourceAdapter):
                               unmapped=unmapped, source=src, capture=cap)
         if fmt == "config.h":
             rec.notes.append(f"Betaflight config.h header {brand}/{board} (betaflight/config layout): motor_outputs and motor_pins count the MOTORn_PIN defines, pins written in the CLI "
-                             f"resource form (PB6 → B06); uarts the distinct UARTn with a TX or RX pin; mcu from FC_TARGET_MCU; imus from the USE_GYRO / USE_ACC defines; "
-                             f"has_baro / has_osd / has_blackbox are the devices the header configures")
+                             f"resource form (PB6 → B06); uarts the distinct UARTn with a TX or RX pin (a define naming a port pin; NONE is no pin); mcu from FC_TARGET_MCU; imus "
+                             f"from the USE_GYRO / USE_ACC defines; has_baro / has_osd / has_blackbox are the devices the header declares (USE_BARO*, USE_MAX7456, USE_FLASH* or "
+                             f"USE_SDCARD*) or wires a chip-select or card-detect pin for; a bus assignment alone (BARO_I2C_INSTANCE) is no fitted device")
         elif fmt == "unified":
             rec.notes.append(f"Betaflight unified target {brand}-{board}: motor_outputs and motor_pins count the MOTOR resources, uarts the SERIAL_TX/RX indices, mcu from the "
-                             f"'# Betaflight / <MCU>' header; has_baro / has_osd / has_blackbox are the default target configuration")
+                             f"'# Betaflight / <MCU>' header; has_baro / has_osd / has_blackbox are the devices the target declares (#define USE_BARO*, USE_MAX7456) or wires a "
+                             f"chip select for, or the blackbox device it sets; a bus setting alone (baro_bustype, baro_i2c_device) is no fitted device")
         else:
             rec.notes.append("target layout not recognised (neither a unified-target .config nor a betaflight/config config.h): nothing beyond the firmware is stated")
         dropped = sorted(k for k, v in parsed.items() if k in FC_FIELDS and v in _UNVERIFIED)
         if dropped:
-            rec.notes.append(f"left out as unverified (no resource lines, pin defines or device of that kind in the file): {', '.join(dropped)}")
+            rec.notes.append(f"left out as unverified (no resource lines or pin defines of that kind, no device of that kind declared or wired; a bus assignment alone is no "
+                             f"device): {', '.join(dropped)}")
         rec.notes.append("brand is the manufacturer id Betaflight publishes (HBRO = the id, not the maker's name): " + BRAND_NOTE)
         return rec
 

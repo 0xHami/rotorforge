@@ -1,14 +1,17 @@
 """Package firmware on saved inputs (CAT-029, CAT-028 firmware prose). The betaflight_targets adapter on the real betaflight/config header
-(tests/fixtures/ingest/firmware/SPEEDYBEEF405V4_config.h) and on the repository's real contents listings saved 2026-11-07 (the `configs`
-directory, an excerpt, and the SpeedyBee folder `configs/SPBE`, whole); the ArduPilot and PX4 board-page candidates with the phrase behind
-each count. Nothing here opens the network (the conftest blocks sockets)."""
+(tests/fixtures/ingest/firmware/SPEEDYBEEF405V4_config.h) and on the repository's records saved through the recorded route on 2026-11-07
+(the repository record, the `configs` directory as an excerpt, the SpeedyBee folder `configs/SPBE` and the board folder
+`configs/SPBE/SPEEDYBEEF405V4`, whole); the ArduPilot and PX4 board-page candidates with the phrase behind each count. Nothing here opens
+the network (the conftest blocks sockets)."""
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 from rotorforge_engine.catalog.ingest.base import RawCapture, read_candidates
+from rotorforge_engine.catalog.ingest.firmware_targets import parse_betaflight_config
 from rotorforge_engine.schema.components import parse_component
 from rotorforge_scrape import jobs
 from rotorforge_scrape.adapters import adapter_for_url
@@ -16,7 +19,7 @@ from rotorforge_scrape.adapters.databases import ARDUPILOT, BETAFLIGHT, PX4
 from rotorforge_scrape.adapters.databases.betaflight import CONFIG_TREE, LISTING
 from rotorforge_scrape.frontier import Frontier
 
-from .fakes import FakeSession, fixture_bytes, make_runtime
+from .fakes import FakeSession, fixture_bytes, fixture_text, make_runtime
 
 NOW = datetime(2026, 11, 7, 23, 0, tzinfo=UTC)
 CONFIGS = "https://api.github.com/repos/betaflight/config/contents/configs"
@@ -58,14 +61,49 @@ def test_betaflight_adapter_names_boards_by_the_config_repository_layout():
     assert f"https://raw.githubusercontent.com/betaflight/config/master/{next(e['path'] for e in spbe if e['name'] == 'SPEEDYBEEF405V4')}/config.h" == BF_HEADER
     # a directory is not a target file: neither listing files anything (the headers sit two folders down; the seed that names them is the trees listing)
     assert BETAFLIGHT.index_entries(json.dumps(top), CONFIGS) == [] and BETAFLIGHT.index_entries(json.dumps(spbe), CONFIGS + "/SPBE") == []
-    # a board folder's file entry, in the shape of the listings' file entries, is filed at its download URL by the path
-    entry = {"name": "config.h", "path": "configs/SPBE/SPEEDYBEEF405V4/config.h", "type": "file", "download_url": BF_HEADER}
-    readme = {"name": "README.md", "path": "configs/SPBE/SPEEDYBEEF405V4/README.md", "type": "file", "download_url": BF_HEADER.replace("config.h", "README.md")}
-    assert BETAFLIGHT.index_entries(json.dumps([entry, readme]), CONFIGS + "/SPBE/SPEEDYBEEF405V4") == [
-        (BF_HEADER, {"category": "flight_controller", "mpn": "SPEEDYBEEF405V4", "manufacturer_id": "SPBE", "title": "SPBE/SPEEDYBEEF405V4/config.h"})]
+    # the saved board folder holds one file entry, the header, which is filed at its download URL by the path
+    board_body = fixture_bytes("api.github.com", "betaflight-config_configs_SPBE_SPEEDYBEEF405V4.json").decode()
+    board = json.loads(board_body)
+    assert [(e["name"], e["type"], e["download_url"]) for e in board] == [("config.h", "file", BF_HEADER)]
+    filed = [(BF_HEADER, {"category": "flight_controller", "mpn": "SPEEDYBEEF405V4", "manufacturer_id": "SPBE", "title": "SPBE/SPEEDYBEEF405V4/config.h"})]
+    assert BETAFLIGHT.index_entries(board_body, CONFIGS + "/SPBE/SPEEDYBEEF405V4") == filed
+    # another file in a board folder is no target file (this README entry is synthetic: the saved folder has none)
+    readme = {**board[0], "name": "README.md", "path": "configs/SPBE/SPEEDYBEEF405V4/README.md", "download_url": BF_HEADER.replace("config.h", "README.md")}
+    assert BETAFLIGHT.index_entries(json.dumps(board + [readme]), CONFIGS + "/SPBE/SPEEDYBEEF405V4") == filed
     # not seeded yet: the unified-targets listing stays the one seed, and the note names the one-request listing of every header
     assert BETAFLIGHT.seeds == (LISTING,) and CONFIG_TREE == "https://api.github.com/repos/betaflight/config/git/trees/master?recursive=1" and CONFIG_TREE in BETAFLIGHT.note
     assert "configs/<MFR>/<BOARD>/config.h" in BETAFLIGHT.note and "404" not in BETAFLIGHT.note
+
+
+def test_the_saved_header_is_the_published_file():
+    """CAT-029 provenance. The board folder's listing, saved through the recorded route, gives the published config.h's git blob id and size; the
+    engine's fixture hashes to that blob id, so it is the published file byte for byte, and its sha256 is the one the capture of the raw file
+    recorded. The saved repository record gives the default branch that the header's raw URL and the trees listing name, and the licence."""
+    data = header()
+    entry = json.loads(fixture_bytes("api.github.com", "betaflight-config_configs_SPBE_SPEEDYBEEF405V4.json"))[0]
+    assert entry["path"] == "configs/SPBE/SPEEDYBEEF405V4/config.h" and entry["size"] == len(data) == 3396
+    assert entry["sha"] == hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() == "40446e721c438a25f26e39b20c6f57d7eaeb3fcc"
+    assert hashlib.sha256(data).hexdigest() == "7a95491001afa775b933dd9b628525bd28f7ed93e982a2a42f08319b86d5335c"
+    repo = json.loads(fixture_bytes("api.github.com", "betaflight-config_repo.json"))
+    assert repo["full_name"] == "betaflight/config" and repo["default_branch"] == "master" and repo["license"]["spdx_id"] == "GPL-3.0"
+    assert f"/betaflight/config/{repo['default_branch']}/configs/" in BF_HEADER and CONFIG_TREE.endswith(f"/git/trees/{repo['default_branch']}?recursive=1")
+
+
+def test_a_bus_assignment_is_no_fitted_device():
+    """has_baro in both layouts: a bus assignment names a bus for a sensor that may not be fitted. Through the adapter, the real header without
+    its two USE_BARO lines keeps BARO_I2C_INSTANCE and states no baro; the note names has_baro as unverified. The real unified target
+    HBRO-KAKUTEH7.config declares its baro (#define USE_BARO) and sets mag_bustype and mag_i2c_device without declaring a magnetometer;
+    without its USE_BARO lines, its baro bus settings alone state no baro."""
+    no_baro = header().replace(b"#define USE_BARO_DPS310\n", b"").replace(b"#define USE_BARO\n", b"")
+    assert b"USE_BARO" not in no_baro and b"#define BARO_I2C_INSTANCE I2CDEV_1" in no_baro
+    nb = BETAFLIGHT.parse_specs(capture(BF_HEADER, "text/plain"), no_baro, "flight_controller", "SPEEDYBEEF405V4")
+    assert "has_baro" not in nb.fields and nb.fields["has_osd"] is True and nb.fields["has_blackbox"] is True and nb.fields["uarts"] == 6
+    assert any(n.startswith("left out as unverified") and n.endswith(": has_baro") for n in nb.notes)
+    kakute = fixture_text("raw.githubusercontent.com", "HBRO-KAKUTEH7.config")
+    assert "#define USE_BARO\n" in kakute and "set mag_bustype = I2C" in kakute and "set mag_i2c_device = 1" in kakute and "USE_MAG" not in kakute
+    assert parse_betaflight_config(kakute)["has_baro"] is True
+    bus_only = kakute.replace("#define USE_BARO_BMP280\n", "").replace("#define USE_BARO\n", "")
+    assert "set baro_bustype = I2C" in bus_only and "BARO_CS" not in bus_only and parse_betaflight_config(bus_only)["has_baro"] is False
 
 
 def test_betaflight_adapter_reads_the_real_config_h():

@@ -22,17 +22,19 @@ SPEEDYBEE_PINS = ["B06", "B07", "B00", "B01", "C08", "C09", "B10", "A15"]
 
 def test_betaflight_config_h_header_yields_outputs_pins_uarts_gyro_and_mcu():
     """CAT-029: the real betaflight/config header of the SpeedyBee F405 V4 (Betaflight 4.5+, configs/SPBE/SPEEDYBEEF405V4/config.h) states, field
-    for field, what the board's unified target states: eight motor pins in the CLI resource form, six UARTs, the MCU, one gyro, baro, OSD and
-    blackbox. The header also names the IMU, which the unified target does not."""
+    for field, what the board's saved unified target verifies: eight motor pins in the CLI resource form, six UARTs, the MCU, one gyro, OSD and
+    blackbox. The header also names the IMU and declares the barometer (USE_BARO, USE_BARO_DPS310), which the unified excerpt does not."""
     text = (FW / "SPEEDYBEEF405V4_config.h").read_text()
     unified = (FW / "SPBE-SPEEDYBEEF405V4.config").read_text()
-    assert text.startswith("/*\n * This file is part of Betaflight.") and "#pragma once" in text  # the published file, not a transcription
+    assert text.startswith("/*\n * This file is part of Betaflight.") and "#pragma once" in text  # the published file (blob id checked in tests_scrape/test_firmware.py)
     assert betaflight_target_format(text) == "config.h" and betaflight_target_format(unified) == "unified" and betaflight_target_format("not a target") is None
     h = parse_betaflight_config_h(text)
     assert h == {"firmware_support": ["betaflight"], "board_name": "SPEEDYBEEF405V4", "manufacturer_id": "SPBE", "mcu": "STM32F405", "motor_outputs": 8,
                  "motor_pins": SPEEDYBEE_PINS, "uarts": 6, "imus": ["ICM42688P"], "has_baro": True, "has_osd": True, "has_blackbox": True, "gyro_count": 1}
     u = parse_betaflight_config(unified)
-    assert {k: h[k] for k in u} == u and set(h) - set(u) == {"imus"}
+    # the excerpt keeps the baro bus settings (set baro_bustype = I2C, set baro_i2c_device = 1) and no #define line, so it verifies no baro
+    verified = {k: v for k, v in u.items() if v not in (0, [], False)}
+    assert {k: h[k] for k in verified} == verified and set(h) - set(u) == {"imus"} and u["has_baro"] is False
     # what the real file holds that the parser must not count: a servo output with a trailing comment, the twelve continuation lines of the
     # timer map (PB15, PB14, PA8 and PA3 among them), and three port assignments naming UARTs without a pin (UART5 has an RX pin only)
     assert "#define SERVO1_PIN PB15   //S9" in text and "B15" not in h["motor_pins"]
@@ -55,6 +57,49 @@ def test_betaflight_config_h_header_yields_outputs_pins_uarts_gyro_and_mcu():
                                      "#define FLASH_CS_PIN PB12\n#define LPUART1_TX_PIN PA2\n#define UART1_TX_PIN PA9\n#define UART1_RX_PIN PA10\n#define MOTOR1_PIN PE9\n#define MOTOR2_PIN PE11\n")
     assert dual["gyro_count"] == 2 and dual["imus"] == ["BMI270", "ICM42605"] and dual["has_blackbox"] is True and dual["has_osd"] is False
     assert dual["uarts"] == 2 and dual["motor_outputs"] == 2 and dual["motor_pins"] == ["E09", "E11"] and "mcu" not in dual
+
+
+def test_config_h_counts_a_pin_define_only_when_it_names_a_pin():
+    """A UART, a motor output and a gyro count only when their pin define names a port pin. NONE frees the pin, so a UART whose TX and RX are
+    both NONE is no port, while a UART with one real pin is (the real SpeedyBee header gives UART5 an RX pin only)."""
+    assert "#define UART5_RX_PIN PD2" in (FW / "SPEEDYBEEF405V4_config.h").read_text() and "UART5_TX_PIN" not in (FW / "SPEEDYBEEF405V4_config.h").read_text()
+    freed = parse_betaflight_config_h("#define UART3_TX_PIN NONE\n#define UART3_RX_PIN NONE\n#define UART5_TX_PIN NONE\n#define UART5_RX_PIN PD2\n#define MOTOR1_PIN NONE\n"
+                                      "#define MOTOR2_PIN PB7\n#define USE_GYRO_SPI_ICM42688P\n#define GYRO_1_CS_PIN PA4\n#define GYRO_2_CS_PIN NONE\n")
+    assert freed["uarts"] == 1 and freed["motor_outputs"] == 1 and freed["motor_pins"] == ["B07"] and freed["gyro_count"] == 1
+    none = parse_betaflight_config_h("#define UART3_TX_PIN NONE\n#define MOTOR1_PIN NONE\n")
+    assert "uarts" not in none and "motor_outputs" not in none and "motor_pins" not in none
+
+
+def test_config_h_bus_assignment_alone_is_no_fitted_device():
+    """A barometer, OSD chip, flash chip or SD card counts when the header declares its driver (USE_BARO*, USE_MAX7456, USE_FLASH*, USE_SDCARD*),
+    wires its chip-select or card-detect pin, or names it as the default blackbox device; a bus assignment alone is no device. The real header
+    shows why: it assigns MAG_I2C_INSTANCE and declares no magnetometer, and its BARO_I2C_INSTANCE stays when its two USE_BARO lines are removed."""
+    text = (FW / "SPEEDYBEEF405V4_config.h").read_text()
+    assert "#define MAG_I2C_INSTANCE I2CDEV_1" in text and "USE_MAG" not in text and "#define BARO_I2C_INSTANCE I2CDEV_1" in text
+    no_baro = text.replace("#define USE_BARO_DPS310\n", "").replace("#define USE_BARO\n", "")
+    assert "USE_BARO" not in no_baro and "BARO_I2C_INSTANCE" in no_baro
+    nb = parse_betaflight_config_h(no_baro)
+    assert nb["has_baro"] is False and {k: v for k, v in nb.items() if k != "has_baro"} == {k: v for k, v in parse_betaflight_config_h(text).items() if k != "has_baro"}
+    buses = parse_betaflight_config_h("#define BARO_I2C_INSTANCE I2CDEV_1\n#define BARO_SPI_INSTANCE SPI3\n#define MAX7456_SPI_INSTANCE SPI2\n#define FLASH_SPI_INSTANCE SPI3\n"
+                                      "#define SDCARD_SPI_INSTANCE SPI3\n#define SDCARD_SPI_CS_PIN NONE\n#define BARO_CS_PIN NONE\n")
+    assert buses["has_baro"] is False and buses["has_osd"] is False and buses["has_blackbox"] is False
+    wired = parse_betaflight_config_h("#define BARO_CS_PIN PB3\n#define MAX7456_SPI_CS_PIN PB12\n#define FLASH_CS_PIN PA15\n")
+    assert wired["has_baro"] is True and wired["has_osd"] is True and wired["has_blackbox"] is True
+    assert parse_betaflight_config_h("#define USE_BARO_BMP280\n")["has_baro"] is True and parse_betaflight_config_h("#define USE_MAX7456\n")["has_osd"] is True
+    assert parse_betaflight_config_h("#define DEFAULT_BLACKBOX_DEVICE BLACKBOX_DEVICE_FLASH\n")["has_blackbox"] is True
+
+
+def test_unified_target_bus_setting_alone_is_no_fitted_device():
+    """The unified layout follows the same rule: a baro counts on a `#define USE_BARO` / `USE_BARO_<chip>` line or a BARO_CS resource, an OSD on
+    `#define USE_MAX7456` or an OSD_CS resource; `baro_bustype`, `baro_i2c_device` and `max7456_spi_bus` are bus settings. The saved SpeedyBee
+    excerpt keeps the baro bus settings and no #define line, so it verifies no baro; its OSD_CS resource is wired."""
+    spbe = parse_betaflight_config((FW / "SPBE-SPEEDYBEEF405V4.config").read_text())
+    assert spbe["has_baro"] is False and spbe["has_osd"] is True and spbe["has_blackbox"] is True
+    bus_only = "board_name X\nmanufacturer_id Y\nset baro_bustype = I2C\nset baro_i2c_device = 1\nset max7456_spi_bus = 2\nset mag_bustype = I2C\n"
+    assert parse_betaflight_config(bus_only)["has_baro"] is False and parse_betaflight_config(bus_only)["has_osd"] is False
+    assert parse_betaflight_config("#define USE_BARO\n#define USE_BARO_BMP280\n" + bus_only)["has_baro"] is True
+    assert parse_betaflight_config("#define USE_MAX7456\n" + bus_only)["has_osd"] is True
+    assert parse_betaflight_config("resource BARO_CS 1 C13\nset baro_spi_device = 3\n")["has_baro"] is True
 
 
 def test_board_page_prose_reads_servo_outputs_general_purpose_serial_ports_and_the_mcu_family():

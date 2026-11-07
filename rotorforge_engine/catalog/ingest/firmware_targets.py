@@ -29,8 +29,11 @@ _GYRO_PIN = re.compile(r"GYRO_(\d)_(?:CS|EXTI)_PIN")
 _IMU_PREFIXES = ("ICM", "MPU", "BMI", "LSM", "IIM", "ASM", "IIS")
 _HEADER_MARK = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(?:BOARD_NAME|FC_TARGET_MCU|MANUFACTURER_ID)\b", re.MULTILINE)
 _UNIFIED_MARK = re.compile(r"^(?:board_name|manufacturer_id|resource)\s+\S|^#\s*Betaflight\s*/", re.MULTILINE)
-# a flash chip or SD card the header wires up; SDCARD_SPI_CS_PIN is the pin a unified target calls SDCARD_CS (SPEEDYBEEF405V4: PC14 and C14)
-_BLACKBOX_DEFINES = frozenset({"FLASH_CS_PIN", "FLASH_SPI_INSTANCE", "SDCARD_SPI_CS_PIN", "SDCARD_DETECT_PIN", "SDCARD_SPI_INSTANCE"})
+# the driver defines a unified target opens with (#define USE_BARO, USE_BARO_BMP280, USE_MAX7456 ...)
+_UNIFIED_DEFINE = re.compile(r"^#define\s+(USE_[A-Z0-9_]+)", re.MULTILINE)
+# the pins that wire a flash chip or an SD card slot; SDCARD_SPI_CS_PIN is the pin a unified target calls SDCARD_CS (SPEEDYBEEF405V4: PC14 and C14).
+# FLASH_SPI_INSTANCE and SDCARD_SPI_INSTANCE are bus assignments and name no device on their own.
+_BLACKBOX_PINS = ("FLASH_CS_PIN", "SDCARD_SPI_CS_PIN", "SDCARD_DETECT_PIN")
 
 # board pages: the phrasings firmware projects use for counts
 _UART_WORDS = r"(?:UARTs?|serial ports?|serial interfaces?)"
@@ -46,7 +49,11 @@ _IMU_NAME = re.compile(r"\b(ICM-?\d{5}|MPU-?\d{4}|BMI\d{3}|IIM-?\d{5}|ADIS\d{5})
 
 
 def parse_betaflight_config(text: str) -> dict:
-    """Flight-controller fields from one unified-target config: board_name, manufacturer_id, mcu, motor_outputs, uarts, imus, has_baro, has_osd, has_blackbox."""
+    """Flight-controller fields from one unified-target config: board_name, manufacturer_id, mcu, motor_outputs, uarts, imus, has_baro, has_osd, has_blackbox.
+    A device counts when the target declares its driver (`#define USE_BARO` or `USE_BARO_<chip>`, `#define USE_MAX7456`), wires its chip select
+    (BARO_CS, OSD_CS, FLASH_CS, SDCARD_CS or SDCARD_DETECT resources) or names it as the blackbox device. A bus setting alone (`baro_bustype`,
+    `baro_i2c_device`, `max7456_spi_bus`) is not a fitted device: HBRO-KAKUTEH7.config sets `mag_bustype` and `mag_i2c_device` and declares
+    no magnetometer. Such a boolean is False, which the adapter reports as unverified."""
     out: dict = {"firmware_support": ["betaflight"]}
     m = re.search(r"^board_name\s+(\S+)", text, re.MULTILINE)
     if m:
@@ -71,8 +78,10 @@ def parse_betaflight_config(text: str) -> dict:
     imus = sorted({x for x in re.findall(r"\b(ICM\d{5}|MPU\d{4}|BMI\d{3}|LSM\d\w+)\b", text)})
     if imus:
         out["imus"] = imus
-    out["has_baro"] = any(k == "BARO_CS" for k, _, _ in resources) or any(k.startswith("baro_") for k in settings) or "BARO" in " ".join(hw).upper()
-    out["has_osd"] = any(k == "OSD_CS" for k, _, _ in resources) or "max7456" in " ".join(settings)
+    declared = set(_UNIFIED_DEFINE.findall(text))
+    out["has_baro"] = (any(k == "BARO_CS" for k, _, _ in resources) or any(d == "USE_BARO" or d.startswith("USE_BARO_") for d in declared)
+                       or "BARO" in " ".join(hw).upper())
+    out["has_osd"] = any(k == "OSD_CS" for k, _, _ in resources) or "USE_MAX7456" in declared
     bb = settings.get("blackbox_device", "").upper()
     out["has_blackbox"] = any(k in ("FLASH_CS", "SDCARD_CS", "SDCARD_DETECT") for k, _, _ in resources) or bb in ("SPIFLASH", "SDCARD")
     out["gyro_count"] = len(gyros) if gyros else (1 if any(k == "GYRO_EXTI" for k, _, _ in resources) else 0)
@@ -89,14 +98,23 @@ def cli_pin(pin: str) -> str:
     return f"{m.group(1)}{int(m.group(2)):02d}" if m else pin.strip()
 
 
+def _wired(defines: dict[str, str], name: str) -> bool:
+    """True when the header defines `name` as a port pin (PC14); an absent define, NONE or a macro name wires nothing."""
+    return bool(_PIN.match(defines.get(name, "")))
+
+
 def parse_betaflight_config_h(text: str) -> dict:
     """Flight-controller fields from one betaflight/config header (configs/<MFR>/<BOARD>/config.h, Betaflight 4.5+): board_name, manufacturer_id,
     mcu (FC_TARGET_MCU), motor_outputs and motor_pins (the MOTORn_PIN defines in n order, written in the CLI resource form, PB6 → B06), uarts
     (distinct UARTn with a TX or RX pin; an LPUARTn is its own port), imus (the sensors named by USE_GYRO_*, USE_ACC_* and USE_ACCGYRO_*),
-    has_baro, has_osd (a MAX7456), has_blackbox (flash or SD card), gyro_count (distinct GYRO_n CS or EXTI pins, else 1 when a sensor is
-    named). Comments are dropped; preprocessor conditionals are not evaluated, so every #define counts whichever #if branch holds it and
-    the first definition of a name wins. A count the header does not define stays absent; a boolean is False when the header configures
-    no such device."""
+    has_baro (USE_BARO or a USE_BARO_<chip> driver, or a BARO_CS_PIN), has_osd (USE_MAX7456 or a MAX7456_SPI_CS_PIN), has_blackbox (a
+    USE_FLASH* or USE_SDCARD* define, a FLASH_CS_PIN, SDCARD_SPI_CS_PIN or SDCARD_DETECT_PIN, or DEFAULT_BLACKBOX_DEVICE naming flash or the SD
+    card), gyro_count (distinct GYRO_n CS or EXTI pins, else 1 when a sensor is named). A pin define counts only when its value is a port pin
+    (PB6); NONE or a macro name is no pin. A bus assignment alone (BARO_I2C_INSTANCE, MAX7456_SPI_INSTANCE, FLASH_SPI_INSTANCE,
+    SDCARD_SPI_INSTANCE) is not a fitted device: the SpeedyBee F405 V4 header assigns MAG_I2C_INSTANCE and declares no magnetometer.
+    Comments are dropped; preprocessor conditionals are not evaluated, so every #define counts whichever #if branch holds it and the first
+    definition of a name wins. A count the header does not define stays absent; a boolean is False when the header declares or wires no
+    such device, which the adapter reports as unverified."""
     defines: dict[str, str] = {}
     for name, value in _DEFINE.findall(_strip_c_comments(text)):
         defines.setdefault(name, (value or "").strip())
@@ -111,11 +129,11 @@ def parse_betaflight_config_h(text: str) -> dict:
     for name, value in defines.items():
         if (m := _MOTOR_PIN.fullmatch(name)) and _PIN.match(value):
             motors.append((int(m.group(1)), cli_pin(value)))
-        elif m := _UART_PIN.fullmatch(name):
+        elif (m := _UART_PIN.fullmatch(name)) and _PIN.match(value):
             uarts.add(m.group(1))
         elif (m := _SENSOR_DEFINE.fullmatch(name)) and m.group(1).startswith(_IMU_PREFIXES) and any(ch.isdigit() for ch in m.group(1)):
             imus.add(m.group(1))
-        elif m := _GYRO_PIN.fullmatch(name):
+        elif (m := _GYRO_PIN.fullmatch(name)) and _PIN.match(value):
             gyros.add(m.group(1))
     if motors:
         motors.sort(key=lambda x: x[0])
@@ -125,10 +143,10 @@ def parse_betaflight_config_h(text: str) -> dict:
         out["uarts"] = len(uarts)
     if imus:
         out["imus"] = sorted(imus)
-    out["has_baro"] = "USE_BARO" in defines or any(k.startswith(("USE_BARO_", "BARO_")) for k in defines)
-    out["has_osd"] = "USE_MAX7456" in defines or any(k.startswith("MAX7456_") for k in defines)
-    out["has_blackbox"] = any(k.startswith(("USE_FLASH", "USE_SDCARD")) or k in _BLACKBOX_DEFINES for k in defines) or defines.get("DEFAULT_BLACKBOX_DEVICE") in (
-        "BLACKBOX_DEVICE_FLASH", "BLACKBOX_DEVICE_SDCARD")
+    out["has_baro"] = "USE_BARO" in defines or any(k.startswith("USE_BARO_") for k in defines) or _wired(defines, "BARO_CS_PIN")
+    out["has_osd"] = "USE_MAX7456" in defines or _wired(defines, "MAX7456_SPI_CS_PIN")
+    out["has_blackbox"] = (any(k.startswith(("USE_FLASH", "USE_SDCARD")) for k in defines) or any(_wired(defines, p) for p in _BLACKBOX_PINS)
+                           or defines.get("DEFAULT_BLACKBOX_DEVICE") in ("BLACKBOX_DEVICE_FLASH", "BLACKBOX_DEVICE_SDCARD"))
     out["gyro_count"] = len(gyros) if gyros else (1 if imus else 0)
     return out
 
