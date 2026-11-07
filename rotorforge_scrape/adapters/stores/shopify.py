@@ -3,6 +3,7 @@ pages of 250, so a store needs no HTML at all. `listings_from_products` turns on
 (one per variant), the matcher attaches them to catalogue parts, the shipping rule estimates delivery."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 
@@ -19,6 +20,14 @@ from ..base import SourceAdapter
 @dataclass
 class ShopifyStore(SourceAdapter):
     currency: str = "USD"
+    # the manufacturer adapter's category rule when the store is the manufacturer's own (one products.json, one taxonomy), so a
+    # listing never contradicts its part's category; None = the shared keyword rule
+    category_rule: Callable[..., str | None] | None = None
+
+    def category_of(self, url=None, product_type=None, title=None, tags=()):
+        if self.category_rule is not None:
+            return self.category_rule(url, product_type, title, tags)
+        return super().category_of(url, product_type, title, tags)
 
     def products_json_url(self, page: int = 1, limit: int = 250) -> str:
         return shopify_products_url(f"https://www.{self.hosts[0]}/", page, limit)
@@ -43,10 +52,12 @@ class ShopifyStore(SourceAdapter):
 
 
 def shopify_store(name: str, host: str, publisher: str, ships_from: str = "US", flat_usd: float | None = None, free_above_usd: float | None = None,
-                  policy_url: str | None = None, status: str = "built", note: str | None = None, seeds: tuple[str, ...] | None = None, currency: str = "USD") -> ShopifyStore:
+                  policy_url: str | None = None, status: str = "built", note: str | None = None, seeds: tuple[str, ...] | None = None, currency: str = "USD",
+                  category_rule: Callable[..., str | None] | None = None) -> ShopifyStore:
     kind = "flat" if flat_usd is not None else ("free_threshold" if free_above_usd is not None else "unknown")
     rule = ShippingRule(kind=kind, flat_usd=flat_usd, free_above_usd=free_above_usd, ships_to_us=True, ships_from=ships_from, policy_url=policy_url)
     default_seeds = (shopify_products_url(f"https://www.{host}/"),) if status == "built" else ()
     return register(ShopifyStore(name=name, hosts=(host,), publisher=publisher, kind="store", publisher_class=PublisherClass.UNSOURCED, platform="shopify",
                                  licence=Licence.UNKNOWN, route=AccessRoute.STRUCTURED, seeds=default_seeds if seeds is None else seeds,
-                                 product_url_patterns=(rf"{host.replace('.', r'\.')}/products/",), shipping=rule, status=status, note=note, currency=currency))
+                                 product_url_patterns=(rf"{host.replace('.', r'\.')}/products/",), shipping=rule, status=status, note=note, currency=currency,
+                                 category_rule=category_rule))

@@ -1,10 +1,12 @@
 """Discovery (SCR-009, SCR-011): sitemaps (indexes, gzip) → platform JSON → category pagination through the browser when
-neither exists. Finds URLs, filters them with the adapter's `is_product_url`, and files them in the frontier with a kind."""
+neither exists. Finds URLs, filters them with the adapter's `is_product_url`, and files them in the frontier with a kind.
+Relative links resolve against the document's `<base href>` when it declares one (SCR-041)."""
 from __future__ import annotations
 
 import gzip
 import re
 from collections.abc import Callable, Iterable
+from html import unescape
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
@@ -43,13 +45,21 @@ def kind_for_url(url: str) -> str:
 
 
 def discover_sitemaps(root_url: str, fetch: Callable[[str], bytes | None], seeds: Iterable[str] = (), max_sitemaps: int = 50) -> list[str]:
-    """Walk from robots' Sitemap: lines (seeds) and /sitemap.xml through indexes; returns every page URL found. `fetch(url)` returns
-    the body or None (not found, disallowed)."""
+    """Walk the seeds (the adapter's sitemap, robots' Sitemap: lines) and every child of their indexes, in that order; returns every
+    page URL found. The conventional /sitemap.xml is asked only when no seed gave a sitemap, and then last: a guessed URL never
+    spends a request before the advertised sitemaps are read, and an answer that stops the host (a 403, a challenge) cannot cost
+    the children their turn (SCR-043). `fetch(url)` returns the body or None (not found, disallowed, blocked)."""
     base = f"{urlsplit(root_url).scheme}://{urlsplit(root_url).netloc}"
-    queue = list(dict.fromkeys(list(seeds) + [urljoin(base, "/sitemap.xml")]))
+    guess = urljoin(base, "/sitemap.xml")
+    queue = list(dict.fromkeys(seeds)) or [guess]
     seen: set[str] = set()
     urls: list[str] = []
-    while queue and len(seen) < max_sitemaps:
+    found_sitemap = False
+    while len(seen) < max_sitemaps:
+        if not queue:
+            if found_sitemap or guess in seen:
+                break
+            queue.append(guess)
         sm = queue.pop(0)
         if sm in seen:
             continue
@@ -58,6 +68,7 @@ def discover_sitemaps(root_url: str, fetch: Callable[[str], bytes | None], seeds
         if not body:
             continue
         pages, children = parse_sitemap(body)
+        found_sitemap = found_sitemap or bool(pages or children)
         urls.extend(pages)
         queue.extend(c for c in children if c not in seen)
     return list(dict.fromkeys(urls))
@@ -77,10 +88,27 @@ def file_urls(frontier: Frontier, urls: Iterable[str], is_product_url: Callable[
 
 
 _HREF = re.compile(r'href=["\']([^"\'#]+)["\']', re.I)
+_BASE = re.compile(r"""<base\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""", re.I)
+
+
+def document_base(html: str, page_url: str) -> str:
+    """The URL a page's relative links resolve against (SCR-041): the first `<base href>`, itself resolved against the page URL as a
+    browser does, when that gives an http(s) URL; otherwise the page URL. T-Motor's store declares the site root as its base and
+    links products as 'product/<slug>.html' from category pages under /categorys/."""
+    m = _BASE.search(html)
+    if m:
+        href = unescape(next(g for g in m.groups() if g is not None)).strip()
+        if href:
+            base = urljoin(page_url, href)
+            if urlsplit(base).scheme in ("http", "https"):
+                return base
+    return page_url
 
 
 def links(html: str, base: str) -> list[str]:
-    return list(dict.fromkeys(urljoin(base, m.group(1)) for m in _HREF.finditer(html)))
+    """Every href in the page, resolved against `document_base(html, base)`; `base` is the page URL."""
+    root = document_base(html, base)
+    return list(dict.fromkeys(urljoin(root, m.group(1)) for m in _HREF.finditer(html)))
 
 
 def paginate(seed: str, browser: BrowserSession, is_product_url: Callable[[str], bool], next_page: Callable[[str, str, int], str | None], max_pages: int = 50) -> list[str]:
@@ -102,14 +130,16 @@ def paginate(seed: str, browser: BrowserSession, is_product_url: Callable[[str],
 
 
 def linked_files(html: str, base: str, exts: tuple[str, ...] = (".pdf", ".dat", ".png", ".jpg", ".jpeg", ".webp")) -> list[str]:
-    """Datasheet PDFs, thrust-table images and .dat files linked from a product page (SCR-018)."""
+    """Datasheet PDFs, thrust-table images and .dat files linked from a product page (SCR-018); `base` is the page URL and relative
+    paths resolve against the document's `<base href>` when it declares one."""
+    root = document_base(html, base)
     out = []
     for u in links(html, base):
         path = urlsplit(u).path.lower()
         if path.endswith(exts):
             out.append(u)
     for m in re.finditer(r'(?:src|data-src|data-zoom-image)=["\']([^"\'?]+\.(?:png|jpe?g|webp)(?:\?[^"\']*)?)["\']', html, re.I):
-        u = urljoin(base, m.group(1))  # a query string (CDN processing parameters) does not hide an image
+        u = urljoin(root, m.group(1))  # a query string (CDN processing parameters) does not hide an image
         if u not in out and urlsplit(u).path.lower().endswith(exts):
             out.append(u)
     return out

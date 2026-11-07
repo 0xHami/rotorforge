@@ -1,13 +1,19 @@
-"""SCR-017 / CAT-013: the eCalc reader on the calculator-page and login-page interfaces. The loops run here on fake pages
-holding a saved database and a saved login flow; the real page is the headless UC session on the KRC machine behind the
-owner's membership (live, gated), never in a test."""
+"""SCR-017 / CAT-013 / CAT-035: the eCalc reader on the calculator-page and login-page interfaces. The loops run here on fake
+pages holding a saved database and a saved login flow; the real page is the headless UC session on the KRC machine behind the
+owner's membership (live, gated), never in a test. The targeted-list tests (CAT-035) run on eCalc's own strings as saved from
+the logged-in page on 2026-11-07 (`fixtures/ecalc.ch/options_2026-11-07_excerpt.json`) against the manufacturer motors of the
+engine suite's excerpts of real candidates (`tests/fixtures/ingest/calc_match/`)."""
 from __future__ import annotations
 
 import importlib
+import json
+import re
+from pathlib import Path
 
 import pytest
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, make_source, read_candidates
+from rotorforge_engine.catalog.ingest.calc_match import manufacturer_motors, targets_for_calculator
 from rotorforge_engine.catalog.ingest.merge import merge_candidates
 from rotorforge_engine.schema.components import Motor
 from rotorforge_engine.schema.provenance import PublisherClass
@@ -175,3 +181,77 @@ def test_ecalc_rm_and_io_merge_into_the_manufacturer_record_with_their_own_prove
 def test_playwright_sketch_is_retired():
     with pytest.raises(ModuleNotFoundError):
         importlib.import_module("rotorforge_engine.catalog.ingest.ecalc_playwright")
+
+
+# ---------------------------------------------------------------- the targeted list from the motors held (CAT-035)
+SAVED = json.loads((Path(__file__).parent / "fixtures" / "ecalc.ch" / "options_2026-11-07_excerpt.json").read_text())
+HELD_DIR = Path(__file__).parents[1] / "tests" / "fixtures" / "ingest" / "calc_match"
+_NAME = re.compile(r"name='([^']+)'")
+
+
+def _saved_page() -> ecalc.FakeCalculatorPage:
+    """The calculator as saved: every manufacturer of the dropdown in its order, the motor labels saved for six of them, and the
+    field strings saved for the sample entry, EMAX's BL2210-25 (1560). Labels and strings are eCalc's own; none is rebuilt."""
+    by_name = {name: key for key, sel in ecalc.ECALC_SELECTORS.items() for name in _NAME.findall(sel)}  # inMKv -> kv
+    db: dict[str, dict[str, dict[str, str]]] = {man: {} for man in SAVED["manufacturers"] if man != "select..."}
+    for man, labels in SAVED["target_samples"].items():
+        db[man] = {label: {} for label in labels if label != "custom"}
+    db["EMAX"]["BL2210-25 (1560)"] = {by_name[name]: raw for name, raw in SAVED["sample_motor"].items()}
+    return ecalc.FakeCalculatorPage(db)
+
+
+def _targets():
+    return ecalc.targets_from_candidates(HELD_DIR)
+
+
+def test_targets_select_the_saved_labels_of_the_motors_held_and_stay_paced():
+    page = _saved_page()
+    slept: list[float] = []
+    recs = ecalc.read_motor_records(page, delay_s=2.0, targets=_targets(), sleep=slept.append)
+    # KDE holds KDE500XF-1350-G3 (its page's "1,350" read as 1.35 KV; the part number states 1350) and KDE600XF-530-G3: those two
+    # labels are read. Not KDE500XF-925-G3 or KDE600XF-1100-G3 (another KV on a held size), not the KDE550XF and KDE700XF entries
+    # (no motor of that size held), not iFlight's XING Camo X2207-1800KV (the XING E PRO 2207 held at 1800 KV has other series
+    # words), not T-Motor's Air and Antigravity entries (only the U8II Pro KV100 is held)
+    assert [(r.brand, r.mpn) for r in recs] == [("KDE Direct", "KDE500XF-1350-G3"), ("KDE Direct", "KDE600XF-530-G3")]
+    assert [n for n in recs[0].notes if n.startswith("eCalc label")] == ["eCalc label: KDEDirect / KDE500XF-1350-G3 (1350)"]
+    opened = [label for sel, label in page.selections if sel == ecalc.ECALC_SELECTORS["manufacturer_select"]]
+    assert len(SAVED["manufacturers"]) - 1 == 171 and opened == ["iFlight", "KDEDirect", "T-Motor"]  # EMAX, HobbyWing, SunnySky: none held
+    assert slept == [2.0] * len(page.selections) == [2.0] * 5
+    assert all(r.derivation.value == "read_calculator" and r.source is not None and r.source.licence.value == "private_use" for r in recs)
+
+
+def test_targets_combine_with_the_other_filters_and_an_empty_list_reads_nothing():
+    only_kde = ecalc.read_motor_records(_saved_page(), targets=_targets(), manufacturers=["KDE Direct"], sleep=lambda s: None)
+    assert [r.mpn for r in only_kde] == ["KDE500XF-1350-G3", "KDE600XF-530-G3"]
+    one = ecalc.read_motor_records(_saved_page(), targets=_targets(), motors=["KDE600XF-530-G3"], sleep=lambda s: None)
+    assert [r.mpn for r in one] == ["KDE600XF-530-G3"]
+    page = _saved_page()
+    assert ecalc.read_motor_records(page, targets=[], sleep=lambda s: None) == [] and page.selections == []
+    with pytest.raises(ValueError, match="extensive use"):
+        ecalc.read_motor_records(_saved_page())
+
+
+def test_targets_from_candidates_are_the_manufacturer_motors_held(tmp_path):
+    pub: dict[str, PublisherClass] = {}
+    recs: list[dict] = []
+    for f in sorted(HELD_DIR.glob("*.json")):
+        sources, comps = read_candidates(f)
+        pub.update({s.id: s.publisher_class for s in sources})
+        recs.extend(comps)
+    held = manufacturer_motors(recs, pub)  # the eCalc files in the same directory are no target source
+    assert _targets() == targets_for_calculator(held) and len(held) == 11
+    out = ecalc.read_motor_database(tmp_path / "ecalc.json", page=_saved_page(), targets=_targets(), delay_s=0)
+    sources, comps = read_candidates(out)
+    assert [c["mpn"] for c in comps] == ["KDE500XF-1350-G3", "KDE600XF-530-G3"] and sources[0].licence.value == "private_use"
+
+
+def test_the_saved_field_strings_read_to_the_values_the_motor_read_wrote():
+    recs = ecalc.read_motor_records(_saved_page(), motors=["BL2210-25"], sleep=lambda s: None)
+    _sources, comps = read_candidates(HELD_DIR / "ecalc_motors.json")
+    wrote = next(c for c in comps if c["mpn"] == "BL2210-25")  # the record of the 2026-11-07 read, verbatim
+    assert [(r.brand, r.mpn) for r in recs] == [("EMAX", "BL2210-25")]
+    assert recs[0].fields == {k: wrote[k] for k in wrote["provenance"]}  # kv, Io and its voltage, Rm, mass, the limit in W
+    notes = recs[0].to_component_dict()["notes"]
+    assert notes.endswith(wrote["notes"])  # case length and pole count kept unmapped, as the read wrote them
+    # the parser's own notes now reach the record (CAT-030's to_component_dict), so the private-use note travels with it
+    assert "private-use membership" in notes

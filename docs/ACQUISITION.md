@@ -38,13 +38,15 @@ browser.py     UCSession (persistent profile, version from the binary), Selenium
 capture.py     CaptureStore (dedupe by sha256; as_raw_capture for the engine)
 frontier.py    Frontier: JSON lines per source; kinds sitemap | category | product | pdf | image | json | dat | database | listing | fx;
                statuses discovered | fetched | blocked | gone; next_due from the cadence table; meta (title, type, handle, sku, category, mpn)
-discovery.py   parse_sitemap (index, gzip), discover_sitemaps, file_urls, paginate (browser pagination), links, linked_files
+discovery.py   parse_sitemap (index, gzip), discover_sitemaps, file_urls, paginate (browser pagination), links, linked_files,
+               document_base (the `<base href>` relative links resolve against)
 platforms.py   detect (shopify | woocommerce | magento | docs | custom), shopify_products, woocommerce_products, jsonld, opengraph
 adapters/      SourceAdapter + REGISTRY: name, hosts, publisher, kind (pacing class), platform, route, seeds, product_url_patterns,
                brand, mpn_of, category_of, pager, parse_specs, status built | placeholder | gated, note
   manufacturers/   kde, tmotor, tmotor_uav (table pictures, `table_images` hook), apc, hqprop, cnhl, speedybee, iflight, emax (built); the placeholders of docs/SOURCES.md
   databases/       ardupilot, px4, betaflight (built); uiuc, mqtb (placeholders); ecalc (gated)
-  stores/          shopify.py (ShopifyStore), kde_store (live); the gated and placeholder stores of docs/SOURCES.md; amazon, aliexpress (API routes)
+  stores/          shopify.py (ShopifyStore; `category_rule` for a manufacturer's own store), kde_store (live; names listings by the KDE
+                   adapter's rule, so a listing agrees with its part); the gated and placeholder stores of docs/SOURCES.md; amazon, aliexpress (API routes)
 listings/      extract.py (JSON-LD, platform JSON, selectors, Open Graph), variants.py (units from text, variant fields),
                match.py, fx.py (ECB), shipping.py, writer.py (history, latest, stale, gone, unmatched, unpriced)
 jobs.py        runtime(), discover(source), refresh_specs(source), refresh_listings(store, dry_run, force), refresh_fx, hot_component_ids
@@ -99,12 +101,19 @@ host that challenged the HTTP client.
 
 ## Discovery and the frontier
 
-Sitemaps (index and gzip; the `Sitemap:` lines of robots.txt are the first seeds), platform JSON (Shopify
-`products.json` with variants, WooCommerce Store API), index pages (product links and linked `.pdf` / `.dat`
-files filed with the index as parent), browser pagination through the adapter's pager. Category and MPN come from
-product type, title, URL slug or file name through the adapter; a record without both is held, never guessed.
-Linked files on a product page are filed with the parent's category and MPN so their fields land on the same
-component id.
+Sitemaps (index and gzip), platform JSON (Shopify `products.json` with variants, WooCommerce Store API), index
+pages (product links and linked `.pdf` / `.dat` files filed with the index as parent), browser pagination through
+the adapter's pager. A sitemap walk reads the adapter's sitemap seed and the `Sitemap:` lines of robots.txt, then
+every child of their indexes; `&amp;` in a `<loc>` is the XML escape of `&`, so children that share one path
+(BigCommerce `xmlsitemap.php?type=products&page=1`) are distinct URLs. The conventional `/sitemap.xml` is asked
+only when none of them gave a sitemap, and after them. Relative links on index and product pages (`links`,
+`linked_files`) resolve against the document's first `<base href>`, itself resolved against the page URL, when that
+gives an http(s) URL, else against the page URL (T-Motor's category pages declare the site root and link
+`product/<slug>.html`). Category and MPN come from product type, title, URL slug or file name through the adapter;
+a record without both is held, never guessed. An accessory or a complete aircraft names no category (KDE's shaft
+and bearing kits, propeller adapters and programming adapter; SpeedyBee's drones, ducts, cables and spare arms), so
+its record is held. Linked files on a product page are filed with the parent's category and MPN so their fields
+land on the same component id.
 
 Cadence (`frontier.CADENCE_DAYS`): sitemaps weekly; category and index pages monthly; spec pages, PDFs, images and
 `.dat` monthly, re-parsed only when the content hash changes; bench databases quarterly; listings for parts in

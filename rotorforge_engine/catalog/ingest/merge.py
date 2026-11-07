@@ -5,7 +5,8 @@ record for the same brand + MPN. The merged record takes every field from the re
 provenance is best (publisher class first — measured, then professional database, then the
 manufacturer — minus a penalty for image transcription, calculator read-outs and computed
 values), keeps per-field provenance pointing at the winning document, concatenates thrust
-tables, and flags numeric disagreement beyond the tolerance as a source conflict so the part
+tables and the documents' notes (a repeated note once, so a publisher's citation survives),
+and flags numeric disagreement beyond the tolerance as a source conflict so the part
 stays out of "best reliable" until the data resolves it.
 """
 from __future__ import annotations
@@ -74,7 +75,9 @@ def merge_candidates(records: list[dict], publisher_of: Mapping[str, PublisherCl
         merged["provenance"] = prov
         merged["datasheet_url"] = recs[0].get("datasheet_url")
         urls = [r.get("datasheet_url") for r in recs if r.get("datasheet_url")]
-        merged["notes"] = f"merged from {len(recs)} documents: " + "; ".join(dict.fromkeys(urls))
+        notes = [f"merged from {len(recs)} documents: " + "; ".join(dict.fromkeys(urls))]
+        notes += dict.fromkeys(n for r in recs for n in str(r.get("notes") or "").split("; ") if n)  # each document's notes survive, a repeated one once (a publisher's citation)
+        merged["notes"] = "; ".join(notes)
         merged["source_conflict"] = merged.get("id") in conflicted_ids
         out.append(merged)
     return out, conflicts

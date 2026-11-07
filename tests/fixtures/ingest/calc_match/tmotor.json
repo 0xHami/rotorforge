@@ -1,0 +1,345 @@
+{
+ "excerpt": {
+  "from": "catalog_data/candidates/tmotor_u8ii_pro_kv100_page.json",
+  "copied_on": "2026-11-07",
+  "method": "records and the sources they cite copied verbatim from the candidates file of the acquisition run",
+  "records": [
+   "T-Motor U8II Pro KV100"
+  ]
+ },
+ "sources": [
+  {
+   "id": "src-c141af2cef",
+   "url": "https://store.tmotor.com/goods.php?id=1197",
+   "publisher": "T-Motor",
+   "publisher_class": "manufacturer",
+   "licence": "commercial_ok",
+   "retrieved_at": "2026-10-10",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "none",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-MOT-8C0D3B4B",
+   "category": "motor",
+   "brand": "T-Motor",
+   "mpn": "U8II Pro KV100",
+   "name": "T-Motor U8II Pro KV100",
+   "shaft_mm": 12.0,
+   "kv": 100.0,
+   "cells_min": 12,
+   "cells_max": 12,
+   "io_a": 1.0,
+   "rm_ohm": 0.134,
+   "max_current_a": 31.0,
+   "mass_g": 287.0,
+   "max_power_w": 1450.0,
+   "thrust_tables": [
+    {
+     "voltage_v": 48.0,
+     "prop_diameter_in": 27.0,
+     "prop_pitch_in": 8.8,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 40.0,
+       "voltage_v": 48.0,
+       "thrust_g": 2038.0,
+       "current_a": 3.47,
+       "rpm": 1935.0,
+       "power_w": 165.0,
+       "efficiency_g_w": 12.33
+      },
+      {
+       "throttle_pct": 45.0,
+       "voltage_v": 48.0,
+       "thrust_g": 2542.0,
+       "current_a": 4.68,
+       "rpm": 2155.0,
+       "power_w": 223.0,
+       "efficiency_g_w": 11.42
+      },
+      {
+       "throttle_pct": 50.0,
+       "voltage_v": 48.0,
+       "thrust_g": 3000.0,
+       "current_a": 5.95,
+       "rpm": 2330.0,
+       "power_w": 283.0,
+       "efficiency_g_w": 10.6
+      },
+      {
+       "throttle_pct": 55.0,
+       "voltage_v": 48.0,
+       "thrust_g": 3458.0,
+       "current_a": 7.24,
+       "rpm": 2489.0,
+       "power_w": 344.0,
+       "efficiency_g_w": 10.05
+      }
+     ],
+     "provenance": {
+      "source_id": "src-c141af2cef",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-10-10"
+     }
+    },
+    {
+     "voltage_v": 47.0,
+     "prop_diameter_in": 27.0,
+     "prop_pitch_in": 8.8,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 60.0,
+       "voltage_v": 47.0,
+       "thrust_g": 3956.0,
+       "current_a": 8.72,
+       "rpm": 2651.0,
+       "power_w": 414.0,
+       "efficiency_g_w": 9.55
+      },
+      {
+       "throttle_pct": 65.0,
+       "voltage_v": 47.0,
+       "thrust_g": 4491.0,
+       "current_a": 10.43,
+       "rpm": 2808.0,
+       "power_w": 495.0,
+       "efficiency_g_w": 9.08
+      },
+      {
+       "throttle_pct": 70.0,
+       "voltage_v": 47.0,
+       "thrust_g": 4888.0,
+       "current_a": 11.87,
+       "rpm": 2926.0,
+       "power_w": 561.0,
+       "efficiency_g_w": 8.72
+      },
+      {
+       "throttle_pct": 75.0,
+       "voltage_v": 47.0,
+       "thrust_g": 5442.0,
+       "current_a": 13.9,
+       "rpm": 3078.0,
+       "power_w": 656.0,
+       "efficiency_g_w": 8.29
+      },
+      {
+       "throttle_pct": 80.0,
+       "voltage_v": 47.0,
+       "thrust_g": 5958.0,
+       "current_a": 16.05,
+       "rpm": 3220.0,
+       "power_w": 756.0,
+       "efficiency_g_w": 7.88
+      },
+      {
+       "throttle_pct": 90.0,
+       "voltage_v": 47.0,
+       "thrust_g": 7052.0,
+       "current_a": 20.75,
+       "rpm": 3488.0,
+       "power_w": 973.0,
+       "efficiency_g_w": 7.25
+      },
+      {
+       "throttle_pct": 100.0,
+       "voltage_v": 47.0,
+       "thrust_g": 8442.0,
+       "current_a": 27.64,
+       "rpm": 3794.0,
+       "power_w": 1289.0,
+       "efficiency_g_w": 6.55
+      }
+     ],
+     "provenance": {
+      "source_id": "src-c141af2cef",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-10-10"
+     }
+    },
+    {
+     "voltage_v": 47.0,
+     "prop_diameter_in": 28.0,
+     "prop_pitch_in": 9.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 40.0,
+       "voltage_v": 47.0,
+       "thrust_g": 2260.0,
+       "current_a": 3.92,
+       "rpm": 1900.0,
+       "power_w": 186.0,
+       "efficiency_g_w": 12.15
+      },
+      {
+       "throttle_pct": 45.0,
+       "voltage_v": 47.0,
+       "thrust_g": 2843.0,
+       "current_a": 5.43,
+       "rpm": 2120.0,
+       "power_w": 257.0,
+       "efficiency_g_w": 11.05
+      },
+      {
+       "throttle_pct": 50.0,
+       "voltage_v": 47.0,
+       "thrust_g": 3307.0,
+       "current_a": 6.71,
+       "rpm": 2277.0,
+       "power_w": 317.0,
+       "efficiency_g_w": 10.43
+      },
+      {
+       "throttle_pct": 55.0,
+       "voltage_v": 47.0,
+       "thrust_g": 3787.0,
+       "current_a": 8.19,
+       "rpm": 2434.0,
+       "power_w": 387.0,
+       "efficiency_g_w": 9.79
+      },
+      {
+       "throttle_pct": 60.0,
+       "voltage_v": 47.0,
+       "thrust_g": 4323.0,
+       "current_a": 9.87,
+       "rpm": 2586.0,
+       "power_w": 466.0,
+       "efficiency_g_w": 9.28
+      },
+      {
+       "throttle_pct": 65.0,
+       "voltage_v": 47.0,
+       "thrust_g": 4851.0,
+       "current_a": 11.71,
+       "rpm": 2729.0,
+       "power_w": 551.0,
+       "efficiency_g_w": 8.81
+      },
+      {
+       "throttle_pct": 70.0,
+       "voltage_v": 47.0,
+       "thrust_g": 5396.0,
+       "current_a": 13.79,
+       "rpm": 2863.0,
+       "power_w": 647.0,
+       "efficiency_g_w": 8.35
+      },
+      {
+       "throttle_pct": 75.0,
+       "voltage_v": 47.0,
+       "thrust_g": 5905.0,
+       "current_a": 15.72,
+       "rpm": 2991.0,
+       "power_w": 736.0,
+       "efficiency_g_w": 8.02
+      },
+      {
+       "throttle_pct": 80.0,
+       "voltage_v": 47.0,
+       "thrust_g": 6479.0,
+       "current_a": 17.96,
+       "rpm": 3120.0,
+       "power_w": 840.0,
+       "efficiency_g_w": 7.71
+      },
+      {
+       "throttle_pct": 90.0,
+       "voltage_v": 47.0,
+       "thrust_g": 7663.0,
+       "current_a": 23.31,
+       "rpm": 3367.0,
+       "power_w": 1088.0,
+       "efficiency_g_w": 7.04
+      },
+      {
+       "throttle_pct": 100.0,
+       "voltage_v": 47.0,
+       "thrust_g": 9122.0,
+       "current_a": 31.11,
+       "rpm": 3673.0,
+       "power_w": 1450.0,
+       "efficiency_g_w": 6.29
+      }
+     ],
+     "provenance": {
+      "source_id": "src-c141af2cef",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-10-10"
+     }
+    }
+   ],
+   "provenance": {
+    "shaft_mm": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "kv": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "cells_min": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "cells_max": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "io_a": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "rm_ohm": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "max_current_a": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "mass_g": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "max_power_w": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    },
+    "thrust_tables": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10"
+    }
+   },
+   "datasheet_url": "https://store.tmotor.com/goods.php?id=1197",
+   "notes": "unmapped fields: {\"Motor Size\": \"\\u03a687.3*29.55mm\", \"Lead Cable\": \"90mm\", \"Copper Wire\": \"220\\u2103 high temperature resistance\", \"Configuration\": \"36N42P\", \"Coil Insulation Test\": \"1000V/5s\", \"Rotor Dynamic Balance Standard\": \"\\u226415Mg\", \"Bearing\": \"Imported 6901ZZ\", \"IP\": \"IP56\", \"Magnet Level\": \"180\\u2103 high temperature resistance\", \"Packing Size\": \"130*111*50.6mm\", \"Package Weight\": \"454g\", \"Available points\": \"15000 Points Points reward: 309 Points\", \"Mob\": \"+86-18679051337\", \"E-mail\": \"onlinesales@tm",
+   "capture": {
+    "url": "https://store.tmotor.com/goods.php?id=1197",
+    "sha256": "02f7b549436ff202ed6fc17dcfa09a6c715000d5fb826783d98b017975a3d8a9",
+    "path": "catalog_data/raw/02f7b549436ff202.html",
+    "fetched_at": "2026-10-10"
+   }
+  }
+ ]
+}

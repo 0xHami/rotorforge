@@ -1,0 +1,82 @@
+{
+ "excerpt": {
+  "from": "catalog_data/candidates/ecalc_batteries_2026-11-07.json",
+  "copied_on": "2026-11-07",
+  "method": "records and the sources they cite copied verbatim from the candidates file of the acquisition run",
+  "records": [
+   "Samsung INR18650-20S"
+  ]
+ },
+ "sources": [
+  {
+   "id": "src-ea6c6007f0",
+   "url": "https://www.ecalc.ch/xcoptercalc.php",
+   "publisher": "eCalc (Solution for All Markus Mueller)",
+   "publisher_class": "professional_database",
+   "licence": "private_use",
+   "retrieved_at": "2026-11-07",
+   "title": "xcopterCalc battery cell database, read through the calculator UI",
+   "note": null,
+   "access": null,
+   "cost": "free",
+   "cost_note": null,
+   "terms": "unknown",
+   "robots": null,
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-BAT-3FAE6C2F",
+   "category": "battery",
+   "brand": "Samsung",
+   "mpn": "INR18650-20S",
+   "name": "Samsung INR18650-20S",
+   "capacity_mah": 2000.0,
+   "ir_mohm_per_cell": 13.5,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 15.0,
+   "c_rating_burst": 20.0,
+   "mass_g": 45.0,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  }
+ ]
+}
