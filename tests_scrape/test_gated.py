@@ -77,11 +77,17 @@ def test_placeholders_refuse_closed_gates_and_name_their_item_when_open(tmp_path
     assert "KEEPA_API_KEY" in str(pytest.raises(GatedSourceError, amazon.route).value)
     # with the variables set, each placeholder stops at NotImplementedError carrying the checklist id
     open_env = {v: "x" for g in REGISTRY for v in g.env_vars}
-    # the eCalc reader is built (SCR-017, CAT-013): with the gate open it logs in headless through the browser, which tests never start
-    # (no network, SCR-033); the login flow itself is proven on a fake page in tests_scrape/test_ecalc_port.py
-    with pytest.raises(RuntimeError, match="network access is blocked"):
+    # the eCalc reader is built (SCR-017, CAT-013): with the gate open it logs in headless through the browser, which a test never
+    # starts (no network, SCR-033; a CI runner has no Chromium either): the session class is replaced, so reaching it proves the gate
+    # opened; the login flow itself is proven on a fake page in tests_scrape/test_ecalc_port.py
+    class _NoBrowser:
+        def __init__(self, *args, **kwargs):
+            raise RuntimeError("a test never starts a browser: the gate opened and the reader reached the browser start")
+
+    monkeypatch.setattr("rotorforge_scrape.browser.UCSession", _NoBrowser)
+    with pytest.raises(RuntimeError, match="never starts a browser"):
         ecalc.read_motor_database(tmp_path / "e.json", env=open_env, headed=False, manufacturers=["KDE Direct"])
-    with pytest.raises(RuntimeError, match="network access is blocked"):
+    with pytest.raises(RuntimeError, match="never starts a browser"):
         ecalc.read_battery_database(tmp_path / "b.json", env=open_env, brands=["Samsung"])
     with pytest.raises(NotImplementedError, match="SCR-024"):
         aliexpress.fetch_listing("1", "RF-MOT-X", env=open_env)
