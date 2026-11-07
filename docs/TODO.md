@@ -5,7 +5,6 @@ lists them. Prefixes and numbering: CLAUDE.md §3.
 
 ## Owner actions (gated sources, docs/SOURCES.md)
 
-- [ ] GAT-007 eCalc: create the ecalc.ch account, buy *xcopterCalc for multicopters, 12 months* ($11.49 without VAT, read 2026-11-06; not the bundle), put `ECALC_USER` and `ECALC_PASSWORD` in `.env` on the acquisition machine, open the calculator once and check the selectors in `rotorforge_scrape/gated/ecalc.py`; `python -m rotorforge_scrape.gated status` shows `ecalc open` — unblocks CAT-013, PHY-004
 - [ ] GAT-009 Keepa (prices only): account and the 20-tokens-per-minute plan (49 euro a month by third-party reading, re-read on keepa.com), set `KEEPA_API_KEY` — unblocks the Amazon half of SCR-024
 - [ ] GAT-010 AliExpress (prices only): affiliate registration and an open-platform app (free, reviewed by hand), set `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET`, `ALIEXPRESS_TRACKING_ID` — unblocks the AliExpress half of SCR-024
 - [ ] GAT-013 KDE Direct: one email confirming that a parts picker leading to orders falls under the copyright clause "for the purposes of ordering or promoting KDE Direct products"; record the answer on the register row
@@ -14,8 +13,9 @@ lists them. Prefixes and numbering: CLAUDE.md §3.
 ## Waiting on a gate
 
 - [ ] CAT-012 Image transcription validated on T-Motor: three or more uav-en table pictures (seven saved under `catalog_data/raw/images/`) against parsed HTML tables of the same motors (the store's product pages; only the U8II Pro KV100 page is parsed so far, the others come with the next `tmotor` discover and specs run), `python -m rotorforge_scrape.gated validate-images`, at least 98 % of numeric cells within 2 %, the report saved under `catalog_data/reports/`; then `tmotor_uav` gets its seeds and status built — test: the harness report on the saved pairs
-- [ ] CAT-013 eCalc read: twenty motors through `read_motor_records` on the logged-in session, their Rm and Io joined at promote to the manufacturer motors they match (`calc_match`); the battery dropdown selectors read on the first visit and `read_battery_database` built — test: merged provenance with derivation `read_calculator` and licence `private_use` (GAT-007)
-- [ ] PHY-004 eCalc cross-check: the 5-inch and 7-inch reference aircraft's hover current and flight time from eCalc as numbers in `tests/fixtures/ecalc/*.json`; `ecalc.compare_predictions` within 10 % — test: `tests_scrape/test_gated.py` (GAT-007)
+- [ ] CAT-040 T-Motor store tables read right (the 2026-11-07 crawl, 207 records): MN805-S's sweep still splits into tables of 1 to 7 points by measured voltage; U8 Lite KV100 files kv 85 and U8 Lite L KV110 files kv 95 against their own names; U8 Lite's tables sit at 12 V and 6 V (a cell count read as volts); one U15 table names a 1.4 in propeller; P80 V3 and U15 L, XL, XXL file no kv although their names state it — tests: each case on its saved store capture, one record per KV variant where a page lists several, a name's KV and the page's KV agreeing or the record held with both
+- [ ] CAT-013 eCalc read: twenty motors through `read_motor_records` on the logged-in session, their Rm and Io joined at promote to the manufacturer motors they match (`calc_match`); the battery dropdown selectors read on the first visit and `read_battery_database` built — test: merged provenance with derivation `read_calculator` and licence `private_use`
+- [ ] PHY-004 eCalc cross-check: the 5-inch and 7-inch reference aircraft's hover current and flight time from eCalc as numbers in `tests/fixtures/ecalc/*.json`; `ecalc.compare_predictions` within 10 % — test: `tests_scrape/test_gated.py`
 - [ ] SCR-024 Live listing fetchers: Keepa by ASIN (`gated/amazon.py`: current price, offer count; unpriced when no current price) and the AliExpress Affiliate API (`gated/aliexpress.py`) into the listings writer — tests: on saved API replies (GAT-009, GAT-010)
 
 ## Engineering
