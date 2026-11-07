@@ -20,7 +20,7 @@ from rotorforge_scrape.adapters import REGISTRY, adapter_for_url, adapters, host
 from rotorforge_scrape.adapters.databases import ARDUPILOT, BETAFLIGHT, MQTB, PX4, UIUC
 from rotorforge_scrape.adapters.databases.betaflight import LISTING
 from rotorforge_scrape.adapters.databases.mqtb import READER_GAP, fetch_motor_tests
-from rotorforge_scrape.adapters.databases.uiuc import PARSER_GAP, VOLUME_PAGES
+from rotorforge_scrape.adapters.databases.uiuc import VOLUME_PAGES
 from rotorforge_scrape.frontier import Frontier
 from rotorforge_scrape.robots import RobotsCache
 
@@ -69,7 +69,7 @@ def test_registry_lists_the_free_database_adapters_and_keeps_the_gated_placehold
         assert a.kind == "database" and a.status == "built" and a.publisher_class is PublisherClass.FIRMWARE_PROJECT and a.licence is Licence.COMMERCIAL_OK and len(a.seeds) == 1
     assert ARDUPILOT.route is AccessRoute.HTTP and PX4.route is AccessRoute.HTTP and BETAFLIGHT.route is AccessRoute.API and BETAFLIGHT.seeds == (LISTING,)
     assert ARDUPILOT.seeds == (AP_INDEX,) and PX4.seeds == (PX_INDEX,) and ARDUPILOT.platform == PX4.platform == "docs"
-    assert UIUC.kind == "database" and UIUC.publisher_class is PublisherClass.PRO_DATABASE and UIUC.status == "placeholder" and UIUC.seeds == ()
+    assert UIUC.kind == "database" and UIUC.publisher_class is PublisherClass.PRO_DATABASE and UIUC.status == "built" and UIUC.seeds == VOLUME_PAGES
     g = REGISTRY["ecalc"]
     assert g.status == "gated" and g.seeds == () and g.kind == "database" and g.extra["cost"] == "membership" and g.extra["gated_module"] == "rotorforge_scrape.gated.ecalc"
     assert g.licence is Licence.PRIVATE_USE
@@ -100,7 +100,7 @@ def test_adapters_classify_and_name_boards_from_real_titles_and_urls():
     assert BETAFLIGHT.mpn_of("TMTR-TMOTORVELOXF7SE.txt") is None and BETAFLIGHT.mpn_of("FLAO-FLAOF405X8") is None
     assert BETAFLIGHT.is_product_url(BF_CONFIG) and not BETAFLIGHT.is_product_url("https://raw.githubusercontent.com/betaflight/config/master/configs/KAKUTEH7/config.h")
     assert adapter_for_url(BF_CONFIG).name == "betaflight_targets" and adapter_for_url(LISTING).name == "betaflight_targets" and adapter_for_url(PX_BOARD).name == "px4_hw"
-    assert UIUC.category_of() == "propeller" and UIUC.mpn_of("https://m-selig.ae.illinois.edu/props/volume-1/data/apcsf_8x38_geom.txt") == "APCSF_8X38_GEOM" and UIUC.mpn_of("propDB.html") is None
+    assert UIUC.category_of() == "propeller" and UIUC.mpn_of("https://m-selig.ae.illinois.edu/props/volume-1/data/apcsf_8x38_geom.txt") == "APCSF_8X38" and UIUC.mpn_of("propDB.html") is None
     assert UIUC.is_product_url("https://m-selig.ae.illinois.edu/props/volume-2/data/some_file.txt") and not UIUC.is_product_url("https://m-selig.ae.illinois.edu/props/propDB.html")
 
 
@@ -189,22 +189,12 @@ def test_betaflight_listing_through_the_api_and_a_target_file(tmp_path):
     assert "parse_many" not in type(BETAFLIGHT).__dict__  # one target per file: refresh_specs takes the one-candidate path
 
 
-def test_uiuc_has_its_register_row_and_waits_for_an_engine_parser(tmp_path):
+def test_uiuc_has_its_register_row_and_its_index_page_is_the_terms_evidence():
     reg = Register()
     rule = reg.rule_for_host("m-selig.ae.illinois.edu")  # terms read 2026-10-10: no terms of use, a citation request → silent; the row permits a fetch
     assert rule is not None and rule.terms.value == "silent" and rule.robots.value == "none" and "cite UIUC" in rule.note
     assert reg.check("https://m-selig.ae.illinois.edu/props/propDB.html").publisher.startswith("UIUC")
-    # the adapter stays a placeholder for another reason: the engine has no parser for the UIUC file layout (docs/SOURCES.md)
-    assert UIUC.status == "placeholder" and UIUC.seeds == () and UIUC.extra["seeds_when_registered"] == VOLUME_PAGES and UIUC.extra["bulk_download"].endswith("UIUC-propDB.zip")
-    assert UIUC.licence is Licence.UNKNOWN and UIUC.route is AccessRoute.HTTP and "silent" in UIUC.note
-    sess = FakeSession()
-    rt = make_runtime(tmp_path, sess, NOW)
-    rep = jobs.discover("uiuc", rt=rt)
-    assert rep["added"] == 0 and rep["skipped"].startswith("adapter is placeholder") and sess.calls == []
-    with pytest.raises(NotImplementedError, match="no engine parser"):
-        UIUC.parse_specs(capture("https://m-selig.ae.illinois.edu/props/volume-1/data/x.txt", "text/plain"), b"RPM CT CP", "propeller", "X")
-    assert "APC PER3" in PARSER_GAP
-    # the saved index page is the terms evidence: a citation request and a copyright line, nothing on automated access or copying
+    # the built adapter (CAT-030) is tested in test_uiuc.py; the saved index page is the terms evidence: a citation request and a copyright line, nothing on automated access or copying
     page = fixture_text("m-selig.ae.illinois.edu", "propDB_excerpt.html")
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
     assert "The recommended way to cite this webpage in a publication is:" in text and "1994 - 2026 UIUC Applied Aerodynamics Group" in text
