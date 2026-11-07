@@ -178,7 +178,7 @@ def test_betaflight_listing_through_the_api_and_a_target_file(tmp_path):
     c = comps[0]
     assert c["brand"] == "HBRO" and c["mpn"] == "KAKUTEH7" and c["name"] == "HBRO-KAKUTEH7" and c["id"].startswith("RF-FC-") and c["datasheet_url"] == BF_CONFIG
     assert c["mcu"] == "STM32H743" and c["motor_outputs"] == 8 and c["uarts"] == 6 and c["motor_pins"][:2] == ["B00", "B01"] and len(c["motor_pins"]) == 8
-    assert c["has_baro"] is True and c["has_osd"] is True and c["has_blackbox"] is True and c["firmware_support"] == ["betaflight"]
+    assert "has_baro" not in c and c["has_osd"] is True and c["has_blackbox"] is True and c["firmware_support"] == ["betaflight"]  # its declared I2C baro wires no chip select
     assert c["provenance"]["motor_outputs"]["derivation"] == "stated" and "manufacturer_id" in c["notes"] and "gyro_count" in c["notes"]
     assert sources[0].publisher == "Betaflight" and sources[0].terms.value == "permits" and sources[0].licence is Licence.COMMERCIAL_OK and sources[0].title == "HBRO-KAKUTEH7.config"
     assert parse_component({k: v for k, v in c.items() if k != "capture"}).motor_pins[-1] == "C09"

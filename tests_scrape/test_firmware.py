@@ -1,8 +1,10 @@
 """Package firmware on saved inputs (CAT-029, CAT-028 firmware prose). The betaflight_targets adapter on the real betaflight/config header
 (tests/fixtures/ingest/firmware/SPEEDYBEEF405V4_config.h) and on the repository's records saved through the recorded route on 2026-11-07
 (the repository record, the `configs` directory as an excerpt, the SpeedyBee folder `configs/SPBE` and the board folder
-`configs/SPBE/SPEEDYBEEF405V4`, whole); the ArduPilot and PX4 board-page candidates with the phrase behind each count. Nothing here opens
-the network (the conftest blocks sockets)."""
+`configs/SPBE/SPEEDYBEEF405V4`, whole); the device rule through the adapter on real unified targets that declare a driver without wiring the
+device (AIRB-AIRBOTF4, AIRB-AIRBOTF4SD, AFNG-ALIENFLIGHTF4, CLNE-FREEAXISF4, BEFH-BETAFPVF405, saved whole on 2026-11-07 in the engine's
+fixture folder; HBRO-KAKUTEH7 under fixtures/raw.githubusercontent.com/); the ArduPilot and PX4 board-page candidates with the phrase behind
+each count. Nothing here opens the network (the conftest blocks sockets)."""
 from __future__ import annotations
 
 import hashlib
@@ -31,12 +33,30 @@ ENGINE_FW = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "ingest
 PINS = ["B06", "B07", "B00", "B01", "C08", "C09", "B10", "A15"]
 
 
+UNIFIED_RAW = "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/"
+# real unified targets saved whole from the live pass of 2026-11-07: (sha256 = the capture id, git blob id = the contents listing's `sha`)
+DRIVER_ONLY = {"AIRB-AIRBOTF4": ("23dd8af3caadf8d06d27c22b04d317e5f4a52f995cb2c6fa201cfcf89d953502", "a21de98c74d6c5697fdb8756d5c8416fd359eb6e"),
+               "AIRB-AIRBOTF4SD": ("c7d0d450cc37083bb2549b942f3ad1d4324e0a6abaaf7ea5fdb704e96f8f5d7c", "67009f6e9a67c5b46498f1a7f69bfb56872cdc41"),
+               "AFNG-ALIENFLIGHTF4": ("d546713c1cfe3fba84f1d3cebab096e67ca902c16cf2525427dbcd470bd56636", "7051959b9a1210075b1f8b8dd36d809d071ed74a"),
+               "CLNE-FREEAXISF4": ("802c8511b26530c22c55cb26b0f4f899ce51b6ad2dab78a34b98ca1590938715", "3fffa9da8e3f078be6acd4b7f16658c73333f654"),
+               "BEFH-BETAFPVF405": ("b78a6056cb94196cfdf294833f1766de77ba7560a58d9c10201e074c60ef8c95", "1ab8f2758f05bfbfeb2ec7397c0355e90ba85573")}
+
+
 def capture(url: str, content_type: str = "text/html", fetched: date = date(2026, 11, 7)) -> RawCapture:
     return RawCapture(url=url, fetched_at=fetched, content_type=content_type, sha256="0" * 64, path="/tmp/x")
 
 
 def header() -> bytes:
     return (ENGINE_FW / "SPEEDYBEEF405V4_config.h").read_bytes()
+
+
+def git_blob(data: bytes) -> str:
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def unverified(notes: list[str]) -> list[str]:
+    """The fields the adapter's 'left out as unverified' note names."""
+    return [f for n in notes if n.startswith("left out as unverified") for f in n.rsplit(": ", 1)[1].split(", ")]
 
 
 def test_betaflight_adapter_names_boards_by_the_config_repository_layout():
@@ -82,28 +102,59 @@ def test_the_saved_header_is_the_published_file():
     data = header()
     entry = json.loads(fixture_bytes("api.github.com", "betaflight-config_configs_SPBE_SPEEDYBEEF405V4.json"))[0]
     assert entry["path"] == "configs/SPBE/SPEEDYBEEF405V4/config.h" and entry["size"] == len(data) == 3396
-    assert entry["sha"] == hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() == "40446e721c438a25f26e39b20c6f57d7eaeb3fcc"
+    assert entry["sha"] == git_blob(data) == "40446e721c438a25f26e39b20c6f57d7eaeb3fcc"
     assert hashlib.sha256(data).hexdigest() == "7a95491001afa775b933dd9b628525bd28f7ed93e982a2a42f08319b86d5335c"
     repo = json.loads(fixture_bytes("api.github.com", "betaflight-config_repo.json"))
     assert repo["full_name"] == "betaflight/config" and repo["default_branch"] == "master" and repo["license"]["spdx_id"] == "GPL-3.0"
     assert f"/betaflight/config/{repo['default_branch']}/configs/" in BF_HEADER and CONFIG_TREE.endswith(f"/git/trees/{repo['default_branch']}?recursive=1")
 
 
-def test_a_bus_assignment_is_no_fitted_device():
-    """has_baro in both layouts: a bus assignment names a bus for a sensor that may not be fitted. Through the adapter, the real header without
-    its two USE_BARO lines keeps BARO_I2C_INSTANCE and states no baro; the note names has_baro as unverified. The real unified target
-    HBRO-KAKUTEH7.config declares its baro (#define USE_BARO) and sets mag_bustype and mag_i2c_device without declaring a magnetometer;
-    without its USE_BARO lines, its baro bus settings alone state no baro."""
-    no_baro = header().replace(b"#define USE_BARO_DPS310\n", b"").replace(b"#define USE_BARO\n", b"")
-    assert b"USE_BARO" not in no_baro and b"#define BARO_I2C_INSTANCE I2CDEV_1" in no_baro
-    nb = BETAFLIGHT.parse_specs(capture(BF_HEADER, "text/plain"), no_baro, "flight_controller", "SPEEDYBEEF405V4")
-    assert "has_baro" not in nb.fields and nb.fields["has_osd"] is True and nb.fields["has_blackbox"] is True and nb.fields["uarts"] == 6
-    assert any(n.startswith("left out as unverified") and n.endswith(": has_baro") for n in nb.notes)
+def test_the_saved_unified_targets_are_the_published_files():
+    """Provenance of the five driver-only targets. Each fixture's sha256 is the id of its capture from the live pass of 2026-11-07
+    (catalog_data/raw/raw.githubusercontent.com/), and its git blob id is the `sha` GitHub's contents listing gives for the file. The saved
+    listing excerpt holds the entries of AIRBOTF4, AIRBOTF4SD and ALIENFLIGHTF4 with their size and raw download URL; FREEAXISF4 and BETAFPVF405
+    sit past its first fifteen entries, and their ids are the whole listing's (capture 847876ef…, 433 entries, unchanged between 2026-10-10 and
+    2026-11-07)."""
+    listing = {e["name"]: e for e in json.loads(fixture_bytes("api.github.com", "unified-targets_configs_default_excerpt.json"))}
+    for name, (sha256, blob) in DRIVER_ONLY.items():
+        data = (ENGINE_FW / f"{name}.config").read_bytes()
+        assert hashlib.sha256(data).hexdigest() == sha256 and git_blob(data) == blob and data.startswith(b"# Betaflight / STM32F4")
+        e = listing.get(f"{name}.config")
+        if e is not None:
+            assert e["sha"] == blob and e["size"] == len(data) and e["download_url"] == f"{UNIFIED_RAW}{name}.config"
+            assert BETAFLIGHT.index_entries(json.dumps([e]), LISTING) == [(e["download_url"], {"category": "flight_controller", "mpn": name.split("-", 1)[1],
+                                                                                                 "manufacturer_id": name.split("-", 1)[0], "title": name})]
+    assert {n for n in DRIVER_ONLY if f"{n}.config" in listing} == {"AIRB-AIRBOTF4", "AIRB-AIRBOTF4SD", "AFNG-ALIENFLIGHTF4"}
+
+
+def test_a_driver_declaration_or_bus_assignment_is_no_fitted_device():
+    """has_baro, has_osd and has_blackbox through the adapter in both layouts: a device is stated only when the file wires its chip select or card
+    detect, or names it as the blackbox device; a driver declaration or a bus assignment alone leaves the field out, and the note names it as
+    unverified. The real header declares USE_BARO and USE_BARO_DPS310 and puts the baro on I2C; HBRO-KAKUTEH7 declares USE_BARO and
+    USE_BARO_BMP280 and sets the baro's I2C bus (and sets mag_bustype and mag_i2c_device without declaring a magnetometer). AIRB-AIRBOTF4,
+    AIRB-AIRBOTF4SD and AFNG-ALIENFLIGHTF4 declare USE_MAX7456 and wire no OSD_CS. CLNE-FREEAXISF4 declares its baro drivers and turns the baro
+    off; BEFH-BETAFPVF405 wires BARO_CS and turns the baro off."""
+    rec = BETAFLIGHT.parse_specs(capture(BF_HEADER, "text/plain"), header(), "flight_controller", "SPEEDYBEEF405V4")
+    assert b"#define USE_BARO_DPS310\n" in header() and b"#define BARO_I2C_INSTANCE I2CDEV_1" in header()
+    assert "has_baro" not in rec.fields and rec.fields["has_osd"] is True and rec.fields["has_blackbox"] is True and unverified(rec.notes) == ["has_baro"]
     kakute = fixture_text("raw.githubusercontent.com", "HBRO-KAKUTEH7.config")
-    assert "#define USE_BARO\n" in kakute and "set mag_bustype = I2C" in kakute and "set mag_i2c_device = 1" in kakute and "USE_MAG" not in kakute
-    assert parse_betaflight_config(kakute)["has_baro"] is True
-    bus_only = kakute.replace("#define USE_BARO_BMP280\n", "").replace("#define USE_BARO\n", "")
-    assert "set baro_bustype = I2C" in bus_only and "BARO_CS" not in bus_only and parse_betaflight_config(bus_only)["has_baro"] is False
+    assert "#define USE_BARO\n#define USE_BARO_BMP280\n" in kakute and "set baro_bustype = I2C" in kakute and "BARO_CS" not in kakute
+    assert "set mag_bustype = I2C" in kakute and "set mag_i2c_device = 1" in kakute and "USE_MAG" not in kakute
+    k = BETAFLIGHT.parse_specs(capture(f"{UNIFIED_RAW}HBRO-KAKUTEH7.config", "text/plain", date(2026, 10, 10)), kakute.encode(), "flight_controller", "KAKUTEH7")
+    assert "has_baro" not in k.fields and k.fields["has_osd"] is True and k.fields["has_blackbox"] is True and unverified(k.notes) == ["has_baro"]
+    assert parse_betaflight_config(kakute.replace("set baro_bustype = I2C\n", "resource BARO_CS 1 E04\n"))["has_baro"] is True  # a wired chip select would state it
+    expect = {"AIRB-AIRBOTF4": ["has_osd"], "AIRB-AIRBOTF4SD": ["has_osd"], "AFNG-ALIENFLIGHTF4": ["has_baro", "has_osd"], "CLNE-FREEAXISF4": ["has_baro"],
+              "BEFH-BETAFPVF405": ["has_baro"]}
+    for name, left_out in expect.items():
+        body = (ENGINE_FW / f"{name}.config").read_bytes()
+        r = BETAFLIGHT.parse_specs(capture(f"{UNIFIED_RAW}{name}.config", "text/plain"), body, "flight_controller", name.split("-", 1)[1])
+        assert r.unmapped["target"] == name and r.unmapped["target_format"] == "unified" and unverified(r.notes) == left_out
+        assert all(f not in r.fields for f in left_out) and all(r.fields[f] is True for f in ("has_baro", "has_osd", "has_blackbox") if f not in left_out)
+        assert any("a baro turned off by baro_hardware = NONE is not stated" in n for n in r.notes)
+    for name in ("AIRB-AIRBOTF4", "AIRB-AIRBOTF4SD", "AFNG-ALIENFLIGHTF4"):
+        body = (ENGINE_FW / f"{name}.config").read_bytes()
+        assert b"#define USE_MAX7456\n" in body and b"OSD_CS" not in body
+    assert b"set baro_hardware = NONE" in (ENGINE_FW / "CLNE-FREEAXISF4.config").read_bytes() and b"resource BARO_CS 1 B03" in (ENGINE_FW / "BEFH-BETAFPVF405.config").read_bytes()
 
 
 def test_betaflight_adapter_reads_the_real_config_h():
@@ -113,11 +164,11 @@ def test_betaflight_adapter_reads_the_real_config_h():
     assert rec.brand == "SPBE" and rec.mpn == "SPEEDYBEEF405V4" and rec.name == "SPBE-SPEEDYBEEF405V4" and rec.source.publisher == "Betaflight"
     assert rec.source.title == "SPBE/SPEEDYBEEF405V4/config.h" and rec.source.url == BF_HEADER
     f = rec.fields
-    assert f == {"firmware_support": ["betaflight"], "mcu": "STM32F405", "motor_outputs": 8, "motor_pins": PINS, "uarts": 6, "imus": ["ICM42688P"], "has_baro": True,
-                 "has_osd": True, "has_blackbox": True}
+    assert f == {"firmware_support": ["betaflight"], "mcu": "STM32F405", "motor_outputs": 8, "motor_pins": PINS, "uarts": 6, "imus": ["ICM42688P"], "has_osd": True,
+                 "has_blackbox": True}
     assert rec.unmapped["target_format"] == "config.h" and rec.unmapped["target"] == "SPBE-SPEEDYBEEF405V4" and rec.unmapped["board_name"] == "SPEEDYBEEF405V4"
     assert rec.unmapped["manufacturer_id"] == "SPBE" and rec.unmapped["gyro_count"] == "1"
-    assert any("config.h" in n and "MOTORn_PIN" in n and "PB6 → B06" in n for n in rec.notes) and not any("left out" in n for n in rec.notes)
+    assert any("config.h" in n and "MOTORn_PIN" in n and "PB6 → B06" in n and "MAX7456_SPI_CS_PIN" in n for n in rec.notes) and unverified(rec.notes) == ["has_baro"]
     comp = parse_component({k: v for k, v in rec.to_component_dict().items() if k != "capture"})
     assert comp.motor_pins == PINS and comp.uarts == 6 and comp.mcu == "STM32F405" and comp.id.startswith("RF-FC-") and set(comp.provenance) == set(f)
     assert all(p.derivation.value == "stated" for p in comp.provenance.values())
@@ -145,7 +196,7 @@ def test_betaflight_config_h_record_goes_through_refresh_specs(tmp_path):
     sources, comps = read_candidates(rep["candidates_file"])
     c = comps[0]
     assert c["brand"] == "SPBE" and c["mpn"] == "SPEEDYBEEF405V4" and c["motor_pins"] == PINS and c["uarts"] == 6 and c["mcu"] == "STM32F405" and c["datasheet_url"] == BF_HEADER
-    assert c["imus"] == ["ICM42688P"] and c["has_blackbox"] is True and c["firmware_support"] == ["betaflight"]
+    assert c["imus"] == ["ICM42688P"] and c["has_blackbox"] is True and c["has_osd"] is True and "has_baro" not in c and c["firmware_support"] == ["betaflight"]
     assert c["provenance"]["motor_pins"]["derivation"] == "stated" and '"target_format": "config.h"' in c["notes"] and sources[0].title == "SPBE/SPEEDYBEEF405V4/config.h"
     assert sources[0].publisher == "Betaflight" and sources[0].terms.value == "permits"
 

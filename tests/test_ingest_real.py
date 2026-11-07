@@ -79,7 +79,7 @@ def test_betaflight_unified_targets_give_outputs_uarts_and_sensors():
     for name, (mcu, motors, uarts) in expect.items():
         f = parse_betaflight_config((FW / f"{name}.config").read_text())
         assert f["board_name"] == name.split("-", 1)[1] and f["mcu"] == mcu and f["motor_outputs"] == motors and f["uarts"] == uarts
-        assert f["firmware_support"] == ["betaflight"] and f["has_osd"] and f["has_blackbox"]  # has_baro unverified: the excerpts keep the baro bus settings, not the #define lines
+        assert f["firmware_support"] == ["betaflight"] and f["has_osd"] and f["has_blackbox"]  # has_baro unverified: each baro sits on I2C, which wires no chip select
     assert parse_betaflight_config((FW / "MTKS-MATEKH743.config").read_text())["gyro_count"] == 2
 
 
