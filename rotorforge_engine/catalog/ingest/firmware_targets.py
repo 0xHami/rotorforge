@@ -2,7 +2,7 @@
 
 * Betaflight targets in both repository layouts: the unified targets (github.com/betaflight/unified-targets,
   configs/default/<MFR>-<BOARD>.config, Betaflight 4.0 to 4.4) and the config headers of betaflight/config
-  (configs/<BOARD>/config.h, Betaflight 4.5+). Both state the board's resources: motor outputs and pins, UARTs,
+  (configs/<MFR>/<BOARD>/config.h, Betaflight 4.5+). Both state the board's resources: motor outputs and pins, UARTs,
   gyro, barometer, OSD, blackbox and MCU (CAT-016, CAT-029). `betaflight_target_format` tells the layouts apart
   and `parse_betaflight_target` dispatches.
 * ArduPilot's autopilot index (ardupilot.org/copter/docs/common-autopilots.html) and PX4's flight
@@ -29,7 +29,8 @@ _GYRO_PIN = re.compile(r"GYRO_(\d)_(?:CS|EXTI)_PIN")
 _IMU_PREFIXES = ("ICM", "MPU", "BMI", "LSM", "IIM", "ASM", "IIS")
 _HEADER_MARK = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(?:BOARD_NAME|FC_TARGET_MCU|MANUFACTURER_ID)\b", re.MULTILINE)
 _UNIFIED_MARK = re.compile(r"^(?:board_name|manufacturer_id|resource)\s+\S|^#\s*Betaflight\s*/", re.MULTILINE)
-_BLACKBOX_DEFINES = frozenset({"FLASH_CS_PIN", "FLASH_SPI_INSTANCE", "SDCARD_CS_PIN", "SDCARD_DETECT_PIN", "SDCARD_SPI_INSTANCE"})
+# a flash chip or SD card the header wires up; SDCARD_SPI_CS_PIN is the pin a unified target calls SDCARD_CS (SPEEDYBEEF405V4: PC14 and C14)
+_BLACKBOX_DEFINES = frozenset({"FLASH_CS_PIN", "FLASH_SPI_INSTANCE", "SDCARD_SPI_CS_PIN", "SDCARD_DETECT_PIN", "SDCARD_SPI_INSTANCE"})
 
 # board pages: the phrasings firmware projects use for counts
 _UART_WORDS = r"(?:UARTs?|serial ports?|serial interfaces?)"
@@ -89,7 +90,7 @@ def cli_pin(pin: str) -> str:
 
 
 def parse_betaflight_config_h(text: str) -> dict:
-    """Flight-controller fields from one betaflight/config header (configs/<BOARD>/config.h, Betaflight 4.5+): board_name, manufacturer_id,
+    """Flight-controller fields from one betaflight/config header (configs/<MFR>/<BOARD>/config.h, Betaflight 4.5+): board_name, manufacturer_id,
     mcu (FC_TARGET_MCU), motor_outputs and motor_pins (the MOTORn_PIN defines in n order, written in the CLI resource form, PB6 → B06), uarts
     (distinct UARTn with a TX or RX pin; an LPUARTn is its own port), imus (the sensors named by USE_GYRO_*, USE_ACC_* and USE_ACCGYRO_*),
     has_baro, has_osd (a MAX7456), has_blackbox (flash or SD card), gyro_count (distinct GYRO_n CS or EXTI pins, else 1 when a sensor is

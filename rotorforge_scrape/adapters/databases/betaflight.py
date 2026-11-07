@@ -4,15 +4,18 @@
   → motor outputs and pins, UARTs; the `# Betaflight / <MCU>` header; baro / OSD / blackbox settings. The directory is listed once through
   the GitHub contents API (api.github.com, register terms `api_only`, 60 requests per hour unauthenticated; 433 entries on 2026-10-10) and
   each target file is read from raw.githubusercontent.com. This is the seed.
-* config headers, github.com/betaflight/config, `configs/<BOARD>/config.h` (Betaflight 4.5+): `#define MOTORn_PIN`, `UARTn_TX/RX_PIN`,
-  `FC_TARGET_MCU`, `USE_GYRO_SPI_*` and the device defines. A frontier record of that shape is parsed with the header parser (the content
-  picks the parser, the URL names the board), and a contents listing whose file entry is `config.h` is filed by the board in its path.
-  Not seeded: the raw path `configs/SPEEDYBEEF405V4/config.h` answered 404 on 2026-11-07 (refs master and HEAD), so the repository's
-  current layout is unknown and must be listed before its files are queued.
+* config headers, github.com/betaflight/config (default branch master, GPL-3.0), `configs/<MFR>/<BOARD>/config.h` (Betaflight 4.5+):
+  `#define MOTORn_PIN`, `UARTn_TX/RX_PIN`, `FC_TARGET_MCU`, `USE_GYRO_SPI_*` and the device defines. Listed through the contents API on
+  2026-11-07: `configs` holds 145 folders named by manufacturer id (SPBE, HBRO, MTKS ...), each holding one folder per board (SPBE: 16);
+  the board's header is `config.h` in its folder (read for SPEEDYBEEF405V4). A record at a header's raw URL is parsed with the header
+  parser (the content picks the parser, the path names the manufacturer and the board), and a contents listing whose file entry is a
+  `config.h` is filed by its path; directory entries are not target files. Not seeded: the contents API lists one folder per request, so
+  the repository takes 1 + 145 listings, more than the 60 unauthenticated requests an hour; GitHub's recursive tree listing returns every
+  path in one request (`CONFIG_TREE`, not read yet; docs/TODO.md).
 
-Brand is the manufacturer id Betaflight publishes in the file (HBRO, MTKS, SPBE ...), MPN the board name; a header without a manufacturer
-id takes the publisher as brand. Mapping the id to the maker's name needs Betaflight's own manufacturer table (not sourced yet, see the
-notes). Pins from a header are written in the CLI resource form (PB6 → B06), the form the generated CLI uses (OUT-022)."""
+Brand is the manufacturer id Betaflight publishes in the file, or the manufacturer folder a header sits in (HBRO, MTKS, SPBE ...), MPN the
+board name. Mapping the id to the maker's name needs Betaflight's own manufacturer table (`Manufacturers.md` at the top of betaflight/config,
+not read yet; see the notes). Pins from a header are written in the CLI resource form (PB6 → B06), the form the generated CLI uses (OUT-022)."""
 from __future__ import annotations
 
 import json
@@ -27,8 +30,9 @@ from ..base import SourceAdapter
 from .firmware_boards import BRAND_NOTE, FC_FIELDS
 
 LISTING = "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default"
+CONFIG_TREE = "https://api.github.com/repos/betaflight/config/git/trees/master?recursive=1"  # GitHub's recursive tree listing of betaflight/config; not read, not a seed yet
 _TARGET = re.compile(r"(?:^|/)([A-Z0-9]{2,4})-([A-Z0-9_]+)\.config(?:$|[?#])", re.I)
-_HEADER = re.compile(r"(?:^|/)configs/([A-Z0-9_]+)/config\.h(?:$|[?#])", re.I)
+_HEADER = re.compile(r"(?:^|/)configs/([A-Z0-9]{2,4})/([A-Z0-9_]+)/config\.h(?:$|[?#])", re.I)
 _UNVERIFIED = (0, [], False)  # no resource lines, pin defines or device of that kind in the file: a missing figure, not a zero
 
 
@@ -38,16 +42,13 @@ class BetaflightAdapter(SourceAdapter):
     def category_of(self, url=None, product_type=None, title=None, tags=()):
         return "flight_controller"
 
-    def target_of(self, text: str | None) -> tuple[str | None, str] | None:
-        """(manufacturer id, board name) from a target's file name or path: HBRO-KAKUTEH7.config → ('HBRO', 'KAKUTEH7'); the betaflight/config
-        layout names only the board, configs/SPEEDYBEEF405V4/config.h → (None, 'SPEEDYBEEF405V4')."""
+    def target_of(self, text: str | None) -> tuple[str, str] | None:
+        """(manufacturer id, board name) from a target's file name or path: HBRO-KAKUTEH7.config → ('HBRO', 'KAKUTEH7');
+        configs/SPBE/SPEEDYBEEF405V4/config.h → ('SPBE', 'SPEEDYBEEF405V4'). A folder without its config.h is not a target."""
         if text:
-            m = _TARGET.search(text)
+            m = _TARGET.search(text) or _HEADER.search(text)
             if m:
                 return m.group(1).upper(), m.group(2).upper()
-            m = _HEADER.search(text)
-            if m:
-                return None, m.group(1).upper()
         return None
 
     def mpn_of(self, title, sku=None, handle=None):
@@ -59,8 +60,8 @@ class BetaflightAdapter(SourceAdapter):
 
     def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
         """A GitHub contents listing (a JSON array) → one record per target file at its raw download URL: a `<MFR>-<BOARD>.config` by its name,
-        a `config.h` by the board directory in its path. Anything else in the directory (a stray `.txt`, a file without extension, a
-        subdirectory, an API error object) is left out."""
+        a `config.h` by the manufacturer and board folders in its path. Anything else (a stray `.txt`, a file without extension, a README, a
+        directory such as a manufacturer or board folder of betaflight/config, an API error object) is left out."""
         try:
             data = json.loads(body)
         except ValueError:
@@ -74,7 +75,7 @@ class BetaflightAdapter(SourceAdapter):
             url = e.get("download_url")
             t = self.target_of(e.get("name")) or (self.target_of(url) if url else None)
             if url and t and self.is_product_url(url):
-                title = f"{t[0]}-{t[1]}" if t[0] else f"{t[1]}/config.h"
+                title = f"{t[0]}/{t[1]}/config.h" if _HEADER.search(url) else f"{t[0]}-{t[1]}"
                 out.append((url, {"category": "flight_controller", "mpn": t[1], "manufacturer_id": t[0], "title": title}))
         return out
 
@@ -91,12 +92,12 @@ class BetaflightAdapter(SourceAdapter):
         fields = {k: v for k, v in parsed.items() if k in FC_FIELDS and v is not None and v not in _UNVERIFIED}
         unmapped = {k: json.dumps(v) if not isinstance(v, str) else v for k, v in parsed.items() if k not in FC_FIELDS}
         unmapped["target"] = f"{brand}-{board}"
-        title = f"{board}/config.h" if fmt == "config.h" else f"{brand}-{board}.config"
+        title = f"{brand}/{board}/config.h" if fmt == "config.h" else f"{brand}-{board}.config"
         src = make_source(cap.url, self.publisher, PublisherClass.FIRMWARE_PROJECT, self.licence, title=title, retrieved_at=cap.fetched_at)
         rec = CandidateRecord(category="flight_controller", brand=brand, mpn=board, name=name or f"{brand}-{board}", fields=fields, derivation=Derivation.STATED,
                               unmapped=unmapped, source=src, capture=cap)
         if fmt == "config.h":
-            rec.notes.append(f"Betaflight config.h header {board} (betaflight/config layout): motor_outputs and motor_pins count the MOTORn_PIN defines, pins written in the CLI "
+            rec.notes.append(f"Betaflight config.h header {brand}/{board} (betaflight/config layout): motor_outputs and motor_pins count the MOTORn_PIN defines, pins written in the CLI "
                              f"resource form (PB6 → B06); uarts the distinct UARTn with a TX or RX pin; mcu from FC_TARGET_MCU; imus from the USE_GYRO / USE_ACC defines; "
                              f"has_baro / has_osd / has_blackbox are the devices the header configures")
         elif fmt == "unified":
@@ -115,7 +116,7 @@ BETAFLIGHT = register(BetaflightAdapter(
     name="betaflight_targets", hosts=("raw.githubusercontent.com", "api.github.com"), publisher="Betaflight", kind="database",
     publisher_class=PublisherClass.FIRMWARE_PROJECT, platform="custom", licence=Licence.COMMERCIAL_OK, route=AccessRoute.API, seeds=(LISTING,),
     product_url_patterns=(r"raw\.githubusercontent\.com/betaflight/unified-targets/[^?#]+/configs/default/[A-Za-z0-9_-]+\.config$",
-                          r"raw\.githubusercontent\.com/betaflight/config/[^?#]+/configs/[A-Za-z0-9_]+/config\.h$"),
+                          r"raw\.githubusercontent\.com/betaflight/config/[^?#]+/configs/[A-Za-z0-9]{2,4}/[A-Za-z0-9_]+/config\.h$"),
     status="built", note="GPL-3.0 target files; the unified-targets directory listed through the GitHub API (api_only, 60 req/h unauthenticated), files read raw; 433 targets at "
-                         "the live pass 2026-10-10. The betaflight/config layout (configs/<BOARD>/config.h) is parsed when a record is one but not seeded: that path answered "
-                         "404 on 2026-11-07 (refs master and HEAD), so the repository must be listed before its files are queued"))
+                         "the live pass 2026-10-10. betaflight/config headers (configs/<MFR>/<BOARD>/config.h; 145 manufacturer folders on 2026-11-07) are parsed when a "
+                         "record is one; not seeded until the one-request listing of every header is read: " + CONFIG_TREE))

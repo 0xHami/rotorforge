@@ -8,10 +8,12 @@ here is identified the way the project identifies it (brand = the project, or th
 page slug or the board name) and says so in its notes. Attaching it to the maker's own record (Holybro docs, Matek docs) is
 the merge's job (CAT-018, SCR-026 aliases), never a guess here.
 
-Field policy. `board_page_facts` reads MCU, IMUs, UART and PWM counts from the usual phrasings ("16- PWM servo outputs",
-"3 general purpose serial ports", an ArduPilot SERIALn -> UARTx list counted by its UART targets, "STM32H743" or the family
-"STM32H7" when that is all the page names; CAT-028); the phrase each count came from travels in `unmapped` (`uarts_from`,
-`motor_outputs_from`, `mcu_from`) ahead of everything else, so it lands in the record's notes. The generic key/value parser
+Counts from prose (CAT-028). The phrasings read include "16- PWM servo outputs", "3 general purpose serial ports", an ArduPilot
+SERIALn -> UARTx list counted by its UART targets, and "STM32H743" or the family "STM32H7" when that is all the page names. The
+phrase each count came from travels in `unmapped` (`uarts_from`, `motor_outputs_from`, `mcu_from`) ahead of everything else, so
+it lands in the record's notes.
+
+Field policy. `board_page_facts` reads MCU, IMUs, UART and PWM counts from the usual phrasings. The generic key/value parser
 is trusted on these prose pages for mass and dimensions only ("Weight: 59.3g", "Dimensions: 84.8 * 44 * 12.4 mm"): on the
 real Pixhawk 6C page it also reads "Max input voltage: 6V ... 0V to 10V" as a cell range and "32 Bit" as a current, so the
 electrical fields wait for the maker's spec table. Every candidate notes what was read and what was left out.
