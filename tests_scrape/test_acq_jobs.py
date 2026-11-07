@@ -39,6 +39,8 @@ KDE_PJ1 = "https://www.kdedirect.com/products.json?limit=250&page=1"
 KDE_PJ1_OF3 = "https://www.kdedirect.com/products.json?limit=3&page=1"  # kdedirect.com/products_limit3.json was read at this page size
 KDE_PJ2_OF3 = "https://www.kdedirect.com/products.json?limit=3&page=2"
 KDE_PRODUCT = "https://www.kdedirect.com/products/kde6213xf-108"
+KDE_TITLE = "KDE6213XF-108 | UAS BLDC Brushless Motor | KDE Direct"  # the saved page's <title>; it carries no JSON-LD, Open Graph title or <h1>
+KDE_SHEET = "https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf?v=1751908581"  # the performance sheet, one of five datasheets the page links
 KDE_ESC = "https://www.kdedirect.com/products/kde-125uvc-usa"  # due first (URL order); the fake answers 404 unless a test says otherwise
 KDE_CAN = "https://www.kdedirect.com/products/kdecan-kit-v2"  # due last
 EMAX_PJ1 = "https://shop.emaxmodel.com/products.json?limit=250&page=1"
@@ -49,7 +51,9 @@ TMOTOR_CATEGORY = "https://store.tmotor.com/categorys/agricultural-uav-motor-p-t
 UAV_PRODUCT = "https://uav-en.tmotor.com/2018/navigato_0402/41.html"  # the MN601-S page: its test tables are pictures
 CNHL_PJ1 = "https://chinahobbyline.com/products.json?limit=250&page=1"
 CNHL_6S = "https://chinahobbyline.com/products/cnhl-speedy-pizza-2200mah-6s-120c-lipo-battery"
+SB_FC = "https://www.speedybee.com/speedybee-f7-v3-flight-controller/"
 UAV_META = {"title": "MN601-S", "mpn": "MN601-S", "category": "motor"}  # what the listing page names it (tmotor_uav.index_entries)
+KDE_PAGE_NOTE = "category motor from the page title, MPN KDE6213XF-108 from the page title"  # what the KDE page's markup names
 
 
 # ---------------------------------------------------------------- the network failures of the live run, as a session raises them
@@ -114,6 +118,21 @@ def file_one(rt, source: str, url: str, meta: dict) -> None:
     fr = Frontier(rt.settings.frontier_dir, source)
     fr.add(url, "product", meta=meta)
     fr.save()
+
+
+def blank_pdf() -> bytes:
+    """A one-page PDF with nothing on its page, built here because no datasheet is saved: it states no figure, so the candidate
+    the engine makes of it has no fields, and only its naming is under test."""
+    objects = (b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>", b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>")
+    pdf = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for n, body in enumerate(objects, 1):
+        offsets.append(len(pdf))
+        pdf += b"%d 0 obj\n%s\nendobj\n" % (n, body)
+    xref = len(pdf)
+    pdf += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1) + b"".join(b"%010d 00000 n \n" % o for o in offsets)
+    pdf += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objects) + 1, xref)
+    return bytes(pdf)
 
 
 # ================================================================= SCR-039: network errors fail one record, not the run
@@ -282,11 +301,45 @@ def test_discover_reports_why_a_url_was_not_read_and_goes_on(tmp_path, monkeypat
     assert rep["added"] == 0 and rep["errors"] == [f"Blocked: {KDE_PJ1}: HTTP 403"] and rep["frontier"]["total"] == 0
 
 
-def test_discovery_reports_a_failing_child_sitemap_but_not_one_that_does_not_exist(tmp_path):
+@pytest.mark.parametrize("fail,name", [(timed_out, "ReadTimeout"), (socket_timeout, "TimeoutError")])
+def test_discover_reports_a_timeout_and_goes_on(tmp_path, monkeypatch, capsys, fail, name):
+    """A timeout during discovery (requests' read timeout, or the socket's own): a products.json page and an index-page seed
+    that time out on both attempts are each reported with the exception's type and message, discovery goes on with the next
+    seed, and the CLI ends with the report and exit 2."""
+    sess = FakeSession({EMAX_PJ1: fail, APC_INDEX: fail})
+    sess.add("https://emaxmodel.com/sitemap.xml", 200, fixture_bytes("emaxmodel.com", "sitemap_excerpt.xml"), "application/xml")
+    rt = make_runtime(tmp_path, sess, NOW)
+    rep = jobs.discover("emax", rt=rt)
+    assert rep["added"] == 21 and len(rep["errors"]) == 1 and rep["paused_hosts"] == {} and sess.urls().count(EMAX_PJ1) == 2, "the directory sitemap, the second seed, is read"
+    assert rep["errors"][0].startswith(f"NetworkError: {EMAX_PJ1}: {name}: ") and rep["errors"][0].endswith("(no response after one retry)")
+    monkeypatch.setattr(jobs, "runtime", lambda settings=None, session=None, now=None: rt)
+    assert cli.main(["discover", "--source", "apc"]) == 2
+    rep = json.loads(capsys.readouterr().out)
+    assert rep["added"] == 0 and rep["frontier"]["total"] == 0 and sess.urls().count(APC_INDEX) == 2
+    assert len(rep["errors"]) == 1 and rep["errors"][0].startswith(f"NetworkError: {APC_INDEX}: {name}: ")
+
+
+def test_a_host_that_stops_answering_during_discovery_sits_out_the_run(tmp_path):
+    """T-Motor's category seeds all time out: the first two are each asked for twice, the host then sits out the rest of the
+    run, and every later seed is reported with that reason without a request."""
+    sess = FakeSession({"https://store.tmotor.com/*": timed_out})
+    rt = make_runtime(tmp_path, sess, NOW, max_network_failures=2)
+    seeds = REGISTRY["tmotor"].seeds
+    rep = jobs.discover("tmotor", rt=rt)
+    assert len(seeds) > 2 and sess.urls() == [seeds[0], seeds[0], seeds[1], seeds[1]] and rep["added"] == 0 and len(rep["errors"]) == len(seeds)
+    paused = rep["paused_hosts"]["store.tmotor.com"]
+    assert paused.startswith("2 requests in a row got no response (SCRAPE_MAX_NETWORK_FAILURES=2); the last: ReadTimeout: ")
+    assert rep["errors"][0].startswith(f"NetworkError: {seeds[0]}: ReadTimeout: ") and rep["errors"][1].endswith(f"store.tmotor.com sits out the rest of this run: {paused}")
+    assert rep["errors"][2:] == [f"{s}: HostPaused: store.tmotor.com sits out the rest of this run: {paused}" for s in seeds[2:]]
+
+
+@pytest.mark.parametrize("fail,line,asks", [((500, b"", {}), "{url}: HTTP 500", 1), (timed_out, "NetworkError: {url}: ReadTimeout: ", 2)], ids=["error-status", "timeout"])
+def test_discovery_reports_a_failing_child_sitemap_but_not_one_that_does_not_exist(tmp_path, fail, line, asks):
+    """A child sitemap that answers an error status, or times out on both attempts, is reported; the six other children answer
+    404 here and are no error, and each of them is still asked for."""
     products_child = "https://www.kdedirect.com/sitemap_products_1.xml?from=368759651&to=9738641342689"
-    sess = FakeSession()
+    sess = FakeSession({products_child: fail})
     sess.add("https://www.kdedirect.com/sitemap.xml", 200, fixture_bytes("kdedirect.com", "sitemap.xml"), "application/xml")
-    sess.add(products_child, 500, b"")
     rt = make_runtime(tmp_path, sess, NOW)
     register(SourceAdapter(name="kde_sitemap_test", hosts=("kdedirect.com",), publisher="KDE Direct", kind="manufacturer", seeds=("https://www.kdedirect.com/sitemap.xml",),
                            product_url_patterns=(r"kdedirect\.com/products/",), brand="KDE Direct"))
@@ -294,8 +347,8 @@ def test_discovery_reports_a_failing_child_sitemap_but_not_one_that_does_not_exi
         rep = jobs.discover("kde_sitemap_test", rt=rt)
     finally:
         REGISTRY.pop("kde_sitemap_test", None)
-    assert rep["errors"] == [f"{products_child}: HTTP 500"], "the six other children answer 404 here and are no error"
-    assert len(sess.urls()) == 8  # the index and its seven children
+    assert len(rep["errors"]) == 1 and rep["errors"][0].startswith(line.format(url=products_child)) and rep["paused_hosts"] == {}
+    assert sess.urls().count(products_child) == asks and len(set(sess.urls())) == 8  # the index and its seven children
 
 
 def test_refresh_listings_fails_the_store_not_the_run_on_a_network_error(tmp_path):
@@ -396,6 +449,96 @@ def test_a_page_whose_json_ld_brand_is_another_makers_is_held(tmp_path):
     assert same_brand("KDE Direct", "KDEDirect") and same_brand("T-Motor", "TMOTOR") and not same_brand("iFlight", "iFlight RC") and not same_brand("", "")
 
 
+def test_the_note_credits_the_page_field_the_adapters_rule_read(tmp_path):
+    """`named_by` credits the field from which the adapter's own rule makes the value, never a field that merely holds the same
+    words. SpeedyBee's `mpn_of` reads the sku or the URL slug and never the title, though the saved page's title holds the
+    slug's words; the MN601-S page's category comes from its URL series (with the title alone tmotor_uav's rule raises,
+    docs/TODO.md SCR-045); a rule that needs two fields at once is credited to both and to no field it does not need."""
+    html = fixture_text("speedybee.com", "product_f7-v3-flight-controller_excerpt.html")
+    sb = REGISTRY["speedybee"].name_from_page(html, SB_FC)
+    assert (sb["title"], sb["category"], sb["mpn"]) == ("SpeedyBee F7 V3 Flight Controller - Speedy Bee", "flight_controller", "F7-V3-FLIGHT-CONTROLLER")
+    assert sb["named_by"] == {"category": "page title", "mpn": "URL"}
+    uav = REGISTRY["tmotor_uav"].name_from_page(fixture_text("uav-en.tmotor.com", "product_mn601-s_excerpt.html"), UAV_PRODUCT)
+    assert (uav["category"], uav["mpn"], uav["named_by"]) == ("motor", "MN601-S", {"category": "URL", "mpn": "page title"})
+
+    class NeedsBoth(SourceAdapter):
+        def category_of(self, url=None, product_type=None, title=None, tags=()):
+            return "motor" if title and "2207" in title and url and "-motor-" in url else None
+
+    both = NeedsBoth(name="needs_both_test", hosts=("shop.iflight.com",), publisher="iFlight", kind="manufacturer", brand="iFlight")
+    named = both.name_from_page(fixture_text("shop.iflight.com", "product_xing2-2207_excerpt.html"), IFLIGHT_PAGE)
+    assert named["named_by"] == {"category": "JSON-LD Product name and the URL together", "mpn": "JSON-LD Product sku"}  # the base `mpn_of` takes the sku
+    # the candidate's note says the same
+    sess = FakeSession()
+    sess.add(SB_FC, 200, html)
+    rt = make_runtime(tmp_path, sess, NOW)
+    file_one(rt, "speedybee", SB_FC, {})
+    rep = jobs.refresh_specs("speedybee", rt=rt)
+    _sources, comps = read_candidates(rep["candidates_file"])
+    assert comps[0]["notes"].startswith("Named from the page: category flight_controller from the page title, MPN F7-V3-FLIGHT-CONTROLLER from the URL")
+
+
+def test_a_file_linked_from_a_page_its_markup_named_carries_the_note(tmp_path):
+    """The KDE page filed without a name is named from its title; the five datasheets it links join the frontier under that
+    name with the note, so the performance sheet's candidate, from the next run or from a reparse, says which page and which
+    page fields named it."""
+    sess = FakeSession()
+    sess.add(KDE_PRODUCT, 200, fixture_text("kdedirect.com", "product_kde6213xf-108_excerpt.html"))
+    rt = make_runtime(tmp_path, sess, NOW)
+    file_one(rt, "kde", KDE_PRODUCT, {})
+    rep = jobs.refresh_specs("kde", rt=rt)
+    assert rep["named_from_page"] == 1 and rep["candidates"] == 1 and rep["linked"] == 5
+    note = f"Named from the page that links it ({KDE_PRODUCT}): {KDE_PAGE_NOTE}"
+    files = [r for r in Frontier(rt.settings.frontier_dir, "kde").records.values() if r.kind == "pdf"]
+    assert len(files) == 5 and KDE_SHEET in {r.url for r in files}
+    assert all(r.parent_url == KDE_PRODUCT and r.meta == {"category": "motor", "mpn": "KDE6213XF-108", "title": KDE_TITLE, "named_from": note} for r in files)
+    sess.add(KDE_SHEET, 200, blank_pdf(), "application/pdf")  # the four other datasheets answer 404 and are gone
+    rep = jobs.refresh_specs("kde", rt=rt)
+    assert rep["fetched"] == 1 and rep["gone"] == 4 and rep["named_from_page"] == 0 and rep["candidates"] == 1 and rep["held"] == [] and rep["errors"] == []
+    sources, comps = read_candidates(rep["candidates_file"])
+    assert (comps[0]["category"], comps[0]["mpn"], comps[0]["name"], comps[0]["notes"], sources[0].url) == ("motor", "KDE6213XF-108", KDE_TITLE, note, KDE_SHEET)
+    rep = jobs.reparse("kde", rt=make_runtime(tmp_path, NoNetwork(), NOW + timedelta(days=1)))
+    _sources, comps = read_candidates(rep["candidates_file"])
+    assert rep["named_from_page"] == 1 and [c["capture"]["url"] for c in comps] == [KDE_PRODUCT, KDE_SHEET]
+    assert comps[0]["notes"].startswith(f"Named from the page: {KDE_PAGE_NOTE}; unmapped fields: ") and comps[1]["notes"] == note
+
+
+def test_only_a_named_page_passes_its_name_to_the_files_it_links(tmp_path, monkeypatch):
+    """The performance sheet carries the name and the note the KDE page's markup gave it. Read again while held (its naming code
+    raises), the page leaves the sheet both and files the datasheets it links for the first time without a name; named by its
+    frontier entry, as discovery names it from products.json, the page gives the sheet that name and takes the note away."""
+    sess = FakeSession()
+    sess.add(KDE_PRODUCT, 200, fixture_text("kdedirect.com", "product_kde6213xf-108_excerpt.html"))
+    rt = make_runtime(tmp_path, sess, NOW)
+    named = {"category": "motor", "mpn": "KDE6213XF-108", "title": KDE_TITLE, "named_from": f"Named from the page that links it ({KDE_PRODUCT}): {KDE_PAGE_NOTE}"}
+    fr = Frontier(rt.settings.frontier_dir, "kde")
+    fr.add(KDE_PRODUCT, "product")
+    fr.add(KDE_SHEET, "pdf", parent_url=KDE_PRODUCT, meta=named)
+    fr.mark_fetched(KDE_SHEET, "0" * 64, now=NOW + timedelta(days=60))  # read; not due again within this test
+    fr.save()
+    kde = REGISTRY["kde"]
+    category_of = type(kde).category_of
+
+    def raises(self, url=None, product_type=None, title=None, tags=()):
+        raise TypeError("a fault in the naming code")
+
+    monkeypatch.setattr(type(kde), "category_of", raises)
+    rep = jobs.refresh_specs("kde", rt=rt)
+    assert sess.urls() == [KDE_PRODUCT] and rep["linked"] == 5 and [h["url"] for h in rep["held"]] == [KDE_PRODUCT] and "TypeError: a fault in the naming code" in rep["held"][0]["why"]
+    fr = Frontier(rt.settings.frontier_dir, "kde")
+    others = [r for r in fr.records.values() if r.kind == "pdf" and r.url != KDE_SHEET]
+    assert fr.records[KDE_SHEET].meta == named and len(others) == 4 and all(r.meta == {} and r.parent_url == KDE_PRODUCT for r in others)
+    monkeypatch.setattr(type(kde), "category_of", category_of)
+    fr.records[KDE_PRODUCT].meta = {"category": "motor", "mpn": "KDE6213XF-108"}
+    fr.save()
+    rt.now = NOW + timedelta(days=31)  # the page is due again; the four new datasheets answer 404 and are gone
+    rep = jobs.refresh_specs("kde", rt=rt)
+    assert rep["fetched"] == 1 and rep["gone"] == 4 and rep["named_from_page"] == 0 and rep["held"] == []
+    fr = Frontier(rt.settings.frontier_dir, "kde")
+    assert fr.records[KDE_SHEET].meta == {"category": "motor", "mpn": "KDE6213XF-108", "title": KDE_TITLE}
+    assert all(fr.records[r.url].meta == {"category": "motor", "mpn": "KDE6213XF-108"} for r in others)
+
+
 def test_cnhl_pages_give_a_product_line_as_brand_so_only_discovery_names_them(tmp_path):
     """CNHL's pages carry the Shopify vendor as their JSON-LD brand: a product line ("Pizza Series"), the long company name
     ("ChinaHobbyLine") or a category as often as "CNHL" (36 of the 53 records the live discovery of 2026-11-07 left unnamed
@@ -419,9 +562,10 @@ def test_cnhl_pages_give_a_product_line_as_brand_so_only_discovery_names_them(tm
 
 
 def test_an_exception_in_the_adapters_naming_holds_one_record_and_the_run_goes_on(tmp_path, monkeypatch):
-    """An adapter's naming code that raises on one page (tmotor_uav's `category_of` raised this TypeError for a series it does
-    not list) holds that record with the reason and lists it under `errors`; the next record is named and parsed, the frontier
-    and the candidates file are written, and a reparse after the fix names both from the saved captures."""
+    """An adapter's naming code that raises on one page (tmotor_uav's `category_of` raises this TypeError for a title without a
+    T-Motor keyword on a URL whose series it does not list, docs/TODO.md SCR-045) holds that record with the reason and lists it
+    under `errors`; the next record is named and parsed, the frontier and the candidates file are written, and a reparse after
+    the fix names both from the saved captures."""
     a = REGISTRY["iflight"]
     category_of = type(a).category_of
     error = "super(type, obj): obj (instance of TMotorUavAdapter) is not an instance or subtype of type (TMotorAdapter)."

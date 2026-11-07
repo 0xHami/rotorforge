@@ -32,7 +32,7 @@ class FrontierRecord:
     failures: int = 0
     parent_url: str | None = None  # the product page a PDF/image/.dat was found on (SCR-018)
     note: str | None = None
-    meta: dict = field(default_factory=dict)  # what discovery knew: title, product_type, handle, sku, category, mpn
+    meta: dict = field(default_factory=dict)  # what discovery knew: title, product_type, handle, sku, category, mpn; a linked file: its page's name and `named_from`
 
     def is_due(self, now: datetime) -> bool:
         """Blocked and gone records never are; a record without `next_due` (discovered, never failed) is at once; any other waits

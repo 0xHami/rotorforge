@@ -42,7 +42,10 @@ COMPONENT_ID = re.compile(r"RF-[A-Z]+-[A-Za-z0-9-]{4,}")
 SPEC_KINDS = ("product", "pdf", "dat", "json")  # the frontier kinds whose captures the parsers read
 SHOPIFY_PAGE_SIZE = 250  # the largest `products.json` page Shopify serves; a shorter page is the last one
 HUMAN_NAMES_IT = "capture saved, a human names the part"
-NAMED_PREFIX = "Named from the page: "  # the note on a candidate whose category or MPN its page gave (SCR-040)
+# the note on a candidate whose category or MPN a page's markup gave (SCR-040): its own page's, or the page that links the file
+NAMED_PREFIX = "Named from the page"
+PAGE_NOTE = NAMED_PREFIX + ": {found}"
+LINKED_NOTE = NAMED_PREFIX + " that links it ({url}): {found}"
 CAPTURE_FIELDS = frozenset(f.name for f in fields(Capture))
 # a reparse makes no request (SCR-042), and the gated transcriber that reads table pictures is a paid one per picture
 PICTURES_HELD = ("{n} table pictures are read only through the gated transcriber, a paid request each (docs/SOURCES.md anthropic_api); "
@@ -227,9 +230,10 @@ class Naming:
     category: str | None
     mpn: str | None
     title: str | None
-    note: str | None = None  # which page fields named the part, when the page did (SCR-040); it goes on the candidate
+    note: str | None = None  # the candidate's note on which page and page fields named the part, when a page's markup did (SCR-040)
     held: str | None = None  # why the record is held instead: nothing names it, the page is another maker's, or the naming code failed
     error: str | None = None  # the line for the report's `errors` when the adapter's naming code raised on this page
+    found: str | None = None  # what this capture's own markup named ("category motor from the page title, ..."), counted as `named_from_page`
 
 
 def _missing(category: str | None, mpn: str | None, needs_mpn: bool) -> str:
@@ -244,16 +248,17 @@ def _adapter_failed(url: str, step: str, e: Exception) -> tuple[str, str]:
 
 
 def name_record(a: SourceAdapter, rec: FrontierRecord, content_type: str | None, content: bytes) -> Naming:
-    """The frontier meta names the part (discovery read it off the URL, the product type or a listing). A product page whose meta
-    lacks the category or the MPN is named from the page itself through the adapter's `name_from_page` (SCR-040), which fills
-    only what is missing; a list page (an index the adapter's `parse_many` splits into parts) needs no MPN of its own. Never
+    """The frontier meta names the part (discovery read it off the URL, the product type or a listing; a linked file has the
+    name of the page that links it, with that page's note when its markup named the part). A product page whose meta lacks
+    the category or the MPN is named from the page itself through the adapter's `name_from_page` (SCR-040), which fills only
+    what is missing; a list page (an index the adapter's `parse_many` splits into parts) needs no MPN of its own. Never
     guessed: what nothing names, or a page whose JSON-LD brand is another maker's, leaves the record held with the reason.
     Never raises for the adapter: an exception in its `name_from_page` (or in the `category_of` / `mpn_of` that it calls) holds
     the record and comes back as `error`, so one page never ends a run."""
     category, mpn, title = rec.meta.get("category"), rec.meta.get("mpn"), rec.meta.get("title")
     needs_mpn = not rec.meta.get("list")
     if category and (mpn or not needs_mpn):
-        return Naming(category, mpn, title)
+        return Naming(category, mpn, title, note=rec.meta.get("named_from"))
     if rec.kind != "product" or not content_type or "html" not in content_type:
         return Naming(category, mpn, title, held=f"{_missing(category, mpn, needs_mpn)} unknown; {HUMAN_NAMES_IT}")
     try:
@@ -271,8 +276,24 @@ def name_record(a: SourceAdapter, rec: FrontierRecord, content_type: str | None,
     if not category or (needs_mpn and not mpn):
         return Naming(category, mpn, title, held=f"{_missing(category, mpn, needs_mpn)} unknown to the frontier entry and to the page; {HUMAN_NAMES_IT}")
     by = page.get("named_by") or {}
-    note = NAMED_PREFIX + ", ".join(f"{label} {value} from the {by.get(label.lower(), 'page')}" for label, value in found.items())
-    return Naming(category, mpn, title or page.get("title"), note=note)
+    what = ", ".join(f"{label} {value} from the {by.get(label.lower(), 'page')}" for label, value in found.items())
+    return Naming(category, mpn, title or page.get("title"), note=PAGE_NOTE.format(found=what), found=what)
+
+
+def _file_linked(fr: Frontier, url: str, page_url: str, naming: Naming) -> None:
+    """A datasheet or .dat found on a product page joins the frontier under the part's name (SCR-018), so its fields land on the
+    same component id. Only a named page passes its name on: the file of a held page is filed without one, and a name another
+    page gave it stays. When the page's markup named the part (SCR-040) the file keeps the note its candidate will carry, with
+    the page's URL; a page that its frontier entry named takes such a note away with the name it replaces."""
+    kind = kind_for_url(url)
+    if naming.held:
+        fr.add(url, kind, parent_url=page_url)
+        return
+    rec = fr.add(url, kind, parent_url=page_url, meta={"category": naming.category, "mpn": naming.mpn, "title": naming.title})
+    if naming.found:
+        rec.meta["named_from"] = LINKED_NOTE.format(url=page_url, found=naming.found)
+    else:
+        rec.meta.pop("named_from", None)
 
 
 def table_picture_urls(a: SourceAdapter, rec: FrontierRecord, content_type: str | None, html: str) -> list[str] | None:
@@ -288,7 +309,7 @@ def _note_naming(naming: Naming, url: str, out: dict) -> bool:
     """Count and report one record's naming in the run report; False when the record is held and goes no further."""
     if naming.error:
         out["errors"].append(naming.error)
-    if naming.note:
+    if naming.found:
         out["named_from_page"] += 1
     if naming.held:
         out["held"].append({"url": url, "why": naming.held})
@@ -334,8 +355,9 @@ def _candidates_path(rt: Runtime, source: str, suffix: str = "") -> Path:
 
 
 def _write_candidates(records: list[CandidateRecord], path: Path) -> None:
-    """The engine's candidates file, with the naming note of a record its page named (SCR-040) in the component's `notes`: the
-    engine's writer fills that field with the unmapped keys only, and the file must say which page field named the part."""
+    """The engine's candidates file, with the naming note of a record a page's markup named (SCR-040: its own page, or the page
+    that links the file) in the component's `notes`: the engine's writer fills that field with the unmapped keys only, and
+    the file must say which page and which page field named the part."""
     write_candidates(records, path)
     named = [next((n for n in r.notes if n.startswith(NAMED_PREFIX)), None) for r in records]
     if not any(named):
@@ -349,8 +371,9 @@ def _write_candidates(records: list[CandidateRecord], path: Path) -> None:
 
 def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runtime | None = None, limit: int | None = None, dry_run: bool = False) -> dict:
     """Due product / PDF / .dat records → conditional GET → capture → the adapter's parser → candidate file. Linked datasheets and
-    .dat files found on product pages join the frontier (SCR-018) under the part's name. A page whose frontier entry lacks the
-    category or the MPN is named from the page (SCR-040, `named_from_page` counts them); what nothing names is held, not guessed.
+    .dat files found on product pages join the frontier (SCR-018) under the part's name when the page is named. A page whose
+    frontier entry lacks the category or the MPN is named from the page (SCR-040, `named_from_page` counts them), and its files
+    carry the same note; what nothing names is held, not guessed.
     A request that gets no response fails that one record on the frontier's backoff and the run goes on; a host that fails
     `max_network_failures` times in a row sits out the rest of the run, its records stay due (`left_due`) and `paused_hosts`
     names it (SCR-039). An exception in the adapter's naming or picture hook holds that record and is listed under `errors`.
@@ -417,7 +440,7 @@ def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runti
             if rec.kind == "product" and res.content_type and "html" in res.content_type:
                 for u in linked_files(res.text, rec.url, (".pdf", ".dat")):
                     if rt.register.rule_for_host(u.split("/")[2]) is not None:
-                        fr.add(u, kind_for_url(u), parent_url=rec.url, meta={"category": naming.category, "mpn": naming.mpn, "title": naming.title})
+                        _file_linked(fr, u, rec.url, naming)
                         out["linked"] += 1
             if not _note_naming(naming, rec.url, out):
                 continue

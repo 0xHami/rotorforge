@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import html as htmllib
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlsplit
@@ -93,14 +93,33 @@ def same_brand(a: str, b: str) -> bool:
     return bool(_key(a)) and _key(a) == _key(b)
 
 
-def _named_by(value: str, given: Iterable[tuple[str, str | None]]) -> str:
-    """The field whose text holds the value (case, spacing and punctuation aside), in the order given; the first field given
-    when the adapter rewrote the value beyond a substring (a category key, a normalised part code)."""
-    present = [(f, t) for f, t in given if t]
-    for f, t in present:
-        if _key(value) and _key(value) in _key(t):
-            return f
-    return present[0][0] if present else "URL"
+def _together(names: list[str]) -> str:
+    """Field names as they read after 'from the': 'A', 'A and the B together', 'A, the B and the C together'."""
+    if len(names) == 1:
+        return names[0]
+    return ", the ".join(names[:-1]) + " and the " + names[-1] + " together"
+
+
+def _named_by(value: str, names: tuple[str, ...], texts: tuple[str | None, ...], rule: Callable[..., str | None]) -> str:
+    """The page field that names `value`, which `rule` (the adapter's `category_of` or `mpn_of`, taking `texts` in that order)
+    made from those fields: the first field, in that order, from which the rule makes the value alone; else the fields the
+    value needs (those without which it does not come out), together. A field whose text merely contains the value is never
+    credited unless the rule makes the value from it, so a rule that reads the URL or the sku and rewrites what it finds is
+    credited to that field, not to the title being tried. The value came from the call with every field, so a call with
+    fewer that raises counts as not making it (tmotor_uav's `category_of` without a URL, docs/TODO.md SCR-045)."""
+    present = [i for i, text in enumerate(texts) if text]
+
+    def makes(keep: set[int]) -> bool:
+        try:
+            return rule(*(text if i in keep else None for i, text in enumerate(texts))) == value
+        except Exception:
+            return False
+
+    alone = next((i for i in present if makes({i})), None)
+    if alone is not None:
+        return names[alone]
+    needed = [i for i in present if not makes(set(present) - {i})]
+    return _together([names[i] for i in needed or present]) if present else "page"
 
 
 @dataclass
@@ -152,11 +171,14 @@ class SourceAdapter:
 
         Reads the page's JSON-LD Product (name, sku, mpn, brand, category), then `og:title`, `<title>` and the first `<h1>`, and
         hands each title in that order, with the JSON-LD category, the JSON-LD mpn (else sku) and the URL's last path segment,
-        to this adapter's own `category_of(url, product_type, title)` and `mpn_of(title, sku, handle)`: the first title that
-        names a value names it. Returns {"title", "category", "mpn", "named_by", "held"}: a value nothing names stays None,
-        `named_by` says which page field holds each value found, and the title is the one that named the part. A JSON-LD brand
-        that is not this adapter's `brand` names nothing and puts the reason in `held`: another maker's page is never guessed
-        into this one's catalogue. Assumes the HTML is the page itself; the adapter's naming rules are the only rules."""
+        to this adapter's own `category_of(url, product_type, title)` and `mpn_of(title, sku, handle)`: the first title with
+        which a value comes out gives it. Returns {"title", "category", "mpn", "named_by", "held"}: a value nothing names stays
+        None; `named_by` gives, for each value found, the page field from which the adapter's rule makes that value by itself
+        (the first in the order handed over), or the fields together when it needs more than one; `title` is the first title
+        with which a value came out, else the page's first title. A JSON-LD brand that is not this adapter's `brand` names
+        nothing and puts the reason in `held`: another maker's page is never guessed into this one's catalogue. Assumes the
+        HTML is the page itself and that `category_of` and `mpn_of` depend on their arguments only; the adapter's naming rules
+        are the only rules."""
         ld = page_product(html, url)
         if self.brand:
             other = next((b for b in brand_names(ld.get("brand")) if not same_brand(b, self.brand)), None)
@@ -177,12 +199,13 @@ class SourceAdapter:
             if category is None:
                 category = self.category_of(url, product_type, text)
                 if category:
-                    named_by["category"] = _named_by(category, ((field_name, text), ("JSON-LD Product category", product_type), ("URL", url)))
+                    named_by["category"] = _named_by(category, (field_name, "JSON-LD Product category", "URL"), (text, product_type, url),
+                                                     lambda t, pt, u: self.category_of(u, pt, t))
                     title = title or text
             if mpn is None:
                 mpn = self.mpn_of(text, part_no, handle)
                 if mpn:
-                    named_by["mpn"] = _named_by(mpn, ((field_name, text), (part_field, part_no), ("URL", handle)))
+                    named_by["mpn"] = _named_by(mpn, (field_name, part_field, "URL"), (text, part_no, handle), self.mpn_of)
                     title = title or text
             if category and mpn:
                 break

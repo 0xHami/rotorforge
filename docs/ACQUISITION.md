@@ -41,7 +41,8 @@ browser.py     UCSession (persistent profile, version from the binary), Selenium
 capture.py     CaptureStore (dedupe by sha256; as_raw_capture for the engine)
 frontier.py    Frontier: JSON lines per source; kinds sitemap | category | product | pdf | image | json | dat | database | listing | fx;
                statuses discovered | fetched | blocked | gone; next_due from the cadence table or the failure backoff, which a
-               record waits out even before its first fetch; meta (title, type, handle, sku, category, mpn)
+               record waits out even before its first fetch; meta (title, type, handle, sku, category, mpn; on a linked
+               file the page's name for the part and `named_from`, the note of the page whose markup named it)
 discovery.py   parse_sitemap (index, gzip), discover_sitemaps, file_urls, paginate (browser pagination), links, linked_files
 platforms.py   detect (shopify | woocommerce | magento | docs | custom), shopify_products, woocommerce_products, jsonld, opengraph
 adapters/      SourceAdapter + REGISTRY: name, hosts, publisher, kind (pacing class), platform, route, seeds, product_url_patterns,
@@ -115,12 +116,14 @@ refusal, block or network error, or the HTTP status. A child sitemap that answer
 Category and MPN come from product type, title, URL slug or file name through the adapter. A fetched product page
 whose frontier entry lacks one is named from the page: `name_from_page` reads the JSON-LD Product (name, sku, mpn,
 brand, category), `og:title`, `<title>` and the first `<h1>` through the same `category_of` and `mpn_of`, fills
-only what the entry lacks, and the candidate's notes name the page field behind each value. A JSON-LD brand that
-is not the adapter's `brand` holds the page with that reason. CNHL's pages carry the Shopify vendor as their
-brand: a product line ("Pizza Series"), the long company name ("ChinaHobbyLine") or a category as often as "CNHL",
-so a CNHL record is named by `products.json` or by a person. A record nothing names is held, never guessed.
-Linked files on a product page are filed with the part's category and MPN so their fields land on the same
-component id.
+only what the entry lacks, and the candidate's notes name the page field behind each value: the field from which
+the adapter's rule makes the value by itself (SpeedyBee's MPN comes from the URL slug, though the title holds the
+same words), or the fields the value needs, together. A JSON-LD brand that is not the adapter's `brand` holds the
+page with that reason. CNHL's pages carry the Shopify vendor as their brand: a product line ("Pizza Series"), the
+long company name ("ChinaHobbyLine") or a category as often as "CNHL", so a CNHL record is named by `products.json`
+or by a person. A record nothing names is held, never guessed. Linked files on a named product page are filed with
+the part's category and MPN so their fields land on the same component id; when the page's markup named the part,
+the file's candidate carries the same note with the page's URL. A held page files its links without a name.
 
 Cadence (`frontier.CADENCE_DAYS`): sitemaps weekly; category and index pages monthly; spec pages, PDFs, images and
 `.dat` monthly, re-parsed only when the content hash changes; bench databases quarterly; listings for parts in
