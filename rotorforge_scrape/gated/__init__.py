@@ -88,11 +88,12 @@ REGISTRY: tuple[GatedSource, ...] = (
         manual_steps=(("Create an API key at console.anthropic.com (Settings, API keys) under an organisation with billing or prepaid credit; "
                        "do not look for a vision model or setting, none exists: the code picks the model."),
                       "Export ANTHROPIC_API_KEY on the acquisition machine (and ROTORFORGE_IMAGE_TABLE_MODEL to pin the model that reads the images).",
-                      ("Run the CAT-012 harness: `python -m rotorforge_scrape.gated validate-images --images <dir> --pdf-candidates <dir>`; "
-                      "it reports the agreement between transcribed and parsed tables; the acceptance is 98 percent of cells within 2 percent."),
-                      "Only then enable the image route in the ingest CLI for a publisher (docs/DATA.md CAT-012)."),
-        blocked_items=("CAT-012",),
-        notes="The LLM never enters the engine; it only transcribes a picture of numbers into numbers, with a wider uncertainty band.",
+                      ("Before a new publisher's pictures are read, run the harness on a few of its pages that also exist as parsed tables: "
+                       "`python -m rotorforge_scrape.gated validate-images --images <dir> --pdf-candidates <dir>`; the acceptance is 98 percent of cells within 2 percent "
+                       "(T-Motor uav-en passed on 2026-11-07, docs/SOURCES.md).")),
+        blocked_items=(),  # the validation (CAT-012) is done; a closed gate holds the picture-only records of a nightly run with the reason in the report
+        notes="The LLM never enters the engine; it only transcribes a picture of numbers into numbers, with a wider uncertainty band. "
+              "Adapters with `table_images` (tmotor_uav) hold their picture-only records while the key is unset.",
     ),
     GatedSource(
         key="keepa", name="Keepa product data API (the Amazon listing route; Amazon retired its own PA-API 5 in 2026)", module="amazon",

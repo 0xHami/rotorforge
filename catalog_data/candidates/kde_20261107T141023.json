@@ -1,0 +1,63 @@
+{
+ "sources": [
+  {
+   "id": "src-b3cc6a1e5a",
+   "url": "https://www.kdedirect.com/products/kde-125uvc-usa",
+   "publisher": "KDE Direct",
+   "publisher_class": "manufacturer",
+   "licence": "commercial_ok",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-ESC-D2A1A371",
+   "category": "esc",
+   "brand": "KDE Direct",
+   "mpn": "KDE-125UVC-USA",
+   "name": "KDE-125UVC-USA Electronic Speed Controller (ESC) for Multi-Rotor (UAS) Series",
+   "max_current_a": 125.0,
+   "max_power_w": 6.475,
+   "cells_min": 4,
+   "cells_max": 14,
+   "provenance": {
+    "max_current_a": {
+     "source_id": "src-b3cc6a1e5a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_power_w": {
+     "source_id": "src-b3cc6a1e5a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_min": {
+     "source_id": "src-b3cc6a1e5a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-b3cc6a1e5a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.kdedirect.com/products/kde-125uvc-usa",
+   "notes": "unmapped fields: {\"NDAA Compliant\": \"Made in USA\", \"Refresh Rate\": \"600 Hz (50 - 600Hz Adaptive)\", \"Maximum Peak Current\": \"220 A (5 s)\", \"Maximum Peak Power\": \"11,395 W (5 s)\", \"Maximum Temperature*\": \"95\\u00b0C\", \"Maximum DC wire length*\": \"12 inches\", \"Internal BEC\": \"None (Opto-Isolation)\", \"Maximum RPM\": \"360,000 rpm (2-Pole)\", \"PWM Rate\": \"Auto Recognition Algorithm\", \"Advance Timing\": \"12\\u00b0 - 30\\u00b0\", \"ESC Size\": \"47 mm (W) x 113 mm (L)\", \"ESC Weight\": \"224 g with Wires/Bullets\", \"Power Leads\": \"10 ",
+   "capture": {
+    "url": "https://www.kdedirect.com/products/kde-125uvc-usa",
+    "sha256": "36f6cc668398a138cf1f3ecfa17ac6404d38e935c0c7f1044af89db185f71ba8",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.kdedirect.com/36f6cc668398a138cf1f3ecfa17ac6404d38e935c0c7f1044af89db185f71ba8.html",
+    "fetched_at": "2026-11-07"
+   }
+  }
+ ]
+}

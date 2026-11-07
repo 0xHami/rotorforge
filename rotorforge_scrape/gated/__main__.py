@@ -55,7 +55,10 @@ def cmd_validate_images(a) -> int:
         return 2
     print(json.dumps({k: v for k, v in rep.items() if k != "images"}, indent=1))
     for r in rep["images"]:
-        print(f"{r['image']}: {r['agree']}/{r['cells']} cells agree ({(r['fraction'] or 0):.1%}); unmatched tables {len(r['unmatched_tables'])}")
+        print(f"{r['image']}: {r['agree']}/{r['cells']} cells agree ({(r['fraction'] or 0):.1%}); unmatched tables {r['unmatched_tables'] or 'none'}; "
+              f"unmatched points {r['unmatched_points']}; transcribed {r['transcribed_tables']}; parsed props {r['parsed_tables']}")
+        for d in r["disagreements"]:
+            print(f"  {d['table']} throttle {d['throttle_pct']} {d['field']}: transcribed {d['transcribed']} parsed {d['parsed']} ({d['rel']:.1%})")
     return 0 if rep["passes"] else 1
 
 

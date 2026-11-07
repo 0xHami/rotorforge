@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 
 from rotorforge_engine.catalog.ingest.apc_dat import parse_per3, prop_from_filename
@@ -102,3 +103,34 @@ def test_validator_catches_bad_battery_and_frame(cat):
     # the synthetic catalogue itself has no errors
     rep2 = validate_all(list(cat.components.values()))
     assert rep2.summary()["errors"] == 0
+
+
+def test_ingest_capture_reads_table_pictures_through_an_injected_transcriber(tmp_path):
+    """The image route (CAT-012): pictures of a page's tables go through `transcriber(path) -> dict` in the image_table prompt's
+    shape; tables and spec fields read that way carry derivation extracted_image; without a transcriber the record is held."""
+    from rotorforge_engine.catalog.ingest.base import RawCapture
+    from rotorforge_engine.catalog.ingest.fetch import ingest_capture, is_held
+    from rotorforge_engine.catalog.ingest.image_table import specs_to_raw, to_schema_tables
+
+    page = tmp_path / "p.html"
+    page.write_text("<html><head><title>MN601-S</title></head><body><h1>MN601-S</h1><img src='https://files.invalid/t.jpg'></body></html>")
+    cap = RawCapture(url="https://example.invalid/mn601-s", fetched_at=date(2026, 11, 7), content_type="text/html", sha256="0" * 64, path=str(page))
+    transcribed = {"tables": [{"motor": "MN601S KV170", "voltage_v": 48, "prop": "P21x6.3",
+                               "points": [{"throttle_pct": 40, "voltage_v": 48.0, "thrust_g": 1677, "current_a": 3.1, "power_w": 149, "rpm": 3272, "efficiency_g_w": 11.27},
+                                          {"throttle_pct": 100, "voltage_v": 47.21, "thrust_g": 6605, "current_a": 24.7, "power_w": 1166, "rpm": 6482, "efficiency_g_w": 5.66},
+                                          {"throttle_pct": 60}]}, {"voltage_v": 48, "prop": "unreadable", "points": []}],
+                   "specs": {"kv": 170, "weight_g": 250, "resistance_mohm": 115, "cells": "6-12S", "mount_pattern": "25x25", "colour": "grey"}}
+    assert specs_to_raw(transcribed)["internal resistance (mω)"] == "115 mΩ" and specs_to_raw(transcribed)["colour"] == "grey"
+    tables = to_schema_tables(transcribed)
+    assert len(tables) == 1 and tables[0]["prop_diameter_in"] == 21 and tables[0]["prop_pitch_in"] == 6.3 and len(tables[0]["points"]) == 2 and tables[0]["motor"] == "MN601S KV170"
+    rec = ingest_capture(cap, page.read_bytes(), "motor", "T-Motor", "MN601-S", "T-Motor", PublisherClass.MANUFACTURER, table_images=["/x/spec.jpg", "/x/table.jpg"],
+                         transcriber=lambda p: transcribed if str(p).endswith("table.jpg") else {"tables": [], "specs": {}})
+    assert is_held(rec) is None and rec.derivation == Derivation.PARSED_HTML and rec.field_derivation["thrust_tables"] == Derivation.EXTRACTED_IMAGE
+    assert rec.fields["kv"] == 170 and rec.fields["mass_g"] == 250 and rec.fields["rm_ohm"] == 0.115 and rec.fields["cells_min"] == 6 and rec.fields["mount_patterns"] == ["25x25"]
+    assert "colour" in rec.unmapped or "colour" not in rec.fields
+    d = rec.to_component_dict()
+    assert d["provenance"]["kv"]["derivation"] == "extracted_image" and d["thrust_tables"][0]["provenance"]["derivation"] == "extracted_image"
+    comp = parse_component(d)
+    assert comp.thrust_tables[0].points[1].thrust_g == 6605 and comp.provenance["thrust_tables"].derivation == Derivation.EXTRACTED_IMAGE
+    held = ingest_capture(cap, page.read_bytes(), "motor", "T-Motor", "MN601-S", "T-Motor", PublisherClass.MANUFACTURER, table_images=["/x/table.jpg"])
+    assert is_held(held) == "1 table images need the gated image transcription (ANTHROPIC_API_KEY, docs/SOURCES.md anthropic_api)" and held.thrust_tables == []

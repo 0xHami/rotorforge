@@ -1,13 +1,28 @@
-"""T-Motor (SCR-013): the store (store.tmotor.com) publishes the specification and test tables as HTML on product pages under
+"""T-Motor (SCR-013, CAT-012): two hosts, one publisher.
+
+The store (store.tmotor.com) publishes the specification and test tables as HTML on product pages under
 `/categorys/product/<slug>.html` and `/product/<slug>.html`, listed on category pages (`/categorys/<slug>`); the engine's
-HTML parser reads them (verified on the U8II Pro KV100 page, 2026-10-10). The UAV site (uav-en.tmotor.com) publishes the
-same tables as images: that route waits on the gated image transcription through the Anthropic API (docs/SOURCES.md GAT-008) and is a placeholder here.
-Terms silent, no robots.txt on either host (register rows 2026-10-10). Product titles are the part numbers T-Motor itself
-uses ("U8II Pro KV100", "NS17x5.8", "FLAME 60A 12S"), so the MPN is read from the title, never invented."""
+HTML parser reads them (verified on the U8II Pro KV100 page, 2026-10-10). Product titles are the part numbers T-Motor itself
+uses ("U8II Pro KV100", "NS17x5.8", "FLAME 60A 12S"), so the MPN is read from the title, never invented.
+
+The UAV site (uav-en.tmotor.com) is server-rendered PHPCMS: listing pages (`/Multirotor/Motors/<series>/`) link product
+pages `/<year>/<series>_<mmdd>/<n>.html` with the product name in the anchor's title. A product page's "Parameter" tab holds
+a technical drawing, a "Test Data" box and a packing list; on pages rewritten since 2024 (U8II Pro) the test box is an HTML
+table the engine parser reads, on the older pages (MN601-S, MN805-S, P80III, U8 Lite L; read 2026-11-07) it is a run of
+pictures on en.tmotor.com: specification blocks, one test table per propeller, graphs. `table_images` lists those pictures,
+`jobs.refresh_specs` fetches them through the same register and pacing, and `parse_specs` hands them to the engine with the
+gated transcriber (`rotorforge_scrape.gated.anthropic_api.transcribe`) when ANTHROPIC_API_KEY is set; otherwise the record
+is held with that reason. Tables read from pictures carry derivation extracted_image; the route opens only after its validation (CAT-012, docs/SOURCES.md).
+Terms silent on both hosts; no robots.txt on uav-en, en.tmotor.com's robots.txt bars only the CMS paths (register rows)."""
 from __future__ import annotations
 
+import os
 import re
+from collections.abc import Callable
+from urllib.parse import urljoin
 
+from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
+from rotorforge_engine.catalog.ingest.fetch import ingest_capture
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
@@ -23,9 +38,29 @@ KV_RULE = re.compile(r"^(.*?\bKV\s?\d{2,4})\b", re.I)
 PROP_RULE = re.compile(r"\b((?:[A-Z]{1,4}\s?)?\d{1,2}(?:[.]\d)?\s?[x×]\s?\d{1,2}(?:[.]\d+)?[A-Z]*)\b", re.I)
 ESC_RULE = re.compile(r"\b((?:FLAME|ALPHA|AIR|THUNDER|AT|F|V)[\s-]?\d{2,3}A?(?:[\s-]?(?:\d{1,2}S|HV|LV|PRO|V\d|LITE))*)\b", re.I)
 
+UAV = "https://uav-en.tmotor.com/"
+UAV_MOTOR_LISTS = ("Multirotor/Motors/u/", "Multirotor/Motors/p/", "Multirotor/Motors/navigato/", "Multirotor/Motors/Antigravity/")
+UAV_PRODUCT = re.compile(r"uav-en\.tmotor\.com/\d{4}/[A-Za-z_-]+_\d{4}/\d+\.html")
+UAV_SERIES = {"motor": ("u", "p", "navigato", "antigravity", "motor", "qad"), "esc": ("flame", "alpha", "thunder", "air", "at", "v-series", "esc"),
+              "propeller": ("glossy", "polish", "folding", "ns", "hep", "straight", "polymer_folding", "polymer", "prop"), "powertrain": ("combo", "air-gear", "propulsion", "manned")}
+UAV_LIST_ANCHOR = re.compile(r'<a href="(https?://uav-en\.tmotor\.com/\d{4}/[^"]+\.html)"\s+title="([^"]*)"', re.I)
+UAV_PARAMETER_TAB = re.compile(r'id="b_news11"(.*?)(?:id="d_news11"|$)', re.S)  # the Parameter tab, up to the Download tab
+UAV_DRAWING_BOXES = re.compile(r'<div class="(?:projectPictureBox|packBox)"[^>]*>.*?</div>', re.S)  # the technical drawing and the packing list
+IMG_TAG = re.compile(r"<img\b[^>]*>", re.I)
+IMG_SRC = re.compile(r'\ssrc="([^"]+)"', re.I)
+IMG_DRAWING = re.compile(r'alt="[^"]*(?:draw|工程图)[^"]*"', re.I)
+ROMAN = {"Ⅰ": "I", "Ⅱ": "II", "Ⅲ": "III", "Ⅳ": "IV", "Ⅴ": "V"}
+
 
 def _from_slug(text: str) -> str:
     return re.sub(r"\.html?$", "", text.rsplit("/", 1)[-1]).replace("_", ".").replace("-", " ").strip()
+
+
+def uav_title(text: str) -> str:
+    """T-Motor's page titles with the Unicode roman numerals the site uses ('U8Ⅱ PRO') as the store spells them ('U8II PRO')."""
+    for k, v in ROMAN.items():
+        text = text.replace(k, v)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 class TMotorAdapter(SourceAdapter):
@@ -53,13 +88,70 @@ class TMotorAdapter(SourceAdapter):
         return sku or None
 
 
+class TMotorUavAdapter(SourceAdapter):
+    """uav-en.tmotor.com: listing pages name the products; product pages hold pictures of the tables (see the module docstring)."""
+
+    transcriber: Callable[[str], dict] | None = None  # injected in tests; None = the gated transcriber when ANTHROPIC_API_KEY is set
+
+    def category_of(self, url=None, product_type=None, title=None, tags=()):
+        if url:
+            m = re.search(r"/\d{4}/([A-Za-z_-]+)_\d{4}/\d+\.html", url)
+            if m:
+                series = m.group(1).lower()
+                for cat, names in UAV_SERIES.items():
+                    if series in names:
+                        return cat
+        return TMotorAdapter.category_of(self, None, product_type, title, tags)
+
+    def mpn_of(self, title, sku=None, handle=None):
+        """The listing's product name ('MN601-S', 'U8II PRO') is T-Motor's own part family name; the numeric URL names nothing."""
+        return uav_title(title) if title and title.strip() else (sku or None)
+
+    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
+        seen: dict[str, dict] = {}
+        for m in UAV_LIST_ANCHOR.finditer(body):
+            url, title = urljoin(seed, m.group(1)), uav_title(m.group(2))
+            if url in seen or not self.is_product_url(url):
+                continue
+            seen[url] = {"title": title, "mpn": self.mpn_of(title), "category": self.category_of(url, title=title)}
+        return list(seen.items())
+
+    def table_images(self, html: str, url: str) -> list[str]:
+        """The pictures of the page's Parameter tab (specification blocks, test tables, graphs), in page order, without the
+        technical drawing and the packing list; empty when the tab carries an HTML table (the parser reads it) or is absent."""
+        m = UAV_PARAMETER_TAB.search(html)
+        if not m or "<table" in m.group(1):
+            return []
+        tab = UAV_DRAWING_BOXES.sub("", m.group(1))
+        out: list[str] = []
+        for tag in IMG_TAG.findall(tab):
+            src = IMG_SRC.search(tag)
+            if src and not IMG_DRAWING.search(tag):
+                u = urljoin(url, src.group(1))
+                if u not in out:
+                    out.append(u)
+        return out
+
+    def parse_specs(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None, images=()) -> CandidateRecord:
+        transcriber = self.transcriber
+        if transcriber is None and os.environ.get("ANTHROPIC_API_KEY"):
+            from ...gated.anthropic_api import transcribe
+
+            transcriber = transcribe
+        return ingest_capture(cap, content, category, self.brand or self.publisher, mpn, self.publisher, self.publisher_class, self.licence, name,
+                              table_images=list(images), transcriber=transcriber)
+
+
 TMOTOR = register(TMotorAdapter(
     name="tmotor", hosts=("store.tmotor.com",), publisher="T-Motor", kind="manufacturer", publisher_class=PublisherClass.MANUFACTURER, platform="custom",
     licence=Licence.UNKNOWN, route=AccessRoute.HTTP, seeds=tuple(STORE + c for c in MULTIROTOR_CATEGORIES),
     product_url_patterns=(r"store\.tmotor\.com/(?:categorys/)?product/[A-Za-z0-9_.-]+\.html", r"store\.tmotor\.com/goods\.php\?id=\d+"), brand="T-Motor", status="built",
     note="terms silent, no robots.txt; HTML spec and test tables on the store pages (verified 2026-10-10); 20 multirotor category seeds, single-page categories"))
 
-TMOTOR_UAV = register(SourceAdapter(
-    name="tmotor_uav", hosts=("uav-en.tmotor.com",), publisher="T-Motor", kind="manufacturer", publisher_class=PublisherClass.MANUFACTURER, platform="custom",
-    licence=Licence.UNKNOWN, route=AccessRoute.BROWSER, seeds=(), product_url_patterns=(r"uav-en\.tmotor\.com/html/\d{4}/[A-Za-z0-9_/-]+\.html",), brand="T-Motor",
-    status="placeholder", note="specifications and thrust tables are images on this site: waits on the gated image transcription through the Anthropic API (docs/SOURCES.md GAT-008); the store pages carry the same tables as HTML"))
+TMOTOR_UAV = register(TMotorUavAdapter(
+    name="tmotor_uav", hosts=("uav-en.tmotor.com",), file_hosts=("en.tmotor.com",), publisher="T-Motor", kind="manufacturer", publisher_class=PublisherClass.MANUFACTURER,
+    platform="custom", licence=Licence.UNKNOWN, route=AccessRoute.HTTP, seeds=(), product_url_patterns=(UAV_PRODUCT.pattern,),
+    brand="T-Motor", status="placeholder",
+    note="terms silent, no robots.txt; server-rendered listing and product pages; test tables are pictures on en.tmotor.com read through the Anthropic API "
+         "(derivation extracted_image) or HTML tables on the newer pages; no seeds until the image route passes its validation (CAT-012)",
+    extra={"seeds_when_validated": tuple(UAV + p for p in UAV_MOTOR_LISTS)}))

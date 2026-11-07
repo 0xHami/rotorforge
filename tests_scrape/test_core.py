@@ -223,6 +223,35 @@ def test_fake_browser_raises_on_challenge_and_make_browser_names_fallbacks(monke
     assert browser.chrome_major_version("/nonexistent/chrome") is None and browser.chrome_major_version(None) is None
 
 
+def test_uc_session_close_asks_chrome_to_exit_before_quit():
+    # a snap-confined Chromium refuses the signal quit() falls back on and would stay alive holding the profile lock
+    calls: list[str] = []
+
+    class Driver:
+        def execute_cdp_cmd(self, cmd, params):
+            calls.append(cmd)
+
+        def quit(self):
+            calls.append("quit")
+            raise RuntimeError("browser already gone")
+
+    sess = browser.UCSession.__new__(browser.UCSession)
+    sess.driver = Driver()
+    sess.close()
+    assert calls == ["Browser.close", "quit"]
+
+    class DeadDriver(Driver):  # chromedriver gone, the browser still up: Browser.close goes straight to its DevTools socket
+        options = type("O", (), {"debugger_address": "127.0.0.1:9"})()
+
+        def execute_cdp_cmd(self, cmd, params):
+            raise ConnectionError("remote end closed")
+
+    calls.clear()
+    sess.driver = DeadDriver()
+    sess.close()
+    assert calls == ["quit"] and browser.devtools_close("127.0.0.1:9") is False  # nothing listens there; no exception escapes
+
+
 # ---------------------------------------------------------------- frontier (SCR-008)
 def test_frontier_cadence_states_and_roundtrip(tmp_path):
     now = datetime(2026, 10, 10, 23, 0, tzinfo=UTC)
@@ -389,3 +418,12 @@ def test_http_empty_shell_marks_the_page_not_the_host(tmp_path):
         f.fetch("https://www.kdedirect.com/products/shell")
     assert not f.pacer.state("www.kdedirect.com").blocked
     assert f.fetch(KDE_PRODUCT).status == 200
+
+
+def test_cloudflare_passive_script_on_a_normal_page_is_not_a_block():
+    """Cloudflare injects /cdn-cgi/challenge-platform/scripts/jsd/main.js into ordinary pages (APC's performance-data index, 2026-11-07);
+    only the challenge orchestrator under /cdn-cgi/challenge-platform/h/ marks an interstitial."""
+    page = ("<html><head><title>Performance Data</title></head><body>" + " ".join(f"PER3_{i}x4.dat" for i in range(300))
+            + "<script>(function(){var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';})();</script></body></html>")
+    assert detect_block(200, None, page) is None
+    assert detect_block(200, None, CHALLENGE) == "challenge interstitial"
