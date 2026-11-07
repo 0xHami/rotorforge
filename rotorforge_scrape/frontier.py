@@ -18,10 +18,6 @@ def _iso(t: datetime | None) -> str | None:
     return t.isoformat(timespec="seconds") if t else None
 
 
-def _parse(s: str | None) -> datetime | None:
-    return datetime.fromisoformat(s) if s else None
-
-
 @dataclass
 class FrontierRecord:
     source: str

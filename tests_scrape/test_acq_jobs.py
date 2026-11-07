@@ -1,8 +1,9 @@
 """Package acq-jobs on the fake session and saved pages, no network: a request that gets no response fails one record, never
 the run, and a host that stops answering sits out the rest of it (SCR-039); a page whose frontier entry lacks the category or
-the MPN is named from the page, another maker's page is held (SCR-040); a reparse runs the parsers again over the saved
-captures without a single request (SCR-042). The network failures are the ones the live run of 2026-11-07 met: the server
-closing the connection without a response (shop.emaxmodel.com), a reset (raw.githubusercontent.com) and timeouts."""
+the MPN is named from the page, another maker's page is held, and an exception in an adapter's own code holds one record
+(SCR-040); a reparse runs the parsers again over the saved captures without a single request, paid or not (SCR-042). The
+network failures are the ones the live run of 2026-11-07 met: the server closing the connection without a response
+(shop.emaxmodel.com), a reset (raw.githubusercontent.com) and timeouts; the APC index is the body that run saved."""
 from __future__ import annotations
 
 import importlib.util
@@ -18,7 +19,7 @@ import pytest
 import requests
 import urllib3
 
-from rotorforge_engine.catalog.ingest.base import read_candidates
+from rotorforge_engine.catalog.ingest.base import RawCapture, read_candidates
 from rotorforge_scrape import cli, jobs
 from rotorforge_scrape.access import Register
 from rotorforge_scrape.adapters import REGISTRY, register
@@ -30,11 +31,13 @@ from rotorforge_scrape.pacing import HostPaused, Pacer
 from rotorforge_scrape.robots import RobotsCache
 from rotorforge_scrape.settings import REPO_ROOT, ScrapeSettings
 
-from .fakes import FakeClock, FakeSession, fixture_bytes, fixture_text, make_runtime, settings_for
+from .fakes import FIXTURES, FakeClock, FakeSession, fixture_bytes, fixture_text, make_runtime, settings_for
 
 NOW = datetime(2026, 11, 7, 23, 0, tzinfo=UTC)
 KDE_HOST = "www.kdedirect.com"
 KDE_PJ1 = "https://www.kdedirect.com/products.json?limit=250&page=1"
+KDE_PJ1_OF3 = "https://www.kdedirect.com/products.json?limit=3&page=1"  # kdedirect.com/products_limit3.json was read at this page size
+KDE_PJ2_OF3 = "https://www.kdedirect.com/products.json?limit=3&page=2"
 KDE_PRODUCT = "https://www.kdedirect.com/products/kde6213xf-108"
 KDE_ESC = "https://www.kdedirect.com/products/kde-125uvc-usa"  # due first (URL order); the fake answers 404 unless a test says otherwise
 KDE_CAN = "https://www.kdedirect.com/products/kdecan-kit-v2"  # due last
@@ -43,7 +46,10 @@ APC_INDEX = "https://www.apcprop.com/technical-information/performance-data/"
 IFLIGHT_PAGE = "https://shop.iflight.com/xing2-2207-4s-6s-fpv-motor-unibell-pro1464"
 IFLIGHT_VARIANT = "https://shop.iflight.com/index.php?route=product/product&product_id=3371"  # listed in the page's ProductGroup; the URL names nothing
 TMOTOR_CATEGORY = "https://store.tmotor.com/categorys/agricultural-uav-motor-p-type"
-CHALLENGE = "<html><head><title>Just a moment...</title></head><body><script src='/cdn-cgi/challenge-platform/h/b/orchestrate/jsch/v1'></script></body></html>"
+UAV_PRODUCT = "https://uav-en.tmotor.com/2018/navigato_0402/41.html"  # the MN601-S page: its test tables are pictures
+CNHL_PJ1 = "https://chinahobbyline.com/products.json?limit=250&page=1"
+CNHL_6S = "https://chinahobbyline.com/products/cnhl-speedy-pizza-2200mah-6s-120c-lipo-battery"
+UAV_META = {"title": "MN601-S", "mpn": "MN601-S", "category": "motor"}  # what the listing page names it (tmotor_uav.index_entries)
 
 
 # ---------------------------------------------------------------- the network failures of the live run, as a session raises them
@@ -204,6 +210,20 @@ def test_refresh_specs_fails_one_record_per_network_error_and_goes_on(tmp_path):
     assert not {KDE_ESC, KDE_CAN} & set(sess.urls()[before:])
 
 
+def test_a_failed_record_waits_out_its_backoff_even_before_its_first_fetch(tmp_path):
+    """The frontier's rule for every failure (a refusal, an error status, no response), as the `crawl_frontier` table has it: a
+    discovered record is due at once; once failed it waits 24 h times its failure count, though it was never fetched."""
+    fr = Frontier(tmp_path, "kde")
+    rec = fr.add(KDE_PRODUCT, "product")
+    assert rec.is_due(NOW)
+    fr.mark_failed(KDE_PRODUCT, "AccessDenied: www.kdedirect.com has no register row", NOW)
+    assert rec.status == "discovered" and not rec.is_due(NOW + timedelta(hours=23)) and rec.is_due(NOW + timedelta(hours=24))
+    fr.mark_failed(KDE_PRODUCT, "HTTP 503", NOW + timedelta(hours=24))
+    assert not rec.is_due(NOW + timedelta(hours=71)) and rec.is_due(NOW + timedelta(hours=72))
+    fr.mark_blocked(KDE_PRODUCT, "HTTP 403")
+    assert not rec.is_due(NOW + timedelta(days=365))
+
+
 def test_a_host_that_stops_answering_sits_out_the_run_and_the_report_says_so(tmp_path, monkeypatch, capsys):
     sess = kde_session()
     rt = make_runtime(tmp_path, sess, NOW, max_network_failures=2)
@@ -220,32 +240,53 @@ def test_a_host_that_stops_answering_sits_out_the_run_and_the_report_says_so(tmp
     assert can.status == "discovered" and can.failures == 0 and can.is_due(NOW), "a record of the paused host waits for the next run"
 
 
+def test_whatever_ends_refresh_specs_the_records_already_read_are_kept(tmp_path):
+    """A fault outside every handled case (here the session raising ValueError on the last record) still leaves the frontier and
+    the candidates of the records already read saved together, so nothing read is lost or read again."""
+    sess = kde_session()
+    rt = make_runtime(tmp_path, sess, NOW)
+    jobs.discover("kde", rt=rt)
+
+    def fault(url: str):
+        raise ValueError("a fault in our own code")
+
+    sess.routes[KDE_CAN] = fault  # due last, after the ESC (404) and the motor page
+    with pytest.raises(ValueError, match="a fault in our own code"):
+        jobs.refresh_specs("kde", rt=rt)
+    fr = Frontier(rt.settings.frontier_dir, "kde")
+    assert (fr.records[KDE_ESC].status, fr.records[KDE_PRODUCT].status, fr.records[KDE_CAN].status) == ("gone", "fetched", "discovered")
+    files = list(rt.settings.candidates_dir.glob("kde_*.json"))
+    assert len(files) == 1 and [c["mpn"] for c in read_candidates(files[0])[1]] == ["KDE6213XF-108"]
+
+
 def test_discover_reports_why_a_url_was_not_read_and_goes_on(tmp_path, monkeypatch, capsys):
     # EMAX: the shop's products.json drops the connection on both attempts; the directory sitemap answers, so the second seed is filed
     sess = FakeSession()
     sess.routes[EMAX_PJ1] = dropped
     sess.add("https://emaxmodel.com/sitemap.xml", 200, fixture_bytes("emaxmodel.com", "sitemap_excerpt.xml"), "application/xml")
-    sess.add(APC_INDEX, 200, CHALLENGE)
-    sess.routes[KDE_PJ1] = timed_out
+    sess.add(APC_INDEX, 200, fixture_bytes("apcprop.com", "performance-data_2026-11-07_excerpt.html"), "text/html; charset=UTF-8")
+    sess.add(KDE_PJ1, 403, b"")
     rt = make_runtime(tmp_path, sess, NOW)
     rep = jobs.discover("emax", rt=rt)
     assert rep["added"] == 21 and len(rep["errors"]) == 1 and rep["paused_hosts"] == {}
     assert rep["errors"][0].startswith(f"NetworkError: {EMAX_PJ1}: ConnectionError: ") and "RemoteDisconnected" in rep["errors"][0] and sess.urls().count(EMAX_PJ1) == 2
-    # APC (2026-11-07): the index page was a 200 the block detector stopped; the report says so instead of "not fetched"
+    # APC: the body the live run saved and reported as "not fetched". Cloudflare's passive script on it is no challenge (only
+    # /cdn-cgi/challenge-platform/h/ marks one), so the page is read and its PER3 links are filed
     rep = jobs.discover("apc", rt=rt)
-    assert rep["added"] == 0 and len(rep["errors"]) == 1 and rep["errors"][0].startswith(f"Blocked: {APC_INDEX}: challenge interstitial (saved ")
-    # KDE: products.json times out; the CLI prints the report and exits 2
+    apc = Frontier(rt.settings.frontier_dir, "apc").records.values()
+    assert rep["errors"] == [] and rep["added"] == 24 and all(r.kind == "dat" and r.parent_url == APC_INDEX for r in apc)
+    # KDE: products.json is refused with a 403; the CLI prints the report, which names the block, and exits 2
     monkeypatch.setattr(jobs, "runtime", lambda settings=None, session=None, now=None: rt)
     assert cli.main(["discover", "--source", "kde"]) == 2
     rep = json.loads(capsys.readouterr().out)
-    assert rep["added"] == 0 and rep["errors"][0].startswith(f"NetworkError: {KDE_PJ1}: ReadTimeout: ") and rep["frontier"]["total"] == 0
+    assert rep["added"] == 0 and rep["errors"] == [f"Blocked: {KDE_PJ1}: HTTP 403"] and rep["frontier"]["total"] == 0
 
 
 def test_discovery_reports_a_failing_child_sitemap_but_not_one_that_does_not_exist(tmp_path):
     products_child = "https://www.kdedirect.com/sitemap_products_1.xml?from=368759651&to=9738641342689"
     sess = FakeSession()
     sess.add("https://www.kdedirect.com/sitemap.xml", 200, fixture_bytes("kdedirect.com", "sitemap.xml"), "application/xml")
-    sess.add(products_child, 500, "<html><body>Internal Server Error</body></html>")
+    sess.add(products_child, 500, b"")
     rt = make_runtime(tmp_path, sess, NOW)
     register(SourceAdapter(name="kde_sitemap_test", hosts=("kdedirect.com",), publisher="KDE Direct", kind="manufacturer", seeds=("https://www.kdedirect.com/sitemap.xml",),
                            product_url_patterns=(r"kdedirect\.com/products/",), brand="KDE Direct"))
@@ -268,19 +309,22 @@ def test_refresh_listings_fails_the_store_not_the_run_on_a_network_error(tmp_pat
     assert not (rt.settings.listings_dir / "listings_latest.jsonl").exists()
 
 
-def test_a_store_read_in_part_is_not_marked_fetched(tmp_path):
-    """Page 1 of the catalogue answers (a full page, so page 2 is asked for), page 2 never does: the store waits out the backoff,
-    and no listing is judged stale from a catalogue read in part."""
-    full_page = {"products": [{"id": i, "handle": f"part-{i}", "title": f"Part {i}", "vendor": "Synthetic", "product_type": "Motors",
-                               "variants": [{"id": 10_000 + i, "title": "Default", "sku": f"SYN-{i}", "price": "1.00", "available": True}]} for i in range(250)]}
-    sess = FakeSession({"https://www.kdedirect.com/products.json?limit=250&page=2": dropped})
-    sess.add(KDE_PJ1, 200, json.dumps(full_page), "application/json")
+def test_a_store_read_in_part_is_not_marked_fetched(tmp_path, monkeypatch):
+    """KDE's saved catalogue page was read with `limit=3` and holds three products: at a page size of 3 it is a full page, so
+    page 2 is asked for, and page 2 never answers. The store waits out the backoff, the listing matched on page 1 is kept, and
+    no listing is judged stale from a catalogue read in part."""
+    monkeypatch.setattr(jobs, "SHOPIFY_PAGE_SIZE", 3)
+    sess = FakeSession({KDE_PJ2_OF3: dropped})
+    sess.add(KDE_PJ1_OF3, 200, fixture_bytes("kdedirect.com", "products_limit3.json"), "application/json")
     rt = make_runtime(tmp_path, sess, NOW)
     rep = jobs.refresh_listings(store="kde_store", rt=rt)
     store = rep["stores"][0]
-    assert store["pages"] == 1 and store["candidates"] == 250 and store["errors"][0].startswith("NetworkError: ") and store["write"]["newly_stale"] == 0
-    seed = Frontier(rt.settings.frontier_dir, "kde_store").records[KDE_PJ1]
-    assert seed.status != "fetched" and seed.failures == 1
+    assert sess.urls() == [KDE_PJ1_OF3, KDE_PJ2_OF3, KDE_PJ2_OF3] and store["pages"] == 1 and store["candidates"] == 3 and store["attached"] == 1
+    assert len(store["errors"]) == 1 and store["errors"][0].startswith(f"NetworkError: {KDE_PJ2_OF3}: ConnectionError: ") and store["write"]["newly_stale"] == 0
+    seed = Frontier(rt.settings.frontier_dir, "kde_store").records[KDE_PJ1_OF3]
+    assert seed.status != "fetched" and seed.failures == 1 and seed.next_due == (NOW + timedelta(hours=24)).isoformat(timespec="seconds")
+    kept = [json.loads(line) for line in (rt.settings.listings_dir / "listings_latest.jsonl").read_text().splitlines()]
+    assert [(r["store"], r["url"]) for r in kept] == [("kde_store", KDE_PRODUCT)]
 
 
 # ================================================================= SCR-040: name a page from the page
@@ -352,6 +396,62 @@ def test_a_page_whose_json_ld_brand_is_another_makers_is_held(tmp_path):
     assert same_brand("KDE Direct", "KDEDirect") and same_brand("T-Motor", "TMOTOR") and not same_brand("iFlight", "iFlight RC") and not same_brand("", "")
 
 
+def test_cnhl_pages_give_a_product_line_as_brand_so_only_discovery_names_them(tmp_path):
+    """CNHL's pages carry the Shopify vendor as their JSON-LD brand: a product line ("Pizza Series"), the long company name
+    ("ChinaHobbyLine") or a category as often as "CNHL" (36 of the 53 records the live discovery of 2026-11-07 left unnamed
+    carry "ChinaHobbyLine"). The gate holds such a page when discovery left it unnamed; a page `products.json` named is
+    never asked, so its candidate is written."""
+    a = REGISTRY["cnhl"]
+    html = fixture_text("chinahobbyline.com", "product_speedy-pizza-2200mah-6s_excerpt.html")
+    held = "the page's JSON-LD brand 'Pizza Series' is not 'CNHL'; capture saved, a human names the part"
+    assert a.name_from_page(html, CNHL_6S)["held"] == held
+    assert jobs.name_record(a, FrontierRecord("cnhl", CNHL_6S, "product", meta={}), "text/html", html.encode()).held == held
+    sess = FakeSession()
+    sess.add(CNHL_PJ1, 200, fixture_bytes("chinahobbyline.com", "products_limit5.json"), "application/json")
+    sess.add(CNHL_6S, 200, html)
+    rt = make_runtime(tmp_path, sess, NOW)
+    jobs.discover("cnhl", rt=rt)
+    assert Frontier(rt.settings.frontier_dir, "cnhl").records[CNHL_6S].meta["mpn"] == "2201206PZ"
+    rep = jobs.refresh_specs("cnhl", rt=rt)
+    assert rep["fetched"] == 1 and rep["candidates"] == 1 and rep["named_from_page"] == 0 and rep["held"] == [] and rep["errors"] == []
+    _sources, comps = read_candidates(rep["candidates_file"])
+    assert (comps[0]["brand"], comps[0]["category"], comps[0]["mpn"]) == ("CNHL", "battery", "2201206PZ")
+
+
+def test_an_exception_in_the_adapters_naming_holds_one_record_and_the_run_goes_on(tmp_path, monkeypatch):
+    """An adapter's naming code that raises on one page (tmotor_uav's `category_of` raised this TypeError for a series it does
+    not list) holds that record with the reason and lists it under `errors`; the next record is named and parsed, the frontier
+    and the candidates file are written, and a reparse after the fix names both from the saved captures."""
+    a = REGISTRY["iflight"]
+    category_of = type(a).category_of
+    error = "super(type, obj): obj (instance of TMotorUavAdapter) is not an instance or subtype of type (TMotorAdapter)."
+
+    def raises_on_the_variant(self, url=None, product_type=None, title=None, tags=()):
+        if url == IFLIGHT_VARIANT:
+            raise TypeError(error)
+        return category_of(self, url, product_type, title, tags)
+
+    monkeypatch.setattr(type(a), "category_of", raises_on_the_variant)
+    page = fixture_text("shop.iflight.com", "product_xing2-2207_excerpt.html")
+    sess = FakeSession()
+    sess.add(IFLIGHT_VARIANT, 200, page)  # due first (URL order): the page the naming code fails on
+    sess.add(IFLIGHT_PAGE, 200, page)
+    rt = make_runtime(tmp_path, sess, NOW)
+    file_one(rt, "iflight", IFLIGHT_VARIANT, {})
+    file_one(rt, "iflight", IFLIGHT_PAGE, {})
+    rep = jobs.refresh_specs("iflight", rt=rt)
+    held = {"url": IFLIGHT_VARIANT, "why": f"naming the part from the page failed (TypeError: {error}); the capture is saved for a reparse"}
+    assert sess.urls() == [IFLIGHT_VARIANT, IFLIGHT_PAGE] and rep["fetched"] == 2 and rep["named_from_page"] == 1 and rep["candidates"] == 1
+    assert rep["held"] == [held] and rep["errors"] == [f"{IFLIGHT_VARIANT}: naming the part from the page failed: TypeError: {error}"]
+    assert {r.status for r in Frontier(rt.settings.frontier_dir, "iflight").records.values()} == {"fetched"}
+    later = make_runtime(tmp_path, NoNetwork(), NOW + timedelta(days=1))
+    rep = jobs.reparse("iflight", rt=later)
+    assert rep["held"] == [held] and len(rep["errors"]) == 1 and rep["candidates"] == 1
+    monkeypatch.setattr(type(a), "category_of", category_of)  # the adapter fixed
+    rep = jobs.reparse("iflight", rt=later)
+    assert rep["held"] == [] and rep["errors"] == [] and rep["named_from_page"] == 2 and rep["candidates"] == 2
+
+
 # ================================================================= SCR-042: reparse saved captures
 def test_reparse_makes_no_request_and_yields_the_candidates_of_the_original_refresh(tmp_path, monkeypatch):
     rt = make_runtime(tmp_path, kde_session(), NOW)
@@ -389,16 +489,71 @@ def test_reparse_names_pages_as_refresh_does_and_reads_the_newest_usable_capture
     file_one(rt, "iflight", IFLIGHT_PAGE, {})
     first = jobs.refresh_specs("iflight", rt=rt)
     good = Frontier(rt.settings.frontier_dir, "iflight").records[IFLIGHT_PAGE].content_sha
-    # a later fetch met a challenge: its body is kept as evidence and is never parsed
-    rt.store.save(IFLIGHT_PAGE, CHALLENGE.encode(), "text/html", 200, {"x-rotorforge-blocked": "challenge interstitial"})
     later = make_runtime(tmp_path, NoNetwork(), NOW + timedelta(days=1))
     assert jobs.newest_captures(later.store, [IFLIGHT_PAGE])[IFLIGHT_PAGE].sha256 == good
     rep = jobs.reparse("iflight", rt=later)
     assert rep["named_from_page"] == 1 and rep["candidates"] == 1 and rep["held"] == [] and rep["errors"] == []
     assert read_candidates(rep["candidates_file"]) == read_candidates(first["candidates_file"])
-    # a newer good body is the one parsed next time
-    newer = rt.store.save(IFLIGHT_PAGE, page.replace("<!doctype html>", "<!doctype html><!-- fetched again -->").encode(), "text/html", 200, {})
-    assert jobs.newest_captures(later.store, [IFLIGHT_PAGE])[IFLIGHT_PAGE].sha256 == newer.sha256 != good
+    # two real bodies of the APC index, as the live run left its capture index: the body of 2026-10-10, then the body of
+    # 2026-11-07 kept as block evidence. The newest usable capture is the older one; the same body read as content is newest
+    store = later.store
+    old = store.save(APC_INDEX, fixture_bytes("apcprop.com", "performance-data_excerpt.html"), "text/html; charset=UTF-8", 200, {},
+                     fetched_at=datetime(2026, 10, 10, 7, 45, 59, tzinfo=UTC))
+    evidence = store.save(APC_INDEX, fixture_bytes("apcprop.com", "performance-data_2026-11-07_excerpt.html"), "text/html; charset=UTF-8", 200,
+                          {"x-rotorforge-blocked": "challenge interstitial"}, fetched_at=datetime(2026, 11, 7, 15, 20, 49, tzinfo=UTC))
+    assert jobs.newest_captures(store, [APC_INDEX])[APC_INDEX].sha256 == old.sha256
+    again = store.save(APC_INDEX, fixture_bytes("apcprop.com", "performance-data_2026-11-07_excerpt.html"), "text/html; charset=UTF-8", 200, {},
+                       fetched_at=datetime(2026, 11, 8, 23, 0, tzinfo=UTC))
+    assert jobs.newest_captures(store, [APC_INDEX])[APC_INDEX].sha256 == again.sha256 == evidence.sha256 != old.sha256
+
+
+def test_reparse_holds_a_page_whose_tables_are_pictures_and_never_calls_the_paid_transcriber(tmp_path, monkeypatch):
+    """tmotor_uav reads its table pictures through the gated transcriber, one paid request per picture, whenever ANTHROPIC_API_KEY
+    is set. With the key set and the transcriber watched, the adapter hands it a picture; a reparse of the saved MN601-S page
+    holds the record with the reason and sends nothing, through the session or the transcriber."""
+    from rotorforge_scrape.gated import anthropic_api
+
+    sent: list[str] = []
+
+    def transcribe(path, env=None):
+        sent.append(str(path))
+        raise AssertionError("a paid transcription request")
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "not-a-key")
+    monkeypatch.setattr(anthropic_api, "transcribe", transcribe)
+    a = REGISTRY["tmotor_uav"]
+    page = FIXTURES / "uav-en.tmotor.com" / "product_mn601-s_excerpt.html"
+    cap = RawCapture(url=UAV_PRODUCT, fetched_at=NOW.date(), content_type="text/html", sha256="0" * 64, path=str(page))
+    with pytest.raises(AssertionError, match="a paid transcription request"):
+        a.parse_specs(cap, page.read_bytes(), "motor", "MN601-S", "MN601-S", images=["picture.jpg"])
+    assert sent == ["picture.jpg"], "the adapter would send its pictures to the watched transcriber"
+    rt = make_runtime(tmp_path, NoNetwork(), NOW)
+    file_one(rt, "tmotor_uav", UAV_PRODUCT, UAV_META)
+    rt.store.save(UAV_PRODUCT, page.read_bytes(), "text/html", 200, {})
+    rep = jobs.reparse("tmotor_uav", rt=rt)
+    assert sent == ["picture.jpg"] and rt.fetcher.log == [] and rep["reparsed"] == 1 and rep["candidates"] == 0 and rep["errors"] == []
+    assert rep["held"] == [{"url": UAV_PRODUCT, "why": jobs.PICTURES_HELD.format(n=10)}] and "10 table pictures" in rep["held"][0]["why"]
+
+
+def test_an_exception_in_the_picture_hook_holds_one_record(tmp_path, monkeypatch):
+    """The adapter's `table_images` raising on a page holds that record in refresh_specs and in reparse alike: no picture is asked
+    for, the reason is reported, and the run goes on."""
+    a = REGISTRY["tmotor_uav"]
+
+    def broken(self, html, url):
+        raise ValueError("no Parameter tab")
+
+    monkeypatch.setattr(type(a), "table_images", broken)
+    sess = FakeSession()
+    sess.add(UAV_PRODUCT, 200, fixture_text("uav-en.tmotor.com", "product_mn601-s_excerpt.html"))
+    rt = make_runtime(tmp_path, sess, NOW)
+    file_one(rt, "tmotor_uav", UAV_PRODUCT, UAV_META)
+    held = [{"url": UAV_PRODUCT, "why": "listing the table pictures failed (ValueError: no Parameter tab); the capture is saved for a reparse"}]
+    errors = [f"{UAV_PRODUCT}: listing the table pictures failed: ValueError: no Parameter tab"]
+    rep = jobs.refresh_specs("tmotor_uav", rt=rt)
+    assert sess.urls() == [UAV_PRODUCT] and rep["fetched"] == 1 and rep["held"] == held and rep["errors"] == errors and rep["candidates"] == 0
+    rep = jobs.reparse("tmotor_uav", rt=make_runtime(tmp_path, NoNetwork(), NOW + timedelta(days=1)))
+    assert rep["held"] == held and rep["errors"] == errors and rep["candidates"] == 0
 
 
 def test_reparse_from_the_cli_and_the_scheduled_jobs_script(tmp_path, monkeypatch, capsys):
