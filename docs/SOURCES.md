@@ -89,13 +89,13 @@ derivation `extracted_image`. The owner's steps for each gate are the GAT items 
 | miniquadtestbench.com | standardised bench tests of mini-quad motors and ESCs; the 3 to 7 inch validation leg | placeholder (`mqtb`) until the reader exists (SCR-038) |
 | UIUC propeller data (m-selig.ae.illinois.edu/props) | wind-tunnel Ct and Cp against J, four volumes of text files or one zip | placeholder (`uiuc`) until the parser exists (CAT-030) |
 | APC performance data | computed Ct and Cp for every APC prop | built (`apc`) |
-| Betaflight unified targets (github.com/betaflight/unified-targets) | per-board resources: outputs and pins, UARTs, MCU, baro, OSD, blackbox | built (`betaflight_targets`); the newer `config.h` format is CAT-029 |
-| ArduPilot hardware docs (ardupilot.org) | supported autopilots, outputs, firmware support | built (`ardupilot_hw`) |
-| PX4 hardware list (docs.px4.io) | boards: MCU, IMUs, mass, dimensions | built (`px4_hw`) |
+| Betaflight targets (github.com/betaflight/unified-targets, github.com/betaflight/config) | per-board resources: outputs and pins, UARTs, MCU; a baro, OSD chip or blackbox only where the file wires it (a chip-select or card-detect pin) or names it as the blackbox device | built (`betaflight_targets`): unified targets seeded from the contents listing; `config.h` headers (4.5+) parsed when a record is one, not seeded until SCR-045 |
+| ArduPilot hardware docs (ardupilot.org) | supported autopilots, firmware support; per board, PWM outputs, UARTs counted from the SERIALn list and the MCU or its family, each count with the phrase it was read from | built (`ardupilot_hw`) |
+| PX4 hardware list (docs.px4.io) | boards: MCU, IMUs, PWM outputs, serial ports, mass, dimensions, each count with the phrase it was read from | built (`px4_hw`) |
 
 Software taken, not catalogue data: the prebuilt ArduCopter SITL binary (GPL-3.0, in the simulator image only),
 ArduPilot's SITL default parameter files (GPL-3.0, saved verbatim under `rotorforge_sitl/harness/params/`),
-Betaflight config excerpts as test fixtures (GPL-3.0).
+Betaflight target files, whole and as excerpts, as test fixtures (GPL-3.0).
 
 ## Stores (listing layer only)
 
