@@ -18,10 +18,6 @@ def _iso(t: datetime | None) -> str | None:
     return t.isoformat(timespec="seconds") if t else None
 
 
-def _parse(s: str | None) -> datetime | None:
-    return datetime.fromisoformat(s) if s else None
-
-
 @dataclass
 class FrontierRecord:
     source: str
@@ -36,14 +32,17 @@ class FrontierRecord:
     failures: int = 0
     parent_url: str | None = None  # the product page a PDF/image/.dat was found on (SCR-018)
     note: str | None = None
-    meta: dict = field(default_factory=dict)  # what discovery knew: title, product_type, handle, sku, category, mpn
+    meta: dict = field(default_factory=dict)  # what discovery knew: title, product_type, handle, sku, category, mpn; a linked file: its page's name and `named_from`
 
     def is_due(self, now: datetime) -> bool:
+        """Blocked and gone records never are; a record without `next_due` (discovered, never failed) is at once; any other waits
+        for its `next_due`: the cadence after a fetch, the backoff of `mark_failed` (also before a first success, as the
+        `crawl_frontier` table has it)."""
         if self.status in ("blocked", "gone"):
             return False
-        if self.status == "discovered" or self.next_due is None:
+        if self.next_due is None:
             return True
-        return _parse(self.next_due) <= now
+        return datetime.fromisoformat(self.next_due) <= now
 
 
 def next_due_for(kind: str, now: datetime, hot: bool = False) -> datetime:

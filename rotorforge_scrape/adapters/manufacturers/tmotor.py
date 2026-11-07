@@ -65,18 +65,25 @@ def uav_title(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def keyword_category(url: str | None, product_type: str | None, title: str | None) -> str | None:
+    """T-Motor's own words for its product kinds (store and UAV site alike); None when none of them is present, so the caller
+    falls through to the shared keyword rule. A module function, not a method, so both adapters use it without one calling the
+    other's method on a foreign object (that raised TypeError through super(), found by the acquisition round on 2026-11-07)."""
+    blob = " ".join(x for x in (product_type, title, _from_slug(url) if url else None) if x).lower()
+    if any(k in blob for k in ("combo", "integrated", "propulsion", "power system", "air gear", "airgear")):
+        return "powertrain"
+    if any(k in blob for k in ("prop", "blade")):
+        return "propeller"
+    if any(k in blob for k in (" esc", "esc ", "flame", "alpha", "thunder", "speed controller")) or blob.startswith("esc"):
+        return "esc"
+    if re.search(r"\bkv\s?\d{2,4}\b", blob) or "motor" in blob:
+        return "motor"
+    return None
+
+
 class TMotorAdapter(SourceAdapter):
     def category_of(self, url=None, product_type=None, title=None, tags=()):
-        blob = " ".join(x for x in (product_type, title, _from_slug(url) if url else None) if x).lower()
-        if any(k in blob for k in ("combo", "integrated", "propulsion", "power system", "air gear", "airgear")):
-            return "powertrain"
-        if any(k in blob for k in ("prop", "blade")):
-            return "propeller"
-        if any(k in blob for k in (" esc", "esc ", "flame", "alpha", "thunder", "speed controller")) or blob.startswith("esc"):
-            return "esc"
-        if re.search(r"\bkv\s?\d{2,4}\b", blob) or "motor" in blob:
-            return "motor"
-        return super().category_of(url, product_type, title, tags)
+        return keyword_category(url, product_type, title) or super().category_of(url, product_type, title, tags)
 
     def mpn_of(self, title, sku=None, handle=None):
         for text, from_slug in ((title, False), (handle, True), (sku, False)):
@@ -103,7 +110,8 @@ class TMotorUavAdapter(SourceAdapter):
                 for cat, names in UAV_SERIES.items():
                     if series in names:
                         return cat
-        return TMotorAdapter.category_of(self, None, product_type, title, tags)
+        # the numeric URL names nothing, so the words come from the product type and title only
+        return keyword_category(None, product_type, title) or super().category_of(None, product_type, title, tags)
 
     def mpn_of(self, title, sku=None, handle=None):
         """The listing's product name ('MN601-S', 'U8II PRO') is T-Motor's own part family name; the numeric URL names nothing."""

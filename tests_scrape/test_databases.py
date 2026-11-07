@@ -125,11 +125,11 @@ def test_ardupilot_index_discovery_and_refresh_split_the_list_into_board_candida
     assert len(pix) == 2 and len({c["id"] for c in pix}) == 1 and pix[0]["id"].startswith("RF-FC-")  # the index row and the board page land on one component id (CAT-018 merges them)
     page = next(c for c in pix if c["datasheet_url"] == AP_BOARD)
     assert page["brand"] == "ArduPilot" and page["name"] == "Holybro Pixhawk6C/ 6C Mini" and page["motor_outputs"] == 16 and page["firmware_support"] == ["ardupilot"] and page["offboard_capable"] is True
-    assert set(page["provenance"]) == {"motor_outputs", "firmware_support", "offboard_capable"} and page["provenance"]["motor_outputs"]["derivation"] == "parsed_html"
-    assert "uarts" not in page and "mcu" not in page  # the page says 'STM32H7 cpus' and lists SERIAL0..7 without a count: unverified, not guessed
+    assert set(page["provenance"]) == {"motor_outputs", "uarts", "mcu", "firmware_support", "offboard_capable"} and page["provenance"]["motor_outputs"]["derivation"] == "parsed_html"
+    assert page["uarts"] == 6 and page["mcu"] == "STM32H7"  # CAT-028: the SERIAL0..7 list counted by its UART targets (two USB entries are not UARTs); the page names only the family
     retired = [c for c in comps if '"discontinued": "true"' in c.get("notes", "")]
     assert len(retired) == 12 and all(c["firmware_support"] == ["ardupilot"] and c["offboard_capable"] is True for c in retired)  # still supported, no longer sold
-    assert parse_component({k: v for k, v in page.items() if k != "capture"}).mcu is None
+    assert parse_component({k: v for k, v in page.items() if k != "capture"}).mcu == "STM32H7"
     # a month later the ETag goes back and 304 means unchanged; the index is due again too
     sess.add(AP_BOARD, 304, b"", ETag='"ap-v1"')
     rt.now = datetime(2026, 11, 11, 23, 0, tzinfo=UTC)
@@ -178,7 +178,7 @@ def test_betaflight_listing_through_the_api_and_a_target_file(tmp_path):
     c = comps[0]
     assert c["brand"] == "HBRO" and c["mpn"] == "KAKUTEH7" and c["name"] == "HBRO-KAKUTEH7" and c["id"].startswith("RF-FC-") and c["datasheet_url"] == BF_CONFIG
     assert c["mcu"] == "STM32H743" and c["motor_outputs"] == 8 and c["uarts"] == 6 and c["motor_pins"][:2] == ["B00", "B01"] and len(c["motor_pins"]) == 8
-    assert c["has_baro"] is True and c["has_osd"] is True and c["has_blackbox"] is True and c["firmware_support"] == ["betaflight"]
+    assert "has_baro" not in c and c["has_osd"] is True and c["has_blackbox"] is True and c["firmware_support"] == ["betaflight"]  # its declared I2C baro wires no chip select
     assert c["provenance"]["motor_outputs"]["derivation"] == "stated" and "manufacturer_id" in c["notes"] and "gyro_count" in c["notes"]
     assert sources[0].publisher == "Betaflight" and sources[0].terms.value == "permits" and sources[0].licence is Licence.COMMERCIAL_OK and sources[0].title == "HBRO-KAKUTEH7.config"
     assert parse_component({k: v for k, v in c.items() if k != "capture"}).motor_pins[-1] == "C09"

@@ -1,6 +1,7 @@
 """Acquisition settings (SCR-001): where captures, frontier files, listings and rates live; the browser profile; pacing
-defaults per host class (docs/ACQUISITION.md); the night window on the KRC machine; the FX source. Read from the environment
-with the documented defaults; nothing here touches the network."""
+defaults per host class (docs/ACQUISITION.md); how many network failures in a row take a host out of the run; the night
+window on the KRC machine; the FX source. Read from the environment with the documented defaults; nothing here touches the
+network."""
 from __future__ import annotations
 
 import os
@@ -41,6 +42,9 @@ class ScrapeSettings:
     daily_budget: dict[str, int] = field(default_factory=lambda: {"manufacturer": 500, "store": 300, "database": 200})
     backoff_s: tuple[float, ...] = (60.0, 240.0, 960.0)  # on 429 / 503, then a 24 h pause
     pause_s: float = 24 * 3600.0
+    # requests in a row to one host that got no HTTP response (dropped, reset, timed out; each after its one retry) before the
+    # host sits out the rest of the run (SCR-039)
+    max_network_failures: int = 5
     window: str = "22-06"  # hours of the day acquisition may run on the KRC machine (local time)
     fx_source: str = "ecb"
     timeout_s: float = 60.0
@@ -69,6 +73,9 @@ class ScrapeSettings:
             b = _env(e, f"SCRAPE_BUDGET_{cls_name.upper()}")
             if b:
                 s.daily_budget[cls_name] = int(b)
+        n = _env(e, "SCRAPE_MAX_NETWORK_FAILURES")
+        if n:
+            s.max_network_failures = int(n)
         return s
 
     def window_hours(self) -> tuple[int, int]:

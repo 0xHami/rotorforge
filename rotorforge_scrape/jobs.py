@@ -1,15 +1,21 @@
 """The acquisition jobs (SCR-029..031): `discover` fills a source's frontier, `refresh_specs` fetches what is due and hands captures
-to the engine's parsers, `refresh_listings` reads a store's structured catalogue and writes matched listings, `refresh_fx`
-fetches the day's exchange rates. Each returns a dict the CLI prints and the timers log; `dry_run=True` plans without the
-network. Everything goes through `HttpFetcher` (register, robots, pacing, capture); nothing here opens a socket itself."""
+to the engine's parsers, `reparse` runs the parsers again over the saved captures (SCR-042), `refresh_listings` reads a store's
+structured catalogue and writes matched listings, `refresh_fx` fetches the day's exchange rates. Each returns a dict the CLI
+prints and the timers log; `dry_run=True` plans without the network. Everything goes through `HttpFetcher` (register, robots,
+pacing, capture); nothing here opens a socket itself. A request that gets no response fails one record, never the run; a host
+that stops answering sits out the rest of the run and every report names it under `paused_hosts` (SCR-039)."""
 from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, field
+from collections.abc import Iterable
+from dataclasses import dataclass, field, fields
 from datetime import UTC, date, datetime
 from pathlib import Path
+from typing import NamedTuple
+from urllib.parse import urlsplit
 
+from rotorforge_engine.catalog.access import AccessRule
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, write_candidates
 from rotorforge_engine.catalog.ingest.fetch import is_held
 from rotorforge_engine.catalog.store import Catalogue
@@ -20,10 +26,10 @@ from .adapters import REGISTRY, adapters, host_class_of
 from .adapters.base import SourceAdapter
 from .adapters.stores.shopify import ShopifyStore
 from .browser import Blocked, BrowserSession, EmptyShell, make_browser
-from .capture import CaptureStore
+from .capture import Capture, CaptureStore
 from .discovery import discover_sitemaps, file_urls, kind_for_url, linked_files, links
-from .frontier import Frontier
-from .http import FetchResult, HttpFetcher, RobotsDisallowed, apply_rule
+from .frontier import Frontier, FrontierRecord
+from .http import FetchResult, HttpFetcher, NetworkError, RobotsDisallowed, apply_rule, describe
 from .listings.fx import ECB_URL, FxTable, parse_ecb
 from .listings.match import match
 from .listings.writer import ListingsWriter, to_listing
@@ -33,6 +39,17 @@ from .robots import RobotsCache, host_of
 from .settings import ScrapeSettings
 
 COMPONENT_ID = re.compile(r"RF-[A-Z]+-[A-Za-z0-9-]{4,}")
+SPEC_KINDS = ("product", "pdf", "dat", "json")  # the frontier kinds whose captures the parsers read
+SHOPIFY_PAGE_SIZE = 250  # the largest `products.json` page Shopify serves; a shorter page is the last one
+HUMAN_NAMES_IT = "capture saved, a human names the part"
+# the note on a candidate whose category or MPN a page's markup gave (SCR-040): its own page's, or the page that links the file
+NAMED_PREFIX = "Named from the page"
+PAGE_NOTE = NAMED_PREFIX + ": {found}"
+LINKED_NOTE = NAMED_PREFIX + " that links it ({url}): {found}"
+CAPTURE_FIELDS = frozenset(f.name for f in fields(Capture))
+# a reparse makes no request (SCR-042), and the gated transcriber that reads table pictures is a paid one per picture
+PICTURES_HELD = ("{n} table pictures are read only through the gated transcriber, a paid request each (docs/SOURCES.md anthropic_api); "
+                 "a reparse makes none: `specs` reads them when it fetches the page")
 
 
 @dataclass
@@ -70,12 +87,38 @@ def _adapter(source: str) -> SourceAdapter:
     return REGISTRY[source]
 
 
-def _fetch_or_none(rt: Runtime, url: str) -> bytes | None:
+def _paused_hosts(rt: Runtime) -> dict[str, str]:
+    """The hosts that sat out the rest of this run after requests in a row got no response, with the reason (SCR-039)."""
+    return {st.host: st.run_paused for st in rt.fetcher.pacer.hosts.values() if st.run_paused}
+
+
+class Fetched(NamedTuple):
+    """One discovery read: the body, or why there is none (the exception's type and message, or the HTTP status); `status` is
+    the HTTP status when a response came back at all."""
+
+    body: bytes | None
+    why: str | None = None
+    status: int | None = None
+
+
+def _fetch_body(rt: Runtime, url: str) -> Fetched:
+    """A URL through the fetcher with every refusal, block and network error turned into the reason it was not read, so
+    discovery reports why instead of "not fetched" (SCR-039)."""
     try:
         r = rt.fetcher.fetch(url)
-    except (AccessDenied, RobotsDisallowed, PacingError, Blocked):
-        return None
-    return r.content if r.status < 400 and r.content else None
+    except (AccessDenied, RobotsDisallowed, PacingError, Blocked, NetworkError) as e:
+        return Fetched(None, describe(e))
+    if r.status >= 400:
+        return Fetched(None, f"HTTP {r.status}", r.status)
+    if not r.content:
+        return Fetched(None, f"HTTP {r.status} with an empty body", r.status)
+    return Fetched(r.content, None, r.status)
+
+
+def _reason(url: str, why: str | None) -> str:
+    """The report line for a URL that was not read: the reason, prefixed with the URL unless the reason already names it."""
+    why = why or "not read"
+    return why if url in why else f"{url}: {why}"
 
 
 def browser_fetch(rt: Runtime, url: str, wait_for: str | None = None) -> FetchResult:
@@ -103,7 +146,10 @@ def browser_fetch(rt: Runtime, url: str, wait_for: str | None = None) -> FetchRe
 
 def discover(source: str, settings: ScrapeSettings | None = None, rt: Runtime | None = None, dry_run: bool = False, max_json_pages: int = 40) -> dict:
     """Seeds → frontier. Shopify sources page through products.json; sitemap seeds walk indexes; other seeds are index pages whose
-    product and file links are filed. Returns counts; `dry_run` lists the seeds without fetching."""
+    product and file links are filed. Returns counts; `dry_run` lists the seeds without fetching. A URL that was not read is
+    reported with the reason (the refusal's, the block's or the network error's type and message, or the HTTP status) and the
+    run goes on with the next one; a sitemap other than the seed that answers 404 or 410 (the conventional /sitemap.xml probe)
+    is not an error."""
     a = _adapter(source)
     rt = rt or runtime(settings)
     out: dict = {"source": source, "kind": a.kind, "status": a.status, "seeds": list(a.seeds), "added": 0, "skipped": None, "errors": []}
@@ -120,11 +166,12 @@ def discover(source: str, settings: ScrapeSettings | None = None, rt: Runtime | 
             if "/products.json" in seed:
                 base = seed.split("/products.json")[0] + "/"
                 for page in range(1, max_json_pages + 1):
-                    url = shopify_products_url(base, page)
-                    body = _fetch_or_none(rt, url)
-                    if not body:
+                    url = shopify_products_url(base, page, SHOPIFY_PAGE_SIZE)
+                    got = _fetch_body(rt, url)
+                    if got.body is None:
+                        out["errors"].append(_reason(url, got.why))
                         break
-                    products = shopify_products(body, base)
+                    products = shopify_products(got.body, base)
                     if not products:
                         break
                     if a.kind == "store":
@@ -135,18 +182,25 @@ def discover(source: str, settings: ScrapeSettings | None = None, rt: Runtime | 
                                 "category": a.category_of(p.url, p.product_type, p.title, p.tags), "mpn": a.mpn_of(p.title, v.sku if v else None, p.handle)}
                         if a.kind != "store":
                             fr.add(p.url, "product", meta=meta)
-                    if len(products) < 250:
+                    if len(products) < SHOPIFY_PAGE_SIZE:
                         break
             elif seed.endswith((".xml", ".xml.gz")) or "sitemap" in seed:
                 host = seed.split("/")[2]
-                urls = discover_sitemaps(seed, lambda u: _fetch_or_none(rt, u), seeds=[seed] + rt.fetcher.robots.sitemaps(host))
+
+                def sitemap_body(u: str, seed: str = seed) -> bytes | None:
+                    got = _fetch_body(rt, u)
+                    if got.body is None and (u == seed or got.status not in (404, 410)):  # a probe that does not exist is no error
+                        out["errors"].append(_reason(u, got.why))
+                    return got.body
+
+                urls = discover_sitemaps(seed, sitemap_body, seeds=[seed] + rt.fetcher.robots.sitemaps(host))
                 file_urls(fr, urls, a.is_product_url, meta_for=lambda u: {"category": a.category_of(u), "mpn": a.mpn_of(None, None, u.rstrip("/").rsplit("/", 1)[-1])})
             else:
-                body = _fetch_or_none(rt, seed)
-                if body is None:
-                    out["errors"].append(f"{seed}: not fetched")
+                got = _fetch_body(rt, seed)
+                if got.body is None:
+                    out["errors"].append(_reason(seed, got.why))
                     continue
-                html = body.decode("utf-8", "replace")
+                html = got.body.decode("utf-8", "replace")
                 index_entries = getattr(a, "index_entries", None)  # adapters that read their own index (board lists, JSON directory listings; SCR-016)
                 if index_entries is not None:
                     for u, meta in index_entries(html, seed):
@@ -158,116 +212,270 @@ def discover(source: str, settings: ScrapeSettings | None = None, rt: Runtime | 
                     if k == "image":
                         continue
                     fr.add(u, k, parent_url=seed, meta={"category": a.category_of(u), "mpn": a.mpn_of(None, None, u.rstrip("/").rsplit("/", 1)[-1])})
-        except (AccessDenied, RobotsDisallowed, PacingError, Blocked) as e:
-            out["errors"].append(f"{seed}: {type(e).__name__}: {e}")
+        except (AccessDenied, RobotsDisallowed, PacingError, Blocked, NetworkError) as e:
+            out["errors"].append(_reason(seed, describe(e)))
     fr.save()
     out["added"] = len(fr.records) - before
     out["frontier"] = fr.counts()
+    out["paused_hosts"] = _paused_hosts(rt)
     out["log"] = rt.fetcher.log[-5:]
     return out
 
 
+# ----------------------------------------------------------------------------- naming and parsing a capture (refresh_specs, reparse)
+@dataclass
+class Naming:
+    """What names the part a capture belongs to."""
+
+    category: str | None
+    mpn: str | None
+    title: str | None
+    note: str | None = None  # the candidate's note on which page and page fields named the part, when a page's markup did (SCR-040)
+    held: str | None = None  # why the record is held instead: nothing names it, the page is another maker's, or the naming code failed
+    error: str | None = None  # the line for the report's `errors` when the adapter's naming code raised on this page
+    found: str | None = None  # what this capture's own markup named ("category motor from the page title, ..."), counted as `named_from_page`
+
+
+def _missing(category: str | None, mpn: str | None, needs_mpn: bool) -> str:
+    return " and ".join(k for k, have in (("category", category), ("MPN", mpn or not needs_mpn)) if not have)
+
+
+def _adapter_failed(url: str, step: str, e: Exception) -> tuple[str, str]:
+    """The `errors` line and the `held` reason for an exception in an adapter's own code on one page: the record is held, the
+    capture stays for a reparse once the adapter is fixed, and the run goes on (SCR-039)."""
+    why = describe(e)
+    return f"{url}: {step} failed: {why}", f"{step} failed ({why}); the capture is saved for a reparse"
+
+
+def name_record(a: SourceAdapter, rec: FrontierRecord, content_type: str | None, content: bytes) -> Naming:
+    """The frontier meta names the part (discovery read it off the URL, the product type or a listing; a linked file has the
+    name of the page that links it, with that page's note when its markup named the part). A product page whose meta lacks
+    the category or the MPN is named from the page itself through the adapter's `name_from_page` (SCR-040), which fills only
+    what is missing; a list page (an index the adapter's `parse_many` splits into parts) needs no MPN of its own. Never
+    guessed: what nothing names, or a page whose JSON-LD brand is another maker's, leaves the record held with the reason.
+    Never raises for the adapter: an exception in its `name_from_page` (or in the `category_of` / `mpn_of` that it calls) holds
+    the record and comes back as `error`, so one page never ends a run."""
+    category, mpn, title = rec.meta.get("category"), rec.meta.get("mpn"), rec.meta.get("title")
+    needs_mpn = not rec.meta.get("list")
+    if category and (mpn or not needs_mpn):
+        return Naming(category, mpn, title, note=rec.meta.get("named_from"))
+    if rec.kind != "product" or not content_type or "html" not in content_type:
+        return Naming(category, mpn, title, held=f"{_missing(category, mpn, needs_mpn)} unknown; {HUMAN_NAMES_IT}")
+    try:
+        page = a.name_from_page(content.decode("utf-8", "replace"), rec.url)
+    except Exception as e:
+        error, held = _adapter_failed(rec.url, "naming the part from the page", e)
+        return Naming(category, mpn, title, held=held, error=error)
+    if page.get("held"):
+        return Naming(category, mpn, title, held=page["held"])
+    found: dict[str, str] = {}
+    if not category and page.get("category"):
+        category = found["category"] = page["category"]
+    if needs_mpn and not mpn and page.get("mpn"):
+        mpn = found["MPN"] = page["mpn"]
+    if not category or (needs_mpn and not mpn):
+        return Naming(category, mpn, title, held=f"{_missing(category, mpn, needs_mpn)} unknown to the frontier entry and to the page; {HUMAN_NAMES_IT}")
+    by = page.get("named_by") or {}
+    what = ", ".join(f"{label} {value} from the {by.get(label.lower(), 'page')}" for label, value in found.items())
+    return Naming(category, mpn, title or page.get("title"), note=PAGE_NOTE.format(found=what), found=what)
+
+
+def _file_linked(fr: Frontier, url: str, page_url: str, naming: Naming) -> None:
+    """A datasheet or .dat found on a product page joins the frontier under the part's name (SCR-018), so its fields land on the
+    same component id. Only a named page passes its name on: the file of a held page is filed without one, and a name another
+    page gave it stays. When the page's markup named the part (SCR-040) the file keeps the note its candidate will carry, with
+    the page's URL; a page that its frontier entry named takes such a note away with the name it replaces."""
+    kind = kind_for_url(url)
+    if naming.held:
+        fr.add(url, kind, parent_url=page_url)
+        return
+    rec = fr.add(url, kind, parent_url=page_url, meta={"category": naming.category, "mpn": naming.mpn, "title": naming.title})
+    if naming.found:
+        rec.meta["named_from"] = LINKED_NOTE.format(url=page_url, found=naming.found)
+    else:
+        rec.meta.pop("named_from", None)
+
+
+def table_picture_urls(a: SourceAdapter, rec: FrontierRecord, content_type: str | None, html: str) -> list[str] | None:
+    """The pictures of a product page's tables the adapter names through its `table_images` hook (CAT-012), in page order; None
+    for an adapter without the hook and for anything but an HTML product page. Raises what the hook raises."""
+    hook = getattr(a, "table_images", None)
+    if hook is None or rec.kind != "product" or not content_type or "html" not in content_type:
+        return None
+    return list(hook(html, rec.url))
+
+
+def _note_naming(naming: Naming, url: str, out: dict) -> bool:
+    """Count and report one record's naming in the run report; False when the record is held and goes no further."""
+    if naming.error:
+        out["errors"].append(naming.error)
+    if naming.found:
+        out["named_from_page"] += 1
+    if naming.held:
+        out["held"].append({"url": url, "why": naming.held})
+        return False
+    return True
+
+
+def _parse_capture(a: SourceAdapter, rec: FrontierRecord, naming: Naming, cap: Capture, content: bytes, rule: AccessRule | None, images: list[str] | None,
+                   out: dict) -> list[CandidateRecord]:
+    """The adapter's parser on one capture, shared by `refresh_specs` and `reparse` so both give the same candidates: `parse_many`
+    for pages that hold several parts, `parse_specs` with the table pictures when the adapter names them, else `parse_specs`.
+    Held candidates are listed with the reason; the rest carry the page's naming note and the register row's terms, cost and
+    robots. A parse failure is reported, never fatal; the capture stays for the next parser."""
+    try:
+        raw = CaptureStore.as_raw_capture(cap)
+        parse_many = getattr(a, "parse_many", None)  # adapters whose pages hold several parts define it (SCR-016); otherwise one candidate per page
+        if parse_many is not None:
+            cands = parse_many(raw, content, naming.category, naming.mpn, naming.title)
+        elif images is not None:
+            cands = [a.parse_specs(raw, content, naming.category, naming.mpn, naming.title, images=images)]
+        else:
+            cands = [a.parse_specs(raw, content, naming.category, naming.mpn, naming.title)]
+    except Exception as e:
+        out["errors"].append(f"{rec.url}: parse failed: {describe(e)}")
+        return []
+    kept: list[CandidateRecord] = []
+    for cand in cands:
+        why = is_held(cand)
+        if why:
+            out["held"].append({"url": rec.url, "why": why})
+            continue
+        if naming.note:
+            cand.notes.insert(0, naming.note)  # the naming note heads the candidate's notes
+        apply_rule(cand, rule)
+        kept.append(cand)
+    return kept
+
+
+def _candidates_path(rt: Runtime, source: str, suffix: str = "") -> Path:
+    d = Path(rt.settings.candidates_dir)
+    d.mkdir(parents=True, exist_ok=True)
+    return d / f"{source}_{rt.now.strftime('%Y%m%dT%H%M%S')}{suffix}.json"
+
+
+def _write_candidates(records: list[CandidateRecord], path: Path) -> None:
+    """The engine's candidates file, with the naming note of each record a page's markup named (SCR-040: its own page, or the
+    page that links the file) at the head of the component's `notes`, once: the file must say which page and which page
+    field named the part, whether the engine's writer puts the record's notes in that field or only the unmapped keys."""
+    write_candidates(records, path)
+    named = [next((n for n in r.notes if n.startswith(NAMED_PREFIX)), None) for r in records]
+    if not any(named):
+        return
+    data = json.loads(path.read_text())
+    missing = False
+    for comp, note in zip(data["components"], named, strict=True):
+        have = comp.get("notes") or ""
+        if note and note not in have:
+            comp["notes"] = f"{note}; {have}" if have else note
+            missing = True
+    if missing:
+        path.write_text(json.dumps(data, indent=1))
+
+
 def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runtime | None = None, limit: int | None = None, dry_run: bool = False) -> dict:
     """Due product / PDF / .dat records → conditional GET → capture → the adapter's parser → candidate file. Linked datasheets and
-    .dat files found on product pages join the frontier (SCR-018). Held records (no category or MPN) are listed, not guessed."""
+    .dat files found on product pages join the frontier (SCR-018) under the part's name when the page is named. A page whose
+    frontier entry lacks the category or the MPN is named from the page (SCR-040, `named_from_page` counts them), and its files
+    carry the same note; what nothing names is held, not guessed.
+    A request that gets no response fails that one record on the frontier's backoff and the run goes on; a host that fails
+    `max_network_failures` times in a row sits out the rest of the run, its records stay due (`left_due`) and `paused_hosts`
+    names it (SCR-039). An exception in the adapter's naming or picture hook holds that record and is listed under `errors`.
+    However the loop ends, the frontier and the candidates read so far are saved together."""
     a = _adapter(source)
     rt = rt or runtime(settings)
     fr = Frontier(rt.settings.frontier_dir, source)
     due = fr.due(rt.now, limit=limit)
-    due = [r for r in due if r.kind in ("product", "pdf", "dat", "json")]
-    out: dict = {"source": source, "due": len(due), "fetched": 0, "unchanged": 0, "gone": 0, "blocked": 0, "failed": 0, "candidates": 0, "held": [], "linked": 0, "errors": []}
+    due = [r for r in due if r.kind in SPEC_KINDS]
+    out: dict = {"source": source, "due": len(due), "fetched": 0, "unchanged": 0, "gone": 0, "blocked": 0, "failed": 0, "candidates": 0, "named_from_page": 0,
+                 "held": [], "linked": 0, "left_due": 0, "errors": []}
     if dry_run:
         out["would_fetch"] = [r.url for r in due[:20]]
         return out
     records: list[CandidateRecord] = []
-    for rec in due:
-        try:
-            if a.route == AccessRoute.BROWSER and rec.kind == "product":
-                res = browser_fetch(rt, rec.url, wait_for=a.wait_for)  # pages that need JavaScript: the UC session behind the same register, robots and pacing; files stay on HTTP
-            else:
-                res = rt.fetcher.fetch(rec.url, etag=rec.etag, last_modified=rec.last_modified)
-        except EmptyShell as e:
-            fr.mark_blocked(rec.url, str(e))  # this page needs the browser route; the host is fine and the run goes on
-            out["blocked"] += 1
-            out["errors"].append(str(e))
-            continue
-        except Blocked as e:
-            fr.mark_blocked(rec.url, str(e))
-            out["blocked"] += 1
-            out["errors"].append(str(e))
-            break  # a block stops the host for this run; a human decides (docs/ACQUISITION.md)
-        except (AccessDenied, RobotsDisallowed) as e:
-            fr.mark_failed(rec.url, f"{type(e).__name__}: {e}", rt.now)
-            out["failed"] += 1
-            out["errors"].append(str(e))
-            continue
-        except PacingError as e:
-            out["errors"].append(str(e))
-            break
-        if res.unchanged:
-            fr.mark_unchanged(rec.url, rt.now)
-            out["unchanged"] += 1
-            continue
-        if res.status in (404, 410):
-            fr.mark_gone(rec.url, res.status)
-            out["gone"] += 1
-            continue
-        if res.status >= 400 or res.capture is None:
-            fr.mark_failed(rec.url, f"HTTP {res.status}", rt.now)
-            out["failed"] += 1
-            continue
-        fr.mark_fetched(rec.url, res.capture.sha256, res.headers.get("ETag") or res.headers.get("etag"), res.headers.get("Last-Modified") or res.headers.get("last-modified"), rt.now)
-        out["fetched"] += 1
-        category, mpn = rec.meta.get("category"), rec.meta.get("mpn")
-        if rec.kind == "product" and res.content_type and "html" in res.content_type:
-            html = res.text
-            for u in linked_files(html, rec.url, (".pdf", ".dat")):
-                if rt.register.rule_for_host(u.split("/")[2]) is not None:
-                    fr.add(u, kind_for_url(u), parent_url=rec.url, meta={"category": category, "mpn": mpn, "title": rec.meta.get("title")})
-                    out["linked"] += 1
-        if not category or not (mpn or rec.meta.get("list")):  # a list page (an index the adapter's parse_many splits into parts) has no MPN of its own
-            out["held"].append({"url": rec.url, "why": "category or MPN unknown; capture saved, a human names the part"})
-            continue
-        images = _table_images(rt, a, rec, res, out)  # pictures of the page's tables (CAT-012), fetched behind the same register and pacing
-        try:
-            parse_many = getattr(a, "parse_many", None)  # adapters whose pages hold several parts define it (SCR-016); otherwise one candidate per page
-            cap = CaptureStore.as_raw_capture(res.capture)
-            if parse_many is not None:
-                cands = parse_many(cap, res.content, category, mpn, rec.meta.get("title"))
-            elif images is not None:
-                cands = [a.parse_specs(cap, res.content, category, mpn, rec.meta.get("title"), images=images)]
-            else:
-                cands = [a.parse_specs(cap, res.content, category, mpn, rec.meta.get("title"))]
-            for cand in cands:
-                why = is_held(cand)
-                if why:
-                    out["held"].append({"url": rec.url, "why": why})
-                    continue
-                apply_rule(cand, res.rule)
-                records.append(cand)
-        except Exception as e:
-            out["errors"].append(f"{rec.url}: parse failed: {type(e).__name__}: {e}")
-    fr.save()
-    if records:
-        Path(rt.settings.candidates_dir).mkdir(parents=True, exist_ok=True)
-        path = Path(rt.settings.candidates_dir) / f"{source}_{rt.now.strftime('%Y%m%dT%H%M%S')}.json"
-        write_candidates(records, path)
-        out["candidates"], out["candidates_file"] = len(records), str(path)
+    try:
+        for rec in due:
+            if rt.fetcher.pacer.state(host_of(rec.url)).run_paused:
+                out["left_due"] += 1  # its host stopped answering earlier in this run; the record waits for the next run
+                continue
+            try:
+                if a.route == AccessRoute.BROWSER and rec.kind == "product":
+                    res = browser_fetch(rt, rec.url, wait_for=a.wait_for)  # pages that need JavaScript: the UC session behind the same register, robots and pacing; files stay on HTTP
+                else:
+                    res = rt.fetcher.fetch(rec.url, etag=rec.etag, last_modified=rec.last_modified)
+            except EmptyShell as e:
+                fr.mark_blocked(rec.url, str(e))  # this page needs the browser route; the host is fine and the run goes on
+                out["blocked"] += 1
+                out["errors"].append(str(e))
+                continue
+            except Blocked as e:
+                fr.mark_blocked(rec.url, str(e))
+                out["blocked"] += 1
+                out["errors"].append(str(e))
+                break  # a block stops the host for this run; a human decides (docs/ACQUISITION.md)
+            except (AccessDenied, RobotsDisallowed) as e:
+                fr.mark_failed(rec.url, f"{type(e).__name__}: {e}", rt.now)
+                out["failed"] += 1
+                out["errors"].append(str(e))
+                continue
+            except NetworkError as e:
+                fr.mark_failed(rec.url, describe(e), rt.now)  # the frontier's backoff: due again after 24 h, then 48 h, ...
+                out["failed"] += 1
+                out["errors"].append(describe(e))
+                continue
+            except PacingError as e:
+                out["errors"].append(str(e))
+                break
+            if res.unchanged:
+                fr.mark_unchanged(rec.url, rt.now)
+                out["unchanged"] += 1
+                continue
+            if res.status in (404, 410):
+                fr.mark_gone(rec.url, res.status)
+                out["gone"] += 1
+                continue
+            if res.status >= 400 or res.capture is None:
+                fr.mark_failed(rec.url, f"HTTP {res.status}", rt.now)
+                out["failed"] += 1
+                continue
+            fr.mark_fetched(rec.url, res.capture.sha256, res.headers.get("ETag") or res.headers.get("etag"), res.headers.get("Last-Modified") or res.headers.get("last-modified"), rt.now)
+            out["fetched"] += 1
+            naming = name_record(a, rec, res.content_type, res.content)
+            if rec.kind == "product" and res.content_type and "html" in res.content_type:
+                for u in linked_files(res.text, rec.url, (".pdf", ".dat")):
+                    if rt.register.rule_for_host(u.split("/")[2]) is not None:
+                        _file_linked(fr, u, rec.url, naming)
+                        out["linked"] += 1
+            if not _note_naming(naming, rec.url, out):
+                continue
+            try:
+                pictures = table_picture_urls(a, rec, res.content_type, res.text)
+            except Exception as e:
+                error, held = _adapter_failed(rec.url, "listing the table pictures", e)
+                out["errors"].append(error)
+                out["held"].append({"url": rec.url, "why": held})
+                continue
+            images = _fetch_pictures(rt, pictures, out) if pictures is not None else None  # CAT-012: behind the same register and pacing
+            records += _parse_capture(a, rec, naming, res.capture, res.content, res.rule, images, out)
+    finally:  # a crash in this loop still keeps every record already read: the frontier and its candidates are saved together
+        fr.save()
+        if records:
+            path = _candidates_path(rt, source)
+            _write_candidates(records, path)
+            out["candidates"], out["candidates_file"] = len(records), str(path)
     out["frontier"] = fr.counts()
+    out["paused_hosts"] = _paused_hosts(rt)
     return out
 
 
-def _table_images(rt: Runtime, a: SourceAdapter, rec, res: FetchResult, out: dict) -> list[str] | None:
-    """For an adapter that names the pictures of a product page's tables (`table_images`), fetch each through the fetcher (its host
-    needs a register row: the adapter's `file_hosts`) and return the saved paths; None for adapters without the hook."""
-    hook = getattr(a, "table_images", None)
-    if hook is None or rec.kind != "product" or not res.content_type or "html" not in res.content_type:
-        return None
+def _fetch_pictures(rt: Runtime, urls: list[str], out: dict) -> list[str]:
+    """The pictures of a page's tables, each through the fetcher (its host needs a register row: the adapter's `file_hosts`); the
+    saved paths in page order. A picture that could not be fetched is reported and left out."""
     paths: list[str] = []
-    for u in hook(res.text, rec.url):
+    for u in urls:
         try:
             r = rt.fetcher.fetch(u)
-        except (AccessDenied, RobotsDisallowed, PacingError, Blocked, EmptyShell) as e:
+        except (AccessDenied, RobotsDisallowed, PacingError, Blocked, EmptyShell, NetworkError) as e:
             out["errors"].append(f"{u}: {type(e).__name__}: {e}")
             continue
         if r.capture is not None and r.status < 400:
@@ -277,6 +485,87 @@ def _table_images(rt: Runtime, a: SourceAdapter, rec, res: FetchResult, out: dic
     return paths
 
 
+# ----------------------------------------------------------------------------- reparse (SCR-042)
+def _capture_host(url: str) -> str:
+    """The capture store's directory name for a URL's host (as `CaptureStore.save` names it)."""
+    return urlsplit(url).netloc.lower().split(":")[0] or "unknown"
+
+
+def newest_captures(store: CaptureStore, urls: Iterable[str]) -> dict[str, Capture]:
+    """The newest usable capture of each URL from its host's index (the store appends, so a later line of the same second is
+    newer): a body that came back below HTTP 400, never the evidence kept of a block (`x-rotorforge-blocked`). The file is
+    taken where the index says, else from this store's host directory (a raw directory copied from another machine)."""
+    wanted = set(urls)
+    found: dict[str, Capture] = {}
+    for host in sorted({_capture_host(u) for u in wanted}):
+        for row in store.index(host):
+            url = row.get("url")
+            if url not in wanted or (row.get("status") or 200) >= 400 or "x-rotorforge-blocked" in (row.get("headers") or {}):
+                continue
+            prev = found.get(url)
+            if prev is not None and str(row.get("fetched_at") or "") < prev.fetched_at:
+                continue
+            path = Path(row["path"])
+            if not path.exists():
+                path = store.raw_dir / host / path.name
+            found[url] = Capture(**{**{k: v for k, v in row.items() if k in CAPTURE_FIELDS}, "path": str(path)})
+    return found
+
+
+def reparse(source: str, settings: ScrapeSettings | None = None, rt: Runtime | None = None, dry_run: bool = False) -> dict:
+    """The adapter's parser again over the newest saved capture of every product, PDF, .dat and JSON record of the source
+    (SCR-042), so a parser fix reaches the candidates without a refetch. The captures come from the capture store's index for
+    the URLs the source's frontier holds; each is named and parsed as `refresh_specs` does it (frontier meta, else the page; the
+    register row as it stands now) into a fresh `<source>_<timestamp>_reparse.json`. No request is made, paid or not, and the
+    frontier is not changed: a page whose adapter names pictures of its tables is held, because only the gated transcriber
+    reads them, at one paid request per picture. A record without a usable capture (never fetched, gone before it was read,
+    only the evidence of a block) is counted under `no_capture`, never guessed. `dry_run` lists what would be parsed and
+    writes nothing."""
+    a = _adapter(source)
+    rt = rt or runtime(settings)
+    fr = Frontier(rt.settings.frontier_dir, source)
+    recs = [r for r in fr.records.values() if r.kind in SPEC_KINDS]
+    newest = newest_captures(rt.store, [r.url for r in recs])
+    todo = [(r, newest[r.url]) for r in recs if r.url in newest]
+    out: dict = {"source": source, "records": len(recs), "captures": len(todo), "no_capture": len(recs) - len(todo), "reparsed": 0, "candidates": 0,
+                 "named_from_page": 0, "held": [], "errors": [], "dry_run": dry_run}
+    if dry_run:
+        out["would_parse"] = [r.url for r, _ in todo[:20]]
+        return out
+    records: list[CandidateRecord] = []
+    for rec, cap in todo:
+        try:
+            rule = rt.register.check(rec.url)  # the row as it stands: a host refused since the fetch gives no candidate
+            content = Path(cap.path).read_bytes()
+        except AccessDenied as e:
+            out["errors"].append(_reason(rec.url, describe(e)))
+            continue
+        except OSError as e:
+            out["errors"].append(f"{rec.url}: the saved capture is not readable: {describe(e)}")
+            continue
+        out["reparsed"] += 1
+        naming = name_record(a, rec, cap.content_type, content)
+        if not _note_naming(naming, rec.url, out):
+            continue
+        try:
+            pictures = table_picture_urls(a, rec, cap.content_type, content.decode("utf-8", "replace"))
+        except Exception as e:
+            error, held = _adapter_failed(rec.url, "listing the table pictures", e)
+            out["errors"].append(error)
+            out["held"].append({"url": rec.url, "why": held})
+            continue
+        if pictures:
+            out["held"].append({"url": rec.url, "why": PICTURES_HELD.format(n=len(pictures))})
+            continue
+        records += _parse_capture(a, rec, naming, cap, content, rule, pictures, out)  # [] when the hook named no picture, as in refresh_specs
+    if records:
+        path = _candidates_path(rt, source, "_reparse")
+        _write_candidates(records, path)
+        out["candidates"], out["candidates_file"] = len(records), str(path)
+    return out
+
+
+# ----------------------------------------------------------------------------- listings and exchange rates
 def hot_component_ids(settings: ScrapeSettings) -> set[str]:
     """Parts in saved builds (the database's builds table) are refreshed daily (docs/ACQUISITION.md). Without a database: none."""
     if not settings.database_url:
@@ -312,7 +601,9 @@ def _catalogue(settings: ScrapeSettings) -> Catalogue | None:
 
 def refresh_listings(store: str | None = None, dry_run: bool = False, settings: ScrapeSettings | None = None, rt: Runtime | None = None, force: bool = False) -> dict:
     """Store adapters with seeds → products.json pages → candidates → match → listings files. Daily for stores holding a hot part,
-    weekly otherwise; `force` ignores the schedule. Gated stores are reported, never fetched."""
+    weekly otherwise; `force` ignores the schedule. Gated stores are reported, never fetched. A store whose catalogue could not be
+    read to the end (no response, a block, a refusal) keeps the listings of the pages read, judges none stale and is not marked
+    fetched; after a network error its seed waits out the frontier's backoff and the next store is read (SCR-039)."""
     rt = rt or runtime(settings)
     s = rt.settings
     wanted = [a for a in adapters(kind="store") if store is None or a.name == store]
@@ -333,12 +624,12 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
             out["skipped"].append({"store": a.name, "why": "no structured listing path for this platform yet"})
             continue
         fr = Frontier(s.frontier_dir, a.name)
-        seed = fr.add(a.products_json_url(1), "listing")
+        seed = fr.add(a.products_json_url(1, SHOPIFY_PAGE_SIZE), "listing")
         if not force and not seed.is_due(rt.now):
             out["skipped"].append({"store": a.name, "why": f"not due until {seed.next_due}"})
             continue
         if dry_run:
-            out["stores"].append({"store": a.name, "would_fetch": a.products_json_url(1), "due": True})
+            out["stores"].append({"store": a.name, "would_fetch": a.products_json_url(1, SHOPIFY_PAGE_SIZE), "due": True})
             continue
         if not components:
             out["skipped"].append({"store": a.name, "why": f"no sourced catalogue at {s.catalogue_dir}; nothing to match against"})
@@ -346,9 +637,10 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
         report: dict = {"store": a.name, "pages": 0, "candidates": 0, "attached": 0, "unmatched": 0, "unpriced": 0, "errors": []}
         listings = []
         matched_ids: set[str] = set()
+        complete = True
         try:
             for page in range(1, 41):
-                res = rt.fetcher.fetch(a.products_json_url(page))
+                res = rt.fetcher.fetch(a.products_json_url(page, SHOPIFY_PAGE_SIZE))
                 if res.status in (404, 410):
                     fr.mark_gone(seed.url, res.status) if page == 1 else None
                     break
@@ -373,16 +665,24 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
                     listings.append(listing)
                     matched_ids.add(listing.component_id)
                     report["attached"] += 1
-                if len(products) < 250:
+                if len(products) < SHOPIFY_PAGE_SIZE:
                     break
         except Blocked as e:
+            complete = False
             fr.mark_blocked(seed.url, str(e))
             report["errors"].append(str(e))
+        except NetworkError as e:
+            complete = False
+            fr.mark_failed(seed.url, describe(e), rt.now)  # the frontier's backoff; the next store is read meanwhile
+            report["errors"].append(describe(e))
         except (AccessDenied, RobotsDisallowed, PacingError) as e:
+            complete = False
             report["errors"].append(f"{type(e).__name__}: {e}")
         if report["pages"]:
-            fr.mark_fetched(seed.url, None, now=rt.now, hot=bool(matched_ids & hot))
-            report["write"] = writer.write(listings, rt.today, hot, stores_refreshed={a.name})
+            if complete:
+                fr.mark_fetched(seed.url, None, now=rt.now, hot=bool(matched_ids & hot))
+            # a catalogue read in part judges no listing stale: the pages not read may still show it
+            report["write"] = writer.write(listings, rt.today, hot, stores_refreshed={a.name} if complete else set())
         fr.save()
         out["written"] += report["attached"]
         out["unmatched"] += report["unmatched"]
@@ -390,6 +690,7 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
         out["stores"].append(report)
     out["fx"] = {"date": fx.date.isoformat(), "stale": fx.is_stale(rt.today)} if fx else None
     out["hot_parts"] = len(hot)
+    out["paused_hosts"] = _paused_hosts(rt)
     return out
 
 
@@ -406,7 +707,7 @@ def refresh_fx(dry_run: bool = False, settings: ScrapeSettings | None = None, rt
         return out
     try:
         res = rt.fetcher.fetch(ECB_URL)
-    except (AccessDenied, RobotsDisallowed, PacingError, Blocked) as e:
+    except (AccessDenied, RobotsDisallowed, PacingError, Blocked, NetworkError) as e:
         out["error"] = f"{type(e).__name__}: {e}"
         return out
     if res.status >= 400:
