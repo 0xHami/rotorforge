@@ -10,7 +10,8 @@ Licence facts recorded from ecalc.ch on 2026-10-08: private use granted without 
 content may not be copied to other websites or servers, commercial use needs a contract. Every record from here
 carries licence private_use and derivation read_calculator; `Catalogue.public_view()` drops them. The sign-up
 conditions forbid "extensive use", so the reader refuses to sweep: it needs a targeted list of manufacturers, motors,
-brands or types, or a limit, and paces every selection.
+brands or types, or a limit, and paces every selection. The motor list is normally the catalogue's own: `targets=` takes the
+keys of the manufacturer motors held (`targets_from_candidates`, CAT-035), so a run reads exactly the entries promote can join.
 
 Selectors verified on the logged-in page on 2026-11-07 (the DOM dump is `catalog_data/raw/ecalc/fields_2026-11-07.json`).
 """
@@ -24,7 +25,8 @@ from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from typing import Protocol
 
-from rotorforge_engine.catalog.ingest.base import CandidateRecord, make_source, write_candidates
+from rotorforge_engine.catalog.ingest.base import CandidateRecord, make_source, read_candidates, write_candidates
+from rotorforge_engine.catalog.ingest.calc_match import MotorKey, brand_key, keys_agree, manufacturer_motors, motor_key, targets_for_calculator
 from rotorforge_engine.schema.provenance import Derivation, Licence, PublisherClass
 
 from ..browser import Blocked, detect_block
@@ -87,7 +89,7 @@ ECALC_BATTERY_SELECTORS = {
 BATTERY_FIELD_KEYS = ("cell_capacity_mah", "ir_ohm", "v_cell", "c_cont", "c_max", "mass_g")
 GENERIC_CELL_PREFIXES = ("lipo", "hv-lipo", "nimh")  # eCalc's generic cell types: a chemistry, not a brand
 
-# eCalc's spelling -> the catalogue's brand, so `merge_candidates` groups these records with the manufacturer's own
+# eCalc's spelling -> the catalogue's spelling written on the record (matching compares brands through calc_match.brand_key)
 BRAND_ALIASES = {"kdedirect": "KDE Direct", "hobbywing": "Hobbywing"}
 MOTOR_LABEL = re.compile(r"^(?P<mpn>.*?)\s*\((?P<kv>\d+(?:\.\d+)?)\)\s*(?P<disc>²)?\s*$")
 
@@ -236,16 +238,25 @@ def _shoot(page: CalculatorPage, shots: Path | None, rec: CandidateRecord) -> No
 
 def read_motor_records(page: CalculatorPage, delay_s: float = 1.5, limit: int | None = None, manufacturers: Iterable[str] | None = None,
                        motors: Iterable[str] | None = None, sleep: Callable[[float], None] = time.sleep, screenshot_dir: str | Path | None = None,
-                       selectors: Mapping[str, str] = ECALC_SELECTORS, per_manufacturer: int | None = None) -> list[CandidateRecord]:
+                       selectors: Mapping[str, str] = ECALC_SELECTORS, per_manufacturer: int | None = None,
+                       targets: Iterable[MotorKey] | None = None) -> list[CandidateRecord]:
     """Drive the manufacturer and motor dropdowns and read each motor's fields into a CandidateRecord (licence private_use,
-    derivation read_calculator). Targeted by design: without `manufacturers`, `motors` or `limit` it refuses (the membership's
-    'extensive use' clause, docs/SOURCES.md). `per_manufacturer` caps each manufacturer so a total `limit` is shared between
-    them instead of filling up on the first. Manufacturers are matched as eCalc spells them, case-insensitively; the record's
-    brand is the catalogue's spelling (`catalogue_brand`). A screenshot per motor is the raw capture when `screenshot_dir` is given."""
+    derivation read_calculator). Targeted by design: without `manufacturers`, `motors`, `targets` or `limit` it refuses (the
+    membership's 'extensive use' clause, docs/SOURCES.md). `targets` are the keys of the motors the catalogue holds
+    (`calc_match.targets_for_calculator`, or `targets_from_candidates`): a manufacturer no target names is never selected, and a
+    motor is selected only when its label (`<type> (<kv>)`) parses to a key that agrees with a target (`calc_match.keys_agree`);
+    an empty list reads nothing. The filters combine. `per_manufacturer` caps each manufacturer so a total `limit` is shared
+    between them instead of filling up on the first. Manufacturers are matched as eCalc spells them, case-insensitively; the
+    record's brand is the catalogue's spelling (`catalogue_brand`). A screenshot per motor is the raw capture when
+    `screenshot_dir` is given."""
     want_m = {m.strip().lower() for m in manufacturers} if manufacturers else None
     want_t = {m.strip().lower() for m in motors} if motors else None
-    if want_m is None and want_t is None and limit is None:
-        raise ValueError("eCalc's membership forbids extensive use: pass a targeted list (manufacturers=, motors=) or a limit= (docs/SOURCES.md)")
+    want_k = list(targets) if targets is not None else None
+    if want_m is None and want_t is None and want_k is None and limit is None:
+        raise ValueError("eCalc's membership forbids extensive use: pass a targeted list (manufacturers=, motors=, targets=) or a limit= (docs/SOURCES.md)")
+    if want_k is not None and not want_k:
+        return []  # no motor held, nothing to read
+    target_brands = {k.brand for k in want_k} if want_k is not None else None
     source = _source("xcopterCalc motor database, read through the calculator UI")
     records: list[CandidateRecord] = []
     shots = Path(screenshot_dir) if screenshot_dir else None
@@ -256,9 +267,11 @@ def read_motor_records(page: CalculatorPage, delay_s: float = 1.5, limit: int | 
             continue
         if want_m is not None and man.strip().lower() not in want_m and catalogue_brand(man).lower() not in want_m:
             continue
+        brand = catalogue_brand(man)
+        if target_brands is not None and brand_key(brand) not in target_brands:
+            continue
         page.select(selectors["manufacturer_select"], man)
         sleep(delay_s)
-        brand = catalogue_brand(man)
         n_here = 0
         for mot in page.options(selectors["motor_select"]):
             label = mot.strip()
@@ -267,6 +280,10 @@ def read_motor_records(page: CalculatorPage, delay_s: float = 1.5, limit: int | 
             mpn, kv_shown, discontinued = split_motor_label(label)
             if want_t is not None and label.lower() not in want_t and mpn.lower() not in want_t and f"{man.strip()} {mpn}".lower() not in want_t:
                 continue
+            if want_k is not None:
+                key = motor_key(brand, mpn, kv_shown)
+                if not any(keys_agree(key, t) for t in want_k):
+                    continue
             page.select(selectors["motor_select"], mot)
             sleep(delay_s)
             raw = {k: page.value(selectors[k]) for k in FIELD_KEYS}
@@ -615,16 +632,32 @@ def open_calculator(env: Mapping[str, str] | None = None, headed: bool = False, 
     return page  # type: ignore[return-value]
 
 
+def targets_from_candidates(directory: str | Path) -> list[MotorKey]:
+    """The keys of the manufacturer motors held in a candidates directory (every `*.json` in the `write_candidates` format), for
+    `read_motor_records(targets=)`: the next eCalc run reads exactly the motors the catalogue holds. Calculator, unsourced and
+    other-category records are not targets (`calc_match.manufacturer_motors`)."""
+    publisher_of: dict[str, PublisherClass] = {}
+    records: list[dict] = []
+    for f in sorted(Path(directory).glob("*.json")):
+        sources, comps = read_candidates(f)
+        publisher_of.update({s.id: s.publisher_class for s in sources})
+        records.extend(comps)
+    return targets_for_calculator(manufacturer_motors(records, publisher_of))
+
+
 def read_motor_database(out_path: str | Path, delay_s: float = 1.5, limit: int | None = None, headed: bool = False, env: Mapping[str, str] | None = None,
                         page: CalculatorPage | None = None, manufacturers: Iterable[str] | None = None, motors: Iterable[str] | None = None,
-                        screenshot_dir: str | Path | None = None, settings=None, per_manufacturer: int | None = None) -> Path:
+                        screenshot_dir: str | Path | None = None, settings=None, per_manufacturer: int | None = None,
+                        targets: Iterable[MotorKey] | None = None) -> Path:
     """Targeted eCalc motors -> a candidates file (`write_candidates` format, licence private_use). With `page` given (tests, or a
-    session already open) the gate is not consulted; otherwise it opens the calculator headless behind the owner's membership."""
+    session already open) the gate is not consulted; otherwise it opens the calculator headless behind the owner's membership.
+    `targets` (the motors held, `targets_from_candidates`) select the entries as in `read_motor_records`."""
     own = page is None
     if page is None:
         page = open_calculator(env, headed, settings)
     try:
-        records = read_motor_records(page, delay_s, limit, manufacturers, motors, screenshot_dir=screenshot_dir, per_manufacturer=per_manufacturer)
+        records = read_motor_records(page, delay_s, limit, manufacturers, motors, screenshot_dir=screenshot_dir, per_manufacturer=per_manufacturer,
+                                     targets=targets)
     finally:
         if own:
             page.close()
