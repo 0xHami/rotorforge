@@ -1,22 +1,26 @@
 """UIUC Propeller Database text files -> propeller coefficients (CAT-030).
 
 The UIUC Propeller Data Site (m-selig.ae.illinois.edu/props) publishes wind-tunnel measurements of small propellers as
-plain-text files, one per propeller and run, linked from four volume pages. Three layouts, each one header line of column
-names over whitespace-separated numbers (APC PER3 files hold one block per RPM with a dozen columns; this parser reads the
-header and the columns it names, nothing else):
+plain-text files, one per propeller and run, linked from four volume pages. A data file is one header line of column names
+over whitespace-separated numbers (APC PER3 files hold one block per RPM with a dozen columns; this parser reads the header
+and the columns it names, nothing else). Two layouts are read, both checked on saved files:
 
-    <prop>_static_<run>.txt   RPM  CT  CP        static thrust and power coefficients against RPM
-    <prop>_<run>_<rpm>.txt    J  CT  CP  ...     an advance-ratio sweep at the RPM the file name ends in
-    <prop>_geom.txt           r/R  c/R  beta     digitised blade geometry (no schema field: recognised, not filed)
+    <prop>_static_<run>.txt   RPM  CT  CP          static thrust and power coefficients against RPM
+    <prop>_<run>_<rpm>.txt    J  CT  CP  eta       an advance-ratio sweep at the RPM the file name ends in
+
+A third name, <prop>_geom.txt, is the digitised blade geometry the volume page links as "Geometry"; it is recognised by its
+name only, its body is not read (the schema has no field for it).
 
 <prop> is <family>_<D>x<P> with D and P in inches as the volume pages state ("the propeller size is given in inches, e.g.
 APC 10x4.7 is a 10-inch diameter propeller with a pitch of 4.7 inch/revolution"): apcsf_8x3.8 is the APC Slow Flyer 8 x 3.8.
-<run> is a run number with the operator's initials (2777rd, kt1032). The coefficients follow the standard definitions with n
-in rev/s, the convention behind the engine's ct0 and cp0 (T = CT rho n^2 D^4, P = CP rho n^3 D^5); the volume 1 notes say the
-power coefficient was obtained from the measured torque coefficient and advance ratio. A static file's ct0 and cp0 are the
-median over its RPM points, the APC parser's rule, with the spread and the RPM range reported next to them. The volume page
-parser reads the brand heading, the series line and the size line above each "Data" line, so every file is filed under the
-propeller UIUC lists it for. Every record cites UIUC the way the index page asks (`citation`).
+<run> is a run number with the operator's initials (2777rd, kt1032); the volume page says the four-digit numbers are the RPM
+of each run. Assumed: CT and CP are the standard coefficients with n in rev/s, the schema's convention for ct0 and cp0
+(T = CT rho n^2 D^4, P = CP rho n^3 D^5). The saved files fit it: the static CT is about 0.1 (with n in rad/s it would be
+about forty times smaller) and a sweep's eta column equals J CT / CP within the rounding of the published figures. The
+volume 1 notes say the power coefficient was obtained from the measured torque coefficient and advance ratio. A static
+file's ct0 and cp0 are the median over its RPM points, the APC parser's rule, with the spread and the RPM range reported
+next to them. The volume page parser reads the brand heading, the series line and the size line above each "Data" line, so
+every file is filed under the propeller UIUC lists it for. Every record cites UIUC the way the index page asks (`citation`).
 """
 from __future__ import annotations
 
@@ -37,6 +41,7 @@ _SIZE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*[xX]\s*(\d+(?:\.\d+)?)\s*$")
 _REF = re.compile(r"<b>\[(\d+)\]</b>")
 _DATA = re.compile(r"<b>\s*Data\s*:\s*</b>(.*)", re.I)
 _LINK = re.compile(r"""<a\s+href=["']([^"'#]+\.txt)["']\s*>([^<]*)</a>""", re.I)
+_LAYOUTS = (("static", {"RPM", "CT", "CP"}), ("sweep", {"J", "CT", "CP"}))  # the header columns that name each layout
 
 
 def citation(downloaded: date) -> str:
@@ -89,31 +94,25 @@ def _num(s: str) -> float | None:
 
 
 def parse_uiuc(text: str) -> dict:
-    """Any UIUC data file -> {"kind", "columns", "rows"}. The first non-blank line is the header and names the columns; a later
-    line is a row when it holds exactly that many numbers (a short or broken line is skipped, not padded). kind is static (RPM,
-    CT, CP), sweep (J, CT, CP), geometry (r/R, c/R, beta) or unknown (a numeric first line, an empty file or columns this parser
-    does not know: nothing is read, nothing is guessed)."""
+    """A UIUC data file -> {"kind", "columns", "rows"}. The first non-blank line is the header and names the columns; kind is
+    static (RPM, CT and CP among them) or sweep (J, CT and CP), and a later line is a row when it holds exactly as many numbers
+    as there are columns (a short or broken line is skipped, not padded). Anything else is kind unknown with no rows: a numeric
+    first line or an empty file (no columns), or a header naming neither layout (its columns). A geometry file is unknown here
+    whatever its body holds. Nothing is guessed."""
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    if not lines:
+    columns = re.split(r"\s+", lines[0]) if lines else []
+    if not columns or any(_num(c) is not None for c in columns):
         return {"kind": "unknown", "columns": [], "rows": []}
-    columns = re.split(r"\s+", lines[0])
-    if any(_num(c) is not None for c in columns):
-        return {"kind": "unknown", "columns": [], "rows": []}
+    upper = {c.upper() for c in columns}
+    kind = next((k for k, need in _LAYOUTS if need <= upper), "unknown")
+    if kind == "unknown":
+        return {"kind": "unknown", "columns": columns, "rows": []}
     rows: list[list[float]] = []
     for ln in lines[1:]:
         vals = [_num(v) for v in re.split(r"\s+", ln)]
         nums = [v for v in vals if v is not None]
-        if len(nums) == len(columns) and len(nums) == len(vals):
+        if len(nums) == len(columns) == len(vals):
             rows.append(nums)
-    upper = {c.upper() for c in columns}
-    if {"RPM", "CT", "CP"} <= upper:
-        kind = "static"
-    elif {"J", "CT", "CP"} <= upper:
-        kind = "sweep"
-    elif {"R/R", "C/R"} <= upper:
-        kind = "geometry"
-    else:
-        kind = "unknown"
     return {"kind": kind, "columns": columns, "rows": rows}
 
 
@@ -135,8 +134,9 @@ def static_coefficients(text: str) -> dict:
 
 
 def sweep_curves(text: str) -> dict:
-    """A sweep file -> the parallel j_curve, ct_curve and cp_curve the schema holds, the efficiency column when the file has one
-    (eta_curve), the number of points and the J range; None and 0 when the text is not a sweep file."""
+    """A sweep file -> the parallel j_curve, ct_curve and cp_curve the schema holds, every row as published (negative thrust past
+    the windmill point included), the efficiency column when the file has one (eta_curve), the number of points and the J range;
+    None and 0 when the text is not a sweep file."""
     d = parse_uiuc(text)
     if d["kind"] != "sweep" or not d["rows"]:
         return {"j_curve": None, "ct_curve": None, "cp_curve": None, "eta_curve": None, "points": 0, "j_range": None}

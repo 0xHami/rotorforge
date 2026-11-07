@@ -1,8 +1,8 @@
 """Database adapters (SCR-016) on saved pages: ArduPilot's autopilot index and a board page, PX4's flight-controller index and a
-board page, the Betaflight unified-targets directory listing (GitHub API) and one target file, the UIUC propDB index, a UIUC
-volume page and one static data file (CAT-030). Discovery files one record per board or data file with category and MPN,
-`parse_many` splits an index capture into one candidate per board, `parse_specs` yields the fields the engine schema has, the
-gated placeholders keep no seeds, and nothing here opens the network (the conftest blocks sockets)."""
+board page, the Betaflight unified-targets directory listing (GitHub API) and one target file, the UIUC propDB index.
+Discovery files one record per board with category and MPN, `parse_many` splits an index capture into one candidate per
+board, `parse_specs` yields the flight-controller fields the engine schema has, the gated placeholders keep no seeds, and
+nothing here opens the network (the conftest blocks sockets)."""
 from __future__ import annotations
 
 import re
@@ -12,7 +12,6 @@ import pytest
 
 from rotorforge_engine.catalog.access import AccessDenied
 from rotorforge_engine.catalog.ingest.base import RawCapture, read_candidates
-from rotorforge_engine.catalog.ingest.uiuc_dat import citation, parse_volume_index
 from rotorforge_engine.schema.components import parse_component
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 from rotorforge_scrape import jobs
@@ -21,7 +20,7 @@ from rotorforge_scrape.adapters import REGISTRY, adapter_for_url, adapters, host
 from rotorforge_scrape.adapters.databases import ARDUPILOT, BETAFLIGHT, MQTB, PX4, UIUC
 from rotorforge_scrape.adapters.databases.betaflight import LISTING
 from rotorforge_scrape.adapters.databases.mqtb import READER_GAP, fetch_motor_tests
-from rotorforge_scrape.adapters.databases.uiuc import FAMILIES, VOLUME_PAGES
+from rotorforge_scrape.adapters.databases.uiuc import VOLUME_PAGES
 from rotorforge_scrape.frontier import Frontier
 from rotorforge_scrape.robots import RobotsCache
 
@@ -33,9 +32,6 @@ AP_BOARD = "https://ardupilot.org/copter/docs/common-holybro-pixhawk6C.html"
 PX_INDEX = "https://docs.px4.io/main/en/flight_controller/"
 PX_BOARD = "https://docs.px4.io/main/en/flight_controller/pixhawk6c.html"
 BF_CONFIG = "https://raw.githubusercontent.com/betaflight/unified-targets/master/configs/default/HBRO-KAKUTEH7.config"
-UIUC_VOL1 = VOLUME_PAGES[0]
-UIUC_DATA = "https://m-selig.ae.illinois.edu/props/volume-1/data/"
-UIUC_STATIC = UIUC_DATA + "apcsf_8x3.8_static_2777rd.txt"
 
 
 def capture(url: str, content_type: str = "text/html") -> RawCapture:
@@ -73,7 +69,7 @@ def test_registry_lists_the_free_database_adapters_and_keeps_the_gated_placehold
         assert a.kind == "database" and a.status == "built" and a.publisher_class is PublisherClass.FIRMWARE_PROJECT and a.licence is Licence.COMMERCIAL_OK and len(a.seeds) == 1
     assert ARDUPILOT.route is AccessRoute.HTTP and PX4.route is AccessRoute.HTTP and BETAFLIGHT.route is AccessRoute.API and BETAFLIGHT.seeds == (LISTING,)
     assert ARDUPILOT.seeds == (AP_INDEX,) and PX4.seeds == (PX_INDEX,) and ARDUPILOT.platform == PX4.platform == "docs"
-    assert UIUC.kind == "database" and UIUC.publisher_class is PublisherClass.PRO_DATABASE and UIUC.status == "built" and UIUC.seeds == VOLUME_PAGES and len(VOLUME_PAGES) == 4
+    assert UIUC.kind == "database" and UIUC.publisher_class is PublisherClass.PRO_DATABASE and UIUC.status == "built" and UIUC.seeds == VOLUME_PAGES
     g = REGISTRY["ecalc"]
     assert g.status == "gated" and g.seeds == () and g.kind == "database" and g.extra["cost"] == "membership" and g.extra["gated_module"] == "rotorforge_scrape.gated.ecalc"
     assert g.licence is Licence.PRIVATE_USE
@@ -84,7 +80,7 @@ def test_registry_lists_the_free_database_adapters_and_keeps_the_gated_placehold
     assert host_class_of("api.github.com") == host_class_of("docs.px4.io") == host_class_of("m-selig.ae.illinois.edu") == "database"
     # every built host has a register row that permits it; the GitHub API row is api_only, which the register allows
     reg = Register()
-    for a in (ARDUPILOT, PX4, BETAFLIGHT, UIUC):
+    for a in (ARDUPILOT, PX4, BETAFLIGHT):
         for host in a.hosts:
             assert reg.check(f"https://{host}/").publisher
 
@@ -104,11 +100,8 @@ def test_adapters_classify_and_name_boards_from_real_titles_and_urls():
     assert BETAFLIGHT.mpn_of("TMTR-TMOTORVELOXF7SE.txt") is None and BETAFLIGHT.mpn_of("FLAO-FLAOF405X8") is None
     assert BETAFLIGHT.is_product_url(BF_CONFIG) and not BETAFLIGHT.is_product_url("https://raw.githubusercontent.com/betaflight/config/master/configs/KAKUTEH7/config.h")
     assert adapter_for_url(BF_CONFIG).name == "betaflight_targets" and adapter_for_url(LISTING).name == "betaflight_targets" and adapter_for_url(PX_BOARD).name == "px4_hw"
-    # UIUC: the propeller stem of a data-file name is the MPN, shared by its static, sweep and geometry files; a volume or index page has none
-    assert UIUC.category_of() == "propeller" and UIUC.mpn_of(UIUC_STATIC) == "APCSF_8X3.8" and UIUC.mpn_of(UIUC_DATA + "apcsf_8x3.8_2778rd_4007.txt") == "APCSF_8X3.8"
-    assert UIUC.mpn_of("apcsf_9x4.7_geom.txt") == "APCSF_9X4.7" and UIUC.mpn_of(None, None, "apccf_7.4x8.25_2884cm_4019.txt") == "APCCF_7.4X8.25"
-    assert UIUC.mpn_of("propDB.html") is None and UIUC.mpn_of(UIUC_VOL1) is None and UIUC.mpn_of("PER3_10x45MR.dat") is None
-    assert UIUC.is_product_url("https://m-selig.ae.illinois.edu/props/volume-2/data/some_file.txt") and not UIUC.is_product_url(UIUC_VOL1) and adapter_for_url(UIUC_STATIC).name == "uiuc"
+    assert UIUC.category_of() == "propeller" and UIUC.mpn_of("https://m-selig.ae.illinois.edu/props/volume-1/data/apcsf_8x38_geom.txt") == "APCSF_8X38" and UIUC.mpn_of("propDB.html") is None
+    assert UIUC.is_product_url("https://m-selig.ae.illinois.edu/props/volume-2/data/some_file.txt") and not UIUC.is_product_url("https://m-selig.ae.illinois.edu/props/propDB.html")
 
 
 def test_ardupilot_index_discovery_and_refresh_split_the_list_into_board_candidates(tmp_path):
@@ -196,70 +189,12 @@ def test_betaflight_listing_through_the_api_and_a_target_file(tmp_path):
     assert "parse_many" not in type(BETAFLIGHT).__dict__  # one target per file: refresh_specs takes the one-candidate path
 
 
-def test_uiuc_discovers_data_files_from_a_volume_page_and_files_a_static_file(tmp_path):
-    """CAT-030: the volume page is the seed; every static and sweep file is filed under the propeller the page lists it for; a static
-    file becomes a propeller candidate with ct0 / cp0, the citation UIUC asks for, and no blade count or mass (none published)."""
+def test_uiuc_has_its_register_row_and_its_index_page_is_the_terms_evidence():
     reg = Register()
     rule = reg.rule_for_host("m-selig.ae.illinois.edu")  # terms read 2026-10-10: no terms of use, a citation request → silent; the row permits a fetch
     assert rule is not None and rule.terms.value == "silent" and rule.robots.value == "none" and "cite UIUC" in rule.note
-    assert reg.check(UIUC_VOL1).publisher.startswith("UIUC")
-    assert UIUC.status == "built" and UIUC.seeds == VOLUME_PAGES and UIUC.licence is Licence.UNKNOWN and UIUC.route is AccessRoute.HTTP and "silent" in UIUC.note
-    assert UIUC.extra["bulk_download"].endswith("UIUC-propDB.zip") and UIUC.extra["citation"].startswith("cite as: J.B. Brandt") and "<date downloaded>" in UIUC.extra["citation"]
-    sess = FakeSession()
-    sess.add(UIUC_VOL1, 200, fixture_text("m-selig.ae.illinois.edu", "propDB-volume-1_excerpt.html"))
-    sess.add(UIUC_STATIC, 200, fixture_bytes("m-selig.ae.illinois.edu", "apcsf_8x3.8_static_2777rd.txt"), "text/plain", **{"Last-Modified": "Sat, 30 May 2015 19:11:12 GMT"})
-    rt = make_runtime(tmp_path, sess, NOW)
-    rep = jobs.discover("uiuc", rt=rt)
-    # the excerpt lists 20 static, 111 sweep and 8 geometry files: the geometry files are left out (no schema field); the other three volume pages are not in the fixture set
-    assert rep["added"] == 131 and sess.urls() == list(VOLUME_PAGES) and sorted(rep["errors"]) == sorted(f"{u}: not fetched" for u in VOLUME_PAGES[1:])
-    fr = Frontier(rt.settings.frontier_dir, "uiuc")
-    rec = fr.records[UIUC_STATIC]
-    assert rec.kind == "product" and rec.parent_url == UIUC_VOL1
-    assert rec.meta == {"category": "propeller", "mpn": "APCSF_8X3.8", "title": "APC Slow Flyer 8x3.8", "brand": "APC", "series": "Slow Flyer", "file": "static", "run": "2777rd", "rpm": None,
-                        "volume": "1", "reference": 4}
-    sweep = fr.records[UIUC_DATA + "apcsf_8x3.8_2778rd_4007.txt"]
-    assert sweep.meta["file"] == "sweep" and sweep.meta["rpm"] == 4007 and sweep.meta["mpn"] == "APCSF_8X3.8" and sweep.meta["title"] == "APC Slow Flyer 8x3.8"
-    assert not any(u.endswith("_geom.txt") for u in fr.records) and UIUC_VOL1 not in fr.records and all(u.startswith(UIUC_DATA) for u in fr.records)
-    assert all(r.meta["category"] == "propeller" and r.meta["mpn"] and r.meta["title"] for r in fr.records.values())
-    assert fr.records[UIUC_DATA + "ma_9x4_static_rd0894.txt"].meta["title"] == "Master Airscrew 9x4" and fr.records[UIUC_DATA + "zin_9x6_static_2593rd.txt"].meta["brand"] == "Zingali"
-    # the brand / series table the file parser uses agrees with the page for every family code the excerpt lists: all nineteen of volume 1
-    entries = parse_volume_index(fixture_text("m-selig.ae.illinois.edu", "propDB-volume-1_excerpt.html"))
-    assert {e["family"] for e in entries} == set(FAMILIES) and all(FAMILIES[e["family"]] == (e["brand"], e["series"]) for e in entries)
-    # refresh: the one file the fixture set holds is parsed, the rest answer 404 and are marked gone; nothing is held, nothing fails
-    rep = jobs.refresh_specs("uiuc", rt=rt)
-    assert rep["fetched"] == 1 and rep["gone"] == 130 and rep["held"] == [] and rep["errors"] == [] and rep["candidates"] == 1
-    sources, comps = read_candidates(rep["candidates_file"])
-    src = sources[0]
-    assert src.publisher == "UIUC Applied Aerodynamics Group" and src.publisher_class is PublisherClass.PRO_DATABASE and src.terms.value == "silent" and src.cost.value == "free"
-    assert src.title == "apcsf_8x3.8_static_2777rd.txt" and src.note == "cite as: " + citation(date(2026, 10, 10)) and "(2026-10-10), UIUC Propeller Database, Vols 1-4" in src.note
-    c = comps[0]
-    assert c["brand"] == "APC" and c["mpn"] == "APCSF_8X3.8" and c["name"] == "APC Slow Flyer 8x3.8" and c["id"].startswith("RF-PRP-") and c["datasheet_url"] == UIUC_STATIC
-    assert c["diameter_in"] == 8.0 and c["pitch_in"] == 3.8 and abs(c["ct0"] - 0.1030) < 1e-9 and abs(c["cp0"] - 0.0439) < 1e-9 and "blades" not in c and "mass_g_each" not in c
-    assert set(c["provenance"]) == {"diameter_in", "pitch_in", "ct0", "cp0"} and all(p["derivation"] == "parsed_dat" and p["source_id"] == src.id for p in c["provenance"].values())
-    assert c["notes"].startswith("cite as: J.B. Brandt, R.W. Deters, G.K. Ananda, O.D. Dantsker, and M.S. Selig (2026-10-10), UIUC Propeller Database, Vols 1-4")
-    assert "retrieved from https://m-selig.ae.illinois.edu/props/propDB.html" in c["notes"] and "median of 16 wind-tunnel points from 3030 to 7015 RPM (run 2777rd)" in c["notes"]
-    assert '"volume": "1"' in c["notes"] and c["capture"]["url"] == UIUC_STATIC
-    comp = parse_component({k: v for k, v in c.items() if k != "capture"})
-    pub = {src.id: src.publisher_class}
-    assert comp.unsourced_fields(pub) == ["blades", "units_per_pack"] and not comp.is_sourced(pub)  # schema defaults without provenance: a UIUC record promotes only merged with a maker's record
-    # the parser straight from a capture, on each layout: a sweep file at one RPM (no sweep file is saved; the header-and-columns form, built here), a geometry file, a code outside the table
-    sweep_rec = UIUC.parse_specs(capture(UIUC_DATA + "apcsf_8x3.8_2778rd_4007.txt", "text/plain"), b"J   CT   CP   eta\n0.1930  0.0924  0.0441  0.4043\n0.2490  0.0871  0.0434  0.4998\n",
-                                 "propeller", "APCSF_8X3.8", "APC Slow Flyer 8x3.8")
-    assert sweep_rec.fields == {"diameter_in": 8.0, "pitch_in": 3.8, "j_curve": [0.193, 0.249], "ct_curve": [0.0924, 0.0871], "cp_curve": [0.0441, 0.0434]} and sweep_rec.unmapped["rpm"] == "4007"
-    assert sweep_rec.component_id() == c["id"] and any("sweep at 4007 RPM (run 2778rd): 2 points, J 0.193 to 0.249" in n for n in sweep_rec.notes)  # one component id across a propeller's files
-    geom_rec = UIUC.parse_specs(capture(UIUC_DATA + "apcsf_9x4.7_geom.txt", "text/plain"), b"r/R  c/R  beta\n0.15  0.109  27.5\n", "propeller", "APCSF_9X4.7")
-    assert geom_rec.fields == {"diameter_in": 9.0, "pitch_in": 4.7} and geom_rec.name == "APC Slow Flyer 9x4.7" and geom_rec.brand == "APC" and any("no field" in n for n in geom_rec.notes)
-    other = UIUC.parse_specs(capture("https://m-selig.ae.illinois.edu/props/volume-2/data/newco_9x6_static_0001xx.txt", "text/plain"), b"RPM CT CP\n3000 0.1 0.05\n", "propeller", "NEWCO_9X6")
-    assert other.brand == "NEWCO" and other.name == "NEWCO 9x6" and other.unmapped["volume"] == "2" and any("family code 'newco'" in n for n in other.notes) and other.fields["ct0"] == 0.1
-    empty = UIUC.parse_specs(capture(UIUC_STATIC, "text/plain"), b"RPM CT CP\n", "propeller", "APCSF_8X3.8")
-    assert empty.fields == {"diameter_in": 8.0, "pitch_in": 3.8} and any("no coefficients filed" in n for n in empty.notes)  # a static file without rows: no coefficients, no guess
-    with pytest.raises(ValueError, match="not a UIUC data file name"):
-        UIUC.parse_specs(capture(UIUC_VOL1), b"<html></html>", "propeller", "X")
-    assert "parse_many" not in type(UIUC).__dict__  # one file per capture: refresh_specs takes the one-candidate path
-
-
-def test_uiuc_index_page_is_the_terms_evidence_and_links_the_volumes():
-    # the saved index page is the terms evidence: a citation request and a copyright line, nothing on automated access or copying
+    assert reg.check("https://m-selig.ae.illinois.edu/props/propDB.html").publisher.startswith("UIUC")
+    # the built adapter (CAT-030) is tested in test_uiuc.py; the saved index page is the terms evidence: a citation request and a copyright line, nothing on automated access or copying
     page = fixture_text("m-selig.ae.illinois.edu", "propDB_excerpt.html")
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
     assert "The recommended way to cite this webpage in a publication is:" in text and "1994 - 2026 UIUC Applied Aerodynamics Group" in text

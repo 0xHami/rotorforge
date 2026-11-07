@@ -53,7 +53,8 @@ class CandidateRecord:
         return f"RF-{cat}-{h}"
 
     def to_component_dict(self) -> dict:
-        """Catalogue record with per-field provenance pointing at this record's source."""
+        """Catalogue record with per-field provenance pointing at this record's source; its notes are the parser's notes (a citation
+        the publisher asks for, a fallback or substitution it named) followed by the unmapped fields."""
         if self.source is None:
             raise ValueError("candidate has no source")
         d = {"id": self.component_id(), "category": self.category, "brand": self.brand, "mpn": self.mpn, "name": self.name}
@@ -69,7 +70,7 @@ class CandidateRecord:
                                      "retrieved_at": self.source.retrieved_at.isoformat()}
         d["provenance"] = prov
         d["datasheet_url"] = self.source.url
-        notes = list(self.notes)  # what the parser said about the record travels with it (a citation the publisher asks for, a fallback it named)
+        notes = list(self.notes)
         if self.unmapped:
             notes.append("unmapped fields: " + json.dumps(self.unmapped)[:500])
         if notes:
