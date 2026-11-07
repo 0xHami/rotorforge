@@ -39,11 +39,14 @@ class FrontierRecord:
     meta: dict = field(default_factory=dict)  # what discovery knew: title, product_type, handle, sku, category, mpn
 
     def is_due(self, now: datetime) -> bool:
+        """Blocked and gone records never are; a record without `next_due` (discovered, never failed) is at once; any other waits
+        for its `next_due`: the cadence after a fetch, the backoff of `mark_failed` (also before a first success, as the
+        `crawl_frontier` table has it)."""
         if self.status in ("blocked", "gone"):
             return False
-        if self.status == "discovered" or self.next_due is None:
+        if self.next_due is None:
             return True
-        return _parse(self.next_due) <= now
+        return datetime.fromisoformat(self.next_due) <= now
 
 
 def next_due_for(kind: str, now: datetime, hot: bool = False) -> datetime:

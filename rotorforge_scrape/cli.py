@@ -1,7 +1,9 @@
-"""The acquisition CLI (SCR-031/034): `python -m rotorforge_scrape.cli discover|specs|fetch|listings|fx|match|status|robots|sources|browser`.
-Runs on KRC machines; `--dry-run` plans without the network; `status`, `sources` and `match` never fetch; `browser` opens the
-persistent profile headed for a one-time login. Exit codes: 0 done, 2 refused by the register / robots / a block (the
-message says what to do), 3 nothing could run."""
+"""The acquisition CLI (SCR-031/034): `python -m rotorforge_scrape.cli discover|specs|reparse|fetch|listings|fx|match|status|robots|sources|browser`.
+Runs on KRC machines; `--dry-run` plans without the network; `status`, `sources`, `match` and `reparse` never fetch; `browser`
+opens the persistent profile headed for a one-time login. Every job command ends with its report, never a traceback for a
+refusal, a block or a request that got no response. Exit codes: 0 done, 2 refused by the register / robots / a block, a URL
+discovery could not read, or a host that sat out the run after requests in a row got no response (the report says which and
+why), 3 nothing could run."""
 from __future__ import annotations
 
 import argparse
@@ -18,7 +20,7 @@ from . import jobs
 from .access import AccessDenied
 from .adapters import REGISTRY
 from .browser import Blocked
-from .http import RobotsDisallowed, fetch_and_ingest
+from .http import NetworkError, RobotsDisallowed, fetch_and_ingest
 from .listings.extract import ListingCandidate
 from .listings.match import match
 from .pacing import PacingError
@@ -40,7 +42,14 @@ def cmd_discover(a) -> int:
 def cmd_specs(a) -> int:
     rep = jobs.refresh_specs(a.source, limit=a.limit, dry_run=a.dry_run)
     _print(rep, True)
-    return 0 if not rep.get("blocked") else 2
+    return 2 if rep.get("blocked") or rep.get("paused_hosts") else 0
+
+
+def cmd_reparse(a) -> int:
+    """The source's saved captures through its parser again (SCR-042); 3 when the source has no saved capture to parse."""
+    rep = jobs.reparse(a.source, dry_run=a.dry_run)
+    _print(rep, True)
+    return 0 if rep["captures"] else 3
 
 
 def cmd_fetch(a) -> int:
@@ -50,6 +59,9 @@ def cmd_fetch(a) -> int:
     except (AccessDenied, RobotsDisallowed, PacingError, Blocked) as e:
         print(f"refused: {e}")
         return 2
+    except NetworkError as e:
+        print(f"no response: {e}")
+        return 2
     write_candidates([rec], a.out)
     print(f"{rec.component_id()}: {len(rec.fields)} fields, {len(rec.thrust_tables)} thrust tables, {len(rec.unmapped)} unmapped -> {a.out}" + (f"; notes: {'; '.join(rec.notes)}" if rec.notes else ""))
     return 0
@@ -58,7 +70,7 @@ def cmd_fetch(a) -> int:
 def cmd_listings(a) -> int:
     rep = jobs.refresh_listings(store=a.store, dry_run=a.dry_run, force=a.force)
     _print(rep, True)
-    return 0 if "error" not in rep else 3
+    return 3 if "error" in rep else 2 if rep.get("paused_hosts") else 0
 
 
 def cmd_fx(a) -> int:
@@ -126,6 +138,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--source", required=True, choices=sorted(REGISTRY))
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--dry-run", action="store_true")
+    p = sub.add_parser("reparse", help="parse the newest saved capture of every product page / PDF / .dat file of a source again, without the network, into a fresh candidates file")
+    p.add_argument("--source", required=True, choices=sorted(REGISTRY))
+    p.add_argument("--dry-run", action="store_true", help="list what would be parsed, write nothing")
     p = sub.add_parser("fetch", help="one URL → one candidate file (register, robots, pacing, capture, parse)")
     p.add_argument("--url", required=True)
     p.add_argument("--category", required=True)
@@ -167,7 +182,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:
     a = build_parser().parse_args(argv)
-    return {"discover": cmd_discover, "specs": cmd_specs, "fetch": cmd_fetch, "listings": cmd_listings, "fx": cmd_fx, "match": cmd_match,
+    return {"discover": cmd_discover, "specs": cmd_specs, "reparse": cmd_reparse, "fetch": cmd_fetch, "listings": cmd_listings, "fx": cmd_fx, "match": cmd_match,
             "status": cmd_status, "robots": cmd_robots, "sources": cmd_sources, "browser": cmd_browser}[a.cmd](a)
 
 

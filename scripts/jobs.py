@@ -3,17 +3,19 @@
     python scripts/jobs.py validation --once [--catalogue DIR] [--reports DIR]
     python scripts/jobs.py discover   --once [--source NAME] [--dry-run]
     python scripts/jobs.py specs      --once [--source NAME] [--dry-run]
+    python scripts/jobs.py reparse    --once [--source NAME] [--dry-run]
     python scripts/jobs.py listings   --once [--dry-run]
     python scripts/jobs.py fx         --once [--dry-run]
     python scripts/jobs.py backup     --once [--dry-run] [--target DIR] [--raw-dir DIR] [--keep N]
 
 Each job runs one pass and exits: the systemd timers in deploy/systemd/ are the schedule, there is no daemon mode,
-and `--once` on the command line says so. Exit codes: 0 done; 1 the job failed or a source was blocked (the message
-says why); 2 bad arguments; 3 the job's code is not in this checkout (`discover`, `specs`, `listings` and `fx` call
-`rotorforge_scrape.jobs`, SCR-019/SCR-030). Configuration comes from the environment (`.env` through the units'
-EnvironmentFile): DATABASE_URL, CATALOG_DIR, RAW_DIR, BACKUP_DIR and the scrape variables; command-line options
-override it. `discover` and `specs` without `--source` run every built adapter that has seeds (manufacturers and
-databases; stores are the `listings` job).
+and `--once` on the command line says so. `reparse` has no timer: it is run by hand after a parser fix and parses the
+saved captures again without the network (SCR-042). Exit codes: 0 done; 1 the job failed or a source was blocked (the
+message says why); 2 bad arguments; 3 the job's code is not in this checkout (`discover`, `specs`, `reparse`, `listings`
+and `fx` call `rotorforge_scrape.jobs`, SCR-019/SCR-030). Configuration comes from the environment (`.env` through the
+units' EnvironmentFile): DATABASE_URL, CATALOG_DIR, RAW_DIR, BACKUP_DIR and the scrape variables; command-line options
+override it. `discover`, `specs` and `reparse` without `--source` run every built adapter that has seeds (manufacturers
+and databases; stores are the `listings` job).
 
 Assumptions: the working directory is the checkout (the units set it; relative paths are resolved against it);
 `pg_dump` is on PATH when DATABASE_URL names Postgres (postgresql-client); `rsync` copies the raw captures when
@@ -42,9 +44,9 @@ if str(ROOT) not in sys.path:
     # when the venv's editable install predates one of them (its finder maps only the packages present at install time).
     sys.path.insert(0, str(ROOT))
 EXIT_OK, EXIT_FAILED, EXIT_NOT_BUILT = 0, 1, 3
-JOBS = ("validation", "discover", "specs", "listings", "fx", "backup")
+JOBS = ("validation", "discover", "specs", "reparse", "listings", "fx", "backup")
 SCRAPE_JOBS = {"listings": "refresh_listings", "fx": "refresh_fx"}
-SOURCE_JOBS = {"discover": "discover", "specs": "refresh_specs"}
+SOURCE_JOBS = {"discover": "discover", "specs": "refresh_specs", "reparse": "reparse"}
 DEFAULT_DATABASE_URL = "sqlite+aiosqlite:///./rotorforge.db"
 
 
@@ -116,10 +118,10 @@ def built_sources() -> list[str]:
 
 
 def job_sources(job: str, source: str | None, dry_run: bool) -> int:
-    """Run `discover(source=..)` or `refresh_specs(source=..)` once per source and print the results as a JSON list.
+    """Run `discover(source=..)`, `refresh_specs(source=..)` or `reparse(source=..)` once per source and print the results as a JSON list.
 
-    Exit 1 when any source reports a block or an error, so the timer shows as failed and the status report is read
-    (docs/ACQUISITION.md); a block never retries by itself.
+    Exit 1 when any source reports a block or an error (a URL not read, a request without a response, a parse failure),
+    so the timer shows as failed and the status report is read (docs/ACQUISITION.md); a block never retries by itself.
     """
     name = SOURCE_JOBS[job]
     try:
@@ -288,7 +290,7 @@ def build_parser() -> argparse.ArgumentParser:
     for job in SOURCE_JOBS:
         p = sub.add_parser(job, parents=[common], help=f"rotorforge_scrape.jobs.{SOURCE_JOBS[job]} once per built source (or --source)")
         p.add_argument("--source", default=None, help="one adapter name (default: every built adapter with seeds)")
-        p.add_argument("--dry-run", action="store_true", help="plan only, no fetches")
+        p.add_argument("--dry-run", action="store_true", help="plan only, write nothing" if job == "reparse" else "plan only, no fetches")
     for job in SCRAPE_JOBS:
         p = sub.add_parser(job, parents=[common], help=f"rotorforge_scrape.jobs.{SCRAPE_JOBS[job]} once")
         p.add_argument("--dry-run", action="store_true", help="plan only, no fetches")

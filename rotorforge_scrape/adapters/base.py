@@ -4,9 +4,11 @@ capture into candidate records or listing candidates. The framework (access, rob
 bypassed: an adapter never opens a socket itself."""
 from __future__ import annotations
 
+import html as htmllib
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from typing import Any
 from urllib.parse import urlsplit
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
@@ -14,6 +16,7 @@ from rotorforge_engine.catalog.ingest.fetch import ingest_capture
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from ..listings.shipping import ShippingRule
+from ..platforms import jsonld_products, opengraph
 
 # product-type / title keywords → catalogue category (shared default; adapters override `category_of` when the site is clearer)
 CATEGORY_KEYWORDS: tuple[tuple[str, str], ...] = (
@@ -35,6 +38,69 @@ def guess_category(*texts: str | None) -> str | None:
         if kw in blob:
             return cat
     return None
+
+
+# ------------------------------------------------------------------ naming a page from the page (SCR-040)
+_TITLE = re.compile(r"<title\b[^>]*>(.*?)</title>", re.S | re.I)
+_H1 = re.compile(r"<h1\b[^>]*>(.*?)</h1>", re.S | re.I)
+_TAG = re.compile(r"<[^>]+>")
+
+
+def page_text(value: Any) -> str | None:
+    """The visible text of an HTML fragment or a JSON-LD value (a string, a {"name": ...} object or a list of either): tags
+    dropped, entities decoded, whitespace collapsed; None when nothing is left."""
+    if isinstance(value, dict):
+        return page_text(value.get("name"))
+    if isinstance(value, list):
+        return page_text(" ".join(t for t in (page_text(v) for v in value) if t))
+    if not isinstance(value, str):
+        return None
+    text = re.sub(r"\s+", " ", htmllib.unescape(_TAG.sub(" ", value))).strip()
+    return text or None
+
+
+def _key(text: str | None) -> str:
+    return re.sub(r"[^a-z0-9]", "", (text or "").lower())
+
+
+def _types(obj: dict) -> list:
+    t = obj.get("@type")
+    return t if isinstance(t, list) else [t]
+
+
+def page_product(html: str, url: str) -> dict:
+    """The page's own JSON-LD Product: the one whose `url` or `@id` is the page, else the first Product, else the first
+    ProductGroup; {} when the page carries none."""
+    products = jsonld_products(html)
+    plain = [p for p in products if "Product" in _types(p)]
+    page = url.split("#")[0].rstrip("/")
+    for p in plain:
+        if any(isinstance(p.get(k), str) and p[k].split("#")[0].rstrip("/") == page for k in ("url", "@id")):
+            return p
+    return (plain or products or [{}])[0]
+
+
+def brand_names(value: Any) -> list[str]:
+    """The names a JSON-LD `brand` gives: a string, a Brand or Organization object, or a list of them."""
+    if isinstance(value, list):
+        return [n for v in value for n in brand_names(v)]
+    name = page_text(value)
+    return [name] if name else []
+
+
+def same_brand(a: str, b: str) -> bool:
+    """The same name with case, spacing and punctuation aside ('KDE Direct' and 'KDEDirect', 'T-Motor' and 'TMOTOR'); nothing looser."""
+    return bool(_key(a)) and _key(a) == _key(b)
+
+
+def _named_by(value: str, given: Iterable[tuple[str, str | None]]) -> str:
+    """The field whose text holds the value (case, spacing and punctuation aside), in the order given; the first field given
+    when the adapter rewrote the value beyond a substring (a category key, a normalised part code)."""
+    present = [(f, t) for f, t in given if t]
+    for f, t in present:
+        if _key(value) and _key(value) in _key(t):
+            return f
+    return present[0][0] if present else "URL"
 
 
 @dataclass
@@ -80,6 +146,47 @@ class SourceAdapter:
     def pager(self, html: str, url: str, page_index: int) -> str | None:
         """Next category page for browser pagination (SCR-011); None = single page."""
         return None
+
+    def name_from_page(self, html: str, url: str) -> dict:
+        """The category and MPN a fetched product page states about itself (SCR-040), for a record whose frontier entry lacks one.
+
+        Reads the page's JSON-LD Product (name, sku, mpn, brand, category), then `og:title`, `<title>` and the first `<h1>`, and
+        hands each title in that order, with the JSON-LD category, the JSON-LD mpn (else sku) and the URL's last path segment,
+        to this adapter's own `category_of(url, product_type, title)` and `mpn_of(title, sku, handle)`: the first title that
+        names a value names it. Returns {"title", "category", "mpn", "named_by", "held"}: a value nothing names stays None,
+        `named_by` says which page field holds each value found, and the title is the one that named the part. A JSON-LD brand
+        that is not this adapter's `brand` names nothing and puts the reason in `held`: another maker's page is never guessed
+        into this one's catalogue. Assumes the HTML is the page itself; the adapter's naming rules are the only rules."""
+        ld = page_product(html, url)
+        if self.brand:
+            other = next((b for b in brand_names(ld.get("brand")) if not same_brand(b, self.brand)), None)
+            if other:
+                return {"title": page_text(ld.get("name")), "category": None, "mpn": None, "named_by": {},
+                        "held": f"the page's JSON-LD brand {other!r} is not {self.brand!r}; capture saved, a human names the part"}
+        product_type = page_text(ld.get("category"))
+        part_field, part_no = next(((f, v) for f, v in (("JSON-LD Product mpn", page_text(ld.get("mpn"))), ("JSON-LD Product sku", page_text(ld.get("sku")))) if v),
+                                   ("JSON-LD Product sku", None))
+        handle = urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1] or None
+        title_tag, h1 = _TITLE.search(html), _H1.search(html)
+        titles: list[tuple[str, str | None]] = [
+            (f, t) for f, t in (("JSON-LD Product name", page_text(ld.get("name"))), ("Open Graph title", page_text(opengraph(html).get("og:title"))),
+                                ("page title", page_text(title_tag.group(1)) if title_tag else None), ("first heading", page_text(h1.group(1)) if h1 else None)) if t]
+        category = mpn = title = None
+        named_by: dict[str, str] = {}
+        for field_name, text in titles or [("URL", None)]:
+            if category is None:
+                category = self.category_of(url, product_type, text)
+                if category:
+                    named_by["category"] = _named_by(category, ((field_name, text), ("JSON-LD Product category", product_type), ("URL", url)))
+                    title = title or text
+            if mpn is None:
+                mpn = self.mpn_of(text, part_no, handle)
+                if mpn:
+                    named_by["mpn"] = _named_by(mpn, ((field_name, text), (part_field, part_no), ("URL", handle)))
+                    title = title or text
+            if category and mpn:
+                break
+        return {"title": title or (titles[0][1] if titles else None), "category": category, "mpn": mpn, "named_by": named_by, "held": None}
 
     def parse_specs(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None) -> CandidateRecord:
         """A capture → one candidate record through the engine's parsers (HTML tables, PDF, .dat)."""
