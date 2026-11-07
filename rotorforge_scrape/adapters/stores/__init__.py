@@ -35,7 +35,7 @@ READYMADERC = register(SourceAdapter(
                                "stopped and flagged, never fought; the owner asks the store or decides (GAT-014)"))
 
 for key, host, publisher, cost, note in (
-    ("amazon", "amazon.com", "Amazon", CostClass.PAID_DATA, "terms prohibit automation; Product Advertising API or Keepa (paid), never a browser (docs/18 GAT-009)"),
+    ("amazon", "amazon.com", "Amazon", CostClass.PAID_DATA, "terms prohibit automation; Keepa API (paid; Amazon retired its PA-API 5 in 2026), never a browser (docs/18 GAT-009)"),
     ("aliexpress", "aliexpress.com", "AliExpress", CostClass.ACCOUNT_REQUIRED, "Affiliate API behind the owner's open-platform app; listings labelled by ships_from (docs/18 GAT-010)"),
 ):
     register(SourceAdapter(name=key, hosts=(host,), publisher=publisher, kind="store", publisher_class=PublisherClass.UNSOURCED, platform="custom", licence=Licence.UNKNOWN,

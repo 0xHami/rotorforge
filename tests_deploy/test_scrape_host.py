@@ -76,7 +76,7 @@ def test_scrape_cli_status_runs_on_this_checkout() -> None:
 
 def test_gated_status_runs_on_this_checkout() -> None:
     """The gates command the README names (`python -m rotorforge_scrape.gated status`) exists today and runs without any secret."""
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("ECALC_", "KEEPA_", "AMAZON_", "ALIEXPRESS_", "ANTHROPIC_"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("ECALC_", "KEEPA_", "ALIEXPRESS_", "ANTHROPIC_"))}
     cp = run([sys.executable, "-m", "rotorforge_scrape.gated", "status"], env=env, check=True)
     assert "gates open" in cp.stdout
 

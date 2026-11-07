@@ -90,7 +90,7 @@ population, chosen so the reference aircraft can be built from real parts first:
 7. Autonomy: NVIDIA Jetson Orin Nano/NX datasheets, Arducam global-shutter cameras, Benewake rangefinders, Matek/Holybro optical flow.
 8. Ground kit and fleet: RadioMaster handsets, Skyzone/DJI goggles, monitors, chargers (6S/12S/14S classes).
 9. eCalc pass for Rm/Io on every motor above — **gated** on the owner's membership (docs/18 GAT-007); targeted lists only, never the whole database.
-10. Bench databases: miniquadtestbench for 5-inch motors — **gated** on permission (docs/18 GAT-012); Tyto dropped 2026-11-06 (docs/18 §18.3.5); APC .dat for every APC prop (open).
+10. Bench databases: miniquadtestbench for 5-inch motors (not gated; reader SCR-038); Tyto dropped 2026-11-06 (docs/18 §18.3.5); APC .dat for every APC prop (open).
 
 ## 6.6 First live run (CAT-011, 2026-10-10)
 

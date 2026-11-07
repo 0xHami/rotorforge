@@ -1,4 +1,7 @@
-"""Gated sources (docs/18_GATED_SOURCES.md): what Rotorforge cannot fetch until the owner buys, registers or asks.
+"""Gated sources (docs/18_GATED_SOURCES.md): what Rotorforge cannot fetch until the owner buys or registers.
+
+A site whose terms are merely silent is not gated: it is read at the robots pacing (docs/17 §17.3, owner's ruling
+2026-11-06). Only money, keys and reviewed registrations belong here.
 
 Each `GatedSource` records what the source gives the catalogue, what gates it, which environment variables open the
 gate on a machine, the steps only the owner can take, and the checklist items that wait on it. `status()` says which
@@ -92,23 +95,8 @@ REGISTRY: tuple[GatedSource, ...] = (
         notes="The LLM never enters the engine; it only transcribes a picture of numbers into numbers, with a wider uncertainty band.",
     ),
     GatedSource(
-        key="amazon_paapi", name="Amazon Product Advertising API 5.0 (retired by Amazon; the successor is the Creators API)", module="amazon",
-        gives="US prices, stock and seller counts for listings on amazon.com (listing layer only, never specs)",
-        gate="affiliate_api", cost_class="paid_data", licence="commercial_ok",
-        plan="nothing to buy and nothing to register for: Amazon deprecated PA-API 5 (its calls answer HTTP 403 'Product Advertising API is "
-             "deprecated', read 2026-11-06) and the successor Creators API requires an Associates account with at least 10 qualifying sales in "
-             "the past 30 days, which Rotorforge does not make; KEEPA_API_KEY is the Amazon route and this placeholder stays only as the "
-             "record of the retired route and its three variables",
-        env_vars=("AMAZON_PAAPI_ACCESS_KEY", "AMAZON_PAAPI_SECRET_KEY", "AMAZON_PARTNER_TAG"),
-        manual_steps=("Do not register: use Keepa (docs/18 §18.3.3) and leave these three variables unset.",
-                      "If Associates is ever preferred, a Creators API module (OAuth 2.0, new credentials) is a new SCR item; these variables belong to the retired API.",
-                      "Never point a browser fetcher at amazon.com: their conditions of use prohibit it (access register row)."),
-        blocked_items=("SCR-024",),
-        notes="PA-API 5's rate limit was tied to revenue; the Creators API's limits are unread because the route is not taken.",
-    ),
-    GatedSource(
-        key="keepa", name="Keepa product data API (Amazon prices without the Associates sales rule)", module="amazon",
-        gives="current and historical Amazon prices and availability by ASIN, as the paid fallback for the listing layer",
+        key="keepa", name="Keepa product data API (the Amazon listing route; Amazon retired its own PA-API 5 in 2026)", module="amazon",
+        gives="current and historical Amazon prices and availability by ASIN for the listing layer (never specs; never a browser at amazon.com)",
         gate="api_key", cost_class="paid_api", licence="commercial_ok",
         plan="a Keepa API subscription (sold as tokens per minute; the smallest plan covers a nightly refresh of a few thousand ASINs)",
         env_vars=("KEEPA_API_KEY",),
@@ -128,18 +116,6 @@ REGISTRY: tuple[GatedSource, ...] = (
                       "Export the three variables on the acquisition machine.",
                       "The API only returns affiliate-eligible items; items outside it stay 'unpriced' rather than being guessed."),
         blocked_items=("SCR-024",),
-    ),
-    GatedSource(
-        key="mqtb", name="miniquadtestbench (permission for bulk use)", module="mqtb",
-        gives="independent thrust-stand tests of small FPV motors, the missing small-propeller leg of the PHY-002 validation",
-        gate="permission", cost_class="free", licence="unknown",
-        plan="nothing to buy: written permission from the site owner for bulk reading, recorded as the access register override; "
-             "robots.txt asks for a 10 second crawl delay, which the fetcher honours",
-        env_vars=("ROTORFORGE_MQTB_PERMISSION",),
-        manual_steps=("Email the site owner (contact on miniquadtestbench.com) describing Rotorforge and asking for permission to read the test pages nightly.",
-                      "Record the answer in catalog_data/access_register.json as the override on miniquadtestbench.com (by, date, reason).",
-                      "Export ROTORFORGE_MQTB_PERMISSION='<date and reference of the permission>' on the acquisition machine."),
-        blocked_items=("SCR-016", "CAT-015"),
     ),
 )
 

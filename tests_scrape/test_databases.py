@@ -10,14 +10,16 @@ from datetime import UTC, date, datetime
 
 import pytest
 
+from rotorforge_engine.catalog.access import AccessDenied
 from rotorforge_engine.catalog.ingest.base import RawCapture, read_candidates
 from rotorforge_engine.schema.components import parse_component
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 from rotorforge_scrape import jobs
 from rotorforge_scrape.access import Register
 from rotorforge_scrape.adapters import REGISTRY, adapter_for_url, adapters, host_class_of
-from rotorforge_scrape.adapters.databases import ARDUPILOT, BETAFLIGHT, PX4, UIUC
+from rotorforge_scrape.adapters.databases import ARDUPILOT, BETAFLIGHT, MQTB, PX4, UIUC
 from rotorforge_scrape.adapters.databases.betaflight import LISTING
+from rotorforge_scrape.adapters.databases.mqtb import READER_GAP, fetch_motor_tests
 from rotorforge_scrape.adapters.databases.uiuc import PARSER_GAP, VOLUME_PAGES
 from rotorforge_scrape.frontier import Frontier
 from rotorforge_scrape.robots import RobotsCache
@@ -51,6 +53,16 @@ def robots() -> dict[str, str]:
     return {"ardupilot.org": fixture_text("ardupilot.org", "robots.txt"), "docs.px4.io": fixture_text("docs.px4.io", "robots.txt")}
 
 
+def test_mqtb_is_ungated_and_stops_at_its_reader_gap(tmp_path, monkeypatch):
+    """miniquadtestbench (terms silent, robots crawl-delay 10) needs no permission: the register lets the read through and the placeholder names SCR-038."""
+    with pytest.raises(NotImplementedError, match="SCR-038"):
+        fetch_motor_tests(tmp_path / "m.json")
+    assert "SCR-038" in READER_GAP
+    monkeypatch.setattr("rotorforge_scrape.adapters.databases.mqtb.check_access", lambda url: (_ for _ in ()).throw(AccessDenied("terms unknown")))
+    with pytest.raises(AccessDenied):
+        fetch_motor_tests(tmp_path / "m.json")
+
+
 def test_registry_lists_the_free_database_adapters_and_keeps_the_gated_placeholders():
     assert {"ardupilot_hw", "px4_hw", "betaflight_targets", "uiuc", "ecalc", "mqtb"} <= set(REGISTRY) and "tyto" not in REGISTRY  # Tyto dropped 2026-11-06
     for a in (ARDUPILOT, PX4, BETAFLIGHT):
@@ -58,10 +70,12 @@ def test_registry_lists_the_free_database_adapters_and_keeps_the_gated_placehold
     assert ARDUPILOT.route is AccessRoute.HTTP and PX4.route is AccessRoute.HTTP and BETAFLIGHT.route is AccessRoute.API and BETAFLIGHT.seeds == (LISTING,)
     assert ARDUPILOT.seeds == (AP_INDEX,) and PX4.seeds == (PX_INDEX,) and ARDUPILOT.platform == PX4.platform == "docs"
     assert UIUC.kind == "database" and UIUC.publisher_class is PublisherClass.PRO_DATABASE and UIUC.status == "placeholder" and UIUC.seeds == ()
-    for key, cost in (("ecalc", "membership"), ("mqtb", "free")):
-        g = REGISTRY[key]
-        assert g.status == "gated" and g.seeds == () and g.kind == "database" and g.extra["cost"] == cost and g.extra["gated_module"] == f"rotorforge_scrape.gated.{key}"
-    assert REGISTRY["ecalc"].licence is Licence.PRIVATE_USE and REGISTRY["mqtb"].licence is Licence.UNKNOWN
+    g = REGISTRY["ecalc"]
+    assert g.status == "gated" and g.seeds == () and g.kind == "database" and g.extra["cost"] == "membership" and g.extra["gated_module"] == "rotorforge_scrape.gated.ecalc"
+    assert g.licence is Licence.PRIVATE_USE
+    # miniquadtestbench is ungated (owner's ruling 2026-11-06): a free placeholder at the robots crawl delay until its reader exists (SCR-038)
+    assert MQTB.kind == "database" and MQTB.status == "placeholder" and MQTB.seeds == () and MQTB.route is AccessRoute.HTTP and MQTB.licence is Licence.UNKNOWN
+    assert MQTB.extra["cost"] == "free" and MQTB.extra["crawl_delay_s"] == 10.0 and "gated_module" not in MQTB.extra
     assert all(a.describe()["status"] in ("built", "placeholder", "gated") for a in adapters(kind="database"))
     assert host_class_of("api.github.com") == host_class_of("docs.px4.io") == host_class_of("m-selig.ae.illinois.edu") == "database"
     # every built host has a register row that permits it; the GitHub API row is api_only, which the register allows

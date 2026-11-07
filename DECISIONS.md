@@ -368,3 +368,10 @@ engine is built from. Every entry here was decided in conversation with Hamed Ko
   validated on manufacturer tables. The registry entry, the placeholder module, the register row and the `TYTO_USER` /
   `TYTO_PASSWORD` variables are removed; docs/18 §18.3.5 keeps the record. The components-database shopping list is two
   accounts: the Anthropic console and eCalc.
+- 2026-11-06, the owner's corrections of docs/18: **a silent site is not a permission gate.** docs/17 §17.3 never required
+  asking a publisher whose terms are silent; the permission emails written into docs/18 for Tyto and miniquadtestbench were
+  Rotorforge's own invention and are struck. `silent` means: read at the robots pacing inside the daily budget, nobody is
+  asked (§17.3 now says so). miniquadtestbench is therefore an ungated free placeholder whose reader is ordinary work
+  (SCR-038). **Nothing asks for a retired API:** the `amazon_paapi` registry entry (PA-API 5, retired by Amazon) and its
+  three variables are removed; Keepa is the Amazon listing route. The gated registry holds four keys: `anthropic_api` and
+  `ecalc` for the components database, `keepa` and `aliexpress` for prices.

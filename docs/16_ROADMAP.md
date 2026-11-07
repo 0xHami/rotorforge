@@ -46,4 +46,4 @@ Follow-ups the simulator surfaced (next engine or SIT round): the companion's `M
 - Re-run the acceptance set after any physics or policy change.
 - Never let a fixture value into `catalog_data/`.
 - Never fetch a source whose access register row is `unknown`; never leave a paid source unflagged (17). The ingest CLI enforces the first half (CAT-024).
-- Gated sources (docs/18) are opened by the owner, in the order 18 §18.5; each opening turns a GAT item into ordinary engineering items (SCR-017, CAT-012, SCR-024, SCR-016).
+- Gated sources (docs/18) are opened by the owner, in the order 18 §18.5; each opening turns a GAT item into ordinary engineering items (SCR-017, CAT-012, SCR-024).
