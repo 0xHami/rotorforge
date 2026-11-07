@@ -90,18 +90,19 @@ REGISTRY: tuple[GatedSource, ...] = (
         notes="The LLM never enters the engine; it only transcribes a picture of numbers into numbers, with a wider uncertainty band.",
     ),
     GatedSource(
-        key="amazon_paapi", name="Amazon Product Advertising API 5.0", module="amazon",
+        key="amazon_paapi", name="Amazon Product Advertising API 5.0 (retired by Amazon; the successor is the Creators API)", module="amazon",
         gives="US prices, stock and seller counts for listings on amazon.com (listing layer only, never specs)",
         gate="affiliate_api", cost_class="paid_data", licence="commercial_ok",
-        plan="an Amazon Associates account; PA-API access is granted after the account has qualifying sales (Amazon's current rule is "
-             "printed on the Associates help page), and it is revoked after 30 days without sales, so KEEPA_API_KEY is the fallback route",
+        plan="nothing to buy and nothing to register for: Amazon deprecated PA-API 5 (its calls answer HTTP 403 'Product Advertising API is "
+             "deprecated', read 2026-11-06) and the successor Creators API requires an Associates account with at least 10 qualifying sales in "
+             "the past 30 days, which Rotorforge does not make; KEEPA_API_KEY is the Amazon route and this placeholder stays only as the "
+             "record of the retired route and its three variables",
         env_vars=("AMAZON_PAAPI_ACCESS_KEY", "AMAZON_PAAPI_SECRET_KEY", "AMAZON_PARTNER_TAG"),
-        manual_steps=("Register at affiliate-program.amazon.com for the US store; keep the partner tag.",
-                      "Make the qualifying sales (or decide to use Keepa instead) and request PA-API credentials in the Associates Central tools menu.",
-                      "Export the three variables on the acquisition machine.",
+        manual_steps=("Do not register: use Keepa (docs/18 §18.3.3) and leave these three variables unset.",
+                      "If Associates is ever preferred, a Creators API module (OAuth 2.0, new credentials) is a new SCR item; these variables belong to the retired API.",
                       "Never point a browser fetcher at amazon.com: their conditions of use prohibit it (access register row)."),
         blocked_items=("SCR-024",),
-        notes="Rate limit is tied to revenue (one request per second at the start).",
+        notes="PA-API 5's rate limit was tied to revenue; the Creators API's limits are unread because the route is not taken.",
     ),
     GatedSource(
         key="keepa", name="Keepa product data API (Amazon prices without the Associates sales rule)", module="amazon",

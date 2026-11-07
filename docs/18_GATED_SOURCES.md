@@ -1,7 +1,9 @@
 # 18 — Gated sources: what Rotorforge cannot reach until the owner acts
 
 **Status:** groundwork built and tested (register, placeholders, pure helpers, status command); every fetch
-behind a gate is **waiting on the owner**. Checklist prefix `GAT`. Code: `rotorforge_scrape/gated/`.
+behind a gate is **waiting on the owner**. §18.2 is the owner's shopping list: which sources feed the components
+database and which feed prices only, whether each needs an account, the exact plan to buy and the price read from
+the publisher's page on 2026-11-06. Checklist prefix `GAT`. Code: `rotorforge_scrape/gated/`.
 Tests: `tests_scrape/test_gated.py` (no network, no secrets). Register of all sources: `docs/SOURCES.md`.
 Rules: `docs/17_ACQUISITION.md` §17.3 (terms and robots), §17.10 (paid sources are fine, flag them).
 
@@ -9,8 +11,8 @@ Rules: `docs/17_ACQUISITION.md` §17.3 (terms and robots), §17.10 (paid sources
 
 Some catalogue sources cannot be read by the acquisition layer as it stands. They sit behind a paid
 membership (eCalc), an API key with billing (Anthropic, Keepa), an affiliate programme reviewed by hand
-(Amazon Associates, AliExpress Portals), an account whose terms nobody has read yet (Tyto Robotics), or a
-courtesy permission (miniquadtestbench). The rules of docs/17 make these one-way doors: the code cannot
+(AliExpress Portals; Amazon Associates, whose API Rotorforge targeted was retired by Amazon in 2026), an account
+whose terms nobody has read yet (Tyto Robotics), or a courtesy permission (miniquadtestbench). The rules of docs/17 make these one-way doors: the code cannot
 open them, only the owner can, by paying, registering or asking.
 
 This doc lays the groundwork so that the day a gate opens the remaining work is a known, bounded item:
@@ -34,20 +36,47 @@ the day it was read it is quoted below with the date, and it must be re-read at 
 **The order of the round:** docs 00 to 17 are being completed first; the items here are picked up after,
 when the owner has opened the gates (`docs/16_ROADMAP.md`, milestone 3).
 
-## 18.2 The table
+## 18.2 What to get: the sources by what they feed
 
-| key | source | gives the catalogue | gate | what the owner buys or does | env vars | items waiting |
-|---|---|---|---|---|---|---|
-| `ecalc` | eCalc xcopterCalc database | motor KV, Io, Rm, mass, limits for "over 15,000 predefined components"; battery data; an independent prediction to cross-check our fallback | paid **membership** | **xcopterCalc for multicopters, 12 months** on the owner's account (ecalc.ch/calcmember/signup.php; $11.49 w/o VAT read 2026-10-10); targeted reads only ("extensive use" clause); commercial contract before any public Rotorforge | `ECALC_USER`, `ECALC_PASSWORD` | CAT-013, PHY-004 (the reader itself, SCR-017, is built: `ecalc.read_motor_database` on the browser interface, tested on a fake calculator page) |
-| `anthropic_vision` | Anthropic API, vision | thrust tables and spec blocks published only as images (T-Motor uav-en pages, most FPV motor pages) | **api_key**, pay as you go | API key with billing at console.anthropic.com; no subscription tier | `ANTHROPIC_API_KEY` (optional `ROTORFORGE_VISION_MODEL`) | CAT-012 (and the image half of SCR-013) |
-| `amazon_paapi` | Amazon Product Advertising API 5.0 | US prices, stock, offer counts, ratings by ASIN (listing layer only) | **affiliate_api** with a sales rule | Associates account with qualifying sales, then PA-API credentials | `AMAZON_PAAPI_ACCESS_KEY`, `AMAZON_PAAPI_SECRET_KEY`, `AMAZON_PARTNER_TAG` | SCR-024 |
-| `keepa` | Keepa product API | the same Amazon data, paid, no sales rule (**recommended route**) | **api_key**, paid monthly | Keepa API plan, smallest tier (tokens per minute) | `KEEPA_API_KEY` | SCR-024 |
-| `aliexpress` | AliExpress Affiliate API | prices, ships-to-US, ratings of AliExpress listings | **affiliate_api**, reviewed by hand | Portals affiliate account + an app on open.aliexpress.com | `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET`, `ALIEXPRESS_TRACKING_ID` | SCR-024 |
-| `tyto` | Tyto Robotics database | measured thrust-stand tests of motor + propeller pairs | **account**; terms silent (read 2026-10-10) | free account; ask Tyto before bulk reading; record the answer as the register override | `TYTO_USER`, `TYTO_PASSWORD` | SCR-016, CAT-015 |
-| `mqtb` | miniquadtestbench | independent small-motor tests: the small-propeller leg of PHY-002 | **permission** | email the site owner; record the answer as the register override | `ROTORFORGE_MQTB_PERMISSION` | SCR-016, CAT-015 |
+Two layers, read apart. The **components database** is the specifications and measured tests the engine picks
+parts from. The **listing layer** is prices, stock and "ships to the US"; it never adds a part. The registry has
+seven keys but they are not seven accounts: Amazon appears twice (two routes to the same data, one of them retired
+by Amazon), and miniquadtestbench is a permission with no account behind it. Every price below is what the
+publisher's own page showed on 2026-11-06 and is re-read at purchase (18.1, cost rule). Keepa is the one exception:
+its price page is JavaScript-only and refused a plain read, so its figure comes from two third-party pages and is
+marked so.
 
-Not a gate but an owner confirmation: **KDE Direct** (GAT-013 below). Not a module but an owner decision per
-store: the **US FPV stores whose terms prohibit crawling** (GAT-014, §18.3.8).
+### 18.2.1 The shopping list
+
+| | Accounts to create | Money | Emails, no account |
+|---|---|---|---|
+| **Components database** (now) | **3**: Anthropic console, eCalc, Tyto Robotics | eCalc $11.49 for 12 months; Anthropic pay as you go, about $5 for the whole T-Motor image sweep plus whatever Mode 3 is used for; Tyto free | miniquadtestbench, KDE Direct, up to ten manufacturers (GAT-014) |
+| **Listing layer** (when prices are wanted) | **2**: Keepa, AliExpress affiliate (one registration plus an app under it) | Keepa from 49 euro a month for the smallest plan (third-party reading); AliExpress free | six US stores (GAT-014) |
+| **Never** | an Amazon Associates account for PA-API 5: Amazon retired the API (18.3.3) | | |
+
+### 18.2.2 Components database: specifications and measured tests
+
+| key | source | what it adds to the catalogue | account | what to buy or do | price, as read on 2026-11-06 | env vars | items waiting |
+|---|---|---|---|---|---|---|---|
+| `anthropic_vision` | Anthropic API, vision | thrust tables and spec blocks published only as images (T-Motor uav-en pages, most FPV motor pages); the same key runs Mode 3 and the explanations (docs/09) | **yes**: an organisation with billing at console.anthropic.com | an API key; pay as you go, no plan, subscription tier or minimum | Claude Sonnet 5.5, the default `ROTORFORGE_VISION_MODEL`: $2 per million input tokens, $10 per million output tokens; a 1000 x 1000 px table image is 1,296 visual tokens, so one transcription is about 1.5 cents, the validation run of ten images under 25 cents and a 300-image T-Motor sweep about $5 (18.3.2) | `ANTHROPIC_API_KEY`, optional `ROTORFORGE_VISION_MODEL` | CAT-012 (and the image half of SCR-013) |
+| `ecalc` | eCalc xcopterCalc database | motor KV, Io, Rm, mass and limits for "over 15,000 predefined components", figures manufacturers rarely publish in full; battery data; an independent prediction to cross-check our fallback | **yes**: an ecalc.ch account | the membership *xcopterCalc for multicopters*, 12 months; the *eCalc RC Bundle* is not needed; private use only, targeted reads only (18.3.1) | **$11.49 for 12 months** (reference $11.99) or $5.99 for one month, US$ without VAT; unchanged since the 2026-10-10 read | `ECALC_USER`, `ECALC_PASSWORD` | CAT-013, PHY-004 (the reader itself, SCR-017, is built) |
+| `tyto` | Tyto Robotics database | measured thrust-stand tests of motor and propeller pairs: 1,518 tested systems over 121 motors, 191 propellers and 55 ESCs on 2026-11-06 | **yes**: a free account at database.tytorobotics.com | nothing to buy; one email asking permission for nightly reads, recorded as the register override | **free**: the database site names no price, plan or membership | `TYTO_USER`, `TYTO_PASSWORD` | SCR-016, CAT-015 |
+| `mqtb` | miniquadtestbench | independent small-motor tests: the 3 to 7 inch leg of the PHY-002 validation, not catalogue parts | no | one email asking permission; recorded as the register override | **free** | `ROTORFORGE_MQTB_PERMISSION` | SCR-016, CAT-015 |
+
+Not gates, but the same layer and also free: the **KDE Direct** confirmation email (GAT-013) and the **manufacturer
+permissions** of GAT-014 (18.3.8). Those are the manufacturers' own spec pages, the reliable source of rule 3, and the
+largest gain in breadth.
+
+### 18.2.3 Listing layer: prices, stock, ships to the US
+
+| key | source | what it adds | account | what to buy or do | price, as read on 2026-11-06 | env vars | items waiting |
+|---|---|---|---|---|---|---|---|
+| `keepa` | Keepa product API | Amazon US prices, stock and offer counts by ASIN, without Amazon's sales rule: **the Amazon route** | **yes**: a Keepa account | the smallest API plan, 20 tokens per minute (one token per product; a nightly refresh of 2,000 ASINs is 2,000 tokens against 28,800 a day) | **49 euro a month** for 20 tokens per minute, then 129 euro for 60 and 459 euro for 250; **third-party figures** (RevenueGeeks, updated 2026-07-22; Profit Hawk, 2026) because keepa.com's price page is JavaScript-only and refused a plain read; billed monthly in advance, cancel any time (Keepa's API documentation); re-read on keepa.com at purchase | `KEEPA_API_KEY` | SCR-024 (Amazon half) |
+| `amazon_paapi` | Amazon Product Advertising API 5.0 | the same Amazon data through an Associates account | would be: an Amazon Associates account | **nothing: do not register for this.** Amazon has deprecated PA-API 5; calls answer HTTP 403 "Product Advertising API is deprecated". The successor, the Creators API, needs an Associates account with "at least 10 qualifying sales within the past 30 days" and new OAuth 2.0 credentials; the placeholder module targets the retired API and stays only as the record of the route (18.3.3) | free, but gated by referral sales Rotorforge does not make | `AMAZON_PAAPI_ACCESS_KEY`, `AMAZON_PAAPI_SECRET_KEY`, `AMAZON_PARTNER_TAG` | SCR-024 (served by Keepa instead) |
+| `aliexpress` | AliExpress Affiliate API | prices, ships-to-US flags and ratings of AliExpress listings | **yes**: one affiliate registration at portals.aliexpress.com plus an app under it on open.aliexpress.com | nothing to buy; the app is reviewed by hand (one to three business days per third-party guides; the official getting-started page is JavaScript-only and names no fee) | **free** | `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET`, `ALIEXPRESS_TRACKING_ID` | SCR-024 (AliExpress half) |
+
+Also in this layer, free and without an account: the **store permissions** of GAT-014 (18.3.8). Until any of these
+opens, every part outside KDE Direct's own store reads "unpriced", never a guess (rule 7).
 
 ## 18.3 Per source: facts read, what to buy, steps, what it unblocks
 
@@ -60,8 +89,8 @@ Course/Lab", "quote on request", at `https://www.ecalc.ch/calcmember/professiona
 restricted with a "20 % random database", useless for a catalogue. The database has no export and no API;
 it is visible one part at a time inside the calculator.
 
-The sign-up page (read 2026-10-10, prices "in US$ (w/o VAT)", re-read at purchase) sells the calculators
-one by one or as a bundle: **xcopterCalc for multicopters** 12 months $11.49 (reference $11.99), 1 month
+The sign-up page (read 2026-10-10, re-read 2026-11-06 with no change, prices "in US$ (w/o VAT)", re-read again
+at purchase) sells the calculators one by one or as a bundle: **xcopterCalc for multicopters** 12 months $11.49 (reference $11.99), 1 month
 $5.99; **eCalc RC Bundle** (all calculators) 12 months $19.45, 1 month $9.95. It promises "access to the
 full and most comprehensive component database". Its conditions: "Your membership is for personal use
 only"; "Your membership does NOT renew automatically"; **"Any misuse or extensive use will result in
@@ -115,10 +144,15 @@ CAT-012 demands a validation run before the route is used: transcribe pictures o
 parsed PDF or HTML, and show agreement.
 
 **What to buy.** Anthropic API access, pay as you go: `console.anthropic.com` → organisation with billing →
-API key. No subscription tier is needed. Default model `claude-sonnet-5-5`; `ROTORFORGE_VISION_MODEL`
-pins another. Cost is per image plus about a thousand output tokens; the validation run on three to ten
-images is cents, a full T-Motor FPV sweep of a few hundred images is a few dollars (order of magnitude from
-the public per-token prices, not a quote). The same key serves the Mode 3 intake and the explanations
+API key. No subscription tier, plan or minimum spend. Default model `claude-sonnet-5-5`; `ROTORFORGE_VISION_MODEL`
+pins another. Prices read 2026-11-06 on platform.claude.com/docs/en/about-claude/pricing: Claude Sonnet 5.5
+$2 per million input tokens and $10 per million output tokens; Claude Opus 5.5 $4 and $20; Claude Haiku 5.5
+$0.10 and $0.50. An image costs ⌈width / 28⌉ × ⌈height / 28⌉ visual tokens (vision page, same date): 1,296 for
+1000 x 1000 px, at most 4,784 on Sonnet 5.5, whose long edge is capped at 2,576 px. One table transcription is
+therefore roughly 1,300 to 1,800 image tokens, a few hundred prompt tokens and about a thousand output tokens:
+about 1.5 cents on Sonnet 5.5. The validation run (three to ten images) is under 25 cents; a full T-Motor FPV
+sweep of 300 images is about $5. These are estimates from the published per-token prices, not a quote; the
+console shows the actual spend. The same key serves the Mode 3 intake and the explanations
 (`docs/09_LLM_LAYER.md`); that is a feature, not a source, and is listed there.
 
 **Steps (owner).**
@@ -135,26 +169,34 @@ the public per-token prices, not a quote). The same key serves the Mode 3 intake
 ### 18.3.3 Amazon (`amazon_paapi`, `keepa`)
 
 Facts. amazon.com's conditions of use prohibit automated access, so the access register holds the host at
-`prohibits_automation` and no browser is ever pointed at it; the API is the only route (17 §17.3). From
-Amazon's PA-API 5.0 documentation (webservices.amazon.com/paapi5/documentation, read 2026-10-10): the
-Associates account must be approved and have qualifying referral sales before it can register for the API;
-access is cut after 30 consecutive days without qualified sales and restored within two days of referred
-orders shipping; the rate starts at one request per second and grows with revenue. Third-party pages cite
-"three qualifying sales in 180 days" for the account review; that figure is not on an Amazon page. One
-plugin vendor claims PA-API 5.0 is being deprecated in favour of a "Creators API" with a ten-sales-in-30-days
-rule; unverified, check Associates Central before building on PA-API.
+`prohibits_automation` and no browser is ever pointed at it; an API is the only route (17 §17.3).
 
-**Recommended: Keepa.** A paid product-data API without the sales rule. Plans are sold by tokens per
-minute (keepa.com/api-docs/plans-tokens.html); a product lookup costs one token per ASIN plus six per
-offers page. A third-party guide quoted the 20-tokens-per-minute plan at €49 per month on 2026-07-22;
-re-read on keepa.com at purchase. A nightly refresh of two thousand ASINs costs 2,000 to 14,000 tokens, well
-inside the smallest plan (20 per minute is about 28,800 a day).
+**PA-API 5.0 is retired (read 2026-11-06).** webservices.amazon.com/paapi5/documentation now redirects to
+affiliate-program.amazon.com/creatorsapi/docs/en-us/paapiv5-deprecation, which says: "The Amazon Product
+Advertising API 5.0 (PA-API 5) has been deprecated and is being replaced by the Creators API" and "Applications
+that continue to call PA-API 5 receive an HTTP 403 Forbidden response with an AccessDeniedException: Product
+Advertising API is deprecated." The plugin vendor's claim recorded on 2026-10-10 was right. The successor's
+prerequisites (Creators API introduction, same date): enrolment in Associates for the marketplace, "at least 10
+qualifying sales within the past 30 days to access the PA API through the Creators API", registration through
+Associates Central, and new credentials (OAuth 2.0; PA-API keys do not carry over). No fee is stated. Rotorforge
+makes no referral sales, so this route is closed in practice whatever the code does. The `amazon_paapi`
+placeholder targets the retired API and stays only as the record of the route and its three variables; a
+Creators API module would be a new SCR item, written only if the owner ever prefers Associates to Keepa.
 
-**Steps (owner).** Keepa: create the account, subscribe to the smallest API plan, export `KEEPA_API_KEY`,
-note the plan and its tokens per minute in SOURCES.md. Or PA-API: register the US Associates account
-(affiliate-program.amazon.com), make the qualifying sales, request credentials in Associates Central, export
-`AMAZON_PAAPI_ACCESS_KEY`, `AMAZON_PAAPI_SECRET_KEY`, `AMAZON_PARTNER_TAG`. `amazon.route()` picks PA-API
-when its three variables are set, else Keepa.
+**The route: Keepa.** A paid product-data API without a sales rule. Keepa's own price page (keepa.com/#!api,
+which its API documentation links as keepa.com/api/pricing) is JavaScript-only and returned no content to a plain
+read on 2026-11-06, so the prices here are third-party readings, flagged as such and re-read on keepa.com at
+purchase: 49 euro a month for 20 tokens per minute (RevenueGeeks, "last updated 2026-07-22"; Profit Hawk, 2026),
+then 129 euro for 60, 459 euro for 250, 879 euro for 500, 2,499 euro for 2,000 and 11,099 euro for 10,000
+(RevenueGeeks). From Keepa's API documentation (plans-tokens page, read 2026-11-06): a product request costs one
+token and optional parameters cost more; plans are billed monthly in advance and run until cancelled; cancellation
+is any time from the dashboard and the plan runs to the end of the paid period. There is no free API tier. A
+nightly refresh of 2,000 ASINs is 2,000 tokens (up to 14,000 with offer pages at six each), inside the smallest
+plan's 28,800 a day.
+
+**Steps (owner).** Create the Keepa account, subscribe to the 20-tokens-per-minute plan, export `KEEPA_API_KEY`,
+note the plan and the price paid in SOURCES.md. `amazon.route()` picks PA-API when its three variables are set,
+else Keepa: leave the three unset.
 
 **Blocked:** SCR-024 (Amazon half). Until then Amazon-only parts are "unpriced", never guessed (rule 7).
 
@@ -168,8 +210,10 @@ portal and a query without it returns empty with no error; new apps are capped a
 reviewed; requests are signed with HMAC-SHA256 (one guide says MD5; check the docs); the gateway is
 `api-sg.aliexpress.com/sync`. The API returns affiliate-eligible items only; others stay "unpriced".
 
-Cost: free (account required). **Steps (owner):** register, create the app, wait for approval, export
-`ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET`, `ALIEXPRESS_TRACKING_ID`.
+Cost: free (account required). Re-read 2026-11-06: the official getting-started page
+(openservice.aliexpress.com/doc/doc.htm) renders only through JavaScript and states no fee; third-party guides
+in 2026 put the review at one to three business days. **Steps (owner):** register, create the app, wait for
+approval, export `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET`, `ALIEXPRESS_TRACKING_ID`.
 
 **Blocked:** SCR-024 (AliExpress half).
 
@@ -181,6 +225,9 @@ price shown. The terms of service at `https://www.tytorobotics.com/pages/terms-o
 2026-10-10) are the store's terms: they say nothing about automated access, scraping, copying or the
 database, only a liability disclaimer for "the use of the material contained on its website", and carry no
 date. So the register row is `silent` with `read_on` 2026-10-10, and 17 §17.3 applies: ask before bulk use.
+Re-read 2026-11-06: the database home page names no price, plan or membership, calls itself "a community-driven
+database where anyone can upload and share their test data", and counts 1,518 tested systems, 174,811 samples,
+121 motors, 191 propellers and 55 ESCs. The account is free.
 
 **Steps (owner).**
 1. Create the free account at database.tytorobotics.com/register.
@@ -267,16 +314,19 @@ runs within the pacing of 17 §17.4. **Blocked:** the live half of SCR-022 (four
 
 ## 18.5 The order to open them, when the owner gets to it
 
-1. **Anthropic key** (minutes). Unblocks CAT-012 and with it the T-Motor FPV image tables, the largest gain
-   in small-propeller coverage.
-2. **eCalc Private Membership** (minutes). Unblocks SCR-017, CAT-013, PHY-004.
-3. **Keepa API plan** (minutes, monthly cost). Unblocks the Amazon half of SCR-024: US prices for the store
-   criterion of rule 9.
-4. **AliExpress affiliate app** (days, review). The other half of SCR-024.
-5. **Tyto account and terms** (minutes). SCR-016 Tyto part.
-6. **miniquadtestbench permission** (days). SCR-016 mqtb part, PHY-002 small-propeller leg.
-7. **KDE Direct confirmation** (minutes).
-8. **Store permissions** (one email each; days for answers). Unblocks the live listing refresh for the US FPV
+Steps 1, 2, 5 and 6 feed the components database; 3, 4 and 8 feed prices only. Prices as read on 2026-11-06 (18.2).
+
+1. **Anthropic key** (minutes; pay as you go, about $5 for the whole image sweep). Unblocks CAT-012 and with it
+   the T-Motor FPV image tables, the largest gain in small-propeller coverage.
+2. **eCalc Private Membership** (minutes; $11.49 for 12 months). Unblocks SCR-017's live run, CAT-013, PHY-004.
+3. **Keepa API plan** (minutes; 49 euro a month by third-party reading, re-read on keepa.com; only when prices
+   are wanted). Unblocks the Amazon half of SCR-024: US prices for the store criterion of rule 9. Not PA-API:
+   Amazon retired it (18.3.3).
+4. **AliExpress affiliate app** (days, review; free). The other half of SCR-024.
+5. **Tyto account and permission** (minutes plus an email; free). SCR-016 Tyto part, CAT-015.
+6. **miniquadtestbench permission** (days; free). SCR-016 mqtb part, PHY-002 small-propeller leg.
+7. **KDE Direct confirmation** (minutes; free).
+8. **Store permissions** (one email each, free; days for answers). Unblocks the live listing refresh for the US FPV
    stores (§18.3.8); until then only KDE Direct's store feeds prices.
 
 ## 18.6 Checklist
@@ -291,11 +341,11 @@ owner's explicit instruction (2026-10-10): only the owner can tick them, which i
 - [x] GAT-004 Pure helpers built now: CAT-012 agreement scorer (`anthropic_vision.agreement`, 98 % of cells within 2 %) and PHY-004 cross-check (`ecalc.compare_predictions`) — tests: `test_vision_agreement_is_pure_and_scores_cells`, `test_ecalc_cross_check_is_pure`
 - [x] GAT-005 This document names every gated source, blocked item and variable, kept in sync by a test — test: `test_every_blocked_item_and_every_source_is_in_doc_18`
 - [x] GAT-006 `.env.example` lists every gated variable with no value — test: `test_env_example_lists_every_gated_variable_without_values`
-- [ ] GAT-007 **Owner:** buy *xcopterCalc for multicopters, 12 months*, set `ECALC_USER` / `ECALC_PASSWORD`, confirm the selectors (and consider asking eCalc about targeted automated reading first) — unblocks SCR-017, CAT-013, PHY-004
-- [ ] GAT-008 **Owner:** Anthropic API key with billing, set `ANTHROPIC_API_KEY`, save three T-Motor table images, run `validate-vision` — unblocks CAT-012
-- [ ] GAT-009 **Owner:** Keepa API plan (or Associates with sales), set `KEEPA_API_KEY` (or the three PA-API variables) — unblocks the Amazon half of SCR-024
-- [ ] GAT-010 **Owner:** AliExpress affiliate account and open-platform app, set `ALIEXPRESS_APP_KEY` / `ALIEXPRESS_APP_SECRET` / `ALIEXPRESS_TRACKING_ID` — unblocks the AliExpress half of SCR-024
-- [ ] GAT-011 **Owner:** Tyto account, ask Tyto for permission (terms are silent), record the override, set `TYTO_USER` / `TYTO_PASSWORD` — unblocks SCR-016 Tyto part, CAT-015
-- [ ] GAT-012 **Owner:** miniquadtestbench permission email, record the override, set `ROTORFORGE_MQTB_PERMISSION` — unblocks SCR-016 mqtb part, CAT-015, PHY-002 small-propeller leg
-- [ ] GAT-013 **Owner:** KDE Direct confirmation email on the "ordering or promoting" clause; record the answer in SOURCES.md
-- [ ] GAT-014 **Owner:** publisher permissions (§18.3.8): stores — ask RaceDayQuads, NewBeeDrone, Rotor Riot and Pyrodrone for permission to read `products.json`, read GetFPV's terms in a browser and set its row, ask ReadyMadeRC (CAPTCHA on the first product page); manufacturers — ask Grepow, Foxeer, GEPRC, Diatone, Hobbywing, MAD Components and the Holybro store, read Gemfan's and SunnySky's terms in a browser, ask about the genstattu.com and BrotherHobby stores, confirm Axisflying's copying clause, decide the browser route for Matek, name DALPROP's current domain; record every answer on the register row — unblocks the live half of SCR-022 and SCR-023 and the placeholder adapters of SCR-014/015
+- [ ] GAT-007 **Owner (components database):** create the ecalc.ch account and buy *xcopterCalc for multicopters, 12 months* ($11.49 without VAT, read 2026-11-06; not the bundle), set `ECALC_USER` / `ECALC_PASSWORD`, confirm the selectors (and consider asking eCalc about targeted automated reading first) — unblocks SCR-017's live run, CAT-013, PHY-004
+- [ ] GAT-008 **Owner (components database):** an organisation with billing at console.anthropic.com and an API key (pay as you go, no plan; about 1.5 cents per table image on Sonnet 5.5, read 2026-11-06), set `ANTHROPIC_API_KEY`, save three T-Motor table images, run `validate-vision` — unblocks CAT-012
+- [ ] GAT-009 **Owner (prices only):** Keepa account and the smallest API plan, 20 tokens per minute (49 euro a month by third-party reading on 2026-11-06, re-read on keepa.com), set `KEEPA_API_KEY`. Do not register for PA-API 5: Amazon retired it (18.3.3); the three PA-API variables stay unset — unblocks the Amazon half of SCR-024
+- [ ] GAT-010 **Owner (prices only):** AliExpress affiliate account and open-platform app (free, reviewed by hand), set `ALIEXPRESS_APP_KEY` / `ALIEXPRESS_APP_SECRET` / `ALIEXPRESS_TRACKING_ID` — unblocks the AliExpress half of SCR-024
+- [ ] GAT-011 **Owner (components database):** free Tyto account, ask Tyto for permission (terms are silent), record the override, set `TYTO_USER` / `TYTO_PASSWORD` — unblocks SCR-016 Tyto part, CAT-015
+- [ ] GAT-012 **Owner (components database, validation):** miniquadtestbench permission email (no account, free), record the override, set `ROTORFORGE_MQTB_PERMISSION` — unblocks SCR-016 mqtb part, CAT-015, PHY-002 small-propeller leg
+- [ ] GAT-013 **Owner (components database):** KDE Direct confirmation email on the "ordering or promoting" clause; record the answer in SOURCES.md
+- [ ] GAT-014 **Owner (manufacturers: components database; stores: prices only; all free emails):** publisher permissions (§18.3.8): stores — ask RaceDayQuads, NewBeeDrone, Rotor Riot and Pyrodrone for permission to read `products.json`, read GetFPV's terms in a browser and set its row, ask ReadyMadeRC (CAPTCHA on the first product page); manufacturers — ask Grepow, Foxeer, GEPRC, Diatone, Hobbywing, MAD Components and the Holybro store, read Gemfan's and SunnySky's terms in a browser, ask about the genstattu.com and BrotherHobby stores, confirm Axisflying's copying clause, decide the browser route for Matek, name DALPROP's current domain; record every answer on the register row — unblocks the live half of SCR-022 and SCR-023 and the placeholder adapters of SCR-014/015

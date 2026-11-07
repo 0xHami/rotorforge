@@ -1,9 +1,11 @@
-"""Amazon listings (SCR-024): prices and stock by ASIN through the Product Advertising API 5.0 or, as the paid fallback, Keepa.
+"""Amazon listings (SCR-024): prices and stock by ASIN through Keepa, the paid API without a sales rule.
 
 Amazon's conditions of use prohibit automated access to the site itself, so the access register holds amazon.com at
-`prohibits_automation` and this module is the only way Rotorforge reads Amazon. Both routes are gated (docs/18 §18.4):
-PA-API needs an Associates account with qualifying sales; Keepa is a paid API that needs no sales. Specs never come
-from Amazon; this is the listing layer only (price, availability, seller count, rating).
+`prohibits_automation` and this module is the only way Rotorforge reads Amazon. Both routes are gated (docs/18 §18.3.3):
+the Product Advertising API 5.0 route is kept only as the record of a route Amazon retired in 2026 (its calls answer
+HTTP 403 "deprecated"; the successor Creators API needs an Associates account with 10 qualifying sales in 30 days, which
+Rotorforge does not make), so Keepa is the route taken. Specs never come from Amazon; this is the listing layer only
+(price, availability, seller count, rating).
 """
 from __future__ import annotations
 
