@@ -9,11 +9,14 @@ from rotorforge_engine.schema.provenance import AccessRoute, CostClass, Licence,
 from ...listings.shipping import ShippingRule
 from .. import register
 from ..base import SourceAdapter
+from ..manufacturers.kde import KDE
 from .shopify import ShopifyStore, shopify_store  # noqa: F401
 
-# manufacturer-direct store with terms read 2026-10-10 (silent) and robots allowed: the live reference for the Shopify path
+# manufacturer-direct store with terms read 2026-10-10 (silent) and robots allowed: the live reference for the Shopify path; its
+# listings take the KDE adapter's categories (the same products.json), so a listing never contradicts its part
 KDE_STORE = shopify_store(name="kde_store", host="kdedirect.com", publisher="KDE Direct", ships_from="US", flat_usd=None, free_above_usd=None,
-                          policy_url="https://www.kdedirect.com/pages/shipping", status="built", note="terms silent; manufacturer direct store")
+                          policy_url="https://www.kdedirect.com/pages/shipping", status="built", note="terms silent; manufacturer direct store",
+                          category_rule=KDE.category_of)
 
 # US FPV stores: Shopify template terms §12(i) 'spider, crawl, or scrape' prohibited (read 2026-10-10) → gated on the owner's decision
 for key, host, publisher in (("racedayquads", "racedayquads.com", "RaceDayQuads"), ("newbeedrone", "newbeedrone.com", "NewBeeDrone"), ("rotorriot", "rotorriot.com", "Rotor Riot")):

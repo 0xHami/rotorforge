@@ -1,10 +1,11 @@
 # tests_scrape/fixtures — saved pages the acquisition tests run on
 
-No test in `tests_scrape` opens the network (SCR-033). Everything here was fetched once, politely, through the
-acquisition layer itself (register → robots → pacing → capture) from hosts whose register row permits it, and is
-kept as an **excerpt**, not a whole page, unless the file is small and structural (robots.txt, a sitemap index, a
-three-product `products.json`). Synthetic pages (challenge interstitials, JSON-LD shop pages, WooCommerce JSON) are
-built inside the tests; nothing synthetic is ever copied into `catalog_data/`.
+No test in `tests_scrape` opens the network (SCR-033). Everything here was fetched once, politely, from hosts whose
+register row permits it: through the acquisition layer itself (register → robots → pacing → capture), or, where the
+row says so, by one plain GET with the Rotorforge user agent whose body is filed verbatim under
+`catalog_data/raw/<host>/`. It is kept as an **excerpt**, not a whole page, unless the file is small and structural
+(robots.txt, a sitemap or sitemap index, a three-product `products.json`). Synthetic pages (challenge interstitials,
+JSON-LD shop pages, WooCommerce JSON) are built inside the tests; nothing synthetic is ever copied into `catalog_data/`.
 
 | Path | Fetched | How | What it is for |
 |---|---|---|---|
@@ -17,7 +18,7 @@ built inside the tests; nothing synthetic is ever copied into `catalog_data/`.
 | `readymaderc.com/robots.txt` | 2026-10-10 | `text_no_checks` | `Crawl-delay: 1` and a gzip sitemap (SCR-003, SCR-004) |
 | `readymaderc.com/sitemap_excerpt.xml` | 2026-10-10 | `HttpFetcher.fetch` of `system/sitemap.xml.gz` (4,440 URLs), first 40 entries kept | a real gzip sitemap with product URLs (SCR-009); the store's first product page answered a CAPTCHA, so no page excerpt exists (docs/SOURCES.md GAT-014) |
 | `store.tmotor.com/product_u8ii_pro_excerpt.html` | 2026-10-10 (05–08 round) | engine ingest, spec and test tables only | T-Motor store page the HTML parser reads: 8 fields, 3 thrust tables (SCR-013) |
-| `store.tmotor.com/category_excerpt.html` | 2026-10-10 | `HttpFetcher.fetch` of `/categorys/agricultural-uav-motor-p-type`, `<title>` + the product anchors | category-page discovery: `/categorys/product/<slug>.html` and `/product/<slug>.html` links (SCR-013) |
+| `store.tmotor.com/category_excerpt.html` | 2026-10-10 | `HttpFetcher.fetch` of `/categorys/agricultural-uav-motor-p-type`, `<title>`, the `<base href>` + the product anchors | category-page discovery: relative `product/<slug>.html` links resolve against the base to `/product/<slug>.html` (SCR-013, SCR-041) |
 | `uav-en.tmotor.com/product_mn601-s_excerpt.html` | 2026-11-07 | plain `requests` GET with the Rotorforge user agent (saved verbatim under `catalog_data/raw/uav-en.tmotor.com/`); `<title>`, the h1 block with the store link and tab list, the Parameter tab (technical drawing, the ten Test Data pictures) and the Download tab (5 KB of 49 KB) | the image route (CAT-012): `table_images` lists the pictures without the drawing; `parse_specs` hands them to the transcriber; the record is held without the key |
 | `uav-en.tmotor.com/listing_navigator_excerpt.html` | 2026-11-07 | same GET of `/Multirotor/Motors/navigato/`; `<title>` + four of the 34 visible product blocks (3 KB of 59 KB) | listing discovery: the anchor `title` is the product name (MPN), the BUY NOW link the store page (`index_entries`) |
 | `ecb.europa.eu/eurofxref-daily.xml` | 2026-10-10 (rates of 2026-10-09) | `jobs.refresh_fx` | the ECB daily rates file, 29 currencies + EUR (SCR-027) |
@@ -40,7 +41,7 @@ built inside the tests; nothing synthetic is ever copied into `catalog_data/`.
 | `chinahobbyline.com/products_limit5.json` | 2026-10-10 | `HttpFetcher.fetch` of `/products.json?limit=5`; `body_html` cut to 600 chars, one image, the toy car's 52 variants cut to 2 | Shopify platform JSON: four LiPo packs (warehouse variants, stock-number SKUs) and one RC car (not a part) (SCR-014) |
 | `chinahobbyline.com/product_speedy-pizza-2200mah-6s_excerpt.html` | 2026-10-10 | `HttpFetcher.fetch` (1.7 MB page); `<title>`, BreadcrumbList and Product JSON-LD (description cut to 300 chars), the Product Specifications heading and its four tables | battery spec-table parsing: capacity and dims mapped; cell count, C rating, connector, weight unmapped (docs/TODO.md item 2) |
 | `speedybee.com/robots.txt` | 2026-10-10 | `RobotsCache.entry` | BigCommerce robots with an AI-crawler group; product pages allowed |
-| `speedybee.com/xmlsitemap_index.xml` | 2026-10-10 | `HttpFetcher.fetch` of `/xmlsitemap.php`, verbatim (822 B) | BigCommerce sitemap index (pages, products, categories, brands, news) (SCR-014) |
+| `speedybee.com/xmlsitemap_index.xml` | 2026-10-10 | `HttpFetcher.fetch` of `/xmlsitemap.php`, verbatim (822 B) | BigCommerce sitemap index (pages, products, categories, brands, news): five children on one path, `&amp;` in `<loc>` (SCR-014, SCR-043) |
 | `speedybee.com/product_f7-v3-flight-controller_excerpt.html` | 2026-10-10 | `HttpFetcher.fetch`; `<title>`, the spec table, the SKU/availability `<dl>`, the two manual PDF links | FC spec table the parser reads (mcu, imus, uarts, mount_mm, dims, mass_g); linked manuals for SCR-018 |
 | `axisflying.com/robots.txt` | 2026-10-10 | `RobotsCache.entry` | UEESHOP robots: /ajax/, /cdn-cgi/, /v-code/ disallowed; Sitemap line |
 | `axisflying.com/sitemap_excerpt.xml` | 2026-10-10 | `HttpFetcher.fetch` of the robots-named sitemap (410 URLs); every non-product URL and the first 40 product URLs | sitemap discovery for a placeholder whose product pages need the browser |
@@ -66,6 +67,11 @@ built inside the tests; nothing synthetic is ever copied into `catalog_data/`.
 | `hobbywing.com/robots.txt` | 2026-10-10 | `RobotsCache.entry` (www host) | custom CMS robots: empty `Allow:`, four disallows |
 | `mad-motor.com/robots.txt` | 2026-10-10 | `RobotsCache.entry` | UEESHOP robots of a store whose terms prohibit crawling |
 | `rcsunnysky.com/robots.txt`, `en.rcsunnysky.com/robots.txt` | 2026-10-10 | `text_no_checks` over **plain http** (HTTPS not served) | www: `Disallow: /` for `*`; en.: product pages allowed |
+| `store.tmotor.com/category_u-type_excerpt.html` | 2026-11-07 | excerpt of the capture saved by the acquisition run (`https://store.tmotor.com/categorys/uav-motor-u-type`, under `catalog_data/raw/store.tmotor.com/`); doctype, `<title>`, the `<base href>`, the AirGear menu entry (three absolute product links), the "U Power Type" heading and its first three product cards, verbatim (7 KB of 169 KB) | `<base href>` resolution: relative `product/<slug>.html` links give `/product/<slug>.html`, not `/categorys/product/...` (SCR-041) |
+| `store.tmotor.com/product_air-gear-355_gallery_excerpt.html` | 2026-11-07 | excerpt of the capture saved by the acquisition run (`https://store.tmotor.com/product/air-gear-355-combo-set.html`); doctype, `<title>`, the `<base href>`, the product gallery, verbatim (2.6 KB of 187 KB) | `linked_files` resolves the gallery's page-relative `images/...` paths against the base (SCR-041) |
+| `store.tmotor.com/robots.txt` | 2026-11-07 | the robots.txt the acquisition run cached (`catalog_data/raw/store.tmotor.com/robots.txt`), whole (934 B) | ECShop robots: CMS, search, `goods.php` and sort-order paths barred; category and product pages allowed; no `Crawl-delay` |
+| `speedybee.com/xmlsitemap_products.xml` | 2026-11-07 16:04:34 UTC | one plain `requests` GET of `https://www.speedybee.com/xmlsitemap.php?type=products&page=1` with the Rotorforge user agent (row `speedybee.com` silent, robots.txt of the same day allows the URL, the host's previous request 76 minutes earlier); 200, `text/xml; charset=UTF-8`; whole and verbatim (8,706 B, 78 entries, sha256 `8c9e16cea5a673a8…`), the body and its headers filed by `CaptureStore.save` as `catalog_data/raw/www.speedybee.com/8c9e16ce….xml` | the products child of the saved index: 47 `speedybee-` product pages filed and named from the slug (26 parts; 21 drones, accessories, spares and the radio held), 31 entries without that slug (other brands' items, cables, mounts, accessory sets) skipped (SCR-043) |
+| `kdedirect.com/products_accessories_excerpt.json` | 2026-11-07 | excerpt of the capture saved by the acquisition run (`https://www.kdedirect.com/products.json?limit=250&page=1`); 12 of the products, `body_html` cut to 600 chars, one image kept | KDE's product types and titles: shaft and bearing kits, propeller adapters, a hex bit and the programming adapter name no part, the UBEC is a regulator, motor, ESC and propeller unchanged |
 
 Shop pages of stores whose terms prohibit crawling (RaceDayQuads, NewBeeDrone, Rotor Riot, Pyrodrone) are **not**
 here: their adapters are tested on synthetic Shopify-shaped data only, and the register refuses their hosts until the
