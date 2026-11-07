@@ -5,23 +5,26 @@ manufacturers theirs ("U8II Pro KV100" on the T-Motor store, "XING E PRO 2306" w
 "KDE2306XF-2050" on KDE's). A calculator record joins a manufacturer record only when both reduce to the same key:
 
 - brand through `BRAND_ALIASES` (KDEDirect, KDE and KDE Direct are one brand);
-- size code: the stator digits of the first part code (2207, 2306, 6213, 13842; KDE's 500 class), letters glued to it kept
-  apart as marks (MN, X, XF, SL) and a generation mark kept on it (2216II, 6007II); without a stator, a series code (U8II, AM40);
+- size code: the stator digits of the first part code (2207, 2306, 6213, 13842; KDE's 500 class), the letters glued before
+  and after them kept apart as the stator marks (MN, X, BL before; XF, SL after) and a generation mark kept on it (2216II,
+  6007II); without a stator, a series code (U8II, AM40);
 - KV: the KV field and the KV the name states ("-2750KV", "KV100", or a bare number after the size code, "-920"). A record
   whose field and name differ keeps both, so a parse slip on one side (KDE's "2,050" read as 2.05) still meets the calculator
   through the part number and the merge flags the field. An extra figure that agrees with no motor of the same brand and size
   (EMAX's winding code in "BL2210-25") changes nothing.
 
-Two keys agree when brand and size are equal and a KV of one is within `KV_TOLERANCE_RPM_PER_V` of a KV of the other. Series
-words (the rest of the name without noise and brand words: XING, XING2, Camo, Pro, HP, G3) never choose between candidates:
-two catalogue motors on one key leave the calculator record unmatched as ambiguous, and a single candidate is vetoed when a
-series word of one side is neither a word nor a mark of the other (XING Camo is not XING-E Pro). No similarity score, no
-language model: equal strings and equal numbers only.
+Two keys agree when brand and size are equal, a KV of one is within `KV_TOLERANCE_RPM_PER_V` of a KV of the other, and
+nothing contradicts: a stator mark that differs from the other side's mark in the same place (MN2212 is not MT2212, V2216 is
+not X2216; a mark one side leaves out is no contradiction), or a series word (the rest of the name without noise and brand
+words: XING, XING2, Camo, Pro, HP, G3) that is neither a word nor a mark of the other side (XING Camo is not XING-E Pro).
+Names never choose between candidates: two catalogue motors on one key leave the calculator record unmatched as ambiguous,
+and a contradiction vetoes a single candidate. No similarity score, no language model: equal strings and equal numbers only.
 
 The merge keeps the manufacturer record and its id: fields it lacks join with the calculator's provenance, fields both carry
 keep the manufacturer value, and a disagreement above the tolerance sets `source_conflict` through the cross-source rule
-(`validate.cross_source_conflicts`). `promote` runs `apply_calculator_records` after `merge_candidates`; a calculator record
-that matches nothing is not promoted alone and the run report says why.
+(`validate.cross_source_conflicts`). Io and its test voltage join only as the calculator's own pair, never one beside the
+other source's partner (`PAIRED_FIELDS`). `promote` runs `apply_calculator_records` after `merge_candidates`; a calculator
+record that matches nothing is not promoted alone and the run report says why.
 """
 from __future__ import annotations
 
@@ -47,8 +50,10 @@ NOISE_WORDS = frozenset({"motor", "motors", "brushless", "outrunner", "fpv", "dr
 # listing matcher uses the same rule).
 KV_TOLERANCE_RPM_PER_V = 1.0
 
-# A field that describes another and joins only beside a value it describes: io_at_v is the voltage of io_a.
-PAIRED_FIELDS = {"io_at_v": "io_a"}
+# Fields that state one measurement together (io_a is the no-load current at io_at_v volts). A pair joins only when the
+# manufacturer record states no member of it and the calculator states its first member, so the merged record never pairs one
+# source's figure with the other's: KDE's Io (read without its voltage) does not take eCalc's 10 V.
+PAIRED_FIELDS: tuple[tuple[str, ...], ...] = (("io_a", "io_at_v"),)
 
 NO_CANDIDATE = "no candidate"
 KV_DIFFERS = "KV differs"
@@ -73,17 +78,28 @@ _IDENTITY = frozenset({"id", "category", "brand", "mpn", "name", "provenance", "
 
 @dataclass(frozen=True)
 class MotorKey:
-    """What a motor name reduces to. `size` None or `kvs` empty means the record cannot be matched (it stays absent, never guessed)."""
+    """What a motor name reduces to. `size` None or `kvs` empty means the record cannot be matched (it stays absent, never guessed).
+    `prefix` and `suffix` are the stator marks: the letters glued before and after the stator digits, brand letters left out."""
 
     brand: str
     size: str | None
     kvs: tuple[float, ...] = ()
     words: frozenset[str] = frozenset()
-    marks: frozenset[str] = frozenset()
+    prefix: str = ""
+    suffix: str = ""
+
+    @property
+    def marks(self) -> frozenset[str]:
+        """Both stator marks, for excusing a series word the other side writes glued to its stator."""
+        return frozenset(m for m in (self.prefix, self.suffix) if m)
 
     def describe(self) -> str:
         kv = "/".join(f"{k:g}" for k in self.kvs) or "no"
         return f"{self.size or 'no size'} at {kv} KV"
+
+    def code(self) -> str:
+        """The stator code as the marks and size spell it (MN2806, 2306XF), for the run report."""
+        return f"{self.prefix.upper()}{self.size or ''}{self.suffix.upper()}"
 
 
 @dataclass
@@ -111,12 +127,13 @@ class CalcMatch:
 
 @dataclass
 class Joined:
-    """One calculator record merged into one manufacturer record."""
+    """One calculator record matched to one manufacturer record and merged into it (possibly adding no field: the shared fields are
+    still compared)."""
 
     manufacturer_id: str
     calculator: str  # "<brand> <mpn>" of the calculator entry
     fields: list[str]  # calculator fields that joined
-    held_back: list[str]  # calculator fields kept out because the value they describe is not the calculator's
+    held_back: list[str]  # calculator fields of a pair kept out: the manufacturer states a member, or the calculator lacks the first
     conflicts: list[Finding]
 
 
@@ -169,7 +186,7 @@ def motor_key(brand: str | None, name: str | None, kv: float | None = None) -> M
         tokens.append((m.group(0), text[prev:m.start()]))
         prev = m.end()
     size: str | None = None
-    marks: set[str] = set()
+    prefix = suffix = ""
     used: set[int] = set()
     at = -1
     for i, (tok, sep) in enumerate(tokens):
@@ -183,7 +200,8 @@ def motor_key(brand: str | None, name: str | None, kv: float | None = None) -> M
         size = digits
         if suf.lower() in _ROMAN:
             size, suf = size + suf.upper(), ""
-        marks |= {p.lower() for p in (pre, suf) if p and p.lower() not in bwords}
+        prefix = "" if pre.lower() in bwords else pre.lower()  # KDE2306XF: the brand letters are no mark
+        suffix = "" if suf.lower() in bwords else suf.lower()
         at = i
         break
     if size is None:
@@ -209,7 +227,7 @@ def motor_key(brand: str | None, name: str | None, kv: float | None = None) -> M
             continue
         words.add(low)
     return MotorKey(brand=brand_key(brand), size=size, kvs=tuple(sorted({round(k, 3) for k in kvs if k > 0})),
-                    words=frozenset(words), marks=frozenset(marks))
+                    words=frozenset(words), prefix=prefix, suffix=suffix)
 
 
 def record_key(record: Mapping[str, Any]) -> MotorKey:
@@ -231,9 +249,17 @@ def series_agrees(a: MotorKey, b: MotorKey) -> bool:
     return a.words <= (b.words | b.marks) and b.words <= (a.words | a.marks)
 
 
+def marks_agree(a: MotorKey, b: MotorKey) -> bool:
+    """No stator mark differs from the other side's mark in the same place (MN2212 against MT2212, V2216 against X2216); a mark
+    that only one side writes is no contradiction (eCalc's MN2806 and a store's 2806 may be one motor)."""
+    return all(not x or not y or x == y for x, y in ((a.prefix, b.prefix), (a.suffix, b.suffix)))
+
+
 def keys_agree(a: MotorKey, b: MotorKey) -> bool:
-    """Same brand, same size code, a shared KV and no contradicting series word: the test the eCalc reader's targets use."""
-    return a.brand == b.brand and a.size is not None and a.size == b.size and kv_agrees(a, b) and series_agrees(a, b)
+    """Same brand, same size code, a shared KV, no contradicting stator mark and no contradicting series word: the test the eCalc
+    reader's targets use."""
+    return (a.brand == b.brand and a.size is not None and a.size == b.size and kv_agrees(a, b) and marks_agree(a, b)
+            and series_agrees(a, b))
 
 
 def is_calculator_record(record: Mapping[str, Any]) -> bool:
@@ -293,6 +319,8 @@ def _judge(rec: dict, key: MotorKey, held: list[tuple[dict, MotorKey]], brand: s
     if len(keyed) > 1:
         return None, Unmatched(rec, AMBIGUOUS, f"{len(keyed)} catalogue motors share {brand} {key.describe()}: {_names(keyed)}")
     r, k = keyed[0]
+    if not marks_agree(key, k):
+        return None, Unmatched(rec, SERIES_DIFFERS, f"{r.get('mpn')} ({r.get('id')}) shares {brand} {key.size} at {kv} KV but its stator code is {k.code()}; the calculator's is {key.code()}")
     if not series_agrees(key, k):
         theirs = ", ".join(sorted(k.words)) or "none"
         ours = ", ".join(sorted(key.words)) or "none"
@@ -337,35 +365,36 @@ def _absent(v: object) -> bool:
     return v is None or v == [] or v == {} or v == ""
 
 
-def _agree(a: object, b: object, tolerance: float) -> bool:
-    if not (_is_number(a) and _is_number(b)):
-        return False
-    lo, hi = min(float(a), float(b)), max(float(a), float(b))
-    return not lo or abs(hi - lo) / abs(lo) <= tolerance
+def _held_pairs(manufacturer: Mapping[str, Any], calculator: Mapping[str, Any]) -> set[str]:
+    """The members of every pair the calculator may not join: the manufacturer states a member, or the calculator lacks the first."""
+    held: set[str] = set()
+    for pair in PAIRED_FIELDS:
+        if any(not _absent(manufacturer.get(f)) for f in pair) or _absent(calculator.get(pair[0])):
+            held |= set(pair)
+    return held
 
 
 def merge_calculator(manufacturer: Mapping[str, Any], calculator: Mapping[str, Any], tolerance: float = 0.08) -> tuple[dict, Joined]:
     """The manufacturer record, under its own id, with the calculator's fields it lacks.
 
     A joined field carries the calculator's FieldProvenance (source, derivation read_calculator, date) with a note naming the
-    calculator entry; a field both records carry keeps the manufacturer's value and provenance. A paired field (io_at_v) joins
-    only beside a value it describes: the calculator's own io_a, or a manufacturer io_a within the tolerance of it. Numeric
-    disagreement above the tolerance on a shared field sets `source_conflict` (`cross_source_conflicts`). Inputs are not changed."""
+    calculator entry; a field both records carry keeps the manufacturer's value and provenance. The fields of a pair (io_a with
+    io_at_v) join only together from the calculator: when the manufacturer states a member, the calculator's others are held back,
+    and a voltage without the calculator's Io is held back too. Numeric disagreement above the tolerance on a shared field sets
+    `source_conflict` (`cross_source_conflicts`). Inputs are not changed."""
     merged = deepcopy(dict(manufacturer))
     prov: dict[str, Any] = dict(merged.get("provenance") or {})
     c_prov = calculator.get("provenance") or {}
     label = f"{calculator.get('brand')} {calculator.get('mpn')}"
     joined: list[str] = []
     held_back: list[str] = []
+    held_pairs = _held_pairs(manufacturer, calculator)
     for k, v in calculator.items():
         if k in _IDENTITY or _absent(v) or not _absent(merged.get(k)):
             continue
-        partner = PAIRED_FIELDS.get(k)
-        if partner is not None:
-            theirs, ours = calculator.get(partner), manufacturer.get(partner)
-            if _absent(theirs) or not (_absent(ours) or _agree(ours, theirs, tolerance)):
-                held_back.append(k)
-                continue
+        if k in held_pairs:
+            held_back.append(k)
+            continue
         merged[k] = deepcopy(v)
         p = c_prov.get(k)
         if isinstance(p, Mapping):
@@ -376,7 +405,7 @@ def merge_calculator(manufacturer: Mapping[str, Any], calculator: Mapping[str, A
     same_part = {**dict(calculator), "id": manufacturer.get("id"), "brand": manufacturer.get("brand"), "mpn": manufacturer.get("mpn")}
     conflicts = cross_source_conflicts([dict(manufacturer), same_part], tolerance)
     merged["source_conflict"] = bool(manufacturer.get("source_conflict") or calculator.get("source_conflict") or conflicts)
-    note = f"calculator entry {label} joined: {', '.join(joined) or 'no field'}"
+    note = f"calculator entry {label} joined: {', '.join(joined) or 'no field'}" + (f"; held back: {', '.join(held_back)}" if held_back else "")
     merged["notes"] = "; ".join(n for n in (manufacturer.get("notes"), note) if n)
     return merged, Joined(manufacturer_id=str(manufacturer.get("id")), calculator=label, fields=joined, held_back=held_back, conflicts=conflicts)
 
@@ -418,4 +447,4 @@ def targets_for_calculator(manufacturer_records: Iterable[Mapping[str, Any]]) ->
         k = record_key(r)
         if k.size is not None and k.kvs:
             keys.setdefault(k, None)
-    return sorted(keys, key=lambda k: (k.brand, k.size or "", k.kvs, sorted(k.words), sorted(k.marks)))
+    return sorted(keys, key=lambda k: (k.brand, k.size or "", k.kvs, sorted(k.words), k.prefix, k.suffix))

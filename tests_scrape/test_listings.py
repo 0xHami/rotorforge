@@ -9,9 +9,11 @@ from types import SimpleNamespace
 
 import pytest
 
+from rotorforge_engine.catalog.ingest import calc_match
 from rotorforge_engine.catalog.store import Catalogue
 from rotorforge_scrape.adapters.stores import KDE_STORE
 from rotorforge_scrape.listings import extract as ex
+from rotorforge_scrape.listings import match as listing_match
 from rotorforge_scrape.listings.fx import ECB_URL, FxTable, convert, parse_ecb
 from rotorforge_scrape.listings.match import MatchResult, match
 from rotorforge_scrape.listings.shipping import ShippingRule
@@ -143,6 +145,12 @@ def test_match_thresholds_methods_and_ambiguity():
     m = match(c, [*comps, dup])
     assert not m.attached and m.reason.startswith("ambiguous") and len(m.considered) == 2
     assert not match(ex.ListingCandidate(store="s", url="u", title="Unrelated thing"), comps).attached
+
+
+def test_the_listing_matcher_shares_the_engines_brand_aliases():
+    # one table of brand spellings for listings and calculator records (CAT-035)
+    assert listing_match.BRAND_ALIASES is calc_match.BRAND_ALIASES
+    assert listing_match.norm_brand("KDEDirect") == listing_match.norm_brand("KDE Direct") == calc_match.brand_key("KDE") == "kdedirect"
 
 
 def test_real_catalogue_attaches_the_kde_motor_from_products_json():

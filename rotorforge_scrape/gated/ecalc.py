@@ -11,7 +11,8 @@ content may not be copied to other websites or servers, commercial use needs a c
 carries licence private_use and derivation read_calculator; `Catalogue.public_view()` drops them. The sign-up
 conditions forbid "extensive use", so the reader refuses to sweep: it needs a targeted list of manufacturers, motors,
 brands or types, or a limit, and paces every selection. The motor list is normally the catalogue's own: `targets=` takes the
-keys of the manufacturer motors held (`targets_from_candidates`, CAT-035), so a run reads exactly the entries promote can join.
+keys of the manufacturer motors held (`targets_from_candidates`, CAT-035), so a run reads only the entries whose key agrees with
+a motor held; promote then joins each to the one motor it matches.
 
 Selectors verified on the logged-in page on 2026-11-07 (the DOM dump is `catalog_data/raw/ecalc/fields_2026-11-07.json`).
 """

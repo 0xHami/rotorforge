@@ -63,6 +63,7 @@ built inside the tests; nothing synthetic is ever copied into `catalog_data/`.
 | `hobbywing.com/robots.txt` | 2026-10-10 | `RobotsCache.entry` (www host) | custom CMS robots: empty `Allow:`, four disallows |
 | `mad-motor.com/robots.txt` | 2026-10-10 | `RobotsCache.entry` | UEESHOP robots of a store whose terms prohibit crawling |
 | `rcsunnysky.com/robots.txt`, `en.rcsunnysky.com/robots.txt` | 2026-10-10 | `text_no_checks` over **plain http** (HTTPS not served) | www: `Disallow: /` for `*`; en.: product pages allowed |
+| `ecalc.ch/options_2026-11-07_excerpt.json` | 2026-11-07 | the logged-in xcopterCalc page in the UC session of the first acquisition pass behind the owner's membership, saved as `catalog_data/raw/ecalc/options_2026-11-07.json`; kept verbatim: the manufacturer dropdown (171 names), the first seven motor labels of KDEDirect, iFlight, T-Motor, EMAX, HobbyWing and SunnySky, and the `inM*` strings of the sample entry; the battery types, the counts and the sample cell dropped (4 KB of 12 KB) | the eCalc reader's `targets=` on eCalc's own labels (CAT-035); `motor_fields` on saved strings: the sample's strings read back to the BL2210-25 record of the motor read |
 
 Shop pages of stores whose terms prohibit crawling (RaceDayQuads, NewBeeDrone, Rotor Riot, Pyrodrone) are **not**
 here: their adapters are tested on synthetic Shopify-shaped data only, and the register refuses their hosts until the

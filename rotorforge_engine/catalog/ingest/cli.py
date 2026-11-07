@@ -93,7 +93,8 @@ def _load_candidates(cand_dir: Path, out: Catalogue) -> list[dict]:
 def cmd_promote(a) -> int:
     """Merge candidates of the same part (CAT-018), join calculator records to the manufacturer motors they match (CAT-035), then
     move the records whose every field is reliably sourced into the sourced catalogue. A calculator record that matches no
-    manufacturer record is not promoted alone; the report names it with the reason."""
+    manufacturer record is not promoted alone; the report names it with the reason, and each match with the fields it added,
+    held back and found in conflict."""
     cand_dir = Path(a.candidates)
     out = Catalogue.load_dir(a.out, allow_unsourced=False) if Path(a.out).exists() else Catalogue()
     recs = _load_candidates(cand_dir, out)
@@ -124,8 +125,9 @@ def cmd_promote(a) -> int:
             print(f"held {comp.id}: {'; '.join(why)}")
     out.rebuild_summaries()
     out.save_dir(a.out)
-    print(f"promoted {promoted}, held {held}, merged from {len(recs)} records, calculator records joined {len(calc_report.joined)}, "
-          f"not promoted {len(calc_report.unmatched)}, conflicts flagged {len({c.component_id for c in conflicts})} -> {a.out}")
+    added = sum(1 for j in calc_report.joined if j.fields)
+    print(f"promoted {promoted}, held {held}, merged from {len(recs)} records, calculator records matched {len(calc_report.joined)} "
+          f"(fields added to {added}), not promoted {len(calc_report.unmatched)}, conflicts flagged {len({c.component_id for c in conflicts})} -> {a.out}")
     return 0
 
 
