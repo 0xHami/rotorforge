@@ -18,7 +18,7 @@ from rotorforge_scrape import jobs
 from rotorforge_scrape.access import Register
 from rotorforge_scrape.adapters import REGISTRY, adapter_for_url, adapters, host_class_of
 from rotorforge_scrape.adapters.databases import ARDUPILOT, BETAFLIGHT, MQTB, PX4, UIUC
-from rotorforge_scrape.adapters.databases.betaflight import LISTING
+from rotorforge_scrape.adapters.databases.betaflight import CONFIG_TREE, LISTING
 from rotorforge_scrape.adapters.databases.mqtb import READER_GAP, fetch_motor_tests
 from rotorforge_scrape.adapters.databases.uiuc import VOLUME_PAGES
 from rotorforge_scrape.frontier import Frontier
@@ -66,8 +66,8 @@ def test_mqtb_is_ungated_and_stops_at_its_reader_gap(tmp_path, monkeypatch):
 def test_registry_lists_the_free_database_adapters_and_keeps_the_gated_placeholders():
     assert {"ardupilot_hw", "px4_hw", "betaflight_targets", "uiuc", "ecalc", "mqtb"} <= set(REGISTRY) and "tyto" not in REGISTRY  # Tyto dropped 2026-11-06
     for a in (ARDUPILOT, PX4, BETAFLIGHT):
-        assert a.kind == "database" and a.status == "built" and a.publisher_class is PublisherClass.FIRMWARE_PROJECT and a.licence is Licence.COMMERCIAL_OK and len(a.seeds) == 1
-    assert ARDUPILOT.route is AccessRoute.HTTP and PX4.route is AccessRoute.HTTP and BETAFLIGHT.route is AccessRoute.API and BETAFLIGHT.seeds == (LISTING,)
+        assert a.kind == "database" and a.status == "built" and a.publisher_class is PublisherClass.FIRMWARE_PROJECT and a.licence is Licence.COMMERCIAL_OK
+    assert ARDUPILOT.route is AccessRoute.HTTP and PX4.route is AccessRoute.HTTP and BETAFLIGHT.route is AccessRoute.API and BETAFLIGHT.seeds == (LISTING, CONFIG_TREE)
     assert ARDUPILOT.seeds == (AP_INDEX,) and PX4.seeds == (PX_INDEX,) and ARDUPILOT.platform == PX4.platform == "docs"
     assert UIUC.kind == "database" and UIUC.publisher_class is PublisherClass.PRO_DATABASE and UIUC.status == "built" and UIUC.seeds == VOLUME_PAGES
     g = REGISTRY["ecalc"]
@@ -163,7 +163,8 @@ def test_px4_index_discovery_and_board_page_fields(tmp_path):
     assert rep["fetched"] == 2 and rep["gone"] == 61 and rep["candidates"] == 63 and rep["held"] == [] and rep["errors"] == []
 
 
-def test_betaflight_listing_through_the_api_and_a_target_file(tmp_path):
+def test_betaflight_listing_through_the_api_and_a_target_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(BETAFLIGHT, "seeds", (LISTING,))  # the unified-targets seed alone; with the betaflight/config tree seed: test_betaflight_seed.py
     sess = session()
     rt = make_runtime(tmp_path, sess, NOW)
     rep = jobs.discover("betaflight_targets", rt=rt)
