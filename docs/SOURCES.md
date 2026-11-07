@@ -40,7 +40,7 @@ derivation `extracted_image`. The owner's steps for each gate are the GAT items 
 | ecb.europa.eu | free | permits, ECB cited as the source | structured (eurofxref-daily.xml) |
 | apcprop.com | free | silent | http (index page, 381 PER3 files) |
 | kdedirect.com, cdn.shopify.com | free | silent; copyright clause permits copying "for the purposes of ordering or promoting KDE Direct products" (owner confirmation GAT-013) | structured (products.json), http, browser |
-| store.tmotor.com, uav-en.tmotor.com, en.tmotor.com | free | silent; no robots.txt on the first two, en.tmotor.com's bars only the CMS paths | http on all three (store tables; uav-en pages; the pictures on en.tmotor.com through `anthropic_api`) |
+| store.tmotor.com, uav-en.tmotor.com, en.tmotor.com | free | silent; the store's robots.txt (ECShop's) bars the CMS, search, `goods.php` and sort-order paths, uav-en has none, en.tmotor.com's bars only the CMS paths | http on all three (store tables; uav-en pages; the pictures on en.tmotor.com through `anthropic_api`) |
 | miniquadtestbench.com | free | silent; robots Crawl-delay 10 | http at the crawl delay; reader SCR-038 |
 | m-selig.ae.illinois.edu | free | silent; cite UIUC in every record | http; parser missing (CAT-030) |
 | api.github.com, raw.githubusercontent.com, ardupilot.org, docs.px4.io | free | permits (GPL-3.0 files, CC BY-SA / CC BY docs) | api, http |

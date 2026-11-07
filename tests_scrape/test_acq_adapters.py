@@ -1,7 +1,7 @@
 """Package acq-adapters: discovery resolves relative links against the document's `<base href>` (SCR-041), a sitemap walk reads the
-advertised sitemaps and every child before it guesses `/sitemap.xml` (SCR-043), and the KDE adapter names no catalogue part for an
-accessory (the KDE diagnosis of 2026-11-07). Every page here was saved from the 2026-11-07 run (tests_scrape/fixtures/README.md);
-the one-line pages built inside the tests are labelled synthetic. No test opens the network."""
+advertised sitemaps and every child before it guesses `/sitemap.xml` (SCR-043), and the KDE and SpeedyBee adapters name no catalogue
+part for an accessory or a complete aircraft (the diagnoses of 2026-11-07). The saved pages are listed with their provenance in
+tests_scrape/fixtures/README.md; the one-line pages built inside the tests are labelled synthetic. No test opens the network."""
 from __future__ import annotations
 
 from datetime import UTC, datetime
@@ -9,7 +9,6 @@ from datetime import UTC, datetime
 from rotorforge_scrape import discovery, jobs
 from rotorforge_scrape.access import Register
 from rotorforge_scrape.adapters.manufacturers.kde import KDE
-from rotorforge_scrape.adapters.manufacturers.speedybee import SPEEDYBEE
 from rotorforge_scrape.adapters.manufacturers.tmotor import TMOTOR
 from rotorforge_scrape.adapters.stores import KDE_STORE
 from rotorforge_scrape.frontier import Frontier
@@ -97,6 +96,31 @@ def test_tmotor_store_robots_and_register_row():
 
 # ---------------------------------------------------------------- SCR-043: sitemap indexes whose children share one path
 
+# Every `speedybee-` product page of the saved products child (whole, 78 entries), named by hand from its slug: the part the slug
+# names, or None (held until a page names it) for a complete aircraft, an accessory or spare, and the TX Ultra radio, whose slug names
+# no category. The AIO boards are flight controllers by SpeedyBee's own slug ('…-aio-flight-controller').
+SB_NAMED: dict[str | None, tuple[str, ...]] = {
+    "flight_controller": ("f7-v3-flight-controller", "f405-v3-30x30-flight-controller", "f745-35a-bls-25-5x25-5-aio-flight-controller",
+                          "f405-aio-40a-bluejay-25-5x25-5-3-6s-flight-controller", "f405-aio-v2-35-40a-bluejay-25-5x25-5-3-6s-flight-controller"),
+    "stack": ("f405-v3-bls-50a-30x30-fc-esc-stack", "f405-v3-bls-60a-30x30-fc-esc-stack", "f405-v4-bls-55a-30x30-fc-esc-stack", "f405-v4-bls-60a-30x30-fc-esc-stack",
+              "f405-v5-55a-stack", "f405-mini-bls-35a-20x20-stack", "f7-v3-bl32-50a-30x30-stack", "f7-mini-35a-3-6s-8-bit-flight-controller-stack"),
+    "esc": ("f7-v3-bl32-50a-4-in-1-esc", "f405-bls-50a-30x30-4-in-1-esc", "bls-60a-30x30-4-in-1-esc"),
+    "frame": ("bee25-frame", "bee35-3-5-inch-frame", "master3x-frame"),
+    "motor": ("1404-4600kv-motor-bee25-2-5-inch-fpv", "1507-3600kv-motor-master3x-3-3-6-inch-fpv", "2006-1950kv-motor-bee35-3-5-inch-fpv",
+              "2306-5-1800kv-motor-master5v2-5-inch-fpv"),
+    "regulator": ("f405-aio-9v-5v-2a-external-bec", "12v-1a-micro-bec-module-with-physical-switch-support-3-6s-lipo"),
+    "antenna": ("expresslrs-elrs-915mhz-t-antenna",),
+    None: ("mario-minix-modular-o4-lite-o4-pro-hd-digital-vtx-fpv-drone", "bee25-2-5-inch-drone-hd-o3-air-unit-fpv",  # complete aircraft: not a vtx
+           "bee35-3-5-inch-drone-hd-o3-air-unit-fpv", "master3x-drone", "mario5-drone",
+           "bee35-propeller-protection-duct", "jst-xh-2-6s-lipo-battery-balance-cable-charging-extension-wire-22awg",  # not a propeller, not a battery
+           "carbon-fiber-arm-for-fs225-v2-frame-1-pcs", "master-5-v1-arm", "master-5-v1-hd-arm",  # spare arms, not frames
+           "programable-2812-arm-leds-4-pcs", "master-5-v1-v2-programmable-2812-cellular-led", "master-5-v1-o3-installation-kit",
+           "nd-uv-cpl-filter-set-compatible-with-o4-air-unit-pro-for-bee25-master3x-fpv-drones", "bee25-master-3x-o4-pro-aluminum-alloy-head-new-version",
+           "bee25-multi-color-injection-molded-parts", "mario-minix-accessories", "f405-aio-type-c-extension-module", "short-circuit-protector-smart-power-tester",
+           "adapter-3", "tx-ultra"),
+}
+
+
 def test_the_sitemap_index_children_share_one_path_and_are_unescaped():
     pages, children = discovery.parse_sitemap(fixture_bytes("speedybee.com", "xmlsitemap_index.xml"))
     assert pages == [] and children == SB_CHILDREN  # '&amp;' in <loc> is the XML escape of '&'
@@ -106,7 +130,7 @@ def test_a_sitemap_walk_reads_the_seed_index_and_its_children_before_guessing():
     """The walk of 2026-11-07 asked for the guessed /sitemap.xml right after the index, before the five children; that request
     answered a 404 page the block detector of that hour called a challenge, the host was stopped, and every child fetch was refused
     silently. The advertised sitemaps and their children now come first; /sitemap.xml is asked only when no seed gave a sitemap."""
-    bodies = {SB_INDEX: fixture_bytes("speedybee.com", "xmlsitemap_index.xml"), SB_PRODUCTS_CHILD: fixture_bytes("speedybee.com", "xmlsitemap_products_excerpt.xml")}
+    bodies = {SB_INDEX: fixture_bytes("speedybee.com", "xmlsitemap_index.xml"), SB_PRODUCTS_CHILD: fixture_bytes("speedybee.com", "xmlsitemap_products.xml")}
     fetched: list[str] = []
 
     def fetch(url: str) -> bytes | None:
@@ -115,8 +139,8 @@ def test_a_sitemap_walk_reads_the_seed_index_and_its_children_before_guessing():
 
     urls = discovery.discover_sitemaps(SB_INDEX, fetch, seeds=[SB_INDEX])
     assert fetched == [SB_INDEX, *SB_CHILDREN] and SB_GUESS not in fetched
-    expected, _ = discovery.parse_sitemap(bodies[SB_PRODUCTS_CHILD])
-    assert urls == expected and len(urls) == 14
+    assert len(urls) == 78 and urls[0] == "https://www.speedybee.com/8gb-class10-high-speed-microsd-card-for-blackbox-logging-tested-by-speedybee/"
+    assert urls[-1] == "https://www.speedybee.com/hqprop-duct-t90mmx3-for-bee35-2cw-2ccw/"
     # no seed answers with a sitemap: the conventional /sitemap.xml is the fallback, asked once, last
     fetched.clear()
     assert discovery.discover_sitemaps(SB_INDEX, lambda u: fetched.append(u) or None, seeds=[SB_INDEX, SB_INDEX]) == []
@@ -127,25 +151,24 @@ def test_a_sitemap_walk_reads_the_seed_index_and_its_children_before_guessing():
     assert fetched == [SB_INDEX, SB_GUESS]
 
 
-def test_speedybee_discovery_files_the_products_child_when_the_guess_would_block(tmp_path):
-    """Through jobs.discover on the saved index and products child, with /sitemap.xml answering 403 (a block that stops the host):
-    the guess is never asked, so the product pages are filed and the run reports no error."""
+def test_speedybee_discovery_files_and_names_the_products_child_when_the_guess_would_block(tmp_path):
+    """Through jobs.discover on the saved index and the whole products child, with /sitemap.xml answering 403 (a block that stops the
+    host): the guess is never asked, every `speedybee-` product page is filed, and each is named as SB_NAMED says."""
     sess = FakeSession()
     sess.add(SB_INDEX, 200, fixture_bytes("speedybee.com", "xmlsitemap_index.xml"), "text/xml; charset=UTF-8")
-    sess.add(SB_PRODUCTS_CHILD, 200, fixture_bytes("speedybee.com", "xmlsitemap_products_excerpt.xml"), "text/xml; charset=UTF-8")
+    sess.add(SB_PRODUCTS_CHILD, 200, fixture_bytes("speedybee.com", "xmlsitemap_products.xml"), "text/xml; charset=UTF-8")
     sess.add(SB_GUESS, 403, "<html><head><title>403 Forbidden</title></head><body>Forbidden</body></html>")
     rt = make_runtime(tmp_path, sess, NOW, robots_texts={"www.speedybee.com": fixture_text("speedybee.com", "robots.txt")})
     rep = jobs.discover("speedybee", rt=rt)
     assert rep["errors"] == [] and SB_GUESS not in sess.urls() and sess.urls() == [SB_INDEX, *SB_CHILDREN]
-    pages, _ = discovery.parse_sitemap(fixture_bytes("speedybee.com", "xmlsitemap_products_excerpt.xml"))
-    products = [u for u in pages if SPEEDYBEE.is_product_url(u)]
-    assert rep["added"] == len(products) == 10  # four of the fourteen are accessories and resold items without the speedybee- slug
+    expected = {f"https://www.speedybee.com/speedybee-{slug}/": cat for cat, slugs in SB_NAMED.items() for slug in slugs}
+    assert len(expected) == 47 and rep["added"] == 47  # the other 31 entries lack the speedybee- slug: other brands' items, cables, mounts, sets
     fr = Frontier(rt.settings.frontier_dir, "speedybee")
-    assert set(fr.records) == set(products) and all(r.kind == "product" for r in fr.records.values())
-    for u, r in fr.records.items():  # named from the URL alone, as the sitemap branch does
-        assert r.meta == {"category": SPEEDYBEE.category_of(u), "mpn": SPEEDYBEE.mpn_of(None, None, u.rstrip("/").rsplit("/", 1)[-1])}, u
+    assert set(fr.records) == set(expected) and all(r.kind == "product" for r in fr.records.values())
+    assert {u: r.meta["category"] for u, r in fr.records.items()} == expected
+    for u, r in fr.records.items():  # until a page hands over the SKU, the MPN is the slug without its speedybee- prefix
+        assert r.meta["mpn"] == u.removeprefix("https://www.speedybee.com/speedybee-").rstrip("/").upper(), u
     assert fr.records["https://www.speedybee.com/speedybee-f7-v3-flight-controller/"].meta == {"category": "flight_controller", "mpn": "F7-V3-FLIGHT-CONTROLLER"}
-    assert fr.records["https://www.speedybee.com/speedybee-bee25-frame/"].meta["category"] == "frame"
 
 
 # ---------------------------------------------------------------- KDE: accessories are no catalogue part
