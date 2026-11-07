@@ -52,16 +52,16 @@ def robots() -> dict[str, str]:
 
 
 def test_registry_lists_the_free_database_adapters_and_keeps_the_gated_placeholders():
-    assert {"ardupilot_hw", "px4_hw", "betaflight_targets", "uiuc", "ecalc", "tyto", "mqtb"} <= set(REGISTRY)
+    assert {"ardupilot_hw", "px4_hw", "betaflight_targets", "uiuc", "ecalc", "mqtb"} <= set(REGISTRY) and "tyto" not in REGISTRY  # Tyto dropped 2026-11-06
     for a in (ARDUPILOT, PX4, BETAFLIGHT):
         assert a.kind == "database" and a.status == "built" and a.publisher_class is PublisherClass.FIRMWARE_PROJECT and a.licence is Licence.COMMERCIAL_OK and len(a.seeds) == 1
     assert ARDUPILOT.route is AccessRoute.HTTP and PX4.route is AccessRoute.HTTP and BETAFLIGHT.route is AccessRoute.API and BETAFLIGHT.seeds == (LISTING,)
     assert ARDUPILOT.seeds == (AP_INDEX,) and PX4.seeds == (PX_INDEX,) and ARDUPILOT.platform == PX4.platform == "docs"
     assert UIUC.kind == "database" and UIUC.publisher_class is PublisherClass.PRO_DATABASE and UIUC.status == "placeholder" and UIUC.seeds == ()
-    for key, cost in (("ecalc", "membership"), ("tyto", "account_required"), ("mqtb", "free")):
+    for key, cost in (("ecalc", "membership"), ("mqtb", "free")):
         g = REGISTRY[key]
         assert g.status == "gated" and g.seeds == () and g.kind == "database" and g.extra["cost"] == cost and g.extra["gated_module"] == f"rotorforge_scrape.gated.{key}"
-    assert REGISTRY["ecalc"].licence is Licence.PRIVATE_USE and REGISTRY["tyto"].licence is Licence.UNKNOWN
+    assert REGISTRY["ecalc"].licence is Licence.PRIVATE_USE and REGISTRY["mqtb"].licence is Licence.UNKNOWN
     assert all(a.describe()["status"] in ("built", "placeholder", "gated") for a in adapters(kind="database"))
     assert host_class_of("api.github.com") == host_class_of("docs.px4.io") == host_class_of("m-selig.ae.illinois.edu") == "database"
     # every built host has a register row that permits it; the GitHub API row is api_only, which the register allows

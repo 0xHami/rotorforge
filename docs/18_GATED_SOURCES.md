@@ -11,8 +11,8 @@ Rules: `docs/17_ACQUISITION.md` §17.3 (terms and robots), §17.10 (paid sources
 
 Some catalogue sources cannot be read by the acquisition layer as it stands. They sit behind a paid
 membership (eCalc), an API key with billing (Anthropic, Keepa), an affiliate programme reviewed by hand
-(AliExpress Portals; Amazon Associates, whose API Rotorforge targeted was retired by Amazon in 2026), an account
-whose terms nobody has read yet (Tyto Robotics), or a courtesy permission (miniquadtestbench). The rules of docs/17 make these one-way doors: the code cannot
+(AliExpress Portals; Amazon Associates, whose API Rotorforge targeted was retired by Amazon in 2026), or a courtesy
+permission (miniquadtestbench). The rules of docs/17 make these one-way doors: the code cannot
 open them, only the owner can, by paying, registering or asking.
 
 This doc lays the groundwork so that the day a gate opens the remaining work is a known, bounded item:
@@ -50,9 +50,10 @@ marked so.
 
 | | Accounts to create | Money | Emails, no account |
 |---|---|---|---|
-| **Components database** (now) | **3**: Anthropic console, eCalc, Tyto Robotics | eCalc $11.49 for 12 months; Anthropic pay as you go, about $5 for the whole T-Motor image sweep plus whatever Mode 3 is used for; Tyto free | miniquadtestbench, KDE Direct, up to ten manufacturers (GAT-014) |
+| **Components database** (now) | **2**: Anthropic console, eCalc | eCalc $11.49 for 12 months; Anthropic pay as you go, about $5 for the whole T-Motor image sweep plus whatever Mode 3 is used for | miniquadtestbench, KDE Direct, up to ten manufacturers (GAT-014) |
 | **Listing layer** (when prices are wanted) | **2**: Keepa, AliExpress affiliate (one registration plus an app under it) | Keepa from 49 euro a month for the smallest plan (third-party reading); AliExpress free | six US stores (GAT-014) |
 | **Never** | an Amazon Associates account for PA-API 5: Amazon retired the API (18.3.3) | | |
+| **Dropped** | Tyto Robotics, 2026-11-06 (18.3.5, DECISIONS.md): human-gated access and user-uploaded data | | |
 
 ### 18.2.2 Components database: specifications and measured tests
 
@@ -60,7 +61,6 @@ marked so.
 |---|---|---|---|---|---|---|---|
 | `anthropic_api` | Anthropic API: the ordinary Claude models reading images (there is no separate vision model to buy or enable) | thrust tables and spec blocks published only as images (T-Motor uav-en pages, most FPV motor pages); the same key runs Mode 3 and the explanations (docs/09) | **yes**: an organisation at console.anthropic.com with billing or prepaid credit | an API key and nothing else: pay as you go from the credit, no plan, subscription tier or minimum; nothing to enable, the code names the model | Claude Sonnet 5.5, the default `ROTORFORGE_IMAGE_TABLE_MODEL`: $2 per million input tokens, $10 per million output tokens; a 1000 x 1000 px table image is 1,296 visual tokens, so one transcription is about 1.5 cents, the validation run of ten images under 25 cents and a 300-image T-Motor sweep about $5 (18.3.2) | `ANTHROPIC_API_KEY`, optional `ROTORFORGE_IMAGE_TABLE_MODEL` | CAT-012 (and the image half of SCR-013) |
 | `ecalc` | eCalc xcopterCalc database | motor KV, Io, Rm, mass and limits for "over 15,000 predefined components", figures manufacturers rarely publish in full; battery data; an independent prediction to cross-check our fallback | **yes**: an ecalc.ch account | the membership *xcopterCalc for multicopters*, 12 months; the *eCalc RC Bundle* is not needed; private use only, targeted reads only (18.3.1) | **$11.49 for 12 months** (reference $11.99) or $5.99 for one month, US$ without VAT; unchanged since the 2026-10-10 read | `ECALC_USER`, `ECALC_PASSWORD` | CAT-013, PHY-004 (the reader itself, SCR-017, is built) |
-| `tyto` | Tyto Robotics database | measured thrust-stand tests of motor and propeller pairs: 1,518 tested systems over 121 motors, 191 propellers and 55 ESCs on 2026-11-06 | **yes**: a free account at database.tytorobotics.com | nothing to buy; one email asking permission for nightly reads, recorded as the register override | **free**: the database site names no price, plan or membership | `TYTO_USER`, `TYTO_PASSWORD` | SCR-016, CAT-015 |
 | `mqtb` | miniquadtestbench | independent small-motor tests: the 3 to 7 inch leg of the PHY-002 validation, not catalogue parts | no | one email asking permission; recorded as the register override | **free** | `ROTORFORGE_MQTB_PERMISSION` | SCR-016, CAT-015 |
 
 Not gates, but the same layer and also free: the **KDE Direct** confirmation email (GAT-013) and the **manufacturer
@@ -226,25 +226,15 @@ approval, export `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET`, `ALIEXPRESS_TRAC
 
 **Blocked:** SCR-024 (AliExpress half).
 
-### 18.3.5 Tyto Robotics database (`tyto`)
+### 18.3.5 Tyto Robotics database: dropped
 
-Facts (database.tytorobotics.com, 2026-10-10): a community database, "1518 tested electric propulsion
-systems and 367 parts" (motors, propellers, ESCs); Login and Register links; a "Public tests" listing; no
-price shown. The terms of service at `https://www.tytorobotics.com/pages/terms-of-service` (read
-2026-10-10) are the store's terms: they say nothing about automated access, scraping, copying or the
-database, only a liability disclaimer for "the use of the material contained on its website", and carry no
-date. So the register row is `silent` with `read_on` 2026-10-10, and 17 §17.3 applies: ask before bulk use.
-Re-read 2026-11-06: the database home page names no price, plan or membership, calls itself "a community-driven
-database where anyone can upload and share their test data", and counts 1,518 tested systems, 174,811 samples,
-121 motors, 191 propellers and 55 ESCs. The account is free.
-
-**Steps (owner).**
-1. Create the free account at database.tytorobotics.com/register.
-2. Email Tyto describing Rotorforge and asking for permission to read the public tests nightly; record the
-   answer as the row's `override` (by, date, reason) in `catalog_data/access_register.json`.
-3. Export `TYTO_USER`, `TYTO_PASSWORD`.
-
-**Blocked:** SCR-016 (Tyto adapter), CAT-015.
+Dropped by the owner on 2026-11-06 (DECISIONS.md §8). The access was human-gated (a free account plus an
+email for permission, because the terms of service read 2026-10-10 are silent on automated access) and the
+database calls itself "a community-driven database where anyone can upload and share their test data", so
+the legitimacy of a row cannot be established. Nothing depended on it: SCR-016 closed without it, CAT-015 was
+struck, and PHY-002 was validated on manufacturer tables. The registry entry, the placeholder module
+`rotorforge_scrape.gated.tyto`, the `database.tytorobotics.com` register row and the `TYTO_USER` /
+`TYTO_PASSWORD` variables were removed the same day. The section number stays so later references hold.
 
 ### 18.3.6 miniquadtestbench (`mqtb`)
 
@@ -323,7 +313,7 @@ runs within the pacing of 17 §17.4. **Blocked:** the live half of SCR-022 (four
 
 ## 18.5 The order to open them, when the owner gets to it
 
-Steps 1, 2, 5 and 6 feed the components database; 3, 4 and 8 feed prices only. Prices as read on 2026-11-06 (18.2).
+Steps 1, 2 and 5 feed the components database; 3, 4 and 7 feed prices only. Prices as read on 2026-11-06 (18.2).
 
 1. **Anthropic key** (minutes; pay as you go, about $5 for the whole image sweep). Unblocks CAT-012 and with it
    the T-Motor FPV image tables, the largest gain in small-propeller coverage.
@@ -332,10 +322,9 @@ Steps 1, 2, 5 and 6 feed the components database; 3, 4 and 8 feed prices only. P
    are wanted). Unblocks the Amazon half of SCR-024: US prices for the store criterion of rule 9. Not PA-API:
    Amazon retired it (18.3.3).
 4. **AliExpress affiliate app** (days, review; free). The other half of SCR-024.
-5. **Tyto account and permission** (minutes plus an email; free). SCR-016 Tyto part, CAT-015.
-6. **miniquadtestbench permission** (days; free). SCR-016 mqtb part, PHY-002 small-propeller leg.
-7. **KDE Direct confirmation** (minutes; free).
-8. **Store permissions** (one email each, free; days for answers). Unblocks the live listing refresh for the US FPV
+5. **miniquadtestbench permission** (days; free). SCR-016 mqtb part, PHY-002 small-propeller leg.
+6. **KDE Direct confirmation** (minutes; free).
+7. **Store permissions** (one email each, free; days for answers). Unblocks the live listing refresh for the US FPV
    stores (§18.3.8); until then only KDE Direct's store feeds prices.
 
 ## 18.6 Checklist
@@ -354,7 +343,7 @@ owner's explicit instruction (2026-10-10): only the owner can tick them, which i
 - [ ] GAT-008 **Owner (components database):** an API key from console.anthropic.com under an organisation with billing or prepaid credit; nothing named vision exists there to pick or enable, the ordinary Claude models read images and the code names the model (pay as you go, no plan; about 1.5 cents per table image on Sonnet 5.5, read 2026-11-06); set `ANTHROPIC_API_KEY`, save three T-Motor table images, run `validate-images` — unblocks CAT-012
 - [ ] GAT-009 **Owner (prices only):** Keepa account and the smallest API plan, 20 tokens per minute (49 euro a month by third-party reading on 2026-11-06, re-read on keepa.com), set `KEEPA_API_KEY`. Do not register for PA-API 5: Amazon retired it (18.3.3); the three PA-API variables stay unset — unblocks the Amazon half of SCR-024
 - [ ] GAT-010 **Owner (prices only):** AliExpress affiliate account and open-platform app (free, reviewed by hand), set `ALIEXPRESS_APP_KEY` / `ALIEXPRESS_APP_SECRET` / `ALIEXPRESS_TRACKING_ID` — unblocks the AliExpress half of SCR-024
-- [ ] GAT-011 **Owner (components database):** free Tyto account, ask Tyto for permission (terms are silent), record the override, set `TYTO_USER` / `TYTO_PASSWORD` — unblocks SCR-016 Tyto part, CAT-015
+- [x] GAT-011 ~~**Owner (components database):** free Tyto account, ask Tyto for permission (terms are silent), record the override, set `TYTO_USER` / `TYTO_PASSWORD` — unblocks SCR-016 Tyto part, CAT-015~~ — struck 2026-11-06: Tyto dropped by the owner (18.3.5, DECISIONS.md §8); registry entry, module, register row and variables removed — test: `test_registry_lists_the_free_database_adapters_and_keeps_the_gated_placeholders` (asserts `tyto` is gone)
 - [ ] GAT-012 **Owner (components database, validation):** miniquadtestbench permission email (no account, free), record the override, set `ROTORFORGE_MQTB_PERMISSION` — unblocks SCR-016 mqtb part, CAT-015, PHY-002 small-propeller leg
 - [ ] GAT-013 **Owner (components database):** KDE Direct confirmation email on the "ordering or promoting" clause; record the answer in SOURCES.md
 - [ ] GAT-014 **Owner (manufacturers: components database; stores: prices only; all free emails):** publisher permissions (§18.3.8): stores — ask RaceDayQuads, NewBeeDrone, Rotor Riot and Pyrodrone for permission to read `products.json`, read GetFPV's terms in a browser and set its row, ask ReadyMadeRC (CAPTCHA on the first product page); manufacturers — ask Grepow, Foxeer, GEPRC, Diatone, Hobbywing, MAD Components and the Holybro store, read Gemfan's and SunnySky's terms in a browser, ask about the genstattu.com and BrotherHobby stores, confirm Axisflying's copying clause, decide the browser route for Matek, name DALPROP's current domain; record every answer on the register row — unblocks the live half of SCR-022 and SCR-023 and the placeholder adapters of SCR-014/015

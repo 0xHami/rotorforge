@@ -29,8 +29,6 @@
      "note": "Gated: docs/18. Private use granted, no copying to other servers; commercial use needs a contract. Read only through a logged-in UC session (SCR-017)."},
     {"host": "amazon.com", "publisher": "Amazon", "publisher_class": "manufacturer", "terms": "prohibits_automation", "cost": "paid_data", "cost_note": "Product Advertising API needs an Associates account with qualifying sales; otherwise a paid product-data API", "access": "api", "licence": "unknown", "read_on": "2026-10-10",
      "note": "Listing layer only. Never a browser against Amazon (docs/17, docs/18)."},
-    {"host": "database.tytorobotics.com", "publisher": "Tyto Robotics", "publisher_class": "professional_database", "terms": "silent", "cost": "account_required", "access": "browser", "licence": "unknown", "read_on": "2026-10-10",
-     "note": "Terms of service (tytorobotics.com/pages/terms-of-service) say nothing about automated access, copying or the database; silent means ask before bulk use (17 §17.3): gated behind the owner's account and permission, docs/18 §18.3.5."},
     {"host": "ecb.europa.eu", "publisher": "European Central Bank", "publisher_class": "exchange_rates", "terms": "permits", "cost": "free", "robots": "allowed", "access": "structured", "licence": "commercial_ok", "read_on": "2026-10-10",
      "note": "Euro foreign exchange reference rates (stats/eurofxref/eurofxref-daily.xml), one small file per day (SCR-025). Copyright notice: free use permitted with the ECB cited as the source; modifications must be stated. Listings record fx_source 'ecb'."},
     {"host": "racedayquads.com", "publisher": "RaceDayQuads", "publisher_class": "store", "terms": "prohibits_automation", "cost": "free", "access": "structured", "licence": "unknown", "read_on": "2026-10-10",

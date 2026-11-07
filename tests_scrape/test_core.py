@@ -49,7 +49,7 @@ def test_register_flags_cost_and_refuses_unread_or_prohibiting_stores():
         reg.check("https://www.getfpv.com/products/x")
     with pytest.raises(AccessDenied, match="no row"):
         reg.check("https://nowhere.example/x")
-    assert {r.host for r in reg.paid_rows()} >= {"ecalc.ch", "amazon.com", "database.tytorobotics.com"}
+    assert {r.host for r in reg.paid_rows()} >= {"ecalc.ch", "amazon.com"}
     with pytest.raises(AccessDenied, match="register"):
         reg.require_row_for_paid(CostClass.PAID_API, "nowhere.example")
     reg.require_row_for_paid(CostClass.PAID_DATA, "amazon.com")  # has its row

@@ -130,19 +130,6 @@ REGISTRY: tuple[GatedSource, ...] = (
         blocked_items=("SCR-024",),
     ),
     GatedSource(
-        key="tyto", name="Tyto Robotics motor and propeller test database", module="tyto",
-        gives="measured thrust-stand data (thrust, torque, power, efficiency) for motor and propeller pairs, a professional database",
-        gate="account", cost_class="account_required", licence="unknown",
-        plan="a free Tyto Robotics account; their terms of service (read 2026-10-10) say nothing about automated access or copying, so the "
-             "register holds the host at 'silent' and the owner asks Tyto before any bulk reading, as 17 §17.3 requires for silent terms",
-        env_vars=("TYTO_USER", "TYTO_PASSWORD"),
-        manual_steps=("Create the account at database.tytorobotics.com/register.",
-                      ("Write to Tyto describing Rotorforge and asking for permission to read the public tests nightly; record their answer as the "
-                      "register override on database.tytorobotics.com (by, date, reason)."),
-                      "Export TYTO_USER and TYTO_PASSWORD on the acquisition machine."),
-        blocked_items=("SCR-016", "CAT-015"),
-    ),
-    GatedSource(
         key="mqtb", name="miniquadtestbench (permission for bulk use)", module="mqtb",
         gives="independent thrust-stand tests of small FPV motors, the missing small-propeller leg of the PHY-002 validation",
         gate="permission", cost_class="free", licence="unknown",

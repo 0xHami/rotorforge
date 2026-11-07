@@ -20,7 +20,7 @@ KDE_PRODUCT = "https://www.kdedirect.com/products/kde6213xf-108"
 
 def test_registry_is_consistent_with_the_access_register():
     reg = Register()
-    assert len(REGISTRY) >= 13 and {"kde", "apc", "kde_store", "ardupilot_hw", "px4_hw", "betaflight_targets", "ecalc", "tyto", "mqtb"} <= set(REGISTRY)
+    assert len(REGISTRY) >= 13 and {"kde", "apc", "kde_store", "ardupilot_hw", "px4_hw", "betaflight_targets", "ecalc", "mqtb"} <= set(REGISTRY)
     for a in adapters(status="built"):
         for host in a.hosts + a.file_hosts:
             assert reg.rule_for_host(host) is not None, f"{a.name}: {host} has no register row"
@@ -40,7 +40,7 @@ def test_lookups_by_host_url_and_pacing_class():
     assert adapter_for_url(KDE_PRODUCT, kind="manufacturer").name == "kde" and adapter_for_url(KDE_PRODUCT, kind="store").name == "kde_store"
     assert adapter_for_url("https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf").name in {"kde", "emax"}  # a CDN shared by publishers: the linking page names the publisher
     assert adapter_for_url("https://nowhere.example/x") is None
-    assert host_class_of("www.kdedirect.com") == "store" and host_class_of("www.apcprop.com") == "manufacturer" and host_class_of("database.tytorobotics.com") == "database"
+    assert host_class_of("www.kdedirect.com") == "store" and host_class_of("www.apcprop.com") == "manufacturer" and host_class_of("miniquadtestbench.com") == "database"
     assert host_class_of("unknown.example") == "manufacturer"
     assert host_key("https://WWW.KDEDirect.com:443/x") == "kdedirect.com"
     assert guess_category(None, "F7 Flight Controller") == "flight_controller" and guess_category("Brushless Motors") == "motor" and guess_category("Wires") is None

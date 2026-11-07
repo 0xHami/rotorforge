@@ -362,3 +362,9 @@ engine is built from. Every entry here was decided in conversation with Hamed Ko
   Fonts; Lucide SVG icons, never emojis or arrow glyphs; every user-visible string in sentence case and professional wording;
   no em dashes; a responsive header with a menu on small screens; colours only through the theme tokens. The Contractors page
   is gone and no page carries a catalogue status line.
+- 2026-11-06, the owner on docs/18: **Tyto Robotics is not a source.** Its access is human-gated (a free account plus an
+  email for permission, because its terms are silent on automated reading) and its data is user-uploaded, so the legitimacy
+  of a row cannot be established. Nothing depended on it: SCR-016 closed without it, CAT-015 was struck, PHY-002 was
+  validated on manufacturer tables. The registry entry, the placeholder module, the register row and the `TYTO_USER` /
+  `TYTO_PASSWORD` variables are removed; docs/18 §18.3.5 keeps the record. The components-database shopping list is two
+  accounts: the Anthropic console and eCalc.

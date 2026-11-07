@@ -8,7 +8,7 @@ import pytest
 
 from rotorforge_engine.catalog.access import AccessDenied
 from rotorforge_engine.schema import CostClass, Licence
-from rotorforge_scrape.gated import REGISTRY, GatedSourceError, aliexpress, amazon, anthropic_api, blocked_items, ecalc, get, mqtb, require, status, tyto
+from rotorforge_scrape.gated import REGISTRY, GatedSourceError, aliexpress, amazon, anthropic_api, blocked_items, ecalc, get, mqtb, require, status
 from rotorforge_scrape.gated.__main__ import main as gated_main
 
 ROOT = Path(__file__).parents[1]
@@ -49,7 +49,7 @@ def test_all_gates_closed_without_env_and_status_says_so():
     assert all(not r["configured"] for r in rows) and all(r["missing_env"] for r in rows)
     blocked = blocked_items()
     assert {"CAT-013", "PHY-004", "CAT-012", "SCR-024", "SCR-016", "CAT-015"} <= set(blocked) and "SCR-017" not in blocked  # the reader is built; its live run is CAT-013
-    assert blocked["SCR-024"] == ["amazon_paapi", "keepa", "aliexpress"] and blocked["SCR-016"] == ["tyto", "mqtb"]
+    assert blocked["SCR-024"] == ["amazon_paapi", "keepa", "aliexpress"] and blocked["SCR-016"] == ["mqtb"]
 
 
 def test_require_names_the_plan_the_steps_and_the_missing_variables():
@@ -72,7 +72,7 @@ def test_gate_opens_with_env_and_configured_is_pure(monkeypatch):
 def test_placeholders_refuse_closed_gates_and_name_their_item_when_open(tmp_path, monkeypatch):
     for fn, args in ((ecalc.read_motor_database, (tmp_path / "e.json",)), (ecalc.read_battery_database, (tmp_path / "b.json",)),
                      (aliexpress.fetch_listing, ("100500", "RF-MOT-X")), (aliexpress.search_products, ("motor",)),
-                     (tyto.read_motor_tests, (tmp_path / "t.json",)), (mqtb.fetch_motor_tests, (tmp_path / "m.json",)),
+                     (mqtb.fetch_motor_tests, (tmp_path / "m.json",)),
                      (amazon.fetch_listing, ("B000TEST", "RF-MOT-X")), (anthropic_api.transcribe, (tmp_path / "x.png",))):
         with pytest.raises(GatedSourceError):
             fn(*args)
@@ -88,15 +88,13 @@ def test_placeholders_refuse_closed_gates_and_name_their_item_when_open(tmp_path
     assert amazon.route(open_env) == "paapi" and amazon.route({"KEEPA_API_KEY": "k"}) == "keepa"
     with pytest.raises(NotImplementedError, match="keepa"):
         amazon.fetch_listing("B000TEST", "RF-MOT-X", env={"KEEPA_API_KEY": "k"})
-    # both bench databases are 'silent' in the register, so with credentials the placeholder itself is reached
-    with pytest.raises(NotImplementedError, match="SCR-016"):
-        tyto.read_motor_tests(tmp_path / "t.json", env=open_env)
+    # the bench database is 'silent' in the register, so with the permission recorded the placeholder itself is reached
     with pytest.raises(NotImplementedError, match="SCR-016"):
         mqtb.fetch_motor_tests(tmp_path / "m.json", env=open_env)
-    # and the register still stops them if a row is set back to unknown
-    monkeypatch.setattr("rotorforge_scrape.gated.tyto.check_access", lambda url: (_ for _ in ()).throw(AccessDenied("terms unknown")))
+    # and the register still stops it if the row is set back to unknown
+    monkeypatch.setattr("rotorforge_scrape.gated.mqtb.check_access", lambda url: (_ for _ in ()).throw(AccessDenied("terms unknown")))
     with pytest.raises(AccessDenied):
-        tyto.read_motor_tests(tmp_path / "t.json", env=open_env)
+        mqtb.fetch_motor_tests(tmp_path / "m.json", env=open_env)
 
 
 def test_env_example_lists_every_gated_variable_without_values():

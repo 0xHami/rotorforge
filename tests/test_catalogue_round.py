@@ -119,7 +119,7 @@ def test_access_gate_refuses_unknown_and_prohibited_hosts_unless_overridden(tmp_
         check_access("https://unknown-maker.example/motor", reg)
     with pytest.raises(AccessDenied, match="prohibit"):
         check_access("https://www.amazon.com/dp/B000", reg)
-    assert check_access("https://database.tytorobotics.com/motors", reg).terms.value == "silent"  # terms read 2026-10-10: silent, ask before bulk
+    assert check_access("https://www.miniquadtestbench.com/motors", reg).terms.value == "silent"  # terms read 2026-10-10: silent, ask before bulk
     unread = {"hosts": [{"host": "unread.example", "publisher": "Unread", "publisher_class": "manufacturer", "terms": "unknown"}]}
     (tmp_path / "unread.json").write_text(json.dumps(unread))
     with pytest.raises(AccessDenied, match="not read yet"):

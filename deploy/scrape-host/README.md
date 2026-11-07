@@ -40,7 +40,7 @@ once, by hand, in a **headed** run on the machine's screen (or over `ssh -X` / a
 1. `python -m rotorforge_scrape.cli browser --url https://www.ecalc.ch/` opens Chrome on the
    profile (undetected-chromedriver, headed) and waits.
 2. Log in to each membership source listed by `python -m rotorforge_scrape.gated status`
-   (eCalc's xcopterCalc membership, Tyto Robotics account, store accounts if ever needed).
+   (eCalc's xcopterCalc membership, store accounts if ever needed).
    Tick "stay logged in" where offered. Press Enter in the terminal; the browser closes.
 3. The night runs are headless on the same profile and reuse the sessions. When a login expires
    the status report shows the source as blocked with a screenshot; repeat the headed run.

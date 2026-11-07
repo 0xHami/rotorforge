@@ -16,7 +16,7 @@ class PublisherClass(str, Enum):
     """Who published the number. This, not the file format, decides reliability."""
 
     MANUFACTURER = "manufacturer"  # the manufacturer's own documentation, any format
-    PRO_DATABASE = "professional_database"  # eCalc, Tyto, miniquadtestbench, APC, UIUC ...
+    PRO_DATABASE = "professional_database"  # eCalc, miniquadtestbench, APC, UIUC ...
     FIRMWARE_PROJECT = "firmware_project"  # Betaflight targets, ArduPilot / PX4 hardware docs
     MEASURED_INHOUSE = "measured_inhouse"  # KRC thrust stand (future)
     UNSOURCED = "unsourced"  # candidate only (e.g. migrated from the contractor's files)
