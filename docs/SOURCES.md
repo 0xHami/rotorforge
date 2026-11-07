@@ -21,7 +21,11 @@ catalogue needs the category).
 
 eCalc licence: private use granted, copyright applies, no copying to other servers, commercial use needs a
 contract; `Catalogue.public_view()` drops every component carrying a private-use source. The eCalc reader
-(`gated/ecalc.py`) refuses to run without a targeted list and logs in headless with the credentials in `.env`. The image route
+(`gated/ecalc.py`) refuses to run without a targeted list and logs in headless with the credentials in `.env`. Its list
+is normally the catalogue's own motors: `targets=` takes the keys of the manufacturer motors held
+(`targets_from_candidates(catalog_data/candidates)`); a manufacturer no target names is never opened and an entry is
+read only when its label's key agrees with a target. Promote joins eCalc records to the manufacturer motors they match
+and never promotes one alone (docs/DATA.md, calculator matching). The image route
 (`catalog/ingest/image_table.py`) is enabled for a publisher only after a validation run shows at least 98 % of
 cells within 2 % of parsed tables (`python -m rotorforge_scrape.gated validate-images`; tables pair on the propeller and a voltage within 10 %, points on the
 throttle; a picture of another propeller or voltage is a pairing error, listed and not scored). The T-Motor check is open

@@ -110,12 +110,27 @@ components}` files to `catalog_data/candidates/`.
 | `image_table.py` | a table or spec-block picture through Claude via the Anthropic API (`ROTORFORGE_IMAGE_TABLE_MODEL`, default `claude-sonnet-5-5`) to JSON: one table per propeller with the voltage per row, a spec block mapped through the normaliser; `ingest_capture(table_images=, transcriber=)` reads a page's pictures when its HTML holds no thrust table, derivation `extracted_image` on the tables and the fields read that way; without a transcriber the record is held (`is_held`); validated on T-Motor (docs/SOURCES.md) |
 | `normalise.py` | category-aware key synonyms, numbers, cell ranges, stator codes, mount patterns, prop sizes, dimensions, milliohm conversion |
 | `merge.py` | `merge_candidates`: per-field best provenance by publisher rank and derivation, thrust tables concatenated, conflicts flagged |
+| `calc_match.py` | calculator records (eCalc) keyed by brand, size code and KV, matched to the manufacturer motors held and merged under the manufacturer id; `targets_for_calculator` gives the eCalc reader its targeted list |
 | `migrate_contractor.py` | the contractor's JSON to unsourced candidates |
 
-Promote (`cli.py promote`): a candidate becomes sourced only if every required field is present, every present
-spec field has provenance from a reliable publisher class, and the validator reports no error. CLI commands:
-`file`, `validate`, `promote`, `audit` (licence), `nightly`, `listings`, `measured`; `url` checks the register and
-points to the scrape CLI.
+Promote (`cli.py promote`) runs three steps. Candidates of one brand and MPN merge (`merge_candidates`). Calculator
+records (every field `read_calculator`) are set apart and matched to the manufacturer motors (`calc_match`): each
+merges into the one motor it matches, and one that matches none is not promoted. A record then becomes sourced only
+if every required field is present, every present spec field has provenance from a reliable publisher class, and
+the validator reports no error. The run report names each match with the fields it added, held back and found in
+conflict, and each calculator record not promoted with its reason. The database promote (`CandidateRepo.promote`)
+gates each candidate alone, without either merge step (DAT-028). CLI commands: `file`, `validate`, `promote`,
+`audit` (licence), `nightly`, `listings`, `measured`; `url` checks the register and points to the scrape CLI.
+
+Calculator matching (`calc_match.py`): equal strings and equal numbers only, no similarity score.
+
+| Step | Rule |
+|---|---|
+| Key | brand through `BRAND_ALIASES` (the listing matcher's table); size code: the stator digits of the first part code (2207, 6213, KDE's 500 class) with a generation mark (2216II), or a series code without a stator (U8II, AM40); stator marks: the letters glued before and after the digits (MN, X; XF), brand letters excluded; KVs: the KV field and the KV in the name ("-2750KV", "KV100", "-920" after the size code), both kept when they differ |
+| Agree | same brand and size code, a KV within 1 RPM/V, no stator mark that differs in the same place (MN2212 against MT2212; a mark one side leaves out is no contradiction), no series word of one side missing from the other's words and marks (XING Camo against XING E Pro) |
+| Pair | the one manufacturer motor whose key agrees; two motors on one key, or two calculator entries on one motor, leave the calculator record unmatched |
+| Merge | the manufacturer record keeps its id; fields it lacks join with the calculator's provenance and a note naming the entry; shared fields keep the manufacturer value, a disagreement above 8 % sets `source_conflict`; Io and its voltage join only as the calculator's own pair and are held back when the manufacturer states either |
+| Reasons | no candidate, KV differs, size differs, series differs (a stator mark or a series word), ambiguous, no size code, no KV, not a motor |
 
 ## Database (`rotorforge_db/`)
 

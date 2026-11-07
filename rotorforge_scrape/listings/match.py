@@ -10,14 +10,15 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from rotorforge_engine.catalog.ingest.calc_match import BRAND_ALIASES
+
 from .extract import ListingCandidate
 from .variants import split_variant_fields
 
 SCORES = {"identifier": 1.00, "brand_mpn": 0.95, "title_variant": 0.90, "title": 0.85}
 ATTACH_MIN = 0.85
 SECOND_MAX = 0.85  # the runner-up must score below this
-
-BRAND_ALIASES: dict[str, str] = {"kde": "kde direct", "kdedirect": "kde direct", "t-motor": "t-motor", "tmotor": "t-motor", "t motor": "t-motor", "apc propellers": "apc", "apc props": "apc"}
+# BRAND_ALIASES (imported above) is the engine's table of brand spellings, shared with calculator matching (CAT-035).
 
 
 def norm(s: str | None) -> str:

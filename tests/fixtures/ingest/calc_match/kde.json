@@ -1,0 +1,691 @@
+{
+ "excerpt": {
+  "from": "catalog_data/candidates/kde_20261107T142616.json",
+  "copied_on": "2026-11-07",
+  "method": "records and the sources they cite copied verbatim from the candidates file of the acquisition run",
+  "records": [
+   "KDE Direct KDE2315XF-885",
+   "KDE Direct KDE2306XF-2050",
+   "KDE Direct KDE7215XF-135",
+   "KDE Direct KDE3520XF-400",
+   "KDE Direct KDE500XF-1350-G3",
+   "KDE Direct KDE600XF-530-G3"
+  ]
+ },
+ "sources": [
+  {
+   "id": "src-cf4e00e4cc",
+   "url": "https://www.kdedirect.com/products/kde2315xf-885",
+   "publisher": "KDE Direct",
+   "publisher_class": "manufacturer",
+   "licence": "commercial_ok",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-fc9fb258b1",
+   "url": "https://www.kdedirect.com/products/kde2306xf-2050",
+   "publisher": "KDE Direct",
+   "publisher_class": "manufacturer",
+   "licence": "commercial_ok",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-189ea19cb8",
+   "url": "https://www.kdedirect.com/products/kde7215xf-135",
+   "publisher": "KDE Direct",
+   "publisher_class": "manufacturer",
+   "licence": "commercial_ok",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-c227fe2c43",
+   "url": "https://www.kdedirect.com/products/kde3520xf-400",
+   "publisher": "KDE Direct",
+   "publisher_class": "manufacturer",
+   "licence": "commercial_ok",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-e582cbb966",
+   "url": "https://www.kdedirect.com/products/kde500xf-1350-g3",
+   "publisher": "KDE Direct",
+   "publisher_class": "manufacturer",
+   "licence": "commercial_ok",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-0601cec972",
+   "url": "https://www.kdedirect.com/products/kde600xf-530-g3",
+   "publisher": "KDE Direct",
+   "publisher_class": "manufacturer",
+   "licence": "commercial_ok",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-MOT-19BB52C3",
+   "category": "motor",
+   "brand": "KDE Direct",
+   "mpn": "KDE2315XF-885",
+   "name": "KDE2315XF-885 Brushless Motor for Electric Multi-Rotor (sUAS) Series",
+   "kv": 885.0,
+   "max_current_a": 24.0,
+   "max_power_w": 355.0,
+   "cells_min": 3,
+   "cells_max": 6,
+   "io_a": 0.5,
+   "rm_ohm": 0.127,
+   "mount_screw": "M3",
+   "stator_dia_mm": 23.0,
+   "stator_len_mm": 15.0,
+   "shaft_mm": 4.0,
+   "mass_g": 64.0,
+   "prop_min_in": 9.0,
+   "prop_max_in": 12.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-cf4e00e4cc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-cf4e00e4cc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_power_w": {
+     "source_id": "src-cf4e00e4cc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_min": {
+     "source_id": "src-cf4e00e4cc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-cf4e00e4cc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "io_a": {
+     "source_id": "src-cf4e00e4cc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "rm_ohm": {
+     "source_id": "src-cf4e00e4cc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_screw": {
+     "source_id": "src-cf4e00e4cc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-cf4e00e4cc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "stator_len_mm": {
+     "source_id": "src-cf4e00e4cc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-cf4e00e4cc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-cf4e00e4cc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "prop_min_in": {
+     "source_id": "src-cf4e00e4cc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "prop_max_in": {
+     "source_id": "src-cf4e00e4cc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.kdedirect.com/products/kde2315xf-885",
+   "notes": "unmapped fields: {\"Kt (Motor Torque Constant)\": \"0.0108 Nm/A\", \"Km (Motor Constant)\": \"0.0303 Nm/ \\u221a(W)\", \"Stator Poles\": \"12 (12S14P)\", \"Magnetic Poles\": \"14 (12S14P)\", \"Bearings\": \"Triple, MR84ZZ, MR104ZZ\", \"Shaft Length\": \"3.5 mm\", \"Motor Diameter\": \"\\u044428.3 mm\", \"Motor Rotor Inertia\": \"0.041 kg*cm^2\", \"Motor Length\": \"28.5 mm\", \"Motor Advance Timing\": \"22\\u00b0 - 30\\u00b0\", \"Motor Drive Frequency\": \"16 - 32 kHz\", \"Wire Gauge\": \"18 AWG\", \"Enameled Magnet Wire Thermal Class\": \"200 \\u00b0C\", \"Material\": ",
+   "capture": {
+    "url": "https://www.kdedirect.com/products/kde2315xf-885",
+    "sha256": "420f6332e32ef76bbcac8029a4b07f35931b3e26c2d6c765bb28422a1f29320b",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.kdedirect.com/420f6332e32ef76bbcac8029a4b07f35931b3e26c2d6c765bb28422a1f29320b.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-85C13B52",
+   "category": "motor",
+   "brand": "KDE Direct",
+   "mpn": "KDE2306XF-2050",
+   "name": "KDE2306XF-2050 Brushless Motor for Electric Multi-Rotor (sUAS) Series",
+   "kv": 2.05,
+   "max_current_a": 24.0,
+   "cells_min": 2,
+   "cells_max": 6,
+   "io_a": 0.6,
+   "rm_ohm": 0.068,
+   "mount_screw": "M3",
+   "stator_dia_mm": 23.0,
+   "stator_len_mm": 6.0,
+   "shaft_mm": 3.0,
+   "mass_g": 29.0,
+   "prop_min_in": 5.0,
+   "prop_max_in": 8.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-fc9fb258b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-fc9fb258b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_min": {
+     "source_id": "src-fc9fb258b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-fc9fb258b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "io_a": {
+     "source_id": "src-fc9fb258b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "rm_ohm": {
+     "source_id": "src-fc9fb258b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_screw": {
+     "source_id": "src-fc9fb258b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-fc9fb258b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "stator_len_mm": {
+     "source_id": "src-fc9fb258b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-fc9fb258b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-fc9fb258b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "prop_min_in": {
+     "source_id": "src-fc9fb258b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "prop_max_in": {
+     "source_id": "src-fc9fb258b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.kdedirect.com/products/kde2306xf-2050",
+   "notes": "unmapped fields: {\"Kt (Motor Torque Constant)\": \"0.0047 Nm/A\", \"Km (Motor Constant)\": \"0.0179 Nm/ \\u221a(W)\", \"Stator Poles\": \"12 (12S14P)\", \"Magnetic Poles\": \"14 (12S14P)\", \"Bearings\": \"Double, 693ZZ, 623ZZ\", \"Shaft Length\": \"3.5 mm\", \"Motor Diameter\": \"\\u044428.3 mm\", \"Motor Rotor Inertia\": \"0.019 kg*cm^2\", \"Motor Length\": \"18 mm\", \"Motor Advance Timing\": \"22\\u00b0 - 30\\u00b0\", \"Motor Drive Frequency\": \"16 - 32 kHz\", \"Recommended ESC\": \"KDE Direct UAS 20A+ LV Multi-Rotor Series\", \"Thrust Generation\": \"1320g+ (",
+   "capture": {
+    "url": "https://www.kdedirect.com/products/kde2306xf-2050",
+    "sha256": "f23790cb9f40fb34cda0fc9af91375d293b3323937f0d836cfed5c9b2c0fd326",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.kdedirect.com/f23790cb9f40fb34cda0fc9af91375d293b3323937f0d836cfed5c9b2c0fd326.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-976D195E",
+   "category": "motor",
+   "brand": "KDE Direct",
+   "mpn": "KDE7215XF-135",
+   "name": "KDE7215XF-135 Brushless Motor for Heavy-Lift Electric Multi-Rotor (UAS) Series",
+   "kv": 135.0,
+   "max_current_a": 45.0,
+   "max_power_w": 2915.0,
+   "cells_min": 6,
+   "cells_max": 14,
+   "io_a": 0.5,
+   "rm_ohm": 0.074,
+   "mount_screw": "M4",
+   "stator_dia_mm": 72.0,
+   "stator_len_mm": 15.0,
+   "shaft_mm": 10.0,
+   "mass_g": 555.0,
+   "prop_min_in": 24.5,
+   "prop_max_in": 30.5,
+   "provenance": {
+    "kv": {
+     "source_id": "src-189ea19cb8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-189ea19cb8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_power_w": {
+     "source_id": "src-189ea19cb8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_min": {
+     "source_id": "src-189ea19cb8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-189ea19cb8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "io_a": {
+     "source_id": "src-189ea19cb8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "rm_ohm": {
+     "source_id": "src-189ea19cb8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_screw": {
+     "source_id": "src-189ea19cb8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-189ea19cb8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "stator_len_mm": {
+     "source_id": "src-189ea19cb8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-189ea19cb8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-189ea19cb8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "prop_min_in": {
+     "source_id": "src-189ea19cb8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "prop_max_in": {
+     "source_id": "src-189ea19cb8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.kdedirect.com/products/kde7215xf-135",
+   "notes": "unmapped fields: {\"Kt (Motor Torque Constant)\": \"0.0707 Nm/A\", \"Km (Motor Constant)\": \"0.2600 Nm/ \\u221a(W)\", \"Stator Poles\": \"24 (24S22P)\", \"Magnetic Poles\": \"22 (24S22P)\", \"Bearings\": \"Triple, 6900-2RS/6000-2RS\", \"Shaft Length\": \"9.5 mm\", \"Motor Diameter\": \"\\u044480.8 mm\", \"Motor Rotor Inertia\": \"2.024 kg*cm^2\", \"Motor Length\": \"49.5 mm\", \"Motor Advance Timing\": \"22\\u00b0 - 30\\u00b0\", \"Motor Drive Frequency\": \"16 - 32 kHz\", \"Wire Gauge\": \"13 AWG\", \"Enameled Magnet Wire Thermal Class\": \"200 \\u00b0C\", \"Material\"",
+   "capture": {
+    "url": "https://www.kdedirect.com/products/kde7215xf-135",
+    "sha256": "d1c241dc47d2fec542702a703a638c85015e08eb25d7648ba1b00c4be2082d55",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.kdedirect.com/d1c241dc47d2fec542702a703a638c85015e08eb25d7648ba1b00c4be2082d55.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-F0B47061",
+   "category": "motor",
+   "brand": "KDE Direct",
+   "mpn": "KDE3520XF-400",
+   "name": "KDE3520XF-400 Brushless Motor for Heavy-Lift Electric Multi-Rotor (sUAS) Series",
+   "kv": 400.0,
+   "max_current_a": 45.0,
+   "max_power_w": 1335.0,
+   "cells_min": 4,
+   "cells_max": 8,
+   "io_a": 0.3,
+   "rm_ohm": 0.078,
+   "mount_screw": "M4",
+   "stator_dia_mm": 35.0,
+   "stator_len_mm": 20.0,
+   "shaft_mm": 4.0,
+   "mass_g": 190.0,
+   "prop_min_in": 15.5,
+   "prop_max_in": 18.5,
+   "provenance": {
+    "kv": {
+     "source_id": "src-c227fe2c43",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-c227fe2c43",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_power_w": {
+     "source_id": "src-c227fe2c43",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_min": {
+     "source_id": "src-c227fe2c43",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-c227fe2c43",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "io_a": {
+     "source_id": "src-c227fe2c43",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "rm_ohm": {
+     "source_id": "src-c227fe2c43",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_screw": {
+     "source_id": "src-c227fe2c43",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-c227fe2c43",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "stator_len_mm": {
+     "source_id": "src-c227fe2c43",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-c227fe2c43",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-c227fe2c43",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "prop_min_in": {
+     "source_id": "src-c227fe2c43",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "prop_max_in": {
+     "source_id": "src-c227fe2c43",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.kdedirect.com/products/kde3520xf-400",
+   "notes": "unmapped fields: {\"Kt (Motor Torque Constant)\": \"0.0239 Nm/A\", \"Km (Motor Constant)\": \"0.0855 Nm/ \\u221a(W)\", \"Stator Poles\": \"12 (12S14P)\", \"Magnetic Poles\": \"14 (12S14P)\", \"Bearings\": \"Triple, MR105ZZ, 625ZZ\", \"Shaft Length\": \"5.5 mm\", \"Motor Diameter\": \"\\u044442.2 mm\", \"Motor Rotor Inertia\": \"0.240 kg*cm^2\", \"Motor Length\": \"45 mm\", \"Motor Advance Timing\": \"22\\u00b0 - 30\\u00b0\", \"Motor Drive Frequency\": \"16 - 32 kHz\", \"Wire Gauge\": \"15 AWG\", \"Enameled Magnet Wire Thermal Class\": \"200 \\u00b0C\", \"Material\": \"Ne",
+   "capture": {
+    "url": "https://www.kdedirect.com/products/kde3520xf-400",
+    "sha256": "7e9a3f24772d9a54062d21a23883c5849ffbd3ab03752b18b64ff43d019cfca7",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.kdedirect.com/7e9a3f24772d9a54062d21a23883c5849ffbd3ab03752b18b64ff43d019cfca7.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-23744DE3",
+   "category": "motor",
+   "brand": "KDE Direct",
+   "mpn": "KDE500XF-1350-G3",
+   "name": "KDE500XF-1350-G3 Brushless Motor for 500/550/600-Class Electric Single-Rotor Series",
+   "kv": 1.35,
+   "max_current_a": 112.0,
+   "max_power_w": 2.485,
+   "cells_min": 4,
+   "cells_max": 7,
+   "io_a": 4.2,
+   "rm_ohm": 0.006,
+   "mount_screw": "M4",
+   "stator_dia_mm": 35.0,
+   "stator_len_mm": 28.0,
+   "shaft_mm": 6.0,
+   "mass_g": 300.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-e582cbb966",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-e582cbb966",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_power_w": {
+     "source_id": "src-e582cbb966",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_min": {
+     "source_id": "src-e582cbb966",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-e582cbb966",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "io_a": {
+     "source_id": "src-e582cbb966",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "rm_ohm": {
+     "source_id": "src-e582cbb966",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_screw": {
+     "source_id": "src-e582cbb966",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-e582cbb966",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "stator_len_mm": {
+     "source_id": "src-e582cbb966",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-e582cbb966",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-e582cbb966",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.kdedirect.com/products/kde500xf-1350-g3",
+   "notes": "unmapped fields: {\"Kt (Motor Torque Constant)\": \"0.0071 Nm/A\", \"Km (Motor Constant)\": \"0.0913 Nm/ \\u221a(W)\", \"Maximum Peak Current\": \"165 A (2 s)\", \"Maximum Peak Power\": \"3,665 W (2 s)\", \"Magnetic Poles\": \"10 (12S10P)\", \"Bearings\": \"Quad, 696ZZ/MR106ZZ\", \"Shaft Length\": \"24.5 mm\", \"Motor Dimension\": \"\\u044446 mm x 52 mm\", \"Motor Leads\": \"13 AWG, 200\\u00b0C\", \"Cooling System\": \"High-Volume Centrifugal Fan\", \"Motor Timing\": \"5\\u00b0 - 15\\u00b0\", \"ESC PWM Rate\": \"8 - 32 kHz\", \"NOTE\": \"Use the pull-down menu above ",
+   "capture": {
+    "url": "https://www.kdedirect.com/products/kde500xf-1350-g3",
+    "sha256": "c6cb42bdb57a32260a9d4ab99a7f2c218b9f98d10541cc9d97ad168c44479130",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.kdedirect.com/c6cb42bdb57a32260a9d4ab99a7f2c218b9f98d10541cc9d97ad168c44479130.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-357F0C03",
+   "category": "motor",
+   "brand": "KDE Direct",
+   "mpn": "KDE600XF-530-G3",
+   "name": "KDE600XF-530-G3 Brushless Motor for 550/600/650-Class Electric Single-Rotor Series",
+   "kv": 530.0,
+   "max_current_a": 88.0,
+   "max_power_w": 3.905,
+   "cells_min": 6,
+   "cells_max": 12,
+   "io_a": 1.2,
+   "rm_ohm": 0.017,
+   "mount_screw": "M4",
+   "stator_dia_mm": 35.0,
+   "stator_len_mm": 38.0,
+   "shaft_mm": 6.0,
+   "mass_g": 400.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-0601cec972",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-0601cec972",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_power_w": {
+     "source_id": "src-0601cec972",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_min": {
+     "source_id": "src-0601cec972",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-0601cec972",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "io_a": {
+     "source_id": "src-0601cec972",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "rm_ohm": {
+     "source_id": "src-0601cec972",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_screw": {
+     "source_id": "src-0601cec972",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-0601cec972",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "stator_len_mm": {
+     "source_id": "src-0601cec972",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-0601cec972",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-0601cec972",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.kdedirect.com/products/kde600xf-530-g3",
+   "notes": "unmapped fields: {\"Kt (Motor Torque Constant)\": \"0.0180 Nm/A\", \"Km (Motor Constant)\": \"0.1382 Nm/ \\u221a(W)\", \"Maximum Peak Current\": \"170 A (2 s)\", \"Maximum Peak Power\": \"7,500 W (2 s)\", \"Magnetic Poles\": \"10 (12S10P)\", \"Bearings\": \"Quad, 696ZZ/MR106ZZ\", \"Shaft Length\": \"40.5 mm\", \"Motor Dimension\": \"\\u044446 mm x 62 mm\", \"Motor Leads\": \"13 AWG, 200\\u00b0C\", \"Cooling System\": \"High-Volume Centrifugal Fan\", \"Motor Timing\": \"5\\u00b0 - 15\\u00b0\", \"ESC PWM Rate\": \"8 - 32 kHz\", \"NOTE\": \"Use the pull-down menu above ",
+   "capture": {
+    "url": "https://www.kdedirect.com/products/kde600xf-530-g3",
+    "sha256": "b502bb91639ce512b2ad938419b62c9fcbe98a004224a09932c0a2b21f8643e1",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.kdedirect.com/b502bb91639ce512b2ad938419b62c9fcbe98a004224a09932c0a2b21f8643e1.html",
+    "fetched_at": "2026-11-07"
+   }
+  }
+ ]
+}

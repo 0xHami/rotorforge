@@ -30,6 +30,7 @@ from ..listings_io import apply_listings, load_listing_lines
 from ..store import Catalogue
 from ..validate import validate_all
 from .base import RawCapture, read_candidates, write_candidates
+from .calc_match import apply_calculator_records, split_calculator_records
 from .fetch import ingest_capture
 from .measured import import_thrust_stand
 from .merge import merge_candidates
@@ -90,12 +91,24 @@ def _load_candidates(cand_dir: Path, out: Catalogue) -> list[dict]:
 
 
 def cmd_promote(a) -> int:
-    """Merge candidates of the same part (CAT-018), then move the ones whose every field is reliably sourced into the sourced catalogue."""
+    """Merge candidates of the same part (CAT-018), join calculator records to the manufacturer motors they match (CAT-035), then
+    move the records whose every field is reliably sourced into the sourced catalogue. A calculator record that matches no
+    manufacturer record is not promoted alone; the report names it with the reason, and each match with the fields it added,
+    held back and found in conflict."""
     cand_dir = Path(a.candidates)
     out = Catalogue.load_dir(a.out, allow_unsourced=False) if Path(a.out).exists() else Catalogue()
     recs = _load_candidates(cand_dir, out)
     pub = out.publisher_of
-    merged, conflicts = merge_candidates(recs, pub)
+    calc, rest = split_calculator_records(recs)
+    merged, conflicts = merge_candidates(rest, pub)
+    merged, calc_report = apply_calculator_records(merged, calc, pub)
+    conflicts = conflicts + calc_report.conflicts
+    for j in calc_report.joined:
+        print(f"calculator {j.calculator} -> {j.manufacturer_id}: joined {', '.join(j.fields) or 'no field'}"
+              + (f"; held back {', '.join(j.held_back)}" if j.held_back else "")
+              + (f"; conflict {'; '.join(f.detail for f in j.conflicts)}" if j.conflicts else ""))
+    for u in calc_report.unmatched:
+        print(f"calculator record not promoted: {u.label}: {u.reason}: {u.detail}")
     promoted, held = 0, 0
     for d in merged:
         d2 = {k: v for k, v in d.items() if k not in ("capture", "sources", "source")}
@@ -112,7 +125,9 @@ def cmd_promote(a) -> int:
             print(f"held {comp.id}: {'; '.join(why)}")
     out.rebuild_summaries()
     out.save_dir(a.out)
-    print(f"promoted {promoted}, held {held}, merged from {len(recs)} records, conflicts flagged {len({c.component_id for c in conflicts})} -> {a.out}")
+    added = sum(1 for j in calc_report.joined if j.fields)
+    print(f"promoted {promoted}, held {held}, merged from {len(recs)} records, calculator records matched {len(calc_report.joined)} "
+          f"(fields added to {added}), not promoted {len(calc_report.unmatched)}, conflicts flagged {len({c.component_id for c in conflicts})} -> {a.out}")
     return 0
 
 
