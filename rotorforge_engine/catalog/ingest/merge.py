@@ -74,7 +74,9 @@ def merge_candidates(records: list[dict], publisher_of: Mapping[str, PublisherCl
         merged["provenance"] = prov
         merged["datasheet_url"] = recs[0].get("datasheet_url")
         urls = [r.get("datasheet_url") for r in recs if r.get("datasheet_url")]
-        merged["notes"] = f"merged from {len(recs)} documents: " + "; ".join(dict.fromkeys(urls))
+        notes = [f"merged from {len(recs)} documents: " + "; ".join(dict.fromkeys(urls))]
+        notes += [n for n in dict.fromkeys(r.get("notes") for r in recs) if n]  # each document's own notes survive the merge (a publisher's citation among them)
+        merged["notes"] = "; ".join(notes)
         merged["source_conflict"] = merged.get("id") in conflicted_ids
         out.append(merged)
     return out, conflicts

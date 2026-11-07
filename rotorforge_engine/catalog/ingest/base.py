@@ -69,8 +69,11 @@ class CandidateRecord:
                                      "retrieved_at": self.source.retrieved_at.isoformat()}
         d["provenance"] = prov
         d["datasheet_url"] = self.source.url
+        notes = list(self.notes)  # what the parser said about the record travels with it (a citation the publisher asks for, a fallback it named)
         if self.unmapped:
-            d["notes"] = "unmapped fields: " + json.dumps(self.unmapped)[:500]
+            notes.append("unmapped fields: " + json.dumps(self.unmapped)[:500])
+        if notes:
+            d["notes"] = "; ".join(notes)
         return d
 
 
