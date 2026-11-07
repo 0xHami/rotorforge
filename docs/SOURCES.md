@@ -78,8 +78,9 @@ derivation `extracted_image`. A reparse of saved captures holds such a page rath
 | Grepow (grepow.com), Tattu store (genstattu.com) | packs | spec tables per series; store pages | placeholder: grepow.com prohibits; the store's first page was a CAPTCHA (GAT-014) |
 | Diatone (diatone.us) | stacks, frames, BECs | spec table | placeholder: terms prohibit (GAT-014) |
 | Foxeer (foxeer.com) | cameras, VTX, antennas | spec table | placeholder: terms prohibit (GAT-014) |
+| Caddx and Walksnail (caddxfpv.com) | Caddx analog cameras; Walksnail cameras, VTX modules and goggles; antennas, GPS | Shopify store: product pages, `products.json` | placeholder: terms prohibit (SECTION 12 (i) 'spider, crawl, or scrape'; SECTION 2 written permission) (GAT-014) |
 | Axisflying (axisflying.com) | motors, frames | spec table and thrust image; JavaScript pages | placeholder: terms silent, copying clause to confirm (GAT-014); browser route wired |
-| Mejzlik; T-Motor P and G props; Gens Ace, GNB, Auline, Ovonic; Molicel, Samsung SDI, LG, EVE, Murata; CubePilot; Caddx, RunCam; RadioMaster, TBS, HappyModel, BetaFPV, Flywoo; DJI, Walksnail, HDZero; Lumenier, Skywalker, UnitedUAV, NCZOBOE; NVIDIA; Raspberry Pi, Radxa; Benewake, Arducam, e-con, Intel RealSense; Tarot, Foxtech | props, packs, cells, FCs, cameras, video, receivers, fibre kits, compute, sensors, frames | HTML and PDF | planned |
+| Mejzlik; T-Motor P and G props; Gens Ace, GNB, Auline, Ovonic; Molicel, Samsung SDI, LG, EVE, Murata; CubePilot; RunCam; RadioMaster, TBS, HappyModel, BetaFPV, Flywoo; DJI, HDZero; Lumenier, Skywalker, UnitedUAV, NCZOBOE; NVIDIA; Raspberry Pi, Radxa; Benewake, Arducam, e-con, Intel RealSense; Tarot, Foxtech | props, packs, cells, FCs, cameras, video, receivers, fibre kits, compute, sensors, frames | HTML and PDF | planned |
 
 ## Professional databases and firmware projects
 
