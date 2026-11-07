@@ -163,7 +163,7 @@ The rules the system is built to. Decided with the owner; change a decision here
 - Units are never assumed: a listing sells one unit unless its title or option text states a count.
 - Exchange rates come from the ECB daily file; a currency it lacks leaves a listing unpriced.
 - The eCalc reader works from targeted lists at a human pace (the membership forbids extensive use) and
-  needs one headed login.
+  logs in headless with the credentials in `.env`: no browser window appears (owner's instruction).
 - No test opens the network; acquisition is tested on saved pages.
 
 ## 8. Stack and service

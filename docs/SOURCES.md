@@ -14,17 +14,21 @@ catalogue needs the category).
 
 | Key | Feeds | Account | What to buy | Price (read 2026-11-06) | Variables | Waits on it |
 |---|---|---|---|---|---|---|
-| `anthropic_api` | components database: thrust tables and spec blocks published only as images (T-Motor uav-en, most FPV motor pages); the same key runs Mode 3 | an organisation at console.anthropic.com with billing or prepaid credit | an API key, nothing else; the ordinary Claude models read images, there is no separate vision model, the code names the model | Claude Sonnet 5.5 $2 per million input tokens, $10 per million output; one table image about 1.5 cents; a 300-image sweep about $5 | `ANTHROPIC_API_KEY`, optional `ROTORFORGE_IMAGE_TABLE_MODEL` | CAT-012 |
+| `anthropic_api` | components database: thrust tables and spec blocks published only as images (T-Motor uav-en, most FPV motor pages); the same key runs Mode 3 | an organisation at console.anthropic.com with billing or prepaid credit | an API key, nothing else; the ordinary Claude models read images, there is no separate vision model, the code names the model | Claude Sonnet 5.5 $2 per million input tokens, $10 per million output; one table image about 1.5 cents; a 300-image sweep about $5 | `ANTHROPIC_API_KEY`, optional `ROTORFORGE_IMAGE_TABLE_MODEL` | none: the key is set on the acquisition machine and the route is validated (below); a closed gate holds picture-only records with the reason in the run report |
 | `ecalc` | components database: motor KV, Io, Rm, mass and limits for "over 15,000 predefined components"; battery data; an independent prediction | an ecalc.ch account | the membership *xcopterCalc for multicopters*, 12 months; not the bundle; personal use, targeted reads only ("extensive use" ends it) | $11.49 for 12 months (reference $11.99), $5.99 for one month, without VAT | `ECALC_USER`, `ECALC_PASSWORD` | CAT-013, PHY-004 |
 | `keepa` | listing layer: Amazon US prices, stock and offer counts by ASIN (Amazon retired its own PA-API 5; its successor needs referral sales) | a Keepa account | the smallest API plan, 20 tokens per minute (one token per product; a nightly refresh of 2,000 ASINs fits) | 49 euro a month, then 129 euro for 60 and 459 euro for 250 tokens per minute; third-party readings because keepa.com's price page is JavaScript-only; re-read at purchase | `KEEPA_API_KEY` | SCR-024 |
 | `aliexpress` | listing layer: AliExpress prices, ships-to-US flags and ratings | an affiliate registration at portals.aliexpress.com plus an app on open.aliexpress.com | nothing to buy; the app is reviewed by hand (one to three business days) | free | `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET`, `ALIEXPRESS_TRACKING_ID` | SCR-024 |
 
 eCalc licence: private use granted, copyright applies, no copying to other servers, commercial use needs a
 contract; `Catalogue.public_view()` drops every component carrying a private-use source. The eCalc reader
-(`gated/ecalc.py`) refuses to run without a targeted list and needs one headed login. The image route
+(`gated/ecalc.py`) refuses to run without a targeted list and logs in headless with the credentials in `.env`. The image route
 (`catalog/ingest/image_table.py`) is enabled for a publisher only after a validation run shows at least 98 % of
-cells within 2 % of parsed tables (`python -m rotorforge_scrape.gated validate-images`). The owner's steps for
-each gate are the GAT items in docs/TODO.md.
+cells within 2 % of parsed tables (`python -m rotorforge_scrape.gated validate-images`; tables pair on the propeller and a voltage within 10 %, points on the
+throttle; a picture of another propeller or voltage is a pairing error, listed and not scored). The T-Motor check is open
+(CAT-012): seven uav-en pictures are saved under `catalog_data/raw/images/` but only the U8II Pro KV100 has a parsed table to
+compare against, and the run needs three or more pairs. The adapter hook is `table_images` (the pictures of a product page),
+fetched behind the page's register and pacing and read through `ingest_capture` with the gated transcriber; records carry
+derivation `extracted_image`. The owner's steps for each gate are the GAT items in docs/TODO.md.
 
 ## Access and cost register (flagged and decided rows)
 
@@ -36,7 +40,7 @@ each gate are the GAT items in docs/TODO.md.
 | ecb.europa.eu | free | permits, ECB cited as the source | structured (eurofxref-daily.xml) |
 | apcprop.com | free | silent | http (index page, 381 PER3 files) |
 | kdedirect.com, cdn.shopify.com | free | silent; copyright clause permits copying "for the purposes of ordering or promoting KDE Direct products" (owner confirmation GAT-013) | structured (products.json), http, browser |
-| store.tmotor.com, uav-en.tmotor.com | free | silent, no robots.txt | http (store tables); images through `anthropic_api` |
+| store.tmotor.com, uav-en.tmotor.com, en.tmotor.com | free | silent; no robots.txt on the first two, en.tmotor.com's bars only the CMS paths | http on all three (store tables; uav-en pages; the pictures on en.tmotor.com through `anthropic_api`) |
 | miniquadtestbench.com | free | silent; robots Crawl-delay 10 | http at the crawl delay; reader SCR-038 |
 | m-selig.ae.illinois.edu | free | silent; cite UIUC in every record | http; parser missing (CAT-030) |
 | api.github.com, raw.githubusercontent.com, ardupilot.org, docs.px4.io | free | permits (GPL-3.0 files, CC BY-SA / CC BY docs) | api, http |
@@ -50,7 +54,7 @@ each gate are the GAT items in docs/TODO.md.
 
 | Publisher | Categories | Publishes | Status |
 |---|---|---|---|
-| T-Motor (store.tmotor.com, uav-en.tmotor.com) | motors 13 to 40 in, powertrains, props, ESCs | HTML spec and thrust tables on the store; images on uav-en | verified (U8II Pro KV100 promoted); `tmotor` built, 20 category seeds; `tmotor_uav` placeholder behind `anthropic_api` |
+| T-Motor (store.tmotor.com, uav-en.tmotor.com) | motors 13 to 40 in, powertrains, props, ESCs | HTML spec and thrust tables on the store; on uav-en the newer pages (U8II Pro) carry the test table as HTML, the older ones (MN, P, U Lite series) as pictures on en.tmotor.com, one per propeller, with spec blocks | verified (U8II Pro KV100 promoted); `tmotor` built, 20 category seeds; `tmotor_uav` placeholder until CAT-012 passes (four motor listing seeds waiting; the pictures through `anthropic_api`, held with the reason when the key is unset) |
 | KDE Direct (kdedirect.com) | heavy-lift motors, ESCs, props | HTML spec page; performance PDF per motor | verified (KDE6213XF-108 page and sheet merged, 16 tables); `kde` built; the store is the live Shopify listing source |
 | APC Propellers (apcprop.com) | propellers 4 to 27 in | PER3 `.dat` per prop | `apc` built; parser verified on a real file |
 | iFlight (shop.iflight.com) | 3 to 10 in motors, frames, stacks, packs | `Key: value` spec lines, JSON-LD, thrust charts as images | `iflight` built; no terms published; robots Crawl-delay 10; synonyms CAT-033 |

@@ -1,0 +1,3011 @@
+{
+ "sources": [
+  {
+   "id": "src-2621062d7e",
+   "url": "https://shop.iflight.com/7-9mm-slipring-for-ipower-motor-gm4108-pro303",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-a8210670aa",
+   "url": "https://shop.iflight.com/BLITZ-E55-4-IN-1-2-6S-ESC-Pro1694",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-d52dcd29a9",
+   "url": "https://shop.iflight.com/BLITZ-E55-Single-55A-ESC-Pro1779",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-33aa800e69",
+   "url": "https://shop.iflight.com/BLITZ-E55R-4-IN-1-ESC-Pro2043",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-37852cd7cd",
+   "url": "https://shop.iflight.com/BLITZ-E55S-4-IN-1-ESC-Pro2052",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-d551030b96",
+   "url": "https://shop.iflight.com/BLITZ-E80-4-IN1-Pro-ESC-G2-Pro1770",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-a1a67292cd",
+   "url": "https://shop.iflight.com/BLITZ-E80-Single-ESC-Pro-1797",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-bb8b17904c",
+   "url": "https://shop.iflight.com/BLITZ-F745-Flight-Controller-Pro2141",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-df4ddaba30",
+   "url": "https://shop.iflight.com/BLITZ-Mini-E55-4-IN-1-2-6S-ESC-Pro1663",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-ac489086b1",
+   "url": "https://shop.iflight.com/BLITZ-Mini-E55S-4-IN-1-ESC-Pro2062",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-92b4de732d",
+   "url": "https://shop.iflight.com/BLITZ-Mini-F745-Flight-Controller-Pro2142",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-03fa16e827",
+   "url": "https://shop.iflight.com/BOB57-2506-1500KV-6S-FPV-Motor-Pro1786",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-1fc87c3938",
+   "url": "https://shop.iflight.com/Borg-H7-Flight-Controller-Pro3832",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-f017234860",
+   "url": "https://shop.iflight.com/Borg-H7-Pro-Flight-Controller-Pro4005",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-64b9ba531f",
+   "url": "https://shop.iflight.com/Borg-H7-Stack-60-ESC-Pro3833",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-3e67d4c986",
+   "url": "https://shop.iflight.com/Borg-MINI-H7-Stack-60R-ESC-Pro3827",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-3249d3251e",
+   "url": "https://shop.iflight.com/Borg-Mini-H7-Flight-Controller-Pro3826",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-4077133017",
+   "url": "https://shop.iflight.com/Borg-Mini-H7-Stack-60RS-ESC-Pro3828",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-74b94bf2a4",
+   "url": "https://shop.iflight.com/XING-1002-FPV-Motor-Pro1979",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-7f8d6853d2",
+   "url": "https://shop.iflight.com/XING-1504-FPV-Motor-Black-Pro1969",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-b7fb3ea1bc",
+   "url": "https://shop.iflight.com/XING-2812-Cinelifter-Motor-Pro2812",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-f623f8c5f5",
+   "url": "https://shop.iflight.com/XING-E-2809-Cinelifter-Motor-Pro2064",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-72d6f13532",
+   "url": "https://shop.iflight.com/XING-E-3314-Cinelifter-Motor-Pro2137",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-dcaff1b016",
+   "url": "https://shop.iflight.com/XING-E-4214-FPV-Motor-Pro2212",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-c1de428a5a",
+   "url": "https://shop.iflight.com/XING-E-5215-FPV-Motor-Pro2408",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-4edab1f840",
+   "url": "https://shop.iflight.com/XING-E-Pro-2306-4S-6S-FPV-Motor-pro1565",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-75f84647bf",
+   "url": "https://shop.iflight.com/XING2-2205-Motor-Pro3744",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-f927979933",
+   "url": "https://shop.iflight.com/XING2-2207-4S-6S-FPV-Motor-Unibell-Black-for-Nazgul-Evoque-F5-pro1610",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-033f82020b",
+   "url": "https://shop.iflight.com/XING2-2506-FPV-Long-Range-Motor-Black-Pro1748",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-bfff47a930",
+   "url": "https://shop.iflight.com/XING2-2809-FPV-Motor-Unibell-Pro1673",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-c272f421eb",
+   "url": "https://shop.iflight.com/XING2-3110-FPV-Cinelifter-Motor-Unibell-Pro1683",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-53ab19742e",
+   "url": "https://shop.iflight.com/XING2-3314-Cinelifter-Motor-Pro2034",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-6b9f795ef2",
+   "url": "https://shop.iflight.com/XING2-3616-Cinelifter-Motor-Pro2220",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-67f9d825ca",
+   "url": "https://shop.iflight.com/XING2-4120-Wing-Motor-Pro2175",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-60198f05f2",
+   "url": "https://shop.iflight.com/succex-mini-force-5-8ghz-600mw-vtx-adjustable-pro1529",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-df70f7d510",
+   "url": "https://shop.iflight.com/xing-1303-5000kv-fpv-micro-motor-pro1292",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-8e329a155c",
+   "url": "https://shop.iflight.com/xing-2005-4-6s-fpv-motor-unibell-pro1381",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-d7d6550c91",
+   "url": "https://shop.iflight.com/xing-2205-fpv-nextgen-motor-black-pro1521",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-17c1b10f03",
+   "url": "https://shop.iflight.com/xing-8108-87kv-multi-rotor-brushless-motor-pro1161",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-259fb2d744",
+   "url": "https://shop.iflight.com/xing-e-pro-2207-2-6s-fpv-nextgen-motor-pro874",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-ba0c7aa570",
+   "url": "https://shop.iflight.com/xing2-1806-fpv-motor-1-5mm-shaft-pro1466",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-62b1596bcf",
+   "url": "https://shop.iflight.com/xing2-2207-4s-6s-fpv-motor-unibell-pro1464",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-6d72d4c3d0",
+   "url": "https://shop.iflight.com/xing2-2306-4s-6s-fpv-motor-unibell-pro1465",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-842c7106e3",
+   "url": "https://shop.iflight.com/xing2-2405-4s-6s-fpv-motor-unibell-pro1478",
+   "publisher": "iFlight",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-MOT-D78BA83D",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "IPOWER MOTOR GM4108",
+   "name": "iFlight IPOWER MOTOR GM4108",
+   "mass_g": 4.3,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-2621062d7e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/7-9mm-slipring-for-ipower-motor-gm4108-pro303",
+   "notes": "unmapped fields: {\"Out Diameter\": \"7.9mm\", \"Length\": \"25mm\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/7-9mm-slipring-for-ipower-motor-gm4108-pro303",
+    "sha256": "d50c8df09d5bf97e151f04fead30affdd804a901defdbcdcb3a363e433163232",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/d50c8df09d5bf97e151f04fead30affdd804a901defdbcdcb3a363e433163232.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-ESC-128582C8",
+   "category": "esc",
+   "brand": "iFlight",
+   "mpn": "BLITZ E55",
+   "name": "iFlight BLITZ E55",
+   "mount_mm": "30.5x30.5",
+   "mass_g": 15.3,
+   "mcu": "G071",
+   "burst_current_a": 65.0,
+   "provenance": {
+    "mount_mm": {
+     "source_id": "src-a8210670aa",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-a8210670aa",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mcu": {
+     "source_id": "src-a8210670aa",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "burst_current_a": {
+     "source_id": "src-a8210670aa",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/BLITZ-E55-4-IN-1-2-6S-ESC-Pro1694",
+   "notes": "unmapped fields: {\"Constant\": \"55 Amps\", \"Current sensor\": \"Yes\", \"BEC\": \"No\", \"Current rate\": \"200\", \"Supports\": \"DShot DShot150/300/600/MultiShot/ OneShot etc.\", \"Target\": \"IFLIGHT_BLITZ_G2 / IFLIGHT_BLITZ_G3 32.9\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/BLITZ-E55-4-IN-1-2-6S-ESC-Pro1694",
+    "sha256": "1fd83e8a897a97254d93bd22d4dba231b1b874ff46a34005d1e0295ac24fc9b6",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/1fd83e8a897a97254d93bd22d4dba231b1b874ff46a34005d1e0295ac24fc9b6.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-ESC-128582C8",
+   "category": "esc",
+   "brand": "iFlight",
+   "mpn": "BLITZ E55",
+   "name": "iFlight BLITZ E55",
+   "mass_g": 4.7,
+   "mcu": "G071",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-d52dcd29a9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mcu": {
+     "source_id": "src-d52dcd29a9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/BLITZ-E55-Single-55A-ESC-Pro1779",
+   "notes": "unmapped fields: {\"Constant\": \"55A / Burst: 60A (10S)\", \"Target\": \"IFLIGHT_BLITZ_G3\", \"Firmware Version\": \"31.91\", \"Current Sensor\": \"Yes\", \"Input\": \"2-6S LIPO\", \"RGB LED\": \"Yes\", \"BEC\": \"No\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/BLITZ-E55-Single-55A-ESC-Pro1779",
+    "sha256": "1dc7685297ba221b4dcbdf0c864fd9ba6351f1aba4f93b9ae032116aae415d85",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/1dc7685297ba221b4dcbdf0c864fd9ba6351f1aba4f93b9ae032116aae415d85.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-ESC-8CEF1A2F",
+   "category": "esc",
+   "brand": "iFlight",
+   "mpn": "BLITZ E55R",
+   "name": "iFlight BLITZ E55R",
+   "cells_min": 2,
+   "cells_max": 6,
+   "mcu": "G071",
+   "mount_mm": "20x20",
+   "mass_g": 15.3,
+   "provenance": {
+    "cells_min": {
+     "source_id": "src-33aa800e69",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-33aa800e69",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mcu": {
+     "source_id": "src-33aa800e69",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_mm": {
+     "source_id": "src-33aa800e69",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-33aa800e69",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/BLITZ-E55R-4-IN-1-ESC-Pro2043",
+   "notes": "unmapped fields: {\"Product Name\": \"BLITZ E55R 4-IN-1 ESC (G3)\", \"Max. Continuous Current\": \"55A\", \"Max. Burst Current\": \"65A\", \"BEC\": \"No\", \"Firmware\": \"BLHeli32\", \"Current Sensor\": \"Yes\", \"Current rate\": \"200\", \"Telemetry\": \"Supported\", \"Target\": \"IFLIGHT_BLITZ_G2/ IFLIGHT_BLITZ_G3 32.9\", \"Protocol\": \"Supports DShot150/300/600/MultiShot/ OneShot etc.\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/BLITZ-E55R-4-IN-1-ESC-Pro2043",
+    "sha256": "9e963f1e3a69802ad878481dbb8de7ef06e92a3b42c79b4a1e4e08a9c9b2c0f0",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/9e963f1e3a69802ad878481dbb8de7ef06e92a3b42c79b4a1e4e08a9c9b2c0f0.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-ESC-9B38CFA2",
+   "category": "esc",
+   "brand": "iFlight",
+   "mpn": "BLITZ E55S",
+   "name": "iFlight BLITZ E55S",
+   "mount_mm": "30.5x30.5",
+   "mass_g": 14.7,
+   "mcu": "BB21",
+   "burst_current_a": 65.0,
+   "provenance": {
+    "mount_mm": {
+     "source_id": "src-37852cd7cd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-37852cd7cd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mcu": {
+     "source_id": "src-37852cd7cd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "burst_current_a": {
+     "source_id": "src-37852cd7cd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/BLITZ-E55S-4-IN-1-ESC-Pro2052",
+   "notes": "unmapped fields: {\"Constant\": \"55 Amps\", \"Current sensor\": \"Yes\", \"BEC\": \"No\", \"Current rate\": \"200\", \"Supports\": \"DShot DShot150/300/600/MultiShot/ OneShot etc.\", \"Target\": \"Q-H-25 16.7(BlheliS) / Bluejay Q-H-25 (Bluejay)\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/BLITZ-E55S-4-IN-1-ESC-Pro2052",
+    "sha256": "04297e28a536e5ea12c62a816fd21348ac47ff693db3bdb7356c26c6a1222d80",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/04297e28a536e5ea12c62a816fd21348ac47ff693db3bdb7356c26c6a1222d80.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-ESC-CA9CE2D1",
+   "category": "esc",
+   "brand": "iFlight",
+   "mpn": "BLITZ E80",
+   "name": "iFlight BLITZ E80",
+   "cells_min": 2,
+   "cells_max": 8,
+   "mcu": "G071",
+   "mount_mm": "35x35",
+   "mass_g": 65.0,
+   "provenance": {
+    "cells_min": {
+     "source_id": "src-d551030b96",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-d551030b96",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mcu": {
+     "source_id": "src-d551030b96",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_mm": {
+     "source_id": "src-d551030b96",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-d551030b96",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/BLITZ-E80-4-IN1-Pro-ESC-G2-Pro1770",
+   "notes": "unmapped fields: {\"Product Name\": \"BLITZ E80 4-IN-1 ESC\", \"Max. Continuous Current\": \"80A\", \"Max. Burst Current\": \"100A\", \"BEC\": \"No\", \"Firmware\": \"BLHeli32\", \"Current Sensor\": \"Yes\", \"Telemetry\": \"Supported\", \"Target\": \"IFLIGHT_BLITZ_G2 (With CNC Alum Cover)\", \"Protocal\": \"Supports DShot DShot150/300/600/MultiShot/ OneShot etc\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/BLITZ-E80-4-IN1-Pro-ESC-G2-Pro1770",
+    "sha256": "e5f90806413b30204e070ae6ffd5b09810ae22d4eb0bc46e2db11f8f9fcc8d45",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/e5f90806413b30204e070ae6ffd5b09810ae22d4eb0bc46e2db11f8f9fcc8d45.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-ESC-CA9CE2D1",
+   "category": "esc",
+   "brand": "iFlight",
+   "mpn": "BLITZ E80",
+   "name": "iFlight BLITZ E80",
+   "cells_min": 2,
+   "cells_max": 8,
+   "mcu": "STM32G071",
+   "dims": {
+    "l_mm": 43.5,
+    "w_mm": 20.0,
+    "h_mm": 8.5
+   },
+   "mass_g": 14.5,
+   "provenance": {
+    "cells_min": {
+     "source_id": "src-a1a67292cd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-a1a67292cd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mcu": {
+     "source_id": "src-a1a67292cd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "dims": {
+     "source_id": "src-a1a67292cd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-a1a67292cd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/BLITZ-E80-Single-ESC-Pro-1797",
+   "notes": "unmapped fields: {\"Product Name\": \"BLITZ E80 Single ESC\", \"Max. Continuous Current\": \"80A\", \"Max. Burst Current\": \"100A\", \"BEC\": \"N/A\", \"Firmware\": \"BLHeli32\", \"Current Sensor\": \"Yes\", \"Telemetry\": \"Supported\", \"Target\": \"IFLIGHT_BLITZ_G2 / IFLIGHT_BLITZ_G3 32.9\", \"Protocol\": \"DShot DShot150/300/600/MultiShot/OneShot\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/BLITZ-E80-Single-ESC-Pro-1797",
+    "sha256": "a7bfad4094b43034615679e86c0a1ab51b916cbd63d2c841d152a9a45d7f2402",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/a7bfad4094b43034615679e86c0a1ab51b916cbd63d2c841d152a9a45d7f2402.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-FC-F3ABEAAA",
+   "category": "flight_controller",
+   "brand": "iFlight",
+   "mpn": "BLITZ F745",
+   "name": "iFlight BLITZ F745",
+   "mcu": "STM32F745",
+   "imus": [
+    "ICM42688"
+   ],
+   "uarts": 6.0,
+   "mount_patterns": [
+    "30.5x30.5"
+   ],
+   "mass_g": 7.8,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-bb8b17904c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "imus": {
+     "source_id": "src-bb8b17904c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "uarts": {
+     "source_id": "src-bb8b17904c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-bb8b17904c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-bb8b17904c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/BLITZ-F745-Flight-Controller-Pro2141",
+   "notes": "unmapped fields: {\"Barometer\": \"DPS310\", \"OSD Chip\": \"AT7456E\", \"Flash\": \"32MB (Blackbox flash)\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"BEC\": \"Output 5V 2.5A continuous output current, 3A peak current (15 seconds)\", \"BF Firmware target\": \"IFLIGHT_BLITZ_F7_AIO\", \"Ardupilot Firmware\": \"BlitzF745\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/BLITZ-F745-Flight-Controller-Pro2141",
+    "sha256": "0496618ee4415a10196336d4058ab9ae2239a3604c907c1d3f10257066a0abc0",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/0496618ee4415a10196336d4058ab9ae2239a3604c907c1d3f10257066a0abc0.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-ESC-2C5A7965",
+   "category": "esc",
+   "brand": "iFlight",
+   "mpn": "BLITZ MINI E55",
+   "name": "iFlight BLITZ MINI E55",
+   "cells_min": 2,
+   "cells_max": 6,
+   "mcu": "G071",
+   "mount_mm": "20x20",
+   "mass_g": 11.3,
+   "provenance": {
+    "cells_min": {
+     "source_id": "src-df4ddaba30",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-df4ddaba30",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mcu": {
+     "source_id": "src-df4ddaba30",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_mm": {
+     "source_id": "src-df4ddaba30",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-df4ddaba30",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/BLITZ-Mini-E55-4-IN-1-2-6S-ESC-Pro1663",
+   "notes": "unmapped fields: {\"Product Name\": \"BLITZ Mini E55 4-IN-1 ESC\", \"Max. Continuous Current\": \"55A\", \"Max. Burst Current\": \"65A\", \"BEC\": \"No\", \"Firmware\": \"BLHeli32\", \"Current Sensor\": \"Yes\", \"Telemetry\": \"Supported\", \"Target\": \"IFLIGHT_BLITZ_G071_01 32.9\", \"Protocol\": \"Supports DShot DShot150/300/600/MultiShot/ OneShot etc\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/BLITZ-Mini-E55-4-IN-1-2-6S-ESC-Pro1663",
+    "sha256": "ab09ca3c27ecaaa53567c5a913118d8df308bcae4f28bc3806c380271ae06ac8",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/ab09ca3c27ecaaa53567c5a913118d8df308bcae4f28bc3806c380271ae06ac8.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-ESC-2D4E72BD",
+   "category": "esc",
+   "brand": "iFlight",
+   "mpn": "BLITZ MINI E55S",
+   "name": "iFlight BLITZ MINI E55S",
+   "mount_mm": "20x20",
+   "mass_g": 11.3,
+   "mcu": "BB21",
+   "burst_current_a": 65.0,
+   "provenance": {
+    "mount_mm": {
+     "source_id": "src-ac489086b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ac489086b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mcu": {
+     "source_id": "src-ac489086b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "burst_current_a": {
+     "source_id": "src-ac489086b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/BLITZ-Mini-E55S-4-IN-1-ESC-Pro2062",
+   "notes": "unmapped fields: {\"Constant\": \"55 Amps\", \"Telemetry Output\": \"No\", \"Current sensor\": \"Yes\", \"BEC\": \"No\", \"Current rate\": \"200\", \"Supports\": \"DShot DShot150/300/600/MultiShot/ OneShot etc.\", \"Target\": \"Q-H-25 16.7(BlheliS) / Bluejay Q-H-50 (Bluejay)\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/BLITZ-Mini-E55S-4-IN-1-ESC-Pro2062",
+    "sha256": "33597221a2783d9862ea2790ae6479f52649eea453ed68eda9354b3e536c1619",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/33597221a2783d9862ea2790ae6479f52649eea453ed68eda9354b3e536c1619.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-FC-B454E49C",
+   "category": "flight_controller",
+   "brand": "iFlight",
+   "mpn": "BLITZ MINI F745",
+   "name": "iFlight BLITZ MINI F745",
+   "mcu": "STM32F745",
+   "imus": [
+    "ICM42688"
+   ],
+   "uarts": 6.0,
+   "motor_outputs": 4.0,
+   "mount_patterns": [
+    "20x20"
+   ],
+   "mass_g": 4.8,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-92b4de732d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "imus": {
+     "source_id": "src-92b4de732d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "uarts": {
+     "source_id": "src-92b4de732d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "motor_outputs": {
+     "source_id": "src-92b4de732d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-92b4de732d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-92b4de732d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/BLITZ-Mini-F745-Flight-Controller-Pro2142",
+   "notes": "unmapped fields: {\"Barometer\": \"DPS310\", \"OSD Chip\": \"AT7456E\", \"Flash\": \"16MB (Blackbox flash)\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"BEC\": \"Output 5V 2.5A continuous output current, 3A peak current (15 seconds)\", \"BF Firmware target\": \"IFLIGHT_BLITZ_F7_AIO\", \"Ardupilot Firmware\": \"BLitzMiniF745\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/BLITZ-Mini-F745-Flight-Controller-Pro2142",
+    "sha256": "9c9c43dbe673369ed83e7c0c524b0f58455fc8948f52e38d0ca279e1bd2a5ae6",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/9c9c43dbe673369ed83e7c0c524b0f58455fc8948f52e38d0ca279e1bd2a5ae6.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-60A84139",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "BOB57 2506",
+   "name": "iFlight BOB57 2506",
+   "kv": 1500.0,
+   "mass_g": 38.2,
+   "max_current_a": 33.26,
+   "mount_patterns": [
+    "16x16"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-03fa16e827",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-03fa16e827",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-03fa16e827",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-03fa16e827",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-03fa16e827",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/BOB57-2506-1500KV-6S-FPV-Motor-Pro1786",
+   "notes": "unmapped fields: {\"Product Name\": \"BOB57 2506 6S 1500KV\", \"Interphase Resistance\": \"74.88m\\u03a9\", \"Input Volts\": \"25.2V\", \"Max Watt\": \"817.5W\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"15mm\", \"Lead\": \"160mm/20AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK\", \"Bearing Specification\": \"\\u03c610*\\u03c64*4\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/BOB57-2506-1500KV-6S-FPV-Motor-Pro1786",
+    "sha256": "8e93a858807d86787412892af02b2e3eff53ee74e569ec4ce302a6e2f1e8068b",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/8e93a858807d86787412892af02b2e3eff53ee74e569ec4ce302a6e2f1e8068b.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-FC-45C0FD5F",
+   "category": "flight_controller",
+   "brand": "iFlight",
+   "mpn": "BORG H7",
+   "name": "iFlight BORG H7",
+   "cells_min": 4,
+   "cells_max": 12,
+   "mcu": "STM32H743VIH6",
+   "imus": [
+    "ICM42688*2"
+   ],
+   "uarts": 7.0,
+   "motor_outputs": 8.0,
+   "mount_patterns": [
+    "30.5x30.5"
+   ],
+   "dims": {
+    "l_mm": 37.5,
+    "w_mm": 37.5,
+    "h_mm": 1.0
+   },
+   "mass_g": 17.0,
+   "provenance": {
+    "cells_min": {
+     "source_id": "src-1fc87c3938",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-1fc87c3938",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mcu": {
+     "source_id": "src-1fc87c3938",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "imus": {
+     "source_id": "src-1fc87c3938",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "uarts": {
+     "source_id": "src-1fc87c3938",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "motor_outputs": {
+     "source_id": "src-1fc87c3938",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-1fc87c3938",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "dims": {
+     "source_id": "src-1fc87c3938",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-1fc87c3938",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/Borg-H7-Flight-Controller-Pro3832",
+   "notes": "unmapped fields: {\"Barometer\": \"SPA06-003\", \"OSD Chip\": \"AT7456E\\uff08LGA\\uff09\", \"Flash\": \"32MB (Blackbox flash)\", \"VTX protocol\": \"support DJI MSP/Smartaudio/IRCTramp/HDZero\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Betaflight Firmware target\": \"IFLIGHT_BORG_H7\", \"BEC\": \"5V 2.5A, 12V 2A (12V with VTX switch)\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/Borg-H7-Flight-Controller-Pro3832",
+    "sha256": "3477232d41ccfe5386c8ae09ee0d69964c786e8085513d30e59cf7068a7bd0ef",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/3477232d41ccfe5386c8ae09ee0d69964c786e8085513d30e59cf7068a7bd0ef.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-FC-45C0FD5F",
+   "category": "flight_controller",
+   "brand": "iFlight",
+   "mpn": "BORG H7",
+   "name": "iFlight BORG H7",
+   "mcu": "STM32H743VIT6",
+   "imus": [
+    "ICM42688"
+   ],
+   "cells_min": 4,
+   "cells_max": 12,
+   "uarts": 7.0,
+   "mount_patterns": [
+    "35x35"
+   ],
+   "dims": {
+    "l_mm": 42.0,
+    "w_mm": 42.0,
+    "h_mm": 11.3
+   },
+   "mass_g": 22.0,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-f017234860",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "imus": {
+     "source_id": "src-f017234860",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_min": {
+     "source_id": "src-f017234860",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-f017234860",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "uarts": {
+     "source_id": "src-f017234860",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-f017234860",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "dims": {
+     "source_id": "src-f017234860",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-f017234860",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/Borg-H7-Pro-Flight-Controller-Pro4005",
+   "notes": "unmapped fields: {\"Product Name\": \"Borg H7 Pro Flight Controller\", \"Baro\": \"SPA06-003\", \"OSD\": \"AT7456E\", \"Blackbox\": \"32 GB SD memory card\", \"VTX protocol\": \"DJIMSP / Smartaudio / IRC Tramp / HDZero VTX protocol supported\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"BEC\": \"5V 2.5A,12V 2A (12V with VTX switch)\", \"Betaflight Firmware target\": \"IFLIGHT_BORG_H7\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/Borg-H7-Pro-Flight-Controller-Pro4005",
+    "sha256": "38120f1c8c18651875e69443a00a967ecbeef50ca3668690234831eb3c260e9b",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/38120f1c8c18651875e69443a00a967ecbeef50ca3668690234831eb3c260e9b.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-STK-BEBB52FD",
+   "category": "stack",
+   "brand": "iFlight",
+   "mpn": "BORG H7 STACK 60",
+   "name": "iFlight BORG H7 STACK 60",
+   "cells_min": 4,
+   "cells_max": 6,
+   "mcu": "STM32H743VIH6",
+   "imus": [
+    "ICM42688*2"
+   ],
+   "uarts": 7.0,
+   "motor_outputs": 8.0,
+   "mount_patterns": [
+    "30.5x30.5"
+   ],
+   "dims": {
+    "l_mm": 37.5,
+    "w_mm": 37.5,
+    "h_mm": 1.0
+   },
+   "mass_g": 17.0,
+   "mount_mm": "30.5x30.5",
+   "provenance": {
+    "cells_min": {
+     "source_id": "src-64b9ba531f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-64b9ba531f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mcu": {
+     "source_id": "src-64b9ba531f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "imus": {
+     "source_id": "src-64b9ba531f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "uarts": {
+     "source_id": "src-64b9ba531f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "motor_outputs": {
+     "source_id": "src-64b9ba531f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-64b9ba531f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "dims": {
+     "source_id": "src-64b9ba531f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-64b9ba531f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_mm": {
+     "source_id": "src-64b9ba531f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/Borg-H7-Stack-60-ESC-Pro3833",
+   "notes": "unmapped fields: {\"Barometer\": \"SPA06-003\", \"OSD Chip\": \"AT7456E\\uff08LGA\\uff09\", \"Flash\": \"32MB (Blackbox flash)\", \"VTX protocol\": \"support DJI MSP/Smartaudio/IRCTramp/HDZero\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Betaflight Firmware target\": \"IFLIGHT_BORG_H7\", \"BEC\": \"5V 2.5A, 12V 2A (12V with VTX switch)\", \"Product Name\": \"Borg 60 ESC\", \"Max. Continuous Current\": \"60A\", \"Max. Burst Current\": \"65A (10s)\", \"Driver\": \"FD6288\", \"Firmware\": \"BL32 (32bit ESC)\", \"Target\": \"IFLIGHT_BLITZ_G3 32.9\", \"Current ",
+   "capture": {
+    "url": "https://shop.iflight.com/Borg-H7-Stack-60-ESC-Pro3833",
+    "sha256": "cea7e6109aa9e057c6c754bbdc2411832588d75becd427ad5d18474173882f37",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/cea7e6109aa9e057c6c754bbdc2411832588d75becd427ad5d18474173882f37.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-STK-D24AE31D",
+   "category": "stack",
+   "brand": "iFlight",
+   "mpn": "BORG MINI H7 STACK 60R",
+   "name": "iFlight BORG MINI H7 STACK 60R",
+   "cells_min": 4,
+   "cells_max": 8,
+   "mcu": "STM32H743VIH6",
+   "imus": [
+    "ICM42688"
+   ],
+   "uarts": 5.0,
+   "motor_outputs": 4.0,
+   "mount_patterns": [
+    "20x20"
+   ],
+   "dims": {
+    "l_mm": 36.0,
+    "w_mm": 27.0,
+    "h_mm": 1.0
+   },
+   "mass_g": 7.7,
+   "mount_mm": "20x20",
+   "provenance": {
+    "cells_min": {
+     "source_id": "src-3e67d4c986",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-3e67d4c986",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mcu": {
+     "source_id": "src-3e67d4c986",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "imus": {
+     "source_id": "src-3e67d4c986",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "uarts": {
+     "source_id": "src-3e67d4c986",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "motor_outputs": {
+     "source_id": "src-3e67d4c986",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-3e67d4c986",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "dims": {
+     "source_id": "src-3e67d4c986",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-3e67d4c986",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_mm": {
+     "source_id": "src-3e67d4c986",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/Borg-MINI-H7-Stack-60R-ESC-Pro3827",
+   "notes": "unmapped fields: {\"Product Name\": \"Borg Mini H7 Flight Controller - SMD Rx\", \"OSD Chip\": \"AT7456E\\uff08LGA\\uff09\", \"Flash\": \"32MB (Blackbox flash)\", \"VTX protocol\": \"support DJI MSP/Smartaudio/IRCTramp/HDZero\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Betaflight Firmware target\": \"IFLIGHT_BORG_Mini_H7\", \"BEC\": \"5V 2.5A, 12V 2A (12V with VTX switch) SMD Receiver Specifications\", \"RF\": \"SX1281\", \"Receiver Type\": \"2.4GHz\", \"Telemetry power\": \"100mW (20dBm)\", \"LNA\": \"YES\", \"Lua Script\": \"iFlight 2400 RX\", \"TCX",
+   "capture": {
+    "url": "https://shop.iflight.com/Borg-MINI-H7-Stack-60R-ESC-Pro3827",
+    "sha256": "41d7f12361b280d63fd685c06cfc713fbf31092ae131f8a754da8de727c73e7a",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/41d7f12361b280d63fd685c06cfc713fbf31092ae131f8a754da8de727c73e7a.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-FC-231AFB04",
+   "category": "flight_controller",
+   "brand": "iFlight",
+   "mpn": "BORG MINI H7",
+   "name": "iFlight BORG MINI H7",
+   "cells_min": 4,
+   "cells_max": 8,
+   "mcu": "STM32H743VIH6",
+   "imus": [
+    "ICM42688"
+   ],
+   "uarts": 5.0,
+   "motor_outputs": 4.0,
+   "mount_patterns": [
+    "20x20"
+   ],
+   "dims": {
+    "l_mm": 36.0,
+    "w_mm": 27.0,
+    "h_mm": 1.0
+   },
+   "mass_g": 7.7,
+   "provenance": {
+    "cells_min": {
+     "source_id": "src-3249d3251e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-3249d3251e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mcu": {
+     "source_id": "src-3249d3251e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "imus": {
+     "source_id": "src-3249d3251e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "uarts": {
+     "source_id": "src-3249d3251e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "motor_outputs": {
+     "source_id": "src-3249d3251e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-3249d3251e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "dims": {
+     "source_id": "src-3249d3251e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-3249d3251e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/Borg-Mini-H7-Flight-Controller-Pro3826",
+   "notes": "unmapped fields: {\"OSD Chip\": \"AT7456E\\uff08LGA\\uff09\", \"Flash\": \"32MB (Blackbox flash)\", \"VTX protocol\": \"support DJI MSP/Smartaudio/IRCTramp/HDZero\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Betaflight Firmware target\": \"IFLIGHT_BORG_Mini_H7\", \"BEC\": \"5V 2.5A, 12V 2A (12V with VTX switch) SMD Receiver Specifications\", \"RF\": \"SX1281\", \"Receiver Type\": \"2.4GHz\", \"Telemetry power\": \"100mW (20dBm)\", \"LNA\": \"YES\", \"Lua Script\": \"iFlight 2400 RX\", \"TCXO\": \"Yes\", \"Firmware\": \"iFlight2.4GHz_2400_RX\", \"Email\": \"s",
+   "capture": {
+    "url": "https://shop.iflight.com/Borg-Mini-H7-Flight-Controller-Pro3826",
+    "sha256": "1549d41cab1c7506606d67eaaa962acd8a0cc74de6c13f2065fec20d1c0c1ac6",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/1549d41cab1c7506606d67eaaa962acd8a0cc74de6c13f2065fec20d1c0c1ac6.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-STK-E0F327F1",
+   "category": "stack",
+   "brand": "iFlight",
+   "mpn": "BORG MINI H7 STACK 60RS",
+   "name": "iFlight BORG MINI H7 STACK 60RS",
+   "cells_min": 4,
+   "cells_max": 8,
+   "mcu": "STM32H743VIH6",
+   "imus": [
+    "ICM42688"
+   ],
+   "uarts": 5.0,
+   "motor_outputs": 4.0,
+   "mount_patterns": [
+    "20x20"
+   ],
+   "dims": {
+    "l_mm": 36.0,
+    "w_mm": 27.0,
+    "h_mm": 1.0
+   },
+   "mass_g": 7.7,
+   "mount_mm": "20x20",
+   "provenance": {
+    "cells_min": {
+     "source_id": "src-4077133017",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-4077133017",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mcu": {
+     "source_id": "src-4077133017",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "imus": {
+     "source_id": "src-4077133017",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "uarts": {
+     "source_id": "src-4077133017",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "motor_outputs": {
+     "source_id": "src-4077133017",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-4077133017",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "dims": {
+     "source_id": "src-4077133017",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-4077133017",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_mm": {
+     "source_id": "src-4077133017",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/Borg-Mini-H7-Stack-60RS-ESC-Pro3828",
+   "notes": "unmapped fields: {\"Product Name\": \"Borg Mini H7 Flight Controller - SMD Receiver\", \"OSD Chip\": \"AT7456E\\uff08LGA\\uff09\", \"Flash\": \"32MB (Blackbox flash)\", \"VTX protocol\": \"support DJI MSP/Smartaudio/IRCTramp/HDZero\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Betaflight Firmware target\": \"IFLIGHT_BORG_Mini_H7\", \"BEC\": \"5V 2.5A, 12V 2A (12V with VTX switch) SMD Receiver Specifications\", \"RF\": \"SX1281\", \"Receiver Type\": \"2.4GHz\", \"Telemetry power\": \"100mW (20dBm)\", \"LNA\": \"YES\", \"Lua Script\": \"iFlight 2400 RX\"",
+   "capture": {
+    "url": "https://shop.iflight.com/Borg-Mini-H7-Stack-60RS-ESC-Pro3828",
+    "sha256": "3a96f85f09e03703c30c4636c311e619af85c7da501957879d263ac0a77017fe",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/3a96f85f09e03703c30c4636c311e619af85c7da501957879d263ac0a77017fe.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-F265D0AC",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING 1002",
+   "name": "iFlight XING 1002",
+   "kv": 19000.0,
+   "mass_g": 2.4,
+   "max_current_a": 5.3,
+   "mount_patterns": [
+    "3x3"
+   ],
+   "shaft_mm": 1.5,
+   "provenance": {
+    "kv": {
+     "source_id": "src-74b94bf2a4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-74b94bf2a4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-74b94bf2a4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-74b94bf2a4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-74b94bf2a4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING-1002-FPV-Motor-Pro1979",
+   "notes": "unmapped fields: {\"Model\": \"XING 1002 Black Motor\", \"Interphase Resistance\": \"86m\\u03a9/70m\\u03a9\", \"Input Volts\": \"4V\", \"Max Watt\": \"19W/ 28W\", \"Rotor Specifications\": \"Segmented bell\", \"Shaft Protruding Length\": \"3.25mm\", \"Lead\": \"50mm/28AWG/SH1.25\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"9N12P\", \"Bearing Type\": \"NSK\", \"Bearing Specification\": \"\\u03c64*\\u03c62*1.5\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING-1002-FPV-Motor-Pro1979",
+    "sha256": "aa1fc693d220fd8baaa77aaee04a7a69f79718e5bebc8003066420c89efecf8c",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/aa1fc693d220fd8baaa77aaee04a7a69f79718e5bebc8003066420c89efecf8c.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-DEB74CE1",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING 1504",
+   "name": "iFlight XING 1504",
+   "kv": 3100.0,
+   "mass_g": 12.3,
+   "max_current_a": 12.44,
+   "mount_patterns": [
+    "9x9"
+   ],
+   "shaft_mm": 1.5,
+   "provenance": {
+    "kv": {
+     "source_id": "src-7f8d6853d2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-7f8d6853d2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-7f8d6853d2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-7f8d6853d2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-7f8d6853d2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING-1504-FPV-Motor-Black-Pro1969",
+   "notes": "unmapped fields: {\"Model\": \"XING 1504 Black Motor\", \"Interphase Resistance\": \"247m\\u03a9\", \"Input Volts\": \"16.8V\", \"Max Watt\": \"207W\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"4.0mm\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK\", \"Bearing Specification\": \"\\u03c65*\\u03c62*2.5\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING-1504-FPV-Motor-Black-Pro1969",
+    "sha256": "9b60d1d264f18e26d284d9b6ae06a07a6223dea84753ad198da4dfc4e56f51df",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/9b60d1d264f18e26d284d9b6ae06a07a6223dea84753ad198da4dfc4e56f51df.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-1BB0165F",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING 2812",
+   "name": "iFlight XING 2812",
+   "kv": 1150.0,
+   "mass_g": 77.0,
+   "max_current_a": 61.15,
+   "mount_patterns": [
+    "19x19"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-b7fb3ea1bc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-b7fb3ea1bc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-b7fb3ea1bc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-b7fb3ea1bc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-b7fb3ea1bc",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING-2812-Cinelifter-Motor-Pro2812",
+   "notes": "unmapped fields: {\"Interphase Resistance\": \"83.21m\\u03a9\", \"Input Volts\": \"24V\", \"Max Watt\": \"1423W\", \"Rotor Specifications\": \"Segmented bell\", \"Shaft Protruding Length\": \"15.15mm\", \"Lead\": \"260mm/18AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Specification\": \"\\u03c611*\\u03c65*5\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING-2812-Cinelifter-Motor-Pro2812",
+    "sha256": "57cb067571c559218882dcfb0c9868b2f6cb1a71700d7d6d73a527d0483c17f6",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/57cb067571c559218882dcfb0c9868b2f6cb1a71700d7d6d73a527d0483c17f6.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-C86C3C8C",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING E 2809",
+   "name": "iFlight XING E 2809",
+   "kv": 800.0,
+   "mass_g": 61.0,
+   "max_current_a": 25.63,
+   "mount_patterns": [
+    "19x19"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-f623f8c5f5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-f623f8c5f5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-f623f8c5f5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-f623f8c5f5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-f623f8c5f5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING-E-2809-Cinelifter-Motor-Pro2064",
+   "notes": "unmapped fields: {\"Model\": \"XING-E 2809 Motor\", \"Interphase Resistance\": \"129.3m\\u03a9/65m\\u03a9\", \"Input Volts\": \"24V\", \"Max Watt\": \"610.3W/1147.1W\", \"Rotor Specifications\": \"Segmented bell\", \"Shaft Protruding Length\": \"15.5mm\", \"Lead\": \"260mm/18AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Specification\": \"\\u03c611*\\u03c65*5\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING-E-2809-Cinelifter-Motor-Pro2064",
+    "sha256": "e8829b276a1e2a8966283200d362a8f5fb246dfc221ff7b44ea812540566a5fb",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/e8829b276a1e2a8966283200d362a8f5fb246dfc221ff7b44ea812540566a5fb.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-2B315F41",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING E 3314",
+   "name": "iFlight XING E 3314",
+   "kv": 900.0,
+   "mass_g": 120.0,
+   "max_current_a": 58.48,
+   "mount_patterns": [
+    "19x19"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-72d6f13532",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-72d6f13532",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-72d6f13532",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-72d6f13532",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-72d6f13532",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING-E-3314-Cinelifter-Motor-Pro2137",
+   "notes": "unmapped fields: {\"Model\": \"XING-E 3314 Motor\", \"Interphase Resistance\": \"48.1m\\u03a9\", \"Input Volts\": \"24V\", \"Max Watt\": \"1366.1W\", \"Rotor Specifications\": \"Segmented bell\", \"Shaft Protruding Length\": \"17mm\", \"Lead\": \"400mm/16AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Specification\": \"\\u03c611*\\u03c65*5\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING-E-3314-Cinelifter-Motor-Pro2137",
+    "sha256": "8cdbeec92fe9a262a69087479ee3d5a55971664e517667b3b7e405f2a217ad11",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/8cdbeec92fe9a262a69087479ee3d5a55971664e517667b3b7e405f2a217ad11.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-853A6768",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING E 4214",
+   "name": "iFlight XING E 4214",
+   "kv": 400.0,
+   "mass_g": 239.0,
+   "max_current_a": 65.54,
+   "mount_patterns": [
+    "30x30"
+   ],
+   "shaft_mm": 6.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-dcaff1b016",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-dcaff1b016",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-dcaff1b016",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-dcaff1b016",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-dcaff1b016",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING-E-4214-FPV-Motor-Pro2212",
+   "notes": "unmapped fields: {\"Interphase Resistance\": \"83.4m\\u03a9\", \"Input Volts\": \"32V\", \"Max Watt\": \"3229W\", \"Rotor Specifications\": \"Segmented Bell\", \"Shaft Protruding Length\": \"26.5mm\", \"Lead\": \"800mm/14AWG\", \"Magnet\": \"N48SH Curved\", \"Configuration\": \"12N14P\", \"Bearing Specification\": \"\\u03c612*\\u03c66*4\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING-E-4214-FPV-Motor-Pro2212",
+    "sha256": "9a3550b352f4765d1b8f38137dfc59d5ead2f5448021a44b6a61e160bb7f16df",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/9a3550b352f4765d1b8f38137dfc59d5ead2f5448021a44b6a61e160bb7f16df.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-CBB25D11",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING E 5215",
+   "name": "iFlight XING E 5215",
+   "kv": 300.0,
+   "mass_g": 344.5,
+   "max_current_a": 71.07,
+   "shaft_mm": 6.0,
+   "mount_patterns": [
+    "30x30"
+   ],
+   "provenance": {
+    "kv": {
+     "source_id": "src-c1de428a5a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-c1de428a5a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-c1de428a5a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-c1de428a5a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-c1de428a5a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING-E-5215-FPV-Motor-Pro2408",
+   "notes": "unmapped fields: {\"Model\": \"XING-E 5215 Motor\", \"Interphase Resistance\": \"49.57m\\u03a9 / 25.58m\\u03a9\", \"Input Volts\": \"12S / 8S\", \"Max Watt\": \"3361.83W/ 3294.62W\", \"Shaft Protruding Length\": \"26mm\", \"Lead\": \"600mm/14AWG\", \"Magnet\": \"N52H-T\", \"Configuration\": \"12N14P\", \"Rotor Specifications\": \"Segmented Bell\", \"Bearing Specification\": \"\\u03c615*\\u03c66*5\", \"Winding\": \"Multi-Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING-E-5215-FPV-Motor-Pro2408",
+    "sha256": "08793f8d8af2a32dbce471d19534d132b28b255c4dd2b972e52fb5d3017eb2f0",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/08793f8d8af2a32dbce471d19534d132b28b255c4dd2b972e52fb5d3017eb2f0.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-9E50B79C",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING E PRO 2306",
+   "name": "iFlight XING E PRO 2306",
+   "kv": 1750.0,
+   "mass_g": 33.8,
+   "max_current_a": 36.66,
+   "mount_patterns": [
+    "16x16"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-4edab1f840",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-4edab1f840",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-4edab1f840",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-4edab1f840",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-4edab1f840",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING-E-Pro-2306-4S-6S-FPV-Motor-pro1565",
+   "notes": "unmapped fields: {\"Model\": \"XING-E Pro 2306 Motor\", \"Interphase Resistance\": \"85.63m\\u03a9 / 55.6m\\u03a9\", \"Input Volts\": \"25.2V / 16.8V\", \"Max Watt\": \"920.2W / 712.7W\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"13.5mm\", \"Lead\": \"160mm/20AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK\", \"Bearing Specification\": \"\\u03c69*\\u03c64*4\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING-E-Pro-2306-4S-6S-FPV-Motor-pro1565",
+    "sha256": "27847e3ef91d25dca888c04316ad11cb1b59a1b1c9e5be18d093f703a164a044",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/27847e3ef91d25dca888c04316ad11cb1b59a1b1c9e5be18d093f703a164a044.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-51F34D41",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 2205",
+   "name": "iFlight XING2 2205",
+   "kv": 2300.0,
+   "mass_g": 25.2,
+   "dims": {
+    "l_mm": 28.3,
+    "w_mm": 29.55,
+    "h_mm": 2300.0
+   },
+   "max_current_a": 18.12,
+   "mount_patterns": [
+    "12x12"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-75f84647bf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-75f84647bf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "dims": {
+     "source_id": "src-75f84647bf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-75f84647bf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-75f84647bf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-75f84647bf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING2-2205-Motor-Pro3744",
+   "notes": "unmapped fields: {\"Interphase Resistance\": \"72.41m\\u03a9 / 54m\\u03a9\", \"Input Volts\": \"25.2V/2-4S\", \"Max Watt\": \"456.62W / 548.1W\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"13.5mm\", \"Lead\": \"160mm/22AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK/NMB\", \"Bearing Specification\": \"\\u03c69*\\u03c64*4\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING2-2205-Motor-Pro3744",
+    "sha256": "7d74978cdb363645c4abc98070711d96af39406b2dd78db0e1468403efe35702",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/7d74978cdb363645c4abc98070711d96af39406b2dd78db0e1468403efe35702.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-62334F56",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 2207",
+   "name": "iFlight XING2 2207",
+   "kv": 1750.0,
+   "mass_g": 30.5,
+   "max_current_a": 36.03,
+   "mount_patterns": [
+    "16x16"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-f927979933",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-f927979933",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-f927979933",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-f927979933",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-f927979933",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING2-2207-4S-6S-FPV-Motor-Unibell-Black-for-Nazgul-Evoque-F5-pro1610",
+   "notes": "unmapped fields: {\"Interphase Resistance\": \"74.23m\\u03a9(1750KV/2750KV) / 56.3m\\u03a9(2050KV)\", \"Input Volts\": \"25.2V (1750KV/2050KV) / 16.8V (2750KV)\", \"Max Watt\": \"898W(1750KV) / 706.9W(2750KV) / 1166.4W(2050KV)\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"13.5mm\", \"Lead\": \"160mm/20AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK\", \"Bearing Specification\": \"\\u03c69*\\u03c64*4\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+8",
+   "capture": {
+    "url": "https://shop.iflight.com/XING2-2207-4S-6S-FPV-Motor-Unibell-Black-for-Nazgul-Evoque-F5-pro1610",
+    "sha256": "866a558653a34b88099d10ec918ee9a304cd054fe6089f28f54219f5cf2fa118",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/866a558653a34b88099d10ec918ee9a304cd054fe6089f28f54219f5cf2fa118.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-E81F0F5D",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 2506",
+   "name": "iFlight XING2 2506",
+   "kv": 1500.0,
+   "mass_g": 38.2,
+   "max_current_a": 33.26,
+   "mount_patterns": [
+    "16x16"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-033f82020b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-033f82020b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-033f82020b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-033f82020b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-033f82020b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING2-2506-FPV-Long-Range-Motor-Black-Pro1748",
+   "notes": "unmapped fields: {\"Model\": \"XING2 2506 Black Motor\", \"Interphase Resistance\": \"74.88m\\u03a9 / 47.6m\\u03a9\", \"Input Volts\": \"25.2V\", \"Max Watt\": \"817.5W / 1258.8W\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"15mm\", \"Lead\": \"160mm-20AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK\", \"Bearing Specification\": \"\\u03c610*\\u03c64*4\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING2-2506-FPV-Long-Range-Motor-Black-Pro1748",
+    "sha256": "653132fab948db479e3a33eb9149dcad1f40130de3066ddcb9c2f0d927b6e906",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/653132fab948db479e3a33eb9149dcad1f40130de3066ddcb9c2f0d927b6e906.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-0893BF2F",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 2809",
+   "name": "iFlight XING2 2809",
+   "kv": 800.0,
+   "mass_g": 61.4,
+   "max_current_a": 25.63,
+   "mount_patterns": [
+    "19x19"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-bfff47a930",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-bfff47a930",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-bfff47a930",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-bfff47a930",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-bfff47a930",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING2-2809-FPV-Motor-Unibell-Pro1673",
+   "notes": "unmapped fields: {\"Model\": \"XING2 2809 Motor\", \"Interphase Resistance\": \"127m\\u03a9/65.46m\\u03a9/47m\\u03a9\", \"Input Volts\": \"24V\", \"Max Watt\": \"610.3W/1145W/1456.4W\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"15mm\", \"Lead\": \"260mm/18AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK\", \"Bearing Specification\": \"\\u03c611*\\u03c65*5\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING2-2809-FPV-Motor-Unibell-Pro1673",
+    "sha256": "d3c3cfe636864153dbecabe6780459cfaa653624823f8d83b3dfb2062f5ee2bd",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/d3c3cfe636864153dbecabe6780459cfaa653624823f8d83b3dfb2062f5ee2bd.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-F5F7045A",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 3110",
+   "name": "iFlight XING2 3110",
+   "kv": 900.0,
+   "mass_g": 77.0,
+   "max_current_a": 65.54,
+   "mount_patterns": [
+    "19x19"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-c272f421eb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-c272f421eb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-c272f421eb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-c272f421eb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-c272f421eb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING2-3110-FPV-Cinelifter-Motor-Unibell-Pro1683",
+   "notes": "unmapped fields: {\"Interphase Resistance\": \"78m\\u03a9 / 43m\\u03a9 / 36m\\u03a9\", \"Input Volts\": \"33.6V (900KV)/ 4~6S(1250KV)/25.2V(1600KV)\", \"Max Watt\": \"2143.8W / 1976.4W / 1550.4W\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"15mm\", \"Lead\": \"260mm/18AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK\", \"Bearing Specification\": \"\\u03c611*\\u03c65*5\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING2-3110-FPV-Cinelifter-Motor-Unibell-Pro1683",
+    "sha256": "bd9b124fbe51602ee75b78b14184459ca34ce8e459fa2117e19422e744feab20",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/bd9b124fbe51602ee75b78b14184459ca34ce8e459fa2117e19422e744feab20.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-E9481FD1",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 3314",
+   "name": "iFlight XING2 3314",
+   "kv": 900.0,
+   "mass_g": 129.0,
+   "max_current_a": 58.48,
+   "mount_patterns": [
+    "19x19"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-53ab19742e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-53ab19742e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-53ab19742e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-53ab19742e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-53ab19742e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING2-3314-Cinelifter-Motor-Pro2034",
+   "notes": "unmapped fields: {\"Model\": \"Xing2 3314\", \"Interphase Resistance\": \"36.5m\\u03a9\", \"Input Volts\": \"24V\", \"Max Watt\": \"1366.1W\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"17mm\", \"Lead\": \"400mm/16AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NMB\", \"Bearing Specification\": \"\\u03c611*5*5\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING2-3314-Cinelifter-Motor-Pro2034",
+    "sha256": "523398951c42cbf3d3c5ed6926fc5ef5cb70c31463c1dfc50d474094bc574438",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/523398951c42cbf3d3c5ed6926fc5ef5cb70c31463c1dfc50d474094bc574438.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-C675C0E9",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 3616",
+   "name": "iFlight XING2 3616",
+   "kv": 760.0,
+   "mass_g": 166.3,
+   "max_current_a": 78.57,
+   "mount_patterns": [
+    "19x19"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-6b9f795ef2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-6b9f795ef2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-6b9f795ef2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-6b9f795ef2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-6b9f795ef2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING2-3616-Cinelifter-Motor-Pro2220",
+   "notes": "unmapped fields: {\"Interphase Resistance\": \"38.8m\\u03a9\", \"Input Volts\": \"32V\", \"Max Watt\": \"2453W\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"18mm\", \"Lead\": \"400mm/16AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK/NMB\", \"Bearing Specification\": \"\\u03c612*6*4\", \"Winding\": \"Multi-strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING2-3616-Cinelifter-Motor-Pro2220",
+    "sha256": "0f2e79a518e23a4d04d2833adc603db56aa1492f78f3c7e4781a1a92444b3479",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/0f2e79a518e23a4d04d2833adc603db56aa1492f78f3c7e4781a1a92444b3479.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-F85D7BA2",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 4120",
+   "name": "iFlight XING2 4120",
+   "kv": 515.0,
+   "mass_g": 300.0,
+   "max_current_a": 127.76,
+   "mount_patterns": [
+    "30x30"
+   ],
+   "shaft_mm": 6.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-67f9d825ca",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-67f9d825ca",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-67f9d825ca",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-67f9d825ca",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-67f9d825ca",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/XING2-4120-Wing-Motor-Pro2175",
+   "notes": "unmapped fields: {\"Model\": \"Xing2 4120\", \"Interphase Resistance\": \"14.36m\\u03a9\", \"Input Volts\": \"24V\", \"Max Watt\": \"2950W\", \"Rotor Specifications\": \"Segmented Bell\", \"Shaft Protruding Length\": \"23.5mm\", \"Lead\": \"90mm/4.0 Gold Plug\", \"Magnet\": \"45SH\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK/NMB\", \"Bearing Specification\": \"\\u03c612x\\u03c66*4 2PC/\\u03c615x\\u03c66*5 1PC\", \"Winding\": \"Multi-strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/XING2-4120-Wing-Motor-Pro2175",
+    "sha256": "4f8cc1325f7832b84d33551f5b64a28d3e15a04be262845148a8cc0b0e42b89a",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/4f8cc1325f7832b84d33551f5b64a28d3e15a04be262845148a8cc0b0e42b89a.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-VTX-7755C0DD",
+   "category": "vtx",
+   "brand": "iFlight",
+   "mpn": "SUCCEX MINI",
+   "name": "iFlight SUCCEX MINI",
+   "mount_patterns": [
+    "20x20",
+    "25x25"
+   ],
+   "mass_g": 4.0,
+   "provenance": {
+    "mount_patterns": {
+     "source_id": "src-60198f05f2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-60198f05f2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/succex-mini-force-5-8ghz-600mw-vtx-adjustable-pro1529",
+   "notes": "unmapped fields: {\"Power\": \"PIT/25/200/400mW/600mW\", \"Antenna interface\": \"MMCX\", \"VTX protocol\": \"IRC Tramp\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/succex-mini-force-5-8ghz-600mw-vtx-adjustable-pro1529",
+    "sha256": "dd8c4f8a4e0c13c1d9a04ac7744313eee8f4ad24f5802e757abcc316b75563e3",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/dd8c4f8a4e0c13c1d9a04ac7744313eee8f4ad24f5802e757abcc316b75563e3.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-85667943",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING 1303",
+   "name": "iFlight XING 1303",
+   "kv": 5000.0,
+   "cells_min": 3,
+   "cells_max": 4,
+   "mass_g": 6.5,
+   "max_current_a": 6.13,
+   "mount_patterns": [
+    "9x9"
+   ],
+   "shaft_mm": 1.5,
+   "provenance": {
+    "kv": {
+     "source_id": "src-df70f7d510",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_min": {
+     "source_id": "src-df70f7d510",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-df70f7d510",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-df70f7d510",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-df70f7d510",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-df70f7d510",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-df70f7d510",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/xing-1303-5000kv-fpv-micro-motor-pro1292",
+   "notes": "unmapped fields: {\"Model\": \"XING 1303\", \"Interphase Resistance\": \"386m\\u03a9\", \"Max Watt\": \"98.1W\", \"Shaft Protruding Length\": \"4mm\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/xing-1303-5000kv-fpv-micro-motor-pro1292",
+    "sha256": "ce552fd6ce811a175a78914de1fdf2fcdd8d403fafce9234bc44d82ad5579b7f",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/ce552fd6ce811a175a78914de1fdf2fcdd8d403fafce9234bc44d82ad5579b7f.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-C33A8E6C",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING 2005",
+   "name": "iFlight XING 2005",
+   "kv": 1900.0,
+   "mass_g": 21.0,
+   "max_current_a": 19.37,
+   "mount_patterns": [
+    "12x12"
+   ],
+   "shaft_mm": 1.5,
+   "provenance": {
+    "kv": {
+     "source_id": "src-8e329a155c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-8e329a155c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-8e329a155c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-8e329a155c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-8e329a155c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/xing-2005-4-6s-fpv-motor-unibell-pro1381",
+   "notes": "unmapped fields: {\"Interphase Resistance\": \"125.3m\\u03a9\", \"Input Volts\": \"24V\", \"Max Watt\": \"464.9W\", \"Rotor Specifications\": \"Segmented Bell\", \"Shaft Protruding Length\": \"4mm\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK\", \"Bearing Specification\": \"\\u03c68* \\u03c63*4\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/xing-2005-4-6s-fpv-motor-unibell-pro1381",
+    "sha256": "7658a1df25887cf226721d2b490f70876299f10da20b7dff3c8e14318c23df0c",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/7658a1df25887cf226721d2b490f70876299f10da20b7dff3c8e14318c23df0c.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-767A5837",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING 2205",
+   "name": "iFlight XING 2205",
+   "kv": 2300.0,
+   "mass_g": 23.7,
+   "dims": {
+    "l_mm": 28.6,
+    "w_mm": 29.5,
+    "h_mm": 2300.0
+   },
+   "max_current_a": 17.91,
+   "mount_patterns": [
+    "12x12"
+   ],
+   "shaft_mm": 4.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-d7d6550c91",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-d7d6550c91",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "dims": {
+     "source_id": "src-d7d6550c91",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-d7d6550c91",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-d7d6550c91",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-d7d6550c91",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/xing-2205-fpv-nextgen-motor-black-pro1521",
+   "notes": "unmapped fields: {\"Interphase Resistance\": \"72.41m\\u03a9 / 50.63m\\u03a9 / 77.4 m\\u03a9\", \"Input Volts\": \"25.2/ 2-4S / 24V\", \"Max Watt\": \"451.33W / 548.1W / 910W\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"13.5mm\", \"Lead\": \"160mm/22AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK\", \"Bearing Specification\": \"\\u03c68* \\u03c63*4\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/xing-2205-fpv-nextgen-motor-black-pro1521",
+    "sha256": "6f345b0be8864951d209f6d721eabb4833642e9de87e89902857c4cb78f058e6",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/6f345b0be8864951d209f6d721eabb4833642e9de87e89902857c4cb78f058e6.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-E0BDD594",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING 8108",
+   "name": "iFlight XING 8108",
+   "kv": 87.0,
+   "shaft_mm": 15.0,
+   "mass_g": 260.0,
+   "rm_ohm": 0.22,
+   "provenance": {
+    "kv": {
+     "source_id": "src-17c1b10f03",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-17c1b10f03",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-17c1b10f03",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "rm_ohm": {
+     "source_id": "src-17c1b10f03",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/xing-8108-87kv-multi-rotor-brushless-motor-pro1161",
+   "notes": "unmapped fields: {\"Configu-ration\": \"36N42P\", \"No.of Cells(Lipo)\": \"6~12S\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/xing-8108-87kv-multi-rotor-brushless-motor-pro1161",
+    "sha256": "2267464fb715038ac9345c355f342b8760fc21d6cb5280a68048d8d03d168d83",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/2267464fb715038ac9345c355f342b8760fc21d6cb5280a68048d8d03d168d83.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-2F24918C",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING E PRO 2207",
+   "name": "iFlight XING E PRO 2207",
+   "kv": 1800.0,
+   "mass_g": 33.8,
+   "max_current_a": 35.22,
+   "shaft_mm": 5.0,
+   "mount_patterns": [
+    "16x16"
+   ],
+   "provenance": {
+    "kv": {
+     "source_id": "src-259fb2d744",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-259fb2d744",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-259fb2d744",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-259fb2d744",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-259fb2d744",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/xing-e-pro-2207-2-6s-fpv-nextgen-motor-pro874",
+   "notes": "unmapped fields: {\"Model\": \"XING-E Pro 2207 Motor\", \"Interphase Resistance\": \"81.5m\\u03a9 / 46.8m\\u03a9 / 41m\\u03a9\", \"Max Watt\": \"845.3W / 682.1W / 800.5W\", \"Shaft Protruding Length\": \"13.5mm\", \"Configuration\": \"12N14P\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/xing-e-pro-2207-2-6s-fpv-nextgen-motor-pro874",
+    "sha256": "52f15a2f0d122ebd0ed8b76588be789a29f112ae49db9c36e629b65590e90e21",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/52f15a2f0d122ebd0ed8b76588be789a29f112ae49db9c36e629b65590e90e21.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-BE12165D",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 1806",
+   "name": "iFlight XING2 1806",
+   "kv": 2500.0,
+   "mass_g": 20.2,
+   "max_current_a": 25.06,
+   "mount_patterns": [
+    "12x12"
+   ],
+   "shaft_mm": 1.5,
+   "provenance": {
+    "kv": {
+     "source_id": "src-ba0c7aa570",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ba0c7aa570",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-ba0c7aa570",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-ba0c7aa570",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-ba0c7aa570",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/xing2-1806-fpv-motor-1-5mm-shaft-pro1466",
+   "notes": "unmapped fields: {\"Model\": \"XING2 1806 Motor\", \"Interphase Resistance\": \"124.5m\\u03a9\", \"Input Volts\": \"24V\", \"Max Watt\": \"601W\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"4mm\", \"Lead\": \"160mm/22AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK\", \"Bearing Specification\": \"\\u03c69*4*4\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/xing2-1806-fpv-motor-1-5mm-shaft-pro1466",
+    "sha256": "a520e10b0f110fc254dc441e07674bb29289291808f73433eadcf0b5daa9e784",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/a520e10b0f110fc254dc441e07674bb29289291808f73433eadcf0b5daa9e784.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-62334F56",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 2207",
+   "name": "iFlight XING2 2207",
+   "kv": 1855.0,
+   "mass_g": 31.6,
+   "max_current_a": 35.08,
+   "mount_patterns": [
+    "16x16"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-62b1596bcf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-62b1596bcf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-62b1596bcf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-62b1596bcf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-62b1596bcf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/xing2-2207-4s-6s-fpv-motor-unibell-pro1464",
+   "notes": "unmapped fields: {\"Interphase Resistance\": \"50m\\u03a9 / 41.5m\\u03a9\", \"Input Volts\": \"24V / 16V\", \"Max Watt\": \"841.90W / 645.60W\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"13.5mm\", \"Lead\": \"160mm/20AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK\", \"Bearing Specification\": \"\\u03c69*\\u03c64*4\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/xing2-2207-4s-6s-fpv-motor-unibell-pro1464",
+    "sha256": "565d48e9363244709d510cc2d7766143360109da199ceb4b2b25310edad0ecc1",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/565d48e9363244709d510cc2d7766143360109da199ceb4b2b25310edad0ecc1.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-AB69721B",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 2306",
+   "name": "iFlight XING2 2306",
+   "kv": 1755.0,
+   "mass_g": 32.5,
+   "max_current_a": 36.21,
+   "mount_patterns": [
+    "16x16"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-6d72d4c3d0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-6d72d4c3d0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-6d72d4c3d0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-6d72d4c3d0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-6d72d4c3d0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/xing2-2306-4s-6s-fpv-motor-unibell-pro1465",
+   "notes": "unmapped fields: {\"Model\": \"XING2 2306 Motor\", \"Interphase Resistance\": \"76.4m\\u03a9 / 50m\\u03a9\", \"Input Volts\": \"24V / 16V\", \"Max Watt\": \"869W / 820.8W\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"13.5mm\", \"Lead\": \"160mm/20AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK\", \"Bearing Specification\": \"\\u03c69*\\u03c64*4\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/xing2-2306-4s-6s-fpv-motor-unibell-pro1465",
+    "sha256": "0c225f1851912d5f43f6ad7de65c022ad5d8fa82922e1d4c43215a20c559bbd5",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/0c225f1851912d5f43f6ad7de65c022ad5d8fa82922e1d4c43215a20c559bbd5.html",
+    "fetched_at": "2026-11-07"
+   }
+  },
+  {
+   "id": "RF-MOT-061580EF",
+   "category": "motor",
+   "brand": "iFlight",
+   "mpn": "XING2 2405",
+   "name": "iFlight XING2 2405",
+   "kv": 1800.0,
+   "mass_g": 30.7,
+   "dims": {
+    "l_mm": 31.0,
+    "w_mm": 31.9,
+    "h_mm": 31.0
+   },
+   "max_current_a": 35.63,
+   "mount_patterns": [
+    "16x16"
+   ],
+   "shaft_mm": 5.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-842c7106e3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-842c7106e3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "dims": {
+     "source_id": "src-842c7106e3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-842c7106e3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mount_patterns": {
+     "source_id": "src-842c7106e3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "shaft_mm": {
+     "source_id": "src-842c7106e3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://shop.iflight.com/xing2-2405-4s-6s-fpv-motor-unibell-pro1478",
+   "notes": "unmapped fields: {\"Model\": \"XING2 2405 Motor\", \"Interphase Resistance\": \"82.6m\\u03a9 / 69.4m\\u03a9\", \"Input Volts\": \"24V\", \"Max Watt\": \"855W / 992W\", \"Rotor Specifications\": \"Unibell\", \"Shaft Protruding Length\": \"15mm\", \"Lead\": \"160mm/20AWG\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"12N14P\", \"Bearing Type\": \"NSK\", \"Bearing Specification\": \"\\u03c69*\\u03c64*4\", \"Winding\": \"Single Strand copper winding\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+   "capture": {
+    "url": "https://shop.iflight.com/xing2-2405-4s-6s-fpv-motor-unibell-pro1478",
+    "sha256": "1aa5c59410a2d206c2b752c3ad51398dd7a938f76d2714a79e5e08576bec6784",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/shop.iflight.com/1aa5c59410a2d206c2b752c3ad51398dd7a938f76d2714a79e5e08576bec6784.html",
+    "fetched_at": "2026-11-07"
+   }
+  }
+ ]
+}

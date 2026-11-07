@@ -26,7 +26,7 @@ def test_registry_is_consistent_with_schema_and_modules():
         CostClass(g.cost_class)
         Licence(g.licence)
         assert g.gate in ("membership", "api_key", "affiliate_api", "account", "permission")
-        assert g.env_vars and g.manual_steps and g.blocked_items and g.plan and g.gives
+        assert g.env_vars and g.manual_steps and g.plan and g.gives
         assert not re.search(r"\$\s?\d|\d\s?(USD|EUR|CHF)", g.plan), "no prices in code: the owner reads them on the publisher's page"
         importlib.import_module(f"rotorforge_scrape.gated.{g.module}")
         for item in g.blocked_items:
@@ -47,7 +47,7 @@ def test_all_gates_closed_without_env_and_status_says_so():
     rows = status()
     assert all(not r["configured"] for r in rows) and all(r["missing_env"] for r in rows)
     blocked = blocked_items()
-    assert {"CAT-013", "PHY-004", "CAT-012", "SCR-024"} <= set(blocked) and "SCR-017" not in blocked  # the reader is built; its live run is CAT-013
+    assert {"CAT-013", "PHY-004", "SCR-024"} <= set(blocked) and "SCR-017" not in blocked and "CAT-012" not in blocked  # the reader is built (its live run is CAT-013); the image route is validated
     assert blocked["SCR-024"] == ["keepa", "aliexpress"] and "SCR-016" not in blocked  # miniquadtestbench is ungated (2026-11-06); PA-API 5 is gone
 
 
@@ -77,10 +77,12 @@ def test_placeholders_refuse_closed_gates_and_name_their_item_when_open(tmp_path
     assert "KEEPA_API_KEY" in str(pytest.raises(GatedSourceError, amazon.route).value)
     # with the variables set, each placeholder stops at NotImplementedError carrying the checklist id
     open_env = {v: "x" for g in REGISTRY for v in g.env_vars}
-    with pytest.raises(RuntimeError, match="headed"):  # the reader is built (SCR-017): with the gate open it asks for a headed first login, never starts headless
+    # the eCalc reader is built (SCR-017, CAT-013): with the gate open it logs in headless through the browser, which tests never start
+    # (no network, SCR-033); the login flow itself is proven on a fake page in tests_scrape/test_ecalc_port.py
+    with pytest.raises(RuntimeError, match="network access is blocked"):
         ecalc.read_motor_database(tmp_path / "e.json", env=open_env, headed=False, manufacturers=["KDE Direct"])
-    with pytest.raises(NotImplementedError, match="CAT-013"):
-        ecalc.read_battery_database(tmp_path / "b.json", env=open_env)
+    with pytest.raises(RuntimeError, match="network access is blocked"):
+        ecalc.read_battery_database(tmp_path / "b.json", env=open_env, brands=["Samsung"])
     with pytest.raises(NotImplementedError, match="SCR-024"):
         aliexpress.fetch_listing("1", "RF-MOT-X", env=open_env)
     assert amazon.route(open_env) == "keepa" and amazon.route({"KEEPA_API_KEY": "k"}) == "keepa"
@@ -116,6 +118,21 @@ def test_image_agreement_is_pure_and_scores_cells():
     c = anthropic_api.agreement(other, parsed)
     assert c["cells"] == 0 and c["fraction"] is None and not c["passes"] and c["unmatched_tables"]
     assert anthropic_api.model_name({}) == "claude-sonnet-5-5" and anthropic_api.model_name({"ROTORFORGE_IMAGE_TABLE_MODEL": "m"}) == "m"
+    # a parsed HTML table with a voltage column per row is split by the parser at every sag of the supply (T-Motor); the picture is one table:
+    # tables pair on the propeller and a voltage within 10 percent, points on the throttle, nearest voltage first; voltage_v is a cell too
+    sag = [{"voltage_v": 48.0, "prop_diameter_in": 20, "prop_pitch_in": 6, "prop_blades": 2, "points": [{"throttle_pct": 40, "voltage_v": 48.0, "thrust_g": 1414, "current_a": 2.7}]},
+           {"voltage_v": 47.9, "prop_diameter_in": 20, "prop_pitch_in": 6, "prop_blades": 2, "points": [{"throttle_pct": 50, "voltage_v": 47.9, "thrust_g": 1957, "current_a": 4.3}]},
+           {"voltage_v": 24.0, "prop_diameter_in": 20, "prop_pitch_in": 6, "prop_blades": 2, "points": [{"throttle_pct": 50, "voltage_v": 23.9, "thrust_g": 900, "current_a": 4.0}]}]
+    picture = [{"voltage_v": 48, "prop_diameter_in": 20, "prop_pitch_in": 6, "prop_blades": 2,
+                "points": [{"throttle_pct": 40, "voltage_v": 47.96, "thrust_g": 1414, "current_a": 2.7}, {"throttle_pct": 50, "voltage_v": 47.9, "thrust_g": 1957, "current_a": 4.3},
+                           {"throttle_pct": 60, "thrust_g": 2540}]}]
+    s = anthropic_api.agreement(picture, sag)
+    assert s["cells"] == 6 and s["agree"] == 6 and s["passes"] and s["unmatched_points"] == 1 and not s["unmatched_tables"]
+    worst = anthropic_api.agreement([{**picture[0], "points": [{"throttle_pct": 50, "thrust_g": 1975, "current_a": 4.6}]}], sag)  # 0.9 % agrees, 7 % does not
+    assert worst["cells"] == 2 and worst["agree"] == 1 and worst["disagreements"][0]["parsed"] == 4.3 and 0.06 < worst["disagreements"][0]["rel"] < 0.08
+    # the harness with an injected transcriber (the gate stays closed): the report names the tables on both sides
+    rep = anthropic_api.validation_run([("/x/picture.jpg", sag)], transcriber=lambda p: {"tables": [{"voltage_v": 48, "prop": "P20x6", "points": picture[0]["points"]}]})
+    assert rep["passes"] and rep["cells"] == 6 and rep["images"][0]["transcribed_tables"] == [(48.0, 20.0, 6.0, 2)] and rep["images"][0]["parsed_tables"] == [(20.0, 6.0, 2)]
 
 
 def test_ecalc_cross_check_is_pure():

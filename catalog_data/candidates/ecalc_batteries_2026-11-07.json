@@ -1,0 +1,1348 @@
+{
+ "sources": [
+  {
+   "id": "src-ea6c6007f0",
+   "url": "https://www.ecalc.ch/xcoptercalc.php",
+   "publisher": "eCalc (Solution for All Markus Mueller)",
+   "publisher_class": "professional_database",
+   "licence": "private_use",
+   "retrieved_at": "2026-11-07",
+   "title": "xcopterCalc battery cell database, read through the calculator UI",
+   "note": null,
+   "access": null,
+   "cost": "free",
+   "cost_note": null,
+   "terms": "unknown",
+   "robots": null,
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-BAT-38A305AC",
+   "category": "battery",
+   "brand": "EVE Energy",
+   "mpn": "INR21700-40PL",
+   "name": "EVE Energy INR21700-40PL",
+   "capacity_mah": 4000.0,
+   "ir_mohm_per_cell": 5.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 17.0,
+   "c_rating_burst": 30.0,
+   "mass_g": 67.0,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-14E26109",
+   "category": "battery",
+   "brand": "EVE Energy",
+   "mpn": "INR21700-50PL",
+   "name": "EVE Energy INR21700-50PL",
+   "capacity_mah": 5000.0,
+   "ir_mohm_per_cell": 7.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 25.0,
+   "c_rating_burst": 36.0,
+   "mass_g": 72.0,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-BBAAE6AB",
+   "category": "battery",
+   "brand": "Molicel",
+   "mpn": "INR18650-P30B",
+   "name": "Molicel INR18650-P30B",
+   "capacity_mah": 3000.0,
+   "ir_mohm_per_cell": 8.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 10.0,
+   "c_rating_burst": 12.0,
+   "mass_g": 47.0,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-A49853EA",
+   "category": "battery",
+   "brand": "Molicel",
+   "mpn": "INR21700-P42A",
+   "name": "Molicel INR21700-P42A",
+   "capacity_mah": 4000.0,
+   "ir_mohm_per_cell": 20.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 7.0,
+   "c_rating_burst": 10.0,
+   "mass_g": 70.0,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-AA0B8312",
+   "category": "battery",
+   "brand": "Molicel",
+   "mpn": "INR21700-P45B",
+   "name": "Molicel INR21700-P45B",
+   "capacity_mah": 4500.0,
+   "ir_mohm_per_cell": 8.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 7.0,
+   "c_rating_burst": 10.0,
+   "mass_g": 70.0,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-A87B2332",
+   "category": "battery",
+   "brand": "Molicel",
+   "mpn": "INR21700-P50B",
+   "name": "Molicel INR21700-P50B",
+   "capacity_mah": 5000.0,
+   "ir_mohm_per_cell": 12.8,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 12.0,
+   "c_rating_burst": 15.0,
+   "mass_g": 71.0,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-21BF670F",
+   "category": "battery",
+   "brand": "Reliance",
+   "mpn": "INR21700-RS50",
+   "name": "Reliance INR21700-RS50",
+   "capacity_mah": 4950.0,
+   "ir_mohm_per_cell": 4.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 10.0,
+   "c_rating_burst": 14.0,
+   "mass_g": 67.0,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-1002287B",
+   "category": "battery",
+   "brand": "Panasonic",
+   "mpn": "NCR18650GA",
+   "name": "Panasonic NCR18650GA",
+   "chemistry": "liion",
+   "provenance": {
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-C0A5C884",
+   "category": "battery",
+   "brand": "Panasonic",
+   "mpn": "NCR18650B",
+   "name": "Panasonic NCR18650B",
+   "capacity_mah": 3200.0,
+   "ir_mohm_per_cell": 55.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 1.0,
+   "c_rating_burst": 2.0,
+   "mass_g": 47.5,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-0D2488AB",
+   "category": "battery",
+   "brand": "Panasonic",
+   "mpn": "NCR18650PF",
+   "name": "Panasonic NCR18650PF",
+   "capacity_mah": 2900.0,
+   "ir_mohm_per_cell": 35.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 1.0,
+   "c_rating_burst": 2.0,
+   "mass_g": 48.0,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-3FAE6C2F",
+   "category": "battery",
+   "brand": "Samsung",
+   "mpn": "INR18650-20S",
+   "name": "Samsung INR18650-20S",
+   "capacity_mah": 2000.0,
+   "ir_mohm_per_cell": 13.5,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 15.0,
+   "c_rating_burst": 20.0,
+   "mass_g": 45.0,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-06AD4DCB",
+   "category": "battery",
+   "brand": "Samsung",
+   "mpn": "INR18650-29E",
+   "name": "Samsung INR18650-29E",
+   "capacity_mah": 2850.0,
+   "ir_mohm_per_cell": 35.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 2.0,
+   "c_rating_burst": 3.0,
+   "mass_g": 48.0,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-344F0798",
+   "category": "battery",
+   "brand": "Samsung",
+   "mpn": "INR18650-35E",
+   "name": "Samsung INR18650-35E",
+   "capacity_mah": 3350.0,
+   "ir_mohm_per_cell": 30.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 2.4,
+   "c_rating_burst": 4.0,
+   "mass_g": 48.0,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-15DB45D7",
+   "category": "battery",
+   "brand": "Samsung",
+   "mpn": "INR18650-30Q",
+   "name": "Samsung INR18650-30Q",
+   "capacity_mah": 3000.0,
+   "ir_mohm_per_cell": 20.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 3.0,
+   "c_rating_burst": 4.0,
+   "mass_g": 45.6,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-4F76E30C",
+   "category": "battery",
+   "brand": "Samsung",
+   "mpn": "INR21700-40T",
+   "name": "Samsung INR21700-40T",
+   "capacity_mah": 3900.0,
+   "ir_mohm_per_cell": 12.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 8.0,
+   "c_rating_burst": 12.0,
+   "mass_g": 70.0,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-9D42D55B",
+   "category": "battery",
+   "brand": "Samsung",
+   "mpn": "INR21700-50E",
+   "name": "Samsung INR21700-50E",
+   "capacity_mah": 4750.0,
+   "ir_mohm_per_cell": 35.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 2.0,
+   "c_rating_burst": 3.0,
+   "mass_g": 68.7,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-E1225D9E",
+   "category": "battery",
+   "brand": "Samsung",
+   "mpn": "INR21700-50S",
+   "name": "Samsung INR21700-50S",
+   "capacity_mah": 5000.0,
+   "ir_mohm_per_cell": 14.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 5.0,
+   "c_rating_burst": 9.0,
+   "mass_g": 72.0,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-3026C5A7",
+   "category": "battery",
+   "brand": "Sanyo",
+   "mpn": "NCR20700B",
+   "name": "Sanyo NCR20700B",
+   "capacity_mah": 4000.0,
+   "ir_mohm_per_cell": 15.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 4.0,
+   "c_rating_burst": 6.0,
+   "mass_g": 61.2,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-0AB630AB",
+   "category": "battery",
+   "brand": "Sony",
+   "mpn": "US18650VTC5",
+   "name": "Sony US18650VTC5",
+   "capacity_mah": 2500.0,
+   "ir_mohm_per_cell": 8.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 8.0,
+   "c_rating_burst": 12.0,
+   "mass_g": 44.3,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-3FDA2C4E",
+   "category": "battery",
+   "brand": "Sony",
+   "mpn": "US18650VTC6",
+   "name": "Sony US18650VTC6",
+   "capacity_mah": 3000.0,
+   "ir_mohm_per_cell": 17.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 5.0,
+   "c_rating_burst": 10.0,
+   "mass_g": 46.6,
+   "chemistry": "liion",
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "chemistry": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-D0793E81",
+   "category": "battery",
+   "brand": "Sony",
+   "mpn": "UST180BMVTC6",
+   "name": "Sony UST180BMVTC6",
+   "capacity_mah": 3000.0,
+   "ir_mohm_per_cell": 15.0,
+   "v_nom_per_cell": 3.6,
+   "c_rating_cont": 5.0,
+   "c_rating_burst": 10.0,
+   "mass_g": 46.6,
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-C79B5097",
+   "category": "battery",
+   "brand": "A123",
+   "mpn": "2500",
+   "name": "A123 2500",
+   "capacity_mah": 2600.0,
+   "ir_mohm_per_cell": 9.0,
+   "v_nom_per_cell": 3.3,
+   "c_rating_cont": 50.0,
+   "c_rating_burst": 150.0,
+   "mass_g": 75.0,
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-5C5E7C1C",
+   "category": "battery",
+   "brand": "A123",
+   "mpn": "1100",
+   "name": "A123 1100",
+   "capacity_mah": 1100.0,
+   "ir_mohm_per_cell": 15.0,
+   "v_nom_per_cell": 3.3,
+   "c_rating_cont": 30.0,
+   "c_rating_burst": 50.0,
+   "mass_g": 39.0,
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-C6428C76",
+   "category": "battery",
+   "brand": "A123",
+   "mpn": "2300",
+   "name": "A123 2300",
+   "capacity_mah": 2300.0,
+   "ir_mohm_per_cell": 10.0,
+   "v_nom_per_cell": 3.3,
+   "c_rating_cont": 30.0,
+   "c_rating_burst": 50.0,
+   "mass_g": 70.0,
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-5C5E7C1C",
+   "category": "battery",
+   "brand": "A123",
+   "mpn": "1100",
+   "name": "A123 1100",
+   "capacity_mah": 1100.0,
+   "ir_mohm_per_cell": 25.6,
+   "v_nom_per_cell": 3.3,
+   "c_rating_cont": 15.0,
+   "c_rating_burst": 20.0,
+   "mass_g": 39.0,
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-C6428C76",
+   "category": "battery",
+   "brand": "A123",
+   "mpn": "2300",
+   "name": "A123 2300",
+   "capacity_mah": 2300.0,
+   "ir_mohm_per_cell": 14.0,
+   "v_nom_per_cell": 3.3,
+   "c_rating_cont": 15.0,
+   "c_rating_burst": 20.0,
+   "mass_g": 72.0,
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  },
+  {
+   "id": "RF-BAT-C5009A1D",
+   "category": "battery",
+   "brand": "Headway",
+   "mpn": "38120P",
+   "name": "Headway 38120P",
+   "capacity_mah": 8000.0,
+   "ir_mohm_per_cell": 4.0,
+   "v_nom_per_cell": 3.2,
+   "c_rating_cont": 10.0,
+   "c_rating_burst": 25.0,
+   "mass_g": 340.0,
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "ir_mohm_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "v_nom_per_cell": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_burst": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-ea6c6007f0",
+     "derivation": "read_calculator",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.ecalc.ch/xcoptercalc.php"
+  }
+ ]
+}

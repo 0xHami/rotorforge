@@ -11,6 +11,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, write_candidates
+from rotorforge_engine.catalog.ingest.fetch import is_held
 from rotorforge_engine.catalog.store import Catalogue
 from rotorforge_engine.schema.provenance import AccessRoute
 
@@ -227,11 +228,21 @@ def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runti
         if not category or not (mpn or rec.meta.get("list")):  # a list page (an index the adapter's parse_many splits into parts) has no MPN of its own
             out["held"].append({"url": rec.url, "why": "category or MPN unknown; capture saved, a human names the part"})
             continue
+        images = _table_images(rt, a, rec, res, out)  # pictures of the page's tables (CAT-012), fetched behind the same register and pacing
         try:
             parse_many = getattr(a, "parse_many", None)  # adapters whose pages hold several parts define it (SCR-016); otherwise one candidate per page
             cap = CaptureStore.as_raw_capture(res.capture)
-            cands = parse_many(cap, res.content, category, mpn, rec.meta.get("title")) if parse_many is not None else [a.parse_specs(cap, res.content, category, mpn, rec.meta.get("title"))]
+            if parse_many is not None:
+                cands = parse_many(cap, res.content, category, mpn, rec.meta.get("title"))
+            elif images is not None:
+                cands = [a.parse_specs(cap, res.content, category, mpn, rec.meta.get("title"), images=images)]
+            else:
+                cands = [a.parse_specs(cap, res.content, category, mpn, rec.meta.get("title"))]
             for cand in cands:
+                why = is_held(cand)
+                if why:
+                    out["held"].append({"url": rec.url, "why": why})
+                    continue
                 apply_rule(cand, res.rule)
                 records.append(cand)
         except Exception as e:
@@ -244,6 +255,26 @@ def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runti
         out["candidates"], out["candidates_file"] = len(records), str(path)
     out["frontier"] = fr.counts()
     return out
+
+
+def _table_images(rt: Runtime, a: SourceAdapter, rec, res: FetchResult, out: dict) -> list[str] | None:
+    """For an adapter that names the pictures of a product page's tables (`table_images`), fetch each through the fetcher (its host
+    needs a register row: the adapter's `file_hosts`) and return the saved paths; None for adapters without the hook."""
+    hook = getattr(a, "table_images", None)
+    if hook is None or rec.kind != "product" or not res.content_type or "html" not in res.content_type:
+        return None
+    paths: list[str] = []
+    for u in hook(res.text, rec.url):
+        try:
+            r = rt.fetcher.fetch(u)
+        except (AccessDenied, RobotsDisallowed, PacingError, Blocked, EmptyShell) as e:
+            out["errors"].append(f"{u}: {type(e).__name__}: {e}")
+            continue
+        if r.capture is not None and r.status < 400:
+            paths.append(r.capture.path)
+        else:
+            out["errors"].append(f"{u}: HTTP {r.status}")
+    return paths
 
 
 def hot_component_ids(settings: ScrapeSettings) -> set[str]:

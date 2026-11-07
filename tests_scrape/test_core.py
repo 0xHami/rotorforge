@@ -223,6 +223,35 @@ def test_fake_browser_raises_on_challenge_and_make_browser_names_fallbacks(monke
     assert browser.chrome_major_version("/nonexistent/chrome") is None and browser.chrome_major_version(None) is None
 
 
+def test_uc_session_close_asks_chrome_to_exit_before_quit():
+    # a snap-confined Chromium refuses the signal quit() falls back on and would stay alive holding the profile lock
+    calls: list[str] = []
+
+    class Driver:
+        def execute_cdp_cmd(self, cmd, params):
+            calls.append(cmd)
+
+        def quit(self):
+            calls.append("quit")
+            raise RuntimeError("browser already gone")
+
+    sess = browser.UCSession.__new__(browser.UCSession)
+    sess.driver = Driver()
+    sess.close()
+    assert calls == ["Browser.close", "quit"]
+
+    class DeadDriver(Driver):  # chromedriver gone, the browser still up: Browser.close goes straight to its DevTools socket
+        options = type("O", (), {"debugger_address": "127.0.0.1:9"})()
+
+        def execute_cdp_cmd(self, cmd, params):
+            raise ConnectionError("remote end closed")
+
+    calls.clear()
+    sess.driver = DeadDriver()
+    sess.close()
+    assert calls == ["quit"] and browser.devtools_close("127.0.0.1:9") is False  # nothing listens there; no exception escapes
+
+
 # ---------------------------------------------------------------- frontier (SCR-008)
 def test_frontier_cadence_states_and_roundtrip(tmp_path):
     now = datetime(2026, 10, 10, 23, 0, tzinfo=UTC)
