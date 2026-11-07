@@ -172,7 +172,7 @@ class FailureReportRepo(Repo):
 
 
 class UnmatchedListingRepo(Repo):
-    """Listings the matcher could not attach (17 §17.9). Data for fixing adapters; never read into a Catalogue."""
+    """Listings the matcher could not attach (docs/ACQUISITION.md). Data for fixing adapters; never read into a Catalogue."""
 
     async def record(self, store: str, url: str, title: str | None, candidates: list, reason: str | None,
                      captured_at: datetime | None = None) -> ListingUnmatchedRow:

@@ -1,4 +1,4 @@
-"""Settings from the environment (docs/14_DEPLOYMENT.md). No pydantic-settings dependency: a dataclass and os.environ."""
+"""Settings from the environment (docs/SERVICE.md). No pydantic-settings dependency: a dataclass and os.environ."""
 from __future__ import annotations
 
 import os
@@ -28,7 +28,7 @@ class Settings:
     api_key: str | None = None  # when set, every /api and /ws call needs X-API-Key (API-014)
     llm_enabled: bool = False
     anthropic_api_key: str | None = None
-    llm_provider: str | None = None  # anthropic | fake | off; None = anthropic when enabled with a key, else off (docs/09)
+    llm_provider: str | None = None  # anthropic | fake | off; None = anthropic when enabled with a key, else off (docs/SERVICE.md)
     llm_model: str | None = None  # ROTORFORGE_LLM_MODEL; the package default otherwise
     web_dir: str = "rotorforge_web"
     vite_dev_url: str | None = None  # e.g. http://localhost:5173 while developing the pages

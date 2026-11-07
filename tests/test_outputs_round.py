@@ -276,7 +276,7 @@ def test_camera_cage_proof_matches_the_guide(trainer, fibre, cat):
         assert hexa_cam[0].state.value in ("unverified", "ok", "warn")
 
 
-# ----------------------------------------------------------------------------- SITL harness findings folded back into the engine (docs/12)
+# ----------------------------------------------------------------------------- SITL harness findings folded back into the engine (docs/SERVICE.md)
 def test_ardupilot_params_carry_the_rangefinder_range_speed_and_lean_limits(engine, cat):
     from rotorforge_engine.outputs.firmware import ardupilot_params, lean_angle_max_cdeg
     from rotorforge_engine.outputs.guide import flow_navigation_limits

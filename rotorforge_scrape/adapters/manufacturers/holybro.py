@@ -1,5 +1,5 @@
 """Holybro (SCR-013): the specification source is docs.holybro.com (GitBook). holybro.com, the Shopify store, prohibits spidering (terms
-§12(i)) and is a listing-layer question (SCR-023, docs/18 GAT-014); the documentation host publishes no terms (silent) and its robots.txt
+§12(i)) and is a listing-layer question (SCR-023, docs/SOURCES.md GAT-014); the documentation host publishes no terms (silent) and its robots.txt
 allows everything, with a sitemap index whose child is sitemap-pages.xml. Learned on 2026-10-10: the HTML pages are GitBook's React
 shell — the table of contents is in the HTML, the document body (specification lists, dimensions, pinouts) is not — so the engine's
 HTML parser reads no field from them (/autopilot/pixhawk-6c: fields found none). GitBook serves every page as Markdown at <path>.md
@@ -49,12 +49,12 @@ class HolybroDocsAdapter(SourceAdapter):
 
 HOLYBRO = register(HolybroDocsAdapter(
     name="holybro", hosts=("docs.holybro.com",), publisher="Holybro", kind="manufacturer", publisher_class=PublisherClass.MANUFACTURER, platform="docs",
-    licence=Licence.UNKNOWN, route=AccessRoute.HTTP, seeds=(),  # the sitemap seed ("https://docs.holybro.com/sitemap.xml") returns with the Markdown route (docs/06 §6.6)
+    licence=Licence.UNKNOWN, route=AccessRoute.HTTP, seeds=(),  # the sitemap seed ("https://docs.holybro.com/sitemap.xml") returns with the Markdown route (docs/TODO.md)
     # section pages (/autopilot/pixhawk-6c/…) and GitBook's root-level product pages (/ubec, /pmw3901-optical-flow-sensor); not welcome, company, sitemaps, llms.txt, comparisons
     product_url_patterns=(r"docs\.holybro\.com/(?!" + "|".join(re.escape(x) for x in NOT_PRODUCTS) + r")(?!.*(?:" + "|".join(re.escape(x) for x in NOT_PRODUCT_PAGES) + r"))[a-z0-9-]+(?:/[a-z0-9/-]+)?$",),
     brand="Holybro", status="placeholder", extra={"markdown_route": "https://docs.holybro.com/<path>.md (llms.txt lists every page)", "store_host": "holybro.com (terms prohibit; GAT-014)",
                                                  "seed_when_built": "https://docs.holybro.com/sitemap.xml"},
     note="terms silent (no terms on the docs host), robots allowed (register 2026-10-10); sitemap-index discovery proven on the saved files, but the HTML parser reads nothing: "
-         "GitBook renders the document body client-side and only the table of contents is in the HTML; built once the per-page .md route and its parser exist (docs/06 §6.6, the Markdown route)"))
+         "GitBook renders the document body client-side and only the table of contents is in the HTML; built once the per-page .md route and its parser exist (docs/TODO.md, the Markdown route)"))
 
 ADAPTERS = (HOLYBRO,)

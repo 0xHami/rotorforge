@@ -1,4 +1,4 @@
-"""docs/07 API-001 … API-017, one test per item (API-010 is struck: the workshop endpoint is WSH-013)."""
+"""docs/SERVICE.md API-001 … API-017, one test per item (API-010 is struck: the workshop endpoint is WSH-013)."""
 from __future__ import annotations
 
 import os

@@ -45,7 +45,7 @@ def _client(request: Request):
     client = getattr(request.app.state, "llm_client", None)
     if client is None:
         raise HTTPException(503, "Mode 3 is off on this server: set LLM_ENABLED=true with ANTHROPIC_API_KEY for the model, or LLM_PROVIDER=fake for the "
-                                 "rule-based stand-in that drives the same tools without a key (docs/09)")
+                                 "rule-based stand-in that drives the same tools without a key (docs/SERVICE.md)")
     return client
 
 

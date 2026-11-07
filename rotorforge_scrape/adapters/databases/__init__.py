@@ -1,7 +1,7 @@
 """Database adapters (SCR-016). The free, open ones live one module each and reach the engine's parsers: ArduPilot's autopilot
 docs and PX4's flight-controller docs (`firmware_targets`, CAT-017), the Betaflight unified targets listed through the GitHub
 API and read raw (CAT-016), and the UIUC propeller data site (a placeholder until its register row and an engine parser
-exist). The gated one (eCalc) stays in `rotorforge_scrape.gated` until the owner unlocks it (docs/18) and appears here
+exist). The gated one (eCalc) stays in `rotorforge_scrape.gated` until the owner unlocks it (docs/SOURCES.md) and appears here
 as a placeholder so the status report lists it; miniquadtestbench is an ungated placeholder of its own (`mqtb.py`, reader
 SCR-038)."""
 from __future__ import annotations

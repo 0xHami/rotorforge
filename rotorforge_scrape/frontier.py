@@ -1,6 +1,6 @@
 """The URL frontier (SCR-008): what was discovered, what is due, what was fetched, blocked or gone, as JSON lines per source
 under `catalog_data/frontier/` (the `crawl_frontier` table, DAT-024, mirrors it when a database is present). `next_due` comes
-from the cadence table in docs/17 §17.6; a blocked URL is never due until a human clears it; a gone URL stays for the record."""
+from the cadence table in docs/ACQUISITION.md; a blocked URL is never due until a human clears it; a gone URL stays for the record."""
 from __future__ import annotations
 
 import json

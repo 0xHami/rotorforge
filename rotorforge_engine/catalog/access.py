@@ -1,4 +1,4 @@
-"""The access and cost register, enforced before any fetch (CAT-024; the decisions are in docs/SOURCES.md and docs/17 §17.3).
+"""The access and cost register, enforced before any fetch (CAT-024; the decisions are in docs/SOURCES.md and docs/ACQUISITION.md).
 
 `catalog_data/access_register.json` holds one row per publisher host: what its terms say about
 automated access, the cost class, the robots verdict, the route, and the owner's recorded override
@@ -47,7 +47,7 @@ class AccessRule:
         if self.terms == Terms.UNKNOWN:
             return f"{self.host}: terms not read yet (register row says 'unknown'); read them, set terms, or record an owner override"
         if self.terms == Terms.PROHIBITS_AUTOMATION:
-            return f"{self.host}: terms prohibit automated access; use the API or paid route in docs/18, or record an owner override"
+            return f"{self.host}: terms prohibit automated access; use the API or paid route in docs/SOURCES.md, or record an owner override"
         return f"{self.host}: not allowed by the register"
 
 

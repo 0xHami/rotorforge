@@ -1,4 +1,4 @@
-"""The one requirements schema used by all three modes (DECISIONS.md §3).
+"""The one requirements schema used by all three modes (DECISIONS.md §4).
 
 Mode 1 loads a profile (a saved RequirementSet). Mode 2 edits fields live. Mode 3
 lets the LLM fill fields through tool calls. The engine only ever sees a

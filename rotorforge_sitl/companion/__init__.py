@@ -1,4 +1,4 @@
-"""Companion-computer scaffold for the autonomous platform (docs/12 component 2).
+"""Companion-computer scaffold for the autonomous platform (docs/SERVICE.md component 2).
 
 * ``link``       — MAVLink link (pymavlink) with heartbeat, GUIDED velocity setpoints bounded by the
                    build's limits, lost-link failsafe; ``FakeLink`` for tests.

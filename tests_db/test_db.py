@@ -1,4 +1,4 @@
-"""DAT-010 … DAT-022 and DAT-024 (docs/04_DATA_MODEL.md), one test per item, each run on SQLite and Postgres."""
+"""DAT-010 … DAT-022 and DAT-024 (docs/DATA.md), one test per item, each run on SQLite and Postgres."""
 from __future__ import annotations
 
 import hashlib
@@ -412,7 +412,7 @@ async def test_frontier_due_query(session: AsyncSession, tmp_path: Path) -> None
     assert due == ["https://example.invalid/sitemap.xml", "https://example.invalid/p/1", "https://example.invalid/e/1"]
     assert [r.url for r in await repo.due(now, source="ecalc")] == ["https://example.invalid/e/1"]
     assert [r.url for r in await repo.due(now, limit=1)] == ["https://example.invalid/sitemap.xml"]
-    # the file version of the same rule (17 §17.6 JSON lines) selects the same rows
+    # the file version of the same rule (docs/ACQUISITION.md JSON lines) selects the same rows
     path = tmp_path / "frontier.jsonl"
     assert await repo.export_jsonl(path) == 6
     lines = [json.loads(line) for line in path.read_text().splitlines()]

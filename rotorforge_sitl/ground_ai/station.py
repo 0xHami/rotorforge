@@ -1,4 +1,4 @@
-"""Fibre AI ground station: detector on the ground video, stick commands out (docs/12 SIT-008).
+"""Fibre AI ground station: detector on the ground video, stick commands out (docs/SERVICE.md SIT-008).
 
 The station sees what the human pilot sees (the fibre ground unit's video) and moves the sticks the
 human would move: a proportional controller centres the detected target under the aircraft by rolling and

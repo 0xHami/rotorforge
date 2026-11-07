@@ -1,7 +1,7 @@
 """Diatone (SCR-013, batch B): placeholder. diatone.us is a Shopify store ('Our store is hosted on Shopify Inc.'); its Terms of
 service (/pages/terms-and-conditions, read 2026-10-10) are the Shopify template, §12(i) prohibiting use 'to spam, phish,
 pharm, pretext, spider, crawl, or scrape': `prohibits_automation` in the register (the same gate as the Shopify FPV stores,
-docs/18 GAT-014). robots.txt allows /products.json and the product pages. No seeds, no fetch until Diatone permits or the
+docs/SOURCES.md GAT-014). robots.txt allows /products.json and the product pages. No seeds, no fetch until Diatone permits or the
 owner records an override; when it does, discovery is `products.json` like KDE Direct."""
 from __future__ import annotations
 

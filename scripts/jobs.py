@@ -1,4 +1,4 @@
-"""Scheduled jobs for the Rotorforge box and the scrape host (docs/14_DEPLOYMENT.md, DEP-006).
+"""Scheduled jobs for the Rotorforge box and the scrape host (docs/SERVICE.md, DEP-006).
 
     python scripts/jobs.py validation --once [--catalogue DIR] [--reports DIR]
     python scripts/jobs.py discover   --once [--source NAME] [--dry-run]
@@ -101,7 +101,7 @@ def job_scrape(job: str, dry_run: bool) -> int:
         print(f"{job}: rotorforge_scrape.jobs exists but does not import ({e!r}); is the scrape extra installed (pip install -e '.[scrape]')?", file=sys.stderr)
         return EXIT_FAILED
     if fn is None:
-        print(f"{job}: rotorforge_scrape.jobs.{name} is not in this checkout yet (docs/17 SCR-030); nothing was run", file=sys.stderr)
+        print(f"{job}: rotorforge_scrape.jobs.{name} is not in this checkout yet (docs/ACQUISITION.md SCR-030); nothing was run", file=sys.stderr)
         return EXIT_NOT_BUILT
     result = fn(store=None, dry_run=dry_run) if job == "listings" else fn(dry_run=dry_run)
     print(json.dumps(result, indent=1, default=str, sort_keys=True))
@@ -119,7 +119,7 @@ def job_sources(job: str, source: str | None, dry_run: bool) -> int:
     """Run `discover(source=..)` or `refresh_specs(source=..)` once per source and print the results as a JSON list.
 
     Exit 1 when any source reports a block or an error, so the timer shows as failed and the status report is read
-    (docs/17 §17.11); a block never retries by itself.
+    (docs/ACQUISITION.md); a block never retries by itself.
     """
     name = SOURCE_JOBS[job]
     try:
@@ -128,7 +128,7 @@ def job_sources(job: str, source: str | None, dry_run: bool) -> int:
         print(f"{job}: rotorforge_scrape.jobs exists but does not import ({e!r}); is the scrape extra installed (pip install -e '.[scrape]')?", file=sys.stderr)
         return EXIT_FAILED
     if fn is None:
-        print(f"{job}: rotorforge_scrape.jobs.{name} is not in this checkout (docs/17 SCR-019); nothing was run", file=sys.stderr)
+        print(f"{job}: rotorforge_scrape.jobs.{name} is not in this checkout (docs/ACQUISITION.md SCR-019); nothing was run", file=sys.stderr)
         return EXIT_NOT_BUILT
     names = [source] if source else built_sources()
     results: list[dict] = []

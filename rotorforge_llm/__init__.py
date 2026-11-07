@@ -4,7 +4,7 @@ It never computes, never picks a part, never touches the policy or the catalogue
 tool result or from the user; `validate.py` strips any other number before the reply leaves the session. Everything
 works with the model off: the deterministic templates in `rotorforge_engine.outputs.explain` are the fallback, and a
 rule-based stand-in (`RuleBasedClient`) drives the same tool loop without an API key so the loop, the guardrails and
-the UI can be tested (docs/09_MODE3_LLM.md).
+the UI can be tested (docs/SERVICE.md).
 """
 from .client import (
            AnthropicClient,

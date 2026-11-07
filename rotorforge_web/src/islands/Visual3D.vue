@@ -179,7 +179,7 @@ function setup() {
   });
   resizeObserver.observe(stage.value);
 
-  // the theme toggle flips data-theme on <html>; the scene follows (docs/08 §8.2)
+  // the theme toggle flips data-theme on <html>; the scene follows (docs/SERVICE.md)
   themeObserver = new MutationObserver(() => applyTheme());
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   frame();

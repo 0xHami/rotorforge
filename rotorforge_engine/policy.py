@@ -1,4 +1,4 @@
-"""The admin-editable policy table (DECISIONS.md §2).
+"""The admin-editable policy table (DECISIONS.md §3).
 
 Every margin, derate and fallback the engine uses lives here, with its default and a
 one-line meaning. The engine never hard-codes a margin. Load a JSON override with

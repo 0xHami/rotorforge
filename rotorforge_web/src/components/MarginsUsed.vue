@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The margins a result was computed with, next to the policy defaults (Build.margins / Refusal.margins), so the
-// user sees exactly what was changed; plus the derived floors (docs/08 "Margins", WEB-017, WEB-018).
+// user sees exactly what was changed; plus the derived floors (docs/SERVICE.md "Margins", WEB-017, WEB-018).
 import { TriangleAlert } from "lucide-vue-next";
 import { computed } from "vue";
 

@@ -1,4 +1,4 @@
-// User-facing labels for machine values (docs/08 §8.2: sentence case, professional wording, no jargon on the pages).
+// User-facing labels for machine values (docs/SERVICE.md: sentence case, professional wording, no jargon on the pages).
 
 const CATALOGUE_KINDS: Record<string, string> = {
   sourced: "Sourced catalogue",

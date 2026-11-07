@@ -1,4 +1,4 @@
-"""MAVLink link for the companion computer (docs/12 SIT-004) and a fake for tests.
+"""MAVLink link for the companion computer (docs/SERVICE.md SIT-004) and a fake for tests.
 
 ``MavlinkLink`` wraps pymavlink: it keeps a heartbeat thread alive towards the autopilot, keeps a
 telemetry snapshot up to date from a receiver thread, changes mode, arms, takes off and sends GUIDED

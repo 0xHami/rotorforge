@@ -1,6 +1,6 @@
 """Compatibility proofs: every interface compared field against field.
 
-A missing figure yields UNVERIFIED, never a silent pass (DECISIONS.md §5). Interfaces 1-16 are
+A missing figure yields UNVERIFIED, never a silent pass (CLAUDE.md rule 5). Interfaces 1-16 are
 the milestone-1 set; 17-24 were added in the 03/04 round (tip Mach, CG, cargo bay and gear,
 regulators, receiver-handset, goggles-video, charger-pack, GPS placement).
 """

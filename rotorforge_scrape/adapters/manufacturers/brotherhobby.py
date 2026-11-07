@@ -1,7 +1,7 @@
 """BrotherHobby (SCR-014): the official store www.brotherhobbystore.com (uEeShop platform, /products/<slug> pages, flat sitemap of 90 URLs)
 publishes no terms (silent) and its robots.txt allows product pages, but on 2026-10-10 the host answered HTTP 403 to our user agent on
 the second round of requests (robots.txt and /sitemap.xml had returned 200; the next robots.txt read and the first product page did
-not), so the pacer stopped it: a block is a human decision (docs/17 §17.11). The saved sitemap fixes the URL shapes; no product page
+not), so the pacer stopped it: a block is a human decision (docs/ACQUISITION.md). The saved sitemap fixes the URL shapes; no product page
 was captured, so the spec layout (spec table + thrust image per SOURCES.md) is unverified. Placeholder, no seeds, until the owner
 decides (ask BrotherHobby, UC route, or wait)."""
 from __future__ import annotations
@@ -51,6 +51,6 @@ BROTHERHOBBY = register(BrotherHobbyAdapter(
     licence=Licence.UNKNOWN, route=AccessRoute.HTTP, seeds=(), product_url_patterns=(r"brotherhobbystore\.com/products/[a-z0-9-]+$",), brand="BrotherHobby",
     status="placeholder", extra={"platform_detail": "ueeshop", "sitemap": "https://www.brotherhobbystore.com/sitemap.xml"},
     note="no product data found: blocked — HTTP 403 to our user agent on 2026-10-10 after robots.txt and /sitemap.xml had answered 200 (terms silent, robots allowed); "
-         "a human decides (docs/17 §17.11) before any further request"))
+         "a human decides (docs/ACQUISITION.md) before any further request"))
 
 ADAPTERS = (BROTHERHOBBY,)

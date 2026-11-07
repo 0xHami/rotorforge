@@ -1,4 +1,4 @@
-# Rotorforge Docker Compose (docs/14_DEPLOYMENT.md, DEP-002). Every service sits behind a profile; pick one
+# Rotorforge Docker Compose (docs/SERVICE.md, DEP-002). Every service sits behind a profile; pick one
 # database profile, add `web` while developing the pages, `sitl` only to build the simulator image.
 #
 #   sqlite     the api alone, SQLite file on the named volume `sqlite-data`   docker compose --profile sqlite up -d --build
@@ -121,7 +121,7 @@ services:
       - web-node-modules:/app/rotorforge_web/node_modules
       - ./deploy/web/vite.compose.config.ts:/app/rotorforge_web/vite.compose.config.ts:ro
 
-  # --- profile sitl: the ArduPilot SITL harness image (docs/12); the test runner starts its own containers --------
+  # --- profile sitl: the ArduPilot SITL harness image (docs/SERVICE.md); the test runner starts its own containers --------
   sitl:
     profiles: [sitl]
     build:

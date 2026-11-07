@@ -103,7 +103,7 @@ def cmd_sources(a) -> int:
 
 
 def cmd_browser(a) -> int:
-    """Open the persistent profile headed so the operator logs in once (docs/17 §17.11); the night runs reuse the session."""
+    """Open the persistent profile headed so the operator logs in once (docs/ACQUISITION.md); the night runs reuse the session."""
     from .browser import UCSession
 
     s = ScrapeSettings.from_env()

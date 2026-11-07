@@ -1,4 +1,4 @@
-"""SBUS and CRSF RC frame packing for the fibre AI ground station (docs/12 SIT-008).
+"""SBUS and CRSF RC frame packing for the fibre AI ground station (docs/SERVICE.md SIT-008).
 
 * SBUS: 25 bytes — header 0x0F, 22 bytes carrying 16 channels of 11 bits (LSB first), a flags byte
   (bit 0 ch17, bit 1 ch18, bit 2 frame lost, bit 3 failsafe), footer 0x00. Serial 100000 baud 8E2, inverted.

@@ -1,4 +1,4 @@
-"""Camera interfaces for the companion computer and a synthetic image stream for simulation (docs/12 SIT-007).
+"""Camera interfaces for the companion computer and a synthetic image stream for simulation (docs/SERVICE.md SIT-007).
 
 ``FrameSource`` is what the mission reads frames from. Implementations:
 

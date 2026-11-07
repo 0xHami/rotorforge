@@ -1,4 +1,4 @@
-"""Listings (SCR-019..028): extraction paths, variants and units, matching thresholds of docs/17 §17.9, exchange rates, shipping
+"""Listings (SCR-019..028): extraction paths, variants and units, matching thresholds of docs/ACQUISITION.md, exchange rates, shipping
 rules and the writer's history / latest / stale / gone behaviour. The real sourced catalogue is matched against the saved
 KDE products.json so the thresholds are proven on real identifiers."""
 from __future__ import annotations

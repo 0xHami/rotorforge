@@ -1,7 +1,7 @@
 """MAD Components (SCR-014): the 'MAD MOTOR Official Store' mad-motor.com runs on the uEeShop platform (/products/<slug>, /collections/<slug>,
 no platform JSON). Its terms of service §11(i) prohibit use 'to spam, phish, pharm, pretext, spider, crawl, or scrape' and §2 any
 reproduction without written permission (read 2026-10-10); robots.txt allows product pages. Placeholder, no seeds, until MAD permits
-or the owner records an override (docs/18 GAT-014 pattern)."""
+or the owner records an override (docs/SOURCES.md GAT-014 pattern)."""
 from __future__ import annotations
 
 import re

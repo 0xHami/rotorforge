@@ -2,7 +2,7 @@
   "name": "rotorforge-web",
   "private": true,
   "version": "0.1.0",
-  "description": "Rotorforge pages: Jinja2 templates served by the API with Vue 3 islands (docs/08_FRONTEND.md). Not a SPA.",
+  "description": "Rotorforge pages: Jinja2 templates served by the API with Vue 3 islands (docs/SERVICE.md). Not a SPA.",
   "type": "module",
   "scripts": {
     "dev": "vite",

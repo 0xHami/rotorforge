@@ -1,5 +1,5 @@
 """Acquisition settings (SCR-001): where captures, frontier files, listings and rates live; the browser profile; pacing
-defaults per host class (docs/17 §17.4); the night window on the KRC machine; the FX source. Read from the environment
+defaults per host class (docs/ACQUISITION.md); the night window on the KRC machine; the FX source. Read from the environment
 with the documented defaults; nothing here touches the network."""
 from __future__ import annotations
 
@@ -33,10 +33,10 @@ class ScrapeSettings:
     catalogue_dir: Path = REPO_ROOT / "catalog_data" / "sourced"  # the parts listings are matched against
     database_url: str | None = None  # when set, saved builds define the hot parts (daily listings)
     uc_profile_dir: Path = Path.home() / ".rotorforge" / "chrome-profile"
-    chrome_binary: str | None = None  # snap Chromium on the dev machine needs it set (docs/14)
+    chrome_binary: str | None = None  # snap Chromium on the dev machine needs it set (docs/SERVICE.md)
     headless: bool = True
     contact: str = DEFAULT_CONTACT
-    # politeness (docs/17 §17.4): one request at a time per host; jittered delay by host class; a daily page budget per host
+    # politeness (docs/ACQUISITION.md): one request at a time per host; jittered delay by host class; a daily page budget per host
     delays_s: dict[str, tuple[float, float]] = field(default_factory=lambda: {"manufacturer": (3.0, 8.0), "store": (8.0, 20.0), "database": (5.0, 10.0)})
     daily_budget: dict[str, int] = field(default_factory=lambda: {"manufacturer": 500, "store": 300, "database": 200})
     backoff_s: tuple[float, ...] = (60.0, 240.0, 960.0)  # on 429 / 503, then a 24 h pause

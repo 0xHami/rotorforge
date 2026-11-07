@@ -45,7 +45,7 @@ def lean_angle_max_cdeg(twr_derated: float, fraction: float = 0.8) -> int:
 def ardupilot_params(build: Build, req: RequirementSet, cat: Catalogue | None = None) -> dict[str, float | int | str]:
     """ArduPilot parameter seeds from the build. With the catalogue, the rangefinder's range sets RNGFND1_MAX (the flow-navigation
     height ceiling is 0.7 x that - 1 m); the cruise speed sets WPNAV_SPEED; the derated thrust margin sets ANGLE_MAX (SITL harness
-    findings, docs/12)."""
+    findings, docs/SERVICE.md)."""
     p = build.performance
     cells = p.cells
     capacity = _capacity_mah(build)

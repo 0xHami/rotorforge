@@ -1,7 +1,7 @@
 """T-Motor (SCR-013): the store (store.tmotor.com) publishes the specification and test tables as HTML on product pages under
 `/categorys/product/<slug>.html` and `/product/<slug>.html`, listed on category pages (`/categorys/<slug>`); the engine's
 HTML parser reads them (verified on the U8II Pro KV100 page, 2026-10-10). The UAV site (uav-en.tmotor.com) publishes the
-same tables as images: that route waits on the gated image transcription through the Anthropic API (docs/18 GAT-008) and is a placeholder here.
+same tables as images: that route waits on the gated image transcription through the Anthropic API (docs/SOURCES.md GAT-008) and is a placeholder here.
 Terms silent, no robots.txt on either host (register rows 2026-10-10). Product titles are the part numbers T-Motor itself
 uses ("U8II Pro KV100", "NS17x5.8", "FLAME 60A 12S"), so the MPN is read from the title, never invented."""
 from __future__ import annotations
@@ -62,4 +62,4 @@ TMOTOR = register(TMotorAdapter(
 TMOTOR_UAV = register(SourceAdapter(
     name="tmotor_uav", hosts=("uav-en.tmotor.com",), publisher="T-Motor", kind="manufacturer", publisher_class=PublisherClass.MANUFACTURER, platform="custom",
     licence=Licence.UNKNOWN, route=AccessRoute.BROWSER, seeds=(), product_url_patterns=(r"uav-en\.tmotor\.com/html/\d{4}/[A-Za-z0-9_/-]+\.html",), brand="T-Motor",
-    status="placeholder", note="specifications and thrust tables are images on this site: waits on the gated image transcription through the Anthropic API (docs/18 GAT-008); the store pages carry the same tables as HTML"))
+    status="placeholder", note="specifications and thrust tables are images on this site: waits on the gated image transcription through the Anthropic API (docs/SOURCES.md GAT-008); the store pages carry the same tables as HTML"))

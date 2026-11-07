@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rotorforge nightly backup, by hand or from cron (docs/14_DEPLOYMENT.md DEP-006). The work is done by
+# Rotorforge nightly backup, by hand or from cron (docs/SERVICE.md DEP-006). The work is done by
 # `scripts/jobs.py backup --once`: the Postgres dump (pg_dump custom format) or the SQLite file through the online
 # backup API, plus an rsync of catalog_data/raw into BACKUP_DIR (default backups/ in the checkout), keeping the last
 # 30 dumps. The systemd timer (deploy/systemd/rotorforge-backup.timer) calls jobs.py directly; this wrapper exists for

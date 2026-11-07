@@ -189,7 +189,7 @@ def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runti
             fr.mark_blocked(rec.url, str(e))
             out["blocked"] += 1
             out["errors"].append(str(e))
-            break  # a block stops the host for this run; a human decides (docs/17 §17.11)
+            break  # a block stops the host for this run; a human decides (docs/ACQUISITION.md)
         except (AccessDenied, RobotsDisallowed) as e:
             fr.mark_failed(rec.url, f"{type(e).__name__}: {e}", rt.now)
             out["failed"] += 1
@@ -242,7 +242,7 @@ def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runti
 
 
 def hot_component_ids(settings: ScrapeSettings) -> set[str]:
-    """Parts in saved builds (the database's builds table) are refreshed daily (docs/17 §17.6). Without a database: none."""
+    """Parts in saved builds (the database's builds table) are refreshed daily (docs/ACQUISITION.md). Without a database: none."""
     if not settings.database_url:
         return set()
     try:
@@ -363,7 +363,7 @@ def refresh_fx(dry_run: bool = False, settings: ScrapeSettings | None = None, rt
     latest = FxTable.load_latest(rt.settings.fx_dir)
     out: dict = {"source": rt.settings.fx_source, "latest": latest.date.isoformat() if latest else None, "dry_run": dry_run}
     if rt.settings.fx_source != "ecb":
-        out["error"] = f"FX_SOURCE {rt.settings.fx_source!r} is not supported; only 'ecb' is wired (docs/17 §17.9)"
+        out["error"] = f"FX_SOURCE {rt.settings.fx_source!r} is not supported; only 'ecb' is wired (docs/ACQUISITION.md)"
         return out
     if dry_run:
         out["would_fetch"] = ECB_URL

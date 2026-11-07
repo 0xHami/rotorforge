@@ -1,7 +1,7 @@
 """Amazon listings (SCR-024): prices and stock by ASIN through Keepa, the paid product-data API.
 
 Amazon's conditions of use prohibit automated access to the site itself, so the access register holds amazon.com at
-`prohibits_automation` and this module is the only way Rotorforge reads Amazon. Keepa is the route (docs/18 §18.3.3):
+`prohibits_automation` and this module is the only way Rotorforge reads Amazon. Keepa is the route (docs/SOURCES.md):
 Amazon retired its own Product Advertising API 5.0 in 2026 (calls answer HTTP 403 "deprecated") and the successor
 Creators API needs an Associates account with 10 qualifying sales in 30 days, which Rotorforge does not make, so nothing
 here targets Amazon's own APIs. Specs never come from Amazon; this is the listing layer only (price, availability,
@@ -36,7 +36,7 @@ def fetch_listing(asin: str, component_id: str, env: Mapping[str, str] | None = 
     Listing(store=STORE, url=https://www.amazon.com/dp/<asin>, retrieved_at=today, ships_to_us=True, raw capture = the JSON reply).
     """
     r = route(env)
-    raise NotImplementedError(f"SCR-024: Amazon listing fetch via {r} for {asin} -> {component_id}; implement when the gate opens (docs/18 §18.4)")
+    raise NotImplementedError(f"SCR-024: Amazon listing fetch via {r} for {asin} -> {component_id}; implement when the gate opens (docs/SOURCES.md)")
 
 
 def example_listing(asin: str, component_id: str, price_usd: float, in_stock: bool = True) -> Listing:

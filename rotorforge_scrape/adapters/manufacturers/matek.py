@@ -2,7 +2,7 @@
 controllers and 2845 PDB & BEC; product pages are the portfolio post type, ?portfolio=<slug>). It publishes no terms (silent) and no
 robots.txt (none). On 2026-10-10 the homepage answered HTTP 200 to our user agent with a JavaScript-only shell (fewer than 15 visible
 words), which the block detector reports as 'empty shell (JavaScript-only page)'; the pacer stopped the host and the body was not
-stored. Needs the browser (UC) route; a human decides (docs/17 §17.11). Placeholder, no seeds."""
+stored. Needs the browser (UC) route; a human decides (docs/ACQUISITION.md). Placeholder, no seeds."""
 from __future__ import annotations
 
 import re
@@ -43,6 +43,6 @@ MATEK = register(MatekAdapter(
     licence=Licence.UNKNOWN, route=AccessRoute.BROWSER, seeds=(), product_url_patterns=(r"mateksys\.com/\?portfolio=[a-z0-9_-]+$",), brand="Matek",
     wait_for="main", status="placeholder", extra={"platform_detail": "wordpress (no woocommerce)", "category_pages": CATEGORY_PAGES},
     note="needs browser: the HTTP route returned a JavaScript-only shell to our user agent (block detector, 2026-10-10) and the pacer stopped the host; terms silent "
-         "(none published), robots none; a human decides before the UC route is tried (docs/17 §17.11)"))
+         "(none published), robots none; a human decides before the UC route is tried (docs/ACQUISITION.md)"))
 
 ADAPTERS = (MATEK,)

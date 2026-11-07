@@ -1,4 +1,4 @@
-"""Matching listings to catalogue parts (SCR-021), docs/17 §17.9. Evidence in descending strength: an identifier (the store's
+"""Matching listings to catalogue parts (SCR-021), docs/ACQUISITION.md. Evidence in descending strength: an identifier (the store's
 GTIN equals the part's published GTIN, or the store SKU is a known alias) scores 1.00; brand plus manufacturer part number
 0.95; the MPN in the title with the variant resolved 0.90; the MPN in the title alone 0.85. A listing attaches when the
 best score is at least 0.85 and the second-best is below 0.85; otherwise it goes to the unmatched file with its candidates.

@@ -3,7 +3,7 @@
 Free and ungated. The site's robots.txt asks for a 10 second crawl delay, which the fetcher honours, and its pages carry a
 copyright notice only (terms `silent`, read 2026-10-10). Reading its public test pages at that pace, inside the daily page
 budget, is ordinary use: the owner ruled on 2026-11-06 that a silent site is read at the robots pacing and nobody is asked
-for permission (DECISIONS.md §8, docs/17 §17.3). The permission gate that stood here before was Rotorforge's own
+for permission (DECISIONS.md §7, docs/ACQUISITION.md). The permission gate that stood here before was Rotorforge's own
 invention, not the site's.
 
 Placeholder until the reader is built (SCR-038): the motor index page -> each test page -> the thrust / current / RPM

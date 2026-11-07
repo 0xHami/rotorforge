@@ -1,4 +1,4 @@
-"""create_app(): the FastAPI service (docs/07_API.md).
+"""create_app(): the FastAPI service (docs/SERVICE.md).
 
 The app owns one Catalogue, one Policy and one Engine in memory plus the database engine.
 `startup()` is async and separate from the lifespan so tests can call it explicitly; in
@@ -53,7 +53,7 @@ def load_catalogue(settings: Settings) -> tuple[Catalogue, list[str]]:
     if cat.components:
         notes.append(f"catalogue: {cat_dir} ({len(cat.components)} components)")
     else:
-        notes.append(f"catalogue: {cat_dir} holds no parts yet; every build refuses until the acquisition runs fill it (docs/17)")
+        notes.append(f"catalogue: {cat_dir} holds no parts yet; every build refuses until the acquisition runs fill it (docs/ACQUISITION.md)")
     return cat, notes
 
 
@@ -132,7 +132,7 @@ def create_app(settings: Settings | None = None, catalogue: Catalogue | None = N
     app.state.cat_override = catalogue
     app.state.policy_override = policy
     app.state.llm_settings = settings.llm_settings()
-    app.state.llm_client = make_client(app.state.llm_settings)  # None when Mode 3 is off (docs/09)
+    app.state.llm_client = make_client(app.state.llm_settings)  # None when Mode 3 is off (docs/SERVICE.md)
     app.state.chat_sessions = {}
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
 

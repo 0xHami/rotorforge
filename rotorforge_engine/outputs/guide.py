@@ -96,7 +96,7 @@ EK3_FLOW_MAX_DEFAULT_RAD_S = 2.5  # ArduPilot EKF3 default; ground speed under o
 
 def flow_navigation_limits(rangefinder_range_m: float, ek3_flow_max: float = EK3_FLOW_MAX_DEFAULT_RAD_S) -> tuple[float, float]:
     """(height ceiling m, ground-speed ceiling m/s) ArduPilot's EKF3 imposes under optical-flow navigation: 0.7 x rangefinder range - 1 m,
-    and (EK3_FLOW_MAX - 1) x that height (observed in the SITL harness, docs/12)."""
+    and (EK3_FLOW_MAX - 1) x that height (observed in the SITL harness, docs/SERVICE.md)."""
     ceiling = max(0.0, 0.7 * rangefinder_range_m - 1.0)
     return ceiling, max(0.0, (ek3_flow_max - 1.0) * ceiling)
 

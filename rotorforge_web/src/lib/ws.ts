@@ -1,4 +1,4 @@
-// The Mode 2 WebSocket (docs/07 "/ws/live", API-012). The island sends {type: "fields", seq, fields} after a
+// The Mode 2 WebSocket (docs/SERVICE.md "/ws/live", API-012). The island sends {type: "fields", seq, fields} after a
 // 200 ms debounce; the server answers feasibility then result (Build or Refusal, ok=false) or invalid, each
 // echoing seq. Replies for an older seq than the latest sent are dropped here as well as on the server.
 import { ref, type Ref } from "vue";
@@ -87,7 +87,7 @@ export class LiveSocket {
   }
 }
 
-/** Debounce helper for the live form (200 ms per docs/08). */
+/** Debounce helper for the live form (200 ms per docs/SERVICE.md). */
 export function debounce<T extends unknown[]>(fn: (...args: T) => void, ms: number): (...args: T) => void {
   let t: ReturnType<typeof setTimeout> | undefined;
   return (...args: T) => {

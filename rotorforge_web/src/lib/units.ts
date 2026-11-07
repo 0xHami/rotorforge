@@ -1,4 +1,4 @@
-// Units for display (docs/08 "Units", WEB-014). The engine and the API speak metric (g, km, km/h, mm, m/s);
+// Units for display (docs/SERVICE.md "Units", WEB-014). The engine and the API speak metric (g, km, km/h, mm, m/s);
 // the pages show metric with imperial beside it, or imperial first when the global toggle says so.
 // The choice is kept in localStorage and shared by every island on the page through one reactive ref.
 import { ref } from "vue";

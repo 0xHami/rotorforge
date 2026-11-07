@@ -156,7 +156,7 @@ def test_emax_shop_page_parse_records_what_the_parser_reads_and_what_it_does_not
     assert detect(html, EMAX_PRODUCT) == "shopify" == a.platform and html.count("<table") == 4 and "Voltage V" in html and "HQ8045 3-blade propeller" in html
     rec = a.parse_specs(capture(EMAX_PRODUCT), html.encode(), "motor", "ECOII-3210")
     assert rec.brand == "EMAX" and rec.fields["mass_g"] == 99.0 and rec.fields["mount_patterns"] == ["19x19"] and rec.fields["mount_screw"] == "M3"
-    # the record of the gap (06 §6.3 decides the rest): KV is the row key of the 'By KV option' table, the per-KV cells are prose, and the thrust tables name their
+    # the record of the gap (the promote rules in docs/DATA.md decide the rest): KV is the row key of the 'By KV option' table, the per-KV cells are prose, and the thrust tables name their
     # propeller in the heading above the table, so the engine files none of them. When the parser learns this layout these two lines change.
     assert "kv" not in rec.fields and {"800KV", "900KV", "1050KV", "1200KV"} <= set(rec.unmapped) and rec.unmapped["800KV"].startswith("6–8S · 8–10″ prop · 58mΩ")
     assert rec.thrust_tables == []
@@ -231,7 +231,7 @@ def test_holybro_discovery_walks_the_sitemap_index_through_jobs(tmp_path, batch_
     sess.add("https://docs.holybro.com/sitemap.xml", 200, fixture_bytes("docs.holybro.com", "sitemap.xml"), "application/xml")
     sess.add("https://docs.holybro.com/sitemap-pages.xml", 200, child, "application/xml")
     rt = make_runtime(tmp_path, sess, NOW, robots_texts=robots_for("docs.holybro.com"), register_path=register_with_batch_a_rows(tmp_path))
-    a = batch_a["holybro"].HOLYBRO  # a placeholder until the Markdown route exists (docs/06 §6.6): the discovery path is proven with its seed restored for the test
+    a = batch_a["holybro"].HOLYBRO  # a placeholder until the Markdown route exists (docs/TODO.md): the discovery path is proven with its seed restored for the test
     saved = (a.status, a.seeds)
     a.status, a.seeds = "built", (a.extra["seed_when_built"],)
     try:
@@ -258,7 +258,7 @@ def test_placeholders_have_no_seeds_and_discovery_never_fetches(tmp_path, batch_
         assert rep["added"] == 0 and "placeholder" in rep["skipped"]
     assert sess.urls() == []
     assert {a.kind for m in batch_a.values() for a in m.ADAPTERS} == {"manufacturer"} and all(a.describe()["status"] in ("built", "placeholder") for m in batch_a.values() for a in m.ADAPTERS)
-    assert [batch_a[m].ADAPTERS[0].status for m in ("iflight", "emax", "holybro")] == ["built", "built", "placeholder"]  # Holybro waits for the Markdown route (docs/06 §6.6)
+    assert [batch_a[m].ADAPTERS[0].status for m in ("iflight", "emax", "holybro")] == ["built", "built", "placeholder"]  # Holybro waits for the Markdown route (docs/TODO.md)
 
 
 def test_brotherhobby_sitemap_shapes_mpns_and_categories(batch_a):

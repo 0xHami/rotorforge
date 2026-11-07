@@ -38,7 +38,7 @@ class Register:
         return None
 
     def cost_flag(self, url: str) -> str | None:
-        """'<cost class>: <note>' for a source that costs anything, None for a free one (docs/17 §17.10)."""
+        """'<cost class>: <note>' for a source that costs anything, None for a free one (docs/ACQUISITION.md)."""
         rule = self.check(url)
         if rule.cost in PAID:
             return f"{rule.cost.value}: {rule.cost_note or 'see docs/SOURCES.md'}"

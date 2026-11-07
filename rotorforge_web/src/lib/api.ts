@@ -1,4 +1,4 @@
-// Fetch wrapper for the Rotorforge API (docs/07_API.md). Same origin: the pages are served by the API.
+// Fetch wrapper for the Rotorforge API (docs/SERVICE.md). Same origin: the pages are served by the API.
 // Non-2xx responses become ApiError with the status and the JSON `detail` (FastAPI's shape) so islands
 // can show the engine's own words (422 validation errors, 409 version conflicts, 404s).
 

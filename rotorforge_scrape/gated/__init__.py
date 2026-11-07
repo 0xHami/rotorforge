@@ -1,6 +1,6 @@
-"""Gated sources (docs/18_GATED_SOURCES.md): what Rotorforge cannot fetch until the owner buys or registers.
+"""Gated sources (docs/SOURCES.md): what Rotorforge cannot fetch until the owner buys or registers.
 
-A site whose terms are merely silent is not gated: it is read at the robots pacing (docs/17 §17.3, owner's ruling
+A site whose terms are merely silent is not gated: it is read at the robots pacing (docs/ACQUISITION.md, owner's ruling
 2026-11-06). Only money, keys and reviewed registrations belong here.
 
 Each `GatedSource` records what the source gives the catalogue, what gates it, which environment variables open the
@@ -10,7 +10,7 @@ Nothing in this package pays, logs in or fetches by itself; the fetchers behind 
 the checklist item they implement, so the work can start the day the gate opens.
 
 Prices are deliberately absent from the code: the owner reads them on the publisher's page at purchase time
-(docs/18 says where). The plan names here are what those pages called the offer when the doc was written.
+(docs/SOURCES.md says where). The plan names here are what those pages called the offer when the doc was written.
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ class GatedSource:
     gives: str  # what the catalogue gains from it
     gate: str  # membership | api_key | affiliate_api | account | permission
     cost_class: str  # a CostClass value (rotorforge_engine.schema.provenance)
-    plan: str  # the exact thing to buy, register or ask for; no price here, see docs/18 for where to read it
+    plan: str  # the exact thing to buy, register or ask for; no price here, see docs/SOURCES.md for where to read it
     env_vars: tuple[str, ...]  # every variable must be set for the gate to count as open
     manual_steps: tuple[str, ...]  # what only the owner can do, in order
     blocked_items: tuple[str, ...]  # checklist ids that cannot close until the gate opens
@@ -51,7 +51,7 @@ class GatedSource:
         miss = self.missing(env)
         if miss:
             lines.append("Environment variables still unset on this machine: " + ", ".join(miss) + ".")
-        lines.append("Checklist items waiting on it: " + ", ".join(self.blocked_items) + ". See docs/18_GATED_SOURCES.md.")
+        lines.append("Checklist items waiting on it: " + ", ".join(self.blocked_items) + ". See docs/SOURCES.md.")
         return "\n".join(lines)
 
 
@@ -90,7 +90,7 @@ REGISTRY: tuple[GatedSource, ...] = (
                       "Export ANTHROPIC_API_KEY on the acquisition machine (and ROTORFORGE_IMAGE_TABLE_MODEL to pin the model that reads the images).",
                       ("Run the CAT-012 harness: `python -m rotorforge_scrape.gated validate-images --images <dir> --pdf-candidates <dir>`; "
                       "it reports the agreement between transcribed and parsed tables; the acceptance is 98 percent of cells within 2 percent."),
-                      "Only then enable the image route in the ingest CLI for a publisher (docs/06 CAT-012)."),
+                      "Only then enable the image route in the ingest CLI for a publisher (docs/DATA.md CAT-012)."),
         blocked_items=("CAT-012",),
         notes="The LLM never enters the engine; it only transcribes a picture of numbers into numbers, with a wider uncertainty band.",
     ),

@@ -119,7 +119,7 @@ class ComponentBase(BaseModel):
     independent_tests: int = 0  # number of professional-database tests covering this part
     source_conflict: bool = False  # two reliable sources disagree on a field
     notes: str | None = None
-    # Identifiers for listing matching (17_ACQUISITION §17.9). gtin is a published fact and carries
+    # Identifiers for listing matching (docs/ACQUISITION.md). gtin is a published fact and carries
     # provenance like any spec field; sku_aliases are store part numbers learned by the matcher, not a spec.
     gtin: str | None = Field(None, description="GTIN / UPC / EAN as published by the manufacturer.")
     sku_aliases: list[str] = Field(default_factory=list, description="Store SKUs or alternative part numbers known to denote this part.")

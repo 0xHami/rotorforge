@@ -11,7 +11,7 @@ from rotorforge_scrape.gated import REGISTRY, GatedSourceError, aliexpress, amaz
 from rotorforge_scrape.gated.__main__ import main as gated_main
 
 ROOT = Path(__file__).parents[1]
-DOC = ROOT / "docs" / "18_GATED_SOURCES.md"
+DOC = ROOT / "docs" / "SOURCES.md"
 
 
 def test_network_is_blocked_here():
@@ -33,14 +33,14 @@ def test_registry_is_consistent_with_schema_and_modules():
             assert re.fullmatch(r"(SCR|CAT|PHY)-\d{3}", item)
 
 
-def test_every_blocked_item_and_every_source_is_in_doc_18():
+def test_every_blocked_item_and_every_source_is_in_the_sources_doc():
     text = DOC.read_text()
     for g in REGISTRY:
         assert g.key in text, g.key
         for item in g.blocked_items:
-            assert item in text, f"{item} ({g.key}) is not in docs/18"
+            assert item in text, f"{item} ({g.key}) is not in docs/SOURCES.md"
         for v in g.env_vars:
-            assert v in text, f"{v} ({g.key}) is not in docs/18"
+            assert v in text, f"{v} ({g.key}) is not in docs/SOURCES.md"
 
 
 def test_all_gates_closed_without_env_and_status_says_so():
@@ -55,7 +55,7 @@ def test_require_names_the_plan_the_steps_and_the_missing_variables():
     with pytest.raises(GatedSourceError) as e:
         require("ecalc")
     msg = str(e.value)
-    assert "membership" in msg and "ECALC_USER" in msg and "CAT-013" in msg and "docs/18" in msg and "1." in msg
+    assert "membership" in msg and "ECALC_USER" in msg and "CAT-013" in msg and "docs/SOURCES.md" in msg and "1." in msg
     with pytest.raises(KeyError):
         get("nope")
 

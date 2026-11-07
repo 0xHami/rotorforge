@@ -1,4 +1,4 @@
-"""SITL runner (docs/12 SIT-001..003): parameter files, the frame model from the build, the container, the mission.
+"""SITL runner (docs/SERVICE.md SIT-001..003): parameter files, the frame model from the build, the container, the mission.
 
 Pipeline for one build:
 

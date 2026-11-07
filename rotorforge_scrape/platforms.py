@@ -1,5 +1,5 @@
 """Platform detection and structured endpoints (SCR-010): Shopify `products.json`, WooCommerce Store API, JSON-LD in any page.
-Structured data comes before HTML because it is complete, cheap and the best matching input (docs/17 §17.6, §17.8)."""
+Structured data comes before HTML because it is complete, cheap and the best matching input (docs/ACQUISITION.md)."""
 from __future__ import annotations
 
 import json

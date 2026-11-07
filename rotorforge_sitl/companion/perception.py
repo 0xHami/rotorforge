@@ -1,4 +1,4 @@
-"""Detector and OCR interfaces for the companion computer (docs/12 SIT-006), mocks, and OCR text matching.
+"""Detector and OCR interfaces for the companion computer (docs/SERVICE.md SIT-006), mocks, and OCR text matching.
 
 The mission state machine only sees ``Detector.detect(frame)`` and ``OCR.read(frame, box)``. Backends:
 

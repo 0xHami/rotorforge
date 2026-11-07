@@ -6,7 +6,7 @@ Mode 2 WebSocket (`/ws/live`), caches the hashed Vite assets under `/static/` fo
 allows 64 MB request bodies for candidate uploads. The api serves the pages, the assets and
 `/docs` itself; nginx adds TLS and nothing else.
 
-Private use, one box (docs/14 "Production"): no public exposure until the licence audit
+Private use, one box (docs/SERVICE.md "Production"): no public exposure until the licence audit
 (CAT-022) is in place. Keep the firewall closed to everything but 80/443 from where the owner
 works, or put the box behind a VPN and skip the certificate entirely.
 

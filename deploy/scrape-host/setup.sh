@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rotorforge scrape-host setup (docs/14_DEPLOYMENT.md DEP-008; runbook docs/17 §17.11). Idempotent: run it again
+# Rotorforge scrape-host setup (docs/SERVICE.md DEP-008; runbook docs/ACQUISITION.md). Idempotent: run it again
 # after every `git pull`; it only creates what is missing and rewrites the unit files from deploy/systemd.
 #
 #   deploy/scrape-host/setup.sh [--repo DIR] [--profile-dir DIR] [--jobs "discover specs listings fx" | all] [--no-enable] [--dry-run]
@@ -54,7 +54,7 @@ echo "Rotorforge scrape host setup"
 echo "  checkout:     $REPO"
 echo "  profile dir:  $PROFILE_DIR"
 echo "  jobs:         $JOBS"
-[ -f "$ENV_FILE" ] || echo "  note: no $ENV_FILE yet; copy .env.example and fill in the gated-source credentials (docs/18)"
+[ -f "$ENV_FILE" ] || echo "  note: no $ENV_FILE yet; copy .env.example and fill in the gated-source credentials (docs/SOURCES.md)"
 
 # --- 1. the UC profile directory -----------------------------------------------------------------------------------
 if [ -d "$PROFILE_DIR" ]; then

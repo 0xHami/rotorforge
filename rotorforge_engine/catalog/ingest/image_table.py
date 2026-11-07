@@ -24,7 +24,7 @@ DEFAULT_MODEL = "claude-sonnet-5-5"  # overridable with ROTORFORGE_IMAGE_TABLE_M
 
 
 def transcribe_image(path: str | Path, model: str | None = None) -> dict:
-    """Send one image to the Claude model and return the parsed JSON dict. Gated by ANTHROPIC_API_KEY (docs/18 §18.3)."""
+    """Send one image to the Claude model and return the parsed JSON dict. Gated by ANTHROPIC_API_KEY (docs/SOURCES.md)."""
     model = model or os.environ.get("ROTORFORGE_IMAGE_TABLE_MODEL") or DEFAULT_MODEL
     try:
         import anthropic

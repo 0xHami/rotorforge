@@ -1,6 +1,6 @@
 """Reliability index per component, 0..1, computed from data rather than brand lists.
 
-Inputs (DECISIONS.md §4): completeness of the manufacturer's own published data,
+Inputs (DECISIONS.md §5): completeness of the manufacturer's own published data,
 independent test coverage, aggregated store ratings and review volume, warranty or
 support presence, sourcing depth, price stability from the listing history (ENG-092),
 minus the owner's recorded field failure reports (ENG-091). The weights live in the policy

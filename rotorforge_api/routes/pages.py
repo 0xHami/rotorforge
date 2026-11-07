@@ -1,4 +1,4 @@
-"""Server-rendered pages (Jinja2) with Vue islands (docs/08). Templates live in rotorforge_web/templates; when they are not built yet a plain
+"""Server-rendered pages (Jinja2) with Vue islands (docs/SERVICE.md). Templates live in rotorforge_web/templates; when they are not built yet a plain
 placeholder page is served so the API and its tests never depend on the front end."""
 from __future__ import annotations
 

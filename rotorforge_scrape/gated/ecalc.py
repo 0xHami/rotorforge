@@ -2,7 +2,7 @@
 
 Gate: a paid eCalc membership on the owner's account (`require("ecalc")`). eCalc has no export and no API; its
 database is visible one part at a time inside the calculator, so the reader drives the UI under the owner's login
-with undetected-chromedriver (the acquisition layer's browser, docs/17 rule 11) and reads the fields the page shows.
+with undetected-chromedriver (the acquisition layer's browser, docs/ACQUISITION.md rule 11) and reads the fields the page shows.
 This is the UC port of the milestone-1 Playwright sketch (retired with it): the loop is written against a
 `CalculatorPage` interface, so it runs in tests on a fake page with a saved database and on the KRC machine on the
 real calculator through `UCCalculatorPage`.
@@ -81,11 +81,11 @@ def read_motor_records(page: CalculatorPage, delay_s: float = 1.5, limit: int | 
                        selectors: Mapping[str, str] = ECALC_SELECTORS) -> list[CandidateRecord]:
     """Drive the manufacturer and motor dropdowns and read each motor's fields into a CandidateRecord (licence private_use,
     derivation read_calculator). Targeted by design: without `manufacturers`, `motors` or `limit` it refuses (the membership's
-    'extensive use' clause, docs/18 §18.3.1). A screenshot per motor is the raw capture when `screenshot_dir` is given."""
+    'extensive use' clause, docs/SOURCES.md). A screenshot per motor is the raw capture when `screenshot_dir` is given."""
     want_m = {m.strip().lower() for m in manufacturers} if manufacturers else None
     want_t = {m.strip().lower() for m in motors} if motors else None
     if want_m is None and want_t is None and limit is None:
-        raise ValueError("eCalc's membership forbids extensive use: pass a targeted list (manufacturers=, motors=) or a limit= (docs/18 §18.3.1)")
+        raise ValueError("eCalc's membership forbids extensive use: pass a targeted list (manufacturers=, motors=) or a limit= (docs/SOURCES.md)")
     source = make_source(ECALC_URL, ECALC_PUBLISHER, PublisherClass.PRO_DATABASE, Licence.PRIVATE_USE, title="xcopterCalc motor database, read through the calculator UI")
     records: list[CandidateRecord] = []
     shots = Path(screenshot_dir) if screenshot_dir else None
@@ -225,9 +225,9 @@ def read_motor_database(out_path: str | Path, delay_s: float = 1.5, limit: int |
 
 def read_battery_database(out_path: str | Path, delay_s: float = 1.5, env: Mapping[str, str] | None = None) -> Path:
     """Same for the battery dropdowns (capacity, cells, C rating, mass). Placeholder, CAT-013: the battery selectors are read on the
-    first logged-in visit (docs/18 step 3) and the loop above is reused with them."""
+    first logged-in visit (docs/SOURCES.md step 3) and the loop above is reused with them."""
     require("ecalc", env)
-    raise NotImplementedError("CAT-013: eCalc battery reader; the battery selectors are inspected on the first logged-in run, docs/18 §18.3.1")
+    raise NotImplementedError("CAT-013: eCalc battery reader; the battery selectors are inspected on the first logged-in run, docs/SOURCES.md")
 
 
 def compare_predictions(ours: list[dict], ecalc: list[dict], tolerance: float = 0.10) -> dict:

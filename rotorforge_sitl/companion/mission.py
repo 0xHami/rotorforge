@@ -1,4 +1,4 @@
-"""Model 3 mission state machine for the companion computer (docs/12 SIT-005).
+"""Model 3 mission state machine for the companion computer (docs/SERVICE.md SIT-005).
 
 States: IDLE -> ASCEND -> SEARCH -> CANDIDATE -> DESCEND_CONFIRM -> OCR_MATCH -> LAND_ON_TARGET -> DONE, with
 LAND_SAFE (then ABORT) entered from any flying state on a lost link, battery at the reserve, a search timeout

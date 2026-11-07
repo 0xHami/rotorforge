@@ -1,0 +1,63 @@
+# Testing
+
+`pytest -q` from the repository root runs every suite. The synthetic fixture (`tests/fixtures/synthetic_catalogue.py`)
+is generated from the engine's own physics with values where real part classes sit; it is not data and never enters
+`catalog_data/`. `tests/fixtures/large_catalogue.py` clones it to 2,000 parts for the performance test.
+
+## Suites
+
+| Directory | Covers | Notes |
+|---|---|---|
+| `tests/` | physics, geometry, electrical, schema and catalogue, confidence, ingestion on samples and on saved real documents, margins and lifetime, outputs, guide, workshop, search, proofs, reliability, policy version, the acceptance set, golden files, Hypothesis property tests, the fallback-model validation on real tables, the 2,000-part performance bound | the engine coverage gate is 85 % |
+| `tests_db/` | engine and sessions, migrate up and down, catalogue round trip, index, listings, builds, profiles, policies, candidates, captures, history variance, hash, presets, frontier, workshop items, users, the CLI | each test on SQLite and again on Postgres when `ROTORFORGE_TEST_PG_URL` is set |
+| `tests_api/` | every route, the WebSocket (last message wins), OpenAPI and tools, the API key, margins and presets, chat, outputs, workshop | Starlette `TestClient` on `create_app()` with the fixture and a temporary SQLite database |
+| `tests_llm/` | settings and client selection, tools from the schema, scripted conversations, refusal relay, number stripping, the margin guardrail, the stand-in end to end, explanation fallback, usage, prompts | sockets blocked; the Anthropic client is constructed, never called |
+| `tests_scrape/` | settings, the register, RFC 9309 robots, pacing on a fake clock, captures, the HTTP fetcher, block detection, the frontier, discovery, platforms, every adapter on its saved excerpt, listings extraction, units, FX, shipping, matching, the writer, jobs, the CLI, the eCalc reader on a fake page, the gated registry | fixtures under `fixtures/<host>/` with a README per file; sockets blocked and gated variables cleared; `--live` runs the three live tests on a KRC machine |
+| `tests_sitl/` | parameters and frame JSON, the companion link, the state machine, perception, the input bridge, the Betaflight check; `sitl`-marked integration against the simulator | integration skips without Docker or the image |
+| `tests_web/` | one Playwright test per page behaviour: islands, the schema-driven form, Mode 1 to the result, Mode 2 refusal with the possible number, result sections, "Use this", the 3D legend, BOM quantity, component sources, policy versioning, ingest promote, units, placeholders, 390 px layout, margins and lifetime panels, no status line, price date and stale marker, themes, the collapsing header, fonts and icons, the static copy guard, chat, workshop, the visual page | `conftest.py` serves `fixture_app.py` on a free port; screenshot and console log under `artifacts/` on failure |
+| `tests_deploy/` | the Dockerfile, compose profiles, settings from the example environment, the database CLI, nginx, the six jobs and their systemd units, every Makefile target in dry run, the scrape-host setup and README | the four Docker-backed tests skip in CI (`ROTORFORGE_SKIP_DOCKER=1`) |
+
+## Acceptance set (`tests/test_acceptance.py`)
+
+| Request | Expected (class level) |
+|---|---|
+| Radio, 3 in | quad, 3 in, 4S, Betaflight, full avionics, ground kit |
+| Radio, 5 in, cheapest | quad, 5.1 in, TWR above 3, under $400 |
+| Radio, 7 in, 10 km | quad, 7 in, 6S, range ≥ 10 km |
+| Fibre human, 3 kg, 10 km, moderate wind | hexa ≥ 21 in, 12S, TWR ≥ 2.1, range ≥ 10 km, ArduPilot, kit, release, receiver, camera, radio and monitor |
+| Fibre AI ground, same | the same aircraft; the ground kit adds the AI computer and input bridge |
+| Autonomous, no payload, 1 km, 15 min | 5 to 10 in, ArduPilot, compute, two cameras, rangefinder, flow; no VTX, fibre or GPS; hover ≥ 15 min |
+| Autonomous, 2 kg, 12 km | built at the range-optimal speed with range ≥ 12 km, or refused on range with a number; 2 kg over 20 km refused |
+| Fibre, 5 kg, 15 km | refused (range, payload or both) with the nearest build and what to relax |
+| Radio, 3 in carrying 1 kg; 5 kg on a 3 in | refused on payload with the possible kg |
+| Strong wind | refused or TWR ≥ 2.5 |
+| Budget $800 cargo | refused on budget with the cheapest price |
+| Missing fibre length | refused on inputs, naming the field |
+| Motor-out tolerance | hexa; ESC channels proof OK |
+| Partial inputs | a feasibility envelope |
+| Provenance | every mass item is spec or policy |
+| Altitude and heat | lower margin or refusal |
+| Cargo in strong wind | refused under `conservative` with `passes_under_profile`; builds under that profile with the margins recorded |
+
+The same tests run against `catalog_data/sourced` when it holds the parts; number-level bands are then recorded
+through the golden files.
+
+## Gates and tools
+
+- CI (`.github/workflows/ci.yml`) on every push and pull request: `ruff check` with the rules in `pyproject.toml`;
+  the mypy ratchet `python scripts/typecheck.py` (the engine may not report more errors than `.mypy-budget`;
+  `--update` lowers it); pytest on Python 3.12 and 3.14 with Postgres, node and Chromium and
+  `--cov=rotorforge_engine --cov-fail-under=85`. CadQuery is not installed in CI; its tests skip with a reason.
+- Golden files: `pytest tests/test_golden.py --update-golden` rewrites `tests/golden/*.json`; the diff in the commit
+  is the approval. Assertions are never edited to match a new number.
+- Property tests state a direction of effect, never a number. A physics change needs one plus a round trip or a
+  sanity bound.
+- The performance test's bound is 1.5 s locally and 10× under `CI`: it guards against an order-of-magnitude
+  regression, not a slow runner.
+
+## Adding a test
+
+Engine tests in `tests/`, database in `tests_db/`, API in `tests_api/` (the module-scoped `client` fixture), pages
+in `tests_web/` (role- and label-based locators, never CSS paths), acquisition in `tests_scrape/` (saved pages
+only, one README line per fixture with its date and method), Mode 3 in `tests_llm/`, drone-side software in
+`tests_sitl/` (`@pytest.mark.sitl` for the simulator). Every TODO item names its test before the code is written.

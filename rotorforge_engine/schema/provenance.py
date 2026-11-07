@@ -2,7 +2,7 @@
 
 Every spec field in the catalogue carries one `FieldProvenance`. A component is
 "sourced" only when every non-null spec field has provenance from a reliable
-publisher class. Unsourced values never take part in a build (DECISIONS.md §5).
+publisher class. Unsourced values never take part in a build (DECISIONS.md §6).
 """
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ RELIABLE_CLASSES = {
 
 
 class AccessRoute(str, Enum):
-    """How the source is actually reached (17_ACQUISITION §17.3)."""
+    """How the source is actually reached (docs/ACQUISITION.md)."""
 
     API = "api"
     STRUCTURED = "structured"  # sitemap, Shopify products.json, JSON-LD
@@ -122,7 +122,7 @@ class FieldProvenance(BaseModel):
 
 # Relative 1-sigma uncertainty applied to *performance* numbers (thrust, current,
 # power, capacity) by publisher class and derivation. Dimensional and rating fields are
-# treated as exact. These feed the Monte Carlo confidence (DECISIONS.md §2).
+# treated as exact. These feed the Monte Carlo confidence (DECISIONS.md §3).
 _BASE_UNCERTAINTY: dict[PublisherClass, float] = {
     PublisherClass.MEASURED_INHOUSE: 0.03,
     PublisherClass.PRO_DATABASE: 0.05,

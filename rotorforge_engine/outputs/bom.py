@@ -1,6 +1,6 @@
 """Bill of materials in three buckets, scaled to a batch, with a spares policy that invents nothing.
 
-Spares (DECISIONS.md §4): battery count from the sortie schedule and charge time;
+Spares (DECISIONS.md §5): battery count from the sortie schedule and charge time;
 propellers as consumables at a user-set rate; everything else 0 unless the user sets it.
 """
 from __future__ import annotations

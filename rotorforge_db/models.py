@@ -1,4 +1,4 @@
-"""SQLAlchemy 2 ORM tables for Rotorforge (docs/04_DATA_MODEL.md §4.5; DAT-011).
+"""SQLAlchemy 2 ORM tables for Rotorforge (docs/DATA.md; DAT-011).
 
 Portable column types only (String, Integer, Float, Boolean, Date, DateTime, JSON) so one
 metadata runs on SQLite (aiosqlite) and Postgres (asyncpg): no ARRAY, no JSONB, no
@@ -188,7 +188,7 @@ class ListingHistoryRow(_ListingColumns, Base):
 
 
 class ListingUnmatchedRow(Base):
-    """Listings the matcher could not attach (17 §17.9): adapter-fixing data, never catalogue data."""
+    """Listings the matcher could not attach (docs/ACQUISITION.md): adapter-fixing data, never catalogue data."""
 
     __tablename__ = "listings_unmatched"
 
@@ -203,7 +203,7 @@ class ListingUnmatchedRow(Base):
 
 # ----------------------------------------------------------------------------- acquisition
 class RawCaptureRow(Base):
-    """One fetched page or file, saved verbatim under catalog_data/raw/ and keyed by its sha256 (17 §17.7, DAT-019)."""
+    """One fetched page or file, saved verbatim under catalog_data/raw/ and keyed by its sha256 (docs/ACQUISITION.md, DAT-019)."""
 
     __tablename__ = "raw_captures"
 
@@ -218,7 +218,7 @@ class RawCaptureRow(Base):
 
 
 class CrawlFrontierRow(Base):
-    """The acquisition queue (17 §17.6, DAT-024): one row per URL with its refresh state."""
+    """The acquisition queue (docs/ACQUISITION.md, DAT-024): one row per URL with its refresh state."""
 
     __tablename__ = "crawl_frontier"
 

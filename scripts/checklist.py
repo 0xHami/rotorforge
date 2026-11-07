@@ -1,4 +1,4 @@
-"""Print checklist progress across docs/*.md. `python scripts/checklist.py [--open] [AREA]`"""
+"""List the open items of docs/TODO.md (any `- [ ] XXX-nnn` line under docs/). `python scripts/checklist.py [--open] [AREA]`"""
 import glob
 import re
 import sys
@@ -7,7 +7,7 @@ items = {}
 for f in sorted(glob.glob("docs/*.md")):
     for m in re.finditer(r"- \[( |x)\] ([A-Z]{3}-\d{3})\s+(.*)", open(f).read()):
         if m.group(2).startswith("XXX"):
-            continue  # the format example in 00_INDEX
+            continue  # a format example, not an item
         items[m.group(2)] = (m.group(1) == "x", f, m.group(3).strip())
 area = next((a for a in sys.argv[1:] if not a.startswith("--")), None)
 show_open = "--open" in sys.argv

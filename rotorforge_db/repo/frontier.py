@@ -24,7 +24,7 @@ class FrontierRepo(Repo):
     """One row per URL. Assumes a URL belongs to one source, so `url` is the key for every transition.
 
     Times are naive UTC. A row with no `next_due` is due (a discovered URL has never been
-    fetched); the cadence table in 17 §17.6 decides the `next_due` a caller passes to `mark_fetched`.
+    fetched); the cadence table in docs/ACQUISITION.md decides the `next_due` a caller passes to `mark_fetched`.
     """
 
     async def upsert(self, source: str, url: str, kind: str, status: str | None = None, next_due: datetime | None = None,

@@ -1,4 +1,4 @@
-"""tests_web fixtures (docs/08 "Tests", TST-011).
+"""tests_web fixtures (docs/SERVICE.md "Tests", TST-011).
 
 - builds the front-end assets with `npm run build` when the Vite manifest is missing or older than any source
   or template (node from /home/hamy/.local/bin or PATH; the whole suite is skipped with a reason when node is

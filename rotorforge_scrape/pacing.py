@@ -1,7 +1,7 @@
 """Politeness by construction (SCR-004): one request at a time per host, a jittered delay (never shorter than the host's
 Crawl-delay), exponential backoff on 429 / 503 then a 24 h pause, a daily page budget per host, and a block counter that
 stops a host for the day on 403 or a challenge page. The clock, the sleep and the random source are injected so tests run
-on a fake clock (docs/17 §17.4)."""
+on a fake clock (docs/ACQUISITION.md)."""
 from __future__ import annotations
 
 import random
@@ -83,7 +83,7 @@ class Pacer:
         with st.lock:
             now = self.clock()
             if st.blocked:
-                raise HostBlocked(f"{host} is blocked for the day: {st.blocked_reason}; a human decides (docs/17 §17.11)")
+                raise HostBlocked(f"{host} is blocked for the day: {st.blocked_reason}; a human decides (docs/ACQUISITION.md)")
             if st.paused_until is not None and now < st.paused_until:
                 raise HostPaused(f"{host} is paused for {st.paused_until - now:.0f} s after repeated 429/503")
             today = self.today()

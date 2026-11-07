@@ -2,7 +2,7 @@
 an adapter never bypasses. `get(url, wait_for)` waits for a selector or a settled document, scrolls to trigger lazy tables,
 and returns the final DOM with a screenshot; `detect_block` recognises challenge and interstitial pages so pacing can stop
 the host (a block is stopped, never fought). Fallbacks behind the same interface when UC cannot drive the installed Chrome:
-SeleniumBase's UC mode, then nodriver (docs/17 §17.5). Playwright is for UI tests, never here."""
+SeleniumBase's UC mode, then nodriver (docs/ACQUISITION.md). Playwright is for UI tests, never here."""
 from __future__ import annotations
 
 import contextlib

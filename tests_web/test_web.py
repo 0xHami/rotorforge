@@ -1,6 +1,6 @@
-"""docs/08 WEB-001 … WEB-020, one Playwright test per checklist item (WEB-005 Mode 3 and WEB-013 Workshop wait for
+"""docs/SERVICE.md WEB-001 … WEB-020, one Playwright test per checklist item (WEB-005 Mode 3 and WEB-013 Workshop wait for
 LLM-010 and WSH-010). Locators are roles, labels and test ids, never CSS paths; the numbers asserted are the
-class-level ones the engine returns for the synthetic fixture (docs/13)."""
+class-level ones the engine returns for the synthetic fixture (docs/TESTING.md)."""
 from __future__ import annotations
 
 import re

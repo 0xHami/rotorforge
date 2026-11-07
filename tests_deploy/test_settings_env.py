@@ -18,7 +18,7 @@ SCRAPE_HOST_NAMES = ["RAW_DIR", "CHROME_BINARY", "UC_PROFILE_DIR", "SCRAPE_WINDO
 
 
 def env_example_names() -> list[str]:
-    """The variable names in .env.example; fails when a line carries a value (the file is names only, docs/14)."""
+    """The variable names in .env.example; fails when a line carries a value (the file is names only, docs/SERVICE.md)."""
     names: list[str] = []
     for n, raw in enumerate(ENV_EXAMPLE.read_text().splitlines(), 1):
         line = raw.strip()
@@ -52,7 +52,7 @@ def test_settings_load_from_the_example_environment_with_the_documented_defaults
     defaults = Settings()
     for f in dataclasses.fields(Settings):
         assert getattr(s, f.name) == getattr(defaults, f.name), f"{f.name} changed under an empty environment"
-    # the defaults docs/14's table documents
+    # the defaults docs/SERVICE.md's table documents
     assert s.database_url == "sqlite+aiosqlite:///./rotorforge.db"
     assert s.catalog_dir == "catalog_data/sourced" and s.policy_path == "catalog_data/policy/default.json"
     assert not hasattr(s, "catalogue_source") and s.profiles_dir == "catalog_data/profiles" and s.models_dir == "catalog_data/models"  # no fixture switch: the service serves sourced parts or nothing

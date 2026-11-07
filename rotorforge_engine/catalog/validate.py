@@ -1,4 +1,4 @@
-"""Automated plausibility validation: the replacement for human verification (DECISIONS.md §5).
+"""Automated plausibility validation: the replacement for human verification (DECISIONS.md §6).
 
 Every candidate record is checked for internal consistency against physics and
 against other sources of the same part. A failing record is not deleted; it is

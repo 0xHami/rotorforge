@@ -1,4 +1,4 @@
-"""Betaflight configuration validation (docs/12 SIT-009): the generated CLI against a target's resources.
+"""Betaflight configuration validation (docs/SERVICE.md SIT-009): the generated CLI against a target's resources.
 
 ``validate_betaflight_cli(cli_lines, target_config_text)`` parses the engine's generated CLI
 (``rotorforge_engine.outputs.firmware.betaflight_cli``) and a unified-target config (CAT-016,

@@ -1,4 +1,4 @@
-// Vite build for the Rotorforge pages (docs/08_FRONTEND.md, WEB-001).
+// Vite build for the Rotorforge pages (docs/SERVICE.md, WEB-001).
 //
 // One entry per page under src/entries/. The API's Jinja2 global `vite(entry)` looks the entry
 // up in static/dist/.vite/manifest.json by its source path (e.g. "src/entries/build.ts") and

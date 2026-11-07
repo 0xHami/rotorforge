@@ -226,7 +226,7 @@ def test_systemd_units_exist_for_the_six_jobs_and_parse() -> None:
             assert hour >= 22 or hour < 6, f"{job} starts inside the 22-06 scrape window"
     validation = configparser.ConfigParser(strict=False, interpolation=None)
     validation.read_string((UNITS / "rotorforge-validation.timer").read_text())
-    assert validation["Timer"]["OnCalendar"] == "*-*-* 02:00:00", "validation runs nightly at 02:00 (docs/14)"
+    assert validation["Timer"]["OnCalendar"] == "*-*-* 02:00:00", "validation runs nightly at 02:00 (docs/SERVICE.md)"
     listings = configparser.ConfigParser(strict=False, interpolation=None)
     listings.read_string((UNITS / "rotorforge-listings.timer").read_text())
     hour = int(listings["Timer"]["OnCalendar"].split()[1][:2])

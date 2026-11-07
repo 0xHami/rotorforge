@@ -182,7 +182,7 @@ class Catalogue:
         return {self.sources[p.source_id].licence.value for p in c.provenance.values() if p.source_id in self.sources}
 
     def paid_sources(self) -> list[Source]:
-        """Sources that cost money (CAT-022 audit input; 17 §17.10)."""
+        """Sources that cost money (CAT-022 audit input; docs/ACQUISITION.md)."""
         return [s for s in self.sources.values() if s.is_paid]
 
     def licence_audit(self) -> dict[str, list[str]]:

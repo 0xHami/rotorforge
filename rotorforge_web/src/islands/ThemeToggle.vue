@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Light / dark theme switch (docs/08 §8.2, WEB-021). The choice is stored in localStorage under "rf-theme" and applied
+// Light / dark theme switch (docs/SERVICE.md, WEB-021). The choice is stored in localStorage under "rf-theme" and applied
 // as data-theme on <html>; base.html applies the stored or system theme before the first paint, this island only flips it.
 import { Moon, Sun } from "lucide-vue-next";
 import { onMounted, ref } from "vue";

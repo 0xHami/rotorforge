@@ -5,7 +5,7 @@ For every point of a published table at or above a throttle threshold, the fallb
 efficiency — what the engine uses when a part has no table and no coefficients) predicts the
 pack power for the published thrust; the residual is (predicted − published) / published.
 Positive means the fallback is pessimistic (predicts more power than the motor really needs).
-The medians are what docs/15 records; the test asserts the median magnitude.
+The medians are what docs/TODO.md records; the test asserts the median magnitude.
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""docs/09 LLM-010, the UI half (the former WEB-005): the Mode 3 island over /api/chat. The test server runs the rule-based
+"""docs/SERVICE.md LLM-010, the UI half (the former WEB-005): the Mode 3 island over /api/chat. The test server runs the rule-based
 stand-in (LLM_PROVIDER=fake), which the banner must say plainly. A scripted conversation fills the fields through tool calls,
 the missing list empties, "build" returns a build whose result page opens; a reload continues the session (sessionStorage) and
 "New conversation" deletes it on the server. Locators are roles, labels and test ids, never CSS paths."""

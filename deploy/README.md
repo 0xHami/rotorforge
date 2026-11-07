@@ -1,6 +1,6 @@
-# deploy/ — how Rotorforge is run (docs/14_DEPLOYMENT.md)
+# deploy/ — how Rotorforge is run (docs/SERVICE.md)
 
-Two machines (DECISIONS §8, docs/14 "Production"): the **server box** (one VM or container
+Two machines (docs/ARCHITECTURE.md, docs/SERVICE.md): the **server box** (one VM or container
 host, private use) that runs the api, the database and the nightly validation and backup, and
 the **scrape host** (a KRC machine with Chrome and the owner's logins) that runs the
 acquisition jobs at night and ships what it fetched to the server.
@@ -39,7 +39,7 @@ admin page) and the nightly report write to the host checkout. The container run
 SQLite instead of Postgres (`--profile sqlite`): the database file sits on the named volume
 `sqlite-data` at `/data/rotorforge.db`; `jobs.py backup` on the host then needs that path
 (`docker compose cp api:/data/rotorforge.db ./rotorforge.db` or run the backup inside the
-container). Postgres is the production choice (docs/14).
+container). Postgres is the production choice (docs/SERVICE.md).
 
 Updating: `git pull && docker compose --profile postgres up -d --build` (migrations run on
 start, `MIGRATE_ON_START=true`; set it false and run `make db-upgrade` yourself for a controlled

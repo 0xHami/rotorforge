@@ -1,6 +1,6 @@
 """Store listings: the second data layer. Many listings attach to one spec record.
 
-Acquisition (17_ACQUISITION §17.8–17.9) writes one listing per store variant with the
+Acquisition (docs/ACQUISITION.md) writes one listing per store variant with the
 identifiers it matched on, the currency conversion it applied and a staleness flag. The
 catalogue aggregates listings into a `ListingSummary` at load time; price history feeds the
 price-stability input of the reliability index (ENG-092).

@@ -1,5 +1,5 @@
-# Rotorforge make targets (docs/14_DEPLOYMENT.md, DEP-007). `make help` lists them; `make -n <target>` shows a command
-# without running it. The SITL targets at the bottom belong to docs/12 (rotorforge_sitl/).
+# Rotorforge make targets (docs/SERVICE.md, DEP-007). `make help` lists them; `make -n <target>` shows a command
+# without running it. The SITL targets at the bottom belong to docs/SERVICE.md (rotorforge_sitl/).
 #
 #   make install          create .venv and install everything in requirements.txt (CadQuery included: a large download)
 #   make test             the whole pytest suite (pyproject testpaths) plus tests_deploy
@@ -91,7 +91,7 @@ jobs-listings:  ## listing refresh, once (rotorforge_scrape.jobs.refresh_listing
 jobs-fx:  ## exchange rates, once (rotorforge_scrape.jobs.refresh_fx: the ECB daily file)
 	$(PYTHON) scripts/jobs.py fx --once
 
-# --- SITL (docs/12, rotorforge_sitl/) -------------------------------------------------------------------------------
+# --- SITL (docs/SERVICE.md, rotorforge_sitl/) -------------------------------------------------------------------------------
 #   make sitl        build the ArduPilot SITL harness image (downloads the prebuilt Copter binary; the only network step)
 #   make sitl-test   run the simulator-backed tests (tests_sitl -m sitl); they skip with a reason without Docker or the image
 #   Override the image name or the firmware URL:  make sitl SITL_URL=https://firmware.ardupilot.org/Copter/stable-4.7.1/SITL_x86_64_linux_gnu

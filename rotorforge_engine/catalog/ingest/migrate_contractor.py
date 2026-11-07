@@ -1,4 +1,4 @@
-"""Bring the contractor's v9 JSON exports in as UNSOURCED candidates (DECISIONS.md §5).
+"""Bring the contractor's v9 JSON exports in as UNSOURCED candidates (DECISIONS.md §6).
 
 Every field is tagged MIGRATED_UNSOURCED from a source of class UNSOURCED, so nothing
 here can enter a build until it has been re-sourced from the manufacturer or a

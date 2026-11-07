@@ -32,7 +32,7 @@ def test_limits_from_build_speed_tilt_descent(autonomous, autonomous_params):
     assert lim.max_speed_ms == pytest.approx(build.performance.cruise_speed_kmh / 3.6)
     assert lim.max_climb_ms == pytest.approx(build.performance.climb_rate_ms)
     physics = math.degrees(math.acos(1 / build.performance.twr_derated))
-    angle_max = float(autonomous_params.get("ANGLE_MAX", 3000)) / 100.0  # the engine now seeds ANGLE_MAX from the thrust margin (docs/10)
+    angle_max = float(autonomous_params.get("ANGLE_MAX", 3000)) / 100.0  # the engine now seeds ANGLE_MAX from the thrust margin (docs/ENGINE.md)
     assert lim.max_tilt_deg == pytest.approx(min(physics, angle_max))
     assert lim.max_accel_ms2 == pytest.approx(9.80665 * math.tan(math.radians(lim.max_tilt_deg)))
     assert lim.max_descent_ms == 1.5 and "WPNAV_SPEED_DN" in lim.origin["max_descent_ms"]

@@ -1,9 +1,9 @@
 # The scrape host (DEP-008)
 
-The acquisition layer (`rotorforge_scrape`, docs/17) runs on a KRC machine, not on the server:
+The acquisition layer (`rotorforge_scrape`, docs/ACQUISITION.md) runs on a KRC machine, not on the server:
 it needs a real Chrome with the owner's membership logins, network access to manufacturer and
 store sites, and a night window. This folder sets that machine up. The runbook for what to do
-on a block is docs/17 §17.11; the gated sources (memberships, keys, permissions) are docs/18.
+on a block is docs/ACQUISITION.md; the gated sources (memberships, keys, permissions) are docs/SOURCES.md.
 
 ```
 git clone <repo> ~/rotorforge && cd ~/rotorforge
@@ -29,7 +29,7 @@ auto-detection: set `CHROME_BINARY=/snap/bin/chromium` in `.env`. `setup.sh` pri
 when it sees the snap. The snap cannot read hidden directories in your home, so put the profile
 under `~/snap/chromium/common/` (for example `UC_PROFILE_DIR=~/snap/chromium/common/rotorforge-profile`).
 This is how the browser path was proven on the dev machine on 2026-10-10 (Chromium 154,
-docs/17 §17.5). Any other non-standard install path goes in `CHROME_BINARY` too.
+docs/ACQUISITION.md). Any other non-standard install path goes in `CHROME_BINARY` too.
 
 ## `UC_PROFILE_DIR`: the persistent profile and the first headed run
 
@@ -50,14 +50,14 @@ sessions. Back it up with the machine's own backup, not with `jobs.py backup`.
 
 ## The night window and the timers
 
-Acquisition runs only inside `SCRAPE_WINDOW` (default `22-06`, local time; docs/17 §17.4),
+Acquisition runs only inside `SCRAPE_WINDOW` (default `22-06`, local time; docs/ACQUISITION.md),
 one request at a time per host, with the per-host daily budgets. The timers only start the
 jobs; the jobs check the budgets and the frontier decides what is due.
 
 | Timer | When | Job | Status |
 |---|---|---|---|
 | `rotorforge-discover.timer` | weekly, Sunday 22:30 (+ up to 30 min jitter) | `scripts/jobs.py discover --once` → `rotorforge_scrape.jobs.discover` for every built adapter with seeds (sitemaps weekly, index pages monthly by the frontier's cadence) | built (SCR-009/SCR-019) |
-| `rotorforge-listings.timer` | nightly 23:00 (+ up to 30 min jitter) | `scripts/jobs.py listings --once` → `rotorforge_scrape.jobs.refresh_listings` | built (SCR-030); stores whose terms prohibit scraping are reported as skipped, never fetched (docs/18 GAT-014) |
+| `rotorforge-listings.timer` | nightly 23:00 (+ up to 30 min jitter) | `scripts/jobs.py listings --once` → `rotorforge_scrape.jobs.refresh_listings` | built (SCR-030); stores whose terms prohibit scraping are reported as skipped, never fetched (docs/SOURCES.md GAT-014) |
 | `rotorforge-specs.timer` | nightly 00:30 (+ up to 30 min jitter) | `scripts/jobs.py specs --once` → `rotorforge_scrape.jobs.refresh_specs`: due product pages, datasheet PDFs and `.dat` files → verbatim captures → candidate files | built (SCR-019); a blocked source makes the unit fail so it is read |
 | `rotorforge-fx.timer` | daily 18:00 | `scripts/jobs.py fx --once` → `rotorforge_scrape.jobs.refresh_fx` (ECB daily file) | built (SCR-027/030) |
 | `rotorforge-validation.timer` | nightly 02:00 | catalogue validation (CAT-021) | runs; belongs on the server box (`--jobs all` here) |
@@ -71,7 +71,7 @@ User timers run only while the user is logged in unless lingering is enabled:
 On a block (a unit `failed`, `status` showing a blocked URL or host): read the reason or the
 screenshot in `catalog_data/raw/<host>/`, decide API / paid / permission / wait, record the
 decision on the register row and in docs/SOURCES.md, and clear the frontier record by hand;
-never retry blindly (docs/17 §17.11).
+never retry blindly (docs/ACQUISITION.md).
 
 ## Getting the results to the server
 
@@ -113,7 +113,7 @@ Two ways to move them, pick one per site:
 | `SCRAPE_BUDGET_MANUFACTURER` / `_STORE` / `_DATABASE` | daily page budgets per host class | 500 / 300 / 200 |
 | `FX_SOURCE` | daily exchange-rate source | `ecb` (the only one wired) |
 | `ACCESS_REGISTER` | the access and cost register | `catalog_data/access_register.json` |
-| gated-source credentials | docs/18 (`ECALC_USER`, `KEEPA_API_KEY`, …) | unset = gate closed |
+| gated-source credentials | docs/SOURCES.md (`ECALC_USER`, `KEEPA_API_KEY`, …) | unset = gate closed |
 
 ## Smoke test
 

@@ -1,4 +1,4 @@
-"""tests_sitl fixtures (docs/12).
+"""tests_sitl fixtures (docs/SERVICE.md).
 
 * ``engine`` / ``builds``: the synthetic fixture catalogue and the three builds the SITL work is tested on —
   the autonomous Model 3 platform (ArduPilot quad, no GPS), the fibre cargo hexa (ArduPilot) and the 5-inch

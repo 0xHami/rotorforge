@@ -1,6 +1,6 @@
 """Store adapters (SCR-022..024). A Shopify store is one factory call; each store's terms decide whether it has seeds.
 Stores whose terms prohibit crawling (the Shopify template clause) are registered as `gated` with no seeds: the register
-refuses them until the owner records a permission or an override (docs/18 GAT-014). Amazon and AliExpress are API
+refuses them until the owner records a permission or an override (docs/SOURCES.md GAT-014). Amazon and AliExpress are API
 routes behind the owner's accounts (`rotorforge_scrape.gated`), listed here so the status report shows every store."""
 from __future__ import annotations
 
@@ -35,8 +35,8 @@ READYMADERC = register(SourceAdapter(
                                "stopped and flagged, never fought; the owner asks the store or decides (GAT-014)"))
 
 for key, host, publisher, cost, note in (
-    ("amazon", "amazon.com", "Amazon", CostClass.PAID_DATA, "terms prohibit automation; Keepa API (paid; Amazon retired its PA-API 5 in 2026), never a browser (docs/18 GAT-009)"),
-    ("aliexpress", "aliexpress.com", "AliExpress", CostClass.ACCOUNT_REQUIRED, "Affiliate API behind the owner's open-platform app; listings labelled by ships_from (docs/18 GAT-010)"),
+    ("amazon", "amazon.com", "Amazon", CostClass.PAID_DATA, "terms prohibit automation; Keepa API (paid; Amazon retired its PA-API 5 in 2026), never a browser (docs/SOURCES.md GAT-009)"),
+    ("aliexpress", "aliexpress.com", "AliExpress", CostClass.ACCOUNT_REQUIRED, "Affiliate API behind the owner's open-platform app; listings labelled by ships_from (docs/SOURCES.md GAT-010)"),
 ):
     register(SourceAdapter(name=key, hosts=(host,), publisher=publisher, kind="store", publisher_class=PublisherClass.UNSOURCED, platform="custom", licence=Licence.UNKNOWN,
                            route=AccessRoute.API, seeds=(), product_url_patterns=(r"/dp/[A-Z0-9]{10}",) if key == "amazon" else (r"/item/\d+\.html",),

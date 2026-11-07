@@ -1,4 +1,4 @@
-"""tests_deploy fixtures (docs/14_DEPLOYMENT.md, DEP-001…DEP-008).
+"""tests_deploy fixtures (docs/SERVICE.md, DEP-001…DEP-008).
 
 * `docker` marker: tests that need a working Docker daemon. They build the api image, start the compose stack and run
   `nginx -t` inside nginx:alpine, pulling the base images on first use. They are skipped with the reason when

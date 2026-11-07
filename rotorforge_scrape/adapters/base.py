@@ -42,7 +42,7 @@ class SourceAdapter:
     name: str  # registry key: "kde", "apc", "kde_store"
     hosts: tuple[str, ...]  # publisher hosts (www. stripped); every one needs a register row before a fetch
     publisher: str
-    kind: str  # manufacturer | store | database (the pacing class, docs/17 §17.4)
+    kind: str  # manufacturer | store | database (the pacing class, docs/ACQUISITION.md)
     publisher_class: PublisherClass = PublisherClass.MANUFACTURER
     platform: str = "custom"  # shopify | woocommerce | magento | docs | custom
     licence: Licence = Licence.UNKNOWN

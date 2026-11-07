@@ -1,7 +1,7 @@
 """Ingestion contract: every extractor returns candidate records with provenance and the
 raw material it read, so a number can always be traced back to the saved page.
 
-Scrapers run on KRC machines (DECISIONS.md §5). The sandbox that built this code
+Scrapers run on KRC machines (DECISIONS.md §6). The sandbox that built this code
 cannot reach manufacturer or store sites, so every extractor is tested on sample
 files under tests/fixtures/ingest/.
 """

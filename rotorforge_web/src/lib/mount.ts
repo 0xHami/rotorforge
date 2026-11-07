@@ -1,4 +1,4 @@
-// Island mounter (docs/08, WEB-001). A page is server-rendered HTML; every element with data-island="Name"
+// Island mounter (docs/SERVICE.md, WEB-001). A page is server-rendered HTML; every element with data-island="Name"
 // gets the Vue component registered under that name mounted on it, with data-props (JSON) as its props.
 // The host element keeps its attributes and gains data-mounted="true" once the component is up.
 import { createApp, type Component } from "vue";

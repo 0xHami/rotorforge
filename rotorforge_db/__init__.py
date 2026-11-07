@@ -6,7 +6,7 @@ never imports this package. The engine only ever sees a `Catalogue` object, whic
 from JSON files.
 
     make_engine / session_factory        DAT-010   rotorforge_db.engine
-    models (every table of 04 §4.5)      DAT-011   rotorforge_db.models, alembic/
+    models (every table of docs/DATA.md)      DAT-011   rotorforge_db.models, alembic/
     to_db / from_db round trip           DAT-012   rotorforge_db.catalogue
     repositories                         DAT-013…DAT-024   rotorforge_db.repo
     migrations                           python -m rotorforge_db upgrade|downgrade|seed

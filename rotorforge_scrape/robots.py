@@ -11,7 +11,7 @@ The fetch is injected (a callable returning status and text), so tests feed save
 fetcher without pacing (one small file per host per day). With a `cache_dir` the text is kept at
 `<cache_dir>/<host>/robots.txt` and reused across job runs inside the TTL, so four timers do not mean four reads. A host
 without a robots.txt allows everything (`none`); a host that refuses our path is `disallowed` for that URL; `Sitemap:`
-lines are the first discovery seeds (docs/17 §17.6).
+lines are the first discovery seeds (docs/ACQUISITION.md).
 """
 from __future__ import annotations
 

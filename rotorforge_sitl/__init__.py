@@ -1,4 +1,4 @@
-"""Rotorforge drone-side software and simulation (docs/12).
+"""Rotorforge drone-side software and simulation (docs/SERVICE.md).
 
 Three scaffolds on top of the engine's generated firmware parameters (10_OUTPUTS):
 
