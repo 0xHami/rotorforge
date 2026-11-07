@@ -321,17 +321,20 @@ def _parse_capture(a: SourceAdapter, rec: FrontierRecord, naming: Naming, cap: C
                    out: dict) -> list[CandidateRecord]:
     """The adapter's parser on one capture, shared by `refresh_specs` and `reparse` so both give the same candidates: `parse_many`
     for pages that hold several parts, `parse_specs` with the table pictures when the adapter names them, else `parse_specs`.
-    Held candidates are listed with the reason; the rest carry the page's naming note and the register row's terms, cost and
-    robots. A parse failure is reported, never fatal; the capture stays for the next parser."""
+    An adapter whose parser reads what discovery wrote into the frontier entry (`reads_frontier_meta`: the UIUC volume page's
+    lines for a data file, CAT-039) gets a copy of that meta. Held candidates are listed with the reason; the rest carry the
+    page's naming note and the register row's terms, cost and robots. A parse failure is reported, never fatal; the capture
+    stays for the next parser."""
     try:
         raw = CaptureStore.as_raw_capture(cap)
+        extra = {"meta": dict(rec.meta)} if getattr(a, "reads_frontier_meta", False) else {}
         parse_many = getattr(a, "parse_many", None)  # adapters whose pages hold several parts define it (SCR-016); otherwise one candidate per page
         if parse_many is not None:
-            cands = parse_many(raw, content, naming.category, naming.mpn, naming.title)
+            cands = parse_many(raw, content, naming.category, naming.mpn, naming.title, **extra)
         elif images is not None:
-            cands = [a.parse_specs(raw, content, naming.category, naming.mpn, naming.title, images=images)]
+            cands = [a.parse_specs(raw, content, naming.category, naming.mpn, naming.title, images=images, **extra)]
         else:
-            cands = [a.parse_specs(raw, content, naming.category, naming.mpn, naming.title)]
+            cands = [a.parse_specs(raw, content, naming.category, naming.mpn, naming.title, **extra)]
     except Exception as e:
         out["errors"].append(f"{rec.url}: parse failed: {describe(e)}")
         return []

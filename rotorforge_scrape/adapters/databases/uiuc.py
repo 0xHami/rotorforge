@@ -8,32 +8,41 @@ Aerospace Engineering, retrieved from https://m-selig.ae.illinois.edu/props/prop
 404); register row read 2026-10-10.
 
 The index page links the four volume pages and the zip, not the data files, so the volume pages are the seeds. Discovery reads a
-volume page with the engine's `parse_volume_index` (`index_entries`): one `product` record per static and sweep file, named for
-the propeller the page lists it under (brand heading, series line, size in inches); geometry files are left out because the
-schema has no field for them. `parse_specs` hands a file to the engine's `uiuc_dat` parser. A UIUC record carries:
+volume page (`index_entries`): one `product` record per static and sweep file it links, named for the propeller the page lists
+it under, with the page's own lines for that file in the frontier meta (`volume_page`, `size_line`, `volume_blades`, beside the
+brand and series); geometry files are left out because the schema has no field for them. `parse_specs` gets that meta from
+`refresh_specs` (`reads_frontier_meta`) and hands the file to the engine's `uiuc_dat.propeller_candidate`, the builder the
+archive route (`uiuc_dat.archive_candidates`) uses too. A UIUC record carries:
 
-- category propeller; brand: the volume page's heading for the file's family code (`FAMILIES`), or the code itself with a note
-  when the table does not hold it; mpn: UIUC's stem for the propeller (APCSF_8X3.8), the same for all of a propeller's files, so
-  they land on one component id, and not the maker's part number; name: the page's brand, series and size; datasheet_url: the file;
-- diameter_in and pitch_in from the file name (every file); ct0 and cp0 from a static file (the median over its RPM points);
+- category propeller; brand: the volume page's heading; mpn: UIUC's key for the propeller (APCSF_8X3.8, DA4022_5X3.75_3B: the
+  file name without its run, its kind and a 'specN' specimen infix), the same for all of a propeller's files, so they land on one
+  component id, and not the maker's part number; name: the page's brand, series and size; datasheet_url: the file;
+- diameter_in and pitch_in from the volume page's size line above the link, never from the file name alone: twelve names print
+  millimetres or drop the decimal point (kpf_96x70 is "96 mm X 70 mm", ancf_125x6 is "12.5 x 6"); the name is read as inches
+  only where the page states no size, and the record says so. blades where the name ('3b'), a page line ('(3 blade)',
+  '2-Blade') or the volume introduction ('2-bladed') states it; ct0 and cp0 from a static file (the median over its RPM points);
   j_curve, ct_curve and cp_curve from a sweep file (every row at the RPM its name ends in); each with derivation parsed_dat and
   the file as its source;
-- notes: the citation UIUC asks for (also the source's note), what was read, and the volume, file kind, run and RPM as
-  unmapped fields.
+- notes: the citation UIUC asks for (also the source's note), size_from and blades_from with the page, what was read, and the
+  volume, file kind, run and RPM as unmapped fields.
 
-A propeller has one static file and several sweeps at different RPM: merged, its record keeps the curves of the first sweep in
-candidates order, whose provenance names that file and so its RPM (nothing in the engine reads the curves yet). UIUC publishes no blade count, mass, mount, bore, material or pack count. The schema's defaults for blades and units_per_pack
-have no provenance, so a UIUC record never promotes alone; it promotes only merged with a manufacturer record of the same brand
-and MPN that states them. The MPN is UIUC's stem, so that merge needs the maker's part number as an alias of the stem, which does
-not exist: no UIUC value reaches the sourced catalogue yet. Volume 1 (read 2026-11-07) lists 139 propellers in 1,114 files under
-nine brand headings; the zip is one request for everything and stays the owner's call."""
+A record whose size the page cannot settle is held with the reason, never filed with a guessed size: a diameter without a pitch
+(the Crazyflie, NR640, Plantraco Tri-Turbofan and Union U-80 lines), a line that disagrees with the name, or a frontier entry
+that carries no page line (discovered before the page's lines were recorded: discovery again records them). A propeller has one
+static file and several sweeps at different RPM: merged, its record keeps the curves of the first sweep in candidates order,
+whose provenance names that file and so its RPM (nothing in the engine reads the curves yet). UIUC publishes no mass, mount,
+bore, material or pack count, and the schema's default for units_per_pack has no provenance, so a UIUC record never promotes
+alone; it promotes only merged with a manufacturer record of the same brand and MPN that states them, which needs the maker's
+part number as an alias of UIUC's key: no UIUC value reaches the sourced catalogue yet. Volume 1 (read 2026-11-07) lists 139
+propellers in 1,114 files under nine brand headings. The whole database is one zip (`BULK_ZIP`); its saved capture enters the
+candidates without crawling a file (`scripts/uiuc_candidates.py`)."""
 from __future__ import annotations
 
 from urllib.parse import urljoin
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture, make_source
-from rotorforge_engine.catalog.ingest.uiuc_dat import CITATION, citation, parse_volume_index, prop_from_filename, propeller_name, static_coefficients, sweep_curves, volume_of
-from rotorforge_engine.schema.provenance import AccessRoute, Derivation, Licence, PublisherClass
+from rotorforge_engine.catalog.ingest.uiuc_dat import CITATION, data_file_name, page_blades, page_links, page_title, propeller_candidate, volume_of
+from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
 from ..base import SourceAdapter
@@ -43,8 +52,8 @@ INDEX = f"https://{HOST}/props/propDB.html"
 VOLUME_PAGES = tuple(f"https://{HOST}/props/volume-{n}/propDB-volume-{n}.html" for n in (1, 2, 3, 4))
 BULK_ZIP = f"https://{HOST}/props/download/UIUC-propDB.zip"
 # UIUC file-name family code → (brand heading, series line) as the volume 1 page lists them (read 2026-11-07; the saved excerpt
-# holds one propeller of every series). A code outside the table keeps the code as its brand, with a note, until the volume page
-# that lists it has been read: volumes 2 to 4 add codes of their own.
+# holds one propeller of every series). A record takes its brand and series from its own volume page's lines (frontier meta); the
+# table names only a record held because those lines are not known, and a code outside it is named by the code itself.
 FAMILIES: dict[str, tuple[str, str | None]] = {
     "ance": ("Aeronaut", "Carbon Electric"),
     "apccf": ("APC", "Carbon Fiber"), "apcsf": ("APC", "Slow Flyer"), "apcsp": ("APC", "Sport"), "apce": ("APC", "Thin Electric"), "apc29ff": ("APC", "29 Free Flight"),
@@ -57,75 +66,59 @@ FAMILIES: dict[str, tuple[str, str | None]] = {
 
 
 class UIUCAdapter(SourceAdapter):
+    reads_frontier_meta = True  # parse_specs takes the volume page's lines for the file from the frontier meta (CAT-039)
+
     def category_of(self, url=None, product_type=None, title=None, tags=()):
         return "propeller"
 
     def mpn_of(self, title, sku=None, handle=None):
-        """The propeller stem of a data-file name, upper-cased: apcsf_8x3.8_static_2777rd.txt → APCSF_8X3.8 (UIUC's name for the
-        propeller, shared by its static, sweep and geometry files; not the maker's part number). A volume or index page has none."""
+        """UIUC's key for the propeller of a data-file name, upper-cased: apcsf_8x3.8_static_2777rd.txt → APCSF_8X3.8, and the same
+        for its sweep and geometry files; da4022_5x3.75_3b_static_0690md.txt → DA4022_5X3.75_3B; a 'specN' specimen infix is left
+        out (`data_file_name`). It names the propeller in UIUC's files, not the maker's part number and not a size. A volume or
+        index page has none."""
         for text in (title, handle, sku):
-            info = prop_from_filename(text) if text else None
+            info = data_file_name(text) if text else None
             if info:
-                return info["stem"].upper()
+                return info["key"].upper()
         return None
 
     def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
-        """A volume page → one record per static and sweep data file, filed under the propeller the page lists it for (brand heading,
-        series line, size). Geometry files are left out (no schema field); the page itself is not filed, it holds no data of its own
-        and discovery re-reads the seeds."""
+        """A volume page → one record per static and sweep data file it links, filed under the propeller the page lists it for, with
+        the page's own lines for the file: brand heading, series line, the size line above the link (`size_line`, None when the
+        page states none), the reference it names, the blade count the introduction states (`volume_blades`) and the page itself
+        (`volume_page`), so that `parse_specs` takes the size from the page. Geometry files are left out (no schema field); the page
+        itself is not filed, it holds no data of its own and discovery re-reads the seeds."""
+        intro = page_blades(body)
         out: list[tuple[str, dict]] = []
-        for e in parse_volume_index(body):
-            if e["kind"] == "geometry":
+        for href, e in page_links(body).items():
+            info = data_file_name(href)
+            if info is None or info["kind"] not in ("static", "sweep"):
                 continue
-            url = urljoin(seed, e["href"])
+            url = urljoin(seed, href)
             if not self.is_product_url(url):
                 continue
-            out.append((url, {"category": "propeller", "mpn": e["stem"].upper(), "title": propeller_name(e["brand"], e["series"], e["stem"]), "brand": e["brand"],
-                              "series": e["series"], "file": e["kind"], "run": e["run"], "rpm": e["rpm"], "volume": volume_of(seed), "reference": e["reference"]}))
+            out.append((url, {"category": "propeller", "mpn": info["key"].upper(), "title": page_title(e["brand"], e["series"], e["size"], info), "brand": e["brand"],
+                              "series": e["series"], "file": info["kind"], "run": info["run"], "rpm": info["rpm"], "volume": volume_of(seed), "reference": e["reference"],
+                              "volume_page": seed, "size_line": e["size"], "volume_blades": list(intro) if intro else None}))
         return out
 
-    def parse_specs(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None) -> CandidateRecord:
-        """One data file → one propeller candidate through the engine's parser. The file name gives the propeller (family code,
-        diameter and pitch in inches) and the run, and is the MPN; the body gives ct0 / cp0 (static file) or the J curves (sweep
-        file); a geometry file yields the size only. A layout the parser does not know reads nothing beyond the name and says so.
-        `mpn` is the frontier's reading of the same name; a file name that is not UIUC's layout is refused."""
-        info = prop_from_filename(cap.url)
+    def parse_specs(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None, meta: dict | None = None) -> CandidateRecord:
+        """One data file → one propeller candidate through the engine's `propeller_candidate`, with the volume page's lines for the file
+        from the frontier `meta` that discovery wrote (`index_entries`): the size and pitch from the page's size line, the blade
+        count where the name, a page line or the volume introduction states it, ct0 / cp0 (static file) or the J curves (sweep
+        file) from the body. Without the page's lines (a frontier entry from before they were recorded, or no meta) the record is
+        held with the reason: the file name alone never gives the size. `mpn` is the frontier's reading of the same name; a file
+        name that is not UIUC's layout is refused."""
+        info = data_file_name(cap.url)
         if info is None:
-            raise ValueError(f"{cap.url}: not a UIUC data file name (<family>_<D>x<P>_<static_run | run_rpm | geom>.txt)")
-        text = content.decode("utf-8", "replace")
+            raise ValueError(f"{cap.url}: not a UIUC data file name (<prop>_static_<run>.txt, <prop>_<run>_<rpm>.txt or <prop>_geom.txt)")
+        meta = meta or {}
+        entry = None
+        if meta.get("volume_page") and meta.get("brand"):
+            entry = {"page": meta["volume_page"], "brand": meta["brand"], "series": meta.get("series"), "size": meta.get("size_line"), "intro": meta.get("volume_blades")}
         brand, series = FAMILIES.get(info["family"], (info["family"].upper(), None))
-        fields: dict = {"diameter_in": info["diameter_in"], "pitch_in": info["pitch_in"]}
-        unmapped: dict[str, str] = {"volume": volume_of(cap.url) or "", "file": info["kind"], "run": info["run"] or ""}
-        notes = ["cite as: " + citation(cap.fetched_at)]
-        if info["kind"] == "static":
-            s = static_coefficients(text)
-            if s["ct0"] is not None and s["cp0"] is not None:
-                fields["ct0"], fields["cp0"] = s["ct0"], s["cp0"]
-                lo, hi = s["rpm_range"]
-                notes.append(f"static CT0 and CP0: median of {s['points']} wind-tunnel points from {lo:.0f} to {hi:.0f} RPM (run {info['run']}), spread ct {s['ct_spread']:.2f} "
-                             f"cp {s['cp_spread']:.2f}, coefficients with n in rev/s (T = CT rho n^2 D^4, P = CP rho n^3 D^5)")
-            else:
-                notes.append("static file without readable RPM / CT / CP rows: no coefficients filed")
-        elif info["kind"] == "sweep":
-            unmapped["rpm"] = str(info["rpm"])
-            c = sweep_curves(text)
-            if c["j_curve"]:
-                fields["j_curve"], fields["ct_curve"], fields["cp_curve"] = c["j_curve"], c["ct_curve"], c["cp_curve"]
-                lo, hi = c["j_range"]
-                notes.append(f"advance-ratio sweep at {info['rpm']} RPM (run {info['run']}): {c['points']} points, J {lo:.3f} to {hi:.3f}, every row as published, "
-                             "the efficiency column stays in the capture")
-            else:
-                notes.append("sweep file without readable J / CT / CP rows: no curves filed")
-        elif info["kind"] == "geometry":
-            notes.append("digitised blade geometry (the volume page's Geometry link): the schema has no field for it, only the size from the file name is filed")
-        else:
-            notes.append("file layout not recognised: only the size from the file name is filed")
-        if info["family"] not in FAMILIES:
-            notes.append(f"brand is the UIUC family code '{info['family']}' (not on the volume 1 page read 2026-11-07): the maker's name is the heading above it on its volume page")
         src = make_source(cap.url, self.publisher, PublisherClass.PRO_DATABASE, self.licence, title=cap.url.rsplit("/", 1)[-1], retrieved_at=cap.fetched_at)
-        src.note = notes[0]
-        return CandidateRecord(category="propeller", brand=brand, mpn=info["stem"].upper(), name=name or propeller_name(brand, series, info["stem"]), fields=fields,
-                               derivation=Derivation.PARSED_DAT, unmapped=unmapped, source=src, capture=cap, notes=notes)
+        return propeller_candidate(cap.url, content.decode("utf-8", "replace"), entry, src, cap, name=name, brand=brand, series=series)
 
 
 UIUC = register(UIUCAdapter(

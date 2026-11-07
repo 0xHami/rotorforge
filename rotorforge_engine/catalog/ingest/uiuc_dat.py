@@ -11,10 +11,11 @@ and the columns it names, nothing else). Two layouts are read, both checked on s
 A third name, <prop>_geom.txt, is the digitised blade geometry the volume page links as "Geometry"; it is recognised by its
 name only, its body is not read (the schema has no field for it).
 
-<prop> is <family>_<D>x<P> with D and P in inches as the volume pages state ("the propeller size is given in inches, e.g.
-APC 10x4.7 is a 10-inch diameter propeller with a pitch of 4.7 inch/revolution"): apcsf_8x3.8 is the APC Slow Flyer 8 x 3.8.
-<run> is a run number with the operator's initials (2777rd, kt1032); the volume page says the four-digit numbers are the RPM
-of each run. Assumed: CT and CP are the standard coefficients with n in rev/s, the schema's convention for ct0 and cp0
+<prop> is mostly <family>_<D>x<P> with D and P in inches as the volume pages state ("the propeller size is given in inches,
+e.g. APC 10x4.7 is a 10-inch diameter propeller with a pitch of 4.7 inch/revolution"): apcsf_8x3.8 is the APC Slow Flyer
+8 x 3.8. Not always (the whole archive, below), so a record's size comes from the volume page (`page_size`). <run> is a run
+number with the operator's initials (2777rd, kt1032); the volume page says the four-digit numbers are the RPM of each run.
+Assumed: CT and CP are the standard coefficients with n in rev/s, the schema's convention for ct0 and cp0
 (T = CT rho n^2 D^4, P = CP rho n^3 D^5). The saved files fit it: the static CT is about 0.1 (with n in rad/s it would be
 about forty times smaller) and a sweep's eta column equals J CT / CP within the rounding of the published figures. The
 volume 1 notes say the power coefficient was obtained from the measured torque coefficient and advance ratio. A static
@@ -27,13 +28,30 @@ millimetres for five propellers (kpf_96x70 is "96 mm X 70 mm" on its page), volu
 (ancf_125x6 is "12.5 x 6"), and fourteen names print no size at all ("Tractor (1.85 in)" is on the page). So the size of a
 static file is taken only when the volume page's size line above its link confirms it (`static_size`); the blade count only
 where a name ('3b'), a page line ('(3 blade)', '2-Blade') or a volume's introduction ('2-bladed') states it (`static_blades`).
+
+Candidates (CAT-039): a propeller record takes its size from the volume page's line above the file's link, never from the name
+alone (`page_size`, the rule `static_size` applies, with the name read as inches only where the page states no size, said so);
+a page that cannot settle a size (a diameter without a pitch, a line that disagrees with the name, a file it does not link)
+leaves the record held with the reason. Every data-file name is read by `data_file_name` (static, sweep and geometry, with the
+'3b' and 'spec2' infixes), and `propeller_candidate` builds the record the uiuc adapter files for one crawled file and
+`archive_candidates` files for every static file of the saved zip, so both routes give the same record. The MPN is UIUC's key
+for the propeller: the name without the run, the kind and a 'specN' infix (a specimen is another sample of the same propeller).
 """
 from __future__ import annotations
 
 import re
+import zipfile
 from datetime import date
 from pathlib import Path
 from statistics import median
+from typing import TYPE_CHECKING
+
+from ...schema.provenance import Derivation, PublisherClass, Source
+from .base import CandidateRecord, RawCapture, make_source
+from .fetch import HELD_PREFIX, is_held
+
+if TYPE_CHECKING:
+    from ..access import AccessRule
 
 INDEX_URL = "https://m-selig.ae.illinois.edu/props/propDB.html"
 CITATION = ("J.B. Brandt, R.W. Deters, G.K. Ananda, O.D. Dantsker, and M.S. Selig ({downloaded}), UIUC Propeller Database, Vols 1-4, "
@@ -65,8 +83,10 @@ def volume_of(url: str) -> str | None:
 def prop_from_filename(name: str) -> dict | None:
     """'apcsf_8x3.8_static_2777rd.txt' -> stem apcsf_8x3.8, family apcsf, diameter 8.0 in, pitch 3.8 in, kind static, run 2777rd;
     'apcsf_8x3.8_2778rd_4007.txt' -> kind sweep, run 2778rd, rpm 4007; 'ma_9x4_geom.txt' -> kind geometry. A URL or a path works
-    (the last segment is read, a query string ignored); any other name -> None. Diameter and pitch are inches, as the volume
-    pages state; a suffix this layout does not name reads as kind unknown with the suffix kept as the run."""
+    (the last segment is read, a query string ignored); any other name -> None. Diameter and pitch are the name's numbers read
+    as inches, which twelve names misstate (millimetres, a dropped decimal point): no record takes its size from here, only
+    from the volume page (`page_size`, CAT-039). A suffix this layout does not name reads as kind unknown with the suffix kept
+    as the run."""
     m = _FILE.search(name.split("?")[0].split("#")[0])
     if not m:
         return None
@@ -200,6 +220,8 @@ ARCHIVE_URL = "https://m-selig.ae.illinois.edu/props/download/UIUC-propDB.zip"  
 PUBLISHER = "UIUC Applied Aerodynamics Group"
 MM_PER_IN = 25.4
 _STATIC_NAME = re.compile(r"(?:^|/)(?P<prop>[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9.]+)*?)_static_(?P<run>[A-Za-z0-9]+)\.txt$")
+_DATA_NAME = re.compile(r"(?:^|/)(?P<stem>[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9.]+)+)\.txt$")
+_SWEEP_RUN = re.compile(r"^(?=[A-Za-z0-9]*[A-Za-z])(?=[A-Za-z0-9]*\d)[A-Za-z0-9]+$")
 _NAME_SIZE = re.compile(r"^(?P<d>\d+(?:\.\d+)?)x(?P<p>\d+(?:\.\d+)?)$", re.I)
 _NAME_BLADES = re.compile(r"^(\d+)b$", re.I)
 _NAME_SPECIMEN = re.compile(r"^spec(\d+)$", re.I)
@@ -223,9 +245,14 @@ def static_file_name(name: str) -> dict | None:
     m = _STATIC_NAME.search(name.split("?")[0].split("#")[0])
     if not m:
         return None
-    segs = m.group("prop").split("_")
-    out: dict = {"prop": m.group("prop").lower(), "key": None, "family": segs[0].lower(), "size": None, "blades": None, "specimen": None, "run": m.group("run"),
-                 "unread": []}
+    return {**_prop_segments(m.group("prop").split("_")), "run": m.group("run")}
+
+
+def _prop_segments(segs: list[str]) -> dict:
+    """The propeller part of a data-file name, split at '_' -> prop, key (without a 'specN' segment), family (the first segment),
+    size (the second segment when it reads D x P, as printed), blades ('3b'), specimen ('spec2') and the segments nothing here
+    reads (`unread`), in this order."""
+    out: dict = {"prop": "_".join(segs).lower(), "key": None, "family": segs[0].lower(), "size": None, "blades": None, "specimen": None, "unread": []}
     for i, seg in enumerate(segs[1:]):
         if i == 0 and _NAME_SIZE.match(seg):
             out["size"] = seg.lower()
@@ -237,6 +264,29 @@ def static_file_name(name: str) -> dict | None:
             out["unread"].append(seg)
     out["key"] = "_".join(seg for seg in segs if not _NAME_SPECIMEN.match(seg)).lower()
     return out
+
+
+def data_file_name(name: str) -> dict | None:
+    """Any data-file name of a volume page -> kind, the propeller part (`_prop_segments`: prop, key, family, size as printed,
+    blades, specimen, unread), run and rpm. 'apcsf_8x3.8_static_2777rd.txt' is kind static, run 2777rd; 'da4022_5x3.75_3b_0692md_4028.txt'
+    kind sweep, prop da4022_5x3.75_3b, run 0692md, rpm 4028 (a sweep ends in its run, which holds a letter and a digit, and the
+    RPM); 'gwsdd_5x4.3_spec2_geom.txt' kind geometry, key gwsdd_5x4.3; 'cfnq_45t1_static_1320rd.txt' prints no size. Any other
+    ending is kind unknown with that last segment kept as the run ('ance_8.5x6_oddsuffix.txt': prop ance_8.5x6, run oddsuffix).
+    A URL, a path or an archive member works; a name without '_' or not ending in .txt -> None. Checked on every one of the
+    1,986 data links of the four volume pages of the 2026-11-07 archive: 262 static, 1,596 sweep, 128 geometry, none unknown."""
+    m = _DATA_NAME.search(name.split("?")[0].split("#")[0])
+    if not m:
+        return None
+    segs = m.group("stem").split("_")
+    if len(segs) >= 3 and segs[-2].lower() == "static":
+        kind, prop, run, rpm = "static", segs[:-2], segs[-1], None
+    elif segs[-1].lower() == "geom":
+        kind, prop, run, rpm = "geometry", segs[:-1], None, None
+    elif len(segs) >= 3 and segs[-1].isdigit() and _SWEEP_RUN.match(segs[-2]):
+        kind, prop, run, rpm = "sweep", segs[:-2], segs[-2], int(segs[-1])
+    else:
+        kind, prop, run, rpm = "unknown", segs[:-1], segs[-1], None
+    return {"kind": kind, **_prop_segments(prop), "run": run, "rpm": rpm}
 
 
 def size_line(text: str | None) -> dict:
@@ -268,18 +318,26 @@ def page_files(html: str) -> dict[str, dict]:
     qualifier under a size ('Tractor (1.85 in)' over 'Specimen 1', '5 in' over '15 deg'; checked on all four volumes of the
     2026-11-07 archive: the only twelve links whose last line states no size are these, and the size above them is theirs).
     A 'Static' printed without a link links nothing, so that file is absent."""
+    return {href: {k: v for k, v in e.items() if k != "reference"} for href, e in page_links(html).items()}
+
+
+def page_links(html: str) -> dict[str, dict]:
+    """`page_files` with the reference the size line names ('8 X 3.8 [4]': 4, the page's list of publications; None when the
+    line names none), in page order: {href: {"brand", "series", "size", "label", "reference"}}. The first link to a file wins."""
     out: dict[str, dict] = {}
     brand: str | None = None
     series: str | None = None
     size: str | None = None
+    reference: int | None = None
     for line in html.splitlines():
         if h := _H3.search(line):
-            brand, series, size = h.group(1).replace("_", " ").strip() or None, None, None
+            brand, series, size, reference = h.group(1).replace("_", " ").strip() or None, None, None, None
             continue
         if s := _SERIES.search(line):
             text = s.group(1).strip()
             if size_line(text)["diameter_in"] is not None:
-                size = text
+                ref = _REF.search(line)
+                size, reference = text, int(ref.group(1)) if ref else None
             else:
                 series = text or None
             continue
@@ -287,7 +345,7 @@ def page_files(html: str) -> dict[str, dict]:
         if not d or not brand:
             continue
         for href, label in _LINK.findall(d.group(1)):
-            out.setdefault(href, {"brand": brand, "series": series, "size": size, "label": label.strip()})
+            out.setdefault(href, {"brand": brand, "series": series, "size": size, "label": label.strip(), "reference": reference})
     return out
 
 
@@ -407,8 +465,6 @@ def catalogue_readiness(records: list[dict], retrieved: date) -> dict:
     from pydantic import ValidationError
 
     from ...schema.components import REQUIRED_FIELDS, Category, parse_component
-    from ...schema.provenance import Derivation, PublisherClass
-    from .base import CandidateRecord, make_source
 
     required = list(REQUIRED_FIELDS[Category.PROPELLER])
     stating = {k: sum(r.get(k) is not None for r in records) for k in required}
@@ -435,3 +491,193 @@ def catalogue_readiness(records: list[dict], retrieved: date) -> dict:
             unsourced[k] = unsourced.get(k, 0) + 1
     return {"required": required, "records": len(records), "stating": stating, "stating_all_required": sum(all(r.get(k) is not None for k in required) for r in records),
             "schema_refuses": refuses, "parsed": parsed, "sourced": sourced, "unsourced_fields": unsourced}
+
+
+# --- propeller candidates sized by the volume page: one crawled file, or every static file of the saved zip (CAT-039) ---------
+
+MEMBER_ROOT = "UIUC-propDB"  # the archive's top folder: UIUC-propDB/volume-N/propDB-volume-N.html and UIUC-propDB/volume-N/data/<file>
+SIZE_UNSETTLED = "size unsettled: "
+NOT_DISCOVERED = ("the volume page's line for this file is not known (the record was not discovered from its volume page); "
+                  "the file name alone never gives the size")
+_PAGE_MEMBER = re.compile(MEMBER_ROOT + r"/volume-(\d+)/propDB-volume-\1\.html")
+_SPECIMEN_TEXT = re.compile(r"\s*\bSpecimen\s+\d+\b\s*", re.I)
+
+
+def page_size(name: dict, page: dict) -> dict:
+    """The size a propeller record files for a data file (`data_file_name`) from the volume page's lines above its link (`page_files`)
+    -> {"diameter_in", "pitch_in", "size_from"} or {"held": reason}. The page decides as in `static_size`: a name it agrees with, its
+    millimetres, its inches where the name drops the decimal point, its size where the name prints none. Where the page states no
+    size above the link, the name is read as inches, as the volume pages give sizes, and size_from says the page did not confirm
+    it. Held, never guessed: a line that disagrees with the name, a diameter without a pitch (a propeller record needs both), a
+    diameter alone over a name's D x P, or nothing stated at all."""
+    size = name.get("size")
+    if page.get("size") is None and size:
+        m = _NAME_SIZE.match(size)
+        assert m is not None  # _prop_segments keeps only a size this pattern reads
+        return {"diameter_in": float(m.group("d")), "pitch_in": float(m.group("p")),
+                "size_from": f"file name {size} read as inches; the volume page states no size above the link to confirm it"}
+    s = static_size(name, page)
+    if "excluded" in s:
+        return {"held": SIZE_UNSETTLED + s["excluded"]}
+    if s["pitch_in"] is None:
+        return {"held": SIZE_UNSETTLED + f"the volume page's '{page['size']}' states the diameter ({s['diameter_in']:g} in) and no pitch; a propeller record needs both"}
+    return s
+
+
+def page_title(brand: str, series: str | None, line: str | None, name: dict) -> str:
+    """The propeller as its volume page names it: brand heading, series line and size line, with D x P in the page's own numbers
+    ('APC Slow Flyer 8x3.8', 'Aeronaut Carbon Electric 12.5x6', 'KP Folding 96x70 mm', 'DA4022 5x3.75 (3 blade)'). A 'Specimen N'
+    line or qualifier is left out, because a specimen is another sample of the same propeller ('GWS Direct Drive 5x4.3'); a size
+    line without D x P is kept as printed ('Crazyflie Nano Quadcopter Tractor (1.85 in)'); without a size line, the size the file
+    name prints."""
+    words = [brand]
+    if series and not _SPECIMEN_TEXT.fullmatch(series):
+        words.append(series)
+    s = size_line(line)
+    if s["unit"] == "mm":
+        words.append(f"{s['d']}x{s['p']} mm")
+    elif s["unit"] == "in" and s["p"] is not None and (m := _LINE_IN.match(line or "")):
+        words += [f"{s['d']}x{s['p']}", _SPECIMEN_TEXT.sub(" ", m.group("rest")).strip()]
+    else:
+        words.append(line or name.get("size") or "")
+    return " ".join(w for w in words if w)
+
+
+def _two(x: float | None) -> str:
+    return "n/a" if x is None else f"{x:.2f}"
+
+
+def propeller_candidate(file_name: str, text: str, entry: dict | None, source: Source, capture: RawCapture | None = None, name: str | None = None,
+                        brand: str | None = None, series: str | None = None) -> CandidateRecord:
+    """One UIUC data file -> one propeller candidate: the record the uiuc adapter files for a crawled file and `archive_candidates`
+    for a static file of the saved zip. `entry` is what the volume page says above the file's link: {"page": the page's URL or
+    archive member, "brand", "series", "size" (its size line), "intro" ([count, sentence] from `page_blades`, or None)}; None
+    when the page's line is not known, and the record is then held. Size and pitch come from `page_size`, the blade count from
+    `static_blades` (the name's infix, the page's lines, the volume introduction), ct0 and cp0 from a static file (the median
+    over its points), the J curves from a sweep; a geometry file or an unknown layout gives the size only. Every field cites
+    `source`, derivation parsed_dat; the notes start with the citation UIUC asks for (dated the day the source was retrieved, also
+    the source's note), then size_from and blades_from naming the page, then what was read, then the volume, kind and run. A held
+    record carries a 'held: ' note and no field and is never written. The MPN is UIUC's key (`data_file_name`); `name` replaces
+    the page's title (`page_title`); `brand` and `series` stand in for the page's when it is not known. Raises ValueError for a
+    name that is not a UIUC data file."""
+    fn = data_file_name(file_name)
+    if fn is None:
+        raise ValueError(f"{file_name}: not a UIUC data file name (<prop>_static_<run>.txt, <prop>_<run>_<rpm>.txt or <prop>_geom.txt)")
+    unmapped = {"volume": volume_of(file_name) or "", "file": fn["kind"], "run": fn["run"] or ""}
+    if fn["kind"] == "sweep":
+        unmapped["rpm"] = str(fn["rpm"])
+    page = {"brand": entry["brand"], "series": entry.get("series"), "size": entry.get("size")} if entry else None
+    who = entry["brand"] if entry else (brand or fn["family"].upper())
+    line = entry.get("series") if entry else series
+    title = name or (page_title(who, line, page["size"], fn) if page else " ".join(w for w in (who, line, fn["key"].upper()) if w))
+    source.note = "cite as: " + citation(source.retrieved_at)
+    rec = CandidateRecord(category="propeller", brand=who, mpn=fn["key"].upper(), name=title, derivation=Derivation.PARSED_DAT, unmapped=unmapped, source=source,
+                          capture=capture, notes=[source.note])
+    if page is None or entry is None:
+        rec.notes.append(HELD_PREFIX + SIZE_UNSETTLED + NOT_DISCOVERED)
+        return rec
+    size = page_size(fn, page)
+    if "held" in size:
+        rec.notes.append(HELD_PREFIX + size["held"])
+        return rec
+    rec.fields = {"diameter_in": size["diameter_in"], "pitch_in": size["pitch_in"]}
+    rec.notes.append(f"size_from {entry['page']}: {size['size_from']}")
+    intro = entry.get("intro")
+    b = static_blades(fn, page, (int(intro[0]), str(intro[1])) if intro else None)
+    if b["blades"] is not None:
+        rec.fields["blades"] = b["blades"]
+        rec.notes.append(f"blades_from: {b['blades_from']}")
+    elif b["blades_from"]:
+        rec.notes.append(f"blades_from: {b['blades_from']}; no count filed")
+    if fn["kind"] == "static":
+        s = static_coefficients(text)
+        if s["ct0"] is not None and s["cp0"] is not None:
+            rec.fields["ct0"], rec.fields["cp0"] = s["ct0"], s["cp0"]
+            lo, hi = s["rpm_range"]
+            rec.notes.append(f"static CT0 and CP0: median of {s['points']} wind-tunnel points from {lo:.0f} to {hi:.0f} RPM (run {fn['run']}), spread ct {_two(s['ct_spread'])} "
+                             f"cp {_two(s['cp_spread'])}, coefficients with n in rev/s (T = CT rho n^2 D^4, P = CP rho n^3 D^5)")
+        else:
+            rec.notes.append("static file without readable RPM / CT / CP rows: no coefficients filed")
+    elif fn["kind"] == "sweep":
+        c = sweep_curves(text)
+        if c["j_curve"]:
+            rec.fields["j_curve"], rec.fields["ct_curve"], rec.fields["cp_curve"] = c["j_curve"], c["ct_curve"], c["cp_curve"]
+            lo, hi = c["j_range"]
+            rec.notes.append(f"advance-ratio sweep at {fn['rpm']} RPM (run {fn['run']}): {c['points']} points, J {lo:.3f} to {hi:.3f}, every row as published, "
+                             "the efficiency column stays in the capture")
+        else:
+            rec.notes.append("sweep file without readable J / CT / CP rows: no curves filed")
+    elif fn["kind"] == "geometry":
+        rec.notes.append("digitised blade geometry (the volume page's Geometry link): the schema has no field for it, only the size from the volume page is filed")
+    else:
+        rec.notes.append("file layout not recognised: only the size from the volume page is filed")
+    return rec
+
+
+def archive_source(member: str, rule: AccessRule, retrieved: date) -> Source:
+    """The source of a value read from an archive member: ARCHIVE_URL#<member>, retrieved the day the zip was captured, with the
+    publisher, publisher class and licence of the register row and its terms, cost, robots and route."""
+    src = make_source(f"{ARCHIVE_URL}#{member}", rule.publisher, PublisherClass(rule.publisher_class), rule.licence, title=member, retrieved_at=retrieved)
+    src.terms, src.cost, src.cost_note, src.robots, src.access = rule.terms, rule.cost, rule.cost_note, rule.robots, rule.access
+    return src
+
+
+def archive_candidates(zip_path: str | Path, rule: AccessRule, retrieved: date, sha256: str = "") -> tuple[list[CandidateRecord], list[dict]]:
+    """The saved UIUC-propDB.zip (the capture of ARCHIVE_URL) -> (candidates, held), without a request: one propeller candidate
+    (`propeller_candidate`) for every static file of every volume, in its volume page's order, sized through that page inside the
+    zip. Each record's source is its archive member (`archive_source`, the register row `rule` of the archive's host) and its
+    capture is the zip (`sha256` as the capture index names it). A static file its page does not link, or whose size the page
+    cannot settle, is held: {"member", "why"}, never returned as a candidate. Reads the zip only; assumes the archive's layout."""
+    records: list[CandidateRecord] = []
+    held: list[dict] = []
+    cap = RawCapture(url=ARCHIVE_URL, fetched_at=retrieved, content_type="application/zip", sha256=sha256, path=str(zip_path))
+    with zipfile.ZipFile(zip_path) as z:
+        members = z.namelist()
+        pages = sorted((int(m.group(1)), m.group(0)) for m in map(_PAGE_MEMBER.fullmatch, members) if m)
+        for _, page_member in pages:
+            folder = page_member.rsplit("/", 1)[0]
+            html = z.read(page_member).decode("utf-8", "replace")
+            links, intro = page_files(html), page_blades(html)
+            statics = {"data/" + m.rsplit("/", 1)[1]: m for m in members
+                       if m.startswith(folder + "/data/") and (fn := data_file_name(m)) is not None and fn["kind"] == "static"}
+            for href in [h for h in links if h in statics] + sorted(h for h in statics if h not in links):
+                member = statics[href]
+                if href not in links:
+                    held.append({"member": member, "why": "not linked from its volume page"})
+                    continue
+                entry = {**links[href], "page": page_member, "intro": list(intro) if intro else None}
+                rec = propeller_candidate(member, z.read(member).decode("utf-8", "replace"), entry, archive_source(member, rule, retrieved), cap)
+                why = is_held(rec)
+                if why:
+                    held.append({"member": member, "why": why})
+                    continue
+                records.append(rec)
+    return records, held
+
+
+def promotion_readiness(records: list[CandidateRecord]) -> dict:
+    """What `promote` would do with these propeller candidates alone: how many records state each of the propeller's required
+    fields (`REQUIRED_FIELDS`) and all of them; then the records merged by brand and MPN as promote merges them, each checked as
+    promote checks it (sourced against the records' own sources, no validation error): how many components, how many flagged as a
+    source conflict, how many would promote, and per field and per validation check how many components fail it."""
+    from ...schema.components import REQUIRED_FIELDS, Category, parse_component
+    from ..validate import validate_all
+    from .merge import merge_candidates
+
+    required = list(REQUIRED_FIELDS[Category.PROPELLER])
+    pub = {r.source.id: r.source.publisher_class for r in records if r.source is not None}
+    merged, conflicts = merge_candidates([r.to_component_dict() for r in records], pub)
+    promote = 0
+    unsourced: dict[str, int] = {}
+    errors: dict[str, int] = {}
+    for d in merged:
+        comp = parse_component({k: v for k, v in d.items() if k not in ("capture", "sources", "source")})
+        errs = validate_all([comp]).errors(comp.id)
+        promote += bool(comp.is_sourced(pub) and not errs)
+        for k in comp.unsourced_fields(pub):
+            unsourced[k] = unsourced.get(k, 0) + 1
+        for f in errs:
+            errors[f.check] = errors.get(f.check, 0) + 1
+    return {"required": required, "records": len(records), "stating": {k: sum(r.fields.get(k) is not None for r in records) for k in required},
+            "stating_all_required": sum(all(r.fields.get(k) is not None for k in required) for r in records), "components": len(merged),
+            "source_conflicts": len({c.component_id for c in conflicts}), "promote": promote, "unsourced_fields": unsourced, "validation_errors": errors}
