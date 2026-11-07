@@ -5,6 +5,7 @@ from . import (  # noqa: F401
     apc,
     axisflying,
     brotherhobby,
+    caddx,
     cnhl,
     dalprop,
     diatone,
