@@ -90,8 +90,8 @@ def test_betaflight_adapter_names_boards_by_the_config_repository_layout():
     # another file in a board folder is no target file (this README entry is synthetic: the saved folder has none)
     readme = {**board[0], "name": "README.md", "path": "configs/SPBE/SPEEDYBEEF405V4/README.md", "download_url": BF_HEADER.replace("config.h", "README.md")}
     assert BETAFLIGHT.index_entries(json.dumps(board + [readme]), CONFIGS + "/SPBE/SPEEDYBEEF405V4") == filed
-    # not seeded yet: the unified-targets listing stays the one seed, and the note names the one-request listing of every header
-    assert BETAFLIGHT.seeds == (LISTING,) and CONFIG_TREE == "https://api.github.com/repos/betaflight/config/git/trees/master?recursive=1" and CONFIG_TREE in BETAFLIGHT.note
+    # seeded (SCR-045, test_betaflight_seed.py): the unified-targets listing, then the one-request listing of every header, which the note names
+    assert BETAFLIGHT.seeds == (LISTING, CONFIG_TREE) and CONFIG_TREE == "https://api.github.com/repos/betaflight/config/git/trees/master?recursive=1" and CONFIG_TREE in BETAFLIGHT.note
     assert "configs/<MFR>/<BOARD>/config.h" in BETAFLIGHT.note and "404" not in BETAFLIGHT.note
 
 

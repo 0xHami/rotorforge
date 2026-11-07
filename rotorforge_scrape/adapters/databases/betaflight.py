@@ -5,16 +5,18 @@
   or card-detect resources) or names as the blackbox device, never from a driver declaration (`#define USE_*`) or a bus setting alone; a
   baro the target turns off (`baro_hardware = NONE`) is not stated. The directory is listed once through the GitHub contents API
   (api.github.com, register terms `api_only`, 60 requests per hour unauthenticated; 433 entries on 2026-10-10) and each target file is
-  read from raw.githubusercontent.com. This is the seed.
+  read from raw.githubusercontent.com. This is the first seed.
 * config headers, github.com/betaflight/config (repository record of 2026-11-07: default branch master, GPL-3.0),
   `configs/<MFR>/<BOARD>/config.h` (Betaflight 4.5+): `#define MOTORn_PIN`, `UARTn_TX/RX_PIN`, `FC_TARGET_MCU`, `USE_GYRO_SPI_*` and the
-  devices' chip-select pins. Listed through the contents API on 2026-11-07: `configs` holds 145 folders named by manufacturer id (SPBE, HBRO,
-  MTKS ...), each holding one folder per board (SPBE: 16); a board folder holds the board's `config.h` (SPBE/SPEEDYBEEF405V4: that one
-  file, with its git blob id, size and raw `download_url`). A record at a header's raw URL is parsed with the header parser (the content
-  picks the parser, the path names the manufacturer and the board), and a board folder's contents listing files its `config.h` entry at
-  the `download_url`; directory entries are not target files. Not seeded: the contents API lists one folder per request, so the
-  repository takes 1 + 145 listings and one more per board, more than the 60 unauthenticated requests an hour; GitHub's recursive tree
-  listing returns every path in one request (`CONFIG_TREE`, not read yet; docs/TODO.md).
+  devices' chip-select pins. The second seed is GitHub's recursive tree listing of the default branch (`CONFIG_TREE`, SCR-045): every
+  path of the repository in one request, where the contents API lists one folder per request (1 + 145 listings and one more per board,
+  over the 60 unauthenticated requests an hour). The listing of 2026-11-07 (one request, not truncated) holds 1,437 entries: 145 folders
+  under `configs` named by manufacturer id (SPBE, HBRO, MTKS ...), 638 board folders, each with its `config.h`, and four other files in
+  board folders (ARKE/ARK_FPV/config.c, two config.mk, a linker script). Each `configs/<MFR>/<BOARD>/config.h` blob is filed at
+  `https://raw.githubusercontent.com/betaflight/config/master/<path>`; folders and other files file nothing. A board folder's name may
+  hold a hyphen (LMNR/LUXHDAIO-G4, the only one of the 638). A board folder's contents listing files its `config.h` entry at the
+  `download_url` the same way. A record at a header's raw URL is parsed with the header parser (the content picks the parser, the path
+  names the manufacturer and the board).
 
 Brand is the manufacturer id Betaflight publishes in the file, or the manufacturer folder a header sits in (HBRO, MTKS, SPBE ...), MPN the
 board name. Mapping the id to the maker's name needs Betaflight's own manufacturer table (not read yet; see the notes). Pins from a header
@@ -33,9 +35,10 @@ from ..base import SourceAdapter
 from .firmware_boards import BRAND_NOTE, FC_FIELDS
 
 LISTING = "https://api.github.com/repos/betaflight/unified-targets/contents/configs/default"
-CONFIG_TREE = "https://api.github.com/repos/betaflight/config/git/trees/master?recursive=1"  # GitHub's recursive tree listing of betaflight/config; not read, not a seed yet
+CONFIG_TREE = "https://api.github.com/repos/betaflight/config/git/trees/master?recursive=1"  # GitHub's recursive tree listing of betaflight/config: every path in one request
 _TARGET = re.compile(r"(?:^|/)([A-Z0-9]{2,4})-([A-Z0-9_]+)\.config(?:$|[?#])", re.I)
-_HEADER = re.compile(r"(?:^|/)configs/([A-Z0-9]{2,4})/([A-Z0-9_]+)/config\.h(?:$|[?#])", re.I)
+_HEADER = re.compile(r"(?:^|/)configs/([A-Z0-9]{2,4})/([A-Z0-9_-]+)/config\.h(?:$|[?#])", re.I)  # a board folder may hold a hyphen (LMNR/LUXHDAIO-G4)
+_TREES = re.compile(r"^https://api\.github\.com/repos/([^/?#]+)/([^/?#]+)/git/trees/([^/?#]+)(?:[?#]|$)")  # owner, repository, the branch listed
 _UNVERIFIED = (0, [], False)  # no resource lines or pin defines of that kind, no device of that kind wired or named in the file: a missing figure, not a zero
 
 
@@ -47,7 +50,8 @@ class BetaflightAdapter(SourceAdapter):
 
     def target_of(self, text: str | None) -> tuple[str, str] | None:
         """(manufacturer id, board name) from a target's file name or path: HBRO-KAKUTEH7.config → ('HBRO', 'KAKUTEH7');
-        configs/SPBE/SPEEDYBEEF405V4/config.h → ('SPBE', 'SPEEDYBEEF405V4'). A folder without its config.h is not a target."""
+        configs/SPBE/SPEEDYBEEF405V4/config.h → ('SPBE', 'SPEEDYBEEF405V4'); configs/LMNR/LUXHDAIO-G4/config.h → ('LMNR', 'LUXHDAIO-G4').
+        A folder without its config.h is not a target."""
         if text:
             m = _TARGET.search(text) or _HEADER.search(text)
             if m:
@@ -62,13 +66,22 @@ class BetaflightAdapter(SourceAdapter):
         return None
 
     def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
-        """A GitHub contents listing (a JSON array) → one record per target file at its raw download URL: a `<MFR>-<BOARD>.config` by its name,
-        a `config.h` by the manufacturer and board folders in its path. Anything else (a stray `.txt`, a file without extension, a README, a
-        directory such as a manufacturer or board folder of betaflight/config, an API error object) is left out."""
+        """A GitHub listing → one record per target file at its raw URL, named by `target_of`.
+
+        A contents listing (a JSON array) files each file entry at its `download_url`: a `<MFR>-<BOARD>.config` by its name, a `config.h`
+        by the manufacturer and board folders in its path. A recursive tree listing (a JSON object with a `tree` array, the `CONFIG_TREE`
+        seed) files each blob at `configs/<MFR>/<BOARD>/config.h` at `https://raw.githubusercontent.com/<owner>/<repo>/<branch>/<path>`,
+        with owner, repository and branch from the trees URL in `seed`; a tree listing read for a seed that is not a trees URL files nothing.
+        Anything else is left out: a directory (a manufacturer or board folder, any tree entry), another file (a stray `.txt`, a file
+        without extension, a README, a board folder's config.c, config.mk or linker script), a header outside that layout, an API error
+        object. Assumes the trees seed names a branch, which raw URLs take (a tree id would not serve), and that a listing GitHub marks
+        `truncated` lists only part of the tree, so it files the headers it holds."""
         try:
             data = json.loads(body)
         except ValueError:
             return []
+        if isinstance(data, dict) and isinstance(data.get("tree"), list):
+            return self._tree_entries(data["tree"], seed)
         if not isinstance(data, list):
             return []
         out = []
@@ -78,9 +91,32 @@ class BetaflightAdapter(SourceAdapter):
             url = e.get("download_url")
             t = self.target_of(e.get("name")) or (self.target_of(url) if url else None)
             if url and t and self.is_product_url(url):
-                title = f"{t[0]}/{t[1]}/config.h" if _HEADER.search(url) else f"{t[0]}-{t[1]}"
-                out.append((url, {"category": "flight_controller", "mpn": t[1], "manufacturer_id": t[0], "title": title}))
+                out.append((url, self._meta(t, header=bool(_HEADER.search(url)))))
         return out
+
+    def _tree_entries(self, tree: list, seed: str) -> list[tuple[str, dict]]:
+        """The `tree` array of a recursive tree listing → one record per `configs/<MFR>/<BOARD>/config.h` blob (the path from the
+        repository root) at its raw URL on the branch the trees seed lists; nothing when the seed is not a trees URL."""
+        m = _TREES.match(seed)
+        if not m:
+            return []
+        owner, repo, branch = m.groups()
+        out = []
+        for e in tree:
+            if not isinstance(e, dict) or e.get("type") != "blob" or not isinstance(e.get("path"), str) or not _HEADER.match(e["path"]):
+                continue
+            url = f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{e['path']}"
+            t = self.target_of(url)
+            if t and self.is_product_url(url):
+                out.append((url, self._meta(t, header=True)))
+        return out
+
+    @staticmethod
+    def _meta(t: tuple[str, str], header: bool) -> dict:
+        """The frontier meta of a target file, the same through every listing: category, the board name as MPN, the manufacturer id and
+        the title the file goes by (`SPBE/SPEEDYBEEF405V4/config.h` for a header, `HBRO-KAKUTEH7` for a unified target)."""
+        title = f"{t[0]}/{t[1]}/config.h" if header else f"{t[0]}-{t[1]}"
+        return {"category": "flight_controller", "mpn": t[1], "manufacturer_id": t[0], "title": title}
 
     def parse_specs(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None) -> CandidateRecord:
         """One target file in either layout → one candidate through the engine's parsers; the content picks the parser. Zero counts (no resource
@@ -122,9 +158,9 @@ class BetaflightAdapter(SourceAdapter):
 
 BETAFLIGHT = register(BetaflightAdapter(
     name="betaflight_targets", hosts=("raw.githubusercontent.com", "api.github.com"), publisher="Betaflight", kind="database",
-    publisher_class=PublisherClass.FIRMWARE_PROJECT, platform="custom", licence=Licence.COMMERCIAL_OK, route=AccessRoute.API, seeds=(LISTING,),
+    publisher_class=PublisherClass.FIRMWARE_PROJECT, platform="custom", licence=Licence.COMMERCIAL_OK, route=AccessRoute.API, seeds=(LISTING, CONFIG_TREE),
     product_url_patterns=(r"raw\.githubusercontent\.com/betaflight/unified-targets/[^?#]+/configs/default/[A-Za-z0-9_-]+\.config$",
-                          r"raw\.githubusercontent\.com/betaflight/config/[^?#]+/configs/[A-Za-z0-9]{2,4}/[A-Za-z0-9_]+/config\.h$"),
-    status="built", note="GPL-3.0 target files; the unified-targets directory listed through the GitHub API (api_only, 60 req/h unauthenticated), files read raw; 433 targets at "
-                         "the live pass 2026-10-10. betaflight/config headers (configs/<MFR>/<BOARD>/config.h; 145 manufacturer folders on 2026-11-07) are parsed when a "
-                         "record is one; not seeded until the one-request listing of every header is read: " + CONFIG_TREE))
+                          r"raw\.githubusercontent\.com/betaflight/config/[^?#]+/configs/[A-Za-z0-9]{2,4}/[A-Za-z0-9_-]+/config\.h$"),
+    status="built", note="GPL-3.0 target files, listed through the GitHub API (api_only, 60 req/h unauthenticated) and read raw, from two seeds: the unified-targets "
+                         "directory (433 targets at the live pass 2026-10-10) and betaflight/config's recursive tree listing, every path in one request (1,437 entries "
+                         "on 2026-11-07: 638 configs/<MFR>/<BOARD>/config.h headers under 145 manufacturer folders): " + CONFIG_TREE))
