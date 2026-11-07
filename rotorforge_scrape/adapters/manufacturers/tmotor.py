@@ -1,9 +1,10 @@
 """T-Motor (SCR-013, CAT-012): two hosts, one publisher.
 
-The store (store.tmotor.com) publishes the specification and test tables as HTML on product pages under
-`/categorys/product/<slug>.html` and `/product/<slug>.html`, listed on category pages (`/categorys/<slug>`); the engine's
-HTML parser reads them (verified on the U8II Pro KV100 page, 2026-10-10). Product titles are the part numbers T-Motor itself
-uses ("U8II Pro KV100", "NS17x5.8", "FLAME 60A 12S"), so the MPN is read from the title, never invented.
+The store (store.tmotor.com) publishes the specification and test tables as HTML on product pages `/product/<slug>.html`,
+listed on category pages (`/categorys/<slug>`) whose `<base href>` is the site root and whose product links are relative
+('product/<slug>.html'; discovery resolves them against the base, SCR-041); the engine's HTML parser reads them (verified on
+the U8II Pro KV100 page, 2026-10-10). Product titles are the part numbers T-Motor itself uses ("U8II Pro KV100", "NS17x5.8",
+"FLAME 60A 12S"), so the MPN is read from the title, never invented.
 
 The UAV site (uav-en.tmotor.com) is server-rendered PHPCMS: listing pages (`/Multirotor/Motors/<series>/`) link product
 pages `/<year>/<series>_<mmdd>/<n>.html` with the product name in the anchor's title. A product page's "Parameter" tab holds
@@ -13,7 +14,8 @@ pictures on en.tmotor.com: specification blocks, one test table per propeller, g
 `jobs.refresh_specs` fetches them through the same register and pacing, and `parse_specs` hands them to the engine with the
 gated transcriber (`rotorforge_scrape.gated.anthropic_api.transcribe`) when ANTHROPIC_API_KEY is set; otherwise the record
 is held with that reason. Tables read from pictures carry derivation extracted_image; the route opens only after its validation (CAT-012, docs/SOURCES.md).
-Terms silent on both hosts; no robots.txt on uav-en, en.tmotor.com's robots.txt bars only the CMS paths (register rows)."""
+Terms silent on both hosts; the store's robots.txt (ECShop's) bars CMS, search, goods.php and sort-order paths, uav-en has no
+robots.txt, en.tmotor.com's bars only the CMS paths (register rows)."""
 from __future__ import annotations
 
 import os
@@ -145,8 +147,9 @@ class TMotorUavAdapter(SourceAdapter):
 TMOTOR = register(TMotorAdapter(
     name="tmotor", hosts=("store.tmotor.com",), publisher="T-Motor", kind="manufacturer", publisher_class=PublisherClass.MANUFACTURER, platform="custom",
     licence=Licence.UNKNOWN, route=AccessRoute.HTTP, seeds=tuple(STORE + c for c in MULTIROTOR_CATEGORIES),
-    product_url_patterns=(r"store\.tmotor\.com/(?:categorys/)?product/[A-Za-z0-9_.-]+\.html", r"store\.tmotor\.com/goods\.php\?id=\d+"), brand="T-Motor", status="built",
-    note="terms silent, no robots.txt; HTML spec and test tables on the store pages (verified 2026-10-10); 20 multirotor category seeds, single-page categories"))
+    product_url_patterns=(r"store\.tmotor\.com/product/[A-Za-z0-9_.-]+\.html", r"store\.tmotor\.com/goods\.php\?id=\d+"), brand="T-Motor", status="built",
+    note="terms silent, robots allowed (CMS, search, goods.php and sort-order paths barred; read 2026-11-07); HTML spec and test tables on the store pages "
+         "(verified 2026-10-10); 20 multirotor category seeds, single-page categories, relative product links under <base href>"))
 
 TMOTOR_UAV = register(TMotorUavAdapter(
     name="tmotor_uav", hosts=("uav-en.tmotor.com",), file_hosts=("en.tmotor.com",), publisher="T-Motor", kind="manufacturer", publisher_class=PublisherClass.MANUFACTURER,

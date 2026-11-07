@@ -1,0 +1,708 @@
+{
+ "products": [
+  {
+   "id": 8201311289569,
+   "title": "KDE6815XF-SR Series Shaft Replacement Kit",
+   "handle": "kde6815xf-sr",
+   "body_html": "<ul data-mce-fragment=\"1\">\n<li data-mce-fragment=\"1\">Compatible with <strong data-mce-fragment=\"1\"><a data-mce-fragment=\"1\" href=\"https://www.kdedirect.com/collections/uas-multi-rotor-brushless-motors/products/kde6815xf-205\" target=\"_blank\" rel=\"noopener noreferrer\" data-mce-href=\"https://www.kdedirect.com/collections/uas-multi-rotor-brushless-motors/products/kde7215xf-135\">KDE6815XF-205</a></strong>\n</li>\n<li data-mce-fragment=\"1\">ф10 mm shaft diameter</li>\n<ul data-mce-fragment=\"1\">\n<li data-mce-fragment=\"1\">56.8 mm overall length</li>\n</ul>\n<li data-mce-fragment=\"1\">Shaft Retaining Collar (",
+   "published_at": "2024-01-04T09:34:57-08:00",
+   "created_at": "2024-01-04T09:34:57-08:00",
+   "updated_at": "2026-11-07T06:10:22-08:00",
+   "vendor": "KDE Direct",
+   "product_type": "Motor Shafts",
+   "tags": [],
+   "variants": [
+    {
+     "id": 44359665549537,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": "KDE6815SF-SR",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "33.00",
+     "grams": 40,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8201311289569,
+     "created_at": "2024-01-04T09:34:58-08:00",
+     "updated_at": "2026-11-07T06:10:22-08:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 41037016596705,
+     "created_at": "2024-01-04T09:44:01-08:00",
+     "position": 1,
+     "updated_at": "2024-01-04T09:44:21-08:00",
+     "product_id": 8201311289569,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6815XF-SR_Rendering_2048x2048_7bd520c7-cdd7-421a-93f4-887d8fc417d9.jpg?v=1704390261",
+     "width": 2000,
+     "height": 1500
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 7910453182689,
+   "title": "KDE13218XF-SR Series Shaft Replacement Kit",
+   "handle": "kde13218xf-sr-series-shaft-replacement-kit",
+   "body_html": "<ul>\n<li>Compatible with <strong><a rel=\"noopener noreferrer\" href=\"https://www.kdedirect.com/collections/uas-multi-rotor-brushless-motors/products/kde13218xf-105\" target=\"_blank\">KDE13218XF-105</a></strong>\n</li>\n<li>ф10 mm (ф15 mm internal) shaft diameter</li>\n<ul>\n<li>9.5 mm shaft extension</li>\n</ul>\n<li>Shaft Retaining Collar (AL6061-T6)</li>\n<li>All necessary installation hardware</li>\n</ul>",
+   "published_at": "2022-11-17T11:03:17-08:00",
+   "created_at": "2022-11-17T11:03:16-08:00",
+   "updated_at": "2026-11-07T06:10:22-08:00",
+   "vendor": "KDE Direct",
+   "product_type": "",
+   "tags": [],
+   "variants": [
+    {
+     "id": 43548136603873,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": "KDE13218XF-SR",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "80.00",
+     "grams": 50,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 7910453182689,
+     "created_at": "2022-11-17T11:03:16-08:00",
+     "updated_at": "2026-11-07T06:10:22-08:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 38840866668769,
+     "created_at": "2022-11-17T11:23:56-08:00",
+     "position": 1,
+     "updated_at": "2022-11-17T11:26:20-08:00",
+     "product_id": 7910453182689,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0496/8205/products/KDE13218XF-SR_Rendering2.png?v=1668713180",
+     "width": 2000,
+     "height": 1500
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1611974901806,
+   "title": "KDE2315XF-BRK Series Bearing Replacement Kit",
+   "handle": "kde2315xf-brk",
+   "body_html": "<ul>\n<li>Compatible with <strong><a href=\"https://www.kdedirect.com/collections/uas-multi-rotor-brushless-motors/products/kde2315xf-885\" rel=\"noopener noreferrer\" target=\"_blank\">KDE2315F-885</a>, <a href=\"https://www.kdedirect.com/collections/uas-multi-rotor-brushless-motors/products/kde2315xf-965\" rel=\"noopener noreferrer\" target=\"_blank\">KDE2315F-965</a>, <a href=\"https://www.kdedirect.com/collections/uas-multi-rotor-brushless-motors/products/kde2315xf-2050\" rel=\"noopener noreferrer\" target=\"_blank\">KDE2315F-2050</a></strong>\n</li>\n<li>One (1) MR104ZZ Radial Ball Bearing (<span>ф</span>4 mm",
+   "published_at": "2018-12-03T11:23:05-08:00",
+   "created_at": "2018-12-03T11:00:38-08:00",
+   "updated_at": "2026-11-07T06:10:22-08:00",
+   "vendor": "KDE Direct",
+   "product_type": "Replacements",
+   "tags": [],
+   "variants": [
+    {
+     "id": 14846855610414,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": "KDE2315XF-BRK",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "15.00",
+     "grams": 8,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 1611974901806,
+     "created_at": "2018-12-03T11:00:39-08:00",
+     "updated_at": "2026-11-07T06:10:22-08:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 5728222773294,
+     "created_at": "2018-12-03T11:12:20-08:00",
+     "position": 1,
+     "updated_at": "2018-12-03T11:13:29-08:00",
+     "product_id": 1611974901806,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0496/8205/products/KDE2315XF-BRK_Rendering.jpg?v=1543864409",
+     "width": 480,
+     "height": 360
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 7700674019553,
+   "title": "KDEXF-PA612-RH Series Propeller Adapter (RH)",
+   "handle": "kdexf-pa612-rh",
+   "body_html": "<ul>\n<li>Compatible with KDE2315XF series</li>\n<li>M6 x 12mm edition</li>\n<li>Right-hand (CCW) thread</li>\n<li>Use with CCW propeller for self-tightening</li>\n<li>Aluminum 7075-T6, CNC<br>\n</li>\n<li>Four (4) M3 x 0.5 x 5 mm Socket Head Cap Screws (Class 12.9)</li>\n<li style=\"font-weight: bold;\"><strong><a rel=\"noopener\" title=\"KDEXF-PA612 Geometry Dimensions Specs\" href=\"https://cdn.shopify.com/s/files/1/0496/8205/files/KDEXF-PA612-RH-LH.pdf?v=1733506690\" target=\"_blank\">KDEXF-PA612 Geometry Dimensions Specs (PDF)</a></strong></li>\n</ul>",
+   "published_at": "2022-06-01T11:47:31-07:00",
+   "created_at": "2022-06-01T11:29:23-07:00",
+   "updated_at": "2026-11-07T06:10:22-08:00",
+   "vendor": "KDE Direct",
+   "product_type": "Propeller Adapters",
+   "tags": [],
+   "variants": [
+    {
+     "id": 42874147799265,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": "KDEXF-PA612-RH",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "12.00",
+     "grams": 20,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 7700674019553,
+     "created_at": "2022-06-01T11:29:23-07:00",
+     "updated_at": "2026-11-07T06:10:22-08:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 37496038195425,
+     "created_at": "2022-06-01T11:42:27-07:00",
+     "position": 1,
+     "updated_at": "2022-06-01T11:44:20-07:00",
+     "product_id": 7700674019553,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0496/8205/products/KDEXF-PA59-RH_Rendering_2048x204_77f792b5-1fc4-424d-a671-a7cabba50183.jpg?v=1654109060",
+     "width": 2000,
+     "height": 1500
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1621502915,
+   "title": "KDE-DPAHL-ML Heavy-Lift Propeller Blade Adapter (ML), Dual-Edition for Multi-Rotor (UAS) Series",
+   "handle": "kde-dpahl-ml",
+   "body_html": "<p><strong>Compatible with the <a href=\"https://www.kdedirect.com/collections/uas-multi-rotor-brushless-motors/products/kde6213xf-185\" target=\"_blank\" rel=\"noopener noreferrer\">KDE6213XF</a> up to <a href=\"https://www.kdedirect.com/collections/uas-multi-rotor-brushless-motors/products/kde10218xf-105\" target=\"_blank\" rel=\"noopener noreferrer\">KDE10218XF</a> Brushless Motors.</strong></p>\n<p><b>Compatible with the </b><strong><a href=\"http://www.kdedirect.com/collections/multi-rotor-propeller-blades/products/kde-cf245-dp\" target=\"_blank\" rel=\"noopener noreferrer\">KDE-CF245-DP</a></strong><b> up ",
+   "published_at": "2023-03-21T08:26:16-07:00",
+   "created_at": "2015-07-14T10:44:50-07:00",
+   "updated_at": "2026-11-07T06:10:22-08:00",
+   "vendor": "KDE Direct",
+   "product_type": "Propeller Adapters",
+   "tags": [],
+   "variants": [
+    {
+     "id": 8642133699,
+     "title": "(1x) Single-Adapter",
+     "option1": "(1x) Single-Adapter",
+     "option2": null,
+     "option3": null,
+     "sku": "KDE-DPAHL-ML",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "30.00",
+     "grams": 50,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 1621502915,
+     "created_at": "2015-10-05T10:27:14-07:00",
+     "updated_at": "2026-11-07T06:10:22-08:00"
+    },
+    {
+     "id": 4802991875,
+     "title": "(2x) Dual-Adapters",
+     "option1": "(2x) Dual-Adapters",
+     "option2": null,
+     "option3": null,
+     "sku": "KDE-DPAHL-ML (Pair)",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "60.00",
+     "grams": 100,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 1621502915,
+     "created_at": "2015-07-14T10:44:50-07:00",
+     "updated_at": "2026-11-07T06:10:22-08:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 4169413001262,
+     "created_at": "2018-10-31T16:01:46-07:00",
+     "position": 1,
+     "updated_at": "2018-10-31T16:07:20-07:00",
+     "product_id": 1621502915,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0496/8205/products/KDE-DPA-ML_519d1b0c-00b4-4979-8341-a121133b47a7.jpg?v=1541027240",
+     "width": 600,
+     "height": 450
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "(1x) Single-Adapter",
+      "(2x) Dual-Adapters"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1497188433966,
+   "title": "KDE-TWHB25 Wiha Hex 2.5mm Blade",
+   "handle": "kde-twhb25",
+   "body_html": "<p><strong>Recommended Torque Wrench: <a href=\"https://www.kdedirect.com/products/kde-twwi\" title=\"Wiha Adjustable Torque Wrench - TorqueVario Handle Adjustable 1 - 5 ln. Lbs (15-80 in/oz)\" rel=\"noopener noreferrer\" target=\"_blank\">KDE-TWWI</a> Handle Adjustable 1 - 5 In. Lbs (15-80 in/oz)</strong></p>\n<p><strong>Out of stock</strong></p>\n<p>The Wiha Hex 2.5mm Blade is compatible with the <strong><a href=\"https://www.kdedirect.com/products/kde-twwi\" title=\"Wiha Adjustable Torque Wrench - TorqueVario Handle Adjustable 1 - 5 ln. Lbs (15-80 in/oz)\" rel=\"noopener noreferrer\" target=\"_blank\">KDE-TW",
+   "published_at": "2018-10-15T14:12:02-07:00",
+   "created_at": "2018-10-15T13:06:42-07:00",
+   "updated_at": "2026-11-07T06:10:22-08:00",
+   "vendor": "KDE Direct",
+   "product_type": "Torque Wrench",
+   "tags": [
+    "discontinued"
+   ],
+   "variants": [
+    {
+     "id": 13659989180462,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": "KDE-TWHB25",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": false,
+     "price": "10.00",
+     "grams": 45,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 1497188433966,
+     "created_at": "2018-10-15T13:06:42-07:00",
+     "updated_at": "2026-11-07T06:10:22-08:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 4137059549230,
+     "created_at": "2018-10-15T13:06:45-07:00",
+     "position": 1,
+     "updated_at": "2018-10-15T13:07:03-07:00",
+     "product_id": 1497188433966,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0496/8205/products/Wiha_hex_2.5mm_blade.jpg?v=1539634023",
+     "width": 1200,
+     "height": 1000
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 584658243,
+   "title": "KDE-DMA Device Manager Adapter for UAS Electronic Speed Controller (ESC) Series",
+   "handle": "kde-dma",
+   "body_html": "<p><strong>Only one DMA is needed for multiple ESCs</strong></p>\n<p><strong>F<span>or the latest Instruction Manual and Software Updates, click the \"Specifications\" tab above for more technical details and download links.</span></strong></p>\n<p>The KDE Direct Device Manager Adapter (KDE-DMA) provides the ability to update all <a title=\"KDE Direct UAS Electronic Speed Controller (ESC) Series\" href=\"https://www.kdedirect.com/collections/uas-multi-rotor-electronics\" target=\"_blank\"><strong>KDE Direct UAS Electronic Speed Controllers (ESC)</strong></a> XF series and HVC series ESCs to the latest p",
+   "published_at": "2015-05-23T12:47:00-07:00",
+   "created_at": "2015-05-20T09:38:58-07:00",
+   "updated_at": "2026-11-07T06:10:22-08:00",
+   "vendor": "KDE Direct",
+   "product_type": "Electronic Speed Controllers",
+   "tags": [],
+   "variants": [
+    {
+     "id": 1655453891,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": "KDE-DMA",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "20.00",
+     "grams": 64,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 584658243,
+     "created_at": "2015-05-20T09:38:58-07:00",
+     "updated_at": "2026-11-07T06:10:22-08:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 17152377987,
+     "created_at": "2016-09-22T13:34:51-07:00",
+     "position": 1,
+     "updated_at": "2021-07-20T12:38:18-07:00",
+     "product_id": 584658243,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0496/8205/products/KDEXF-DMA_Rendering_111d6176-1a5d-4326-a82f-4c1189c115fa.JPG?v=1626809898",
+     "width": 2000,
+     "height": 1500
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1741285294126,
+   "title": "KDE-UBECUVC Battery Eliminator Circuit (UBEC) for Multi- and Single-Rotor (UAS) Series",
+   "handle": "kde-ubecuvc",
+   "body_html": "<p>The new UBEC UVC series is compatible with 4S LiPo - 14S LiHV power systems and allows for clean, voltage-regulated power for critical flight electronics and peripheral equipment (including 12V aerial photography and high-end UAS equipment). The KDE-UBECUVC is designed to eliminate the need for an external battery pack, and allows for simple adjustment of the regulated output voltage for direct compatibility to your electronics and power applications. Six (6) power-output ports are provided in addition to a high power output lead for peripheral equipment for applications requiring more powe",
+   "published_at": "2019-04-19T11:02:42-07:00",
+   "created_at": "2019-04-03T12:18:29-07:00",
+   "updated_at": "2026-11-07T06:10:22-08:00",
+   "vendor": "KDE Direct",
+   "product_type": "Electronic Speed Controllers",
+   "tags": [],
+   "variants": [
+    {
+     "id": 16156096954414,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": "KDE-UBECUVC",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "110.00",
+     "grams": 180,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 1741285294126,
+     "created_at": "2019-04-03T12:18:29-07:00",
+     "updated_at": "2026-11-07T06:10:22-08:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 6436633903150,
+     "created_at": "2019-04-18T10:51:44-07:00",
+     "position": 1,
+     "updated_at": "2019-04-18T10:54:39-07:00",
+     "product_id": 1741285294126,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0496/8205/products/KDE-UBECUVC_Rendering.jpg?v=1555610079",
+     "width": 600,
+     "height": 450
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 6652436867,
+   "title": "KDE-UAS55HVC 55A+HV Electronic Speed Controller (ESC) for Electric Multi-Rotor (UAS) Series",
+   "handle": "kde-uas55hvc",
+   "body_html": "<p><strong>ESC Programming Device: <a href=\"https://www.kdedirect.com/collections/uas-multi-rotor-electronics/products/kdexf-dma\" target=\"_blank\">KDE Direct Device Manager Adapter</a></strong></p>\n<p><strong>The UAS HVC series is compatible with 3S LiPo - 12S LiHV power systems - allowing for the next level of performance and efficiency for your UAS and Multi-Rotor applications.</strong></p>\n<p><span>The UAS HVC series brings to life the next-generation of technology for UAS and Multi-Rotor operation; including an all-Aluminum 6061-T6 case for cool-running temperatures and rugged-construction,",
+   "published_at": "2016-05-23T15:17:00-07:00",
+   "created_at": "2016-05-19T10:13:36-07:00",
+   "updated_at": "2026-11-07T06:10:22-08:00",
+   "vendor": "KDE Direct",
+   "product_type": "",
+   "tags": [],
+   "variants": [
+    {
+     "id": 20338849667,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": "KDE-UAS55HVC",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "180.00",
+     "grams": 210,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 6652436867,
+     "created_at": "2016-05-19T10:13:37-07:00",
+     "updated_at": "2026-11-07T06:10:22-08:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 6648280645678,
+     "created_at": "2019-05-28T14:26:36-07:00",
+     "position": 1,
+     "updated_at": "2019-07-09T09:22:38-07:00",
+     "product_id": 6652436867,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0496/8205/products/KDE-UAS55HVC_Final.jpg?v=1562689358",
+     "width": 600,
+     "height": 450
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 506157400110,
+   "title": "KDE-UAS85UVC 85A+UHV Electronic Speed Controller (ESC) for Multi-Rotor (UAS) Series",
+   "handle": "kde-uas85uvc",
+   "body_html": "<p><strong>ESC Programming Software: <a title=\"KDE Direct UAS Device Manager Software\" href=\"https://www.kdedirect.com/collections/uas-multi-rotor-electronics/products/kde-dms\" target=\"_blank\">KDE Direct Device Manager Software</a></strong></p>\n<p><strong>The UAS UVC series is compatible with 4S LiPo - 14S LiHV power systems and allows for the next level of performance and efficiency for your UAS and Multi-Rotor applications.</strong></p>\n<p><span>The UAS UVC series brings to life the newest-generation of technology and includes an all-Aluminum 6061-T6 case for cool-running temperatures and ru",
+   "published_at": "2017-06-07T15:24:20-07:00",
+   "created_at": "2018-02-13T14:18:33-08:00",
+   "updated_at": "2026-11-07T06:10:22-08:00",
+   "vendor": "KDE Direct",
+   "product_type": "Electronic Speed Controllers",
+   "tags": [],
+   "variants": [
+    {
+     "id": 6891716149294,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": "KDE-UAS85UVC",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "345.00",
+     "grams": 324,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 506157400110,
+     "created_at": "2018-02-13T14:18:33-08:00",
+     "updated_at": "2026-11-07T06:10:22-08:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 28098231894199,
+     "created_at": "2021-03-08T16:11:00-08:00",
+     "position": 1,
+     "updated_at": "2021-03-08T16:11:57-08:00",
+     "product_id": 506157400110,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0496/8205/products/KDE_Direct_UAS_85A_UVC_ESC_rendering_2.jpg?v=1615248717",
+     "width": 600,
+     "height": 450
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 369566215,
+   "title": "KDE7215XF-135 Brushless Motor for Heavy-Lift Electric Multi-Rotor (UAS) Series",
+   "handle": "kde7215xf-135",
+   "body_html": "<p><strong>Designed in the USA, manufactured in China.</strong></p>\n<p><strong>Recommended ESC: <a href=\"https://www.kdedirect.com/collections/uas-multi-rotor-electronics/products/kdexf-uas95hvc\" title=\"KDE DIRECT 95A+HV ELECTRONIC SPEED CONTROLLER (ESC) FOR ELECTRIC MULTI-ROTOR (UAS) SERIES\" rel=\"noopener noreferrer\" target=\"_blank\">KDE Direct UAS 95A+ HVC Multi-Rotor Series</a></strong><br><strong>Alternate ESC:<span> </span><a href=\"https://www.kdedirect.com/collections/uas-multi-rotor-electronics/products/kde-uas125uvc-he\" title=\"KDE DIRECT 125A+UHV HE ELECTRONIC SPEED CONTROLLER (ESC) FOR",
+   "published_at": "2014-09-28T13:19:00-07:00",
+   "created_at": "2014-09-28T13:24:46-07:00",
+   "updated_at": "2026-11-07T06:10:22-08:00",
+   "vendor": "KDE Direct",
+   "product_type": "Brushless Motors",
+   "tags": [],
+   "variants": [
+    {
+     "id": 866798207,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": "KDE7215XF-135",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "440.00",
+     "grams": 950,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 369566215,
+     "created_at": "2014-09-28T13:24:46-07:00",
+     "updated_at": "2026-11-07T06:10:22-08:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 17152178243,
+     "created_at": "2016-09-22T13:29:30-07:00",
+     "position": 1,
+     "updated_at": "2021-07-26T12:49:22-07:00",
+     "product_id": 369566215,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0496/8205/products/KDE7215XF-135_Rendering_698757e5-bd32-46c8-bcda-3465e7b63297.JPG?v=1627328962",
+     "width": 2000,
+     "height": 1500
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 3967518787,
+   "title": "KDE-CF125-DP Propeller Blades, 12.5\" x 4.3, Dual-Edition Series (CW/CCW Pair)",
+   "handle": "kde-cf125-dp",
+   "body_html": "<p><strong><b>All future production of KDE-CF125-DP will have increased propeller screw size from M3 to M4.</b></strong></p>\n<p><strong>Compatible with the <a rel=\"noopener\" title=\"PROPELLER BLADE ADAPTER (ML), DUAL-EDITION FOR MULTI-ROTOR (UAS) SERIES\" href=\"https://www.kdedirect.com/collections/multi-rotor-propeller-blade-adapters/products/kde-dpa-ml-m4\" target=\"_blank\">KDE-DPA-ML-M4</a></strong><b> Dual-Propeller Blade Adapter (ML) Series.</b></p>\n<p>The new KDE Direct Carbon-Fiber Propeller Blades are <span>constructed of true carbon-fiber 3K materials - same as we supply to our military-c",
+   "published_at": "2015-11-24T14:50:00-08:00",
+   "created_at": "2015-11-23T14:58:10-08:00",
+   "updated_at": "2026-11-07T06:10:22-08:00",
+   "vendor": "KDE Direct",
+   "product_type": "Propellers",
+   "tags": [
+    "discontinued"
+   ],
+   "variants": [
+    {
+     "id": 11413660931,
+     "title": "KDE-CF125-DP",
+     "option1": "KDE-CF125-DP",
+     "option2": null,
+     "option3": null,
+     "sku": "KDE-CF125-DP",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "95.00",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 3967518787,
+     "created_at": "2015-11-23T14:58:10-08:00",
+     "updated_at": "2026-11-07T06:10:22-08:00"
+    },
+    {
+     "id": 11413660995,
+     "title": "KDE-CF125-DP & 2x KDE-DPA-ML",
+     "option1": "KDE-CF125-DP & 2x KDE-DPA-ML",
+     "option2": null,
+     "option3": null,
+     "sku": "KDE-CF125-DP (w/ 2x KDE-DPA-ML)",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "141.00",
+     "grams": 116,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 3967518787,
+     "created_at": "2015-11-23T14:58:10-08:00",
+     "updated_at": "2026-11-07T06:10:22-08:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 17153240963,
+     "created_at": "2016-09-22T13:58:43-07:00",
+     "position": 1,
+     "updated_at": "2021-07-22T01:39:41-07:00",
+     "product_id": 3967518787,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0496/8205/products/KDE-CF125-DP_Rendering_03f3ca02-701c-407a-8dd5-af22539f8dc6.JPG?v=1626943181",
+     "width": 2000,
+     "height": 1500
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "KDE-CF125-DP",
+      "KDE-CF125-DP & 2x KDE-DPA-ML"
+     ]
+    }
+   ]
+  }
+ ]
+}

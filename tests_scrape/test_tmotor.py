@@ -18,7 +18,7 @@ from rotorforge_scrape.frontier import Frontier
 from .fakes import FakeSession, fixture_bytes, fixture_text, make_runtime
 
 CATEGORY = "https://store.tmotor.com/categorys/agricultural-uav-motor-p-type"
-PRODUCT = "https://store.tmotor.com/categorys/product/P60-pin-kv170-p-type.html"
+PRODUCT = "https://store.tmotor.com/product/P60-pin-kv170-p-type.html"
 UAV_LIST = "https://uav-en.tmotor.com/Multirotor/Motors/navigato/"
 UAV_PRODUCT = "https://uav-en.tmotor.com/2018/navigato_0402/41.html"
 NOW = datetime(2026, 11, 7, 23, 0, tzinfo=UTC)

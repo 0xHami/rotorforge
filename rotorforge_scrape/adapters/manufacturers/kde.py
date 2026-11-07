@@ -1,6 +1,13 @@
 """KDE Direct (SCR-013, reference adapter): a Shopify site, so discovery is `products.json` (structured, complete), product pages
 carry the specification tables the engine's HTML parser reads, and datasheet PDFs live on cdn.shopify.com (linked files,
-SCR-018). Terms silent, robots allowed, confirmation e-mail pending (docs/SOURCES.md)."""
+SCR-018). Terms silent, robots allowed, confirmation e-mail pending (docs/SOURCES.md).
+
+The category comes from KDE's own words: the title first where it names an accessory or a part other than the product type
+says (KDE files its programming adapter and its UBECs under 'Electronic Speed Controllers'), then the store's product type,
+matched whole. The accessory types ('Motor Shafts', 'Propeller Adapters', 'Replacements', 'Torque Wrench', 'Bullet Connectors',
+'KDECAN Bus Wires') and any type not in the map name no catalogue part, so those records are held for a human: a keyword in
+the type or title is no evidence ('Motor Shafts' is not a motor, a hex 'Blade' is not a propeller). Only an empty product type
+falls back to the keyword rule over title and URL."""
 from __future__ import annotations
 
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
@@ -13,15 +20,22 @@ PRODUCT_TYPE_TO_CATEGORY = {
     "electronic speed controllers": "esc", "esc": "esc", "escs": "esc", "uas electronic speed controllers": "esc",
     "propeller blades": "propeller", "propellers": "propeller", "props": "propeller",
 }
+# phrases in KDE's titles that decide the category whatever the product type says (None: an accessory, no catalogue part);
+# 'adapter' covers the Device Manager Adapter, the Propeller Adapters and the Propeller Blade Adapters
+TITLE_CATEGORY: tuple[tuple[str, str | None], ...] = (
+    ("battery eliminator circuit", "regulator"), ("adapter", None), ("replacement kit", None), ("hex blade", None),
+)
 
 
 class KDEAdapter(SourceAdapter):
     def category_of(self, url=None, product_type=None, title=None, tags=()):
-        if product_type:
-            key = product_type.strip().lower()
-            for k, v in PRODUCT_TYPE_TO_CATEGORY.items():
-                if k in key:
-                    return v
+        t = (title or "").lower()
+        for phrase, cat in TITLE_CATEGORY:
+            if phrase in t:
+                return cat
+        key = (product_type or "").strip().lower()
+        if key:
+            return PRODUCT_TYPE_TO_CATEGORY.get(key)
         return super().category_of(url, product_type, title, tags)
 
 
