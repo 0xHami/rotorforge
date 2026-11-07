@@ -20,6 +20,13 @@ class Blocked(RuntimeError):
     """The page is a challenge, a CAPTCHA, an access-denied interstitial or an empty shell: stop the host, keep the screenshot."""
 
 
+EMPTY_SHELL = "empty shell (JavaScript-only page)"
+
+
+class EmptyShell(Blocked):
+    """The body carries script and no visible text: this one page needs the browser route. The host is not stopped for it."""
+
+
 # markers that mean a block wherever they appear (challenge-platform scripts, bot-management vendors' challenge pages)
 STRONG_MARKERS: tuple[tuple[str, str], ...] = (
     ("cf-challenge-running", "challenge interstitial"),
@@ -81,7 +88,7 @@ def detect_block(status: int | None, title: str | None, html: str | None) -> str
                 if marker in low:
                     return reason
             if words < 15 and "<script" in low:
-                return "empty shell (JavaScript-only page)"
+                return EMPTY_SHELL
     return None
 
 

@@ -200,3 +200,17 @@ def test_refresh_specs_uses_the_browser_route_for_javascript_pages(tmp_path):
 def test_window_and_settings_are_reported(tmp_path):
     s = settings_for(tmp_path)
     assert s.in_window(datetime(2026, 10, 10, 23, 0)) and not s.in_window(datetime(2026, 10, 10, 12, 0))
+
+
+def test_refresh_specs_continues_past_an_empty_shell_page(tmp_path):
+    """A JavaScript-only page is marked for the browser route and kept as evidence; the host is not stopped and the next page is fetched."""
+    sess = kde_session()
+    sess.add(KDE_PRODUCT, 200, "<html><head><script>app()</script></head><body><div id=app></div></body></html>")
+    rt = make_runtime(tmp_path, sess, NOW)
+    jobs.discover("kde", rt=rt)
+    rep = jobs.refresh_specs("kde", rt=rt)
+    assert rep["blocked"] == 1 and "empty shell" in rep["errors"][0]
+    fr = Frontier(rt.settings.frontier_dir, "kde")
+    assert fr.records[KDE_PRODUCT].status == "blocked"
+    assert any("kdecan" in u for u in sess.urls()), "the run must go on to the next page"
+    assert not rt.fetcher.pacer.state("www.kdedirect.com").blocked

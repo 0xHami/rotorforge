@@ -364,3 +364,28 @@ def test_linked_images_with_cdn_query_strings_are_found():
     found = discovery.linked_files(html, "https://shop.iflight.com/p")
     assert "https://cdn.iflight.com/oss/thrust.png?x-oss-process=image/format,webp" in found and "https://shop.iflight.com/img/plain.jpg" in found
     assert "https://shop.iflight.com/files/sheet.pdf?v=3" in found and not any("not-an-image" in u for u in found)
+
+
+def test_http_fetch_judges_the_whole_body_not_a_prefix(tmp_path):
+    """A Shopify page opens with tens of kilobytes of inline script before its first visible word: the empty-shell rule must read
+    the whole body, or a normal product page is called a block (KDE, 2026-11-07)."""
+    sess = FakeSession()
+    body = "<!doctype html><html><head><script>" + "x" * 30000 + "</script></head><body>" + " ".join(f"word{i}" for i in range(400)) + "</body></html>"
+    sess.add("https://www.kdedirect.com/products/kde-cf125-dp", 200, body)
+    f = _fetcher(tmp_path, sess, fixture_text("kdedirect.com", "robots.txt"))
+    r = f.fetch("https://www.kdedirect.com/products/kde-cf125-dp")
+    assert r.status == 200 and r.capture is not None and not f.pacer.state("www.kdedirect.com").blocked
+
+
+def test_http_empty_shell_marks_the_page_not_the_host(tmp_path):
+    """A page that is really a JavaScript shell is refused and kept as evidence, but the host is not stopped: the next page fetches."""
+    from rotorforge_scrape.browser import EmptyShell
+
+    sess = FakeSession()
+    sess.add("https://www.kdedirect.com/products/shell", 200, "<html><head><script>app()</script></head><body><div id=app></div></body></html>")
+    sess.add(KDE_PRODUCT, 200, fixture_text("kdedirect.com", "product_kde6213xf-108_excerpt.html"))
+    f = _fetcher(tmp_path, sess, fixture_text("kdedirect.com", "robots.txt"))
+    with pytest.raises(EmptyShell):
+        f.fetch("https://www.kdedirect.com/products/shell")
+    assert not f.pacer.state("www.kdedirect.com").blocked
+    assert f.fetch(KDE_PRODUCT).status == 200

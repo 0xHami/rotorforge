@@ -12,7 +12,7 @@ from rotorforge_engine.catalog.ingest.fetch import ingest_capture
 from rotorforge_engine.schema.provenance import Licence, PublisherClass
 
 from .access import AccessDenied, AccessRule, Register
-from .browser import Blocked, detect_block
+from .browser import EMPTY_SHELL, Blocked, EmptyShell, detect_block
 from .capture import Capture, CaptureStore
 from .pacing import Pacer
 from .robots import RobotsCache, host_of
@@ -97,11 +97,16 @@ class HttpFetcher:
         if status == 304:
             return FetchResult(url, status, b"", ctype, hdrs, None, True, elapsed, rule)
         content = r.content
-        reason = detect_block(status, None, content[:20000].decode("utf-8", "replace") if ctype and "html" in ctype else None)
+        # the whole body, never a prefix: a Shopify page opens with tens of kilobytes of inline script before its first visible word,
+        # and a prefix made the empty-shell rule call a normal product page a block (KDE, 2026-11-07)
+        reason = detect_block(status, None, content.decode("utf-8", "replace") if ctype and "html" in ctype else None)
         if reason:
+            evidence = self.store.save(url, content, ctype, status, {**hdrs, "x-rotorforge-blocked": reason}) if save and content else None  # the page is kept: a human reads it
+            where = f" (saved {evidence.path})" if evidence else ""
+            if reason == EMPTY_SHELL:
+                raise EmptyShell(f"{url}: {reason}{where}")  # one page that needs the browser; the host is not stopped
             self.pacer.block(host, reason)
-            evidence = self.store.save(url, content, ctype, status, {**hdrs, "x-rotorforge-blocked": reason}) if save and content else None  # the block page is kept: a human reads it
-            raise Blocked(f"{url}: {reason}" + (f" (saved {evidence.path})" if evidence else ""))
+            raise Blocked(f"{url}: {reason}{where}")
         if status >= 400:
             return FetchResult(url, status, content, ctype, hdrs, None, False, elapsed, rule)
         cap = self.store.save(url, content, ctype, status, hdrs) if save else None

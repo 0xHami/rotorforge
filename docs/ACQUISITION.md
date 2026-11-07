@@ -16,7 +16,7 @@ saved pages, never on the network.
 | Paid sources | fine and flagged: cost class on the register row and on every record's `Source.cost`; the status report lists them; a paid source without a row fails the run. |
 | robots.txt | honoured per RFC 9309 (longest match, `Allow` wins ties, `*` and `$`, `Crawl-delay`); an exception is the owner's `robots_override` on the row. |
 | Terms | `permits` and `silent`: read at the robots pacing inside the daily budget, nobody asked. `prohibits_automation`: API or paid route, or an owner override. `unknown`: no bulk fetch until read. `api_only`: the API. |
-| Blocks | 403, CAPTCHA or JavaScript challenge: stop the host, keep the body or a screenshot as evidence, mark `blocked`, report. No CAPTCHA services, no proxy pools. |
+| Blocks | 403, CAPTCHA or JavaScript challenge: stop the host, keep the body or a screenshot as evidence, mark `blocked`, report. No CAPTCHA services, no proxy pools. A page that is only a JavaScript shell marks that one record `blocked` for the browser route and the run goes on; the detector always reads the whole body. |
 | Verbatim | every fetched body under `catalog_data/raw/<host>/<sha256>.<ext>` with `index.jsonl` (url, sha, time, status, content type, caching headers, screenshot); parsers run on captures. |
 | Matching | identifier or brand + MPN with variant agreement only; ambiguity leaves a listing unattached and logged. |
 | Units | one unit unless the title or option text states a count; no per-category defaults. |

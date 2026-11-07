@@ -18,7 +18,7 @@ from .access import AccessDenied, Register
 from .adapters import REGISTRY, adapters, host_class_of
 from .adapters.base import SourceAdapter
 from .adapters.stores.shopify import ShopifyStore
-from .browser import Blocked, BrowserSession, make_browser
+from .browser import Blocked, BrowserSession, EmptyShell, make_browser
 from .capture import CaptureStore
 from .discovery import discover_sitemaps, file_urls, kind_for_url, linked_files, links
 from .frontier import Frontier
@@ -185,6 +185,11 @@ def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runti
                 res = browser_fetch(rt, rec.url, wait_for=a.wait_for)  # pages that need JavaScript: the UC session behind the same register, robots and pacing; files stay on HTTP
             else:
                 res = rt.fetcher.fetch(rec.url, etag=rec.etag, last_modified=rec.last_modified)
+        except EmptyShell as e:
+            fr.mark_blocked(rec.url, str(e))  # this page needs the browser route; the host is fine and the run goes on
+            out["blocked"] += 1
+            out["errors"].append(str(e))
+            continue
         except Blocked as e:
             fr.mark_blocked(rec.url, str(e))
             out["blocked"] += 1
