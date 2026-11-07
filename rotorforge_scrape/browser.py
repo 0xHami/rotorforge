@@ -30,7 +30,9 @@ class EmptyShell(Blocked):
 # markers that mean a block wherever they appear (challenge-platform scripts, bot-management vendors' challenge pages)
 STRONG_MARKERS: tuple[tuple[str, str], ...] = (
     ("cf-challenge-running", "challenge interstitial"),
-    ("/cdn-cgi/challenge-platform/", "challenge interstitial"),
+    # the challenge orchestrator lives under /h/; Cloudflare also injects a passive /cdn-cgi/challenge-platform/scripts/jsd/main.js
+    # into ordinary pages (APC's index carries it), so the bare prefix would call every Cloudflare-fronted page a challenge
+    ("/cdn-cgi/challenge-platform/h/", "challenge interstitial"),
     ("_cf_chl_opt", "challenge interstitial"),
     ("px-captcha", "CAPTCHA (bot management)"),
     ("captcha-delivery.com", "CAPTCHA (bot management)"),
@@ -121,6 +123,25 @@ def chrome_major_version(binary: str | None) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def devtools_close(address: str) -> bool:
+    """Send `Browser.close` to a Chrome listening at `address` (host:port) over its DevTools websocket; True when it answered.
+    Used when the driver is gone but the browser (a snap Chromium, which refuses signals) still holds the profile."""
+    import json
+    import urllib.request
+
+    try:
+        import websocket  # websocket-client, a selenium dependency
+
+        with urllib.request.urlopen(f"http://{address}/json/version", timeout=5) as r:
+            ws_url = json.load(r)["webSocketDebuggerUrl"]
+        ws = websocket.create_connection(ws_url, timeout=10)
+        ws.send(json.dumps({"id": 1, "method": "Browser.close"}))
+        ws.recv()
+        return True
+    except Exception:
+        return False
+
+
 class UCSession:
     """undetected-chromedriver on the configured Chrome/Chromium with the persistent profile. Lazy import: constructing it
     without the package installed or importable raises RuntimeError with the fallback order."""
@@ -179,6 +200,15 @@ class UCSession:
         return cap
 
     def close(self) -> None:
+        """Ask Chrome to exit over DevTools (`Browser.close`) before `quit()`: a snap-confined Chromium refuses the signal that
+        `quit()` falls back on, and would otherwise stay alive holding the profile lock so the next session cannot start. When
+        the driver itself is gone, the same command goes straight to the browser's DevTools socket."""
+        try:
+            self.driver.execute_cdp_cmd("Browser.close", {})
+        except Exception:
+            address = getattr(getattr(self.driver, "options", None), "debugger_address", None)
+            if address:
+                devtools_close(address)
         with contextlib.suppress(Exception):
             self.driver.quit()
 

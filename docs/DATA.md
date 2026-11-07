@@ -107,7 +107,7 @@ components}` files to `catalog_data/candidates/`.
 | `apc_dat.py` | APC PER3 files to ct0 and cp0 |
 | `firmware_targets.py` | Betaflight unified-target configs (outputs, pins, UARTs, gyro); ArduPilot and PX4 board indexes and pages |
 | `measured.py` | KRC thrust-stand CSV (throttle, thrust, current, voltage, rpm, temperature) as `measured_inhouse`, 3 % |
-| `image_table.py` | a table image through Claude via the Anthropic API (`ROTORFORGE_IMAGE_TABLE_MODEL`, default `claude-sonnet-5-5`) to JSON, derivation `extracted_image`; gated on `ANTHROPIC_API_KEY` |
+| `image_table.py` | a table or spec-block picture through Claude via the Anthropic API (`ROTORFORGE_IMAGE_TABLE_MODEL`, default `claude-sonnet-5-5`) to JSON: one table per propeller with the voltage per row, a spec block mapped through the normaliser; `ingest_capture(table_images=, transcriber=)` reads a page's pictures when its HTML holds no thrust table, derivation `extracted_image` on the tables and the fields read that way; without a transcriber the record is held (`is_held`); validated on T-Motor (docs/SOURCES.md) |
 | `normalise.py` | category-aware key synonyms, numbers, cell ranges, stator codes, mount patterns, prop sizes, dimensions, milliohm conversion |
 | `merge.py` | `merge_candidates`: per-field best provenance by publisher rank and derivation, thrust tables concatenated, conflicts flagged |
 | `migrate_contractor.py` | the contractor's JSON to unsourced candidates |

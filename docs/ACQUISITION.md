@@ -42,7 +42,7 @@ discovery.py   parse_sitemap (index, gzip), discover_sitemaps, file_urls, pagina
 platforms.py   detect (shopify | woocommerce | magento | docs | custom), shopify_products, woocommerce_products, jsonld, opengraph
 adapters/      SourceAdapter + REGISTRY: name, hosts, publisher, kind (pacing class), platform, route, seeds, product_url_patterns,
                brand, mpn_of, category_of, pager, parse_specs, status built | placeholder | gated, note
-  manufacturers/   kde, tmotor, apc, hqprop, cnhl, speedybee, iflight, emax (built); the placeholders of docs/SOURCES.md
+  manufacturers/   kde, tmotor, tmotor_uav (table pictures, `table_images` hook), apc, hqprop, cnhl, speedybee, iflight, emax (built); the placeholders of docs/SOURCES.md
   databases/       ardupilot, px4, betaflight (built); uiuc, mqtb (placeholders); ecalc (gated)
   stores/          shopify.py (ShopifyStore), kde_store (live); the gated and placeholder stores of docs/SOURCES.md; amazon, aliexpress (API routes)
 listings/      extract.py (JSON-LD, platform JSON, selectors, Open Graph), variants.py (units from text, variant fields),
@@ -115,7 +115,11 @@ is reported and the capture kept.
 `jobs.discover(source)` fills the frontier from the adapter's seeds; `jobs.refresh_specs(source)` takes due
 records through the HTTP fetcher or, for a `browser` route, the rendered DOM, calls `adapter.parse_specs`
 (`parse_many` for index pages), copies the row's terms, cost and robots onto the candidate's source and writes
-`catalog_data/candidates/<source>_<timestamp>.json`.
+`catalog_data/candidates/<source>_<timestamp>.json`. An adapter whose pages publish their tables as pictures
+defines `table_images(html, url)`: the pictures are fetched through the same fetcher (their host is one of the
+adapter's `file_hosts`, with its own register row), saved, and handed to `parse_specs(..., images=paths)`, which
+reads them through the gated transcriber (docs/SOURCES.md `anthropic_api`); with the gate closed the record is
+held and the run report says so (`held`, the reason).
 
 ## Listings
 
