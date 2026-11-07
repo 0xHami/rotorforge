@@ -8,7 +8,10 @@ here is identified the way the project identifies it (brand = the project, or th
 page slug or the board name) and says so in its notes. Attaching it to the maker's own record (Holybro docs, Matek docs) is
 the merge's job (CAT-018, SCR-026 aliases), never a guess here.
 
-Field policy. `board_page_facts` reads MCU, IMUs, UART and PWM counts from the usual phrasings. The generic key/value parser
+Field policy. `board_page_facts` reads MCU, IMUs, UART and PWM counts from the usual phrasings ("16- PWM servo outputs",
+"3 general purpose serial ports", an ArduPilot SERIALn -> UARTx list counted by its UART targets, "STM32H743" or the family
+"STM32H7" when that is all the page names; CAT-028); the phrase each count came from travels in `unmapped` (`uarts_from`,
+`motor_outputs_from`, `mcu_from`) ahead of everything else, so it lands in the record's notes. The generic key/value parser
 is trusted on these prose pages for mass and dimensions only ("Weight: 59.3g", "Dimensions: 84.8 * 44 * 12.4 mm"): on the
 real Pixhawk 6C page it also reads "Max input voltage: 6V ... 0V to 10V" as a cell range and "32 Bit" as a current, so the
 electrical fields wait for the maker's spec table. Every candidate notes what was read and what was left out.
@@ -52,6 +55,7 @@ def board_page_candidate(cap: RawCapture, html: str, *, firmware: str, publisher
     body, scoped = article(html, article_pattern)
     facts = board_page_facts(body)
     fields = {k: v for k, v in facts.items() if k in FC_FIELDS}
+    derived = {k: v for k, v in facts.items() if k.endswith("_from")}  # the phrase each count was read from (CAT-028)
     generic, unmapped, _tables = parse_component_page(body, "flight_controller", brand, mpn, name)
     for k in sorted(PROSE_PAGE_FIELDS):
         if k in generic and k not in fields:
@@ -62,9 +66,11 @@ def board_page_candidate(cap: RawCapture, html: str, *, firmware: str, publisher
     title = page_title(html)
     src = make_source(cap.url, publisher, PublisherClass.FIRMWARE_PROJECT, licence, title=title, retrieved_at=cap.fetched_at)
     rec = CandidateRecord(category="flight_controller", brand=brand, mpn=mpn, name=name or title or f"{brand} {mpn}", fields=fields, derivation=Derivation.PARSED_HTML,
-                          unmapped={k: v[:120] for k, v in unmapped.items()}, source=src, capture=cap)
-    rec.notes.append(f"{publisher} board page, {'article body' if scoped else 'whole page (article marker not found)'}: board_page_facts read "
-                     f"{', '.join(sorted(facts)) or 'nothing'}; key/value parser gave {', '.join(k for k in sorted(PROSE_PAGE_FIELDS) if k in generic) or 'no mass or dimensions'}")
+                          unmapped={**derived, **{k: v[:120] for k, v in unmapped.items()}}, source=src, capture=cap)
+    read = ", ".join(sorted(k for k in facts if not k.endswith("_from"))) or "nothing"
+    how = f" ({'; '.join(f'{k[:-5]} from {v!r}' for k, v in derived.items())})" if derived else ""
+    rec.notes.append(f"{publisher} board page, {'article body' if scoped else 'whole page (article marker not found)'}: board_page_facts read {read}{how}; "
+                     f"key/value parser gave {', '.join(k for k in sorted(PROSE_PAGE_FIELDS) if k in generic) or 'no mass or dimensions'}")
     if dropped:
         rec.notes.append(f"key/value parser also read {', '.join(dropped)} from prose: not trusted on a firmware project's page, left out (the maker's table decides)")
     rec.notes.append(f"firmware_support and offboard_capable: the board is on {publisher}'s supported list; every listed board takes MAVLink offboard commands (CAT-017)")

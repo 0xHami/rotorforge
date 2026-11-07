@@ -4,7 +4,8 @@ mapping, PWM outputs and sensors in prose. Discovery reads the index with the en
 files one `product` record per board page and the index itself as a list page; `parse_many` turns the index capture into one
 candidate per board (firmware support, offboard capable, section) and hands a board page to `parse_specs` (`board_page_facts`
 plus mass and dimensions from the key/value parser). Terms permit (CC BY-SA documentation), robots.txt allows everything
-(register row read 2026-10-10; live pass 2026-10-10: index 81 KB, 171 boards; Pixhawk 6C page gives 16 PWM outputs)."""
+(register row read 2026-10-10; live pass 2026-10-10: index 81 KB, 171 boards; the Pixhawk 6C page gives "16 PWM outputs", six
+UARTs from its SERIAL0..7 mapping list (the two USB entries are not UARTs) and the family "STM32H7 cpus" as the MCU; CAT-028)."""
 from __future__ import annotations
 
 import re
