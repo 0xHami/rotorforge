@@ -418,3 +418,12 @@ def test_http_empty_shell_marks_the_page_not_the_host(tmp_path):
         f.fetch("https://www.kdedirect.com/products/shell")
     assert not f.pacer.state("www.kdedirect.com").blocked
     assert f.fetch(KDE_PRODUCT).status == 200
+
+
+def test_cloudflare_passive_script_on_a_normal_page_is_not_a_block():
+    """Cloudflare injects /cdn-cgi/challenge-platform/scripts/jsd/main.js into ordinary pages (APC's performance-data index, 2026-11-07);
+    only the challenge orchestrator under /cdn-cgi/challenge-platform/h/ marks an interstitial."""
+    page = ("<html><head><title>Performance Data</title></head><body>" + " ".join(f"PER3_{i}x4.dat" for i in range(300))
+            + "<script>(function(){var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';})();</script></body></html>")
+    assert detect_block(200, None, page) is None
+    assert detect_block(200, None, CHALLENGE) == "challenge interstitial"

@@ -30,7 +30,9 @@ class EmptyShell(Blocked):
 # markers that mean a block wherever they appear (challenge-platform scripts, bot-management vendors' challenge pages)
 STRONG_MARKERS: tuple[tuple[str, str], ...] = (
     ("cf-challenge-running", "challenge interstitial"),
-    ("/cdn-cgi/challenge-platform/", "challenge interstitial"),
+    # the challenge orchestrator lives under /h/; Cloudflare also injects a passive /cdn-cgi/challenge-platform/scripts/jsd/main.js
+    # into ordinary pages (APC's index carries it), so the bare prefix would call every Cloudflare-fronted page a challenge
+    ("/cdn-cgi/challenge-platform/h/", "challenge interstitial"),
     ("_cf_chl_opt", "challenge interstitial"),
     ("px-captcha", "CAPTCHA (bot management)"),
     ("captcha-delivery.com", "CAPTCHA (bot management)"),
