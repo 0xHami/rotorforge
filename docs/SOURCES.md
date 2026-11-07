@@ -32,7 +32,7 @@ throttle; a picture of another propeller or voltage is a pairing error, listed a
 (CAT-012): seven uav-en pictures are saved under `catalog_data/raw/images/` but only the U8II Pro KV100 has a parsed table to
 compare against, and the run needs three or more pairs. The adapter hook is `table_images` (the pictures of a product page),
 fetched behind the page's register and pacing and read through `ingest_capture` with the gated transcriber; records carry
-derivation `extracted_image`. The owner's steps for each gate are the GAT items in docs/TODO.md.
+derivation `extracted_image`. A reparse of saved captures holds such a page rather than pay for its pictures again. The owner's steps for each gate are the GAT items in docs/TODO.md.
 
 ## Access and cost register (flagged and decided rows)
 

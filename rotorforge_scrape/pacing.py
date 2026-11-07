@@ -1,7 +1,8 @@
 """Politeness by construction (SCR-004): one request at a time per host, a jittered delay (never shorter than the host's
-Crawl-delay), exponential backoff on 429 / 503 then a 24 h pause, a daily page budget per host, and a block counter that
-stops a host for the day on 403 or a challenge page. The clock, the sleep and the random source are injected so tests run
-on a fake clock (docs/ACQUISITION.md)."""
+Crawl-delay), exponential backoff on 429 / 503 then a 24 h pause, a daily page budget per host, a block counter that
+stops a host for the day on 403 or a challenge page, and a count of requests in a row that got no response at all, which
+takes the host out of the rest of the run at `max_network_failures` (SCR-039). The clock, the sleep and the random source
+are injected so tests run on a fake clock (docs/ACQUISITION.md)."""
 from __future__ import annotations
 
 import random
@@ -43,11 +44,14 @@ class HostState:
     blocked: bool = False
     blocked_reason: str | None = None
     requests: int = 0
+    network_failures: int = 0  # consecutive requests that got no HTTP response after their retry (dropped, reset, timed out)
+    run_paused: str | None = None  # why the host sits out the rest of this run (network failures); None while it may be fetched
     lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def as_dict(self) -> dict:
         return {"host": self.host, "host_class": self.host_class, "requests": self.requests, "failures": self.failures, "paused_until": self.paused_until,
-                "budget_used_today": self.budget_used, "blocked": self.blocked, "blocked_reason": self.blocked_reason}
+                "budget_used_today": self.budget_used, "blocked": self.blocked, "blocked_reason": self.blocked_reason,
+                "network_failures": self.network_failures, "run_paused": self.run_paused}
 
 
 class Pacer:
@@ -77,13 +81,17 @@ class Pacer:
                 d = cd  # robots' Crawl-delay overrides when longer
         return d
 
-    def acquire(self, host: str) -> float:
-        """Wait for the host's turn; raises when it is blocked, paused or over budget. Returns the delay waited."""
+    def acquire(self, host: str, full_delay: bool = False) -> float:
+        """Wait for the host's turn; raises when it is blocked, paused or over budget. Returns the delay waited. `full_delay`
+        waits the whole delay from now instead of what is left of it since the last request: the retry after a request that
+        got no response is paced from the failure, not from the request that failed."""
         st = self.state(host)
         with st.lock:
             now = self.clock()
             if st.blocked:
                 raise HostBlocked(f"{host} is blocked for the day: {st.blocked_reason}; a human decides (docs/ACQUISITION.md)")
+            if st.run_paused:
+                raise HostPaused(f"{host} sits out the rest of this run: {st.run_paused}")
             if st.paused_until is not None and now < st.paused_until:
                 raise HostPaused(f"{host} is paused for {st.paused_until - now:.0f} s after repeated 429/503")
             today = self.today()
@@ -95,7 +103,7 @@ class Pacer:
             waited = 0.0
             if st.last_request_at is not None:
                 d = self.delay_for(st)
-                elapsed = now - st.last_request_at
+                elapsed = 0.0 if full_delay else now - st.last_request_at
                 if elapsed < d:
                     waited = d - elapsed
                     self.sleep(waited)
@@ -105,9 +113,10 @@ class Pacer:
             return waited
 
     def record(self, host: str, status: int | None) -> str:
-        """Account for a response: 'ok', 'backoff <s>', 'paused', or 'blocked'."""
+        """Account for a response: 'ok', 'backoff <s>', 'paused', or 'blocked'. Any response ends a run of network failures."""
         st = self.state(host)
         with st.lock:
+            st.network_failures = 0
             if status in (429, 503):
                 st.failures += 1
                 if st.failures > len(self.settings.backoff_s):
@@ -121,6 +130,19 @@ class Pacer:
                 return "blocked"
             st.failures = 0
             return "ok"
+
+    def network_failure(self, host: str, error: str) -> str | None:
+        """Account for a request that got no HTTP response after its retry (`error`: the exception's type and message). At
+        `settings.max_network_failures` in a row the host sits out the rest of this run: the reason is returned and every
+        later `acquire` refuses with it. None while the host may still be fetched."""
+        st = self.state(host)
+        with st.lock:
+            st.network_failures += 1
+            if st.network_failures >= self.settings.max_network_failures:
+                st.run_paused = (f"{st.network_failures} requests in a row got no response (SCRAPE_MAX_NETWORK_FAILURES="
+                                 f"{self.settings.max_network_failures}); the last: {error}")
+                return st.run_paused
+            return None
 
     def block(self, host: str, reason: str) -> None:
         st = self.state(host)

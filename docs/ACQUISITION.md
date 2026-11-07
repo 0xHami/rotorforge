@@ -27,31 +27,38 @@ saved pages, never on the network.
 ```
 settings.py    ScrapeSettings.from_env(): RAW_DIR, FRONTIER_DIR, LISTINGS_DIR, FX_DIR, CANDIDATES_DIR, STATUS_DIR, CATALOG_DIR,
                DATABASE_URL (hot parts), ACCESS_REGISTER, UC_PROFILE_DIR, CHROME_BINARY, UC_HEADLESS, SCRAPE_CONTACT,
-               SCRAPE_WINDOW (22-06), FX_SOURCE (ecb), SCRAPE_BUDGET_MANUFACTURER / _STORE / _DATABASE; delays, backoff, user agent
+               SCRAPE_WINDOW (22-06), FX_SOURCE (ecb), SCRAPE_BUDGET_MANUFACTURER / _STORE / _DATABASE,
+               SCRAPE_MAX_NETWORK_FAILURES (5); delays, backoff, user agent
 access.py      Register: the engine's register as the fetch run sees it: check(url), cost_flag, paid_rows, robots_override, require_row_for_paid
 robots.py      Robots (RFC 9309 matcher), RobotsCache (24 h, on disk under catalog_data/raw/<host>/robots.txt)
 pacing.py      Pacer: per-host lock, jittered delay never shorter than Crawl-delay, backoff 1 / 4 / 16 min then a 24 h pause,
-               daily budget per host class, block on 403 or challenge; injectable clock
-http.py        HttpFetcher: register, robots, pacing, conditional GET (ETag, If-Modified-Since), block detection, capture;
-               fetch_and_ingest (one URL to one candidate through the engine's parsers)
+               daily budget per host class, block on 403 or challenge, requests in a row without a response counted per host
+               and the host paused for the run at SCRAPE_MAX_NETWORK_FAILURES; injectable clock and sleep
+http.py        HttpFetcher: register, robots, pacing, conditional GET (ETag, If-Modified-Since), one retry when no response
+               comes back then NetworkError, block detection, capture; fetch_and_ingest (one URL to one candidate through the
+               engine's parsers)
 browser.py     UCSession (persistent profile, version from the binary), SeleniumBaseSession fallback, FakeBrowser, detect_block
 capture.py     CaptureStore (dedupe by sha256; as_raw_capture for the engine)
 frontier.py    Frontier: JSON lines per source; kinds sitemap | category | product | pdf | image | json | dat | database | listing | fx;
-               statuses discovered | fetched | blocked | gone; next_due from the cadence table; meta (title, type, handle, sku, category, mpn)
+               statuses discovered | fetched | blocked | gone; next_due from the cadence table or the failure backoff, which a
+               record waits out even before its first fetch; meta (title, type, handle, sku, category, mpn; on a linked
+               file the page's name for the part and `named_from`, the note of the page whose markup named it)
 discovery.py   parse_sitemap (index, gzip), discover_sitemaps, file_urls, paginate (browser pagination), links, linked_files,
                document_base (the `<base href>` relative links resolve against)
 platforms.py   detect (shopify | woocommerce | magento | docs | custom), shopify_products, woocommerce_products, jsonld, opengraph
 adapters/      SourceAdapter + REGISTRY: name, hosts, publisher, kind (pacing class), platform, route, seeds, product_url_patterns,
-               brand, mpn_of, category_of, pager, parse_specs, status built | placeholder | gated, note
+               brand, mpn_of, category_of, name_from_page, pager, parse_specs, status built | placeholder | gated, note
   manufacturers/   kde, tmotor, tmotor_uav (table pictures, `table_images` hook), apc, hqprop, cnhl, speedybee, iflight, emax (built); the placeholders of docs/SOURCES.md
   databases/       ardupilot, px4, betaflight (built); uiuc, mqtb (placeholders); ecalc (gated)
   stores/          shopify.py (ShopifyStore; `category_rule` for a manufacturer's own store), kde_store (live; names listings by the KDE
                    adapter's rule, so a listing agrees with its part); the gated and placeholder stores of docs/SOURCES.md; amazon, aliexpress (API routes)
 listings/      extract.py (JSON-LD, platform JSON, selectors, Open Graph), variants.py (units from text, variant fields),
                match.py, fx.py (ECB), shipping.py, writer.py (history, latest, stale, gone, unmatched, unpriced)
-jobs.py        runtime(), discover(source), refresh_specs(source), refresh_listings(store, dry_run, force), refresh_fx, hot_component_ids
+jobs.py        runtime(), discover(source), refresh_specs(source), reparse(source), refresh_listings(store, dry_run, force), refresh_fx,
+               hot_component_ids
 status.py      status() and render(): per source frontier, captures, due, blocked; candidates; listings; fx; paid sources; gated; refused hosts
-cli.py         python -m rotorforge_scrape.cli discover | specs | fetch | listings | fx | match | status | robots | sources | browser; --dry-run
+cli.py         python -m rotorforge_scrape.cli discover | specs | reparse | fetch | listings | fx | match | status | robots | sources |
+               browser; --dry-run
 gated/         ecalc (reader on the browser interface), anthropic_api (image tables), amazon (Keepa), aliexpress; status and steps commands
 ```
 
@@ -82,6 +89,7 @@ rows and a gated store's host must be refused (the registry consistency test).
 | Window on the KRC machine | 22:00 to 06:00 local | same | same |
 | Conditional GET | ETag / If-Modified-Since; an unchanged body is not re-parsed | same | same |
 | 429 / 503 | backoff 1, 4, 16 min, then pause the host 24 h | same | same |
+| No response (refused, dropped, reset, timed out) | one retry after the host's delay; then that record fails on the frontier backoff and the run goes on; `SCRAPE_MAX_NETWORK_FAILURES` (5) in a row pause the host for the rest of the run, named under `paused_hosts` | same | same |
 | 403 / CAPTCHA / challenge | stop the host, evidence saved, `blocked`, report; no retry that day | same | same |
 | User agent | `Rotorforge/<version> (+contact email; catalogue research)`; the browser's own under UC | same | same |
 
@@ -109,17 +117,30 @@ every child of their indexes; `&amp;` in a `<loc>` is the XML escape of `&`, so 
 only when none of them gave a sitemap, and after them. Relative links on index and product pages (`links`,
 `linked_files`) resolve against the document's first `<base href>`, itself resolved against the page URL, when that
 gives an http(s) URL, else against the page URL (T-Motor's category pages declare the site root and link
-`product/<slug>.html`). Category and MPN come from product type, title, URL slug or file name through the adapter;
-a record without both is held, never guessed. An accessory or a complete aircraft names no category (KDE's shaft
-and bearing kits, propeller adapters and programming adapter; SpeedyBee's drones, ducts, cables and spare arms), so
-its record is held. Linked files on a product page are filed with the parent's category and MPN so their fields
-land on the same component id.
+`product/<slug>.html`). A URL discovery could not read (a seed, a child sitemap, a `products.json` page) is
+reported with the reason: the type and message of the refusal, block or network error, or the HTTP status. A child
+sitemap that answers 404 or 410 is not an error.
+
+Category and MPN come from product type, title, URL slug or file name through the adapter. A fetched product page
+whose frontier entry lacks one is named from the page: `name_from_page` reads the JSON-LD Product (name, sku, mpn,
+brand, category), `og:title`, `<title>` and the first `<h1>` through the same `category_of` and `mpn_of`, fills
+only what the entry lacks, and the candidate's notes name the page field behind each value: the field from which
+the adapter's rule makes the value by itself (SpeedyBee's MPN comes from the URL slug, though the title holds the
+same words), or the fields the value needs, together. A JSON-LD brand that is not the adapter's `brand` holds the
+page with that reason. CNHL's pages carry the Shopify vendor as their brand: a product line ("Pizza Series"), the
+long company name ("ChinaHobbyLine") or a category as often as "CNHL", so a CNHL record is named by `products.json`
+or by a person. A record nothing names is held, never guessed. An accessory or a complete aircraft names no
+category (KDE's shaft and bearing kits, propeller adapters and programming adapter; SpeedyBee's drones, ducts,
+cables and spare arms), so its record is held. Linked files on a named product page are filed with the part's
+category and MPN so their fields land on the same component id; when the page's markup named the part, the file's
+candidate carries the same note with the page's URL. A held page files its links without a name.
 
 Cadence (`frontier.CADENCE_DAYS`): sitemaps weekly; category and index pages monthly; spec pages, PDFs, images and
 `.dat` monthly, re-parsed only when the content hash changes; bench databases quarterly; listings for parts in
 any saved build daily (`hot_component_ids` from the builds table), every other sourced part weekly; FX daily;
 captures kept forever. A 404 or 410 marks a record `gone`; a block stops the source for the run; a parse failure
-is reported and the capture kept.
+is reported and the capture kept. A record that failed (a refusal, another error status, no response) is due
+again 24 h times its failure count later, also before its first fetch, as in the `crawl_frontier` table.
 
 `jobs.discover(source)` fills the frontier from the adapter's seeds; `jobs.refresh_specs(source)` takes due
 records through the HTTP fetcher or, for a `browser` route, the rendered DOM, calls `adapter.parse_specs`
@@ -128,7 +149,20 @@ records through the HTTP fetcher or, for a `browser` route, the rendered DOM, ca
 defines `table_images(html, url)`: the pictures are fetched through the same fetcher (their host is one of the
 adapter's `file_hosts`, with its own register row), saved, and handed to `parse_specs(..., images=paths)`, which
 reads them through the gated transcriber (docs/SOURCES.md `anthropic_api`); with the gate closed the record is
-held and the run report says so (`held`, the reason).
+held and the run report says so (`held`, the reason). A request that gets no response fails that record and the
+run goes on; a host that fails `SCRAPE_MAX_NETWORK_FAILURES` times in a row sits out the rest of the run, its
+records stay due (`left_due`) and the report names it under `paused_hosts`. An exception in an adapter's
+`name_from_page` or `table_images` holds that record and is listed under `errors`. The frontier and the
+candidates read so far are saved however the run ends. `jobs.refresh_listings` keeps the listings of a store
+catalogue read in part, judges none of them stale and leaves the store's seed on the failure backoff.
+
+`jobs.reparse(source)` runs the adapter's parser again over the newest usable capture (never the evidence of a
+block) of every product, PDF, `.dat` and JSON record in the source's frontier, so a parser fix reaches the
+catalogue without a refetch. It names the parts as `refresh_specs` does, applies the register row as it stands,
+writes `<source>_<timestamp>_reparse.json`, makes no request and leaves the frontier unchanged. A page whose
+adapter names table pictures is held: each picture costs a paid transcription request, which only `refresh_specs`
+makes. `--dry-run` lists what would be parsed. It runs by hand after a parser fix (`cli reparse --source`,
+`scripts/jobs.py reparse`), never on a timer.
 
 ## Listings
 
@@ -155,7 +189,10 @@ show for two cycles is `stale` and leaves the best price; a 404 or 410 sets it o
 Chrome or Chromium installed (`CHROME_BINARY`); `UC_PROFILE_DIR` created by one headed `python -m
 rotorforge_scrape.cli browser` run where the operator logs in to the membership sources; the window set; the
 timers (docs/SERVICE.md) run `discover`, `specs`, `listings` and `fx`; `python -m rotorforge_scrape.cli status`
-before and after each night. On a block: read the evidence under `catalog_data/raw/<host>/`, decide API, paid
+before and after each night. Every job prints its report, never a traceback for a refusal, a block or a missing
+response. The CLI exits 2 when discovery could not read a URL, when `specs` met a block or when a host sat out the
+run, and 3 when nothing could run; `scripts/jobs.py` exits 1 when any report lists an error, so the timer shows
+as failed and the report is read. On a block: read the evidence under `catalog_data/raw/<host>/`, decide API, paid
 route or wait, record the decision on the register row, never retry blindly; a blocked frontier record stays
 blocked until a human clears it. Captures, frontier, candidates and listings live in `catalog_data/` and reach
 the server by rsync or `POST /api/ingest/candidates`.

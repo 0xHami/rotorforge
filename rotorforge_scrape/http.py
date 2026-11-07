@@ -1,11 +1,16 @@
 """Plain HTTP fetching (SCR-006): a `requests` session with the descriptive user agent, conditional GET (ETag / If-Modified-Since),
 the access register, robots and pacing in front of every request, and the capture store behind it. This is the network half
 that used to sit in the engine's `catalog/ingest/fetch.py`; the engine keeps only the parsers (`ingest_capture`) and the
-acquisition layer hands it captures. `fetch_and_ingest` is the one-URL path the ingest CLI used to offer."""
+acquisition layer hands it captures. `fetch_and_ingest` is the one-URL path the ingest CLI used to offer.
+
+A request that gets no response (refused, dropped, reset, timed out) is retried once after the host's pacing delay; a second
+failure raises `NetworkError` and the pacer counts it, so the caller fails that one record and goes on (SCR-039)."""
 from __future__ import annotations
 
+import functools
 import time
 from dataclasses import dataclass, field
+from typing import Any
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord
 from rotorforge_engine.catalog.ingest.fetch import ingest_capture
@@ -21,6 +26,42 @@ from .settings import ScrapeSettings
 
 class RobotsDisallowed(RuntimeError):
     pass
+
+
+class NetworkError(RuntimeError):
+    """No HTTP response after one retry: the connection was refused, dropped or reset, or the request timed out. One record
+    fails (the frontier retries it on its backoff) and the run goes on. `paused` is the reason when this failure took the host
+    out of the rest of the run (`ScrapeSettings.max_network_failures` in a row), else None."""
+
+    def __init__(self, message: str, url: str, host: str, paused: str | None = None) -> None:
+        super().__init__(message)
+        self.url, self.host, self.paused = url, host, paused
+
+
+@functools.cache
+def network_errors() -> tuple[type[BaseException], ...]:
+    """The exceptions that mean no HTTP response came back: requests' ConnectionError (refused, reset, aborted, TLS), Timeout
+    and ChunkedEncodingError, urllib3's ProtocolError, and the socket-level ConnectionError and TimeoutError a session that is
+    not `requests` may raise. Assumes nothing else: an HTTP status, even 5xx, is a response and goes through the pacer."""
+    found: list[type[BaseException]] = [ConnectionError, TimeoutError]
+    try:
+        import requests
+
+        found += [requests.exceptions.ConnectionError, requests.exceptions.Timeout, requests.exceptions.ChunkedEncodingError]
+    except ImportError:
+        pass
+    try:
+        import urllib3
+
+        found.append(urllib3.exceptions.ProtocolError)
+    except ImportError:
+        pass
+    return tuple(found)
+
+
+def describe(e: BaseException) -> str:
+    """'<type>: <message>', the way every report names an exception (SCR-039: never a bare 'not fetched')."""
+    return f"{type(e).__name__}: {e}"
 
 
 @dataclass
@@ -42,7 +83,8 @@ class FetchResult:
 
 class HttpFetcher:
     """`fetch(url)` goes through register → robots → pacing → GET → capture. `session` is any object with `get(url, headers=, timeout=)`
-    returning `status_code`, `content`, `headers` (a `requests.Session` in production, a fake in tests)."""
+    returning `status_code`, `content`, `headers` and raising one of `network_errors()` when no response comes back (a
+    `requests.Session` in production, a fake in tests)."""
 
     def __init__(self, settings: ScrapeSettings | None = None, store: CaptureStore | None = None, pacer: Pacer | None = None, robots: RobotsCache | None = None,
                  register: Register | None = None, session=None) -> None:
@@ -87,7 +129,7 @@ class HttpFetcher:
         if last_modified:
             headers["If-Modified-Since"] = last_modified
         t0 = time.monotonic()
-        r = self.session.get(url, headers=headers, timeout=self.settings.timeout_s)
+        r = self._get(url, host, headers, check)
         elapsed = time.monotonic() - t0
         status = int(r.status_code)
         hdrs = {k: v for k, v in dict(r.headers).items()}
@@ -111,6 +153,28 @@ class HttpFetcher:
             return FetchResult(url, status, content, ctype, hdrs, None, False, elapsed, rule)
         cap = self.store.save(url, content, ctype, status, hdrs) if save else None
         return FetchResult(url, status, content, ctype, hdrs, cap, False, elapsed, rule)
+
+    def _get(self, url: str, host: str, headers: dict[str, str], check: bool) -> Any:
+        """The GET with one retry when no response comes back. The retry is a request like any other: it waits the host's whole
+        pacing delay from the failure (never shorter than Crawl-delay; the pacer's injectable sleep) and counts against the
+        day's budget. A second failure is counted by the pacer for the host and raised as `NetworkError`."""
+        errors = network_errors()
+        try:
+            return self.session.get(url, headers=headers, timeout=self.settings.timeout_s)
+        except errors as e:
+            self.log.append({"url": url, "status": None, "action": "retry", "error": describe(e)})
+        if check:
+            self.pacer.acquire(host, full_delay=True)
+        else:  # an unchecked fetch skips robots and pacing, so the pause is the host class's delay alone
+            self.pacer.sleep(self.pacer.rng.uniform(*self.settings.delay_range(self.pacer.host_class_of(host))))
+        try:
+            return self.session.get(url, headers=headers, timeout=self.settings.timeout_s)
+        except errors as e:
+            error, cause = describe(e), e
+        paused = self.pacer.network_failure(host, error) if check else None
+        self.log.append({"url": url, "status": None, "action": "paused" if paused else "network error", "error": error})
+        tail = f"; {host} sits out the rest of this run: {paused}" if paused else ""
+        raise NetworkError(f"{url}: {error} (no response after one retry){tail}", url, host, paused) from cause
 
 
 def apply_rule(rec: CandidateRecord, rule: AccessRule | None) -> None:
