@@ -5,11 +5,13 @@
 
 Reads the archive the acquisition layer captured (`https://m-selig.ae.illinois.edu/props/download/UIUC-propDB.zip`, saved verbatim
 under `RAW_DIR/m-selig.ae.illinois.edu/<sha256>.zip`, the newest 200 row of that host's `index.jsonl`) as extracted under
-`RAW_DIR/m-selig.ae.illinois.edu/propDB/UIUC-propDB`. Before reading, every static data file and volume page in the extracted
-folder is compared byte for byte with its member in the captured zip; one difference stops the run. Then the engine's
-`uiuc_dat.static_records` (size from the name and the volume page, blade count where stated, ct0 / cp0 as the median over the
-points), `prop_validation.static_residual_report` (the fallback and the coefficient path against every published point, by
-diameter class) and `uiuc_dat.catalogue_readiness` (the records against the propeller's required fields and the sourced gate).
+`RAW_DIR/m-selig.ae.illinois.edu/propDB/UIUC-propDB`. Before reading, the captured zip is hashed: its sha256 and size must be
+the ones the capture row records, and the report states the values taken during the run. Then every static data file and
+volume page in the extracted folder is compared byte for byte with its member in the zip. A difference at either step stops
+the run. Then the engine's `uiuc_dat.static_records` (size from the name and the volume page, blade count where stated, ct0 /
+cp0 as the median over the points), `prop_validation.static_residual_report` (the fallback and the coefficient path against
+every published point, by diameter class) and `uiuc_dat.catalogue_readiness` (the records against the propeller's required
+fields and the sourced gate).
 Writes `catalog_data/reports/validation_uiuc_<date>.json`. Every record keeps its published points (rows: RPM, CT, CP, the
 numbers its file prints), so every number of the report can be computed again from the report alone
 (`tests/test_uiuc_sweep.py` does). Nothing here opens the network. This is a command line, so it prints.
@@ -18,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import sys
@@ -48,6 +51,31 @@ def newest_capture(raw_dir: Path) -> dict:
     return max(hits, key=lambda r: r["fetched_at"])
 
 
+def capture_file(raw_dir: Path, cap: dict) -> Path:
+    """The file a capture row names, in this RAW_DIR's host folder (the capture store saves `<host>/<sha256>.<ext>`), so a row
+    written under another RAW_DIR or on another machine still finds its file here."""
+    return raw_dir / HOST / Path(cap["path"]).name
+
+
+def hash_capture(path: Path, cap: dict) -> tuple[str, int]:
+    """The sha256 and size of the captured file, taken now from its bytes. The capture store recorded both in the row when it
+    saved the response. If the file's sha256, or its size where the row records one, differs from the row, the file changed
+    after the fetch and the run stops; so does a row whose file is not there. Returns the values taken, which the report states."""
+    if not path.is_file():
+        raise SystemExit(f"{path} is not in this RAW_DIR, though its capture row names it: fetch the archive again through the acquisition layer")
+    h = hashlib.sha256()
+    size = 0
+    with path.open("rb") as fh:
+        while chunk := fh.read(1 << 20):
+            h.update(chunk)
+            size += len(chunk)
+    sha = h.hexdigest()
+    if sha != cap.get("sha256") or cap.get("size") not in (None, size):
+        raise SystemExit(f"{path} is {size} bytes with sha256 {sha}, but its capture row records {cap.get('size')} bytes and sha256 {cap.get('sha256')}: "
+                         "the file changed after the fetch; fetch the archive again through the acquisition layer")
+    return sha, size
+
+
 def verify_against_zip(zip_path: Path, root: Path) -> int:
     """Every static data file and volume page under root equals its member of the captured zip; returns how many were compared."""
     checked = 0
@@ -65,11 +93,12 @@ def _round7(x: float | None) -> float | None:
     return None if x is None else round(x, 7)
 
 
-def build_report(root: Path, cap: dict, run_date: dt.date, verified: int) -> dict:
-    """The report of the extracted archive under root: the capture it came from (cap, a row of the host's capture index, and the
-    number of members verify_against_zip compared), the method, the policy values used, the summary blocks of
+def build_report(root: Path, cap: dict, sha256: str, size: int, run_date: dt.date, verified: int) -> dict:
+    """The report of the extracted archive under root. It holds the capture the archive came from: cap is a row of the host's
+    capture index; sha256 and size are what `hash_capture` took from the file during the run; verified is the number of members
+    `verify_against_zip` compared. It also holds the method, the policy values used, the summary blocks of
     `static_residual_report` and `catalogue_readiness`, every record with its published points and per-file results, and every
-    exclusion with its reason. Assumes root was verified against the capture first; reads files only."""
+    exclusion with its reason. Assumes the zip was hashed and root verified against it first; reads files only."""
     retrieved = dt.date.fromisoformat(cap["fetched_at"][:10])
     pol = Policy()
     records, excluded = static_records(root)
@@ -87,7 +116,7 @@ def build_report(root: Path, cap: dict, run_date: dt.date, verified: int) -> dic
     return {
         "item": "PHY-010",
         "run_at": run_date.isoformat(),
-        "source": {"url": ARCHIVE_URL, "sha256": cap["sha256"], "bytes": cap.get("size"), "last_modified": headers.get("last-modified"), "retrieved": retrieved.isoformat(),
+        "source": {"url": ARCHIVE_URL, "sha256": sha256, "bytes": size, "last_modified": headers.get("last-modified"), "retrieved": retrieved.isoformat(),
                    "fetched_at": cap["fetched_at"], "capture": f"catalog_data/raw/{HOST}/{Path(cap['path']).name}", "extracted": f"catalog_data/raw/{HOST}/propDB/{MEMBER_ROOT}",
                    "verified_members": verified, "publisher": "UIUC Applied Aerodynamics Group", "publisher_class": "professional_database",
                    "citation": citation(retrieved), "terms": "silent: the index page carries a copyright line and a citation request, no terms of use (register row read 2026-10-10); "
@@ -130,8 +159,9 @@ def dumps(report: dict) -> str:
 
 
 def main(argv: list[str]) -> int:
-    """Verify the extracted archive against the newest capture under RAW_DIR, build the report, check that it reads back as
-    written, save it and print the per-class summary. Exits with the reason when there is no capture or a file differs."""
+    """Hash the newest capture under RAW_DIR against its capture row, verify the extracted archive against it, build the
+    report, check that it reads back as written, save it and print the per-class summary. Exits with the reason, writing
+    nothing, when there is no capture, the captured file is not the one its row records, or an extracted file differs."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     raw = Path(os.environ.get("RAW_DIR") or ROOT / "catalog_data" / "raw")
     ap.add_argument("--root", type=Path, default=raw / HOST / "propDB" / MEMBER_ROOT, help="the extracted archive's UIUC-propDB folder")
@@ -139,15 +169,17 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--out", type=Path, default=None, help="the report file (default: catalog_data/reports/validation_uiuc_<date>.json)")
     a = ap.parse_args(argv)
     cap = newest_capture(raw)
-    verified = verify_against_zip(Path(cap["path"]), a.root)
+    zip_path = capture_file(raw, cap)
+    sha256, size = hash_capture(zip_path, cap)
+    verified = verify_against_zip(zip_path, a.root)
     run_date = a.date or dt.date.fromisoformat(cap["fetched_at"][:10])
-    report = build_report(a.root, cap, run_date, verified)
+    report = build_report(a.root, cap, sha256, size, run_date, verified)
     out = a.out or ROOT / "catalog_data" / "reports" / f"validation_uiuc_{run_date.isoformat()}.json"
     text = dumps(report)
     if json.loads(text) != report:
         raise SystemExit("the report does not read back as written")
     out.write_text(text)
-    print(f"{out}: {report['files']['used']} of {report['files']['static']} static files, {verified} members verified against {cap['sha256'][:16]}")
+    print(f"{out}: {report['files']['used']} of {report['files']['static']} static files, {verified} members verified against {sha256[:16]}")
     for name, c in report["classes"].items():
         fm = c["fm_measured"] or {}
         print(f"  {name:>15}: {c['files']:3d} files, fm median {fm.get('median')}, fallback median {c['fallback']['median']}, coefficient p10..p90 "

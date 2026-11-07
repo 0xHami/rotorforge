@@ -9,20 +9,27 @@ ct0 and cp0) against every published point, by diameter class. The subset's repo
 
 The saved report of the whole archive (catalog_data/reports/validation_uiuc_2026-11-07.json) names the capture the README
 names, with the sha256 pinned here. Every number in it is computed again from its own 262 records, whose points (rows) are the
-published ones: by the engine's report code for every block, and by the formulas alone for the headline numbers. Its results
-are pinned. Where the capture itself is at hand (RAW_DIR, a KRC machine), the saved records, the data files and the page
-excerpts are checked against the zip."""
+published ones: by the engine's report code for every block, and by the formulas alone for the headline numbers. Every record's
+size, blade count, propeller, key and run, and where each came from, are computed again from its file name and its page lines
+by the code that read the archive. Its results are pinned, and every value is held by the sha256 of its block, the file being
+the script's own serialisation of them. Where the capture itself is at hand (RAW_DIR, a KRC machine), the script rebuilds
+the saved report byte for byte from the zip, and the data files and the page excerpts are checked against it. The script itself
+is run on a zip of the saved subset, and it stops when the zip is not the one its capture row records."""
 from __future__ import annotations
 
 import hashlib
+import importlib.util
+import io
 import json
 import math
 import os
 import re
+import shutil
 import zipfile
 from datetime import date
 from pathlib import Path
 from statistics import median
+from types import ModuleType
 
 import numpy as np
 import pytest
@@ -54,6 +61,8 @@ from rotorforge_engine.physics.validation import fm_for
 REPO = Path(__file__).resolve().parents[1]
 FIX = Path(__file__).parent / "fixtures" / "ingest" / "uiuc"
 REPORT = REPO / "catalog_data" / "reports" / "validation_uiuc_2026-11-07.json"
+SCRIPT = REPO / "scripts" / "uiuc_sweep.py"
+HOST = "m-selig.ae.illinois.edu"
 SQRT_2_PI = math.sqrt(2.0 / math.pi)
 ARCHIVE_SHA256 = "089b66db10391b9a3ad53aac1b95fa63d24bb7130f0dc1e6a4e7d971c5645995"  # the capture of 2026-11-07 that the README names
 EXCERPT_LINES = {1: (78, 935), 2: (79, 614), 3: (64, 375), 4: (45, 221)}  # volume: (lines of the excerpt, lines of the whole page), as the README states
@@ -68,15 +77,65 @@ def subset() -> tuple[list[dict], list[dict]]:
     return static_records(FIX)
 
 
+@pytest.fixture(scope="module")
+def sweep() -> ModuleType:
+    """scripts/uiuc_sweep.py, the command line that wrote the saved report, loaded as a module (scripts/ is not a package)."""
+    spec = importlib.util.spec_from_file_location("uiuc_sweep", SCRIPT)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _saved() -> dict:
     return json.loads(REPORT.read_text())
 
 
-def _capture() -> Path | None:
-    """The captured archive under RAW_DIR (default catalog_data/raw), when this machine holds it."""
-    raw = Path(os.environ.get("RAW_DIR") or REPO / "catalog_data" / "raw")
-    z = raw / "m-selig.ae.illinois.edu" / f"{ARCHIVE_SHA256}.zip"
-    return z if z.is_file() else None
+def _digest(value: object) -> str:
+    """The sha256 of a value as compact JSON (no spaces) in its own key order, so a reordered key changes it too."""
+    return hashlib.sha256(json.dumps(value, separators=(",", ":")).encode()).hexdigest()
+
+
+def _capture() -> tuple[Path, dict] | None:
+    """The captured archive under RAW_DIR (default catalog_data/raw) and its row in the host's capture index (the fetch that
+    saved it: the earliest 200 row of the archive URL with its sha256), when this machine holds both."""
+    host = Path(os.environ.get("RAW_DIR") or REPO / "catalog_data" / "raw") / HOST
+    z, idx = host / f"{ARCHIVE_SHA256}.zip", host / "index.jsonl"
+    if not (z.is_file() and idx.is_file()):
+        return None
+    rows = [r for r in (json.loads(line) for line in idx.read_text().splitlines() if line.strip())
+            if (r.get("url"), r.get("sha256"), r.get("status")) == (ARCHIVE_URL, ARCHIVE_SHA256, 200)]
+    return (z, min(rows, key=lambda r: r["fetched_at"])) if rows else None
+
+
+def _subset_members() -> dict[str, bytes]:
+    """The saved subset as members of the archive's layout: its 13 static data files and 4 page excerpts under UIUC-propDB/."""
+    files = sorted([*FIX.glob("volume-*/data/*_static_*.txt"), *FIX.glob("volume-*/propDB-volume-*.html")])
+    return {f"UIUC-propDB/{f.relative_to(FIX).as_posix()}": f.read_bytes() for f in files}
+
+
+def _zip(members: dict[str, bytes]) -> bytes:
+    """A zip of the members, each dated as the archive's Last-Modified, so the same members give the same bytes."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        for name, data in members.items():
+            zf.writestr(zipfile.ZipInfo(name, date_time=(2022, 6, 27, 21, 31, 48)), data)
+    return buf.getvalue()
+
+
+def _raw_dir(base: Path, archive: bytes, **row: object) -> tuple[Path, Path]:
+    """A RAW_DIR under base laid out as the capture store writes one: the archive saved as <host>/<sha256>.zip and its row in the
+    host's index.jsonl, the row's path naming the file under another RAW_DIR (another machine's); row overrides any field.
+    -> (the RAW_DIR, the zip)."""
+    sha = hashlib.sha256(archive).hexdigest()
+    host = base / "raw" / HOST
+    host.mkdir(parents=True)
+    z = host / f"{sha}.zip"
+    z.write_bytes(archive)
+    rec = {"sha256": sha, "path": f"/another/machine/catalog_data/raw/{HOST}/{sha}.zip", "url": ARCHIVE_URL, "host": HOST, "fetched_at": "2026-11-07T17:42:19+00:00",
+           "status": 200, "content_type": "application/zip", "headers": {"last-modified": "Mon, 27 Jun 2022 21:31:48 GMT"}, "size": len(archive), **row}
+    (host / "index.jsonl").write_text(json.dumps(rec) + "\n")
+    return base / "raw", z
 
 
 def test_static_file_names_give_what_they_print_and_nothing_more():
@@ -373,6 +432,40 @@ def test_whole_archive_results_are_pinned():
     assert len(pitched) == 248 and round(float(rank.statistic), 3) == -0.489 and float(rank.pvalue) == pytest.approx(2.69e-16, rel=0.01)
 
 
+def test_every_saved_record_states_what_the_code_reads_from_its_name_and_page_lines():
+    """All 262 records of the saved report, not only the twelve saved files: the propeller, key and run are what
+    static_file_name reads from the file name; the page and volume are the file's own; the diameter, pitch and size_from are what
+    static_size gives for the name and the record's size line; the blade count and blades_from are what static_blades gives for
+    the name, the record's size and series lines and the volume introduction, read from the saved page excerpt, which keeps the
+    introduction whole (the capture test checks it against each whole page). The page lines and the points themselves are held
+    by the next test and, where the capture is at hand, read again from the zip."""
+    intro = {str(vol): page_blades((FIX / f"volume-{vol}" / f"propDB-volume-{vol}.html").read_text()) for vol in EXCERPT_LINES}
+    records = _saved()["records"]
+    for r in records:
+        folder, data, base = r["file"].split("/")
+        name = static_file_name(base)
+        assert name is not None and isinstance(r["brand"], str) and r["brand"], r["file"]
+        lines = {"brand": r["brand"], "series": r["series"], "size": r["size_line"], "label": "Static"}
+        assert (folder, data, r["page"]) == (f"volume-{r['volume']}", "data", f"volume-{r['volume']}/propDB-volume-{r['volume']}.html"), r["file"]
+        assert (r["prop"], r["key"], r["run"]) == (name["prop"], name["key"], name["run"]), r["file"]
+        assert {k: r[k] for k in ("diameter_in", "pitch_in", "size_from")} == static_size(name, lines), r["file"]
+        assert {k: r[k] for k in ("blades", "blades_from")} == static_blades(name, lines, intro[r["volume"]]), r["file"]
+    assert len(records) == 262 and len({r["file"] for r in records}) == 262
+
+
+def test_every_value_of_the_saved_report_is_held(sweep):
+    """Every value of the saved whole-archive report is held, the ones the tests above cannot compute again in CI included: each
+    record's page lines (brand, series, size line) and its published points, and the text of the source, method and policy
+    blocks. The sha256 of each top-level block as compact JSON in the report's key order is pinned, so a changed value or a
+    reordered key anywhere fails with the name of its block (each record is a line of its own, so the report's diff shows
+    which), and the file is the script's own serialisation of those values byte for byte, so a changed byte fails too. The
+    digests are those of the report the script builds from the capture: test_saved_report_and_fixtures_are_the_capture
+    rebuilds it byte for byte where the capture is at hand."""
+    rep = _saved()
+    assert {k: _digest(v) for k, v in rep.items()} == REPORT_SHA256 and list(rep) == list(REPORT_SHA256)
+    assert REPORT.read_text() == sweep.dumps(rep)
+
+
 def test_fixture_readme_names_the_capture_and_counts_the_excerpt_lines():
     """The README under fixtures/ingest/uiuc names the capture the saved report names (sha256, size, Last-Modified) and the line
     counts of the page excerpts, which are the saved excerpts' counts (the whole pages' counts are checked against the capture
@@ -385,36 +478,109 @@ def test_fixture_readme_names_the_capture_and_counts_the_excerpt_lines():
         assert len((FIX / f"volume-{vol}" / f"propDB-volume-{vol}.html").read_bytes().splitlines()) == excerpt, vol
 
 
-@pytest.mark.skipif(_capture() is None, reason="the capture of UIUC-propDB.zip is not under RAW_DIR on this machine (catalog_data/raw is git-ignored; KRC machines hold it)")
-def test_saved_report_and_fixtures_are_the_capture(tmp_path):
-    """Where the capture is at hand: its sha256 is the one the report and the README name; it holds the 264 static files and
+@pytest.mark.skipif(_capture() is None, reason="the capture of UIUC-propDB.zip (the zip and its capture index row) is not under RAW_DIR on this machine "
+                    "(catalog_data/raw is git-ignored; KRC machines hold it)")
+def test_saved_report_and_fixtures_are_the_capture(tmp_path, sweep):
+    """Where the capture is at hand: the zip's sha256 is the one the report and the README name, and the script's hash_capture
+    takes it and the size from the file and finds them as the capture row records them; the zip holds the 264 static files and
     four volume pages the report counts; every saved data file is its archive member byte for byte; every page excerpt is whole
-    lines of its member page in page order (nothing added or edited) with the line counts the README states; and the whole
-    archive read again from the zip gives the saved report's records (points, sizes, blade counts and where they came from)
-    and its two exclusions."""
-    z = _capture()
-    assert z is not None and hashlib.sha256(z.read_bytes()).hexdigest() == ARCHIVE_SHA256
+    lines of its member page in page order (nothing added or edited) with the line counts the README states, and keeps the
+    whole page's volume introduction; the whole archive read again from the zip gives the saved report's records (points,
+    sizes, blade counts and where they came from) and its two exclusions; and the script, run on the members it verifies,
+    rebuilds the saved report byte for byte, so the block digests pinned in CI are those of the report the zip gives."""
+    cap = _capture()
+    assert cap is not None
+    z, row = cap
     rep = _saved()
+    taken = sweep.hash_capture(z, row)
+    assert hashlib.sha256(z.read_bytes()).hexdigest() == ARCHIVE_SHA256 and taken == (ARCHIVE_SHA256, rep["source"]["bytes"])
+    root = tmp_path / "UIUC-propDB"
     with zipfile.ZipFile(z) as zf:
         members = [n for n in zf.namelist() if MEMBER.fullmatch(n)]
         assert len(members) == rep["source"]["verified_members"] == rep["files"]["static"] + 4
         for f in sorted(FIX.glob("volume-*/data/*.txt")):
             assert zf.read(f"UIUC-propDB/{f.relative_to(FIX).as_posix()}") == f.read_bytes(), f.name
         for vol, lines in EXCERPT_LINES.items():
-            page = zf.read(f"UIUC-propDB/volume-{vol}/propDB-volume-{vol}.html").splitlines(keepends=True)
-            excerpt = (FIX / f"volume-{vol}" / f"propDB-volume-{vol}.html").read_bytes().splitlines(keepends=True)
+            whole = zf.read(f"UIUC-propDB/volume-{vol}/propDB-volume-{vol}.html")
+            cut = (FIX / f"volume-{vol}" / f"propDB-volume-{vol}.html").read_bytes()
+            page, excerpt = whole.splitlines(keepends=True), cut.splitlines(keepends=True)
             rest = iter(page)
             assert all(line in rest for line in excerpt), vol  # each excerpt line is a whole page line, in page order
             assert (len(excerpt), len(page)) == lines, vol
+            assert page_blades(cut.decode("utf-8", errors="replace")) == page_blades(whole.decode("utf-8", errors="replace")), vol
         for name in members:  # the names match MEMBER, so every path stays under tmp_path
             out = tmp_path.joinpath(*name.split("/"))
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(zf.read(name))
-    records, excluded = static_records(tmp_path / "UIUC-propDB")
+    records, excluded = static_records(root)
     assert excluded == rep["excluded"] and [r["file"] for r in records] == [s["file"] for s in rep["records"]]
     for r, s in zip(records, rep["records"], strict=True):
         assert {k: s[k] for k in AS_READ} == {k: r[k] for k in AS_READ}, r["file"]
         assert (s["ct0"], s["cp0"], s["ct_spread"], s["cp_spread"]) == (round(r["ct0"], 7), round(r["cp0"], 7), round(r["ct_spread"], 4), round(r["cp_spread"], 4))
+    rebuilt = sweep.build_report(root, row, *taken, date.fromisoformat(row["fetched_at"][:10]), sweep.verify_against_zip(z, root))
+    assert {k: _digest(v) for k, v in rebuilt.items()} == REPORT_SHA256
+    assert sweep.dumps(rebuilt) == REPORT.read_text()
+
+
+def test_sweep_script_reports_a_capture_it_hashed(tmp_path, monkeypatch, capsys, sweep, subset):
+    """The command line end to end on a zip of the saved subset, saved as the capture store saves one, its row naming the file
+    under another machine's RAW_DIR: the script finds the file in this RAW_DIR's host folder, takes its sha256 and size, checks
+    the 17 members (13 data files, 4 page excerpts) against the extracted folder and writes the report, in its own
+    serialisation, with the sha256 and size it took, the subset's records as read and the subset's pinned results."""
+    archive = _zip(_subset_members())
+    sha = hashlib.sha256(archive).hexdigest()
+    raw, z = _raw_dir(tmp_path, archive)
+    monkeypatch.setenv("RAW_DIR", str(raw))
+    out = tmp_path / "report.json"
+    assert sweep.main(["--root", str(FIX), "--out", str(out)]) == 0
+    text = out.read_text()
+    rep = json.loads(text)
+    assert text == sweep.dumps(rep) and rep["run_at"] == "2026-11-07"
+    src = rep["source"]
+    assert (src["sha256"], src["bytes"], src["capture"], src["verified_members"]) == (sha, len(archive), f"catalog_data/raw/{HOST}/{z.name}", 17)
+    records, excluded = subset
+    assert rep["files"] == {"static": 13, "used": 12, "excluded": 1} and rep["excluded"] == excluded
+    assert [{k: s[k] for k in AS_READ} for s in rep["records"]] == [{k: r[k] for k in AS_READ} for r in records]
+    assert {k: (v["files"], v["propellers"], v["points"]) for k, v in rep["classes"].items()} == PINNED_COUNTS
+    assert rep["overall"]["fallback"] == PINNED_OVERALL_FALLBACK and rep["measured_fm_by_class"] == PINNED_BY_CLASS
+    assert f"12 of 13 static files, 17 members verified against {sha[:16]}" in capsys.readouterr().out
+
+
+def test_sweep_script_stops_when_the_capture_is_not_what_its_row_records(tmp_path, monkeypatch, sweep):
+    """The run stops with the reason and writes nothing when the captured file's sha256 is not the one its row records (another
+    archive saved under the row's name after the fetch), when its size is not the row's, when the file the row names is not
+    there, and when an extracted file is not its member of the zip."""
+    members = _subset_members()
+    archive = _zip(members)
+    sha = hashlib.sha256(archive).hexdigest()
+    out = tmp_path / "report.json"
+
+    def run(raw: Path, root: Path = FIX) -> None:
+        monkeypatch.setenv("RAW_DIR", str(raw))
+        sweep.main(["--root", str(root), "--out", str(out)])
+
+    page = "UIUC-propDB/volume-1/propDB-volume-1.html"
+    other = _zip({**members, page: members[page] + b"\r\n"})
+    raw, z = _raw_dir(tmp_path / "replaced", archive)
+    z.write_bytes(other)
+    with pytest.raises(SystemExit, match=re.escape(f"is {len(other)} bytes with sha256 {hashlib.sha256(other).hexdigest()}, but its capture row records "
+                                                   f"{len(archive)} bytes and sha256 {sha}: the file changed after the fetch")):
+        run(raw)
+    raw, _ = _raw_dir(tmp_path / "size", archive, size=len(archive) + 1)
+    with pytest.raises(SystemExit, match=re.escape(f"is {len(archive)} bytes with sha256 {sha}, but its capture row records {len(archive) + 1} bytes")):
+        run(raw)
+    raw, z = _raw_dir(tmp_path / "gone", archive)
+    z.unlink()
+    with pytest.raises(SystemExit, match=re.escape(f"{z} is not in this RAW_DIR, though its capture row names it")):
+        run(raw)
+    extracted = tmp_path / "extracted"
+    shutil.copytree(FIX, extracted)
+    data = extracted / "volume-1" / "data" / "apcsf_8x3.8_static_2777rd.txt"
+    data.write_bytes(data.read_bytes() + b"\r\n")
+    raw, _ = _raw_dir(tmp_path / "member", archive)
+    with pytest.raises(SystemExit, match=re.escape("apcsf_8x3.8_static_2777rd.txt is not the archive's UIUC-propDB/volume-1/data/apcsf_8x3.8_static_2777rd.txt")):
+        run(raw, extracted)
+    assert not out.exists()
 
 
 def test_catalogue_readiness_against_the_required_propeller_fields(subset):
@@ -494,3 +660,20 @@ WHOLE_BY_PITCH = [{"band": "under 0.5", "files": 45, "fm_measured": 0.569, "fall
                   {"band": "1.0 and over", "files": 15, "fm_measured": 0.285, "fallback_median": -0.509}]
 WHOLE_CATALOGUE = {"required": ["diameter_in", "pitch_in", "blades"], "records": 262, "stating": {"diameter_in": 262, "pitch_in": 248, "blades": 33}, "stating_all_required": 29,
                    "schema_refuses": {"pitch_in": 14}, "parsed": 248, "sourced": 0, "unsourced_fields": {"blades": 219, "units_per_pack": 248}}
+# Every value of the saved report: the sha256 of each top-level block as compact JSON in the report's key order (_digest), taken
+# from the report scripts/uiuc_sweep.py builds byte for byte from the capture of 2026-11-07 (sha256 ARCHIVE_SHA256).
+REPORT_SHA256 = {
+    "item": "dcdaad618758406c620dd47ba7c403a9cf3dc856d75eb2a4ccaba90f55cfa824",
+    "run_at": "f528027a3840eeb8e5a67bd8b2f9d8b99c9e6bd4a435112b045cef46a5b252b5",
+    "source": "8177d15ea59b9a846c85e06f63ac43e5d52277d40e2a59162d20b0ed6fea3110",
+    "method": "3f6fc79e25453177ed2146995ace49d1230d57f63bd7886187b946031e476b4a",
+    "policy": "fcc40ef4875fb1560f328a541232bd0bff2cfe8d3db61edbe2bbc6176befa194",
+    "files": "0004873c36fa08d5b45c7ff125a5a8b0e4b2daff20b09cb6e0546eaf5d2f41cc",
+    "classes": "8434132abc27be9d468ee8b6f5b6b3c4d7123dcf3c96c69bfe3d870e604789de",
+    "overall": "717c0bffbd14032e8e8b284040bb5ef97f0a155501e318a316a822785d717922",
+    "measured_fm_by_class": "472269d18f23a5b71227e98378d8801c1652dd1c5a8e6433447fb6ff7e6c8436",
+    "measured_fm_by_pitch_ratio": "8464deeaaa0df56a6e8bc42000e298692e2d9d63b887acd69609deb05cd3628e",
+    "catalogue": "d301ebed312f57965b9bc500d8bf875e00853d8ece920b9031d82bc1c0297826",
+    "records": "130e004477c08a0fe834df4a9ab16306ace37bf575ca7789c1a48a6ad869252c",
+    "excluded": "3832b55dd3165749b352831f2aea1afb7e67fc539fa26e1fbf2a66c70831612c",
+}
