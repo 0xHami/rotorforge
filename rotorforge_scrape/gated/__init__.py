@@ -74,19 +74,18 @@ REGISTRY: tuple[GatedSource, ...] = (
               "without a targeted list of manufacturers or motors, never all 15,000 parts.",
     ),
     GatedSource(
-        key="anthropic_vision", name="Anthropic API (the ordinary Claude models reading image-only tables; no separate vision model exists)",
-        module="anthropic_vision",
+        key="anthropic_api", name="Anthropic API (Claude reading image-only tables)", module="anthropic_api",
         gives="thrust tables and spec blocks that manufacturers publish only as images (T-Motor uav-en pages, many FPV motor pages) "
               "transcribed to numbers with derivation extracted_image, then validated against PDF-parsed tables of the same parts",
         gate="api_key", cost_class="paid_api", licence="commercial_ok",
         plan="an API key from a console.anthropic.com organisation with billing or prepaid credit (pay as you go, no subscription tier); "
              "nothing named vision exists in the console to pick or enable: every current Claude model reads images and the harness "
-             "names the model itself (ROTORFORGE_VISION_MODEL, default claude-sonnet-5-5)",
+             "names the model itself (ROTORFORGE_IMAGE_TABLE_MODEL, default claude-sonnet-5-5)",
         env_vars=("ANTHROPIC_API_KEY",),
         manual_steps=(("Create an API key at console.anthropic.com (Settings, API keys) under an organisation with billing or prepaid credit; "
                        "do not look for a vision model or setting, none exists: the code picks the model."),
-                      "Export ANTHROPIC_API_KEY on the acquisition machine (and ROTORFORGE_VISION_MODEL to pin a model).",
-                      ("Run the CAT-012 harness: `python -m rotorforge_scrape.gated validate-vision --images <dir> --pdf-candidates <dir>`; "
+                      "Export ANTHROPIC_API_KEY on the acquisition machine (and ROTORFORGE_IMAGE_TABLE_MODEL to pin the model that reads the images).",
+                      ("Run the CAT-012 harness: `python -m rotorforge_scrape.gated validate-images --images <dir> --pdf-candidates <dir>`; "
                       "it reports the agreement between transcribed and parsed tables; the acceptance is 98 percent of cells within 2 percent."),
                       "Only then enable the image route in the ingest CLI for a publisher (docs/06 CAT-012)."),
         blocked_items=("CAT-012",),

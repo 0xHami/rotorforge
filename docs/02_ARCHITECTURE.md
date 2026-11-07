@@ -63,7 +63,7 @@ RequirementSet (Mode 1/2/3)  --->  Engine.build / Engine.feasibility  --->  Buil
 | Web | server-rendered Jinja2 templates + Vue 3 components mounted per page; Tailwind; Vite bundling | pages: Home, Build Drone (modes 1/2/3), Build result, Catalogue browser, Policy admin, Workshop |
 | LLM | Anthropic API via SDK, tool use | tools: `get_requirement_schema`, `set_fields`, `feasibility`, `build`, `explain`; deterministic template fallback |
 | 3D visual | three.js (vendored r160) from the scene JSON | GLB export later via trimesh |
-| Acquisition | requests (sitemaps, JSON, PDFs), undetected-chromedriver on real Chrome (pages without an API; eCalc), BeautifulSoup/lxml, pdfplumber, vision model (images) | run on KRC machines; robots and pacing per 17; raw captures saved; Playwright is not used for scraping |
+| Acquisition | requests (sitemaps, JSON, PDFs), undetected-chromedriver on real Chrome (pages without an API; eCalc), BeautifulSoup/lxml, pdfplumber, Claude through the Anthropic API (image-only tables) | run on KRC machines; robots and pacing per 17; raw captures saved; Playwright is not used for scraping |
 | SITL | ArduPilot SITL (Docker) + MAVSDK/pymavlink | tests the generated parameters and the companion stack |
 
 ## Environments

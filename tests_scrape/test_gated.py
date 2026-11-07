@@ -8,7 +8,7 @@ import pytest
 
 from rotorforge_engine.catalog.access import AccessDenied
 from rotorforge_engine.schema import CostClass, Licence
-from rotorforge_scrape.gated import REGISTRY, GatedSourceError, aliexpress, amazon, anthropic_vision, blocked_items, ecalc, get, mqtb, require, status, tyto
+from rotorforge_scrape.gated import REGISTRY, GatedSourceError, aliexpress, amazon, anthropic_api, blocked_items, ecalc, get, mqtb, require, status, tyto
 from rotorforge_scrape.gated.__main__ import main as gated_main
 
 ROOT = Path(__file__).parents[1]
@@ -73,7 +73,7 @@ def test_placeholders_refuse_closed_gates_and_name_their_item_when_open(tmp_path
     for fn, args in ((ecalc.read_motor_database, (tmp_path / "e.json",)), (ecalc.read_battery_database, (tmp_path / "b.json",)),
                      (aliexpress.fetch_listing, ("100500", "RF-MOT-X")), (aliexpress.search_products, ("motor",)),
                      (tyto.read_motor_tests, (tmp_path / "t.json",)), (mqtb.fetch_motor_tests, (tmp_path / "m.json",)),
-                     (amazon.fetch_listing, ("B000TEST", "RF-MOT-X")), (anthropic_vision.transcribe, (tmp_path / "x.png",))):
+                     (amazon.fetch_listing, ("B000TEST", "RF-MOT-X")), (anthropic_api.transcribe, (tmp_path / "x.png",))):
         with pytest.raises(GatedSourceError):
             fn(*args)
     assert "or, without the sales rule" in str(pytest.raises(GatedSourceError, amazon.route).value)
@@ -111,22 +111,22 @@ def test_example_amazon_listing_is_labelled_and_valid():
     assert l.store.startswith("Amazon US") and "example" in l.store and l.url.endswith("B000TEST") and l.ships_to_us
 
 
-def test_vision_agreement_is_pure_and_scores_cells():
+def test_image_agreement_is_pure_and_scores_cells():
     parsed = [{"voltage_v": 22.2, "prop_diameter_in": 5.1, "prop_pitch_in": 4.6, "prop_blades": 3,
                "points": [{"throttle_pct": 50, "thrust_g": 600, "current_a": 10.0, "power_w": 222, "rpm": 16000},
                           {"throttle_pct": 100, "thrust_g": 1500, "current_a": 35.0, "power_w": 777, "rpm": 25000}]}]
     good = [{"voltage_v": 22.2, "prop_diameter_in": 5.1, "prop_pitch_in": 4.6, "prop_blades": 3,
              "points": [{"throttle_pct": 50, "thrust_g": 601, "current_a": 10.1, "power_w": 222, "rpm": 16000},
                         {"throttle_pct": 100, "thrust_g": 1500, "current_a": 35.0, "power_w": 777, "rpm": 25100}]}]
-    a = anthropic_vision.agreement(good, parsed)
+    a = anthropic_api.agreement(good, parsed)
     assert a["cells"] == 8 and a["agree"] == 8 and a["passes"] and not a["disagreements"]
     bad = [{**good[0], "points": [{**good[0]["points"][0], "thrust_g": 660}, good[0]["points"][1]]}]
-    b = anthropic_vision.agreement(bad, parsed)
+    b = anthropic_api.agreement(bad, parsed)
     assert b["agree"] == 7 and not b["passes"] and b["disagreements"][0]["field"] == "thrust_g"
     other = [{**good[0], "voltage_v": 16.8}]
-    c = anthropic_vision.agreement(other, parsed)
+    c = anthropic_api.agreement(other, parsed)
     assert c["cells"] == 0 and c["fraction"] is None and not c["passes"] and c["unmatched_tables"]
-    assert anthropic_vision.model_name({}) == "claude-sonnet-5-5" and anthropic_vision.model_name({"ROTORFORGE_VISION_MODEL": "m"}) == "m"
+    assert anthropic_api.model_name({}) == "claude-sonnet-5-5" and anthropic_api.model_name({"ROTORFORGE_IMAGE_TABLE_MODEL": "m"}) == "m"
 
 
 def test_ecalc_cross_check_is_pure():

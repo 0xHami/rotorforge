@@ -1,4 +1,4 @@
-"""Image-only tables through a vision model (CAT-012): the transcription call is gated by ANTHROPIC_API_KEY; the agreement check is not.
+"""Image-only tables read by a Claude model through the Anthropic API (CAT-012): the transcription call is gated by ANTHROPIC_API_KEY; the agreement check is not.
 
 Many manufacturers publish thrust tables and spec blocks only as pictures (T-Motor's uav-en pages, most FPV motor
 pages). `rotorforge_engine.catalog.ingest.image_table.transcribe_image` sends one picture to the model with a strict
@@ -22,12 +22,12 @@ POINT_FIELDS = ("thrust_g", "current_a", "power_w", "rpm", "efficiency_g_w")
 
 def model_name(env: Mapping[str, str] | None = None) -> str:
     e = os.environ if env is None else env
-    return e.get("ROTORFORGE_VISION_MODEL") or DEFAULT_MODEL
+    return e.get("ROTORFORGE_IMAGE_TABLE_MODEL") or DEFAULT_MODEL
 
 
 def transcribe(image_path: str | Path, env: Mapping[str, str] | None = None) -> dict:
     """One picture -> {"tables": [...], "specs": {...}} through the engine's image_table prompt. Gated."""
-    require("anthropic_vision", env)
+    require("anthropic_api", env)
     from rotorforge_engine.catalog.ingest.image_table import transcribe_image
 
     return transcribe_image(image_path, model=model_name(env))
@@ -78,7 +78,7 @@ def agreement(transcribed: list[dict], parsed: list[dict], tolerance: float = CE
 
 def validation_run(images: list[tuple[str | Path, list[dict]]], env: Mapping[str, str] | None = None) -> dict:
     """CAT-012 harness: for each (image path, parsed tables of the same part) transcribe and score; aggregate agreement. Gated."""
-    require("anthropic_vision", env)
+    require("anthropic_api", env)
     from rotorforge_engine.catalog.ingest.image_table import to_schema_tables
 
     per_image = []

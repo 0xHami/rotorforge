@@ -1,6 +1,6 @@
 """`python -m rotorforge_scrape.gated status` prints which gates are open on this machine and what waits on each;
 `python -m rotorforge_scrape.gated steps <key>` prints the owner's to-do list for one source;
-`python -m rotorforge_scrape.gated validate-vision --images DIR --pdf-candidates DIR` runs the CAT-012 harness (needs the key).
+`python -m rotorforge_scrape.gated validate-images --images DIR --pdf-candidates DIR` runs the CAT-012 harness (needs the key).
 This is the command line, so it prints."""
 from __future__ import annotations
 
@@ -33,8 +33,8 @@ def cmd_steps(a) -> int:
     return 0
 
 
-def cmd_validate_vision(a) -> int:
-    from .anthropic_vision import validation_run
+def cmd_validate_images(a) -> int:
+    from .anthropic_api import validation_run
 
     pairs = []
     for img in sorted(Path(a.images).glob("*")):
@@ -65,11 +65,11 @@ def main(argv=None) -> int:
     sub.add_parser("status")
     p = sub.add_parser("steps")
     p.add_argument("key", choices=[g.key for g in REGISTRY])
-    p = sub.add_parser("validate-vision")
+    p = sub.add_parser("validate-images")
     p.add_argument("--images", required=True)
     p.add_argument("--pdf-candidates", required=True)
     a = ap.parse_args(argv)
-    return {"status": cmd_status, "steps": cmd_steps, "validate-vision": cmd_validate_vision}[a.cmd](a)
+    return {"status": cmd_status, "steps": cmd_steps, "validate-images": cmd_validate_images}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ pytest-playwright
 ruff
 mypy
 
-# ingest — catalogue extractors (HTML, PDF, images via the Anthropic vision API, eCalc via Playwright)
+# ingest — catalogue extractors (HTML, PDF, images via the Anthropic API, eCalc via Playwright)
 requests
 beautifulsoup4
 lxml

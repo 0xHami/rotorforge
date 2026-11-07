@@ -4,7 +4,7 @@ product pages are /<slug>-Pro<id>, a few are index.php?route=product/product&pro
 rating) and a 'Specifications' block of 'Key: value' <p> lines the engine's HTML parser reads (KV, weight, peak current, mounting
 holes, shaft). One page covers every KV variant ('KV: 1855KV / 2755KV') and the parser keeps the first value: a variant question for
 the lead. Product and chart images live on cdn.iflight.com behind OSS-processed URLs (…png?x-oss-process=image/format,webp), which
-`discovery.linked_files` does not recognise as images (SCR-018 note); images are the gated vision route anyway (GAT-008). Terms silent
+`discovery.linked_files` does not recognise as images (SCR-018 note); images go through the gated Anthropic API transcription anyway (GAT-008). Terms silent
 (no terms page; the privacy policy and the disclaimer say nothing about automation or copying), robots allowed with Crawl-delay 10
 (register rows 2026-10-10)."""
 from __future__ import annotations

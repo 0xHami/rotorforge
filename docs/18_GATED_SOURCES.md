@@ -24,7 +24,7 @@ This doc lays the groundwork so that the day a gate opens the remaining work is 
   with the implementation written out as comments;
 - `python -m rotorforge_scrape.gated status` shows on any machine which gates are open and which items are
   blocked; `python -m rotorforge_scrape.gated steps <key>` prints one source's to-do list;
-- the **pure parts are built now**: the CAT-012 agreement scorer (`anthropic_vision.agreement`) and the
+- the **pure parts are built now**: the CAT-012 agreement scorer (`anthropic_api.agreement`) and the
   PHY-004 cross-check (`ecalc.compare_predictions`), so the gated run is a data step, not a coding step;
 - `.env.example` lists every variable by name, with no values; secrets live in the `.env` of the KRC
   acquisition machine and never in the repository.
@@ -58,7 +58,7 @@ marked so.
 
 | key | source | what it adds to the catalogue | account | what to buy or do | price, as read on 2026-11-06 | env vars | items waiting |
 |---|---|---|---|---|---|---|---|
-| `anthropic_vision` | Anthropic API: the ordinary Claude models reading images (no model or product named vision exists; the key is Rotorforge's name for the route) | thrust tables and spec blocks published only as images (T-Motor uav-en pages, most FPV motor pages); the same key runs Mode 3 and the explanations (docs/09) | **yes**: an organisation at console.anthropic.com with billing or prepaid credit | an API key and nothing else: pay as you go from the credit, no plan, subscription tier or minimum; nothing to enable, the code names the model | Claude Sonnet 5.5, the default `ROTORFORGE_VISION_MODEL`: $2 per million input tokens, $10 per million output tokens; a 1000 x 1000 px table image is 1,296 visual tokens, so one transcription is about 1.5 cents, the validation run of ten images under 25 cents and a 300-image T-Motor sweep about $5 (18.3.2) | `ANTHROPIC_API_KEY`, optional `ROTORFORGE_VISION_MODEL` | CAT-012 (and the image half of SCR-013) |
+| `anthropic_api` | Anthropic API: the ordinary Claude models reading images (there is no separate vision model to buy or enable) | thrust tables and spec blocks published only as images (T-Motor uav-en pages, most FPV motor pages); the same key runs Mode 3 and the explanations (docs/09) | **yes**: an organisation at console.anthropic.com with billing or prepaid credit | an API key and nothing else: pay as you go from the credit, no plan, subscription tier or minimum; nothing to enable, the code names the model | Claude Sonnet 5.5, the default `ROTORFORGE_IMAGE_TABLE_MODEL`: $2 per million input tokens, $10 per million output tokens; a 1000 x 1000 px table image is 1,296 visual tokens, so one transcription is about 1.5 cents, the validation run of ten images under 25 cents and a 300-image T-Motor sweep about $5 (18.3.2) | `ANTHROPIC_API_KEY`, optional `ROTORFORGE_IMAGE_TABLE_MODEL` | CAT-012 (and the image half of SCR-013) |
 | `ecalc` | eCalc xcopterCalc database | motor KV, Io, Rm, mass and limits for "over 15,000 predefined components", figures manufacturers rarely publish in full; battery data; an independent prediction to cross-check our fallback | **yes**: an ecalc.ch account | the membership *xcopterCalc for multicopters*, 12 months; the *eCalc RC Bundle* is not needed; private use only, targeted reads only (18.3.1) | **$11.49 for 12 months** (reference $11.99) or $5.99 for one month, US$ without VAT; unchanged since the 2026-10-10 read | `ECALC_USER`, `ECALC_PASSWORD` | CAT-013, PHY-004 (the reader itself, SCR-017, is built) |
 | `tyto` | Tyto Robotics database | measured thrust-stand tests of motor and propeller pairs: 1,518 tested systems over 121 motors, 191 propellers and 55 ESCs on 2026-11-06 | **yes**: a free account at database.tytorobotics.com | nothing to buy; one email asking permission for nightly reads, recorded as the register override | **free**: the database site names no price, plan or membership | `TYTO_USER`, `TYTO_PASSWORD` | SCR-016, CAT-015 |
 | `mqtb` | miniquadtestbench | independent small-motor tests: the 3 to 7 inch leg of the PHY-002 validation, not catalogue parts | no | one email asking permission; recorded as the register override | **free** | `ROTORFORGE_MQTB_PERMISSION` | SCR-016, CAT-015 |
@@ -135,7 +135,7 @@ gate):** CAT-013: twenty motors read, Rm and Io merged into the existing records
 tested; the owner copies the eCalc results for the 5-inch and 7-inch reference aircraft (hover current, flight
 time) into `tests/fixtures/ecalc/*.json` as numbers, never screenshots, and the test pins the fraction within 10 %.
 
-### 18.3.2 Anthropic API for image-only tables (`anthropic_vision`)
+### 18.3.2 Anthropic API for image-only tables (`anthropic_api`)
 
 Why: T-Motor's uav-en product pages and most FPV motor pages publish their thrust tables as pictures. The
 engine's `catalog/ingest/image_table.py` sends one picture, as an image block in an ordinary Messages API call,
@@ -146,15 +146,14 @@ pictures of tables we also hold as parsed PDF or HTML, and show agreement.
 **There is no model or product called vision.** Reading images is a capability of every current Claude model:
 the vision page (platform.claude.com/docs/en/build-with-claude/vision, read 2026-11-06) lists Sonnet 5.5, Opus 5.5
 and Haiku 5.5 among the models that take image input. The console therefore has nothing named vision to find,
-buy or enable. The code names the model (`claude-sonnet-5-5`, or whatever `ROTORFORGE_VISION_MODEL` says) and
-the console supplies only the API key and the credit the calls draw on. `anthropic_vision` is Rotorforge's name
-for this route, not Anthropic's name for anything. To see it work by hand, the same page says: "Playground in
+buy or enable. The code names the model (`claude-sonnet-5-5`, or whatever `ROTORFORGE_IMAGE_TABLE_MODEL` says) and
+the console supplies only the API key and the credit the calls draw on. To see it work by hand, the same page says: "Playground in
 the Claude Console. Add images directly to any User message block." Choose Sonnet 5.5 there, add a thrust-table
 image to the User message and ask for the numbers as JSON.
 
 **What to buy.** An API key, nothing else: `console.anthropic.com`, Settings, API keys, under an organisation
 that has billing or prepaid credit (the credit shows under Billing and is what the calls spend). No subscription
-tier, plan or minimum spend. Default model `claude-sonnet-5-5`; `ROTORFORGE_VISION_MODEL` pins another. Prices read 2026-11-06 on platform.claude.com/docs/en/about-claude/pricing: Claude Sonnet 5.5
+tier, plan or minimum spend. Default model `claude-sonnet-5-5`; `ROTORFORGE_IMAGE_TABLE_MODEL` pins another. Prices read 2026-11-06 on platform.claude.com/docs/en/about-claude/pricing: Claude Sonnet 5.5
 $2 per million input tokens and $10 per million output tokens; Claude Opus 5.5 $4 and $20; Claude Haiku 5.5
 $0.10 and $0.50. An image costs ⌈width / 28⌉ × ⌈height / 28⌉ visual tokens (vision page, same date): 1,296 for
 1000 x 1000 px, at most 4,784 on Sonnet 5.5, whose long edge is capped at 2,576 px. One table transcription is
@@ -170,7 +169,7 @@ console shows the actual spend. The same key serves the Mode 3 intake and the ex
 2. Save three or more real T-Motor thrust-table images under `catalog_data/raw/images/` with the parsed
    candidates of the same motors (the KDE performance PDF and the T-Motor store HTML tables already in
    `catalog_data/candidates/` are parsed sides).
-3. Run `python -m rotorforge_scrape.gated validate-vision --images catalog_data/raw/images --pdf-candidates catalog_data/candidates`.
+3. Run `python -m rotorforge_scrape.gated validate-images --images catalog_data/raw/images --pdf-candidates catalog_data/candidates`.
    Acceptance (CAT-012, tightened here to the cell level): at least 98 % of numeric cells within 2 %.
 4. Only when it passes, enable the image route for a publisher in the ingest CLI.
 
@@ -348,11 +347,11 @@ owner's explicit instruction (2026-10-10): only the owner can tick them, which i
 - [x] GAT-001 Register of gated sources in code (`REGISTRY`: plan, env vars, steps, blocked items) with `status` and `steps` commands — tests: `test_registry_is_consistent_with_schema_and_modules`, `test_status_cli_prints_every_gate`
 - [x] GAT-002 Every gated entry point refuses with the owner's to-do list while its gate is closed and stops at `NotImplementedError` naming its checklist item when open; hosts with unread terms are also stopped by the access register — test: `test_placeholders_refuse_closed_gates_and_name_their_item_when_open`
 - [x] GAT-003 `tests_scrape` runs with sockets blocked and every gated variable cleared (SCR-033, TST-012) — test: `test_network_is_blocked_here`
-- [x] GAT-004 Pure helpers built now: CAT-012 agreement scorer (`anthropic_vision.agreement`, 98 % of cells within 2 %) and PHY-004 cross-check (`ecalc.compare_predictions`) — tests: `test_vision_agreement_is_pure_and_scores_cells`, `test_ecalc_cross_check_is_pure`
+- [x] GAT-004 Pure helpers built now: CAT-012 agreement scorer (`anthropic_api.agreement`, 98 % of cells within 2 %) and PHY-004 cross-check (`ecalc.compare_predictions`) — tests: `test_image_agreement_is_pure_and_scores_cells`, `test_ecalc_cross_check_is_pure`
 - [x] GAT-005 This document names every gated source, blocked item and variable, kept in sync by a test — test: `test_every_blocked_item_and_every_source_is_in_doc_18`
 - [x] GAT-006 `.env.example` lists every gated variable with no value — test: `test_env_example_lists_every_gated_variable_without_values`
 - [ ] GAT-007 **Owner (components database):** create the ecalc.ch account and buy *xcopterCalc for multicopters, 12 months* ($11.49 without VAT, read 2026-11-06; not the bundle), set `ECALC_USER` / `ECALC_PASSWORD`, confirm the selectors (and consider asking eCalc about targeted automated reading first) — unblocks SCR-017's live run, CAT-013, PHY-004
-- [ ] GAT-008 **Owner (components database):** an API key from console.anthropic.com under an organisation with billing or prepaid credit; nothing named vision exists there to pick or enable, the ordinary Claude models read images and the code names the model (pay as you go, no plan; about 1.5 cents per table image on Sonnet 5.5, read 2026-11-06); set `ANTHROPIC_API_KEY`, save three T-Motor table images, run `validate-vision` — unblocks CAT-012
+- [ ] GAT-008 **Owner (components database):** an API key from console.anthropic.com under an organisation with billing or prepaid credit; nothing named vision exists there to pick or enable, the ordinary Claude models read images and the code names the model (pay as you go, no plan; about 1.5 cents per table image on Sonnet 5.5, read 2026-11-06); set `ANTHROPIC_API_KEY`, save three T-Motor table images, run `validate-images` — unblocks CAT-012
 - [ ] GAT-009 **Owner (prices only):** Keepa account and the smallest API plan, 20 tokens per minute (49 euro a month by third-party reading on 2026-11-06, re-read on keepa.com), set `KEEPA_API_KEY`. Do not register for PA-API 5: Amazon retired it (18.3.3); the three PA-API variables stay unset — unblocks the Amazon half of SCR-024
 - [ ] GAT-010 **Owner (prices only):** AliExpress affiliate account and open-platform app (free, reviewed by hand), set `ALIEXPRESS_APP_KEY` / `ALIEXPRESS_APP_SECRET` / `ALIEXPRESS_TRACKING_ID` — unblocks the AliExpress half of SCR-024
 - [ ] GAT-011 **Owner (components database):** free Tyto account, ask Tyto for permission (terms are silent), record the override, set `TYTO_USER` / `TYTO_PASSWORD` — unblocks SCR-016 Tyto part, CAT-015

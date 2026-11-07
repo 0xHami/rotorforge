@@ -43,7 +43,7 @@ def no_network_no_secrets(request, monkeypatch):
     for g in REGISTRY:
         for v in g.env_vars:
             monkeypatch.delenv(v, raising=False)
-    monkeypatch.delenv("ROTORFORGE_VISION_MODEL", raising=False)
+    monkeypatch.delenv("ROTORFORGE_IMAGE_TABLE_MODEL", raising=False)
     yield
 
 

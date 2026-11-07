@@ -1,6 +1,6 @@
 """Thrust tables and spec blocks that a manufacturer publishes only as an image.
 
-The image is sent to a vision model with a strict JSON schema and the result is
+The image is sent to a Claude model through the Anthropic API with a strict JSON schema and the result is
 recorded with derivation EXTRACTED_IMAGE (a wider uncertainty band), then run through
 the plausibility validator like any other record. The raw image is saved with the
 capture so the transcription can be audited by eye. Requires ANTHROPIC_API_KEY on the
@@ -20,12 +20,12 @@ Return ONLY JSON of this shape, with numbers as numbers and nothing invented:
 Leave out any field you cannot read with certainty. Do not estimate. If a cell is unreadable, omit that point."""
 
 
-DEFAULT_MODEL = "claude-sonnet-5-5"  # overridable with ROTORFORGE_VISION_MODEL; the gated harness in rotorforge_scrape.gated.anthropic_vision picks it up
+DEFAULT_MODEL = "claude-sonnet-5-5"  # overridable with ROTORFORGE_IMAGE_TABLE_MODEL; the gated harness in rotorforge_scrape.gated.anthropic_api picks it up
 
 
 def transcribe_image(path: str | Path, model: str | None = None) -> dict:
-    """Call the vision model on one image. Returns the parsed JSON dict. Gated by ANTHROPIC_API_KEY (docs/18 §18.3)."""
-    model = model or os.environ.get("ROTORFORGE_VISION_MODEL") or DEFAULT_MODEL
+    """Send one image to the Claude model and return the parsed JSON dict. Gated by ANTHROPIC_API_KEY (docs/18 §18.3)."""
+    model = model or os.environ.get("ROTORFORGE_IMAGE_TABLE_MODEL") or DEFAULT_MODEL
     try:
         import anthropic
     except ImportError as e:  # pragma: no cover

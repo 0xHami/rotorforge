@@ -71,7 +71,7 @@ rotorforge_scrape/                 depends on rotorforge_engine (schema, parsers
   jobs.py            runtime(), discover(source), refresh_specs(source), refresh_listings(store=None, dry_run=False, force=False), refresh_fx(dry_run=False), hot_component_ids
   status.py          status() (per source frontier / captures / due / blocked; candidates; listings; fx; paid sources; paid calls; gated; refused hosts), render()
   cli.py             python -m rotorforge_scrape.cli discover | specs | fetch | listings | fx | match | status | robots | sources   (--dry-run plans without the network)
-  gated/             docs/18: ecalc (SCR-017 reader on the browser interface), anthropic_vision, amazon, aliexpress, tyto, mqtb
+  gated/             docs/18: ecalc (SCR-017 reader on the browser interface), anthropic_api, amazon, aliexpress, tyto, mqtb
 tests_scrape/        fixtures/<host>/ saved excerpts (README.md lists each with date and method); fakes.py (FakeSession, FakeClock, make_runtime); no network
 ```
 

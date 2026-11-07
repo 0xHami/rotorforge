@@ -123,7 +123,7 @@ their test voltages. Nothing was tuned to these tables; the criterion (median < 
 with margin, and the band is well inside the 20 % fallback uncertainty the confidence model
 assigns. **Gap:** every table is 24 inches or larger. The 3–10 inch leg needs independent
 bench data (miniquadtestbench, gated behind a permission request) or the T-Motor FPV pages,
-whose tables are images (gated behind the vision key): docs/18 GAT-008 and GAT-012. The test
+whose tables are images (gated behind the Anthropic API key): docs/18 GAT-008 and GAT-012. The test
 `tests/test_physics_validation.py::test_fallback_model_against_real_published_tables` reruns
 the report on every run; `residual_report` also returns the FM and η tables it used, so a
 future retune is a policy change with a recorded before/after.
