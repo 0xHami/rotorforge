@@ -4,6 +4,7 @@ discovery never fetches it (docs/SOURCES.md has the table; docs/SOURCES.md GAT-0
 from . import (  # noqa: F401
     apc,
     axisflying,
+    betafpv,
     brotherhobby,
     caddx,
     cnhl,
