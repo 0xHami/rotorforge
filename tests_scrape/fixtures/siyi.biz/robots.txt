@@ -1,0 +1,11 @@
+# *
+User-agent: *
+Disallow: /*/agency
+Disallow: /*/preview
+Disallow: /preview
+
+# Host
+Host: https://siyi.biz
+
+# Sitemaps
+Sitemap: https://siyi.biz/sitemap.xml

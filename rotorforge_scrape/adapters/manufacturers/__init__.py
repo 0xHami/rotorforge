@@ -30,6 +30,7 @@ from . import (  # noqa: F401
     radiomaster,
     raspberrypi,
     runcam,
+    siyi,
     speedybee,
     sunnysky,
     tattu,
