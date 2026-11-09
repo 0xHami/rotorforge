@@ -15,6 +15,7 @@ from .. import margins as margins_mod
 from ..assembly import Assembled, Selection, assemble, motor_max_current
 from ..catalog.store import Catalogue
 from ..compat import proofs as compat_proofs
+from ..compat.links import LINK_INTERFACES
 from ..confidence import evaluate as confidence_eval
 from ..geometry import frame_fits
 from ..physics import (
@@ -648,8 +649,8 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                         c.warnings += fin_notes
                         cands.append(c)
                         # parallel packs (ENG-032): when only energy fails (the confidence refusal that comes with it does not
-                        # count) and the mass fraction allows, try 2P of the same pack
-                        energy_only = set(c.failing()) - {"confidence"}
+                        # count, nor a radio link short of the farthest point, which no pack changes) and the mass fraction allows, try 2P
+                        energy_only = set(c.failing()) - {"confidence"} - {f"compatibility: {i}" for i in LINK_INTERFACES}
                         if not c.feasible and energy_only and energy_only <= {"range", "endurance"} and sel.packs_parallel == 1:
                             frac2 = (bat.mass_g or 0.0) * 2 / (asm_quick.aircraft.takeoff_mass_g + (bat.mass_g or 0.0))
                             if frac2 <= policy.max_pack_mass_fraction:

@@ -32,6 +32,7 @@ from ..schema import (
     Release,
     RequirementSet,
 )
+from .links import link_proofs
 
 
 def _norm(p: str) -> str:
@@ -312,6 +313,8 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
                 ok = any(abs(b - rx.band_mhz) / max(rx.band_mhz, 1e-9) < 0.05 for b in bands)
                 out.append(_p("Receiver to radio handset", f"receiver {rx.protocol} {rx.band_mhz:g} MHz", f"handset {radio.protocol} on {', '.join(f'{b:g}' for b in bands)} MHz",
                               ProofState.OK if ok else ProofState.FAIL, "Same protocol and band" if ok else "Handset does not transmit on the receiver's band"))
+    # 26 every RF link the mission flies on, at its farthest point (PHY-014)
+    out += link_proofs(av, gk, req, policy)
 
     # 13 regulated rails: loads whose input range excludes the pack voltage need a BEC or a regulator (ENG-054)
     v_pack = asm.aircraft.pack.v_nom

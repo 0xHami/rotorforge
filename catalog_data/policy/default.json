@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "changelog": [
     {
       "version": 2,
@@ -24,6 +24,12 @@
       "date": "2026-10-10",
       "who": "Claude Code (owner-directed round)",
       "change": "09-13 round: workshop rule values (workshop_iron_w_small/heavy, workshop_heavy_lead_awg, workshop_stand_margin, workshop_scale_margin, workshop_charge_hours_per_day, workshop_hours_per_small/large_aircraft)"
+    },
+    {
+      "version": 6,
+      "date": "2026-11-08",
+      "who": "Claude Code (owner-directed round)",
+      "change": "PHY-014 link range: link_fade_margin_db (20 dB, conservative and standard 20, minimal 10, user-adjustable from 0 dB with no ceiling), the fade margin every radio link keeps at the mission's farthest point, from Campbell Scientific application note 3RF-F; an override limit side may be null, open on that side"
     }
   ],
   "thrust_derate": 0.7,
@@ -318,6 +324,7 @@
   "spool_position_fraction": 0.35,
   "compute_position_fraction": -0.25,
   "compass_standoff_mm": 80.0,
+  "link_fade_margin_db": 20.0,
   "optimise_cruise_speed": true,
   "cruise_speed_search_kmh": [
     20.0,
@@ -358,7 +365,8 @@
       "min_climb_rate_ms": 3.0,
       "tip_clearance_fraction": 0.1,
       "confidence_flag_below": 0.6,
-      "confidence_refuse_below": 0.4
+      "confidence_refuse_below": 0.4,
+      "link_fade_margin_db": 20.0
     },
     "standard": {
       "thrust_derate": 0.8,
@@ -375,7 +383,8 @@
       "min_climb_rate_ms": 2.0,
       "tip_clearance_fraction": 0.08,
       "confidence_flag_below": 0.5,
-      "confidence_refuse_below": 0.3
+      "confidence_refuse_below": 0.3,
+      "link_fade_margin_db": 20.0
     },
     "minimal": {
       "thrust_derate": 0.9,
@@ -392,7 +401,8 @@
       "min_climb_rate_ms": 1.0,
       "tip_clearance_fraction": 0.05,
       "confidence_flag_below": 0.4,
-      "confidence_refuse_below": 0.2
+      "confidence_refuse_below": 0.2,
+      "link_fade_margin_db": 10.0
     }
   },
   "user_adjustable": [
@@ -428,7 +438,8 @@
     "esc_headroom_single_flight",
     "max_tip_mach",
     "cg_envelope_fraction",
-    "motor_out_twr"
+    "motor_out_twr",
+    "link_fade_margin_db"
   ],
   "override_limits": {
     "thrust_derate": [
@@ -558,6 +569,10 @@
     "motor_out_twr": [
       1.0,
       3.0
+    ],
+    "link_fade_margin_db": [
+      0.0,
+      null
     ]
   }
 }

@@ -6,9 +6,11 @@ cannot feed (ENG-054).
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from ..catalog.store import Catalogue
+from ..compat.links import CONTROL, RF_BACKUP, VIDEO, LinkCheck, check_link, farthest_point_m, link_tier
 from ..electrical import RailLoad, board_becs, loads_of, rail_assignment  # noqa: F401  (re-exported for the search)
 from ..policy import Policy
 from ..schema import (
@@ -36,7 +38,7 @@ class AvionicsPlan:
     notes: list[str] = field(default_factory=list)
 
 
-def _pick(cat: Catalogue, policy: Policy, items: list[ComponentBase], objective: Objective) -> ComponentBase | None:
+def _pick(cat: Catalogue, policy: Policy, items: Sequence[ComponentBase], objective: Objective) -> ComponentBase | None:
     if not items:
         return None
     scored = []
@@ -67,12 +69,35 @@ def _radio_fits(r: ComponentBase, rx: Receiver) -> bool:
     return not bands or any(abs(b - rx.band_mhz) / max(rx.band_mhz, 1e-9) < 0.05 for b in bands)
 
 
+def _link_pool(options: list[tuple[ComponentBase, list[LinkCheck | None]]]) -> list[ComponentBase]:
+    """The options of the best link tier (PHY-014). Each option carries the link of every pairing it allows; its tier
+    is its best pairing's: verified to reach the farthest point (or nothing to check) before unverified, and refuted
+    only when every option is refuted, then as the single option that reaches farthest, so its FAIL proof refuses the
+    build with the numbers and the nearest build (CLAUDE.md rule 6)."""
+    if not options:
+        return []
+    scored: list[tuple[ComponentBase, int, float]] = []
+    for c, links in options:
+        tier = min((link_tier(lc) for lc in links), default=0)
+        reach = max(((lc.reach_m or 0.0) for lc in links if lc is not None), default=0.0)
+        scored.append((c, tier, reach))
+    best = min(t for _, t, _ in scored)
+    if best < 2:
+        return [c for c, t, _ in scored if t == best]
+    return [max(scored, key=lambda s: s[2])[0]]
+
+
 def plan_avionics(cat: Catalogue, req: RequirementSet, policy: Policy, rotors: int, need_pdb: bool) -> AvionicsPlan:
+    """The avionics the control system needs, chosen by objective. Every RF link the mission flies on is checked at the
+    farthest point (compat/links.py): a verified link is preferred over an unverified one and a refuted one is taken
+    only when nothing else reaches, the farthest-reaching, whose FAIL proof then refuses the build."""
     plan = AvionicsPlan()
     obj = req.objective
     cs = req.control_system
+    far_m = farthest_point_m(req) if cs != ControlSystem.AUTONOMOUS_ONBOARD else None  # autonomy flies without RF
+    fade = policy.link_fade_margin_db
 
-    def want(role: str, cands: list[ComponentBase], bucket: str = "aircraft", optional: bool = False) -> ComponentBase | None:
+    def want(role: str, cands: Sequence[ComponentBase], bucket: str = "aircraft", optional: bool = False) -> ComponentBase | None:
         c = _pick(cat, policy, cands, obj)
         if c is None:
             if optional:
@@ -83,8 +108,8 @@ def plan_avionics(cat: Catalogue, req: RequirementSet, policy: Policy, rotors: i
         (plan.aircraft if bucket == "aircraft" else plan.ground_kit)[role] = c
         return c
 
-    receivers = cat.of(Category.RECEIVER)
-    vtxs = cat.of(Category.VTX)
+    receivers = [r for r in cat.of(Category.RECEIVER) if isinstance(r, Receiver)]
+    vtxs = [v for v in cat.of(Category.VTX) if isinstance(v, VTX)]
     cams = cat.of(Category.CAMERA)
     ants = cat.of(Category.ANTENNA)
     radios = [g for g in cat.of(Category.RADIO)]
@@ -100,37 +125,83 @@ def plan_avionics(cat: Catalogue, req: RequirementSet, policy: Policy, rotors: i
                 out.append(v)
         return out
 
-    def video_choice() -> list[VTX]:
+    def video_choice() -> tuple[list[VTX], list[VTX], str | None]:
+        """(the transmitters the request allows, the ones the objective prefers, the note naming that preference)."""
         if req.video_system == VideoSystem.ANALOG:
-            return [v for v in vtxs if v.system == "analog"]
+            return [v for v in vtxs if v.system == "analog"], [], None
         if req.video_system == VideoSystem.DIGITAL:
-            return [v for v in vtxs if v.system != "analog"]
+            return [v for v in vtxs if v.system != "analog"], [], None
         # auto (ENG-081): best-reliable takes a complete digital set when the catalogue has one; cheap takes analog
         if obj == Objective.CHEAP:
-            analog = [v for v in vtxs if v.system == "analog"]
-            if analog:
-                plan.notes.append("video system: analog chosen for the cheap objective")
-                return analog
-        else:
-            digital = complete_digital()
-            if digital:
-                plan.notes.append("video system: digital chosen for best-reliable (a complete digital set exists in the catalogue)")
-                return digital
-        return list(vtxs)
+            return list(vtxs), [v for v in vtxs if v.system == "analog"], "video system: analog chosen for the cheap objective"
+        return list(vtxs), complete_digital(), "video system: digital chosen for best-reliable (a complete digital set exists in the catalogue)"
 
-    def video_kit(vtx_role: str, cam_role: str, ant_role: str, gog_role: str, candidates: list[VTX], optional: bool = False) -> None:
-        vtx = want(vtx_role, candidates, optional=optional)
+    def antennas_for(vtx: VTX) -> list[ComponentBase | None]:
+        """The antennas an analog transmitter may carry (same fitting, else any); a digital unit keeps its own (None)."""
+        if vtx.system != "analog":
+            return [None]
+        fits = [a for a in ants if vtx.antenna_connector and getattr(a, "connector", "").split(" ")[0].lower() == vtx.antenna_connector.split(" ")[0].lower()]
+        return list(fits or ants) or [None]
+
+    def antenna_representatives(vtx: VTX) -> list[ComponentBase | None]:
+        """The antennas that decide a transmitter's best link: the budget grows with the antenna gain, so the highest
+        published gain stands for every antenna with a gain, and one antenna without a published gain stands for all such
+        (their links rest on the stated ranges alone). Exact for the tier and the reach, and linear in the antennas."""
+        opts = antennas_for(vtx)
+        gained = [a for a in opts if a is not None and getattr(a, "gain_dbi", None) is not None]
+        rest = [a for a in opts if a is None or getattr(a, "gain_dbi", None) is None]
+        return ([max(gained, key=lambda a: getattr(a, "gain_dbi", 0.0))] if gained else []) + rest[:1]
+
+    def goggles_for(vtx: VTX) -> list[ComponentBase]:
+        return [g for g in goggles if _shows(g, vtx.system)] or goggles
+
+    def video_link(vtx: VTX, ant: ComponentBase | None, gog: ComponentBase) -> LinkCheck | None:
+        return check_link(VIDEO, vtx, gog, vtx.band_mhz, far_m, fade, tx_antenna=ant) if far_m is not None else None
+
+    def video_kit(vtx_role: str, cam_role: str, ant_role: str, gog_role: str, allowed: list[VTX], preferred: list[VTX] | None = None,
+                  note: str | None = None, optional: bool = False) -> None:
+        links = {v.id: [video_link(v, a, g) for a in antenna_representatives(v) for g in goggles_for(v)] for v in allowed} if far_m is not None else {v.id: [] for v in allowed}
+        pool = _link_pool([(v, links[v.id]) for v in allowed])
+        pref_ids = {v.id for v in preferred or []}
+        pref = [v for v in pool if v.id in pref_ids]
+        if pref:
+            pool = pref
+            if note:
+                plan.notes.append(note)
+        elif pref_ids and far_m is not None:
+            words = ("verified to reach it", "unverified", "refuted")
+            t_pref = min((link_tier(lc) for i in pref_ids for lc in links.get(i, [])), default=0)
+            t_pool = min((link_tier(lc) for v in pool for lc in links[v.id]), default=0)
+            plan.notes.append(f"video system: the objective's preferred system is passed over; its video link to the {far_m / 1000.0:g} km farthest point is "
+                              f"{words[t_pref]}, another system's is {words[t_pool]}")
+        vtx = want(vtx_role, pool, optional=optional)
         if isinstance(vtx, VTX):
-            want(cam_role, [c for c in cams if c.system == vtx.system], optional=optional)
+            want(cam_role, [c for c in cams if getattr(c, "system", None) == vtx.system], optional=optional)
+            ant = None
             if vtx.system == "analog":
-                want(ant_role, [a for a in ants if vtx.antenna_connector and a.connector.split(" ")[0].lower() == vtx.antenna_connector.split(" ")[0].lower()] or ants, optional=optional)
-            want(gog_role, [g for g in goggles if _shows(g, vtx.system)] or goggles, "ground_kit", optional=optional)
+                ant = want(ant_role, _link_pool([(a, [video_link(vtx, a, g) for g in goggles_for(vtx)]) for a in antennas_for(vtx) if a is not None]), optional=optional)
+            want(gog_role, _link_pool([(g, [video_link(vtx, ant, g)]) for g in goggles_for(vtx)]), "ground_kit", optional=optional)
+
+    def radios_for(rx: Receiver) -> list[ComponentBase]:
+        return [r for r in radios if _radio_fits(r, rx)] or radios
+
+    def control_link(link: str, radio: ComponentBase, rx: Receiver) -> LinkCheck | None:
+        return check_link(link, radio, rx, rx.band_mhz, far_m, fade) if far_m is not None else None
+
+    def receiver_pool(link: str) -> list[ComponentBase]:
+        """Receivers by their best pairing with a handset that fits them (`_link_pool`); every receiver without a farthest point."""
+        if far_m is None:
+            return list(receivers)
+        return _link_pool([(r, [control_link(link, t, r) for t in radios_for(r)]) for r in receivers])
+
+    def radio_for(link: str, rx: Receiver) -> None:
+        want("radio", _link_pool([(t, [control_link(link, t, rx)]) for t in radios_for(rx)]), "ground_kit")
 
     if cs == ControlSystem.RADIO_FPV:
-        rx = want("receiver", receivers)
-        video_kit("vtx", "camera", "antenna", "goggles", video_choice())
+        rx = want("receiver", receiver_pool(CONTROL))
+        video_kit("vtx", "camera", "antenna", "goggles", *video_choice())
         if isinstance(rx, Receiver):
-            want("radio", [r for r in radios if _radio_fits(r, rx)] or radios, "ground_kit")
+            radio_for(CONTROL, rx)
 
     elif cs in (ControlSystem.FIBRE_HUMAN, ControlSystem.FIBRE_AI_GROUND):
         need_m = (req.fibre_length_km or 0.0) * 1000.0
@@ -149,12 +220,13 @@ def plan_avionics(cat: Catalogue, req: RequirementSet, policy: Policy, rotors: i
             want("monitor", monitors or goggles, "ground_kit")
         else:
             want("monitor", goggles, "ground_kit")
-        rx_c = [r for r in receivers if r.band_mhz < 1000] or receivers  # long-range band for the RF failsafe
+        pool = receiver_pool(RF_BACKUP)
+        rx_c = [r for r in pool if isinstance(r, Receiver) and r.band_mhz < 1000] or pool  # long-range band for the RF failsafe, inside the best link tier
         rx = want("receiver", rx_c)
         if req.payload_kg > 0:
             want("release", [r for r in cat.of(Category.RELEASE) if getattr(r, "rated_load_kg", 0) >= req.payload_kg])
         if isinstance(rx, Receiver):
-            want("radio", [r for r in radios if _radio_fits(r, rx)] or radios, "ground_kit")
+            radio_for(RF_BACKUP, rx)
         if cs == ControlSystem.FIBRE_AI_GROUND:
             want("ground_computer", cat.of(Category.GROUND_COMPUTER), "ground_kit")
             bridges = [m for m in cat.of(Category.MISC) if (getattr(m, "kind", "") or "").lower() == "input_bridge"]

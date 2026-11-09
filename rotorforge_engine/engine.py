@@ -15,6 +15,7 @@ import math
 
 from .assembly import Selection
 from .catalog.store import Catalogue
+from .compat.links import VIDEO, failing_links, is_link_proof, link_shortfall
 from .optimise import AvionicsPlan, Candidate, enumerate_candidates, evaluate, rank
 from .physics import (
     ALTITUDE_SOLVER_CAP_M,
@@ -39,6 +40,7 @@ from .schema import (
     Refusal,
     RequirementSet,
     RunMeta,
+    VideoSystem,
 )
 from .version import __version__
 
@@ -218,7 +220,10 @@ class Engine:
 
         Roles: motor, propeller, battery, esc, flight_controller, stack, powertrain, frame, or any avionics /
         ground-kit / fleet role in the build. Assumes the build carries its selection and requirement (every
-        Engine.build result does). A swap that breaks the physics or a proof comes back as a Refusal.
+        Engine.build result does). A swap that breaks the physics or a proof comes back as a Refusal: the first failing
+        requirement check names the constraint with its numbers; with no check failing, a radio link short of the
+        mission's farthest point does (`link_range`: the distance needed and the distance the link reaches, PHY-014).
+        Either way the reason prints by how much each short link falls short.
         """
         if build.selection is None or (req is None and build.requirement is None):
             raise ValueError("this build carries no selection / requirement; it cannot be re-evaluated")
@@ -233,10 +238,15 @@ class Engine:
         if not c.feasible:
             fails = c.failing()
             k = next((k for k in c.checks if not k.ok), None)
-            r = Refusal(constraint=fails[0] if fails else "unknown", asked=k.asked if k else "the swapped parts", possible=k.got if k else "see the proofs",
-                        reason="the swapped parts do not meet: " + ", ".join(fails), nearest_feasible=_summary(c),
-                        what_to_relax=["swap back or choose another part for: " + ", ".join(swaps)], margins=margins, run=meta)
-            return r
+            short = failing_links(c.sel.avionics, c.sel.ground_kit, req, pol)
+            sf = link_shortfall(short, best_of_catalogue=False) if short else None
+            constraint, asked, possible = fails[0] if fails else "unknown", k.asked if k else "the swapped parts", k.got if k else "see the proofs"
+            if sf is not None and k is None:  # PHY-014: no requirement check fails, so the short radio link leads, with its numbers
+                constraint, asked, possible = "link_range", sf.asked, sf.possible
+            return Refusal(constraint=constraint, asked=asked, possible=possible,
+                           reason="the swapped parts do not meet: " + ", ".join(fails) + (f"; at the mission's farthest point {sf.short}" if sf else ""),
+                           nearest_feasible=_summary(c), what_to_relax=["swap back or choose another part for: " + ", ".join(swaps)] + list(sf.relax if sf else ()),
+                           margins=margins, run=meta)
         rank([c], pol, req.objective, req.mission_class.value, req.endurance_min, req.range_km)
         b = self._to_build(req, c, [], pol, meta)
         b.margins = margins
@@ -374,19 +384,23 @@ class Engine:
                            reason="; ".join(sorted(set(skipped))[:6]) or "no candidates", what_to_relax=["add components to the catalogue"])
         # nearest: the candidate whose worst failed check is least bad. Thrust comes first:
         # when the aircraft cannot lift the mass, every other failure is a consequence.
-        order = {"thrust_to_weight": 0, "pack_power": 1, "motor_out": 2, "cruise_authority": 3, "range": 4, "endurance": 5, "budget": 6, "sub_250g": 7, "max_dimension": 8,
-                 "pack_fraction": 9, "motor_thermal": 10, "throttle_headroom": 11, "climb": 12}
+        order: dict[str, float] = {"thrust_to_weight": 0, "pack_power": 1, "motor_out": 2, "cruise_authority": 3, "range": 4, "link_range": 4.5, "endurance": 5, "budget": 6,
+                                   "sub_250g": 7, "max_dimension": 8, "pack_fraction": 9, "motor_thermal": 10, "throttle_headroom": 11, "climb": 12}
 
-        def failures(c: Candidate) -> list[tuple[int, float, str]]:
-            bad = [(order.get(k.name, 20), k.ratio, k.name) for k in c.checks if not k.ok]
-            bad += [(15, 0.5, f"compatibility: {p.interface}") for p in c.proofs if p.state == ProofState.FAIL]
+        def failures(c: Candidate) -> list[tuple[float, float, str]]:
+            bad: list[tuple[float, float, str]] = [(order.get(k.name, 20), k.ratio, k.name) for k in c.checks if not k.ok]
+            bad += [(15, 0.5, f"compatibility: {p.interface}") for p in c.proofs if p.state == ProofState.FAIL and not is_link_proof(p)]
+            if any(p.state == ProofState.FAIL and is_link_proof(p) for p in c.proofs):  # PHY-014: a radio link short of the farthest point, by its reach
+                bad += [(order["link_range"], lc.ratio, "link_range") for lc in failing_links(c.sel.avionics, c.sel.ground_kit, req, pol)]
             if c.confidence.refused:
                 bad.append((16, c.confidence.score / max(pol.confidence_refuse_below, 1e-9), "confidence"))
             return sorted(bad)
 
         def closeness(c: Candidate) -> tuple[float, float]:
             f = failures(c)
-            return (-len(f), min((r for _, r, _ in f), default=1.0))
+            # every candidate of a search carries the same radios, so a short link ranks none above another; the airframe's failures do
+            ratios = [r for _, r, n in f if n != "link_range"] or [r for _, r, _ in f]
+            return (-len(f), min(ratios, default=1.0))
 
         nearest = max(cands, key=closeness)
         near_fails = failures(nearest)
@@ -397,7 +411,7 @@ class Engine:
             best = max(cands, key=lambda c: c.max_payload_g)
             best_pay = max(0.0, best.max_payload_g)
             lifters_twr = [c for c in cands if all(k.ok for k in c.checks if k.name in ("thrust_to_weight", "pack_power"))
-                           and not any(p.state == ProofState.FAIL for p in c.proofs)]
+                           and not any(p.state == ProofState.FAIL and not is_link_proof(p) for p in c.proofs)]  # a radio link lifts nothing
             if lifters_twr and (req.range_km or req.endurance_min):
                 # the cargo can be lifted; the energy for the mission cannot also be carried
                 r_best = max(c.mission.range_km for c in lifters_twr)
@@ -412,7 +426,16 @@ class Engine:
                            reason="no motor and propeller combination in the catalogue produces enough thrust for this mass with the policy margin",
                            nearest_feasible=_summary(nearest), what_to_relax=["payload", "wind", "add larger propulsion to the catalogue"])
         lifters = [c for c in cands if all(k.ok for k in c.checks if k.name in ("thrust_to_weight", "pack_power"))
-                   and not any(p.state == ProofState.FAIL for p in c.proofs)]
+                   and not any(p.state == ProofState.FAIL and not is_link_proof(p) for p in c.proofs)]
+        if name == "link_range":  # PHY-014: every pairing the catalogue offers falls short; the plan kept the farthest-reaching one
+            short = failing_links(nearest.sel.avionics, nearest.sel.ground_kit, req, pol)
+            sf = link_shortfall(short)
+            relax = list(sf.relax)
+            if req.video_system != VideoSystem.AUTO and any(lc.link == VIDEO for lc in short):
+                relax.append(f"video_system (pinned to {req.video_system.value})")
+            return Refusal(constraint="link_range", asked=sf.asked, possible=sf.possible,
+                           reason="no pairing of the catalogue's radio parts reaches the mission's farthest point: " + sf.short,
+                           nearest_feasible=_summary(nearest), what_to_relax=relax)
         if name == "cruise_authority":
             k = next(k for k in nearest.checks if k.name == "cruise_authority")
             return Refusal(constraint="cruise_authority", asked=k.asked, possible=f"{k.got} on the closest build; the aircraft lifts the mass but cannot push it through the air at that speed and gust with the policy margin",

@@ -7,6 +7,7 @@ one-line meaning. The engine never hard-codes a margin. Load a JSON override wit
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -158,6 +159,9 @@ class Policy(BaseModel):
     compute_position_fraction: float = Field(-0.25, description="Onboard computer and forward avionics position, forward of the centre (negative), as a fraction of half the wheelbase; balances a spool.")
     compass_standoff_mm: float = Field(80.0, description="Distance a GPS/compass should keep from pack leads and ESCs; given as guidance on a WARN proof.")
 
+    # --- radio links (PHY-014) -------------------------------------------------------------
+    link_fade_margin_db: float = Field(20.0, description="Fade margin on every radio link the mission flies on (control, video, the fibre build's RF backup), dB: at the mission's farthest point the free-space received power must exceed the receiver's sensitivity by this much. It covers the losses free-space path loss leaves out: multipath and ground-reflection nulls, body and airframe shadowing, polarisation mismatch and antenna pattern loss off the main lobe; the budget takes the makers' power and gain figures as given and counts no cable or connector loss, so such a loss also comes out of this margin. 20 dB is the low end of the 'minimum fade margin of 20 to 30 dB' that Campbell Scientific application note 3RF-F, The Link Budget and Fade Margin (9/16, section 8), sets as the design goal for a highly reliable, mission critical link; conservative and standard keep it. The same note says a margin under 10 dB calls for every possible option to improve it: 10 dB is the minimal profile's value. Overrides start at 0 dB (free space, no allowance) and have no ceiling: the note's 20 to 30 dB is a minimum to design for, not a limit, so a user may keep more.")
+
     # --- search (ENG-033, ENG-105, ENG-107) ---------------------------------------------
     optimise_cruise_speed: bool = Field(True, description="When the user leaves cruise speed blank, fly the speed that maximises range (the Glauert bowl minimum) instead of the class default.")
     cruise_speed_search_kmh: list[float] = Field(default_factory=lambda: [20.0, 150.0, 5.0], description="[min, max, step] in km/h scanned for the range-optimal cruise speed.")
@@ -185,18 +189,21 @@ class Policy(BaseModel):
             "conservative": {"thrust_derate": 0.70, "min_twr_calm": 1.9, "min_twr_moderate": 2.1, "min_twr_strong": 2.5,
                              "hover_current_fraction_max": 0.60, "max_duty_hover": 0.80, "esc_headroom": 0.25, "battery_c_margin": 1.25,
                              "connector_cont_margin": 1.5, "bec_headroom": 0.30, "max_pack_mass_fraction": 0.70, "min_climb_rate_ms": 3.0,
-                             "tip_clearance_fraction": 0.10, "confidence_flag_below": 0.60, "confidence_refuse_below": 0.40},
+                             "tip_clearance_fraction": 0.10, "confidence_flag_below": 0.60, "confidence_refuse_below": 0.40,
+                             "link_fade_margin_db": 20.0},
             # "standard": the margins a careful builder of a recoverable aircraft uses.
             "standard": {"thrust_derate": 0.80, "min_twr_calm": 1.7, "min_twr_moderate": 1.9, "min_twr_strong": 2.2,
                          "hover_current_fraction_max": 0.70, "max_duty_hover": 0.85, "esc_headroom": 0.15, "battery_c_margin": 1.15,
                          "connector_cont_margin": 1.3, "bec_headroom": 0.20, "max_pack_mass_fraction": 0.75, "min_climb_rate_ms": 2.0,
-                         "tip_clearance_fraction": 0.08, "confidence_flag_below": 0.50, "confidence_refuse_below": 0.30},
+                         "tip_clearance_fraction": 0.08, "confidence_flag_below": 0.50, "confidence_refuse_below": 0.30,
+                         "link_fade_margin_db": 20.0},  # the 3RF-F note gives no figure between its 20 dB goal and its 10 dB floor
             # "minimal": expendable one-way missions, bench and test platforms, cost-driven designs. Physics still rules;
             # the aircraft simply flies with little authority to spare. The engine says so on every output.
             "minimal": {"thrust_derate": 0.90, "min_twr_calm": 1.4, "min_twr_moderate": 1.5, "min_twr_strong": 1.8,
                         "hover_current_fraction_max": 0.85, "max_duty_hover": 0.92, "esc_headroom": 0.05, "battery_c_margin": 1.05,
                         "connector_cont_margin": 1.1, "bec_headroom": 0.10, "max_pack_mass_fraction": 0.80, "min_climb_rate_ms": 1.0,
-                        "tip_clearance_fraction": 0.05, "confidence_flag_below": 0.40, "confidence_refuse_below": 0.20},
+                        "tip_clearance_fraction": 0.05, "confidence_flag_below": 0.40, "confidence_refuse_below": 0.20,
+                        "link_fade_margin_db": 10.0},  # the 3RF-F note's floor
         },
         description="Named margin regimes a user can pick per build. 'conservative' is the default. Values override the table for that build.",
     )
@@ -207,11 +214,11 @@ class Policy(BaseModel):
                                  "headwind_fraction_one_way", "headwind_fraction_round_trip", "wind_ms_calm", "wind_ms_moderate", "wind_ms_strong",
                                  "ceiling_twr", "confidence_flag_below", "confidence_refuse_below", "twr_at_voltage",
                                  "min_twr_transit", "min_cruise_authority", "hover_share_threshold", "gust_factor", "single_flight_reserve_pct", "esc_headroom_single_flight",
-                                 "max_tip_mach", "cg_envelope_fraction", "motor_out_twr"],
+                                 "max_tip_mach", "cg_envelope_fraction", "motor_out_twr", "link_fade_margin_db"],
         description="Policy values a user may override for a single build (margins and assumptions, never physics constants).",
     )
-    override_limits: dict[str, list[float]] = Field(
-        default_factory=lambda: {"thrust_derate": [0.5, 1.0], "min_twr_calm": [1.15, 5.0], "min_twr_moderate": [1.15, 5.0], "min_twr_strong": [1.15, 6.0],
+    override_limits: dict[str, list[float | None]] = Field(
+        default_factory=lambda: dict[str, list[float | None]]({"thrust_derate": [0.5, 1.0], "min_twr_calm": [1.15, 5.0], "min_twr_moderate": [1.15, 5.0], "min_twr_strong": [1.15, 6.0],
                                  "hover_current_fraction_max": [0.3, 1.0], "max_duty_hover": [0.5, 0.98], "esc_headroom": [0.0, 1.0], "battery_c_margin": [1.0, 3.0],
                                  "connector_cont_margin": [1.0, 3.0], "connector_peak_factor": [1.0, 4.0], "bec_headroom": [0.0, 1.0], "max_pack_mass_fraction": [0.3, 0.9],
                                  "min_climb_rate_ms": [0.0, 15.0], "tip_clearance_fraction": [0.0, 0.5], "tip_clearance_min_mm": [0.0, 100.0],
@@ -220,8 +227,9 @@ class Policy(BaseModel):
                                  "confidence_flag_below": [0.0, 1.0], "confidence_refuse_below": [0.0, 1.0],
                                  "min_twr_transit": [1.15, 4.0], "min_cruise_authority": [1.05, 4.0], "hover_share_threshold": [0.0, 1.0], "gust_factor": [1.0, 3.0],
                                  "single_flight_reserve_pct": [0.0, 30.0], "esc_headroom_single_flight": [0.0, 1.0],
-                                 "max_tip_mach": [0.4, 0.9], "cg_envelope_fraction": [0.02, 0.3], "motor_out_twr": [1.0, 3.0]},
-        description="Allowed range for each user override. A thrust-to-weight floor below 1.15 cannot hover with any authority, so it is refused.",
+                                 "max_tip_mach": [0.4, 0.9], "cg_envelope_fraction": [0.02, 0.3], "motor_out_twr": [1.0, 3.0],
+                                 "link_fade_margin_db": [0.0, None]}),
+        description="Allowed range [min, max] for each user override; null leaves that side open (a margin with a floor and no ceiling). A thrust-to-weight floor below 1.15 cannot hover with any authority, so it is refused.",
     )
 
     def margin_keys(self) -> list[str]:
@@ -243,7 +251,8 @@ class Policy(BaseModel):
         return {k: getattr(p, k) for k in keys}
 
     def with_overrides(self, overrides: dict[str, float | str]) -> Policy:
-        """Apply per-build overrides after checking each key is adjustable and inside its limits."""
+        """Apply per-build overrides after checking each key is adjustable and inside its limits. A limit side that is
+        None, or a key with no limits entry, is open on that side; NaN and infinity are never a value."""
         bad: list[str] = []
         clean: dict = {}
         for k, v in overrides.items():
@@ -256,14 +265,20 @@ class Policy(BaseModel):
                     continue
                 clean[k] = v
                 continue
-            lo, hi = self.override_limits.get(k, [float("-inf"), float("inf")])
+            lo, hi = self.override_limits.get(k, [None, None])
             try:
                 fv = float(v)
             except (TypeError, ValueError):
                 bad.append(f"'{k}' must be a number")
                 continue
-            if not (lo <= fv <= hi):
-                bad.append(f"'{k}'={fv} is outside the allowed range {lo}-{hi}")
+            if not math.isfinite(fv):
+                bad.append(f"'{k}'={fv} is not a finite number")
+                continue
+            if (lo is not None and fv < lo) or (hi is not None and fv > hi):
+                if lo is not None and hi is not None:
+                    bad.append(f"'{k}'={fv} is outside the allowed range {lo}-{hi}")
+                else:
+                    bad.append(f"'{k}'={fv} is below the allowed minimum {lo}" if lo is not None else f"'{k}'={fv} is above the allowed maximum {hi}")
                 continue
             clean[k] = fv
         if bad:

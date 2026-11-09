@@ -518,6 +518,11 @@ def test_saved_report_and_fixtures_are_the_capture(tmp_path, sweep):
         assert {k: s[k] for k in AS_READ} == {k: r[k] for k in AS_READ}, r["file"]
         assert (s["ct0"], s["cp0"], s["ct_spread"], s["cp_spread"]) == (round(r["ct0"], 7), round(r["cp0"], 7), round(r["ct_spread"], 4), round(r["cp_spread"], 4))
     rebuilt = sweep.build_report(root, row, *taken, date.fromisoformat(row["fetched_at"][:10]), sweep.verify_against_zip(z, root))
+    # the report names the policy it was written under (version, hash); a policy change elsewhere (a new margin) leaves it valid as long as
+    # the values the sweep reads are today's, so those are compared and the name is kept; a change to them fails here and the report is rebuilt
+    used = ("figure_of_merit_by_diameter", "fallback_uncertainty")
+    assert {k: rebuilt["policy"][k] for k in used} == {k: rep["policy"][k] for k in used}
+    rebuilt["policy"] = {**rebuilt["policy"], "version": rep["policy"]["version"], "hash": rep["policy"]["hash"]}
     assert {k: _digest(v) for k, v in rebuilt.items()} == REPORT_SHA256
     assert sweep.dumps(rebuilt) == REPORT.read_text()
 

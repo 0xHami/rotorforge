@@ -2,7 +2,7 @@
  "auw_g": 18433.1,
  "cells": 12,
  "climb_rate_ms": 20.86,
- "confidence": 0.648,
+ "confidence": 0.667,
  "cost_aircraft_usd": 3367.5,
  "cost_ground_kit_usd": 1395.0,
  "cruise_speed_kmh": 35.0,
@@ -51,6 +51,7 @@
   "Propeller tip clearance": "ok",
   "Propeller tip speed": "ok",
   "Propeller to motor": "ok",
+  "RF backup link range": "unverified",
   "Receiver to radio handset": "ok",
   "Serial ports": "ok"
  },

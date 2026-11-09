@@ -331,19 +331,27 @@ class Receiver(ComponentBase):
     output_protocol: str | None = None  # CRSF / SBUS
     antenna: str | None = None
     power_w: float | None = None
+    # link range (PHY-014): the maker's own figures, absent until published
+    sensitivity_dbm: float | None = Field(None, description="Receive sensitivity the manufacturer prints, dBm.")
+    sensitivity_mode: str | None = Field(None, description="The packet rate or mode the sensitivity is quoted at, as printed.")
+    antenna_gain_dbi: float | None = Field(None, description="Gain of the receiver's own antenna, dBi.")
+    max_range_km: float | None = Field(None, description="Maximum range the manufacturer states for the link, km.")
 
 
 class VTX(ComponentBase):
     category: Literal[Category.VTX] = Category.VTX
     system: Literal["analog", "dji", "walksnail", "hdzero"]
     band_mhz: float = 5800
-    power_mw_max: float | None = None
+    power_mw_max: float | None = None  # the highest RF output power level printed, mW
     antenna_connector: str | None = None  # MMCX, u.FL, SMA
     cells_max: int | None = None  # direct pack voltage limit; None = needs regulated supply
     input_v_min: float | None = None
     input_v_max: float | None = None
     power_w: float | None = None
     camera_interface: str | None = None  # CVBS, digital-unit camera
+    # link range (PHY-014)
+    antenna_gain_dbi: float | None = Field(None, description="Gain of the antenna the unit carries or ships with, dBi; a separate antenna component's gain takes its place.")
+    max_range_km: float | None = Field(None, description="Maximum range the manufacturer states for the video link, km.")
 
 
 class Camera(ComponentBase):
@@ -361,6 +369,7 @@ class Antenna(ComponentBase):
     connector: str
     band_mhz: float
     polarisation: str | None = None
+    gain_dbi: float | None = Field(None, description="Gain the manufacturer prints, dBi (link range, PHY-014).")
 
 
 class FibreKit(ComponentBase):
@@ -448,6 +457,12 @@ class GroundItem(ComponentBase):
     bands_mhz: list[float] = Field(default_factory=list)  # radio handset: RF bands it transmits on (2400, 915 ...)
     video_systems: list[str] = Field(default_factory=list)  # goggles / monitor: video inputs it displays (analog, dji, hdzero, walksnail, hdmi)
     connectors: list[str] = Field(default_factory=list)  # charger: pack connectors it accepts (XT60, XT90, AS150 ...)
+    # link range (PHY-014): radio handset transmit side, goggles / monitor receive side; the maker's own figures
+    power_mw_max: float | None = Field(None, description="Radio handset: the highest RF output power level the manufacturer prints, mW.")
+    sensitivity_dbm: float | None = Field(None, description="Goggles / monitor: receive sensitivity the manufacturer prints, dBm.")
+    sensitivity_mode: str | None = Field(None, description="Goggles / monitor: the mode the sensitivity is quoted at, as printed.")
+    antenna_gain_dbi: float | None = Field(None, description="Gain of the antenna the handset, goggles or monitor carries or ships with, dBi.")
+    max_range_km: float | None = Field(None, description="Maximum range the manufacturer states for the link, km.")
 
 
 class Tool(ComponentBase):
