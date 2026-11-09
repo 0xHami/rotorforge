@@ -102,7 +102,7 @@ derivation `extracted_image`. A reparse of saved captures holds such a page rath
 | NVIDIA (www.nvidia.com, developer.nvidia.com) | compute modules, the AI ground computer | module and developer-kit pages | placeholder: terms prohibit (section 3.2 (f) robots and crawlers, (a) commercial use; section 3.1 a personal, non-commercial licence); the adapter names no part until GAT-014 is answered |
 | Foxtech (foxtechfpv.com) | heavy-lift hexa and octo frames, payload releases | nothing read (Magento 1 behind Cloudflare) | placeholder: the home page answered HTTP 403 with a Cloudflare managed challenge, terms unread; robots allow with Crawl-delay 120; the adapter names no part until GAT-014 is answered |
 | Axisflying (axisflying.com) | motors, frames | spec table and thrust image; JavaScript pages | placeholder: terms silent, copying clause to confirm (GAT-014); browser route wired |
-| Mejzlik; T-Motor P and G props; Gens Ace, GNB, Auline, Ovonic; Molicel, Samsung SDI, LG, EVE, Murata; HappyModel;  Lumenier, Skywalker, UnitedUAV, NCZOBOE; Radxa; Benewake, e-con, Intel RealSense;  | props, packs, cells, FCs, cameras, video, receivers, fibre kits, compute, sensors, frames | HTML and PDF | planned |
+| Mejzlik; T-Motor P and G props; Gens Ace, GNB, Auline, Ovonic; Molicel, Samsung SDI, LG, EVE, Murata; HappyModel; Lumenier, Skywalker, UnitedUAV, NCZOBOE; Radxa; Benewake, e-con, Intel RealSense | props, packs, cells, FCs, cameras, video, receivers, fibre kits, compute, sensors, frames | HTML and PDF | planned |
 
 ## Professional databases and firmware projects
 
