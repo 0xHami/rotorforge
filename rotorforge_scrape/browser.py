@@ -39,8 +39,8 @@ STRONG_MARKERS: tuple[tuple[str, str], ...] = (
     ("geo.captcha-delivery", "CAPTCHA (bot management)"),
     ("awswaf-captcha", "CAPTCHA (bot management)"),
 )
-# markers that mean a block in the title, or in a page with almost no visible text (a shop page merely loading a
-# reCAPTCHA script for its contact form is content, not a block)
+# markers that mean a block in the title, or on a short page (a shop page merely loading a reCAPTCHA script for its
+# contact form is content, not a block)
 TITLE_MARKERS: tuple[tuple[str, str], ...] = (
     ("just a moment", "challenge interstitial"),
     ("attention required", "challenge interstitial"),
@@ -57,7 +57,19 @@ TITLE_MARKERS: tuple[tuple[str, str], ...] = (
     ("automated access", "automated-access notice"),
     ("enable javascript and cookies to continue", "JavaScript challenge"),
 )
+# a CAPTCHA vendor whose script src and widget element lack the word 'captcha' (reCAPTCHA's and hCaptcha's carry it, as do the
+# g-recaptcha and h-captcha elements, so TITLE_MARKERS reads them): Cloudflare Turnstile's script path and widget class, read on
+# a short page wherever TITLE_MARKERS is read there
+CAPTCHA_VENDOR_MARKERS: tuple[tuple[str, str], ...] = (
+    ("challenges.cloudflare.com/turnstile", "CAPTCHA (Cloudflare Turnstile)"),
+    ("cf-turnstile", "CAPTCHA (Cloudflare Turnstile)"),
+)
 SHORT_PAGE_WORDS = 200
+# the empty-shell rule's bound: under it a page has no text of its own, so it is read by its whole markup, inline code included
+NEAR_EMPTY_WORDS = 15
+# a script element ends at the first </script, as a browser ends it, even when its code carries a quoted "<script ...>"; one left
+# open runs to the end of the document
+SCRIPT_BODY = re.compile(r"(<script\b[^>]*>).*?(</script\b[^>]*>|\Z)", re.S | re.I)
 
 
 def visible_words(html: str) -> int:
@@ -67,8 +79,22 @@ def visible_words(html: str) -> int:
     return len(text.split())
 
 
+def markup_without_script_bodies(html: str) -> str:
+    """The markup with the body of every script element dropped and its tags kept: the page's text and its markup, with a script's
+    src attribute, but not the code or data its inline scripts carry. Assumes nothing about the scripts' types: an inline JSON
+    data block is dropped like inline JavaScript."""
+    return SCRIPT_BODY.sub(r"\1\2", html)
+
+
 def detect_block(status: int | None, title: str | None, html: str | None) -> str | None:
-    """A reason string when the page is a block; None when it looks like content. Pure: tests run it on saved pages."""
+    """A reason string when the page is a block; None when it looks like content. Pure: tests run it on saved pages.
+
+    Read in order: the status (401, 403, 429); the strong markers anywhere in the markup; the title markers in the title. A page
+    under SHORT_PAGE_WORDS visible words is then read for the title markers and the CAPTCHA vendor markers as well: by its text and
+    its markup outside inline script bodies when it has text of its own (NEAR_EMPTY_WORDS visible words or more), so a site
+    builder's runtime that names 'captcha' in its inline code (Wix's siteFeatures, Squarespace's captchaSettings) is content while
+    a vendor's script src or widget element still counts; by its whole markup when it is near-empty, where a script then makes it an
+    empty shell. A long page is read by its status, the strong markers and its title only."""
     if status in (401, 403, 429):
         return f"HTTP {status}"
     t = (title or "").lower()
@@ -86,10 +112,12 @@ def detect_block(status: int | None, title: str | None, html: str | None) -> str
     if low:
         words = visible_words(h)
         if words < SHORT_PAGE_WORDS:
-            for marker, reason in TITLE_MARKERS:
-                if marker in low:
+            near_empty = words < NEAR_EMPTY_WORDS
+            read = low if near_empty else markup_without_script_bodies(low)
+            for marker, reason in TITLE_MARKERS + CAPTCHA_VENDOR_MARKERS:
+                if marker in read:
                     return reason
-            if words < 15 and "<script" in low:
+            if near_empty and "<script" in low:
                 return EMPTY_SHELL
     return None
 
