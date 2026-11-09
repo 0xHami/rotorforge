@@ -59,9 +59,14 @@ per build.
 - Motor: `Kt = 60 / (2π KV)`, `E = RPM / KV`, `V_m = E + I Rm`, `τ = Kt (I − Io)`, `P_shaft = (I − Io) E`;
   `P_pack = P_elec / η_ESC` (0.97); duty `V_m / V_pack`; full-throttle RPM by bisection on the prop torque
   curve. Fallback without Rm and Io: `P_elec = P_shaft / η_fallback` (0.78), `V_m ≈ E / 0.9`.
-- Rotor unit, three paths in order: a thrust table for this prop (±0.15 in, same blades) within ±6 % of the
-  pack voltage, interpolated and density-corrected (`sqrt(ρ0/ρ)` more power for the same thrust); the
-  coefficient model with the DC motor (10 %); momentum theory with FM(D) and η_fallback (20 %). Max thrust is
+- Rotor unit, three paths in order. First, a thrust table for this prop (±0.15 in, same blades) within ±6 %
+  of the pack voltage, read at the required thrust and density-corrected once: `sqrt(ρ0/ρ)` more power for
+  the same thrust, with ρ0 = `TABLE_RHO`, 1.225 kg/m³, ISA sea level. The most a table gives at ρ is its top
+  thrust × ρ/ρ0 at the same top rpm. Below the first point, and in air denser than the table's above the top
+  point up to that maximum, T^1.5 extrapolates, with the table's uncertainty plus 0.03. Second, the
+  coefficient model with the DC motor (10 %); coefficients calibrated from the motor's table at the same
+  diameter are fitted at `TABLE_RHO`, so the build's density acts once, through the model. Third, momentum
+  theory with `fallback_fm` and η_fallback (20 %). Max thrust is
   the minimum of the table maximum, the published maximum scaled by density and `(V/V_pub)²` below the test
   voltage, and the model prediction.
 - Battery: `V_nom = cells × v_nom_per_cell` (LiPo 3.7, LiHV 3.8, Li-ion 3.6, semi-solid 3.7, LiFe 3.2);
@@ -115,10 +120,49 @@ Radio links: FSPL(dB) = 20 log10(d / m) + 20 log10(f / Hz) − 147.55; received 
 
 ## Validation of the fallback model
 
-`physics/validation.py` recomputes every published point at 40 % throttle and above with the fallback path
-only and reports `(P_predicted − P_published) / P_published`. On the saved KDE Direct and T-Motor tables
-(19 tables, 102 points, 24.5 to 30.5 inch): median +6.3 %, median absolute 6.4 %, p10 −0.3 %, p90 +13.2 %,
-nothing tuned. The 3 to 7 inch bench leg is SCR-038.
+`physics/validation.py` recomputes every published point at 40 % throttle and above. It compares the
+model's pack power, ESC loss included, with the table's watts as printed (supply V × I at the ESC input,
+where the table path takes them), as `(P_predicted − P_published) / P_published`. On the saved KDE Direct
+and T-Motor tables (19 tables, 102 points, 24.5 to 30.5 in, pitch factor 1) the fallback gives median
++9.6 %, median absolute 9.6 %, p10 +2.8 %, p90 +16.7 %, nothing tuned; the coefficient path gives +3.7 %.
+The miniquadtestbench leg covers 31 tables of 4.0 to 6.0 in, each at its page's air density
+(1.178 kg/m³). There the fallback reads each propeller's pitch: 4 to 6 in +36.7 % (p10 +11.6 %, p90
++64.9 %), 6 to 8 in (6.0 in only) +27.3 %; the coefficient path +16.5 % and +14.7 %. By the diameter table
+alone the fallback gives +30.0 % and +25.7 %. Every fallback-efficiency pack power carries the ESC term
+twice, as in a build (PHY-016). The 3 and 7 in bench tables are SCR-038.
+
+Independent calculator check: `calculator_check.calculator_residuals` gives the engine exactly eCalc
+xcopterCalc's inputs and compares the outputs.
+
+- Inputs: the 39 results saved from the logged-in calculator on 2026-11-07 (`tests/fixtures/ecalc/*.json`,
+  3 to 30.5 in). Each holds eCalc's own KV, Io, Rm, mass and limit as read back from its database, its cell
+  constants, its printed all-up weight, the rotor count, and the elevation and temperature (ISA density).
+- Engine side: `assembly.build_rotor_unit` on records built from those values. The path is, in order: the
+  motor's published table (T-Motor's U8II Pro page), coefficients calibrated from it, published propeller
+  coefficients (UIUC's APC SF 8x3.8 static file), or the fallback. Each setup records its path and source,
+  and the fallback also runs on every setup.
+- Residual = (engine − eCalc) / eCalc for hover current, hover power, hover throttle, hover flight time and
+  maximum thrust (eCalc's thrust-to-weight × all-up weight); hover rpm is a diagnostic. Reported by size
+  class, by path and overall; the diagnosis splits the hover-power residual into shaft power and drive
+  efficiency. Report: `catalog_data/reports/validation_ecalc_2026-11-07.json`
+  (`python -m rotorforge_scrape.gated.ecalc_check report`).
+
+| Size class | Engine hover current against eCalc |
+|---|---|
+| 3 to 4 in | −9.9 % |
+| 5 to 6 in | +0.8 % |
+| 7 to 9 in | −21.3 % |
+| 10 to 14 in | −26.1 % |
+| 15 to 20 in | −23.6 % |
+| 21 in and up | −28.3 % |
+| all 39 | −24.0 %, 11 within eCalc's stated ±15 % |
+
+Overall, hover throttle is −9.2 % and flight time +35.7 %. The engine's hover shaft power is 23.6 % under
+eCalc's; the drive efficiencies agree within 1.3 %. Acceptance, with tolerances others published: on UIUC's
+measured coefficients (3 setups) the engine's hover current and power lie within eCalc's ±15 % (−12.7 % to
+−13.8 %); against T-Motor's measured table (2 setups) the engine's fallback lies within the policy fallback
+uncertainty of 0.20 (hover power −1.6 % and −0.6 %, rpm −11.8 % and −11.4 %), while eCalc's own hover power
+lies 41 to 44 % above that table.
 
 `physics/prop_validation.py` checks the propeller model against the whole UIUC wind-tunnel database (`scripts/uiuc_sweep.py`, report `catalog_data/reports/validation_uiuc_2026-11-07.json`): 262 static files, 1.85 to 21 in, 4,145 points. The implied hover-power error is (predicted − measured) / measured: the fallback's is FM_point / FM_policy − 1, the coefficient path's (CT/ct0)^1.5 · cp0/CP − 1 with the file's median ct0 and cp0.
 

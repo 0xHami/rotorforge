@@ -59,7 +59,7 @@ jobs.py        runtime(), discover(source), refresh_specs(source), reparse(sourc
 status.py      status() and render(): per source frontier, captures, due, blocked; candidates; listings; fx; paid sources; gated; refused hosts
 cli.py         python -m rotorforge_scrape.cli discover | specs | reparse | fetch | listings | fx | match | status | robots | sources |
                browser; --dry-run
-gated/         ecalc (reader on the browser interface), anthropic_api (image tables), amazon (Keepa), aliexpress; status and steps commands
+gated/         ecalc (reader on the browser interface; calculator driver `run_calculation` for the calculator check), anthropic_api (image tables), amazon (Keepa), aliexpress; status and steps commands
 ```
 
 The engine keeps the parsers, the validator and promote; `ingest/fetch.py` only parses a capture.
