@@ -48,7 +48,7 @@ derivation `extracted_image`. A reparse of saved captures holds such a page rath
 | miniquadtestbench.com | free | silent; robots Crawl-delay 10 | http at the crawl delay; reader SCR-038 |
 | m-selig.ae.illinois.edu | free | silent; cite UIUC in every record | http (volume pages, data files, the zip) |
 | api.github.com, raw.githubusercontent.com, ardupilot.org, docs.px4.io | free | permits (GPL-3.0 files, CC BY-SA / CC BY docs) | api, http |
-| caddxfpv.com, betafpv.com | free | prohibits automation (Shopify template §12(i) and §2, no copying without written permission) | structured once permitted (GAT-014) |
+| caddxfpv.com, betafpv.com, radiomasterrc.com | free | prohibits automation (Shopify template §12(i) and §2, no copying without written permission) | structured once permitted (GAT-014) |
 | arducam.com | free | unknown (robots.txt disallows every page, the terms included, for agents it does not name) | none until Arducam permits the agent or the owner records a robots override (GAT-014) |
 | racedayquads.com, newbeedrone.com, rotorriot.com | free | prohibits automation (Shopify template §12(i)) | structured once permitted (GAT-014) |
 | pyrodrone.com | free | prohibits (content for shopping use only) | structured once permitted (GAT-014) |
@@ -82,10 +82,11 @@ derivation `extracted_image`. A reparse of saved captures holds such a page rath
 | Foxeer (foxeer.com) | cameras, VTX, antennas | spec table | placeholder: terms prohibit (GAT-014) |
 | Caddx and Walksnail (caddxfpv.com) | Caddx analog cameras; Walksnail cameras, VTX modules and goggles; antennas, GPS | Shopify store: product pages, `products.json` | placeholder: terms prohibit (SECTION 12 (i) 'spider, crawl, or scrape'; SECTION 2 written permission) (GAT-014) |
 | BETAFPV (betafpv.com) | radio handsets, receivers, goggles, frames, motors, AIO flight controllers, cameras, VTX, propellers, packs | Shopify store, `products.json` once permitted | placeholder: terms prohibit (§12(i), §2); the adapter names no part until GAT-014 is answered |
+| RadioMaster (radiomasterrc.com) | radio handsets, ExpressLRS receivers, antennas | Shopify store, `products.json` once permitted | placeholder: terms prohibit (§12(i), §2); the adapter names no part until GAT-014 is answered |
 | RunCam (runcam.com) | analog FPV cameras; digital air units held | Shopify `products.json` and each product page's Specs table | built (`runcam`): terms silent (none published), robots allowed, licence unknown; 39 of 169 products named (33 cameras, 3 air units, 1 antenna, 2 receivers), the rest held (lenses, cables, mounts, other makers' parts); power and interface not printed |
 | Arducam (arducam.com) | global-shutter CSI camera modules | nothing read | placeholder: robots.txt disallows every page for agents it does not name (`User-agent: *`, `Disallow: /`), so the terms are unread; the adapter names no part until GAT-014 is answered |
 | Axisflying (axisflying.com) | motors, frames | spec table and thrust image; JavaScript pages | placeholder: terms silent, copying clause to confirm (GAT-014); browser route wired |
-| Mejzlik; T-Motor P and G props; Gens Ace, GNB, Auline, Ovonic; Molicel, Samsung SDI, LG, EVE, Murata; CubePilot; RadioMaster, TBS, HappyModel, Flywoo; DJI, HDZero; Lumenier, Skywalker, UnitedUAV, NCZOBOE; NVIDIA; Raspberry Pi, Radxa; Benewake, e-con, Intel RealSense; Tarot, Foxtech | props, packs, cells, FCs, cameras, video, receivers, fibre kits, compute, sensors, frames | HTML and PDF | planned |
+| Mejzlik; T-Motor P and G props; Gens Ace, GNB, Auline, Ovonic; Molicel, Samsung SDI, LG, EVE, Murata; CubePilot; TBS, HappyModel, Flywoo; DJI, HDZero; Lumenier, Skywalker, UnitedUAV, NCZOBOE; NVIDIA; Raspberry Pi, Radxa; Benewake, e-con, Intel RealSense; Tarot, Foxtech | props, packs, cells, FCs, cameras, video, receivers, fibre kits, compute, sensors, frames | HTML and PDF | planned |
 
 ## Professional databases and firmware projects
 
