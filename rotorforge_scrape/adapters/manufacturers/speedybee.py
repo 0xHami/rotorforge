@@ -14,7 +14,7 @@ import re
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_handle
 
 # whole words that make a product a complete aircraft or an accessory, whatever part it also names; from the products sitemap of
 # 2026-11-07: '…-hd-digital-vtx-fpv-drone' is a drone, 'bee35-propeller-protection-duct' a duct, '…-lipo-battery-balance-cable-
@@ -42,7 +42,7 @@ class SpeedyBeeAdapter(SourceAdapter):
         if sku:
             return sku.strip().upper()
         if handle:
-            slug = handle.rstrip("/").rsplit("/", 1)[-1].lower()
+            slug = (url_handle(handle) or "").lower()
             if slug.startswith("speedybee-") and len(slug) > len("speedybee-"):
                 return slug.removeprefix("speedybee-").upper()
         return None

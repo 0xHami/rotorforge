@@ -15,6 +15,7 @@ from ..base import SourceAdapter
 
 CATEGORY_PAGES = {"3834": "flight_controller", "2845": "pdb"}
 MODEL = re.compile(r"\b((?:H743|H7|F405|F722|F4|F7|F411|G474|M8Q|M9N|M10Q|SAM)[A-Z0-9-]*(?:-[A-Z0-9]+)*)\b", re.I)
+PORTFOLIO_SLUG = re.compile(r"[a-z0-9_-]+", re.I)  # the slug of a product URL, ?portfolio=<slug>
 
 
 class MatekAdapter(SourceAdapter):
@@ -25,12 +26,20 @@ class MatekAdapter(SourceAdapter):
                 return CATEGORY_PAGES.get(q["page_id"][0])
         return super().category_of(url, product_type, title, tags)
 
+    def handle_from_url(self, url: str) -> str | None:
+        """A product page names its product in the query ('https://www.mateksys.com/?portfolio=h743-slim' gives 'h743-slim',
+        SCR-047); the site's paths name no product, so any other URL gives none."""
+        q = parse_qs(urlsplit(url).query)
+        return q["portfolio"][0] if q.get("portfolio") else None
+
     def mpn_of(self, title, sku=None, handle=None):
         for text in (handle, title):
             if text and "portfolio=" in text:
                 q = parse_qs(urlsplit(text).query if "://" in text else text.lstrip("?"))
                 if q.get("portfolio"):
                     return q["portfolio"][0].upper()
+        if handle and PORTFOLIO_SLUG.fullmatch(handle):
+            return handle.upper()  # the slug `handle_from_url` reads off a product URL
         if title:
             m = MODEL.search(title)
             if m:

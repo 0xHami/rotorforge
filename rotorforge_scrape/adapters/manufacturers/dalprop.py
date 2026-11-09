@@ -9,7 +9,7 @@ import re
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_handle
 
 SIZE_CODE = re.compile(r"(?<![a-z0-9])([TFJ]{0,2}\d{4}(?:\.\d)?(?:C|BN|V2)?)(?![a-z0-9])", re.I)  # TJ5045, T5045BN, T5146.5, 7040
 
@@ -19,7 +19,7 @@ class DalpropAdapter(SourceAdapter):
         return "propeller"
 
     def mpn_of(self, title, sku=None, handle=None):
-        for text in (title, handle):
+        for text in (title, url_handle(handle)):  # the handle never carries its query or fragment (SCR-047)
             if text:
                 m = SIZE_CODE.search(text.rsplit("/", 1)[-1].replace("-", " "))
                 if m:

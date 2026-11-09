@@ -1,13 +1,14 @@
 """Discovery (SCR-009, SCR-011): sitemaps (indexes, gzip) → platform JSON → category pagination through the browser when
 neither exists. Finds URLs, filters them with the adapter's `is_product_url`, and files them in the frontier with a kind.
-Relative links resolve against the document's `<base href>` when it declares one (SCR-041)."""
+Relative links resolve against the document's `<base href>` when it declares one (SCR-041); links and sitemap URLs are filed
+without their fragment (SCR-047)."""
 from __future__ import annotations
 
 import gzip
 import re
 from collections.abc import Callable, Iterable
 from html import unescape
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urldefrag, urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
 from .browser import BrowserSession
@@ -77,9 +78,11 @@ def discover_sitemaps(root_url: str, fetch: Callable[[str], bytes | None], seeds
 def file_urls(frontier: Frontier, urls: Iterable[str], is_product_url: Callable[[str], bool], parent: str | None = None,
               meta_for: Callable[[str], dict] | None = None) -> int:
     """Add product URLs (and linked files) to the frontier; returns how many were new. `meta_for(url)` supplies what the adapter can
-    name from the URL alone (category, MPN), so a sitemap-discovered page is not held later for want of them."""
+    name from the URL alone (category, MPN), so a sitemap-discovered page is not held later for want of them. A URL is filed without
+    its fragment, which never reaches the server: '<page>#specs' and '<page>' are one record (SCR-047)."""
     before = len(frontier.records)
-    for u in urls:
+    for listed in urls:
+        u = urldefrag(listed).url
         kind = kind_for_url(u)
         if kind == "product" and not is_product_url(u):
             continue
@@ -87,7 +90,7 @@ def file_urls(frontier: Frontier, urls: Iterable[str], is_product_url: Callable[
     return len(frontier.records) - before
 
 
-_HREF = re.compile(r'href=["\']([^"\'#]+)["\']', re.I)
+_HREF = re.compile(r'href=["\']([^"\']+)["\']', re.I)
 _BASE = re.compile(r"""<base\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""", re.I)
 
 
@@ -106,9 +109,12 @@ def document_base(html: str, page_url: str) -> str:
 
 
 def links(html: str, base: str) -> list[str]:
-    """Every href in the page, resolved against `document_base(html, base)`; `base` is the page URL."""
+    """Every href in the page, resolved against `document_base(html, base)`, without its fragment: a fragment never reaches the
+    server, so '/products/<h>#reviews' is the page '/products/<h>' (SCR-047). An href that is only a fragment ('#top') points into
+    the page itself and is left out; the white space around a value is not part of it, as in a browser. `base` is the page URL."""
     root = document_base(html, base)
-    return list(dict.fromkeys(urljoin(root, m.group(1)) for m in _HREF.finditer(html)))
+    hrefs = (m.group(1).strip() for m in _HREF.finditer(html))
+    return list(dict.fromkeys(urldefrag(urljoin(root, h)).url for h in hrefs if h and not h.startswith("#")))
 
 
 def paginate(seed: str, browser: BrowserSession, is_product_url: Callable[[str], bool], next_page: Callable[[str, str, int], str | None], max_pages: int = 50) -> list[str]:

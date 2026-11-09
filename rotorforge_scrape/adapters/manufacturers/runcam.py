@@ -42,7 +42,7 @@ from rotorforge_engine.schema.components import CATEGORY_MODEL, Category
 from rotorforge_engine.schema.provenance import AccessRoute, Derivation, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_handle
 
 SITE = "https://runcam.com/"
 _SPECS_SECTION = re.compile(r"<section\b[^>]*\bid=[\"']specs[\"'][^>]*>.*?</section>", re.S | re.I)
@@ -114,7 +114,7 @@ def square_face_width(dims: dict | None) -> float | None:
 
 class RunCamAdapter(SourceAdapter):
     def category_of(self, url: str | None = None, product_type: str | None = None, title: str | None = None, tags: Iterable[str] = ()) -> str | None:
-        text = title or (url.rstrip("/").rsplit("/", 1)[-1].split("?")[0] if url else "")
+        text = title or url_handle(url) or ""
         words = _words(text)
         ptype = (product_type or "").strip().lower()
         if "customs-lens" in {t.strip().lower() for t in tags}:
@@ -139,7 +139,7 @@ class RunCamAdapter(SourceAdapter):
         if sku and sku.strip():
             return sku.strip().upper()
         if handle:
-            slug = handle.rstrip("/").rsplit("/", 1)[-1].split("?")[0].lower()
+            slug = (url_handle(handle) or "").lower()
             slug = slug.removeprefix("runcam-")
             if re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug):
                 return slug.upper()

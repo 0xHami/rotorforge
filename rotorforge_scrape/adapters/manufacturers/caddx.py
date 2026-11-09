@@ -18,14 +18,13 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
-from urllib.parse import urlsplit
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
 from rotorforge_engine.catalog.ingest.fetch import ingest_capture
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_path
 
 # words that make an item something other than one catalogue part, whatever part word it also carries (from the menu of 2026-11-07)
 NOT_A_PART = frozenset({
@@ -51,12 +50,14 @@ def words(text: str | None) -> list[str]:
 
 
 def handle_of(url_or_handle: str | None) -> str | None:
-    """'https://www.caddxfpv.com/products/walksnail-moonlight-vtx?variant=1' → 'walksnail-moonlight-vtx'; a bare handle stays itself."""
+    """'https://www.caddxfpv.com/products/walksnail-moonlight-vtx?variant=1' → 'walksnail-moonlight-vtx'; a bare handle stays itself.
+    The query and the fragment are never part of it, of a URL, a path or a bare handle ('walksnail-moonlight-vtx?variant=1', SCR-047)."""
     if not url_or_handle:
         return None
-    if "/" not in url_or_handle:
-        return url_or_handle.strip().lower() or None
-    m = PRODUCT_PATH.search(urlsplit(url_or_handle).path if "://" in url_or_handle else url_or_handle)
+    path = url_path(url_or_handle.strip())
+    if "/" not in path:
+        return path.lower() or None
+    m = PRODUCT_PATH.search(path)
     return m.group(1).lower() if m else None
 
 

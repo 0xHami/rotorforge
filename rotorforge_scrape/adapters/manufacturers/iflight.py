@@ -10,12 +10,11 @@ the lead. Product and chart images live on cdn.iflight.com behind OSS-processed 
 from __future__ import annotations
 
 import re
-from urllib.parse import urlsplit
 
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_handle
 
 PRODUCT_ID_SUFFIX = re.compile(r"-[Pp]ro-?\d+\s*$")
 MPN_PATTERNS = (
@@ -30,11 +29,11 @@ NOT_A_PART = ("rotor bell", "replacement", "plate kit", "spare", "bearing", "scr
 
 
 def slug_text(url_or_slug: str | None) -> str | None:
-    """'…/XING2-2207-4S-6S-FPV-Motor-Unibell-Pro1464' → 'XING2 2207 4S 6S FPV Motor Unibell' (None for index.php URLs)."""
+    """'…/XING2-2207-4S-6S-FPV-Motor-Unibell-Pro1464' → 'XING2 2207 4S 6S FPV Motor Unibell' (None for index.php URLs); the query and
+    the fragment are never read (SCR-047)."""
     if not url_or_slug:
         return None
-    path = urlsplit(url_or_slug).path if "://" in url_or_slug else url_or_slug
-    slug = path.rstrip("/").rsplit("/", 1)[-1]
+    slug = url_handle(url_or_slug)
     if not slug or slug.startswith("index.php"):
         return None
     return re.sub(r"\s+", " ", PRODUCT_ID_SUFFIX.sub("", slug).replace("-", " ")).strip()

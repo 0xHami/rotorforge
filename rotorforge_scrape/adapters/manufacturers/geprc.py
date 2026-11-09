@@ -10,7 +10,7 @@ import re
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_handle
 
 PART_CODE = re.compile(r"\b(gep-[a-z]+\d*(?:-\d+)?)", re.I)  # gep-px3, gep-tg, gep-domain4-2
 SLUG_CATEGORY: tuple[tuple[str, str], ...] = (
@@ -28,7 +28,7 @@ class GEPRCAdapter(SourceAdapter):
         return super().category_of(url, product_type, title, tags)
 
     def mpn_of(self, title, sku=None, handle=None):
-        for text in (sku, title, handle):
+        for text in (sku, title, url_handle(handle)):  # the handle never carries its query or fragment (SCR-047)
             if text:
                 m = PART_CODE.search(text.rstrip("/").rsplit("/", 1)[-1])
                 if m:

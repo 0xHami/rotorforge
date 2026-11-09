@@ -11,7 +11,7 @@ import re
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_handle
 
 SIZE_CODE = re.compile(r"(?<![0-9])(\d{4,5}(?:-\d)?)(?![0-9])")  # 8040-3, 1811-3, 51466, 2512
 
@@ -24,7 +24,7 @@ class GemfanAdapter(SourceAdapter):
         return super().category_of(url, product_type, title, tags)
 
     def mpn_of(self, title, sku=None, handle=None):
-        for text in (title, handle):
+        for text in (title, url_handle(handle)):  # the handle never carries its query or fragment (SCR-047)
             if text:
                 m = SIZE_CODE.search(text.rsplit("/", 1)[-1])
                 if m:

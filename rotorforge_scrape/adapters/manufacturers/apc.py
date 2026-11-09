@@ -6,7 +6,7 @@ from __future__ import annotations
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_handle
 
 
 class APCAdapter(SourceAdapter):
@@ -14,11 +14,12 @@ class APCAdapter(SourceAdapter):
         return "propeller"
 
     def mpn_of(self, title, sku=None, handle=None):
-        # PER3_10x45MR.dat → "10X45MR": the file stem is the part id APC itself uses; the engine's prop_from_filename reads D x P
+        # PER3_10x45MR.dat → "10X45MR": the file stem is the part id APC itself uses; the engine's prop_from_filename reads D x P.
+        # The file name is the URL's last path segment: a query or a fragment never names the file or stays in the MPN (SCR-047).
         for text in (title, handle, sku):
-            if text and "PER3_" in text.upper():
-                stem = text.upper().rsplit("/", 1)[-1].replace("PER3_", "").replace(".DAT", "")
-                return stem
+            name = (url_handle(text) or "").upper()
+            if "PER3_" in name:
+                return name.replace("PER3_", "").replace(".DAT", "")
         return None
 
 

@@ -7,12 +7,11 @@ HTML parser reads no field from them (/autopilot/pixhawk-6c: fields found none).
 from __future__ import annotations
 
 import re
-from urllib.parse import urlsplit
 
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_path
 
 SECTION_CATEGORY = {"autopilot": "flight_controller", "esc": "esc", "gps-and-rtk-system": "gps", "power-module-and-pdb": "pdb", "peripherals": "sensor"}
 LEAF_PAGES = {"overview", "technical-specification", "specifications", "specification", "overview-and-specifications", "dimensions", "ports", "pinout", "pinouts",
@@ -23,8 +22,8 @@ NOT_PRODUCT_PAGES = ("controller-comparison",)  # comparison and overview-of-eve
 
 
 def doc_segments(url_or_path: str) -> list[str]:
-    path = urlsplit(url_or_path).path if "://" in url_or_path else url_or_path
-    return [s for s in path.strip("/").split("/") if s]
+    """The path's segments of a URL or a path, without the query or the fragment (SCR-047)."""
+    return [s for s in url_path(url_or_path).strip("/").split("/") if s]
 
 
 class HolybroDocsAdapter(SourceAdapter):

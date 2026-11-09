@@ -40,6 +40,23 @@ def guess_category(*texts: str | None) -> str | None:
     return None
 
 
+def url_path(text: str) -> str:
+    """The path of a URL, a relative path or a bare handle, without its query and fragment: 'https://x.example/products/a-b?variant=1'
+    and '/products/a-b#specs' give '/products/a-b', 'a-b?variant=1' gives 'a-b'. Assumes a full URL holds '://'; any other text is
+    read as a path, so a ':' in a handle is never taken for a scheme."""
+    return urlsplit(text).path if "://" in text else re.split(r"[?#]", text, maxsplit=1)[0]
+
+
+def url_handle(url_or_handle: str | None) -> str | None:
+    """The handle a URL names its page by (SCR-047): the last segment of its path without the query, the fragment or a trailing
+    slash ('https://www.caddxfpv.com/products/walksnail-moonlight-vtx?variant=1' gives 'walksnail-moonlight-vtx',
+    '/speedybee-f7-v3/?setCurrencyId=1' gives 'speedybee-f7-v3'); a bare handle is itself without its query and fragment; None when
+    nothing is left (a site root, or '?portfolio=h743-slim', whose path is empty)."""
+    if not url_or_handle:
+        return None
+    return url_path(url_or_handle).rstrip("/").rsplit("/", 1)[-1] or None
+
+
 # ------------------------------------------------------------------ naming a page from the page (SCR-040)
 _TITLE = re.compile(r"<title\b[^>]*>(.*?)</title>", re.S | re.I)
 _H1 = re.compile(r"<h1\b[^>]*>(.*?)</h1>", re.S | re.I)
@@ -162,6 +179,13 @@ class SourceAdapter:
                         return (m.group(1) if m.groups() else m.group(0)).upper()
         return sku or None
 
+    def handle_from_url(self, url: str) -> str | None:
+        """The handle this adapter's `mpn_of` reads off a page's URL, as discovery's sitemap and link routes and `name_from_page`
+        hand it over (SCR-047): the last segment of the URL's path without its query or fragment (`url_handle`), so
+        '/products/<h>?variant=1' gives '<h>' and no query or fragment reaches an MPN. An adapter whose pages name the product in
+        the query reads it there instead (EMAX's directory pages, Matek's portfolio pages)."""
+        return url_handle(url)
+
     def pager(self, html: str, url: str, page_index: int) -> str | None:
         """The next page of an index or category page, `page_index` being how many pages were read so far: discovery reads it for
         an HTTP index seed (SCR-038) and the browser pagination for a category (SCR-011); None = the last page."""
@@ -171,8 +195,9 @@ class SourceAdapter:
         """The category and MPN a fetched product page states about itself (SCR-040), for a record whose frontier entry lacks one.
 
         Reads the page's JSON-LD Product (name, sku, mpn, brand, category), then `og:title`, `<title>` and the first `<h1>`, and
-        hands each title in that order, with the JSON-LD category, the JSON-LD mpn (else sku) and the URL's last path segment,
-        to this adapter's own `category_of(url, product_type, title)` and `mpn_of(title, sku, handle)`: the first title with
+        hands each title in that order, with the JSON-LD category, the JSON-LD mpn (else sku) and the URL's handle
+        (`handle_from_url`: its last path segment without the query or fragment, unless the adapter reads the product's name in
+        the query), to this adapter's own `category_of(url, product_type, title)` and `mpn_of(title, sku, handle)`: the first title with
         which a value comes out gives it. Returns {"title", "category", "mpn", "named_by", "held"}: a value nothing names stays
         None; `named_by` gives, for each value found, the page field from which the adapter's rule makes that value by itself
         (the first in the order handed over), or the fields together when it needs more than one; `title` is the first title
@@ -189,7 +214,7 @@ class SourceAdapter:
         product_type = page_text(ld.get("category"))
         part_field, part_no = next(((f, v) for f, v in (("JSON-LD Product mpn", page_text(ld.get("mpn"))), ("JSON-LD Product sku", page_text(ld.get("sku")))) if v),
                                    ("JSON-LD Product sku", None))
-        handle = urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1] or None
+        handle = self.handle_from_url(url)
         title_tag, h1 = _TITLE.search(html), _H1.search(html)
         titles: list[tuple[str, str | None]] = [
             (f, t) for f, t in (("JSON-LD Product name", page_text(ld.get("name"))), ("Open Graph title", page_text(opengraph(html).get("og:title"))),

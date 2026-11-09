@@ -28,7 +28,7 @@ from rotorforge_engine.catalog.ingest.fetch import ingest_capture
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_handle
 
 STORE = "https://store.tmotor.com/categorys/"
 MULTIROTOR_CATEGORIES = ("uav-motor-u-type", "uav-motor-u-power", "uav-motor-u-efficiency", "uav-mult-motor-antigravity-type", "uav-multi-motor-navigator-type",
@@ -55,7 +55,8 @@ ROMAN = {"Ⅰ": "I", "Ⅱ": "II", "Ⅲ": "III", "Ⅳ": "IV", "Ⅴ": "V"}
 
 
 def _from_slug(text: str) -> str:
-    return re.sub(r"\.html?$", "", text.rsplit("/", 1)[-1]).replace("_", ".").replace("-", " ").strip()
+    """The words of a URL's or a path's last segment ('product/U8II-Pro-KV100.html?x=1' → 'U8II Pro KV100'), never its query or fragment (SCR-047)."""
+    return re.sub(r"\.html?$", "", url_handle(text) or "").replace("_", ".").replace("-", " ").strip()
 
 
 def uav_title(text: str) -> str:

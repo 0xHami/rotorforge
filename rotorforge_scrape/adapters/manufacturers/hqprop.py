@@ -14,7 +14,7 @@ import re
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_handle
 
 # T3.6X3X3, 5X4X3, 51X4X3 (the slug drops the dot), 1.2X0.8X3, 7X8X3R, E-16X10 → the size code as HQProp writes it
 SIZE = re.compile(r"(?<![a-z0-9.])(T?\d{1,2}(?:\.\d)?X\d{1,2}(?:\.\d)?(?:X\d)?R?)(?![a-z0-9.])", re.I)
@@ -34,7 +34,7 @@ class HQPropAdapter(SourceAdapter):
         return super().category_of(url, product_type, title, tags)
 
     def mpn_of(self, title, sku=None, handle=None):
-        for text in (title, handle):
+        for text in (title, url_handle(handle)):  # the handle never carries its query or fragment (SCR-047)
             if not text:
                 continue
             t = text.rsplit("/", 1)[-1].removesuffix(".html")

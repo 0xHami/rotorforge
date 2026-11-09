@@ -59,6 +59,12 @@ class EMAXAdapter(SourceAdapter):
             return None  # servo, fpv (finished aircraft), openipc, txrx detail pages and category pages are not parts
         return super().category_of(url, product_type, title, tags)
 
+    def handle_from_url(self, url: str) -> str | None:
+        """A directory page names its product in the query ('motor-detail-dark.html?motor=eco-ii-2207' gives 'eco-ii-2207', SCR-047);
+        any other URL is named by its path's last segment without the query (`url_handle`)."""
+        hit = detail_page(url)
+        return (hit[1] or None) if hit else super().handle_from_url(url)
+
     def mpn_of(self, title, sku=None, handle=None):
         for text in (title, handle):
             if text:

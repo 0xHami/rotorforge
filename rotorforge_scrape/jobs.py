@@ -115,6 +115,13 @@ def _fetch_body(rt: Runtime, url: str) -> Fetched:
     return Fetched(r.content, None, r.status)
 
 
+def _url_names(a: SourceAdapter, url: str) -> dict:
+    """What the adapter names from a discovered URL alone: `category_of(url)` and `mpn_of` on the URL's handle (`handle_from_url`,
+    the last path segment without the query or fragment unless the adapter reads the product's name in the query), so a query or
+    a fragment never reaches an MPN (SCR-047)."""
+    return {"category": a.category_of(url), "mpn": a.mpn_of(None, None, a.handle_from_url(url))}
+
+
 def _reason(url: str, why: str | None) -> str:
     """The report line for a URL that was not read: the reason, prefixed with the URL unless the reason already names it."""
     why = why or "not read"
@@ -161,14 +168,15 @@ def _file_index_page(a: SourceAdapter, fr: Frontier, html: str, url: str) -> Non
         k = kind_for_url(u)
         if k == "image":
             continue
-        fr.add(u, k, parent_url=url, meta={"category": a.category_of(u), "mpn": a.mpn_of(None, None, u.rstrip("/").rsplit("/", 1)[-1])})
+        fr.add(u, k, parent_url=url, meta=_url_names(a, u))
 
 
 def discover(source: str, settings: ScrapeSettings | None = None, rt: Runtime | None = None, dry_run: bool = False, max_json_pages: int = 40) -> dict:
     """Seeds → frontier. Shopify sources page through products.json; sitemap seeds walk indexes; other seeds are index pages whose
-    product and file links are filed, page after page while the adapter's `pager` names a next page that was not read in this
-    run (the motors index of miniquadtestbench, SCR-038; the default pager names none). The frontier keeps what an earlier
-    discovery knew where a new one states nothing, except for
+    product and file links are filed, each named by what the adapter reads off the URL alone (`_url_names`: no query or fragment in
+    an MPN, SCR-047), page after page while the adapter's `pager` names a next page that was not read in this run (the motors
+    index of miniquadtestbench, SCR-038; the default pager names none). The frontier keeps what an earlier discovery knew where a
+    new one states nothing, except for
     an adapter whose parser reads the frontier meta (`reads_frontier_meta`, the UIUC volume page's lines for a data file, CAT-039):
     there the index's new reading of each entry it lists replaces the last one key by key, None included, so an entry never mixes
     a line its page no longer states with the page's current lines. Returns counts; `dry_run` lists the seeds without fetching. A
@@ -219,7 +227,7 @@ def discover(source: str, settings: ScrapeSettings | None = None, rt: Runtime | 
                     return got.body
 
                 urls = discover_sitemaps(seed, sitemap_body, seeds=[seed] + rt.fetcher.robots.sitemaps(host))
-                file_urls(fr, urls, a.is_product_url, meta_for=lambda u: {"category": a.category_of(u), "mpn": a.mpn_of(None, None, u.rstrip("/").rsplit("/", 1)[-1])})
+                file_urls(fr, urls, a.is_product_url, meta_for=lambda u: _url_names(a, u))
             else:
                 page_url: str | None = seed
                 seen: set[str] = set()

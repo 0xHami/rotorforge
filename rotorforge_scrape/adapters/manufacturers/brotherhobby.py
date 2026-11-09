@@ -11,7 +11,7 @@ import re
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_handle
 
 MPN = re.compile(r"\b((?:avenger|returner|tornado|venom|vy|dxa|nipple|land snail|hyperbola)(?:\s+(?:lr|r\d|t\d|v\d))?\s+\d{4,5}(?:\s+v\d)?)\b", re.I)
 NOT_A_PART = {"bell", "bearing", "bearings", "washer", "screw", "screws", "truck", "wheels", "grip", "tape", "skateboard", "remote", "wheel"}
@@ -20,7 +20,7 @@ NOT_A_PART = {"bell", "bearing", "bearings", "washer", "screw", "screws", "truck
 def slug_words(url_or_text: str | None) -> list[str]:
     if not url_or_text:
         return []
-    slug = url_or_text.rstrip("/").rsplit("/", 1)[-1] if "/" in url_or_text else url_or_text
+    slug = (url_handle(url_or_text) or "") if "/" in url_or_text else url_or_text  # a URL's slug, never its query or fragment (SCR-047)
     return [w for w in re.split(r"[\s-]+", slug.lower()) if w]
 
 
@@ -38,7 +38,7 @@ class BrotherHobbyAdapter(SourceAdapter):
         return super().category_of(url, product_type, title, tags)
 
     def mpn_of(self, title, sku=None, handle=None):
-        for text in (title, handle):
+        for text in (title, url_handle(handle)):
             if text:
                 m = MPN.search(" ".join(slug_words(text)) if "/" in text or "-" in text else text)
                 if m:

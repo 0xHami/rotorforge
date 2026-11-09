@@ -11,7 +11,7 @@ import re
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_handle
 
 MOTOR_CODE = re.compile(r"\b((?:af|ae|az|c)\d{4})\b", re.I)
 SLUG_CATEGORY: tuple[tuple[str, str | None], ...] = (
@@ -29,7 +29,7 @@ class AxisflyingAdapter(SourceAdapter):
         return super().category_of(url, product_type, title, tags)
 
     def mpn_of(self, title, sku=None, handle=None):
-        for text in (sku, title, handle):
+        for text in (sku, title, url_handle(handle)):  # the handle never carries its query or fragment (SCR-047)
             if text:
                 m = MOTOR_CODE.search(text.rstrip("/").rsplit("/", 1)[-1].replace("-", " "))
                 if m:

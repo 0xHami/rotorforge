@@ -9,14 +9,14 @@ import re
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_handle
 
 MPN = re.compile(r"\b(M\d{1,2}C\d{2}(?:\s+(?:IPE|EEE|PRO|V\d))*|\d{4}\s+(?:IPE|EEE)(?:\s+V\d)?|EASTWIND\s+\d{2,3}A|AMPX\s+\d{2,3}A)\b", re.I)
 
 
 class MADAdapter(SourceAdapter):
     def mpn_of(self, title, sku=None, handle=None):
-        for text in (title, handle):
+        for text in (title, url_handle(handle)):  # the handle never carries its query or fragment (SCR-047)
             if text:
                 t = text.rstrip("/").rsplit("/", 1)[-1].replace("-", " ") if ("/" in text or "-" in text) else text
                 m = MPN.search(t)
