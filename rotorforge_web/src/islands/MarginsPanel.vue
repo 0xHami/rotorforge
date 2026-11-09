@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // Margins are the user's choice (WEB-017): a profile with a one-line meaning each, and under "Advanced" every
-// user-adjustable policy value with its default, allowed range and meaning, from /api/policy/margins. The panel
-// is collapsed by default and shows a badge when anything is non-default. A bad override comes back from the
-// engine as an `inputs` refusal (or a feasibility note); the caller passes that reason in as `inlineError`.
+// user-adjustable policy value with its default, its limit and its meaning, from /api/policy/margins. A limit
+// side the API sends as null is open (WEB-026): the limit line reads "Allowed {min} to {max}", "At least {min}"
+// or "At most {max}", and the input carries it as its accessible description. The panel is collapsed by default
+// and shows a badge when anything is non-default. A bad override comes back from the engine as an `inputs`
+// refusal (or a feasibility note); the caller passes that reason in as `inlineError`.
 // Profile names (conservative, standard, minimal) are the API's identifiers and keep their spelling.
 import { ChevronDown, ChevronRight, CircleX, RotateCcw, Save, X } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
@@ -76,6 +78,29 @@ function profileValue(a: AdjustableValue): number | string {
   const p = info.value?.profiles[profile.value];
   return p && a.key in p ? p[a.key] : a.default;
 }
+
+/** A policy value for display; a missing one reads n/a. */
+function shown(v: number | string | null | undefined): string {
+  return v === null || v === undefined || (typeof v === "number" && Number.isNaN(v)) ? "n/a" : String(v);
+}
+
+/** The override limit in words. Assumes a null (or absent) side is open, as the API sends it and the engine applies
+ *  it; a choice has no numeric limit (the engine checks it against its choices), and a value open on both sides has
+ *  no limit line. */
+function limitText(a: AdjustableValue): string | null {
+  if (a.choices) return null;
+  const lo = typeof a.min === "number" ? a.min : null;
+  const hi = typeof a.max === "number" ? a.max : null;
+  if (lo !== null && hi !== null) return `Allowed ${lo} to ${hi}`;
+  if (lo !== null) return `At least ${lo}`;
+  if (hi !== null) return `At most ${hi}`;
+  return null;
+}
+
+const helpId = (a: AdjustableValue) => id(`ov-${a.key}-help`);
+const limitId = (a: AdjustableValue) => id(`ov-${a.key}-limit`);
+/** The input's description: the values line, then the limit line when there is one. */
+const describedBy = (a: AdjustableValue) => (limitText(a) ? `${helpId(a)} ${limitId(a)}` : helpId(a));
 
 function setOverride(key: string, value: number | string | undefined) {
   const next = { ...overrides.value };
@@ -182,10 +207,22 @@ async function deletePreset(name: string) {
           <legend class="px-1 text-sm font-medium">Overrides for this build</legend>
           <p class="rf-help mb-3">Every user-adjustable value: leave a field blank to use the profile value. Keys and ranges are validated by the engine.</p>
           <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div v-for="a in info?.user_adjustable ?? []" :key="a.key" class="rounded-lg border border-edge bg-surface-2/50 p-3">
+            <div
+              v-for="a in info?.user_adjustable ?? []"
+              :key="a.key"
+              class="rounded-lg border border-edge bg-surface-2/50 p-3"
+              :data-testid="`margin-override-${a.key}`"
+            >
               <label :for="id(`ov-${a.key}`)" class="rf-label font-mono text-xs">{{ a.key }}</label>
-              <select v-if="a.choices" :id="id(`ov-${a.key}`)" class="rf-input mt-1" :value="overrides[a.key] ?? ''" @change="onOverrideChoice(a, $event)">
-                <option value="">Profile value ({{ profileValue(a) }})</option>
+              <select
+                v-if="a.choices"
+                :id="id(`ov-${a.key}`)"
+                class="rf-input mt-1"
+                :aria-describedby="describedBy(a)"
+                :value="overrides[a.key] ?? ''"
+                @change="onOverrideChoice(a, $event)"
+              >
+                <option value="">Profile value ({{ shown(profileValue(a)) }})</option>
                 <option v-for="c in a.choices" :key="c" :value="c">{{ c }}</option>
               </select>
               <input
@@ -196,14 +233,15 @@ async function deletePreset(name: string) {
                 step="any"
                 :min="a.min ?? undefined"
                 :max="a.max ?? undefined"
-                :placeholder="String(profileValue(a))"
+                :aria-describedby="describedBy(a)"
+                :placeholder="shown(profileValue(a))"
                 :value="overrides[a.key] ?? ''"
                 @input="onOverrideNumber(a, $event)"
               />
-              <p class="rf-help">
-                Default {{ a.default }}; {{ profile }} {{ profileValue(a) }}<template v-if="a.min !== null && a.max !== null">; allowed {{ a.min }} to {{ a.max }}</template
-                ><template v-if="a.choices">; choices {{ a.choices.join(", ") }}</template>
+              <p :id="helpId(a)" class="rf-help">
+                Default {{ shown(a.default) }}; {{ profile }} {{ shown(profileValue(a)) }}<template v-if="a.choices">; choices {{ a.choices.join(", ") }}</template>
               </p>
+              <p v-if="limitText(a)" :id="limitId(a)" class="rf-help" data-testid="margin-limit">{{ limitText(a) }}</p>
               <p v-if="a.meaning" class="rf-help">{{ sentence(a.meaning) }}</p>
             </div>
           </div>
