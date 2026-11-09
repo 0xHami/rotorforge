@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /customer-center/
+Disallow: /site-management/
+Disallow: /checkout
+Disallow: /cart
+
+Sitemap: https://www.campbellsci.com/sitemap.xml

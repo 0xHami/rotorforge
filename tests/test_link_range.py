@@ -3,13 +3,12 @@
 Budgets are worked by hand in the comments, in free space: FSPL = 20 log10(d / m) + 20 log10(f / Hz) - 147.55, received power
 = transmit power + both antenna gains - FSPL, and the reach is the distance where it falls to the sensitivity plus the fade
 margin. The hand figures are rounded to 0.01 dB, which is the tolerance the dB comparisons use, and the reaches to four
-significant figures (rel 1e-3). The fade-margin default and the free-space equation are read from the saved Campbell
-Scientific application note 3RF-F; the engine cases run on the synthetic catalogue with the synthetic link parts
-(tests/fixtures/link/, README there).
+significant figures (rel 1e-3). The fade-margin default and the free-space equation are read from the saved excerpt of
+Campbell Scientific application note 3RF-F (tests_scrape/fixtures/s.campbellsci.com/, README there); the engine cases run
+on the synthetic catalogue with the synthetic link parts (tests/fixtures/link/, README there).
 """
 from __future__ import annotations
 
-import hashlib
 import re
 import sys
 from pathlib import Path
@@ -40,26 +39,23 @@ from synthetic_link_parts import (
 )
 
 from rotorforge_engine import Engine, Policy, RequirementSet
-from rotorforge_engine.catalog.access import AccessDenied, check_access, load_register
+from rotorforge_engine.catalog.access import check_access, load_register
 from rotorforge_engine.compat.links import CONTROL, LINK_INTERFACES, RF_BACKUP, VIDEO, check_link, farthest_point_m, link_proof
 from rotorforge_engine.optimise.avionics import _pick
 from rotorforge_engine.physics.link import BUDGET, FSPL_CONSTANT_DB, STATED, budget_reach_m, dbm_from_mw, fspl_db, link_budget, received_dbm
 from rotorforge_engine.schema import VTX, Antenna, Build, Objective, Proof, ProofState, Refusal, RunMeta
-from rotorforge_engine.schema.provenance import AccessRoute, CostClass, Terms
+from rotorforge_engine.schema.provenance import AccessRoute, CostClass, RobotsState, Terms
 
-FIX = Path(__file__).parent / "fixtures" / "link"
-NOTE = FIX / "campbellsci_link-budget_3RF-F.pdf"
+NOTE = Path(__file__).parents[1] / "tests_scrape" / "fixtures" / "s.campbellsci.com" / "link-budget_excerpt.txt"  # the passages read here
 NOTE_URL = "https://s.campbellsci.com/documents/us/technical-papers/link-budget.pdf"
-NOTE_SHA256 = "5605641c138040661cca125d7f253d437ee096cfba597a94584ac1a7e43e8eaf"  # tests/fixtures/link/README.md
 LONG_RANGE = dict(control_system="radio_fpv", prop_size_in=7, wind="calm", range_km=10)  # catalog_data/profiles/03-7-inch-long-range-10-km.json
 FIBRE = dict(control_system="fibre_human", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate")
 DB = 0.01  # the hand figures' rounding, dB
 
 
 def _note_text() -> str:
-    pdfplumber = pytest.importorskip("pdfplumber")
-    with pdfplumber.open(NOTE) as pdf:
-        return re.sub(r"\s+", " ", " ".join(p.extract_text() or "" for p in pdf.pages))
+    """The saved passages of the note as pdfplumber extracted them from the PDF, whitespace collapsed."""
+    return re.sub(r"\s+", " ", NOTE.read_text(encoding="utf-8"))
 
 
 def _links(b: Build) -> dict[str, Proof]:
@@ -79,7 +75,7 @@ def test_free_space_constant_matches_the_saved_notes_equation_and_worked_example
     # equation 5-5 of the note is the same law in km and MHz: 32.45 = -147.55 + 20 log10(1000) + 20 log10(1e6) = -147.55 + 60 + 120
     assert "32.45+20log" in text.replace(" ", "")
     assert constant + 60.0 + 120.0 == pytest.approx(32.45, abs=DB)
-    # the note's worked example, read from the saved PDF: FSL = 32.45 + 20 log (32.2) + 20 log (170) dB, FSL = 107.2 dB
+    # the note's worked example, read from the saved excerpt: FSL = 32.45 + 20 log (32.2) + 20 log (170) dB, FSL = 107.2 dB
     m = re.search(r"FSL = 32\.45 \+ 20 log \((\d+(?:\.\d+)?)\) \+ 20 log \((\d+(?:\.\d+)?)\) dB FSL = (\d+\.\d) dB", text)
     assert m, "the worked free-space example is no longer where the test reads it"
     d_km, f_mhz, fsl_db = (float(x) for x in m.groups())
@@ -173,18 +169,17 @@ def test_the_fade_margin_is_a_user_adjustable_policy_value_from_the_saved_note()
                 p.with_overrides({key: bad})
 
 
-def test_the_notes_host_is_recorded_in_the_access_register_and_refused_until_its_terms_are_read():
-    """CLAUDE.md rule 11: the one GET of the note is recorded. s.campbellsci.com has a register row naming the saved
-    document; its robots.txt and terms of use are not read yet, so the row claims no robots verdict and no read date, and
-    the register refuses any further fetch from the host until they are read."""
-    assert hashlib.sha256(NOTE.read_bytes()).hexdigest() == NOTE_SHA256  # the saved PDF is the document fetched
+def test_the_notes_host_is_recorded_in_the_access_register():
+    """CLAUDE.md rule 11: the reads behind the saved excerpt are recorded. s.campbellsci.com's row names the document and the
+    excerpt; the host has no robots.txt and neither of the site's terms pages (its Copyright Policy and its Terms and Conditions)
+    says anything on automated access, so the register allows it. tests_scrape/test_fade_source.py checks the row against the saved
+    robots files, both terms pages and the note."""
     reg = load_register(Path(__file__).parents[1] / "catalog_data" / "access_register.json")
     row = reg["s.campbellsci.com"]
     assert row.publisher == "Campbell Scientific" and row.access == AccessRoute.HTTP and row.cost == CostClass.FREE
     assert "/documents/us/technical-papers/link-budget.pdf" in (row.note or "") and NOTE.name in (row.note or "")
-    assert row.terms == Terms.UNKNOWN and row.robots is None and row.read_on is None
-    with pytest.raises(AccessDenied, match="terms not read yet"):
-        check_access(NOTE_URL, reg)
+    assert (row.terms, row.robots, row.read_on) == (Terms.SILENT, RobotsState.NONE, "2026-11-09")
+    assert check_access(NOTE_URL, reg) is row
 
 
 # ----------------------------------------------------------------------------- the proofs

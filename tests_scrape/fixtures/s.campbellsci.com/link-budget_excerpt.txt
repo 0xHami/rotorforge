@@ -1,0 +1,41 @@
+APPLICATION
+NOTE
+App. Note Code: 3RF-F
+The Link Budget and
+Fade Margin
+9/16
+C o p y r i g h t © 2 0 1 6
+C a m p b e l l S c i e n t i f i c , I n c .
+[passage omitted]
+5.2 Free Space Propagation Model
+As an EM wave propagates in free space, the power density per unit area
+decreases in proportion to the frequency and the square of the distance traveled.
+These facts give rise to the classic free space loss equation:
+(5-5)
+𝐹𝐹𝑉𝑉𝑀𝑀𝑑𝑑𝑑𝑑 =32.45+20log(𝑑𝑑)+20log(𝑓𝑓)
+Where:
+FSL = free space loss in dB
+dB
+d = distance in kilometers
+f = frequency in megahertz
+For distance in statute miles:
+(5-6)
+𝐹𝐹𝑉𝑉𝑀𝑀𝑑𝑑𝑑𝑑 =36.58+20log(𝑑𝑑𝑑𝑑𝑚𝑚𝑚𝑚𝑚𝑚𝑊𝑊)+20log(𝑓𝑓)
+Therefore, for a distance of 32.2 km and an operating frequency of 170 MHz:
+FSL = 32.45 + 20 log (32.2) + 20 log (170)
+dB
+FSL = 107.2 dB
+dB
+[passage omitted]
+We can now calculate the fade margin for the link. From FIGURE 1-1:
+Fade Margin = P – Rx Sensitivity = (–89 dBm) – (–119 dBm) = 30 dB
+RX
+Where P RX was derived in Section 6, Received Signal Level (p. 10), and Rx
+Sensitivity was derived earlier in this section.
+8. Conclusions
+[passage omitted]
+If a highly reliable, mission critical RF telemetry link is required, the design
+goal should be for a minimum fade margin of 20 to 30 dB. If the link budget
+calculations or on-site measurements indicate a fade margin of less than 10 dB,
+one should exercise all possible options to improve upon this figure. Some
+possible options are:
