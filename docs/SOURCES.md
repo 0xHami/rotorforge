@@ -46,7 +46,7 @@ derivation `extracted_image`. A reparse of saved captures holds such a page rath
 | kdedirect.com, cdn.shopify.com | free | silent; copyright clause permits copying "for the purposes of ordering or promoting KDE Direct products" (owner confirmation GAT-013) | structured (products.json), http, browser |
 | store.tmotor.com, uav-en.tmotor.com, en.tmotor.com | free | silent; the store's robots.txt (ECShop's) bars the CMS, search, `goods.php` and sort-order paths, uav-en has none, en.tmotor.com's bars only the CMS paths | http on all three (store tables; uav-en pages; the pictures on en.tmotor.com through `anthropic_api`) |
 | miniquadtestbench.com | free | silent; robots Crawl-delay 10 | http at the crawl delay; reader SCR-038 |
-| m-selig.ae.illinois.edu | free | silent; cite UIUC in every record | http; parser missing (CAT-030) |
+| m-selig.ae.illinois.edu | free | silent; cite UIUC in every record | http (volume pages, data files, the zip) |
 | api.github.com, raw.githubusercontent.com, ardupilot.org, docs.px4.io | free | permits (GPL-3.0 files, CC BY-SA / CC BY docs) | api, http |
 | caddxfpv.com, betafpv.com | free | prohibits automation (Shopify template §12(i) and §2, no copying without written permission) | structured once permitted (GAT-014) |
 | racedayquads.com, newbeedrone.com, rotorriot.com | free | prohibits automation (Shopify template §12(i)) | structured once permitted (GAT-014) |
@@ -91,7 +91,7 @@ derivation `extracted_image`. A reparse of saved captures holds such a page rath
 |---|---|---|
 | eCalc xcopterCalc (ecalc.ch) | motor and battery database inside the calculator; private use | gated (`ecalc`) |
 | miniquadtestbench.com | standardised bench tests of mini-quad motors and ESCs; the 3 to 7 inch validation leg | placeholder (`mqtb`) until the reader exists (SCR-038) |
-| UIUC propeller data (m-selig.ae.illinois.edu/props) | wind-tunnel Ct and Cp against J, four volumes of text files or one zip | placeholder (`uiuc`) until the parser exists (CAT-030) |
+| UIUC propeller data (m-selig.ae.illinois.edu/props) | wind-tunnel Ct and Cp against J, four volumes of text files or one zip | built (`uiuc`): 262 static files, 248 parse; no record promotes alone (UIUC prints no pack count), the coefficients join the manufacturer propeller they measured (CAT-043) |
 | APC performance data | computed Ct and Cp for every APC prop | built (`apc`) |
 | Betaflight targets (github.com/betaflight/unified-targets, github.com/betaflight/config) | per-board resources: outputs and pins, UARTs, MCU; a baro, OSD chip or blackbox only where the file wires it (a chip-select or card-detect pin) or names it as the blackbox device | built (`betaflight_targets`): two seeds through the GitHub API (api_only), the unified-targets contents listing and betaflight/config's recursive tree listing (`git/trees/master?recursive=1`: 1,437 entries, 638 `configs/<MFR>/<BOARD>/config.h` headers under 145 maker folders, read 2026-11-07); each header is filed at its raw URL with the board folder as MPN, a hyphen kept; other files in a board folder file nothing |
 | ArduPilot hardware docs (ardupilot.org) | supported autopilots, firmware support; per board, PWM outputs, UARTs counted from the SERIALn list and the MCU or its family, each count with the phrase it was read from | built (`ardupilot_hw`) |
