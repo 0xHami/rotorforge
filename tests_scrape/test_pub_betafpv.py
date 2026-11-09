@@ -28,6 +28,7 @@ from rotorforge_scrape.adapters import REGISTRY, adapter_for_url, adapters, adap
 from rotorforge_scrape.adapters.base import SourceAdapter
 from rotorforge_scrape.adapters.manufacturers.betafpv import BETAFPV
 from rotorforge_scrape.frontier import Frontier
+from rotorforge_scrape.jobs import HUMAN_NAMES_IT
 from rotorforge_scrape.robots import Robots, RobotsCache
 from rotorforge_scrape.settings import REPO_ROOT, ScrapeSettings
 
@@ -45,7 +46,7 @@ COPY_SENTENCE = ("You agree not to reproduce, duplicate, copy, sell, resell or e
 TERMS_EXCERPT = ("betafpv.com", "terms-conditions_excerpt.html")
 ROBOTS = ("betafpv.com", "robots.txt")
 OMITTED = "\n<!-- [passage omitted] -->\n"
-HELD = "category or MPN unknown; capture saved, a human names the part"
+HELD = f"category and MPN unknown to the frontier entry and to the page; {HUMAN_NAMES_IT}"  # jobs.py names a page from the page first (SCR-040)
 
 # The two captures of 2026-11-07 the fixtures are excerpts of, named by their sha256 as CaptureStore filed them
 TERMS_SHA = "2015121f9e5de37a150bdc1b85db9f5feaa53f0cbb5532181e2952b3c487f837"
