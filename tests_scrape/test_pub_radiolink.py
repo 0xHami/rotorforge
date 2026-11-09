@@ -345,14 +345,15 @@ def test_the_elrs_receiver_page_yields_protocol_elrs_band_915_and_mass_and_its_c
 
 def test_the_f722_page_is_read_and_held_because_its_own_specs_tab_names_another_page():
     """The engine's parser reads nothing from the page as published (every row has three cells: section, key, value); handed the key
-    and value of each row it reads mass, processor, UARTs and cells, and the adapter firmware, outputs and BEC. The record is held:
-    the page's own Specs tab names f722_new_specifications, not the page discovery filed from the menu's F722 link."""
+    and value of each row it reads mass, processor, UARTs, cells and the barometer, and the adapter firmware, outputs and BEC. The
+    record is held: the page's own Specs tab names f722_new_specifications, not the page discovery filed from the menu's F722 link."""
     markup = fixture_text(HOST, "f722_specifications_excerpt.html")
     assert parse_component_page(markup, "flight_controller", "RadioLink", "F722")[0] == {}
     rec = parse(F722_SPECS)
     assert is_held(rec) == F722_HELD and specs_tabs(markup) == [EN + "f722_new_specifications"]
+    # has_baro from 'Barometer: SPL06', a barometer's part number alone (the shared normaliser's reading, CAT-031); the part name stays unmapped
     assert rec.fields == {"mass_g": 9.5, "mcu": "STM32F722RET6", "uarts": 5.0, "cells_min": 3, "cells_max": 6, "firmware_support": ["betaflight", "inav"],
-                          "motor_outputs": 8, "bec": F722_BEC}
+                          "motor_outputs": 8, "bec": F722_BEC, "has_baro": True}
     assert set(REQUIRED_FIELDS[Category.FLIGHT_CONTROLLER]) <= set(rec.fields)
     assert "imus left out: 'Gyro: ICM42688/ST LSM6DSK320X' joins models with a slash" in "\n".join(rec.notes) and rec.unmapped["Gyro"] == "ICM42688/ST LSM6DSK320X"
     assert "dims left out: 'Dimension: 30.5*30.5mm(1.2″*1.2″)' prints 2 millimetre figures" in "\n".join(rec.notes)

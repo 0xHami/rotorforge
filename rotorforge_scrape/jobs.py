@@ -17,7 +17,8 @@ from urllib.parse import urlsplit
 
 from rotorforge_engine.catalog.access import AccessRule
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, write_candidates
-from rotorforge_engine.catalog.ingest.fetch import is_held
+from rotorforge_engine.catalog.ingest.fetch import for_variants, is_held, variant_names
+from rotorforge_engine.catalog.ingest.markdown_specs import is_markdown
 from rotorforge_engine.catalog.store import Catalogue
 from rotorforge_engine.schema.provenance import AccessRoute
 
@@ -40,6 +41,7 @@ from .settings import ScrapeSettings
 
 COMPONENT_ID = re.compile(r"RF-[A-Z]+-[A-Za-z0-9-]{4,}")
 SPEC_KINDS = ("product", "pdf", "dat", "json")  # the frontier kinds whose captures the parsers read
+READ_AS = ("category", "mpn", "title", "list", "held", "variants")  # the frontier meta the spec refresh reads a body under
 SHOPIFY_PAGE_SIZE = 250  # the largest `products.json` page Shopify serves; a shorter page is the last one
 HUMAN_NAMES_IT = "capture saved, a human names the part"
 # the note on a candidate whose category or MPN a page's markup gave (SCR-040): its own page's, or the page that links the file
@@ -151,17 +153,23 @@ def browser_fetch(rt: Runtime, url: str, wait_for: str | None = None) -> FetchRe
     return FetchResult(url, 200, content, "text/html; charset=utf-8", {}, cap, False, page.elapsed_s, rule)
 
 
-def _file_index_page(a: SourceAdapter, fr: Frontier, html: str, url: str) -> None:
+def _file_index_page(a: SourceAdapter, fr: Frontier, html: str, url: str, out: dict) -> None:
     """One index page into the frontier: the adapter's own `index_entries` when it has one (board lists, JSON directory listings,
-    SCR-016; the motors index, SCR-038), else every product link and linked datasheet or .dat on the page. Entries other than the
-    page itself are filed with the page as their parent."""
+    SCR-016; the motors index, SCR-038; a GitBook site's llms.txt, CAT-031), else every product link and linked datasheet or .dat
+    on the page. Entries other than the page itself are filed with the page as their parent. A hold an index reader gives an entry
+    (Holybro: no category, several products) is its statement on each reading: one its latest reading no longer gives is lifted.
+    An entry whose names a reading changes is fetched whole and read under the new names at the next refresh (`_renamed`)."""
     index_entries = getattr(a, "index_entries", None)
     if index_entries is not None:
         replaces = getattr(a, "reads_frontier_meta", False)  # its parser reads these lines: this reading replaces the last, None included
         for u, meta in index_entries(html, url):
+            read_as = _read_as(fr.records.get(u))
             rec = fr.add(u, kind_for_url(u), parent_url=None if u == url else url, meta=meta)
             if replaces:
                 rec.meta.update(meta)
+            if not meta.get("held"):
+                rec.meta.pop("held", None)
+            _renamed(rec, read_as, out)
         return
     found = [u for u in links(html, url) if a.is_product_url(u)] + [u for u in linked_files(html, url, (".pdf", ".dat")) if a.is_product_url(u) or kind_for_url(u) == "pdf"]
     for u in found:
@@ -179,13 +187,15 @@ def discover(source: str, settings: ScrapeSettings | None = None, rt: Runtime | 
     new one states nothing, except for
     an adapter whose parser reads the frontier meta (`reads_frontier_meta`, the UIUC volume page's lines for a data file, CAT-039):
     there the index's new reading of each entry it lists replaces the last one key by key, None included, so an entry never mixes
-    a line its page no longer states with the page's current lines. Returns counts; `dry_run` lists the seeds without fetching. A
+    a line its page no longer states with the page's current lines. An index reader's holds are its statement on each reading: a
+    hold its latest reading no longer gives is lifted. An entry whose names a reading changes is fetched whole and read under the
+    new names at the next refresh (`_renamed`; `renamed` counts them). Returns counts; `dry_run` lists the seeds without fetching. A
     URL that was not read is reported with the reason (the refusal's, the block's or the network error's type and message, or the
     HTTP status) and the run goes on with the next one; a sitemap other than the seed that answers 404 or 410 (the conventional
     /sitemap.xml probe) is not an error."""
     a = _adapter(source)
     rt = rt or runtime(settings)
-    out: dict = {"source": source, "kind": a.kind, "status": a.status, "seeds": list(a.seeds), "added": 0, "skipped": None, "errors": []}
+    out: dict = {"source": source, "kind": a.kind, "status": a.status, "seeds": list(a.seeds), "added": 0, "skipped": None, "renamed": 0, "errors": []}
     if a.status != "built" or not a.seeds:
         out["skipped"] = f"adapter is {a.status} with {len(a.seeds)} seeds: no discovery until the register row and terms allow it ({a.note})"
         return out
@@ -238,7 +248,7 @@ def discover(source: str, settings: ScrapeSettings | None = None, rt: Runtime | 
                         out["errors"].append(_reason(page_url, got.why))
                         break
                     html = got.body.decode("utf-8", "replace")
-                    _file_index_page(a, fr, html, page_url)
+                    _file_index_page(a, fr, html, page_url, out)
                     page_url = a.pager(html, page_url, len(seen))
         except (AccessDenied, RobotsDisallowed, PacingError, Blocked, NetworkError) as e:
             out["errors"].append(_reason(seed, describe(e)))
@@ -259,9 +269,10 @@ class Naming:
     mpn: str | None
     title: str | None
     note: str | None = None  # the candidate's note on which page and page fields named the part, when a page's markup did (SCR-040)
-    held: str | None = None  # why the record is held instead: nothing names it, the page is another maker's, or the naming code failed
+    held: str | None = None  # why the record is held instead: nothing names it, the page is another maker's, the naming code failed, or its entry holds it
     error: str | None = None  # the line for the report's `errors` when the adapter's naming code raised on this page
     found: str | None = None  # what this capture's own markup named ("category motor from the page title, ..."), counted as `named_from_page`
+    entry_held: bool = False  # `held` is the frontier entry's own hold (an index reader's, or the one a page passed to a file it links)
 
 
 def _missing(category: str | None, mpn: str | None, needs_mpn: bool) -> str:
@@ -280,10 +291,14 @@ def name_record(a: SourceAdapter, rec: FrontierRecord, content_type: str | None,
     name of the page that links it, with that page's note when its markup named the part). A product page whose meta lacks
     the category or the MPN is named from the page itself through the adapter's `name_from_page` (SCR-040), which fills only
     what is missing; a list page (an index the adapter's `parse_many` splits into parts) needs no MPN of its own. Never
-    guessed: what nothing names, or a page whose JSON-LD brand is another maker's, leaves the record held with the reason.
-    Never raises for the adapter: an exception in its `name_from_page` (or in the `category_of` / `mpn_of` that it calls) holds
-    the record and comes back as `error`, so one page never ends a run."""
+    guessed: what nothing names, or a page whose JSON-LD brand is another maker's, leaves the record held with the reason. A
+    frontier entry that holds the record holds it with its reason before anything is read: an index reader's statement (Holybro's
+    llms.txt reader for a section without a category or a part documenting several products) or the hold a page passed to a file
+    it links (`entry_held`). Never raises for the adapter: an exception in its `name_from_page` (or in the `category_of` /
+    `mpn_of` that it calls) holds the record and comes back as `error`, so one page never ends a run."""
     category, mpn, title = rec.meta.get("category"), rec.meta.get("mpn"), rec.meta.get("title")
+    if rec.meta.get("held"):
+        return Naming(category, mpn, title, held=rec.meta["held"], entry_held=True)
     needs_mpn = not rec.meta.get("list")
     if category and (mpn or not needs_mpn):
         return Naming(category, mpn, title, note=rec.meta.get("named_from"))
@@ -308,41 +323,82 @@ def name_record(a: SourceAdapter, rec: FrontierRecord, content_type: str | None,
     return Naming(category, mpn, title or page.get("title"), note=PAGE_NOTE.format(found=what), found=what)
 
 
-def _file_linked(fr: Frontier, url: str, page_url: str, naming: Naming) -> None:
-    """A datasheet or .dat found on a product page joins the frontier under the part's name (SCR-018), so its fields land on the
-    same component id. Only a named page passes its name on: the file of a held page is filed without one, and a name another
-    page gave it stays. When the page's markup named the part (SCR-040) the file keeps the note its candidate will carry, with
-    the page's URL; a page that its frontier entry named takes such a note away with the name it replaces."""
-    kind = kind_for_url(url)
-    if naming.held:
-        fr.add(url, kind, parent_url=page_url)
+def _spec_url(a: SourceAdapter, rec: FrontierRecord) -> str:
+    """Where a record's body is read and its capture saved: a product page at the adapter's `spec_url` (GitBook serves a page's
+    specification at <path>.md, CAT-031), a file at its own URL."""
+    return a.spec_url(rec.url) if rec.kind == "product" else rec.url
+
+
+def _read_as(rec: FrontierRecord | None) -> dict | None:
+    """The names a record's body is read under (`READ_AS`); None for a URL the frontier does not hold yet."""
+    return None if rec is None else {k: rec.meta.get(k) for k in READ_AS}
+
+
+def _renamed(rec: FrontierRecord, read_as: dict | None, out: dict) -> None:
+    """A record whose names changed after its body was fetched (`read_as`, from `_read_as` ahead of the change) is read again under the
+    new ones: its ETag and Last-Modified are dropped, so its next fetch is unconditional (a conditional GET would answer 304, and the
+    spec refresh reads nothing on a 304, which would leave its records under the old names), and it is due at once. A blocked or gone
+    record stays so and a record in its failure backoff keeps its retry time; each is fetched whole when it is next fetched. A new
+    record, or one whose names did not change, is left as it is. Counted under `renamed`."""
+    if read_as is None or read_as == _read_as(rec):
         return
-    rec = fr.add(url, kind, parent_url=page_url, meta={"category": naming.category, "mpn": naming.mpn, "title": naming.title})
-    if naming.found:
-        rec.meta["named_from"] = LINKED_NOTE.format(url=page_url, found=naming.found)
-    else:
-        rec.meta.pop("named_from", None)
+    rec.etag = rec.last_modified = None
+    if rec.status not in ("blocked", "gone") and not rec.failures:
+        rec.next_due = None
+    out["renamed"] += 1
 
 
-def _file_linked_pages(a: SourceAdapter, rt: Runtime, fr: Frontier, rec: FrontierRecord, naming: Naming, html: str, out: dict) -> int:
+def _file_linked(fr: Frontier, urls: list[str], page_url: str, name: dict, out: dict, held: str | None = None, variants: list[dict] | None = None,
+                 named_from: str | None = None) -> None:
+    """A product page's datasheets, .dat files and data pages join the frontier under the page's name (SCR-018), so their fields land
+    on the page's component ids: with a hold reason when the page is held by its entry or gave no record the files could be named
+    by, with its variants when it gave one record per variant (`fetch.variant_names`), so a file is read once per variant, and with
+    the note its candidate will carry when the page's markup named the part (`named_from`, SCR-040). The hold, the variants and the
+    note follow the page's latest reading: one the page no longer gives is removed, and a file whose names this changes is fetched
+    whole and read under the new ones at its next fetch, never answered 304 under the old ones (`_renamed`)."""
+    for u in urls:
+        read_as = _read_as(fr.records.get(u))
+        r = fr.add(u, kind_for_url(u), parent_url=page_url, meta=name)
+        for key, value in (("held", held), ("variants", variants), ("named_from", named_from)):
+            if value:
+                r.meta[key] = value
+            else:
+                r.meta.pop(key, None)
+        _renamed(r, read_as, out)
+        out["linked"] += 1
+
+
+def _file_from_page(fr: Frontier, urls: list[str], rec: FrontierRecord, naming: Naming, out: dict, held: str | None = None,
+                    variants: list[dict] | None = None) -> None:
+    """What a product page passes on to the files and pages it links (`_file_linked`). A named page passes its name, with the note
+    when its markup named the part (SCR-040), the variants it gave records of, and `held` when it gave no record its files could be
+    named by. A page its frontier entry holds (an index reader's statement) passes its entry's name and that hold, so what it links
+    is held with the same reason. A page nothing names passes nothing on: the file is filed without a name, and a name another page
+    gave it stays."""
+    if naming.held and not naming.entry_held:
+        for u in urls:
+            fr.add(u, kind_for_url(u), parent_url=rec.url)
+            out["linked"] += 1
+        return
+    named_from = LINKED_NOTE.format(url=rec.url, found=naming.found) if naming.found else None
+    _file_linked(fr, urls, rec.url, {"category": naming.category, "mpn": naming.mpn, "title": naming.title}, out, held=naming.held or held,
+                 variants=variants, named_from=named_from)
+
+
+def _linked_page_urls(a: SourceAdapter, rt: Runtime, rec: FrontierRecord, html: str, out: dict) -> list[str]:
     """The pages a product page links that hold its data, as the adapter's `linked_pages(html, url)` names them (a motor test page's
-    full results page on miniquadtestbench, SCR-038): each one whose host has a register row joins the frontier under the page's
-    name, as a linked datasheet does (SCR-018), and the next refresh reads it. Returns how many were filed. An exception in the hook
-    is listed under `errors` and files nothing; the page itself is still parsed."""
+    full results page on miniquadtestbench, SCR-038), each on a host with a register row: they join the frontier under the page's
+    name, as a linked datasheet does (SCR-018), and the next refresh reads them. An exception in the hook is listed under `errors`
+    and names none; the page itself is still parsed."""
     hook = getattr(a, "linked_pages", None)
     if hook is None:
-        return 0
+        return []
     try:
         urls = list(hook(html, rec.url))
     except Exception as e:
         out["errors"].append(f"{rec.url}: listing the linked pages failed: {describe(e)}")
-        return 0
-    n = 0
-    for u in urls:
-        if rt.register.rule_for_host(u.split("/")[2]) is not None:
-            _file_linked(fr, u, rec.url, naming)
-            n += 1
-    return n
+        return []
+    return [u for u in urls if rt.register.rule_for_host(u.split("/")[2]) is not None]
 
 
 def table_picture_urls(a: SourceAdapter, rec: FrontierRecord, content_type: str | None, html: str) -> list[str] | None:
@@ -366,14 +422,25 @@ def _note_naming(naming: Naming, url: str, out: dict) -> bool:
     return True
 
 
+@dataclass
+class Parsed:
+    """What the adapter's parser made of one capture (`_parse_capture`)."""
+
+    kept: list[CandidateRecord] = field(default_factory=list)  # the candidates to write: held ones left out, the rest with the naming note and the row's terms
+    variants: list[dict] = field(default_factory=list)  # the variants the records describe (`fetch.variant_names`); [] for records of whole parts
+    failed: str | None = None  # the exception's type when the page was not parsed: it gave no record
+
+
 def _parse_capture(a: SourceAdapter, rec: FrontierRecord, naming: Naming, cap: Capture, content: bytes, rule: AccessRule | None, images: list[str] | None,
-                   out: dict) -> list[CandidateRecord]:
+                   out: dict) -> Parsed:
     """The adapter's parser on one capture, shared by `refresh_specs` and `reparse` so both give the same candidates: `parse_many`
-    for pages that hold several parts, `parse_specs` with the table pictures when the adapter names them, else `parse_specs`.
-    An adapter whose parser reads what discovery wrote into the frontier entry (`reads_frontier_meta`: the UIUC volume page's
-    lines for a data file, CAT-039) gets a copy of that meta. Held candidates are listed with the reason; the rest carry the
-    page's naming note and the register row's terms, cost and robots. A parse failure is reported, never fatal; the capture
-    stays for the next parser."""
+    for pages that hold several parts or variants, `parse_specs` with the table pictures when the adapter names them, else
+    `parse_specs`. An adapter whose parser reads what discovery wrote into the frontier entry (`reads_frontier_meta`: the UIUC
+    volume page's lines for a data file, CAT-039) gets a copy of that meta. A file a page with variants links (its entry carries
+    the page's `variants`) states its figures for the whole part, so its record is given once per variant (`fetch.for_variants`),
+    never under the part's bare MPN that no record of the page has. Held candidates are listed with the reason; the rest carry the
+    page's naming note and the register row's terms, cost and robots. A parse failure is reported, never fatal (`failed`); the
+    capture stays for the next parser."""
     try:
         raw = CaptureStore.as_raw_capture(cap)
         extra = {"meta": dict(rec.meta)} if getattr(a, "reads_frontier_meta", False) else {}
@@ -384,9 +451,11 @@ def _parse_capture(a: SourceAdapter, rec: FrontierRecord, naming: Naming, cap: C
             cands = [a.parse_specs(raw, content, naming.category, naming.mpn, naming.title, images=images, **extra)]
         else:
             cands = [a.parse_specs(raw, content, naming.category, naming.mpn, naming.title, **extra)]
+        if rec.kind != "product" and rec.meta.get("variants"):
+            cands = [v for c in cands for v in for_variants(c, rec.meta["variants"], rec.parent_url)]
     except Exception as e:
         out["errors"].append(f"{rec.url}: parse failed: {describe(e)}")
-        return []
+        return Parsed(failed=type(e).__name__)
     kept: list[CandidateRecord] = []
     for cand in cands:
         why = is_held(cand)
@@ -397,7 +466,16 @@ def _parse_capture(a: SourceAdapter, rec: FrontierRecord, naming: Naming, cap: C
             cand.notes.insert(0, naming.note)  # the naming note heads the candidate's notes
         apply_rule(cand, rule)
         kept.append(cand)
-    return kept
+    return Parsed(kept, variant_names(cands))
+
+
+def _unparsed_hold(a: SourceAdapter, parsed: Parsed) -> str | None:
+    """The hold on the files of a page that was not parsed, when the adapter may split such a page into several records
+    (`parse_many`): the records their figures belong to are unknown. None for a parsed page, and for a page the adapter reads as
+    one record, which its frontier entry names."""
+    if parsed.failed is None or getattr(a, "parse_many", None) is None:
+        return None
+    return f"the page that links it was not parsed ({parsed.failed}), so the part its figures belong to is unknown: held for a human"
 
 
 def _candidates_path(rt: Runtime, source: str, suffix: str = "") -> Path:
@@ -426,11 +504,20 @@ def _write_candidates(records: list[CandidateRecord], path: Path) -> None:
 
 
 def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runtime | None = None, limit: int | None = None, dry_run: bool = False) -> dict:
-    """Due product / PDF / .dat records → conditional GET → capture → the adapter's parser → candidate file. Linked datasheets and
-    .dat files found on product pages join the frontier (SCR-018) under the part's name when the page is named, as do the pages
-    that hold a product page's data where the adapter names them (`linked_pages`, SCR-038); the next refresh reads them. A page whose
-    frontier entry lacks the category or the MPN is named from the page (SCR-040, `named_from_page` counts them), and its files
-    carry the same note; what nothing names is held, not guessed.
+    """Due product / PDF / .dat records → conditional GET → capture → the adapter's parser → candidate file. A product page is read
+    where its adapter serves the specification (`spec_url`: GitBook's <path>.md). A page whose frontier entry lacks the category or
+    the MPN is named from the page (SCR-040, `named_from_page` counts them); what nothing names is held, not guessed, and so is a
+    record its entry holds, with the entry's reason. Linked datasheets and .dat files found on a product page, HTML or Markdown,
+    join the frontier (SCR-018) after the page is parsed, under the names of the page's records: a page that gave one record per
+    variant files them with its variants, and such a file gives one record per variant (`fetch.for_variants`), never one under the
+    part's bare MPN that no record of the page has; a page its markup named gives them the same note. When the page is not
+    parsed, a page the adapter reads as one record still names its files; a page the adapter may split into several records
+    (`parse_many`) files them held, since the records their figures belong to are unknown. A page its entry holds files them
+    with that hold; a page nothing names files them without a name. The pages that hold a product page's data, where the adapter
+    names them (`linked_pages`, SCR-038), join the frontier under the page's name the same way. A file whose names a page's
+    reading changes (a hold set or lifted, variants given or taken away, another name) loses its ETag and Last-Modified and is
+    due at once (`renamed` counts them), so its next fetch is unconditional and it is read under the new names, later in this
+    run when it is due here after the page, else at the next run.
     A request that gets no response fails that one record on the frontier's backoff and the run goes on; a host that fails
     `max_network_failures` times in a row sits out the rest of the run, its records stay due (`left_due`) and `paused_hosts`
     names it (SCR-039). An exception in the adapter's naming or picture hook holds that record and is listed under `errors`.
@@ -441,9 +528,9 @@ def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runti
     due = fr.due(rt.now, limit=limit)
     due = [r for r in due if r.kind in SPEC_KINDS]
     out: dict = {"source": source, "due": len(due), "fetched": 0, "unchanged": 0, "gone": 0, "blocked": 0, "failed": 0, "candidates": 0, "named_from_page": 0,
-                 "held": [], "linked": 0, "left_due": 0, "errors": []}
+                 "held": [], "linked": 0, "renamed": 0, "left_due": 0, "errors": []}
     if dry_run:
-        out["would_fetch"] = [r.url for r in due[:20]]
+        out["would_fetch"] = [_spec_url(a, r) for r in due[:20]]
         return out
     records: list[CandidateRecord] = []
     try:
@@ -451,11 +538,12 @@ def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runti
             if rt.fetcher.pacer.state(host_of(rec.url)).run_paused:
                 out["left_due"] += 1  # its host stopped answering earlier in this run; the record waits for the next run
                 continue
+            url = _spec_url(a, rec)
             try:
                 if a.route == AccessRoute.BROWSER and rec.kind == "product":
-                    res = browser_fetch(rt, rec.url, wait_for=a.wait_for)  # pages that need JavaScript: the UC session behind the same register, robots and pacing; files stay on HTTP
+                    res = browser_fetch(rt, url, wait_for=a.wait_for)  # pages that need JavaScript: the UC session behind the same register, robots and pacing; files stay on HTTP
                 else:
-                    res = rt.fetcher.fetch(rec.url, etag=rec.etag, last_modified=rec.last_modified)
+                    res = rt.fetcher.fetch(url, etag=rec.etag, last_modified=rec.last_modified)
             except EmptyShell as e:
                 fr.mark_blocked(rec.url, str(e))  # this page needs the browser route; the host is fine and the run goes on
                 out["blocked"] += 1
@@ -494,13 +582,15 @@ def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runti
             fr.mark_fetched(rec.url, res.capture.sha256, res.headers.get("ETag") or res.headers.get("etag"), res.headers.get("Last-Modified") or res.headers.get("last-modified"), rt.now)
             out["fetched"] += 1
             naming = name_record(a, rec, res.content_type, res.content)
-            if rec.kind == "product" and res.content_type and "html" in res.content_type:
-                for u in linked_files(res.text, rec.url, (".pdf", ".dat")):
-                    if rt.register.rule_for_host(u.split("/")[2]) is not None:
-                        _file_linked(fr, u, rec.url, naming)
-                        out["linked"] += 1
-                out["linked"] += _file_linked_pages(a, rt, fr, rec, naming, res.text, out)
+            html = bool(res.content_type) and "html" in res.content_type
+            md = is_markdown(res.content_type, res.url)  # a Markdown page (GitBook's <path>.md): its link targets are read as well as its HTML links
+            files: list[str] = []
+            if rec.kind == "product" and (html or md):
+                files = [u for u in linked_files(res.text, res.url, (".pdf", ".dat"), markdown=md) if rt.register.rule_for_host(u.split("/")[2]) is not None]
+            if rec.kind == "product" and html:
+                _file_from_page(fr, _linked_page_urls(a, rt, rec, res.text, out), rec, naming, out)
             if not _note_naming(naming, rec.url, out):
+                _file_from_page(fr, files, rec, naming, out)  # its entry's hold, or no name when nothing names the page
                 continue
             try:
                 pictures = table_picture_urls(a, rec, res.content_type, res.text)
@@ -508,9 +598,12 @@ def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runti
                 error, held = _adapter_failed(rec.url, "listing the table pictures", e)
                 out["errors"].append(error)
                 out["held"].append({"url": rec.url, "why": held})
-                continue
-            images = _fetch_pictures(rt, pictures, out) if pictures is not None else None  # CAT-012: behind the same register and pacing
-            records += _parse_capture(a, rec, naming, res.capture, res.content, res.rule, images, out)
+                parsed = Parsed(failed=type(e).__name__)
+            else:
+                images = _fetch_pictures(rt, pictures, out) if pictures is not None else None  # CAT-012: behind the same register and pacing
+                parsed = _parse_capture(a, rec, naming, res.capture, res.content, res.rule, images, out)
+                records += parsed.kept
+            _file_from_page(fr, files, rec, naming, out, held=_unparsed_hold(a, parsed), variants=parsed.variants)  # under the names of the page's records
     finally:  # a crash in this loop still keeps every record already read: the frontier and its candidates are saved together
         fr.save()
         if records:
@@ -569,22 +662,24 @@ def newest_captures(store: CaptureStore, urls: Iterable[str]) -> dict[str, Captu
 def reparse(source: str, settings: ScrapeSettings | None = None, rt: Runtime | None = None, dry_run: bool = False) -> dict:
     """The adapter's parser again over the newest saved capture of every product, PDF, .dat and JSON record of the source
     (SCR-042), so a parser fix reaches the candidates without a refetch. The captures come from the capture store's index for
-    the URLs the source's frontier holds; each is named and parsed as `refresh_specs` does it (frontier meta, else the page; the
-    register row as it stands now) into a fresh `<source>_<timestamp>_reparse.json`. No request is made, paid or not, and the
-    frontier is not changed: a page whose adapter names pictures of its tables is held, because only the gated transcriber
-    reads them, at one paid request per picture. A record without a usable capture (never fetched, gone before it was read,
-    only the evidence of a block) is counted under `no_capture`, never guessed. `dry_run` lists what would be parsed and
-    writes nothing."""
+    the URLs the spec refresh reads the source's frontier records at (a product page at the adapter's `spec_url`: GitBook's
+    <path>.md); each is named and parsed as `refresh_specs` does it (frontier meta, else the page; the entry's hold; a linked
+    file once per variant of the page that links it; the register row as it stands now) into a fresh
+    `<source>_<timestamp>_reparse.json`. No request is made, paid or not, and the frontier is not changed: a page whose adapter
+    names pictures of its tables is held, because only the gated transcriber reads them, at one paid request per picture. A
+    record without a usable capture (never fetched, gone before it was read, only the evidence of a block) is counted under
+    `no_capture`, never guessed. `dry_run` lists the URLs whose captures would be parsed and writes nothing."""
     a = _adapter(source)
     rt = rt or runtime(settings)
     fr = Frontier(rt.settings.frontier_dir, source)
     recs = [r for r in fr.records.values() if r.kind in SPEC_KINDS]
-    newest = newest_captures(rt.store, [r.url for r in recs])
-    todo = [(r, newest[r.url]) for r in recs if r.url in newest]
+    read_at = {r.url: _spec_url(a, r) for r in recs}
+    newest = newest_captures(rt.store, read_at.values())
+    todo = [(r, newest[read_at[r.url]]) for r in recs if read_at[r.url] in newest]
     out: dict = {"source": source, "records": len(recs), "captures": len(todo), "no_capture": len(recs) - len(todo), "reparsed": 0, "candidates": 0,
                  "named_from_page": 0, "held": [], "errors": [], "dry_run": dry_run}
     if dry_run:
-        out["would_parse"] = [r.url for r, _ in todo[:20]]
+        out["would_parse"] = [cap.url for _, cap in todo[:20]]
         return out
     records: list[CandidateRecord] = []
     for rec, cap in todo:
@@ -611,7 +706,7 @@ def reparse(source: str, settings: ScrapeSettings | None = None, rt: Runtime | N
         if pictures:
             out["held"].append({"url": rec.url, "why": PICTURES_HELD.format(n=len(pictures))})
             continue
-        records += _parse_capture(a, rec, naming, cap, content, rule, pictures, out)  # [] when the hook named no picture, as in refresh_specs
+        records += _parse_capture(a, rec, naming, cap, content, rule, pictures, out).kept  # [] when the hook named no picture, as in refresh_specs
     if records:
         path = _candidates_path(rt, source, "_reparse")
         _write_candidates(records, path)

@@ -16,7 +16,7 @@ from rotorforge_engine.catalog.ingest.base import RawCapture
 
 EXT = {"text/html": "html", "application/xhtml+xml": "html", "application/pdf": "pdf", "text/plain": "txt", "application/json": "json", "text/json": "json",
        "application/xml": "xml", "text/xml": "xml", "application/gzip": "gz", "application/x-gzip": "gz", "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp",
-       "text/csv": "csv", "application/octet-stream": "bin"}
+       "text/csv": "csv", "text/markdown": "md", "text/x-markdown": "md", "application/octet-stream": "bin"}
 KEEP_HEADERS = ("etag", "last-modified", "content-type", "content-length", "cache-control", "date", "server", "x-rotorforge-blocked", "x-rotorforge-route", "x-final-url")
 
 

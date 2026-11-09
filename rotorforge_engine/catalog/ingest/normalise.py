@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import re
 
+from ...schema.components import CATEGORY_MODEL, Category
+
 # canonical field <- list of lower-case synonyms seen on manufacturer pages
 SYNONYMS: dict[str, list[str]] = {
     "kv": ["kv", "kv value", "motor kv", "kv (rpm/v)", "rpm/v", "kv rating"],
@@ -34,11 +36,34 @@ SYNONYMS: dict[str, list[str]] = {
     "uarts": ["uart", "uarts", "serial ports", "uart ports"],
     "motor_outputs": ["motor outputs", "motor output", "esc outputs", "pwm outputs", "outputs"],
     "mount_mm": ["mounting", "mounting holes", "mount", "hole spacing", "mounting hole spacing"],
-    "mcu": ["mcu", "processor", "chip", "main controller"],
-    "imus": ["imu", "gyro", "gyroscope", "imu sensor"],
+    "mcu": ["mcu", "processor", "chip", "main controller", "fmu processor"],
+    "imus": ["imu", "gyro", "gyroscope", "imu sensor", "accel/gyro"],
+    "has_baro": ["barometer", "barometers", "baro"],  # the keys the saved pages use: iFlight, SpeedyBee, Holybro, PX4 ('Barometer', 'Baro'), ArduPilot ('Barometers')
 }
 
 _REVERSE = {syn: field for field, syns in SYNONYMS.items() for syn in syns}
+# fields read only from a key that is one of their synonyms exactly, never from a longer key that starts with one: 'Baro (external)',
+# 'Barometric altitude hold' and 'Barometer type' are no statement that a barometer is fitted on the board
+_EXACT_ONLY = frozenset({"has_baro"})
+# synonyms learned on flight-controller pages (CAT-031) that name a field only a flight controller's model holds: on any other part they
+# are no key ('Barometer: Yes' on a GPS page, 'Accel/Gyro' on a sensor's), so the statement stays in unmapped as it did before they were
+# learned, instead of becoming a field the part's model drops with its statement
+_SCOPED = frozenset({"barometer", "barometers", "baro", "fmu processor", "accel/gyro"})
+
+
+def category_fields(category: str | None) -> frozenset[str] | None:
+    """The fields the category's model has (schema/components.py); None for no category or a name that is no category."""
+    try:
+        return frozenset(CATEGORY_MODEL[Category(category)].model_fields) if category else None
+    except (ValueError, KeyError):
+        return None
+
+
+def _holds(syn: str, field: str, category: str | None) -> bool:
+    """Whether a synonym's field may be read for a part of the category: always, except a `_SCOPED` synonym for a category whose model
+    lacks the field (no category, or a name that is no category, reads it)."""
+    allowed = category_fields(category) if syn in _SCOPED else None
+    return allowed is None or field in allowed
 
 
 AMBIGUOUS: dict[str, dict[str, str | None]] = {  # (synonym -> field) by category when a key means different things on different parts
@@ -71,6 +96,9 @@ _NOT_THIS = {
 
 
 def canonical_key(key: str, category: str | None = None) -> str | None:
+    """The field a published key names, or None for a key that names none: the category's meaning of an ambiguous key, a synonym,
+    else the longest synonym the key starts with (never for `_EXACT_ONLY` fields or a `_NOT_THIS` key). A `_SCOPED` synonym names its
+    field only for a part whose model holds it ('Barometer' is has_baro on a flight controller and no key on a GPS module)."""
     k = re.sub(r"\s+", " ", key.strip().lower().rstrip(":")).strip()
     k = re.sub(r"[*†‡]+$", "", k).strip()  # footnote marks: "Maximum Continuous Current*"
     if category:
@@ -78,10 +106,10 @@ def canonical_key(key: str, category: str | None = None) -> str | None:
             if (k == amb or k.startswith(amb)) and category in by_cat:  # "Peak Current(180s)" on a motor page
                 return by_cat[category]
     if k in _REVERSE:
-        return _REVERSE[k]
+        return _REVERSE[k] if _holds(k, _REVERSE[k], category) else None
     for syn, field in sorted(_REVERSE.items(), key=lambda kv: -len(kv[0])):  # longest synonym first
-        if k.startswith(syn):
-            if any(bad in k for bad in _NOT_THIS.get(field, ())):
+        if k.startswith(syn) and field not in _EXACT_ONLY:
+            if any(bad in k for bad in _NOT_THIS.get(field, ())) or not _holds(syn, field, category):
                 return None
             return field
     return None
@@ -174,8 +202,59 @@ def to_milliohm_if_needed(value: float, text: str) -> float:
     return value
 
 
+_REMARK = re.compile(r"\([^)]*\)")  # a remark in brackets: 'BMI088 (BMI055 discontinued ...)'
+# a remark that changes what the names say, so the statement is not read: a count ('IIM42652 (x2)', '(2x)') or a version
+# ('ICM-42688-P*2(Version1), BMI270*2(Version2)' names the sensors of two versions, never of one board)
+_COUNT_OR_VERSION = re.compile(r"\bx\s*\d|\d\s*x\b|×|\bv(?:er(?:sion)?)?\.?\s*\d|\brev(?:ision)?\b", re.IGNORECASE)
+# one sensor's name: its part number, whole ('ICM-42688-P', 'BMI088', 'MPU-9250', 'SCH16T', 'LSM6DSO'), after its maker's name at most (a
+# closed list: 'Bosch BMI088', 'TDK InvenSense ICM-42688P'). Anything else around it makes no name: a count ('3x ICM-45686', 'ICM42688*2',
+# 'ICM42688 x 2', 'two ICM42688-P', 'Dual InvenSense ICM-42670-P'), an alternative ('ICM-20649 or BMI088'), a function ('Gyro', 'Mag',
+# 'Bosch BMI088 accel')
+_SENSOR_MAKER = r"(?:(?:TDK\s+)?InvenSense|TDK|Bosch|STMicroelectronics|ST|Murata|Analog\s+Devices|ADI)"
+_SENSOR = re.compile(rf"(?:{_SENSOR_MAKER}\s+)?(?=[a-z0-9-]*\d)[a-z]{{2,}}[a-z0-9]*(?:-[a-z0-9]+)*", re.IGNORECASE)
+_PART =r"[a-z]{2,}-?\d{2,}[a-z0-9]*(?:-[a-z0-9]+)*"  # a sensor's part number, whole: 'MS5611', 'BMP280', 'SPL06-001', 'ICP-20100', 'LPS22HB'
+_COUNTED_PART = r"(?:\d+\s*[x×]\s*)?" + _PART  # '2x MS5611'
+_PARTS = re.compile(_COUNTED_PART + r"(?:\s*(?:[,/+&]|\band\b)\s*" + _COUNTED_PART + r")*")  # 'MS5611', 'MS5611, BMP388', '2x MS5611'
+
+
+def baro_fact(value: str) -> bool | None:
+    """has_baro from a barometer statement, read only from a bare answer, so no remark, negation or condition is ever read as a
+    fitted part: True for 'yes', for a value that is nothing but part numbers ('MS5611', 'SPL06-001', '2x MS5611', 'MS5611, BMP388')
+    and for 'yes' with nothing but part numbers in brackets ('Yes (MS5611)'); False for 'no' or 'none'; None, the field unread, for
+    any other value, whatever part number it names ('DPS310 (not fitted)', 'MS5611 (optional)', 'Optional BMP280', 'Pads for DPS310',
+    'Supports external MS5611', 'DPS310 pads unpopulated', 'none (DPS310 pads unpopulated)', 'n/a')."""
+    plain = re.sub(r"\s+", " ", value).strip().lower().rstrip(".;,").strip()
+    if plain in ("no", "none"):
+        return False
+    if plain == "yes":
+        return True
+    answer = re.fullmatch(r"yes ?\((.*)\)", plain)
+    if _PARTS.fullmatch(answer.group(1).strip() if answer else plain):
+        return True
+    return None
+
+
+def imu_names(value: str) -> list[str]:
+    """The sensors an IMU statement names, in order and each as often as it is named ('ICM42688P, ICM42688P' is two sensors), for every
+    parser alike. A remark in brackets is no sensor ('BMI088 (BMI055 discontinued ...)' is the BMI088, 'BMI270 (SPI)' the BMI270,
+    '(3) ICM20948, ICM20649, ICM20602' three sensors), and the statement then stays in unmapped beside the names (`normalise_record`).
+    The statement is read only when every name it gives is one sensor's name (`_SENSOR`: a part number, after its maker's name at most),
+    so the list is the page's or nothing: a count ('3x ICM-45686', 'ICM42688*2', 'two ICM42688-P', 'Twin (orthogonal) ICM-42688',
+    'IIM42652 (x2)'), a version in a
+    remark ('ICM-42688-P*2(Version1), BMI270*2(Version2)'), an alternative ('ICM-20649 or BMI088') or a word that is no sensor ('Gyro',
+    'Mag', 'Bosch BMI088 accel') leaves the statement unread, kept in unmapped."""
+    if any(_COUNT_OR_VERSION.search(m.group(0)) for m in _REMARK.finditer(value)):
+        return []
+    names = [re.sub(r"\s+", " ", x).strip() for x in re.split(r"[,/+&]", _REMARK.sub(" ", value))]
+    names = [x for x in names if x]
+    return names if names and all(_SENSOR.fullmatch(x) for x in names) else []
+
+
 def normalise_record(raw: dict[str, str], category: str | None = None) -> tuple[dict, dict[str, str]]:
-    """Map raw key/value strings to typed schema fields. Returns (fields, unmapped)."""
+    """Map raw key/value strings to typed schema fields. Returns (fields, unmapped). A statement a field holds only in part stays in
+    unmapped as well: a barometer's part name or any value `baro_fact` does not read (has_baro holds the fact only), and an IMU
+    statement with a remark in brackets. A caller that files the fields keeps the unmapped statements beside them, so the record still
+    carries what the field does not hold."""
     fields: dict = {}
     unmapped: dict[str, str] = {}
     for k, v in raw.items():
@@ -232,8 +311,18 @@ def normalise_record(raw: dict[str, str], category: str | None = None) -> tuple[
                 fields["dims"] = {"l_mm": d[0], "w_mm": d[1], "h_mm": d[2]}
         elif f in ("mcu",):
             fields[f] = v.strip()
+        elif f == "has_baro":
+            b = baro_fact(v)
+            if b is not None:
+                fields["has_baro"] = b
+            if b is None or v.strip().lower() not in ("yes", "no", "none"):  # the part name, a remark, or no fact at all
+                unmapped[k] = v
         elif f == "imus":
-            fields["imus"] = [x.strip() for x in re.split(r"[,/+&]", v) if x.strip()]
+            sensors = imu_names(v)
+            if sensors:
+                fields["imus"] = sensors
+            if not sensors or _REMARK.search(v):
+                unmapped[k] = v
         else:
             unmapped[k] = v
     return fields, unmapped

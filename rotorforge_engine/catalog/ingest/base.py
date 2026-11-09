@@ -38,11 +38,14 @@ class CandidateRecord:
     fields: dict = field(default_factory=dict)  # typed schema fields
     derivation: Derivation = Derivation.STATED
     field_derivation: dict[str, Derivation] = field(default_factory=dict)  # overrides per field
+    field_derived_from: dict[str, list[str]] = field(default_factory=dict)  # a computed field: the stated figures or fields it comes from
+    field_note: dict[str, str] = field(default_factory=dict)  # a field's provenance note: how a computed value was obtained
     thrust_tables: list[dict] = field(default_factory=list)
     unmapped: dict[str, str] = field(default_factory=dict)
     source: Source | None = None
     capture: RawCapture | None = None
     notes: list[str] = field(default_factory=list)
+    variant: str | None = None  # the variant this record describes, as its page prints it ('Aluminum Case'; `fetch.ingest_variants`); None for a whole part
 
     def component_id(self) -> str:
         h = hashlib.sha1(f"{self.brand}|{self.mpn}".lower().encode()).hexdigest()[:8].upper()
@@ -54,16 +57,22 @@ class CandidateRecord:
         return f"RF-{cat}-{h}"
 
     def to_component_dict(self) -> dict:
-        """Catalogue record with per-field provenance pointing at this record's source; its notes are the parser's notes (a citation
-        the publisher asks for, a fallback or substitution it named) followed by the unmapped fields."""
+        """Catalogue record with per-field provenance pointing at this record's source; a computed field also carries what it was
+        derived from and the note that says how. Its notes are the parser's notes (a citation the publisher asks for, a fallback or
+        substitution it named) followed by the unmapped fields."""
         if self.source is None:
             raise ValueError("candidate has no source")
-        d = {"id": self.component_id(), "category": self.category, "brand": self.brand, "mpn": self.mpn, "name": self.name}
+        d: dict = {"id": self.component_id(), "category": self.category, "brand": self.brand, "mpn": self.mpn, "name": self.name}
         d.update(self.fields)
-        prov = {}
+        prov: dict[str, dict] = {}
         for k in self.fields:
-            prov[k] = {"source_id": self.source.id, "derivation": self.field_derivation.get(k, self.derivation).value,
-                       "retrieved_at": self.source.retrieved_at.isoformat()}
+            entry: dict = {"source_id": self.source.id, "derivation": self.field_derivation.get(k, self.derivation).value,
+                           "retrieved_at": self.source.retrieved_at.isoformat()}
+            if self.field_derived_from.get(k):
+                entry["derived_from"] = list(self.field_derived_from[k])
+            if self.field_note.get(k):
+                entry["note"] = self.field_note[k]
+            prov[k] = entry
         if self.thrust_tables:
             d["thrust_tables"] = [dict(t, provenance={"source_id": self.source.id, "derivation": self.field_derivation.get("thrust_tables", self.derivation).value,
                                                       "retrieved_at": self.source.retrieved_at.isoformat()}) for t in self.thrust_tables]

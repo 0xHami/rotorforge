@@ -186,6 +186,11 @@ class SourceAdapter:
         the query reads it there instead (EMAX's directory pages, Matek's portfolio pages)."""
         return url_handle(url)
 
+    def spec_url(self, url: str) -> str:
+        """The URL that serves a page's specification. Most sites serve it at the page URL itself; a documentation site whose HTML is a
+        client-side shell serves it elsewhere and overrides this (GitBook: the page's Markdown rendering at `<path>.md`)."""
+        return url
+
     def pager(self, html: str, url: str, page_index: int) -> str | None:
         """The next page of an index or category page, `page_index` being how many pages were read so far: discovery reads it for
         an HTTP index seed (SCR-038) and the browser pagination for a category (SCR-011); None = the last page."""

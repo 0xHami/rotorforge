@@ -1,7 +1,8 @@
 """Plain HTTP fetching (SCR-006): a `requests` session with the descriptive user agent, conditional GET (ETag / If-Modified-Since),
 the access register, robots and pacing in front of every request, and the capture store behind it. This is the network half
 that used to sit in the engine's `catalog/ingest/fetch.py`; the engine keeps only the parsers (`ingest_capture`) and the
-acquisition layer hands it captures. `fetch_and_ingest` is the one-URL path the ingest CLI used to offer.
+acquisition layer hands it captures. `fetch_and_ingest` is the one-URL path the ingest CLI used to offer; `fetch_and_ingest_variants`,
+the fetch command's path, gives one candidate per variant when the page states fields per variant.
 
 A request that gets no response (refused, dropped, reset, timed out) is retried once after the host's pacing delay; a second
 failure raises `NetworkError` and the pacer counts it, so the caller fails that one record and goes on (SCR-039)."""
@@ -13,7 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord
-from rotorforge_engine.catalog.ingest.fetch import ingest_capture
+from rotorforge_engine.catalog.ingest.fetch import ingest_capture, ingest_variants
 from rotorforge_engine.schema.provenance import Licence, PublisherClass
 
 from .access import AccessDenied, AccessRule, Register
@@ -196,3 +197,17 @@ def fetch_and_ingest(fetcher: HttpFetcher, url: str, category: str, brand: str, 
     rec = ingest_capture(CaptureStore.as_raw_capture(res.capture), res.content, category, brand, mpn, publisher, publisher_class, licence, name)
     apply_rule(rec, res.rule)
     return rec
+
+
+def fetch_and_ingest_variants(fetcher: HttpFetcher, url: str, category: str, brand: str, mpn: str, publisher: str,
+                              publisher_class: PublisherClass = PublisherClass.MANUFACTURER, licence: Licence = Licence.UNKNOWN,
+                              name: str | None = None) -> list[CandidateRecord]:
+    """One URL → its candidates, as `fetch_and_ingest` fetches it: one per variant when the page states fields per variant (the engine's
+    `ingest_variants`: the Pixhawk 6C's mass per case), else the one record."""
+    res = fetcher.fetch(url)
+    if res.capture is None:
+        raise AccessDenied(f"{url}: HTTP {res.status}, nothing to parse") if res.status >= 400 else RuntimeError(f"{url}: no capture (304 without a stored body?)")
+    recs = ingest_variants(CaptureStore.as_raw_capture(res.capture), res.content, category, brand, mpn, publisher, publisher_class, licence, name)
+    for rec in recs:
+        apply_rule(rec, res.rule)
+    return recs

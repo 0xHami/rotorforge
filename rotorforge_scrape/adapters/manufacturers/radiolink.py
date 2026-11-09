@@ -25,7 +25,8 @@ RadioLink publishes no SKU, and a URL slug is not a model ('rover' is the ANT-M7
 
 What a specification page publishes: its first table is the product's (the T8S page's second table is its bundled R8EF receiver's).
 Rows of two cells (key, value) and of three (section, key, value) go as key and value to the engine's HTML parser, which reads Weight
-(mass_g), Dimension (dims), Processor (mcu), UART Port (uarts) and Input Voltage (cells). The adapter reads, from the same rows, what the
+(mass_g), Dimension (dims), Processor (mcu), UART Port (uarts), Input Voltage (cells) and, on a flight controller, Barometer (has_baro
+from a part number or a yes or no alone: 'SPL06' on the F722, the part name kept unmapped). The adapter reads, from the same rows, what the
 normaliser has no reader for. On a radio: protocol is the 'Spread Spectrum' line verbatim when it names FHSS or DSSS (RadioLink's own
 link: a handset and its receivers print the same line), bands_mhz are the bands 'Output Frequency' prints inside the limits it prints,
 and channels is the count 'Channels' starts with. On a receiver: an ELRS receiver (its name or its compatible transmitters name ELRS

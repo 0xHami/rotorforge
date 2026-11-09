@@ -16,7 +16,8 @@ it lands in the record's notes.
 Field policy. `board_page_facts` reads MCU, IMUs, UART and PWM counts from the usual phrasings. The generic key/value parser
 is trusted on these prose pages for mass and dimensions only ("Weight: 59.3g", "Dimensions: 84.8 * 44 * 12.4 mm"): on the
 real Pixhawk 6C page it also reads "Max input voltage: 6V ... 0V to 10V" as a cell range and "32 Bit" as a current, so the
-electrical fields wait for the maker's spec table. Every candidate notes what was read and what was left out.
+electrical fields wait for the maker's spec table. Every candidate notes what was read and what was left out, and the statement
+behind every reading left out stays in `unmapped` with its value.
 """
 from __future__ import annotations
 
@@ -25,7 +26,8 @@ from html import unescape
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture, make_source
 from rotorforge_engine.catalog.ingest.firmware_targets import board_page_facts
-from rotorforge_engine.catalog.ingest.html_tables import parse_component_page
+from rotorforge_engine.catalog.ingest.html_tables import parse_component_page, spec_pairs
+from rotorforge_engine.catalog.ingest.normalise import normalise_record
 from rotorforge_engine.schema.provenance import Derivation, Licence, PublisherClass
 
 # FlightController fields (schema/components.py) a firmware source may fill; anything else the parsers return goes to `unmapped`
@@ -63,6 +65,9 @@ def board_page_candidate(cap: RawCapture, html: str, *, firmware: str, publisher
         if k in generic and k not in fields:
             fields[k] = generic[k]
     dropped = sorted(k for k in generic if k not in PROSE_PAGE_FIELDS)
+    for k, v in spec_pairs(body).items():  # the statement behind every reading left out stays in unmapped: no published value is lost
+        if set(normalise_record({k: v}, "flight_controller")[0]) & set(dropped):
+            unmapped.setdefault(k, v)
     fields["firmware_support"] = [firmware]
     fields["offboard_capable"] = True
     title = page_title(html)
@@ -74,7 +79,8 @@ def board_page_candidate(cap: RawCapture, html: str, *, firmware: str, publisher
     rec.notes.append(f"{publisher} board page, {'article body' if scoped else 'whole page (article marker not found)'}: board_page_facts read {read}{how}; "
                      f"key/value parser gave {', '.join(k for k in sorted(PROSE_PAGE_FIELDS) if k in generic) or 'no mass or dimensions'}")
     if dropped:
-        rec.notes.append(f"key/value parser also read {', '.join(dropped)} from prose: not trusted on a firmware project's page, left out (the maker's table decides)")
+        rec.notes.append(f"key/value parser also read {', '.join(dropped)} from prose: not trusted on a firmware project's page, left out (the maker's table decides); "
+                         "the statements stay in unmapped")
     rec.notes.append(f"firmware_support and offboard_capable: the board is on {publisher}'s supported list; every listed board takes MAVLink offboard commands (CAT-017)")
     rec.notes.append(BRAND_NOTE)
     return rec

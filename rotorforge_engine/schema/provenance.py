@@ -27,6 +27,7 @@ class Derivation(str, Enum):
 
     STATED = "stated"  # copied from text or an HTML/PDF table as published
     PARSED_HTML = "parsed_html"
+    PARSED_MARKDOWN = "parsed_markdown"  # a page's Markdown rendering, e.g. GitBook's <path>.md (CAT-031)
     PARSED_PDF = "parsed_pdf"
     PARSED_DAT = "parsed_dat"  # e.g. APC PER3 files
     EXTRACTED_IMAGE = "extracted_image"  # OCR / vision from a published image
@@ -134,6 +135,7 @@ _BASE_UNCERTAINTY: dict[PublisherClass, float] = {
 _DERIVATION_PENALTY: dict[Derivation, float] = {
     Derivation.STATED: 0.0,
     Derivation.PARSED_HTML: 0.0,
+    Derivation.PARSED_MARKDOWN: 0.0,
     Derivation.PARSED_PDF: 0.0,
     Derivation.PARSED_DAT: 0.0,
     Derivation.MEASURED: 0.0,

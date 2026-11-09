@@ -31,7 +31,7 @@ from ..store import Catalogue
 from ..validate import validate_all
 from .base import RawCapture, read_candidates, write_candidates
 from .calc_match import apply_calculator_records, split_calculator_records
-from .fetch import ingest_capture
+from .fetch import ingest_variants
 from .measured import import_thrust_stand
 from .merge import merge_candidates
 
@@ -57,17 +57,22 @@ def cmd_url(a) -> int:
 
 def cmd_file(a) -> int:
     content = Path(a.path).read_bytes()
-    ctype = "application/pdf" if a.path.lower().endswith(".pdf") else ("text/plain" if a.path.lower().endswith(".dat") else "text/html")
+    ctype = {".pdf": "application/pdf", ".dat": "text/plain", ".md": "text/markdown"}.get(Path(a.path).suffix.lower(), "text/html")
     cap = RawCapture(url=a.url, fetched_at=date.today(), content_type=ctype, sha256=hashlib.sha256(content).hexdigest(), path=a.path)
-    rec = ingest_capture(cap, content, a.category, a.brand, a.mpn, a.publisher, PublisherClass(a.publisher_class), Licence(a.licence), a.name)
+    # one candidate per variant when the page states fields per variant (a Markdown page, `ingest_variants`), else one
+    recs = ingest_variants(cap, content, a.category, a.brand, a.mpn, a.publisher, PublisherClass(a.publisher_class), Licence(a.licence), a.name)
     if a.register is not None or a.apply_register:
         try:
-            _apply_rule(rec.source, check_access(a.url, load_register(a.register) if a.register else None))
+            rule = check_access(a.url, load_register(a.register) if a.register else None)
         except AccessDenied as e:
             print(f"refused: {e}")
             return 2
-    write_candidates([rec], a.out)
-    print(f"{rec.component_id()}: {len(rec.fields)} fields, {len(rec.thrust_tables)} thrust tables, {len(rec.unmapped)} unmapped -> {a.out}" + (f"; notes: {'; '.join(rec.notes)}" if rec.notes else ""))
+        for src in {id(r.source): r.source for r in recs if r.source is not None}.values():  # the variants share one source
+            _apply_rule(src, rule)
+    write_candidates(recs, a.out)
+    for rec in recs:
+        print(f"{rec.component_id()} {rec.mpn}: {len(rec.fields)} fields, {len(rec.thrust_tables)} thrust tables, {len(rec.unmapped)} unmapped -> {a.out}"
+              + (f"; notes: {'; '.join(rec.notes)}" if rec.notes else ""))
     return 0
 
 

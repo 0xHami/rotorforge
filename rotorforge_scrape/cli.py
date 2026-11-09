@@ -18,9 +18,9 @@ from rotorforge_engine.schema.provenance import Licence, PublisherClass
 
 from . import jobs
 from .access import AccessDenied
-from .adapters import REGISTRY
+from .adapters import REGISTRY, adapter_for_url
 from .browser import Blocked
-from .http import NetworkError, RobotsDisallowed, fetch_and_ingest
+from .http import NetworkError, RobotsDisallowed, fetch_and_ingest_variants
 from .listings.extract import ListingCandidate
 from .listings.match import match
 from .pacing import PacingError
@@ -54,16 +54,20 @@ def cmd_reparse(a) -> int:
 
 def cmd_fetch(a) -> int:
     rt = jobs.runtime()
-    try:
-        rec = fetch_and_ingest(rt.fetcher, a.url, a.category, a.brand, a.mpn, a.publisher, PublisherClass(a.publisher_class), Licence(a.licence), a.name)
+    adapter = adapter_for_url(a.url)
+    url = adapter.spec_url(a.url) if adapter is not None else a.url  # where the adapter says the page's specification is served (GitBook: <path>.md)
+    try:  # one candidate per variant when the page states fields per variant, else one
+        recs = fetch_and_ingest_variants(rt.fetcher, url, a.category, a.brand, a.mpn, a.publisher, PublisherClass(a.publisher_class), Licence(a.licence), a.name)
     except (AccessDenied, RobotsDisallowed, PacingError, Blocked) as e:
         print(f"refused: {e}")
         return 2
     except NetworkError as e:
         print(f"no response: {e}")
         return 2
-    write_candidates([rec], a.out)
-    print(f"{rec.component_id()}: {len(rec.fields)} fields, {len(rec.thrust_tables)} thrust tables, {len(rec.unmapped)} unmapped -> {a.out}" + (f"; notes: {'; '.join(rec.notes)}" if rec.notes else ""))
+    write_candidates(recs, a.out)
+    for rec in recs:
+        print(f"{rec.component_id()} {rec.mpn}: {len(rec.fields)} fields, {len(rec.thrust_tables)} thrust tables, {len(rec.unmapped)} unmapped -> {a.out}"
+              + (f"; notes: {'; '.join(rec.notes)}" if rec.notes else ""))
     return 0
 
 

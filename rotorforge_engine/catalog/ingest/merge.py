@@ -18,7 +18,7 @@ from ..validate import Finding, cross_source_conflicts
 
 PUBLISHER_RANK = {PublisherClass.MEASURED_INHOUSE: 4, PublisherClass.PRO_DATABASE: 3, PublisherClass.MANUFACTURER: 2,
                   PublisherClass.FIRMWARE_PROJECT: 2, PublisherClass.UNSOURCED: 0}
-DERIVATION_PENALTY = {Derivation.STATED: 0, Derivation.PARSED_HTML: 0, Derivation.PARSED_PDF: 0, Derivation.PARSED_DAT: 0, Derivation.MEASURED: 0,
+DERIVATION_PENALTY = {Derivation.STATED: 0, Derivation.PARSED_HTML: 0, Derivation.PARSED_MARKDOWN: 0, Derivation.PARSED_PDF: 0, Derivation.PARSED_DAT: 0, Derivation.MEASURED: 0,
                       Derivation.EXTRACTED_IMAGE: 1, Derivation.READ_CALCULATOR: 1, Derivation.COMPUTED: 1, Derivation.MIGRATED_UNSOURCED: 5}
 _META = {"id", "category", "brand", "mpn", "name", "provenance", "datasheet_url", "notes", "capture", "sources", "thrust_tables", "source_conflict"}
 

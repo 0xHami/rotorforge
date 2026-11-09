@@ -5,7 +5,8 @@ the site's verdict), discovery from the home page's product menu, category from 
 families and MPN from Orqa's own product names (a product page names itself through the menu entry it marks as the current page),
 and `parse_specs` on three saved product pages: the FPV.One Pilot files a sourced
 goggles record (mass, size and its HDMI input), the H7 WingCore a sourced flight controller (mass, size, mounting, motor outputs, MCU,
-the IMU row; no UART count is printed), and the FPV.Ctrl page prints no specification, so the handset is held.
+barometer; the IMU row counts its sensors and stays unmapped, and no UART count is printed), and the FPV.Ctrl page prints no
+specification, so the handset is held.
 
 Six plain GETs on 2026-11-09 between 03:59 and 04:04 UTC with the Rotorforge user agent, one at a time and at least 10 s apart,
 redirects not followed (none came): robots.txt, the home page and the privacy policy (the three reads behind the register row), then
@@ -398,20 +399,25 @@ def test_the_h7_wingcore_page_files_a_sourced_flight_controller():
     rows = spec_rows(fixture_text(FX, PAGES[WINGCORE]))
     assert len(rows) == len(distinct_rows(rows)) == 16
     rec = parse(WINGCORE, "flight_controller")
+    # the shared normaliser's readings (CAT-031): 'BAROMETER: DPS310' is a bare part number, so the board has a barometer (has_baro True)
+    # and the part's name stays unmapped beside the fact; 'IMU: Twin (orthogonal) ICM-42688' counts two sensors ('Twin'), so imu_names
+    # leaves the statement unread and unmapped rather than filing a one-sensor list for a two-sensor board
     assert rec.fields == {"mass_g": 36.6, "dims": {"l_mm": 54.0, "w_mm": 39.0, "h_mm": 17.0}, "mount_mm": "30.5x30.5", "motor_outputs": 4.0,
-                          "mcu": "STM32H743", "imus": ["Twin (orthogonal) ICM-42688"]}
+                          "mcu": "STM32H743", "has_baro": True}
     assert rec.derivation == Derivation.PARSED_HTML and rec.field_derivation == {} and is_held(rec) is None
     assert (rec.mpn, rec.name) == ("H7 WINGCORE", "Orqa H7 Wingcore") and rec.notes == ["read 16 spec items (16 distinct rows) from the page's spec blocks"]
-    # printed rows no field of the schema takes from the normaliser; the interfaces name a UART but print no count, so no uarts is filed
+    # printed rows no field of the schema takes whole from the normaliser; the interfaces name a UART but print no count, so no uarts is filed
     assert rec.unmapped == {"BEC": "5V/8A, 6/7.2V/10A", "Power Supply": "11.1VDC - 44.4VDC (3 - 12s LiIon)", "Buzzer": "On-Board Integrated",
-                            "Current Sensor": "160A On-Board", "BAROMETER": "DPS310", "OSD": "Orqa’s custom NDAA-Compliant OSD (Text+Graphics)",
-                            "FC Software": "iNav, ArduPilot, PX4", "Telemetry": "SIK Radio", "Camera Inputs": "Twin analog switchable inputs",
-                            "Interfaces": "UART, GPIO, ADC, PWM, i2c CAN bus, USB-C"}
-    assert "uarts" not in rec.fields
+                            "Current Sensor": "160A On-Board", "BAROMETER": "DPS310", "IMU": "Twin (orthogonal) ICM-42688",
+                            "OSD": "Orqa’s custom NDAA-Compliant OSD (Text+Graphics)", "FC Software": "iNav, ArduPilot, PX4", "Telemetry": "SIK Radio",
+                            "Camera Inputs": "Twin analog switchable inputs", "Interfaces": "UART, GPIO, ADC, PWM, i2c CAN bus, USB-C"}
+    assert "uarts" not in rec.fields and "imus" not in rec.fields
     d = rec.to_component_dict()
     assert set(d["provenance"]) == set(rec.fields) and {p["derivation"] for p in d["provenance"].values()} == {"parsed_html"}
     fc = parse_component(d)
     assert isinstance(fc, FlightController) and fc.motor_outputs == 4 and fc.mount_mm == "30.5x30.5" and fc.uarts is None and fc.firmware_support == []
+    assert fc.has_baro is True and fc.imus == []
+    assert '"BAROMETER": "DPS310"' in fc.notes and '"IMU": "Twin (orthogonal) ICM-42688"' in fc.notes  # both statements travel in the record's notes
     assert fc.is_sourced({rec.source.id: PublisherClass.MANUFACTURER}) and validate_all([fc]).errors(fc.id) == []
     # synthetic: a UART count, were the page to print one, goes through the normaliser like any row
     html = fixture_text(FX, PAGES[WINGCORE])
@@ -419,6 +425,17 @@ def test_the_h7_wingcore_page_files_a_sourced_flight_controller():
     assert mcu in html
     uarts = mcu.replace(">MCU<", ">UARTs<").replace("STM32H743", "8")
     assert parse(WINGCORE, "flight_controller", html.replace(mcu, mcu + uarts)).fields["uarts"] == 8
+    # synthetic: the barometer and IMU rows as other boards print them (CAT-031). A negative answer is has_baro False with nothing kept
+    # beside it; a remark leaves the field unread and the row unmapped; an IMU row naming one sensor is read whole, with nothing kept
+    baro = '<h2 class="wingcore-secondspecs-title">BAROMETER</h2><p class="wingcore-secondspecs-subtitle">DPS310</p>'
+    imu = '<h2 class="wingcore-secondspecs-title">IMU</h2><p class="wingcore-secondspecs-subtitle">Twin (orthogonal) ICM-42688</p>'
+    assert baro in html and imu in html
+    none = parse(WINGCORE, "flight_controller", html.replace(baro, baro.replace("DPS310", "None")))
+    assert none.fields["has_baro"] is False and "BAROMETER" not in none.unmapped
+    unfitted = parse(WINGCORE, "flight_controller", html.replace(baro, baro.replace("DPS310", "DPS310 (not fitted)")))
+    assert "has_baro" not in unfitted.fields and unfitted.unmapped["BAROMETER"] == "DPS310 (not fitted)"
+    one = parse(WINGCORE, "flight_controller", html.replace(imu, imu.replace("Twin (orthogonal) ICM-42688", "ICM-42688")))
+    assert one.fields["imus"] == ["ICM-42688"] and "IMU" not in one.unmapped
 
 
 def test_required_and_filed_fields_follow_the_schema():

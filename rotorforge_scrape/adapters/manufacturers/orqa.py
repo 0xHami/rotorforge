@@ -31,7 +31,8 @@ What a product page publishes: each product page read has class names of its own
 three feature blocks repeat rows of its 'Technical specifications' block, some under other labels, and the H7 WingCore page prints two
 blocks. No page read carries JSON-LD or a table. `parse_specs` reads every spec item in page order; each distinct row goes through
 the engine's normaliser and the fields of the category's schema model are filed (a GroundItem's cells figures are not: on that model
-they mean a charger's cell count); a field two rows give different values is filed from neither, and every other row stays unmapped.
+they mean a charger's cell count); a field two rows give different values is filed from neither, and every other row stays unmapped,
+as does a row the normaliser keeps beside the field it read (a barometer's part name beside has_baro).
 Goggles take their video input from a row whose label names a video input: 'HDMI video input: micro HDMI' gives `video_systems`
 ['hdmi'] and, being the one input the page names, `protocol` 'hdmi' (on goggles the schema's protocol is the video system they
 display, and 'hdmi' is its `video_systems` word for an HDMI input), filed as parsed_html with the printed row in the notes. The
@@ -39,8 +40,10 @@ display, and 'hdmi' is its `video_systems` word for an HDMI input), filed as par
 category requires is held with the reason.
 
 What the saved pages print (2026-11-09): the FPV.One Pilot files a sourced goggles record (256 g, 177 x 107 x 72 mm, HDMI input);
-the H7 WingCore files a sourced flight controller (36.6 g, 54 x 39 x 17 mm, 30.5 x 30.5 mm mounting, four motor outputs, STM32H743, the
-IMU row as printed) and prints no UART count ('Interfaces: UART, GPIO, ADC, PWM, i2c CAN bus, USB-C'); the FPV.Ctrl page prints no
+the H7 WingCore files a sourced flight controller (36.6 g, 54 x 39 x 17 mm, 30.5 x 30.5 mm mounting, four motor outputs, STM32H743, a
+barometer from 'BAROMETER: DPS310', the part's name kept unmapped); its IMU row ('Twin (orthogonal) ICM-42688') counts two sensors, which
+the normaliser's IMU list does not take, so the row stays unmapped; it prints no UART count ('Interfaces: UART, GPIO, ADC, PWM, i2c CAN
+bus, USB-C'); the FPV.Ctrl page prints no
 specification at all, so the handset is held, and names the Ghost Uberlite radio module as what connects to the drone ('all you need
 is the Ghost Uberlite radio module that connects to your drone'), with a 'buy now' link of its own to the store. The site's product
 menu lists no stack and no ESC. Whether the store prints the FPV.Ctrl's specification, or sells stacks and ESCs, is not known: the
@@ -274,18 +277,19 @@ class OrqaAdapter(SourceAdapter):
 
     @staticmethod
     def _read_rows(rec: CandidateRecord, rows: list[Row], category: str) -> None:
-        """Each row through the engine's normaliser; the fields `filed_fields` allows are filed, every other row stays unmapped. A
-        field two rows give different values is filed from neither."""
+        """Each row through the engine's normaliser; the fields `filed_fields` allows are filed, every other row stays unmapped, and so
+        does a row the normaliser keeps beside the field it read, which holds the row in part ('BAROMETER: DPS310' gives has_baro and
+        the part's name stays unmapped, CAT-031). A field two rows give different values is filed from neither."""
         allowed = filed_fields(category)
         read: dict[str, list[tuple[object, Row]]] = {}
         for row in rows:
-            fields = {f: v for f, v in normalise_record({row.label: row.value}, category)[0].items() if f in allowed}
-            if not fields:
+            got, kept = normalise_record({row.label: row.value}, category)
+            fields = {f: v for f, v in got.items() if f in allowed}
+            if not fields or kept:
                 key, n = row.label, 2
                 while key in rec.unmapped:  # the same label with another value: both kept
                     key, n = f"{row.label} ({n})", n + 1
                 rec.unmapped[key] = row.value
-                continue
             for f, v in fields.items():
                 read.setdefault(f, []).append((v, row))
         for f, found in read.items():

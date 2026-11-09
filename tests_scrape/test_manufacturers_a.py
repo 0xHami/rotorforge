@@ -209,8 +209,8 @@ def test_holybro_docs_adapter_on_the_saved_toc_page(batch_a):
     hrefs = sorted(set(re.findall(r'href="(/[^"]+)"', html)))
     assert "/autopilot/pixhawk-6c/technical-specification" in hrefs and "/company/about-us" in hrefs and "/ubec" in hrefs and len(hrefs) == 27
     accepted = [h for h in hrefs if a.is_product_url("https://docs.holybro.com" + h)]
-    assert "/autopilot/pixhawk-6c/technical-specification" in accepted and "/esc/current-sensor-scale" in accepted and "/peripherals/as1318c-airspeed-sensor" in accepted and "/ubec" in accepted
-    assert not any(h.startswith("/company/") for h in accepted) and "/autopilot/controller-comparison" not in accepted
+    assert "/autopilot/pixhawk-6c/technical-specification" in accepted and "/peripherals/as1318c-airspeed-sensor" in accepted and "/ubec" in accepted
+    assert not any(h.startswith("/company/") for h in accepted) and "/autopilot/controller-comparison" not in accepted and "/esc/current-sensor-scale" not in accepted  # a how-to page (CAT-031)
     assert not a.is_product_url("https://docs.holybro.com/welcome") and not a.is_product_url("https://docs.holybro.com/sitemap.xml") and not a.is_product_url("https://docs.holybro.com/llms.txt")
     assert a.category_of(HOLYBRO_PAGE) == "flight_controller" and a.category_of("https://docs.holybro.com/esc/current-sensor-scale") == "esc"
     assert a.category_of("https://docs.holybro.com/peripherals/as1318c-airspeed-sensor") == "sensor" and a.category_of("https://docs.holybro.com/power-module-and-pdb/power-module-comparison") == "pdb"
@@ -218,30 +218,9 @@ def test_holybro_docs_adapter_on_the_saved_toc_page(batch_a):
     assert a.mpn_of(None, None, "https://docs.holybro.com/autopilot/pixhawk-6c/technical-specification") == "PIXHAWK-6C" and a.mpn_of("Pixhawk 6C | Holybro") == "PIXHAWK-6C"
     assert a.mpn_of(None, None, "/autopilot/kakute-h7-v1-v2-mini/kakute-h7-v2/overview") == "KAKUTE-H7-V2" and a.mpn_of(None, None, "https://docs.holybro.com/ubec") == "UBEC"
     rec = a.parse_specs(capture(HOLYBRO_PAGE), html.encode(), "flight_controller", "PIXHAWK-6C", "Pixhawk 6C")
-    assert rec.fields == {} and rec.thrust_tables == [] and rec.brand == "Holybro"  # the record of the gap: GitBook renders the document body client-side; the .md route is next
+    assert rec.fields == {} and rec.thrust_tables == [] and rec.brand == "Holybro"  # the HTML shell: GitBook renders the document body client-side, so pages are read on the .md route
     assert "only the table of contents is in the HTML" in a.note and "Markdown route" in a.note and a.extra["markdown_route"].endswith(".md (llms.txt lists every page)")
-    assert a.status == "placeholder" and a.seeds == () and a.extra["seed_when_built"] == "https://docs.holybro.com/sitemap.xml"
-
-
-def test_holybro_discovery_walks_the_sitemap_index_through_jobs(tmp_path, batch_a):
-    child = ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-             + "".join(f"<url><loc>https://docs.holybro.com{p}</loc></url>" for p in ("/autopilot/pixhawk-6c/technical-specification", "/autopilot/pixhawk-6x", "/esc/current-sensor-scale", "/welcome", "/company/about-us"))
-             + "</urlset>")  # synthetic child (the saved sitemap.xml is the real index that names it)
-    sess = FakeSession()
-    sess.add("https://docs.holybro.com/sitemap.xml", 200, fixture_bytes("docs.holybro.com", "sitemap.xml"), "application/xml")
-    sess.add("https://docs.holybro.com/sitemap-pages.xml", 200, child, "application/xml")
-    rt = make_runtime(tmp_path, sess, NOW, robots_texts=robots_for("docs.holybro.com"), register_path=register_with_batch_a_rows(tmp_path))
-    a = batch_a["holybro"].HOLYBRO  # a placeholder until the Markdown route exists (docs/TODO.md): the discovery path is proven with its seed restored for the test
-    saved = (a.status, a.seeds)
-    a.status, a.seeds = "built", (a.extra["seed_when_built"],)
-    try:
-        rep = jobs.discover("holybro", rt=rt)
-    finally:
-        a.status, a.seeds = saved
-    assert rep["errors"] == [] and rep["added"] == 3
-    fr = Frontier(rt.settings.frontier_dir, "holybro")
-    assert set(fr.records) == {"https://docs.holybro.com/autopilot/pixhawk-6c/technical-specification", "https://docs.holybro.com/autopilot/pixhawk-6x", "https://docs.holybro.com/esc/current-sensor-scale"}
-    assert sess.urls() == ["https://docs.holybro.com/sitemap.xml", "https://docs.holybro.com/sitemap-pages.xml"]
+    assert a.status == "built" and a.seeds == ("https://docs.holybro.com/llms.txt",)  # discovery through llms.txt: tests_scrape/test_gitbook.py (CAT-031)
 
 
 # ---------------------------------------------------------------- placeholders: no seeds, a recorded reason, nothing fetched -----------------
@@ -258,7 +237,7 @@ def test_placeholders_have_no_seeds_and_discovery_never_fetches(tmp_path, batch_
         assert rep["added"] == 0 and "placeholder" in rep["skipped"]
     assert sess.urls() == []
     assert {a.kind for m in batch_a.values() for a in m.ADAPTERS} == {"manufacturer"} and all(a.describe()["status"] in ("built", "placeholder") for m in batch_a.values() for a in m.ADAPTERS)
-    assert [batch_a[m].ADAPTERS[0].status for m in ("iflight", "emax", "holybro")] == ["built", "built", "placeholder"]  # Holybro waits for the Markdown route (docs/TODO.md)
+    assert [batch_a[m].ADAPTERS[0].status for m in ("iflight", "emax", "holybro")] == ["built", "built", "built"]
 
 
 def test_brotherhobby_sitemap_shapes_mpns_and_categories(batch_a):

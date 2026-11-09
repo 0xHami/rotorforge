@@ -135,12 +135,19 @@ def paginate(seed: str, browser: BrowserSession, is_product_url: Callable[[str],
     return found
 
 
-def linked_files(html: str, base: str, exts: tuple[str, ...] = (".pdf", ".dat", ".png", ".jpg", ".jpeg", ".webp")) -> list[str]:
+_MD_LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")  # a Markdown link or image target: [datasheet](/files/6c.pdf "title")
+
+
+def linked_files(html: str, base: str, exts: tuple[str, ...] = (".pdf", ".dat", ".png", ".jpg", ".jpeg", ".webp"), markdown: bool = False) -> list[str]:
     """Datasheet PDFs, thrust-table images and .dat files linked from a product page (SCR-018); `base` is the page URL and relative
-    paths resolve against the document's `<base href>` when it declares one."""
+    paths resolve against the document's `<base href>` when it declares one. Markdown link targets ('[datasheet](/files/6c.pdf)') are
+    read only when the caller says the document is Markdown (`markdown=True`, a GitBook `<path>.md` page), resolved against the page
+    URL and without their fragment, as `links` gives an href (SCR-047), after its HTML links; an HTML page gives its HTML links and
+    image sources alone, whatever text it carries."""
     root = document_base(html, base)
+    md_targets = [urldefrag(urljoin(base, m.group(1))).url for m in _MD_LINK.finditer(html)] if markdown else []
     out = []
-    for u in links(html, base):
+    for u in dict.fromkeys(links(html, base) + md_targets):
         path = urlsplit(u).path.lower()
         if path.endswith(exts):
             out.append(u)
