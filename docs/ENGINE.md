@@ -194,7 +194,7 @@ factor; distribution and motor leads from the full-throttle current).
   `what_to_relax`. `feasibility`: max payload, max range and endurance among lifters, min cost, feasible
   layouts and prop sizes, missing fields. `reevaluate`: the stored selection with parts swapped by role,
   evaluated without a search; a swap that breaks a check is a refusal. `run_meta`: run id =
-  sha256(request, policy hash, catalogue hash, engine version); the Monte Carlo seed derives from it.
+  sha256(request, policy hash, catalogue hash, engine version); the Monte Carlo seed comes from the request alone, so a policy value or part a build does not read never reseeds it.
 
 ## Outputs (`outputs/`)
 
