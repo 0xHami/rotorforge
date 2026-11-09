@@ -102,7 +102,7 @@ One persistent profile per machine (`UC_PROFILE_DIR`) holds cookies and logins; 
 challenge, headless for the night runs. `UCSession.get(url, wait_for)` waits for a selector or a settled
 document, scrolls, returns the DOM with a screenshot, raises `Blocked` on a challenge. `detect_block` is two-tier:
 challenge-platform markers anywhere; the words CAPTCHA, access denied, verify you are human, unusual traffic only
-in the title or on a page under 200 visible words; an empty JavaScript shell. On Python 3.12+ the driver needs
+in the title or on a page under 200 visible words (a page with text of its own, 15 visible words or more, is read in its visible text and its markup outside inline script bodies, so a site runtime that names `captcha` in its code is not a challenge; a near-empty page is read whole); a CAPTCHA vendor's script or widget (reCAPTCHA, hCaptcha, Cloudflare Turnstile); an empty JavaScript shell. On Python 3.12+ the driver needs
 `setuptools`; a snap Chromium needs its profile under `~/snap/chromium/common/`; the driver version comes from
 `CHROME_BINARY --version`. Not for Amazon, not for a `prohibits_automation` host without an override, not for a
 host that challenged the HTTP client.
