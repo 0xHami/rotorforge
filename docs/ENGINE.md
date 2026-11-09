@@ -16,11 +16,13 @@ physics; grams, mm, inches and mAh at the boundaries. Air density ρ, g = 9.8066
 | `physics/battery.py` | `PackModel`: OCV(SoC), sag, `current_for_power`, usable energy; `default_ir_mohm` |
 | `physics/rotor.py` | `RotorUnit`: `state_for_thrust` (table, model, fallback), `max_thrust_n`, `max_rpm`, `tip_mach`; `match_table` |
 | `physics/performance.py` | `Aircraft` mass model, `hover_state`, `cruise_power_w`, `simulate` (step discharge), `optimal_cruise_speed_ms`, climb, ceiling, max payload, thrust-to-weight, drag area, display clamps, `packs_over_life` |
+| `physics/link.py` | free-space path loss, received power, the budget's reach, a stated range bounding it; `link_budget` names what governs |
 | `physics/validation.py` | `residual_report`: the fallback model against real published tables |
 | `geometry/layout.py`, `geometry/cg.py` | spacing, minimum wheelbase, tip clearance, frame fit, footprint; CG from placement rules |
 | `electrical/sizing.py` | wire gauge, connectors, ESC, pack discharge, BEC rails, UARTs, motor outputs, hardware mass |
 | `assembly.py` | `Selection` -> `Assembled`: mass table labelled spec or policy, rotor unit (cached per motor, prop, voltage, density), pack model, drag area, CG, uncertainties by provenance |
-| `compat/rules.py` | `proofs()`: 25 field-against-field interface checks |
+| `compat/rules.py` | `proofs()`: 26 field-against-field interface checks |
+| `compat/links.py` | the mission's RF links at the farthest point: `check_link`, `mission_links`, `failing_links`, their proofs, `link_tier` for the planner, `link_shortfall` for both refusal paths |
 | `optimise/avionics.py` | control-system-first avionics plan; `pick_charger`, `add_regulators` |
 | `optimise/reliability.py` | `reliability_index(c, cat, policy)` |
 | `optimise/search.py` | `enumerate_candidates`, `evaluate`, `rank`, `choose_cruise_speed` |
@@ -32,7 +34,7 @@ physics; grams, mm, inches and mAh at the boundaries. Air density ρ, g = 9.8066
 
 ## Policy
 
-`Policy` holds 107 values, each with a meaning, plus a version and changelog; `catalog_data/policy/default.json`
+`Policy` holds 106 values, each with a meaning, plus a version and changelog; `catalog_data/policy/default.json`
 is the saved default and `tests/test_policy_version.py` fails when it drifts from the code. Groups: thrust derate and
 thrust-to-weight floors by wind; hover throttle band and current fraction; pack mass fraction; climb and
 ceiling; duty; ESC, BEC, connector and battery margins; wire current density; connector limits; tip clearance;
@@ -41,8 +43,8 @@ density; hardware and frame-spec mass estimates; figure of merit by diameter; fa
 uncertainty; Monte Carlo samples and confidence thresholds; reliability weights and failure-report penalty;
 motor thermal model; tip Mach; display caps; placement fractions and CG envelope; search beam and battery
 classes; pin tolerances; lifetime and mission values; printed-bracket and screw-engagement rules; workshop
-thresholds. `margin_profiles` holds the three profiles, `user_adjustable` the keys a user may override per
-build, `override_limits` their ranges. Physics constants (density, OCV curves, FM table) are not adjustable
+thresholds; the radio link fade margin. `margin_profiles` holds the three profiles, `user_adjustable` the keys a user may override per
+build, `override_limits` their ranges ([min, max], a null side open; NaN and infinity are refused for every override). Physics constants (density, OCV curves, FM table) are not adjustable
 per build.
 
 ## Physics
@@ -79,6 +81,8 @@ per build.
   or distance / 2 round trip; `return_empty` solves the turnaround with the cargo released.
 - Cruise speed: when blank and `optimise_cruise_speed` is on, each candidate flies the speed with the least
   energy per metre (scan `cruise_speed_search_kmh`); the result names user, range-optimal or class default.
+
+Radio links: FSPL(dB) = 20 log10(d / m) + 20 log10(f / Hz) − 147.55; received power = transmit power (dBm) + transmit gain + receive gain − FSPL, free space between the antennas with no cable loss; the reach is the distance where it equals the receiver's sensitivity plus the fade margin; a maker's stated maximum range bounds it, the lower governs and the result names which. The farthest point is `range_km` (the distance reached, round trip and one way alike). The fade margin (20, 20 and 10 dB by profile, a 0 dB floor and no ceiling) covers multipath, body and airframe shadowing, polarisation and antenna-pattern loss; source: Campbell Scientific application note 3RF-F, section 8 (20 to 30 dB for a mission-critical link).
 
 ## Margins and checks
 
@@ -153,7 +157,9 @@ factor; distribution and motor leads from the full-throttle current).
   frame take-off rating; receiver to handset protocol and band; goggles or monitor to video system or fibre
   ground unit; cargo to bay and gear; regulator to load and pack; tip Mach (WARN); CG (WARN); charger to pack
   cells and connector; GPS and compass placement (WARN); camera body to the frame cage (WARN with the
-  millimetres over and the printed-mount remedy).
+  millimetres over and the printed-mount remedy); each RF link the mission flies on, at its farthest point (control radio to receiver and VTX through its
+  antenna to goggles on `radio_fpv`, the RF backup on fibre): OK with the reach and the need, FAIL with both, UNVERIFIED naming each
+  absent field.
 - Avionics by control system: `radio_fpv` receiver, VTX, camera, antenna, goggles and a handset on the
   receiver's band; `fibre_*` the shortest sufficient fibre kit, a camera matching its video input, a
   long-range receiver, a release when there is cargo, a handset and a monitor taking the ground unit's output
@@ -161,7 +167,9 @@ factor; distribution and motor leads from the full-throttle current).
   cameras, rangefinder, optical flow, a development receiver, a release when there is cargo, optional
   development video; GPS when requested; a PDB on a hexa. Video system by objective when `auto`: digital for
   best reliable when a complete digital set exists, analog for cheap. A charger per candidate in the fleet
-  bucket; regulators added for loads without a supply.
+  bucket; regulators added for loads without a supply. Links rank the candidates: verified before unverified; a refuted pairing only when every pairing is refuted
+  (the farthest-reaching, whose FAIL proof refuses the build); an analog VTX takes the antenna whose link reaches; the objective's video
+  system yields to a verified link with a note.
 - Reliability index per component: data completeness, independent tests, store rating, review volume,
   sourcing depth (US bonus), support, price stability from the listing history, weighted by
   `reliability_weights`; halved on a source conflict; minus the capped failure-report penalty.
@@ -176,6 +184,7 @@ factor; distribution and motor leads from the full-throttle current).
 - `evaluate`: assembly, cruise speed, derived margins at that speed, simulation, checks with a margin to
   the limit each, cost in three buckets, reliability, proofs, confidence, warnings. Feasible = every check
   OK, no FAIL proof, confidence not refused.
+- A short link refuses as `link_range` (after range, before endurance) with, per short link, the distance needed, the reach of the best pairing the catalogue offers with its parts and limit, the shortfall and what to relax (range, the fade margin when the budget governs, parts to add); `reevaluate` refuses a swap that leaves a link short the same way.
 - `rank`: objective (reliable or cheap), requirement-margin term, hover band term; score terms kept on every
   candidate so each alternative says why it was not chosen.
 - `Engine.build`: missing fields and bad overrides give `Refusal(inputs)`; the effective policy is the
