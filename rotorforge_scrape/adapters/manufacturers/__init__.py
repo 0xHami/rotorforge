@@ -25,6 +25,7 @@ from . import (  # noqa: F401
     mad,
     matek,
     radiomaster,
+    raspberrypi,
     runcam,
     speedybee,
     sunnysky,
