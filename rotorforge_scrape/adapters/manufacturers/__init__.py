@@ -18,6 +18,7 @@ from . import (  # noqa: F401
     flywoo,
     foxeer,
     foxtech,
+    frsky,
     gemfan,
     geprc,
     happymodel,
