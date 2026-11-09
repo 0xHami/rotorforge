@@ -34,4 +34,5 @@ from . import (  # noqa: F401
     sunnysky,
     tattu,
     tmotor,
+    toolkitrc,
 )
