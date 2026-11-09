@@ -22,6 +22,7 @@ from . import (  # noqa: F401
     kde,
     mad,
     matek,
+    radiomaster,
     runcam,
     speedybee,
     sunnysky,
