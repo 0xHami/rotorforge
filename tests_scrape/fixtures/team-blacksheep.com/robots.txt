@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /shipped-yet*
+Disallow: /rinvoice.php*
+Disallow: /invoice.php*

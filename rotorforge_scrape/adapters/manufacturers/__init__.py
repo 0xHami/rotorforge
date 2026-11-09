@@ -36,6 +36,7 @@ from . import (  # noqa: F401
     speedybee,
     sunnysky,
     tattu,
+    tbs,
     tmotor,
     toolkitrc,
 )
