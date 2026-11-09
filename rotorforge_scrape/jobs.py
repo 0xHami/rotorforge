@@ -146,10 +146,13 @@ def browser_fetch(rt: Runtime, url: str, wait_for: str | None = None) -> FetchRe
 
 def discover(source: str, settings: ScrapeSettings | None = None, rt: Runtime | None = None, dry_run: bool = False, max_json_pages: int = 40) -> dict:
     """Seeds → frontier. Shopify sources page through products.json; sitemap seeds walk indexes; other seeds are index pages whose
-    product and file links are filed. Returns counts; `dry_run` lists the seeds without fetching. A URL that was not read is
-    reported with the reason (the refusal's, the block's or the network error's type and message, or the HTTP status) and the
-    run goes on with the next one; a sitemap other than the seed that answers 404 or 410 (the conventional /sitemap.xml probe)
-    is not an error."""
+    product and file links are filed. The frontier keeps what an earlier discovery knew where a new one states nothing, except for
+    an adapter whose parser reads the frontier meta (`reads_frontier_meta`, the UIUC volume page's lines for a data file, CAT-039):
+    there the index's new reading of each entry it lists replaces the last one key by key, None included, so an entry never mixes
+    a line its page no longer states with the page's current lines. Returns counts; `dry_run` lists the seeds without fetching. A
+    URL that was not read is reported with the reason (the refusal's, the block's or the network error's type and message, or the
+    HTTP status) and the run goes on with the next one; a sitemap other than the seed that answers 404 or 410 (the conventional
+    /sitemap.xml probe) is not an error."""
     a = _adapter(source)
     rt = rt or runtime(settings)
     out: dict = {"source": source, "kind": a.kind, "status": a.status, "seeds": list(a.seeds), "added": 0, "skipped": None, "errors": []}
@@ -203,8 +206,11 @@ def discover(source: str, settings: ScrapeSettings | None = None, rt: Runtime | 
                 html = got.body.decode("utf-8", "replace")
                 index_entries = getattr(a, "index_entries", None)  # adapters that read their own index (board lists, JSON directory listings; SCR-016)
                 if index_entries is not None:
+                    replaces = getattr(a, "reads_frontier_meta", False)  # its parser reads these lines: this reading replaces the last, None included
                     for u, meta in index_entries(html, seed):
-                        fr.add(u, kind_for_url(u), parent_url=None if u == seed else seed, meta=meta)
+                        rec = fr.add(u, kind_for_url(u), parent_url=None if u == seed else seed, meta=meta)
+                        if replaces:
+                            rec.meta.update(meta)
                     continue
                 found = [u for u in links(html, seed) if a.is_product_url(u)] + [u for u in linked_files(html, seed, (".pdf", ".dat")) if a.is_product_url(u) or kind_for_url(u) == "pdf"]
                 for u in found:

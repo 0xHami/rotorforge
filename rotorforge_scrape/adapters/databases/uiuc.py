@@ -18,24 +18,26 @@ archive route (`uiuc_dat.archive_candidates`) uses too. A UIUC record carries:
   file name without its run, its kind and a 'specN' specimen infix), the same for all of a propeller's files, so they land on one
   component id, and not the maker's part number; name: the page's brand, series and size; datasheet_url: the file;
 - diameter_in and pitch_in from the volume page's size line above the link, never from the file name alone: twelve names print
-  millimetres or drop the decimal point (kpf_96x70 is "96 mm X 70 mm", ancf_125x6 is "12.5 x 6"); the name is read as inches
-  only where the page states no size, and the record says so. blades where the name ('3b'), a page line ('(3 blade)',
-  '2-Blade') or the volume introduction ('2-bladed') states it; ct0 and cp0 from a static file (the median over its RPM points);
-  j_curve, ct_curve and cp_curve from a sweep file (every row at the RPM its name ends in); each with derivation parsed_dat and
-  the file as its source;
+  millimetres or drop the decimal point (kpf_96x70 is "96 mm X 70 mm", ancf_125x6 is "12.5 x 6"). blades where the name ('3b'),
+  a page line ('(3 blade)', '2-Blade') or the volume introduction ('2-bladed') states it; ct0 and cp0 from a static file (the
+  median over its RPM points); j_curve, ct_curve and cp_curve from a sweep file (every row at the RPM its name ends in); each
+  with derivation parsed_dat and the file as its source;
 - notes: the citation UIUC asks for (also the source's note), size_from and blades_from with the page, what was read, and the
   volume, file kind, run and RPM as unmapped fields.
 
-A record whose size the page cannot settle is held with the reason, never filed with a guessed size: a diameter without a pitch
-(the Crazyflie, NR640, Plantraco Tri-Turbofan and Union U-80 lines), a line that disagrees with the name, or a frontier entry
-that carries no page line (discovered before the page's lines were recorded: discovery again records them). A propeller has one
-static file and several sweeps at different RPM: merged, its record keeps the curves of the first sweep in candidates order,
-whose provenance names that file and so its RPM (nothing in the engine reads the curves yet). UIUC publishes no mass, mount,
-bore, material or pack count, and the schema's default for units_per_pack has no provenance, so a UIUC record never promotes
-alone; it promotes only merged with a manufacturer record of the same brand and MPN that states them, which needs the maker's
-part number as an alias of UIUC's key: no UIUC value reaches the sourced catalogue yet. Volume 1 (read 2026-11-07) lists 139
-propellers in 1,114 files under nine brand headings. The whole database is one zip (`BULK_ZIP`); its saved capture enters the
-candidates without crawling a file (`scripts/uiuc_candidates.py`)."""
+A record whose size the page cannot settle is held with the reason, never filed with a guessed size: no size line above the link
+(whatever the name prints), a diameter without a pitch (the Crazyflie, NR640, Plantraco Tri-Turbofan and Union U-80 lines), a
+line that disagrees with the name, or a frontier entry that carries no page line (discovered before the page's lines were
+recorded: discovery again records them). Each discovery's reading of the page replaces the last one in the frontier meta of every
+file the page links, a size line it no longer states above the link included (`jobs.discover`), so a record never takes a size
+line its page has since dropped from above the link. A propeller has one static file and several sweeps at different RPM:
+merged, its record keeps the curves of the first sweep in candidates order, whose provenance names that file and so its RPM
+(nothing in the engine reads the curves yet). UIUC publishes no mass, mount, bore, material or pack count, and the schema's
+default for units_per_pack has no provenance, so a UIUC record never promotes alone; it promotes only merged with a manufacturer
+record of the same brand and MPN that states them, which needs the maker's part number as an alias of UIUC's key: no UIUC value
+reaches the sourced catalogue yet. Volume 1 (read 2026-11-07) lists 139 propellers in 1,114 files under nine brand headings. The
+whole database is one zip (`BULK_ZIP`); its saved capture enters the candidates without crawling a file
+(`scripts/uiuc_candidates.py`)."""
 from __future__ import annotations
 
 from urllib.parse import urljoin

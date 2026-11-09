@@ -150,8 +150,9 @@ def test_names_of_every_layout_give_the_propeller_key_and_never_a_size_alone():
 
 def test_a_size_the_page_does_not_settle_is_held_and_never_guessed():
     """Held, with the reason: a line that disagrees with the name, a diameter without a pitch (the saved Crazyflie line), a diameter
-    alone over a name's D x P, nothing stated anywhere. Where the page states no size above the link the name is read as inches
-    and the record says the page did not confirm it. A record the uiuc adapter parses without the page's lines is held too."""
+    alone over a name's D x P, no size line above the link whatever the name prints (read as inches, the twelve names would file
+    57 to 140 inch and 125 inch propellers), nothing stated anywhere. A record the uiuc adapter parses without the page's lines is
+    held too."""
     n125, n88 = data_file_name("ancf_125x6_static_0924od.txt"), data_file_name("apcsf_8x3.8_static_2777rd.txt")
     assert n125 is not None and n88 is not None
     assert page_size(n125, {"size": "12 x 6"}) == {"held": "size unsettled: the file name's 125x6 and the volume page's '12 x 6' disagree"}
@@ -161,8 +162,11 @@ def test_a_size_the_page_does_not_settle_is_held_and_never_guessed():
     assert cfnq is not None
     assert page_size(cfnq, page_files(page_path(2).read_text())["data/cfnq_45t1_static_1320rd.txt"]) == {"held": CFNQ_HELD}
     assert page_size(cfnq, {"size": None}) == {"held": "size unsettled: neither the file name nor the volume page above the link states a diameter"}
-    assert page_size(n88, {"size": None}) == {"diameter_in": 8.0, "pitch_in": 3.8,
-                                              "size_from": "file name 8x3.8 read as inches; the volume page states no size above the link to confirm it"}
+    assert page_size(n88, {"size": None}) == {"held": "size unsettled: the volume page states no D x P above the link to confirm the file name's 8x3.8"}
+    for fname in TWELVE:  # each name that misstates the size, under no size line: held, never the name read as inches
+        name = data_file_name(fname)
+        assert name is not None
+        assert page_size(name, {"size": None}) == {"held": f"size unsettled: the volume page states no D x P above the link to confirm the file name's {name['size']}"}, fname
     cap = RawCapture(url=file_url(3, "ancf_125x6_static_0924od.txt"), fetched_at=RETRIEVED, content_type="text/plain", sha256="0" * 64, path="/tmp/x.txt")
     body = (SUBSET / "volume-3" / "data" / "ancf_125x6_static_0924od.txt").read_bytes()
     alone = UIUC.parse_specs(cap, body, "propeller", "ANCF_125X6", "Aeronaut Carbon Electric 125x6")  # a frontier entry without the page's lines
@@ -222,6 +226,49 @@ def test_discovery_carries_each_file_s_page_line_and_the_adapter_files_the_page_
     assert again["candidates"] == 21 and again["held"] == rep["held"] and again["errors"] == []
     _, comps2 = read_candidates(again["candidates_file"])
     assert {c["datasheet_url"]: (c["diameter_in"], c["pitch_in"], c.get("blades")) for c in comps2} == {c["datasheet_url"]: (c["diameter_in"], c["pitch_in"], c.get("blades")) for c in comps}
+
+
+def edited_volume_3() -> str:
+    """The saved volume 3 excerpt with the Data line of the Aero-naut 12.5 x 6 moved up, between the 'Carbon Electric' series line
+    and the first size line of its heading ('9 X 4'): its links then have the brand and the series above them and no size line,
+    as on a page edited that way. Nothing else changes; the line endings are kept."""
+    lines = page_path(3).read_text(encoding="utf-8", newline="").splitlines(keepends=True)
+    moved = lines.pop(next(i for i, ln in enumerate(lines) if 'href="data/ancf_125x6_static_0924od.txt"' in ln))
+    lines.insert(next(i for i, ln in enumerate(lines) if "<b>Carbon Electric</b>" in ln) + 1, moved)
+    return "".join(lines)
+
+
+def test_a_link_without_a_size_line_above_it_is_held_on_the_crawl_route_and_a_new_reading_replaces_the_last(tmp_path):
+    """A link the page states no size line above (the saved volume 3 page with the Aero-naut 12.5 x 6 Data line moved above every
+    size line of its heading): read as inches, its name would file a 125 x 6 inch propeller; the crawl holds it. Discovered first
+    from the saved page, the file is filed at the page's 12.5 x 6; once discovery reads the edited page, that reading replaces the
+    one the frontier kept, the missing size line included, and a reparse of the saved capture (no request) holds the record
+    instead of filing a size line the page no longer states above the link."""
+    url = file_url(3, "ancf_125x6_static_0924od.txt")
+    why = "size unsettled: the volume page states no D x P above the link to confirm the file name's 125x6"
+    edited, saved = page_files(edited_volume_3()), page_files(page_path(3).read_text())
+    assert edited["data/ancf_125x6_static_0924od.txt"] == {"brand": "Aeronaut", "series": "Carbon Electric", "size": None, "label": "Static"}
+    assert {h: e for h, e in edited.items() if "ancf_125x6_" not in h} == {h: e for h, e in saved.items() if "ancf_125x6_" not in h}
+    meta = dict(UIUC.index_entries(edited_volume_3(), VOLUME_PAGES[2]))[url]  # what discovery of the edited page records for the file
+    assert meta["size_line"] is None and (meta["brand"], meta["series"], meta["volume_page"]) == ("Aeronaut", "Carbon Electric", VOLUME_PAGES[2])
+    cap = RawCapture(url=url, fetched_at=RETRIEVED, content_type="text/plain", sha256="0" * 64, path="/tmp/x.txt")
+    body = (SUBSET / "volume-3" / "data" / "ancf_125x6_static_0924od.txt").read_bytes()
+    rec = UIUC.parse_specs(cap, body, "propeller", meta["mpn"], meta["title"], meta=meta)
+    assert rec.fields == {} and is_held(rec) == why
+    sess = FakeSession()
+    serve(sess)
+    rt = make_runtime(tmp_path, sess)
+    assert jobs.discover("uiuc", rt=rt)["errors"] == []
+    first = jobs.refresh_specs("uiuc", rt=rt)
+    _, comps = read_candidates(first["candidates_file"])
+    assert [(c["diameter_in"], c["pitch_in"]) for c in comps if c["datasheet_url"] == url] == [(12.5, 6.0)]
+    sess.add(VOLUME_PAGES[2], 200, edited_volume_3().encode("utf-8"))
+    rep = jobs.discover("uiuc", rt=rt)
+    assert rep["errors"] == [] and rep["added"] == 0
+    assert Frontier(rt.settings.frontier_dir, "uiuc").records[url].meta == meta  # the new reading whole: no line kept from the saved page's
+    again = jobs.reparse("uiuc", rt=rt)
+    assert again["errors"] == [] and again["candidates"] == first["candidates"] - 1
+    assert sorted(again["held"], key=lambda h: h["url"]) == sorted([*first["held"], {"url": url, "why": why}], key=lambda h: h["url"])
 
 
 def test_the_saved_zip_enters_the_candidates_without_a_request(tmp_path):

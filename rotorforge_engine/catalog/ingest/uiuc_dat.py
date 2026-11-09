@@ -30,12 +30,12 @@ static file is taken only when the volume page's size line above its link confir
 where a name ('3b'), a page line ('(3 blade)', '2-Blade') or a volume's introduction ('2-bladed') states it (`static_blades`).
 
 Candidates (CAT-039): a propeller record takes its size from the volume page's line above the file's link, never from the name
-alone (`page_size`, the rule `static_size` applies, with the name read as inches only where the page states no size, said so);
-a page that cannot settle a size (a diameter without a pitch, a line that disagrees with the name, a file it does not link)
-leaves the record held with the reason. Every data-file name is read by `data_file_name` (static, sweep and geometry, with the
-'3b' and 'spec2' infixes), and `propeller_candidate` builds the record the uiuc adapter files for one crawled file and
-`archive_candidates` files for every static file of the saved zip, so both routes give the same record. The MPN is UIUC's key
-for the propeller: the name without the run, the kind and a 'specN' infix (a specimen is another sample of the same propeller).
+alone (`page_size`, the rule `static_size` applies); a page that cannot settle a size (no size line above the link, a diameter
+without a pitch, a line that disagrees with the name, a file it does not link) leaves the record held with the reason. Every
+data-file name is read by `data_file_name` (static, sweep and geometry, with the '3b' and 'spec2' infixes), and
+`propeller_candidate` builds the record the uiuc adapter files for one crawled file and `archive_candidates` files for every
+static file of the saved zip, so both routes give the same record. The MPN is UIUC's key for the propeller: the name without
+the run, the kind and a 'specN' infix (a specimen is another sample of the same propeller).
 """
 from __future__ import annotations
 
@@ -506,16 +506,10 @@ _SPECIMEN_TEXT = re.compile(r"\s*\bSpecimen\s+\d+\b\s*", re.I)
 def page_size(name: dict, page: dict) -> dict:
     """The size a propeller record files for a data file (`data_file_name`) from the volume page's lines above its link (`page_files`)
     -> {"diameter_in", "pitch_in", "size_from"} or {"held": reason}. The page decides as in `static_size`: a name it agrees with, its
-    millimetres, its inches where the name drops the decimal point, its size where the name prints none. Where the page states no
-    size above the link, the name is read as inches, as the volume pages give sizes, and size_from says the page did not confirm
-    it. Held, never guessed: a line that disagrees with the name, a diameter without a pitch (a propeller record needs both), a
+    millimetres, its inches where the name drops the decimal point, its size where the name prints none. Held, never guessed: no
+    size line above the link, whatever the name prints (read as inches, kpf_96x70 would be a 96 x 70 in propeller and ancf_125x6
+    a 125 x 6 in one), a line that disagrees with the name, a diameter without a pitch (a propeller record needs both), a
     diameter alone over a name's D x P, or nothing stated at all."""
-    size = name.get("size")
-    if page.get("size") is None and size:
-        m = _NAME_SIZE.match(size)
-        assert m is not None  # _prop_segments keeps only a size this pattern reads
-        return {"diameter_in": float(m.group("d")), "pitch_in": float(m.group("p")),
-                "size_from": f"file name {size} read as inches; the volume page states no size above the link to confirm it"}
     s = static_size(name, page)
     if "excluded" in s:
         return {"held": SIZE_UNSETTLED + s["excluded"]}
@@ -529,7 +523,7 @@ def page_title(brand: str, series: str | None, line: str | None, name: dict) -> 
     ('APC Slow Flyer 8x3.8', 'Aeronaut Carbon Electric 12.5x6', 'KP Folding 96x70 mm', 'DA4022 5x3.75 (3 blade)'). A 'Specimen N'
     line or qualifier is left out, because a specimen is another sample of the same propeller ('GWS Direct Drive 5x4.3'); a size
     line without D x P is kept as printed ('Crazyflie Nano Quadcopter Tractor (1.85 in)'); without a size line, the size the file
-    name prints."""
+    name prints, as a name only (`page_size` holds such a record, so no size is filed from it)."""
     words = [brand]
     if series and not _SPECIMEN_TEXT.fullmatch(series):
         words.append(series)
