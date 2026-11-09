@@ -9,6 +9,7 @@ from datetime import date
 import pytest
 
 from rotorforge_engine.catalog.ingest.base import RawCapture, read_candidates
+from rotorforge_engine.catalog.ingest.fetch import is_held
 from rotorforge_engine.catalog.ingest.merge import merge_candidates
 from rotorforge_engine.catalog.ingest.uiuc_dat import citation, parse_volume_index
 from rotorforge_engine.schema.components import parse_component
@@ -69,7 +70,7 @@ def test_uiuc_discovers_the_data_files_and_files_cited_candidates_that_do_not_pr
     rec = fr.records[STATIC]
     assert rec.kind == "product" and rec.parent_url == VOL1
     assert rec.meta == {"category": "propeller", "mpn": "APCSF_8X3.8", "title": "APC Slow Flyer 8x3.8", "brand": "APC", "series": "Slow Flyer", "file": "static", "run": "2777rd",
-                        "rpm": None, "volume": "1", "reference": 4}
+                        "rpm": None, "volume": "1", "reference": 4, "volume_page": VOL1, "size_line": "8 X 3.8", "volume_blades": None}  # the page's lines: CAT-039
     sw = fr.records[SWEEP].meta
     assert sw["file"] == "sweep" and sw["rpm"] == 4007 and sw["run"] == "2778rd" and sw["mpn"] == "APCSF_8X3.8" and sw["title"] == "APC Slow Flyer 8x3.8"
     assert not any(u.endswith("_geom.txt") for u in fr.records) and VOL1 not in fr.records and all(u.startswith(DATA) for u in fr.records)
@@ -108,20 +109,27 @@ def test_uiuc_discovers_the_data_files_and_files_cited_candidates_that_do_not_pr
 
 
 def test_uiuc_parse_specs_reads_every_name_and_only_the_layouts_it_knows():
-    """A geometry file and a suffix that names no layout give the size only; a family code outside the table keeps the code as the
-    brand, with a note; a static or sweep file without rows files nothing beyond the size; a name that is not UIUC's is refused."""
-    geom = UIUC.parse_specs(capture(DATA + "apcsf_9x4.7_geom.txt"), b"anything at all", "propeller", "APCSF_9X4.7")
+    """With the volume page's lines for the file (the frontier meta discovery writes): a geometry file and a suffix that names no
+    layout give the size only; a static or sweep file without rows files nothing beyond the size; brand and series are the page's.
+    Without those lines the record is held: the file name alone never gives the size (CAT-039, test_uiuc_sizes.py). A name that
+    is not UIUC's is refused."""
+    def page(size: str, brand: str = "APC", series: str | None = "Slow Flyer", volume: int = 1) -> dict:
+        return {"volume_page": VOLUME_PAGES[volume - 1], "brand": brand, "series": series, "size_line": size, "volume_blades": None}
+
+    geom = UIUC.parse_specs(capture(DATA + "apcsf_9x4.7_geom.txt"), b"anything at all", "propeller", "APCSF_9X4.7", meta=page("9 X 4.7"))
     assert geom.fields == {"diameter_in": 9.0, "pitch_in": 4.7} and geom.name == "APC Slow Flyer 9x4.7" and geom.brand == "APC" and any("has no field" in n for n in geom.notes)
     assert geom.notes[0] == "cite as: " + citation(date(2026, 11, 7)) and geom.source is not None and geom.source.note == geom.notes[0]
     assert geom.unmapped == {"volume": "1", "file": "geometry", "run": ""} and geom.derivation.value == "parsed_dat"
-    odd = UIUC.parse_specs(capture(DATA + "ance_8.5x6_oddsuffix.txt"), b"RPM CT CP\n3000 0.1 0.05\n", "propeller", "ANCE_8.5X6")
+    odd = UIUC.parse_specs(capture(DATA + "ance_8.5x6_oddsuffix.txt"), b"RPM CT CP\n3000 0.1 0.05\n", "propeller", "ANCE_8.5X6", meta=page("8.5 X 6", "Aeronaut", "Carbon Electric"))
     assert odd.fields == {"diameter_in": 8.5, "pitch_in": 6.0} and odd.brand == "Aeronaut" and any("not recognised" in n for n in odd.notes)  # the body is not read
-    other = UIUC.parse_specs(capture(f"https://{HOST}/props/volume-2/data/newco_9x6_static_0001xx.txt"), b"RPM CT CP\n3000 0.1 0.05\n", "propeller", "NEWCO_9X6")
-    assert other.brand == "NEWCO" and other.name == "NEWCO 9x6" and other.unmapped["volume"] == "2" and other.fields["ct0"] == 0.1
-    assert any("family code 'newco'" in n and "heading above it on its volume page" in n for n in other.notes)
-    empty = UIUC.parse_specs(capture(STATIC), b"RPM CT CP\n", "propeller", "APCSF_8X3.8")
+    newco = f"https://{HOST}/props/volume-2/data/newco_9x6_static_0001xx.txt"
+    other = UIUC.parse_specs(capture(newco), b"RPM CT CP\n3000 0.1 0.05\n", "propeller", "NEWCO_9X6", meta=page("9 X 6", "Newco", None, 2))
+    assert other.brand == "Newco" and other.name == "Newco 9x6" and other.unmapped["volume"] == "2" and other.fields["ct0"] == 0.1
+    alone = UIUC.parse_specs(capture(newco), b"RPM CT CP\n3000 0.1 0.05\n", "propeller", "NEWCO_9X6")  # no page lines: held, the code names it
+    assert alone.fields == {} and alone.brand == "NEWCO" and (is_held(alone) or "").startswith("size unsettled: the volume page's line for this file is not known")
+    empty = UIUC.parse_specs(capture(STATIC), b"RPM CT CP\n", "propeller", "APCSF_8X3.8", meta=page("8 X 3.8"))
     assert empty.fields == {"diameter_in": 8.0, "pitch_in": 3.8} and any("no coefficients filed" in n for n in empty.notes)  # no rows: no coefficient, no guess
-    flat = UIUC.parse_specs(capture(SWEEP), b"J CT CP eta\n", "propeller", "APCSF_8X3.8", "APC Slow Flyer 8x3.8")
+    flat = UIUC.parse_specs(capture(SWEEP), b"J CT CP eta\n", "propeller", "APCSF_8X3.8", "APC Slow Flyer 8x3.8", meta=page("8 X 3.8"))
     assert flat.fields == {"diameter_in": 8.0, "pitch_in": 3.8} and flat.unmapped["rpm"] == "4007" and any("no curves filed" in n for n in flat.notes)
     with pytest.raises(ValueError, match="not a UIUC data file name"):
         UIUC.parse_specs(capture(VOL1, "text/html"), b"<html></html>", "propeller", "X")
