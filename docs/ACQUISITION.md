@@ -49,7 +49,7 @@ platforms.py   detect (shopify | woocommerce | magento | docs | custom), shopify
 adapters/      SourceAdapter + REGISTRY: name, hosts, publisher, kind (pacing class), platform, route, seeds, product_url_patterns,
                brand, mpn_of, category_of, name_from_page, pager, parse_specs, status built | placeholder | gated, note
   manufacturers/   kde, tmotor, tmotor_uav (table pictures, `table_images` hook), apc, hqprop, cnhl, speedybee, iflight, emax, runcam, siyi, tbs, radiolink, tarot, cubepilot, isdt (built); caddx, betafpv, radiomaster, flywoo, toolkitrc (placeholders, terms prohibit); hdzero, nvidia (placeholders, terms prohibit); arducam (placeholder, robots.txt disallows every page); raspberrypi, foxtech (placeholders, a Cloudflare challenge to the client); the placeholders of docs/SOURCES.md
-  databases/       ardupilot, px4, betaflight, uiuc (built); mqtb (placeholder); ecalc (gated)
+  databases/       ardupilot, px4, betaflight, uiuc, mqtb (built); ecalc (gated)
   stores/          shopify.py (ShopifyStore; `category_rule` for a manufacturer's own store), kde_store (live; names listings by the KDE
                    adapter's rule, so a listing agrees with its part); the gated and placeholder stores of docs/SOURCES.md; amazon, aliexpress (API routes)
 listings/      extract.py (JSON-LD, platform JSON, selectors, Open Graph), variants.py (units from text, variant fields),
@@ -121,7 +121,7 @@ gives an http(s) URL, else against the page URL (T-Motor's category pages declar
 reported with the reason: the type and message of the refusal, block or network error, or the HTTP status. A child
 sitemap that answers 404 or 410 is not an error.
 
-Discovery keeps what an earlier discovery knew wherever a new one states nothing, except for an adapter whose parser reads the frontier meta (`reads_frontier_meta`, UIUC): there each discovery's reading of an entry replaces the last one key by key, None included, so a record never keeps a size line its page has dropped. Category and MPN come from product type, title, URL slug or file name through the adapter. A fetched product page
+An index printed over several pages is read page after page while the adapter's `pager` names a page not yet read in the run (the miniquadtestbench motors index, ten tests a page). A product page also files the pages that hold its data where the adapter names them (`linked_pages`: a miniquadtestbench test page's full results page); the next refresh reads them. Discovery keeps what an earlier discovery knew wherever a new one states nothing, except for an adapter whose parser reads the frontier meta (`reads_frontier_meta`, UIUC): there each discovery's reading of an entry replaces the last one key by key, None included, so a record never keeps a size line its page has dropped. Category and MPN come from product type, title, URL slug or file name through the adapter. A fetched product page
 whose frontier entry lacks one is named from the page: `name_from_page` reads the JSON-LD Product (name, sku, mpn,
 brand, category), `og:title`, `<title>` and the first `<h1>` through the same `category_of` and `mpn_of`, fills
 only what the entry lacks, and the candidate's notes name the page field behind each value: the field from which
