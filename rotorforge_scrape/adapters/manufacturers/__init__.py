@@ -33,6 +33,7 @@ from . import (  # noqa: F401
     mad,
     matek,
     nvidia,
+    orqa,
     radiolink,
     radiomaster,
     raspberrypi,
