@@ -17,6 +17,7 @@ from . import (  # noqa: F401
     foxeer,
     gemfan,
     geprc,
+    hdzero,
     hobbywing,
     holybro,
     hqprop,
