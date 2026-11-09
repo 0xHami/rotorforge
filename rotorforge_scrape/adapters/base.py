@@ -163,7 +163,8 @@ class SourceAdapter:
         return sku or None
 
     def pager(self, html: str, url: str, page_index: int) -> str | None:
-        """Next category page for browser pagination (SCR-011); None = single page."""
+        """The next page of an index or category page, `page_index` being how many pages were read so far: discovery reads it for
+        an HTTP index seed (SCR-038) and the browser pagination for a category (SCR-011); None = the last page."""
         return None
 
     def name_from_page(self, html: str, url: str) -> dict:

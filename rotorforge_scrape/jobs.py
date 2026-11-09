@@ -144,9 +144,31 @@ def browser_fetch(rt: Runtime, url: str, wait_for: str | None = None) -> FetchRe
     return FetchResult(url, 200, content, "text/html; charset=utf-8", {}, cap, False, page.elapsed_s, rule)
 
 
+def _file_index_page(a: SourceAdapter, fr: Frontier, html: str, url: str) -> None:
+    """One index page into the frontier: the adapter's own `index_entries` when it has one (board lists, JSON directory listings,
+    SCR-016; the motors index, SCR-038), else every product link and linked datasheet or .dat on the page. Entries other than the
+    page itself are filed with the page as their parent."""
+    index_entries = getattr(a, "index_entries", None)
+    if index_entries is not None:
+        replaces = getattr(a, "reads_frontier_meta", False)  # its parser reads these lines: this reading replaces the last, None included
+        for u, meta in index_entries(html, url):
+            rec = fr.add(u, kind_for_url(u), parent_url=None if u == url else url, meta=meta)
+            if replaces:
+                rec.meta.update(meta)
+        return
+    found = [u for u in links(html, url) if a.is_product_url(u)] + [u for u in linked_files(html, url, (".pdf", ".dat")) if a.is_product_url(u) or kind_for_url(u) == "pdf"]
+    for u in found:
+        k = kind_for_url(u)
+        if k == "image":
+            continue
+        fr.add(u, k, parent_url=url, meta={"category": a.category_of(u), "mpn": a.mpn_of(None, None, u.rstrip("/").rsplit("/", 1)[-1])})
+
+
 def discover(source: str, settings: ScrapeSettings | None = None, rt: Runtime | None = None, dry_run: bool = False, max_json_pages: int = 40) -> dict:
     """Seeds → frontier. Shopify sources page through products.json; sitemap seeds walk indexes; other seeds are index pages whose
-    product and file links are filed. The frontier keeps what an earlier discovery knew where a new one states nothing, except for
+    product and file links are filed, page after page while the adapter's `pager` names a next page that was not read in this
+    run (the motors index of miniquadtestbench, SCR-038; the default pager names none). The frontier keeps what an earlier
+    discovery knew where a new one states nothing, except for
     an adapter whose parser reads the frontier meta (`reads_frontier_meta`, the UIUC volume page's lines for a data file, CAT-039):
     there the index's new reading of each entry it lists replaces the last one key by key, None included, so an entry never mixes
     a line its page no longer states with the page's current lines. Returns counts; `dry_run` lists the seeds without fetching. A
@@ -199,25 +221,17 @@ def discover(source: str, settings: ScrapeSettings | None = None, rt: Runtime | 
                 urls = discover_sitemaps(seed, sitemap_body, seeds=[seed] + rt.fetcher.robots.sitemaps(host))
                 file_urls(fr, urls, a.is_product_url, meta_for=lambda u: {"category": a.category_of(u), "mpn": a.mpn_of(None, None, u.rstrip("/").rsplit("/", 1)[-1])})
             else:
-                got = _fetch_body(rt, seed)
-                if got.body is None:
-                    out["errors"].append(_reason(seed, got.why))
-                    continue
-                html = got.body.decode("utf-8", "replace")
-                index_entries = getattr(a, "index_entries", None)  # adapters that read their own index (board lists, JSON directory listings; SCR-016)
-                if index_entries is not None:
-                    replaces = getattr(a, "reads_frontier_meta", False)  # its parser reads these lines: this reading replaces the last, None included
-                    for u, meta in index_entries(html, seed):
-                        rec = fr.add(u, kind_for_url(u), parent_url=None if u == seed else seed, meta=meta)
-                        if replaces:
-                            rec.meta.update(meta)
-                    continue
-                found = [u for u in links(html, seed) if a.is_product_url(u)] + [u for u in linked_files(html, seed, (".pdf", ".dat")) if a.is_product_url(u) or kind_for_url(u) == "pdf"]
-                for u in found:
-                    k = kind_for_url(u)
-                    if k == "image":
-                        continue
-                    fr.add(u, k, parent_url=seed, meta={"category": a.category_of(u), "mpn": a.mpn_of(None, None, u.rstrip("/").rsplit("/", 1)[-1])})
+                page_url: str | None = seed
+                seen: set[str] = set()
+                while page_url is not None and page_url not in seen:  # an index printed over pages: the adapter's `pager` names the next one
+                    seen.add(page_url)
+                    got = _fetch_body(rt, page_url)
+                    if got.body is None:
+                        out["errors"].append(_reason(page_url, got.why))
+                        break
+                    html = got.body.decode("utf-8", "replace")
+                    _file_index_page(a, fr, html, page_url)
+                    page_url = a.pager(html, page_url, len(seen))
         except (AccessDenied, RobotsDisallowed, PacingError, Blocked, NetworkError) as e:
             out["errors"].append(_reason(seed, describe(e)))
     fr.save()
@@ -302,6 +316,27 @@ def _file_linked(fr: Frontier, url: str, page_url: str, naming: Naming) -> None:
         rec.meta.pop("named_from", None)
 
 
+def _file_linked_pages(a: SourceAdapter, rt: Runtime, fr: Frontier, rec: FrontierRecord, naming: Naming, html: str, out: dict) -> int:
+    """The pages a product page links that hold its data, as the adapter's `linked_pages(html, url)` names them (a motor test page's
+    full results page on miniquadtestbench, SCR-038): each one whose host has a register row joins the frontier under the page's
+    name, as a linked datasheet does (SCR-018), and the next refresh reads it. Returns how many were filed. An exception in the hook
+    is listed under `errors` and files nothing; the page itself is still parsed."""
+    hook = getattr(a, "linked_pages", None)
+    if hook is None:
+        return 0
+    try:
+        urls = list(hook(html, rec.url))
+    except Exception as e:
+        out["errors"].append(f"{rec.url}: listing the linked pages failed: {describe(e)}")
+        return 0
+    n = 0
+    for u in urls:
+        if rt.register.rule_for_host(u.split("/")[2]) is not None:
+            _file_linked(fr, u, rec.url, naming)
+            n += 1
+    return n
+
+
 def table_picture_urls(a: SourceAdapter, rec: FrontierRecord, content_type: str | None, html: str) -> list[str] | None:
     """The pictures of a product page's tables the adapter names through its `table_images` hook (CAT-012), in page order; None
     for an adapter without the hook and for anything but an HTML product page. Raises what the hook raises."""
@@ -384,7 +419,8 @@ def _write_candidates(records: list[CandidateRecord], path: Path) -> None:
 
 def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runtime | None = None, limit: int | None = None, dry_run: bool = False) -> dict:
     """Due product / PDF / .dat records → conditional GET → capture → the adapter's parser → candidate file. Linked datasheets and
-    .dat files found on product pages join the frontier (SCR-018) under the part's name when the page is named. A page whose
+    .dat files found on product pages join the frontier (SCR-018) under the part's name when the page is named, as do the pages
+    that hold a product page's data where the adapter names them (`linked_pages`, SCR-038); the next refresh reads them. A page whose
     frontier entry lacks the category or the MPN is named from the page (SCR-040, `named_from_page` counts them), and its files
     carry the same note; what nothing names is held, not guessed.
     A request that gets no response fails that one record on the frontier's backoff and the run goes on; a host that fails
@@ -455,6 +491,7 @@ def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runti
                     if rt.register.rule_for_host(u.split("/")[2]) is not None:
                         _file_linked(fr, u, rec.url, naming)
                         out["linked"] += 1
+                out["linked"] += _file_linked_pages(a, rt, fr, rec, naming, res.text, out)
             if not _note_naming(naming, rec.url, out):
                 continue
             try:

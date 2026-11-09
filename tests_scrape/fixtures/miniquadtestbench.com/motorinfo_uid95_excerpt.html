@@ -1,0 +1,220 @@
+<html>
+<head>
+  <title>MQTB - Motor Data: T-Motor F80 2408 2200kv 4S</title>
+  <link rel="stylesheet" type="text/css" href="summarystyle.css">
+<!-- [passage omitted] -->
+</head>
+
+<body>
+<div id="header"><img src="https://www.miniquadtestbench.com/assets/themes/mqtb/images/full_logo.svg" /></div>
+<h1>T-Motor F80 2408 2200kv 4S</h1>
+<!--Array
+(
+)
+--><div id="motorInfo">
+  <h2>
+      Tested KV:	2135kv	<br />
+      Weight:	42g <br />
+      Stator: 24mm x 8mm
+  </h2>
+
+  <h3>Test Environment:</h3>
+
+  <div class="indent">
+      <strong>XRotor 40A ESC</strong>	<br />
+      <div class="indent">
+      Timing: Med-high 	<br />
+      Dither: 7<br />
+      PWM: Damped Light<br />
+      </div>
+    <br />
+    Venom 60A Power Supply		<br />
+    2Farad Caps x2 in Series<br />
+
+    <h4>Custom Datalogger	</h4>
+        TI TivaC Launchpad<br />
+    		Allegro ACS758-200B<br />
+    		Voltage Divider<br />
+    		EagleTree eRPM Sensor<br />
+    		Custom Thrust Stand w/ HX711<br />
+    		4 ms logging rate<br />
+
+    <h4>Atmospheric Data (Typical)</h4>
+    	Barometric pressure:		29-30 in<br />
+    	Ambient Temperature:		70-74 deg F<br />
+    	Humidity:		50-60%<br />
+  </div>
+  <img id="badge" src="https://www.miniquadtestbench.com/assets/themes/mqtb/images/logo.svg" />
+</div>
+<div id="summaryChart2000" class="chart"><!-- Plotly chart will be drawn inside this DIV --></div>
+  <table class="main">
+  <tr class="header">
+    <td class="title">100%</td>
+    <td rowspan="1" colspan="2" class="thrust">Thrust (g)</td>
+    <td rowspan="1" colspan="2" class="amps">Current (A)</td>
+    <td rowspan="1" colspan="2" class="volts">Voltage</td>
+    <td rowspan="1" colspan="3" class="rpms">High RPM Pass</td>
+    <td rowspan="1" colspan="2" class="efficiency">Efficiency</td>
+  </tr>
+  <tr class="subheader">
+    <td>Prop Tested:</td>
+    <td class="thrust">Max(g)</td>
+    <td class="thrust">Avg Max(g)*</td>
+    <td class="amps">Max (A)</td>
+    <td class="amps">Avg Max(A)*</td>
+    <td class="volts">Avg Min(V)*</td>
+    <td class="volts">Max(V)</td>
+    <td class="rpms">Max</td>
+    <td class="rpms">Min</td>
+    <td class="rpms">Avg Max*</td>
+    <td class="efficiency">Watts</td>
+    <td class="efficiency">G/W</td>
+  </tr><tr>
+              <td>GemFan  5x4.6BN</td><td class="thrust">1319</td>
+              <td class="thrust">1310</td>
+              <td class="amps">188.67</td>
+              <td class="amps">33.24</td>
+              <td class="volts">15.45</td>
+              <td class="volts">16.11</td>
+              <td class="rpms">28860</td>
+              <td class="rpms">27210</td>
+              <td class="rpms">27787</td>
+              <td class="efficiency">514</td>
+              <td class="efficiency">2.6</td>
+          </tr><tr>
+              <td>DAL  5x4.5x3HBN</td><td class="thrust">1330</td>
+              <td class="thrust">1317</td>
+              <td class="amps">174.05</td>
+              <td class="amps">31.42</td>
+              <td class="volts">15.48</td>
+              <td class="volts">16.1</td>
+              <td class="rpms">28571</td>
+              <td class="rpms">27560</td>
+              <td class="rpms">27896</td>
+              <td class="efficiency">486</td>
+              <td class="efficiency">2.7</td>
+          </tr><tr>
+              <td>Lumenier Buttercutter 5x5x3</td><td class="thrust">1330</td>
+              <td class="thrust">1319</td>
+              <td class="amps">150.18</td>
+              <td class="amps">30.54</td>
+              <td class="volts">15.49</td>
+              <td class="volts">16.09</td>
+              <td class="rpms">29556</td>
+              <td class="rpms">27739</td>
+              <td class="rpms">28249</td>
+              <td class="efficiency">473</td>
+              <td class="efficiency">2.8</td>
+          </tr><tr>
+              <td>HQ  5x4x4</td><td class="thrust">1352</td>
+              <td class="thrust">1339</td>
+              <td class="amps">170.77</td>
+              <td class="amps">32</td>
+              <td class="volts">15.47</td>
+              <td class="volts">16.07</td>
+              <td class="rpms">29154</td>
+              <td class="rpms">27384</td>
+              <td class="rpms">28065</td>
+              <td class="efficiency">495</td>
+              <td class="efficiency">2.7</td>
+          </tr><tr>
+              <td>HQ  5x4x6</td><td class="thrust">1518</td>
+              <td class="thrust">1497</td>
+              <td class="amps">123.5</td>
+              <td class="amps">39.59</td>
+              <td class="volts">15.36</td>
+              <td class="volts">16.09</td>
+              <td class="rpms">28011</td>
+              <td class="rpms">25817</td>
+              <td class="rpms">26299</td>
+              <td class="efficiency">608</td>
+              <td class="efficiency">2.5</td>
+          </tr><tr>
+              <td>HQ  6x4.5</td><td class="thrust">1635</td>
+              <td class="thrust">1617</td>
+              <td class="amps">200.49</td>
+              <td class="amps">40.52</td>
+              <td class="volts">15.35</td>
+              <td class="volts">16.09</td>
+              <td class="rpms">27384</td>
+              <td class="rpms">25586</td>
+              <td class="rpms">26044</td>
+              <td class="efficiency">622</td>
+              <td class="efficiency">2.6</td>
+          </tr><tr>
+              <td>KingKong  6x4</td><td class="thrust">1672</td>
+              <td class="thrust">1655</td>
+              <td class="amps">163.87</td>
+              <td class="amps">37.24</td>
+              <td class="volts">15.41</td>
+              <td class="volts">16.08</td>
+              <td class="rpms">27560</td>
+              <td class="rpms">26455</td>
+              <td class="rpms">26888</td>
+              <td class="efficiency">574</td>
+              <td class="efficiency">2.9</td>
+          </tr><tr>
+              <td>HQ  6x4.5x3</td><td class="thrust">1910</td>
+              <td class="thrust">1887</td>
+              <td class="amps">153.11</td>
+              <td class="amps">48.3</td>
+              <td class="volts">15.21</td>
+              <td class="volts">16.09</td>
+              <td class="rpms">26785</td>
+              <td class="rpms">23875</td>
+              <td class="rpms">24343</td>
+              <td class="efficiency">734</td>
+              <td class="efficiency">2.6</td>
+          </tr></table><div class="spacer"></div><div id="summaryChart1750" class="chart"><!-- Plotly chart will be drawn inside this DIV --></div>
+        <table>
+        <tr class="header">
+          <td class="title">75%</td>
+          <td class="thrust">Thrust (g)</td>
+          <td class="amps">Amps</td>
+          <td class="volts">Volts</td>
+          <td class="rpms">RPMs</td>
+          <td class="efficiency">Watts</td>
+          <td class="efficiency">G/W</td>
+        </tr><tr><td>Lumenier Buttercutter 5x5x3</td><td class="thrust">795</td><td class="amps">15.01</td><td class="volts">15.79</td><td class="rpms">22603</td><td class="efficiency">237</td><td class="efficiency">3.4</td></tr><tr><td>GemFan  5x4.6BN</td><td class="thrust">816</td><td class="amps">16.94</td><td class="volts">15.75</td><td class="rpms">21785</td><td class="efficiency">267</td><td class="efficiency">3.1</td></tr><tr><td>DAL  5x4.5x3HBN</td><td class="thrust">837</td><td class="amps">16.49</td><td class="volts">15.76</td><td class="rpms">22210</td><td class="efficiency">260</td><td class="efficiency">3.2</td></tr><tr><td>HQ  5x4x4</td><td class="thrust">852</td><td class="amps">16.76</td><td class="volts">15.76</td><td class="rpms">22221</td><td class="efficiency">264</td><td class="efficiency">3.2</td></tr><tr><td>HQ  5x4x6</td><td class="thrust">945</td><td class="amps">19.92</td><td class="volts">15.7</td><td class="rpms">21237</td><td class="efficiency">313</td><td class="efficiency">3</td></tr><tr><td>KingKong  6x4</td><td class="thrust">1004</td><td class="amps">18.28</td><td class="volts">15.75</td><td class="rpms">21565</td><td class="efficiency">288</td><td class="efficiency">3.5</td></tr><tr><td>HQ  6x4.5</td><td class="thrust">1050</td><td class="amps">20.62</td><td class="volts">15.71</td><td class="rpms">21131</td><td class="efficiency">324</td><td class="efficiency">3.2</td></tr><tr><td>HQ  6x4.5x3</td><td class="thrust">1242</td><td class="amps">25.02</td><td class="volts">15.63</td><td class="rpms">20047</td><td class="efficiency">391</td><td class="efficiency">3.2</td></tr></table><div class="spacer"></div><div id="summaryChart1500" class="chart"><!-- Plotly chart will be drawn inside this DIV --></div>
+        <table>
+        <tr class="header">
+          <td class="title">50%</td>
+          <td class="thrust">Thrust (g)</td>
+          <td class="amps">Amps</td>
+          <td class="volts">Volts</td>
+          <td class="rpms">RPMs</td>
+          <td class="efficiency">Watts</td>
+          <td class="efficiency">G/W</td>
+        </tr><tr><td>Lumenier Buttercutter 5x5x3</td><td class="thrust">388</td><td class="amps">6.4</td><td class="volts">15.95</td><td class="rpms">16272</td><td class="efficiency">102</td><td class="efficiency">3.8</td></tr><tr><td>GemFan  5x4.6BN</td><td class="thrust">427</td><td class="amps">7.45</td><td class="volts">15.93</td><td class="rpms">15860</td><td class="efficiency">119</td><td class="efficiency">3.6</td></tr><tr><td>DAL  5x4.5x3HBN</td><td class="thrust">432</td><td class="amps">7.21</td><td class="volts">15.94</td><td class="rpms">16000</td><td class="efficiency">115</td><td class="efficiency">3.8</td></tr><tr><td>HQ  5x4x4</td><td class="thrust">448</td><td class="amps">7.29</td><td class="volts">15.93</td><td class="rpms">15736</td><td class="efficiency">116</td><td class="efficiency">3.9</td></tr><tr><td>HQ  5x4x6</td><td class="thrust">490</td><td class="amps">8.28</td><td class="volts">15.92</td><td class="rpms">15353</td><td class="efficiency">132</td><td class="efficiency">3.7</td></tr><tr><td>KingKong  6x4</td><td class="thrust">497</td><td class="amps">7.76</td><td class="volts">15.94</td><td class="rpms">15720</td><td class="efficiency">124</td><td class="efficiency">4</td></tr><tr><td>HQ  6x4.5</td><td class="thrust">554</td><td class="amps">8.66</td><td class="volts">15.93</td><td class="rpms">15343</td><td class="efficiency">138</td><td class="efficiency">4</td></tr><tr><td>HQ  6x4.5x3</td><td class="thrust">661</td><td class="amps">10.29</td><td class="volts">15.9</td><td class="rpms">14611</td><td class="efficiency">164</td><td class="efficiency">4</td></tr></table><div class="spacer"></div><div id="summaryChart1250" class="chart"><!-- Plotly chart will be drawn inside this DIV --></div>
+        <table>
+        <tr class="header">
+          <td class="title">25%</td>
+          <td class="thrust">Thrust (g)</td>
+          <td class="amps">Amps</td>
+          <td class="volts">Volts</td>
+          <td class="rpms">RPMs</td>
+          <td class="efficiency">Watts</td>
+          <td class="efficiency">G/W</td>
+        </tr><tr><td>Lumenier Buttercutter 5x5x3</td><td class="thrust">121</td><td class="amps">2.19</td><td class="volts">16.03</td><td class="rpms">9528</td><td class="efficiency">35</td><td class="efficiency">3.5</td></tr><tr><td>DAL  5x4.5x3HBN</td><td class="thrust">144</td><td class="amps">2.41</td><td class="volts">16.02</td><td class="rpms">9420</td><td class="efficiency">39</td><td class="efficiency">3.7</td></tr><tr><td>GemFan  5x4.6BN</td><td class="thrust">147</td><td class="amps">2.5</td><td class="volts">16.02</td><td class="rpms">9337</td><td class="efficiency">40</td><td class="efficiency">3.7</td></tr><tr><td>HQ  5x4x4</td><td class="thrust">157</td><td class="amps">2.46</td><td class="volts">16.02</td><td class="rpms">9363</td><td class="efficiency">39</td><td class="efficiency">4</td></tr><tr><td>KingKong  6x4</td><td class="thrust">160</td><td class="amps">2.52</td><td class="volts">16.03</td><td class="rpms">9325</td><td class="efficiency">40</td><td class="efficiency">3.9</td></tr><tr><td>HQ  5x4x6</td><td class="thrust">167</td><td class="amps">2.67</td><td class="volts">16.02</td><td class="rpms">9241</td><td class="efficiency">43</td><td class="efficiency">3.9</td></tr><tr><td>HQ  6x4.5</td><td class="thrust">195</td><td class="amps">2.78</td><td class="volts">16.03</td><td class="rpms">9190</td><td class="efficiency">44</td><td class="efficiency">4.4</td></tr><tr><td>HQ  6x4.5x3</td><td class="thrust">235</td><td class="amps">3.21</td><td class="volts">16.02</td><td class="rpms">8915</td><td class="efficiency">51</td><td class="efficiency">4.6</td></tr></table><div class="spacer"></div><div id="summaryChart1100" class="chart"><!-- Plotly chart will be drawn inside this DIV --></div>
+        <table>
+        <tr class="header">
+          <td class="title">IDLE</td>
+          <td class="thrust">Thrust (g)</td>
+          <td class="amps">Amps</td>
+          <td class="volts">Volts</td>
+          <td class="rpms">RPMs</td>
+          <td class="efficiency">Watts</td>
+          <td class="efficiency">G/W</td>
+        </tr><tr><td>Lumenier Buttercutter 5x5x3</td><td class="thrust">27</td><td class="amps">1.01</td><td class="volts">16.05</td><td class="rpms">4853</td><td class="efficiency">16</td><td class="efficiency">1.7</td></tr><tr><td>DAL  5x4.5x3HBN</td><td class="thrust">35</td><td class="amps">0.99</td><td class="volts">16.05</td><td class="rpms">4808</td><td class="efficiency">16</td><td class="efficiency">2.2</td></tr><tr><td>GemFan  5x4.6BN</td><td class="thrust">37</td><td class="amps">1.05</td><td class="volts">16.05</td><td class="rpms">4771</td><td class="efficiency">17</td><td class="efficiency">2.2</td></tr><tr><td>HQ  5x4x4</td><td class="thrust">39</td><td class="amps">1.06</td><td class="volts">16.05</td><td class="rpms">4792</td><td class="efficiency">17</td><td class="efficiency">2.3</td></tr><tr><td>KingKong  6x4</td><td class="thrust">39</td><td class="amps">1.06</td><td class="volts">16.06</td><td class="rpms">4775</td><td class="efficiency">17</td><td class="efficiency">2.3</td></tr><tr><td>HQ  5x4x6</td><td class="thrust">42</td><td class="amps">1.1</td><td class="volts">16.05</td><td class="rpms">4898</td><td class="efficiency">18</td><td class="efficiency">2.4</td></tr><tr><td>HQ  6x4.5</td><td class="thrust">48</td><td class="amps">1.1</td><td class="volts">16.06</td><td class="rpms">4741</td><td class="efficiency">18</td><td class="efficiency">2.7</td></tr><tr><td>HQ  6x4.5x3</td><td class="thrust">58</td><td class="amps">1.19</td><td class="volts">16.06</td><td class="rpms">4669</td><td class="efficiency">19</td><td class="efficiency">3</td></tr></table></table><div class="spacer"></div><script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-763624-13', 'auto');
+  ga('send', 'pageview');
+
+</script>
+<!-- [passage omitted] -->
+</body>
+</html>

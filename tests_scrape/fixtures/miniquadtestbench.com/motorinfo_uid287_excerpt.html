@@ -1,0 +1,185 @@
+<html>
+<head>
+  <title>MQTB - Motor Data: Five33 Headsup 2207 1950kv</title>
+  <link rel="stylesheet" type="text/css" href="summarystyle.css">
+<!-- [passage omitted] -->
+</head>
+
+<body>
+<div id="header"><img src="https://www.miniquadtestbench.com/assets/themes/mqtb/images/full_logo.svg" /></div>
+<h1>Five33 Headsup 2207 1950kv</h1>
+<!--Array
+(
+    [12] => 1845
+)
+--><div id="motorInfo">
+  <h2>
+      Tested KV:	1845kv	<br />
+      Weight:	29.3g <br />
+      Stator: 22mm x 7mm
+  </h2>
+
+  <h3>Test Environment:</h3>
+
+  <div class="indent">
+      <strong>XRotor 40A ESC</strong>	<br />
+      <div class="indent">
+      Timing: Med-high 	<br />
+      Dither: 7<br />
+      PWM: Damped Light<br />
+      </div>
+    <br />
+    Venom 60A Power Supply		<br />
+    2Farad Caps x2 in Series<br />
+
+    <h4>Custom Datalogger	</h4>
+        TI TivaC Launchpad<br />
+    		Allegro ACS758-200B<br />
+    		Voltage Divider<br />
+    		EagleTree eRPM Sensor<br />
+    		Custom Thrust Stand w/ HX711<br />
+    		4 ms logging rate<br />
+
+    <h4>Atmospheric Data (Typical)</h4>
+    	Barometric pressure:		29-30 in<br />
+    	Ambient Temperature:		70-74 deg F<br />
+    	Humidity:		50-60%<br />
+  </div>
+  <img id="badge" src="https://www.miniquadtestbench.com/assets/themes/mqtb/images/logo.svg" />
+</div>
+<div id="summaryChart2000" class="chart"><!-- Plotly chart will be drawn inside this DIV --></div>
+  <table class="main">
+  <tr class="header">
+    <td class="title">100%</td>
+    <td rowspan="1" colspan="2" class="thrust">Thrust (g)</td>
+    <td rowspan="1" colspan="2" class="amps">Current (A)</td>
+    <td rowspan="1" colspan="2" class="volts">Voltage</td>
+    <td rowspan="1" colspan="3" class="rpms">High RPM Pass</td>
+    <td rowspan="1" colspan="2" class="efficiency">Efficiency</td>
+  </tr>
+  <tr class="subheader">
+    <td>Prop Tested:</td>
+    <td class="thrust">Max(g)</td>
+    <td class="thrust">Avg Max(g)*</td>
+    <td class="amps">Max (A)</td>
+    <td class="amps">Avg Max(A)*</td>
+    <td class="volts">Avg Min(V)*</td>
+    <td class="volts">Max(V)</td>
+    <td class="rpms">Max</td>
+    <td class="rpms">Min</td>
+    <td class="rpms">Avg Max*</td>
+    <td class="efficiency">Watts</td>
+    <td class="efficiency">G/W</td>
+  </tr><tr>
+              <td>Gemfan Hurricane 5.1x4.66x3</td><td class="thrust">1824</td>
+              <td class="thrust">1786</td>
+              <td class="amps">191.2</td>
+              <td class="amps">49.47</td>
+              <td class="volts">23.43</td>
+              <td class="volts">24.28</td>
+              <td class="rpms">35621</td>
+              <td class="rpms">33796</td>
+              <td class="rpms">34341</td>
+              <td class="efficiency">1159</td>
+              <td class="efficiency">1.5</td>
+          </tr><tr>
+              <td>HQ R38 5.1x3.8x3</td><td class="thrust">1921</td>
+              <td class="thrust">1864</td>
+              <td class="amps">171.63</td>
+              <td class="amps">50.01</td>
+              <td class="volts">23.65</td>
+              <td class="volts">24.3</td>
+              <td class="rpms">35038</td>
+              <td class="rpms">33401</td>
+              <td class="rpms">33921</td>
+              <td class="efficiency">1183</td>
+              <td class="efficiency">1.6</td>
+          </tr><tr>
+              <td>HQ  5x4x3GF</td><td class="thrust">1979</td>
+              <td class="thrust">1943</td>
+              <td class="amps">169.94</td>
+              <td class="amps">44.42</td>
+              <td class="volts">23.68</td>
+              <td class="volts">24.28</td>
+              <td class="rpms">37163</td>
+              <td class="rpms">35473</td>
+              <td class="rpms">35933</td>
+              <td class="efficiency">1052</td>
+              <td class="efficiency">1.8</td>
+          </tr><tr>
+              <td>HQ v1s 5x4.3x3PC</td><td class="thrust">1992</td>
+              <td class="thrust">1960</td>
+              <td class="amps">179.24</td>
+              <td class="amps">42.79</td>
+              <td class="volts">23.74</td>
+              <td class="volts">24.3</td>
+              <td class="rpms">37488</td>
+              <td class="rpms">36070</td>
+              <td class="rpms">36535</td>
+              <td class="efficiency">1016</td>
+              <td class="efficiency">1.9</td>
+          </tr><tr>
+              <td>HQ v1s 5x4.5x3</td><td class="thrust">2035</td>
+              <td class="thrust">2021</td>
+              <td class="amps">168.6</td>
+              <td class="amps">46.51</td>
+              <td class="volts">23.7</td>
+              <td class="volts">24.28</td>
+              <td class="rpms">35918</td>
+              <td class="rpms">34615</td>
+              <td class="rpms">35134</td>
+              <td class="efficiency">1102</td>
+              <td class="efficiency">1.8</td>
+          </tr></table><div class="spacer"></div><div id="summaryChart1750" class="chart"><!-- Plotly chart will be drawn inside this DIV --></div>
+        <table>
+        <tr class="header">
+          <td class="title">75%</td>
+          <td class="thrust">Thrust (g)</td>
+          <td class="amps">Amps</td>
+          <td class="volts">Volts</td>
+          <td class="rpms">RPMs</td>
+          <td class="efficiency">Watts</td>
+          <td class="efficiency">G/W</td>
+        </tr><tr><td>Gemfan Hurricane 5.1x4.66x3</td><td class="thrust">1291</td><td class="amps">27.25</td><td class="volts">23.75</td><td class="rpms">28992</td><td class="efficiency">647</td><td class="efficiency">2</td></tr><tr><td>HQ  5x4x3GF</td><td class="thrust">1336</td><td class="amps">23.88</td><td class="volts">24</td><td class="rpms">30093</td><td class="efficiency">573</td><td class="efficiency">2.3</td></tr><tr><td>HQ v1s 5x4.3x3PC</td><td class="thrust">1352</td><td class="amps">24.27</td><td class="volts">23.94</td><td class="rpms">29822</td><td class="efficiency">581</td><td class="efficiency">2.3</td></tr><tr><td>HQ v1s 5x4.5x3</td><td class="thrust">1406</td><td class="amps">25.78</td><td class="volts">23.99</td><td class="rpms">29319</td><td class="efficiency">618</td><td class="efficiency">2.3</td></tr><tr><td>HQ R38 5.1x3.8x3</td><td class="thrust">1411</td><td class="amps">27.92</td><td class="volts">23.96</td><td class="rpms">28575</td><td class="efficiency">669</td><td class="efficiency">2.1</td></tr></table><div class="spacer"></div><div id="summaryChart1500" class="chart"><!-- Plotly chart will be drawn inside this DIV --></div>
+        <table>
+        <tr class="header">
+          <td class="title">50%</td>
+          <td class="thrust">Thrust (g)</td>
+          <td class="amps">Amps</td>
+          <td class="volts">Volts</td>
+          <td class="rpms">RPMs</td>
+          <td class="efficiency">Watts</td>
+          <td class="efficiency">G/W</td>
+        </tr><tr><td>HQ  5x4x3GF</td><td class="thrust">708</td><td class="amps">10.37</td><td class="volts">24.14</td><td class="rpms">21618</td><td class="efficiency">250</td><td class="efficiency">2.8</td></tr><tr><td>HQ v1s 5x4.3x3PC</td><td class="thrust">720</td><td class="amps">10.55</td><td class="volts">24.16</td><td class="rpms">21541</td><td class="efficiency">255</td><td class="efficiency">2.8</td></tr><tr><td>Gemfan Hurricane 5.1x4.66x3</td><td class="thrust">722</td><td class="amps">11.15</td><td class="volts">24.09</td><td class="rpms">21240</td><td class="efficiency">269</td><td class="efficiency">2.7</td></tr><tr><td>HQ v1s 5x4.5x3</td><td class="thrust">741</td><td class="amps">10.85</td><td class="volts">24.08</td><td class="rpms">21203</td><td class="efficiency">261</td><td class="efficiency">2.8</td></tr><tr><td>HQ R38 5.1x3.8x3</td><td class="thrust">751</td><td class="amps">11.41</td><td class="volts">24.18</td><td class="rpms">21080</td><td class="efficiency">276</td><td class="efficiency">2.7</td></tr></table><div class="spacer"></div><div id="summaryChart1250" class="chart"><!-- Plotly chart will be drawn inside this DIV --></div>
+        <table>
+        <tr class="header">
+          <td class="title">25%</td>
+          <td class="thrust">Thrust (g)</td>
+          <td class="amps">Amps</td>
+          <td class="volts">Volts</td>
+          <td class="rpms">RPMs</td>
+          <td class="efficiency">Watts</td>
+          <td class="efficiency">G/W</td>
+        </tr><tr><td>HQ v1s 5x4.3x3PC</td><td class="thrust">251</td><td class="amps">3.76</td><td class="volts">24.26</td><td class="rpms">12733</td><td class="efficiency">91</td><td class="efficiency">2.8</td></tr><tr><td>Gemfan Hurricane 5.1x4.66x3</td><td class="thrust">254</td><td class="amps">3.79</td><td class="volts">24.26</td><td class="rpms">12723</td><td class="efficiency">92</td><td class="efficiency">2.8</td></tr><tr><td>HQ v1s 5x4.5x3</td><td class="thrust">256</td><td class="amps">3.75</td><td class="volts">24.25</td><td class="rpms">12760</td><td class="efficiency">91</td><td class="efficiency">2.8</td></tr><tr><td>HQ  5x4x3GF</td><td class="thrust">258</td><td class="amps">3.72</td><td class="volts">24.24</td><td class="rpms">12783</td><td class="efficiency">90</td><td class="efficiency">2.9</td></tr><tr><td>HQ R38 5.1x3.8x3</td><td class="thrust">267</td><td class="amps">3.89</td><td class="volts">24.28</td><td class="rpms">12607</td><td class="efficiency">95</td><td class="efficiency">2.8</td></tr></table><div class="spacer"></div><div id="summaryChart1100" class="chart"><!-- Plotly chart will be drawn inside this DIV --></div>
+        <table>
+        <tr class="header">
+          <td class="title">IDLE</td>
+          <td class="thrust">Thrust (g)</td>
+          <td class="amps">Amps</td>
+          <td class="volts">Volts</td>
+          <td class="rpms">RPMs</td>
+          <td class="efficiency">Watts</td>
+          <td class="efficiency">G/W</td>
+        </tr><tr><td>Gemfan Hurricane 5.1x4.66x3</td><td class="thrust">70</td><td class="amps">1.89</td><td class="volts">24.27</td><td class="rpms">6680</td><td class="efficiency">46</td><td class="efficiency">1.5</td></tr><tr><td>HQ v1s 5x4.3x3PC</td><td class="thrust">71</td><td class="amps">1.92</td><td class="volts">24.27</td><td class="rpms">6724</td><td class="efficiency">47</td><td class="efficiency">1.5</td></tr><tr><td>HQ R38 5.1x3.8x3</td><td class="thrust">73</td><td class="amps">1.91</td><td class="volts">24.28</td><td class="rpms">6686</td><td class="efficiency">46</td><td class="efficiency">1.6</td></tr><tr><td>HQ v1s 5x4.5x3</td><td class="thrust">73</td><td class="amps">1.84</td><td class="volts">24.25</td><td class="rpms">6716</td><td class="efficiency">45</td><td class="efficiency">1.6</td></tr><tr><td>HQ  5x4x3GF</td><td class="thrust">78</td><td class="amps">1.85</td><td class="volts">24.27</td><td class="rpms">6704</td><td class="efficiency">45</td><td class="efficiency">1.7</td></tr></table></table><div class="spacer"></div><script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-763624-13', 'auto');
+  ga('send', 'pageview');
+
+</script>
+<!-- [passage omitted] -->
+</body>
+</html>

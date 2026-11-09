@@ -15,11 +15,14 @@ def pressure_pa(altitude_m: float) -> float:
     return P0 * (1.0 - L * altitude_m / T0) ** (G / (R_AIR * L))
 
 
+def density_at(pressure_pa: float, temperature_c: float) -> float:
+    """kg/m^3 of dry air at a static pressure and an air temperature (ideal gas with R_AIR); humidity is not modelled."""
+    return pressure_pa / (R_AIR * (temperature_c + 273.15))
+
+
 def air_density(altitude_m: float = 0.0, temperature_c: float = 15.0) -> float:
     """kg/m^3 at the given altitude (ISA pressure) and actual air temperature."""
-    p = pressure_pa(altitude_m)
-    t_k = temperature_c + 273.15
-    return p / (R_AIR * t_k)
+    return density_at(pressure_pa(altitude_m), temperature_c)
 
 
 def density_ratio(altitude_m: float, temperature_c: float, rho0: float = 1.225) -> float:
@@ -51,4 +54,4 @@ def altitude_for_density(target_rho: float, temperature_c: float = 15.0) -> floa
     return 0.5 * (lo + hi)
 
 
-__all__ = ["ALTITUDE_SOLVER_CAP_M", "G", "air_density", "altitude_for_density", "density_ratio", "pressure_pa", "speed_of_sound_ms"]
+__all__ = ["ALTITUDE_SOLVER_CAP_M", "G", "air_density", "altitude_for_density", "density_at", "density_ratio", "pressure_pa", "speed_of_sound_ms"]

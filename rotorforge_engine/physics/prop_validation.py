@@ -30,12 +30,11 @@ import numpy as np
 
 from ..policy import Policy
 from .propeller import IN_TO_M, PropModel
-from .validation import fm_for
+from .validation import DIAMETER_CLASSES, diameter_class, fm_for
 
-# Reporting bins for the residuals (PHY-010), lower bound inclusive, upper bound exclusive: diameter in inches, and pitch over
-# diameter for the files that state a pitch (the policy's table is by diameter only). Not margins or limits.
-DIAMETER_CLASSES: tuple[tuple[str, float, float], ...] = (
-    ("under 4 in", 0.0, 4.0), ("4 to 6 in", 4.0, 6.0), ("6 to 8 in", 6.0, 8.0), ("8 to 10 in", 8.0, 10.0), ("10 in and over", 10.0, math.inf))
+# Reporting bins for the residuals (PHY-010), lower bound inclusive, upper bound exclusive: the diameter classes are
+# `validation.DIAMETER_CLASSES` (shared with the thrust-table report), and pitch over diameter for the files that state a pitch
+# (the policy's table is by diameter only). Not margins or limits.
 PITCH_RATIO_BANDS: tuple[tuple[str, float, float], ...] = (
     ("under 0.5", 0.0, 0.5), ("0.5 to 0.75", 0.5, 0.75), ("0.75 to 1.0", 0.75, 1.0), ("1.0 and over", 1.0, math.inf))
 
@@ -113,14 +112,6 @@ class _FileResult:
                 "fallback_error": _r(self.fallback_error, 4), "fallback_points_median": _r(median(fb), 4) if fb else None,
                 "coefficient_points_median": _r(median(co), 4) if co else None, "coefficient_points_min": _r(min(co), 4) if co else None,
                 "coefficient_points_max": _r(max(co), 4) if co else None}
-
-
-def diameter_class(d_in: float, classes: Sequence[tuple[str, float, float]] = DIAMETER_CLASSES) -> str:
-    """The name of the class whose [lower, upper) range holds the diameter in inches."""
-    for name, lo, hi in classes:
-        if lo <= d_in < hi:
-            return name
-    raise ValueError(f"no diameter class holds {d_in} in")
 
 
 def _models(m: StaticMeasurement, policy: Policy) -> tuple[PropModel, PropModel]:
