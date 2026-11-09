@@ -34,6 +34,7 @@ from . import (  # noqa: F401
     raspberrypi,
     runcam,
     siyi,
+    skyzone,
     speedybee,
     sunnysky,
     tarot,
