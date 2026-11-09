@@ -9,6 +9,7 @@ from . import (  # noqa: F401
     brotherhobby,
     caddx,
     cnhl,
+    cubepilot,
     dalprop,
     diatone,
     dji,

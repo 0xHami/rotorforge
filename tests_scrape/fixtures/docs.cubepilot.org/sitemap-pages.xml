@@ -1,0 +1,1280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+			<url>
+				<loc>https://docs.cubepilot.org</loc>
+				<priority>1</priority>
+				<lastmod>2026-03-05T23:38:21.526Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/conflict-minerals-3tg-position-statement</loc>
+				<priority>1</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/licences</loc>
+				<priority>1</priority>
+				<lastmod>2025-09-08T07:38:07.620Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/us-defence</loc>
+				<priority>1</priority>
+				<lastmod>2025-09-03T22:32:50.580Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/service-bulletins-and-critical-notices/safety-service-bulletins</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-08-14T05:59:32.306Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/service-bulletins-and-critical-notices/safety-service-bulletins/sb_0000001-critical-service-bulletin-for-beta-cube-2.1-2016</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-09-08T06:48:44.988Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/service-bulletins-and-critical-notices/safety-service-bulletins/sb_0000002-critical-service-bulletin-for-cubes-purchased-between-jan-2019-to-jul-2019.-do-not-fly</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-08-11T04:42:55.152Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/service-bulletins-and-critical-notices/safety-service-bulletins/sb_0000003-flight-with-arming-checks-set-anything-other-than-1-prohibited</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-08-11T04:37:37.742Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/service-bulletins-and-critical-notices/safety-service-bulletins/sb_0000004-limited-power-capacity-of-the-rcin-power-rail-on-pixhawk-autopilots</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-09-08T06:52:38.707Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/service-bulletins-and-critical-notices/safety-service-bulletins/sb_0000005-i2c-storm-can-cause-inflight-reboots-chibios-only-not-nuttx-all-cube-and-pixhawk-hardw</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-09-08T06:55:32.509Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/service-bulletins-and-critical-notices/safety-service-bulletins/sb_0000006-time-to-go-orange</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-08-11T04:44:09.570Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/service-bulletins-and-critical-notices/safety-service-bulletins/sb_0000007-ethernet-on-herelink-one-a-siyi-camera</loc>
+				<priority>0.7</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/service-bulletins-and-critical-notices/safety-service-bulletins/sb_0000008-here4-magnetometer-flight-status-restored</loc>
+				<priority>0.7</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/service-bulletins-and-critical-notices/safety-service-bulletins/sb_0000009-cube-red-free-upgrade-for-beta-hardware</loc>
+				<priority>0.7</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/service-bulletins-and-critical-notices/safety-service-bulletins/sb_0000010-mandatory-here4-bootloader-update-before-further-flight</loc>
+				<priority>0.7</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/service-bulletins-and-critical-notices/critical-notices</loc>
+				<priority>0.84</priority>
+				<lastmod>2021-09-12T03:45:09.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/service-bulletins-and-critical-notices/critical-notices/powering-telemetry-radios-externally</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-08-11T04:45:38.901Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-overview</loc>
+				<priority>0.84</priority>
+				<lastmod>2024-02-16T06:28:15.801Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-user-guides</loc>
+				<priority>0.84</priority>
+				<lastmod>2022-07-14T02:16:32.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-user-guides/assembly-and-connection</loc>
+				<priority>0.7</priority>
+				<lastmod>2022-09-21T03:41:15.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-user-guides/upgrading-firmware</loc>
+				<priority>0.7</priority>
+				<lastmod>2022-08-22T03:00:09.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-user-guides/one-time-setup</loc>
+				<priority>0.7</priority>
+				<lastmod>2022-07-06T09:36:34.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-user-guides/mavlink_buttons</loc>
+				<priority>0.7</priority>
+				<lastmod>2022-07-06T14:50:57.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-user-guides/sbus_buttons</loc>
+				<priority>0.7</priority>
+				<lastmod>2022-07-07T05:33:33.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-user-guides/wireless-communication</loc>
+				<priority>0.7</priority>
+				<lastmod>2022-07-07T07:42:46.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-user-guides/share-video-stream</loc>
+				<priority>0.7</priority>
+				<lastmod>2022-08-30T02:05:13.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-user-guides/connect-to-mission-planner</loc>
+				<priority>0.7</priority>
+				<lastmod>2021-01-20T01:32:53.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-user-guides/herelink-1.0-airunit-to-airunit-instruction</loc>
+				<priority>0.7</priority>
+				<lastmod>2023-06-16T02:30:26.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-user-guides/system-setting</loc>
+				<priority>0.7</priority>
+				<lastmod>2022-07-08T06:07:39.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-user-guides/installing-a-custom-app</loc>
+				<priority>0.7</priority>
+				<lastmod>2020-04-14T15:01:12.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-user-guides/oem-image-setup</loc>
+				<priority>0.7</priority>
+				<lastmod>2022-07-08T06:35:42.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-user-guides/generate-a-bug-report</loc>
+				<priority>0.7</priority>
+				<lastmod>2023-09-01T05:22:24.469Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-accessories</loc>
+				<priority>0.84</priority>
+				<lastmod>2020-05-01T16:28:23.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-quickstart-guide</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-07-23T08:59:44.086Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herelink/herelink-faq</loc>
+				<priority>0.84</priority>
+				<lastmod>2022-07-08T05:51:15.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/here-2/updating-here-2-firmware</loc>
+				<priority>0.84</priority>
+				<lastmod>2023-09-01T06:27:29.765Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/here-2/here-2-can-mode-instruction</loc>
+				<priority>0.84</priority>
+				<lastmod>2021-10-21T07:30:13.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/here-2/here-2-firmware-update-troubleshooting</loc>
+				<priority>0.84</priority>
+				<lastmod>2020-04-14T15:01:12.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/here-3-3+/here-3-manual</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/here+/here+v2-user-manual</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-09-08T07:08:11.016Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/here-4/here-4-manual</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-08-10T02:48:48.561Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/here-4/here-4-base</loc>
+				<priority>0.84</priority>
+				<lastmod>2024-02-07T08:53:39.800Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/here-4/here-4-blue</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/here-4/recovering-the-firmware</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/herepro/herepro-manual</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-08-14T01:03:45.620Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/cube-red</loc>
+				<priority>0.84</priority>
+				<lastmod>2024-11-12T03:06:11.244Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/cube-red/specifications</loc>
+				<priority>0.7</priority>
+				<lastmod>2024-11-13T06:56:21.690Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/cube-red/operating-conditions-and-performance</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-06-09T06:37:25.014Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/cube-red/ports-standard-and-definition</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-02-20T01:56:54.973Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/cube-red/system-architecture</loc>
+				<priority>0.7</priority>
+				<lastmod>2024-11-12T07:51:44.671Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/cube-red/carrier-board-information</loc>
+				<priority>0.7</priority>
+				<lastmod>2024-11-12T03:01:17.720Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/introduction</loc>
+				<priority>0.7</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/introduction/specifications</loc>
+				<priority>0.59</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/introduction/the-cube-operating-conditions-and-performance</loc>
+				<priority>0.59</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/introduction/interface-specifications</loc>
+				<priority>0.59</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/introduction/flight-management-unit-fmu</loc>
+				<priority>0.59</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/introduction/eol-and-replacement</loc>
+				<priority>0.59</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/introduction/vibration-damped-imu-board-versions</loc>
+				<priority>0.59</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/introduction/system-architecture</loc>
+				<priority>0.59</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/introduction/power-architecture</loc>
+				<priority>0.59</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/setup</loc>
+				<priority>0.7</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/setup/autopilot-module</loc>
+				<priority>0.59</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/setup/ground-control-station</loc>
+				<priority>0.59</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/setup/mission-planner</loc>
+				<priority>0.59</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/setup/firmware</loc>
+				<priority>0.59</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/setup/firmware/installing-ardupilot</loc>
+				<priority>0.5</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/setup/firmware/installing-secure-firmware</loc>
+				<priority>0.5</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/setup/firmware/firmware-recovery</loc>
+				<priority>0.5</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/mandatory-hardware-basic-configuration</loc>
+				<priority>0.7</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/optional-hardware-basic-configuration</loc>
+				<priority>0.7</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube/cosmetic-change-notification</loc>
+				<priority>0.7</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/conducting-the-first-flight</loc>
+				<priority>0.84</priority>
+				<lastmod>2024-11-27T03:06:34.867Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/conducting-the-first-flight/tips-for-new-pilots</loc>
+				<priority>0.7</priority>
+				<lastmod>2024-11-27T03:06:34.867Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/autopilot/the-cube-faq</loc>
+				<priority>0.84</priority>
+				<lastmod>2024-11-26T23:55:28.873Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/carrier-boards/overview</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/carrier-boards/standard-carrier-board-footprint-and-dimensions</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-06-24T11:55:40.006Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/carrier-boards/cube-red-standard-carrier-board-pinout</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-06-24T11:56:59.304Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/carrier-boards/kore-carrier-board</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-06-24T11:58:38.460Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/carrier-boards/ads-b-carrier-board</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-06-24T11:58:38.460Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/carrier-boards/mini-carrier-board</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-06-24T12:00:04.729Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/carrier-boards/mini-carrier-board/airbot-mini-carrier-board-set-user-guide</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-06-24T12:14:47.969Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/carrier-boards/edu450-carrier-board</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-06-24T12:11:45.715Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/carrier-boards/carrier-boards-faq</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-06-24T12:11:45.715Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cube-id/cube-id</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-07-23T00:23:10.148Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cube-id/cubeid-tm-telecommunication-service</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenode/specifications</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-08-26T09:34:43.493Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenode/functional-overview</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-12-03T06:46:56.744Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenode/pin-descriptions</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-09-21T06:50:28.177Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenode/v3-pin-descriptions</loc>
+				<priority>0.84</priority>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenode/v3-and-v4-pin-difference</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenode/footprint</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-09-21T06:50:28.164Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenode/cubenode-eth</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-03-03T03:49:05.193Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenode/cubenode-eth/specifications</loc>
+				<priority>0.7</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenode/cubenode-eth/setting-up-the-physical-connection-between-the-cube-cubenode-and-laptop-pc</loc>
+				<priority>0.7</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenode/soldering-a-cubenode-onto-a-pcb</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenode/v4-new-features</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenanobits/cubenanobits-tm</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenanobits/cubenanobits-tm-telecommunication-service</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenano/cubenano-tm</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubenano/cubenano-tm-telecommunication-service</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/switch/cubelan-8-port-switch</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/flow-senor/here-flow</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-02-24T06:01:18.064Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/profiled/profiled</loc>
+				<priority>0.84</priority>
+				<lastmod>2020-06-03T05:46:42.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-certificate/ncc-certificate</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-10-21T01:18:40.238Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-certificate/ce-certificate</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-05-11T02:10:02.008Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-certificate/ukca-certificate</loc>
+				<priority>0.84</priority>
+				<lastmod>2024-04-09T03:49:34.679Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-certificate/rohs-certificate</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-03-06T00:12:57.733Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-certificate/fcc-certificate</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-08-09T21:28:03.226Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-certificate/fcc-report</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-21T02:22:26.179Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-certificate/ic-certificate</loc>
+				<priority>0.84</priority>
+				<lastmod>2024-04-08T08:56:37.253Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-certificate/rcm-certificate</loc>
+				<priority>0.84</priority>
+				<lastmod>2024-05-02T09:49:30.737Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-certificate/material-safety-data-sheet-msds</loc>
+				<priority>0.84</priority>
+				<lastmod>2022-09-14T09:14:55.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-certificate/en-62368-ce-lvd-voc-certificate</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-certificate/iec-62368-cb-scheme-safety-test-certificate</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-certificate/un38.3</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/solo/open-solo-installation</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-09-08T06:50:16.693Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/solo/open-solo</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-09-08T07:35:40.206Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-autopilot-wiring-diagram</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-05-02T02:07:41.011Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/oem-carrier-board</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-05-07T03:06:15.890Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-usa</loc>
+				<priority>0.84</priority>
+				<lastmod>2023-02-23T09:37:03.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-edu450-reference-design</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-05-19T09:58:44.481Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-missiongo</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-05-19T08:02:12.211Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-doosan-hydrogen-zero-emission-vehicle</loc>
+				<priority>0.84</priority>
+				<lastmod>2023-02-20T04:43:46.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-ardubee-multipurpose-platform</loc>
+				<priority>0.84</priority>
+				<lastmod>2023-02-23T12:43:02.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/silent-arrow</loc>
+				<priority>0.84</priority>
+				<lastmod>2023-02-23T12:44:23.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-herelink</loc>
+				<priority>0.84</priority>
+				<lastmod>2023-02-23T12:46:52.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/acecore-noa-cubepilot-ecosystem-and-george-herelink-the-right-combination</loc>
+				<priority>0.84</priority>
+				<lastmod>2023-02-23T12:48:32.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-inspired-flight-if1200a</loc>
+				<priority>0.84</priority>
+				<lastmod>2023-02-23T12:49:47.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-here4</loc>
+				<priority>0.84</priority>
+				<lastmod>2023-02-23T12:51:08.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/2023-cubepilot-ecosystem-autopilot-wiring-diagram</loc>
+				<priority>0.84</priority>
+				<lastmod>2024-06-07T10:36:17.972Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-cube-id</loc>
+				<priority>0.84</priority>
+				<lastmod>2023-07-14T06:10:13.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-mission-planner</loc>
+				<priority>0.84</priority>
+				<lastmod>2023-05-30T07:12:01.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-bzb-uas-ekosky</loc>
+				<priority>0.84</priority>
+				<lastmod>2023-07-25T13:25:06.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-10th-anniversary-of-the-cube</loc>
+				<priority>0.84</priority>
+				<lastmod>2023-10-09T06:17:05.136Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-herepro-v2</loc>
+				<priority>0.84</priority>
+				<lastmod>2024-01-17T04:40:37.196Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-mistral-qualcomm-mrd5165</loc>
+				<priority>0.84</priority>
+				<lastmod>2024-11-26T23:23:08.375Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-precision-landing-air-test-operation-plato</loc>
+				<priority>0.84</priority>
+				<lastmod>2024-11-27T04:59:45.668Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-ecosystem-hionos</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/2025-cubepilot-ecosystem-autopilot-wiring-diagram</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/2025-cubepilot-ecosystem-cubeid-tm</loc>
+				<priority>0.84</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners</loc>
+				<priority>0.84</priority>
+				<lastmod>2021-09-12T03:45:08.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/spektreworks</loc>
+				<priority>0.7</priority>
+				<lastmod>2021-09-12T03:44:58.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/rfdesign-pty-ltd</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-05-07T03:09:57.356Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/vamatis</loc>
+				<priority>0.7</priority>
+				<lastmod>2021-09-12T03:44:59.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/airbot-systems</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-05-07T08:09:36.929Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/bask-aerospace</loc>
+				<priority>0.7</priority>
+				<lastmod>2021-06-18T05:07:38.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/hitec</loc>
+				<priority>0.7</priority>
+				<lastmod>2021-09-12T03:45:11.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/uavionix</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-09-08T08:26:16.924Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/lightware</loc>
+				<priority>0.7</priority>
+				<lastmod>2021-12-14T02:34:45.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/gremsy</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-09-08T07:07:29.112Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/ir-lock</loc>
+				<priority>0.7</priority>
+				<lastmod>2021-09-12T03:45:07.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/tattu</loc>
+				<priority>0.7</priority>
+				<lastmod>2021-08-27T08:04:10.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/mauch</loc>
+				<priority>0.7</priority>
+				<lastmod>2021-09-12T03:45:02.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/t-motor</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-05-27T03:09:45.560Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/apd</loc>
+				<priority>0.7</priority>
+				<lastmod>2021-09-12T03:45:05.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/jar-aerospace</loc>
+				<priority>0.7</priority>
+				<lastmod>2021-09-12T03:45:04.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/bzb-uas</loc>
+				<priority>0.7</priority>
+				<lastmod>2021-08-06T02:34:54.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/kraus-hamdani-aerospace</loc>
+				<priority>0.7</priority>
+				<lastmod>2021-09-12T03:45:07.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics</loc>
+				<priority>0.7</priority>
+				<lastmod>2021-11-22T08:58:28.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/meadowhawk-2</loc>
+				<priority>0.59</priority>
+				<lastmod>2021-11-23T02:32:13.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/meadowhawk-2/meadowhawk-2-user-guide</loc>
+				<priority>0.5</priority>
+				<lastmod>2021-11-23T05:11:54.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/meadowhawk-2/meadowhawk-2-user-guide/table-of-contents</loc>
+				<priority>0.42</priority>
+				<lastmod>2021-12-03T05:29:28.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/meadowhawk-2/meadowhawk-2-user-guide/table-of-contents/1.-general</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-23T08:36:43.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/meadowhawk-2/meadowhawk-2-user-guide/table-of-contents/2.-operating-limitations</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-23T08:31:57.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/meadowhawk-2/meadowhawk-2-user-guide/table-of-contents/3.-emergency-procedure</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-23T08:55:46.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/meadowhawk-2/meadowhawk-2-user-guide/table-of-contents/4.-normal-operating-procedures</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-25T07:49:02.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/meadowhawk-2/meadowhawk-2-user-guide/table-of-contents/5.-performance</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-25T09:29:21.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/meadowhawk-2/meadowhawk-2-user-guide/table-of-contents/6.-weight-and-balance-equipment-list</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-26T01:23:01.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/meadowhawk-2/meadowhawk-2-user-guide/table-of-contents/7.-description-of-the-suas-and-systems</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-26T02:52:07.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/meadowhawk-2/meadowhawk-2-user-guide/table-of-contents/8.-handling-care-and-maintenance</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-26T03:42:06.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/meadowhawk-2/meadowhawk-2-user-guide/table-of-contents/9.-supplements</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-26T05:30:09.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/meadowhawk-2/meadowhawk-2-user-guide/table-of-contents/disclaimer-and-warning</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-26T05:31:06.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/meadowhawk-2/meadowhawk-2-user-guide/table-of-contents/limitation-of-liability</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-26T05:31:28.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue</loc>
+				<priority>0.59</priority>
+				<lastmod>2021-12-01T09:31:58.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/herelink-blue-user-guide</loc>
+				<priority>0.5</priority>
+				<lastmod>2021-12-03T09:13:13.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/herelink-blue-user-guide/air-unit</loc>
+				<priority>0.42</priority>
+				<lastmod>2021-11-26T09:36:18.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/herelink-blue-user-guide/air-unit/air-unit-specifications</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-26T09:39:32.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/herelink-blue-user-guide/air-unit/air-unit-leds</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-26T09:55:49.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/herelink-blue-user-guide/air-unit/air-unit-interface-and-installation</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-26T10:01:29.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/herelink-blue-user-guide/ground-station</loc>
+				<priority>0.42</priority>
+				<lastmod>2021-11-26T10:03:20.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/herelink-blue-user-guide/ground-station/ground-station-specifications</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-26T10:08:34.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/herelink-blue-user-guide/ground-station/ground-station-buttons-and-led</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-29T05:16:45.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/herelink-blue-user-guide/ground-station/ground-station-charging</loc>
+				<priority>0.35</priority>
+				<lastmod>2021-11-29T05:28:05.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/ur-solex-tx-app</loc>
+				<priority>0.5</priority>
+				<lastmod>2021-12-03T09:32:37.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/pairing-and-calibration</loc>
+				<priority>0.5</priority>
+				<lastmod>2021-11-30T06:25:41.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/configure-buttons</loc>
+				<priority>0.5</priority>
+				<lastmod>2021-11-30T08:51:43.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/share-video-stream</loc>
+				<priority>0.5</priority>
+				<lastmod>2021-12-01T07:44:14.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/connecting-to-mission-planner</loc>
+				<priority>0.5</priority>
+				<lastmod>2021-12-01T07:49:55.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/installing-a-custom-app</loc>
+				<priority>0.5</priority>
+				<lastmod>2021-12-01T08:13:25.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/installing-a-custom-app/installing-qgc</loc>
+				<priority>0.42</priority>
+				<lastmod>2021-12-01T08:45:23.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/important-notes-and-warnings</loc>
+				<priority>0.5</priority>
+				<lastmod>2021-12-01T08:50:58.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/update-firmware</loc>
+				<priority>0.5</priority>
+				<lastmod>2021-12-01T09:07:37.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/bug-report</loc>
+				<priority>0.5</priority>
+				<lastmod>2021-12-01T09:26:00.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/union-robotics/herelink-blue/herelink-blue-faqs</loc>
+				<priority>0.5</priority>
+				<lastmod>2021-12-01T09:42:38.000Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/yates-electrospace-corporation</loc>
+				<priority>0.7</priority>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/airbot-systems-1</loc>
+				<priority>0.7</priority>
+				<lastmod>2026-10-20T06:59:40.250Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/hexsoon</loc>
+				<priority>0.7</priority>
+				<lastmod>2025-05-07T03:07:52.372Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/hexsoon/multirotor-frame</loc>
+				<priority>0.59</priority>
+				<lastmod>2025-05-19T08:24:18.394Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/hexsoon/multirotor-frame/edu-450</loc>
+				<priority>0.5</priority>
+				<lastmod>2025-05-27T03:11:13.504Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/hexsoon/multirotor-frame/td-650</loc>
+				<priority>0.5</priority>
+				<lastmod>2025-05-27T03:12:42.033Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/hexsoon/multirotor-frame/td-900</loc>
+				<priority>0.5</priority>
+				<lastmod>2025-05-27T03:09:45.560Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/cubepilot-ecosystem/cubepilot-partners/hexsoon/multirotor-frame/td-1100</loc>
+				<priority>0.5</priority>
+				<lastmod>2025-05-19T08:00:43.376Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/remote-id/france</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-05-07T03:07:53.141Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/3d-printing/cubepilot-product-3d-model</loc>
+				<priority>0.84</priority>
+				<lastmod>2024-03-20T09:31:28.260Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/3d-printing/printable-camera-quad-foldable</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-09-08T07:00:55.577Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/3d-printing/here-3-stand</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-05-07T03:07:52.290Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/3d-printing/herepro-istand</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-05-07T03:07:52.391Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/3d-printing/kore-multi-rotor-carrier-board-case</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-05-07T03:07:53.141Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/3d-printing/hexsoon-multirotor-frame</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-05-07T08:07:39.988Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-media/cubepilot-logos</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-11-10T08:16:07.079Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-media/product-media-cloud-drive</loc>
+				<priority>0.84</priority>
+				<lastmod>2024-11-24T16:53:34.573Z</lastmod>
+</url>
+
+			<url>
+				<loc>https://docs.cubepilot.org/product-media/oem-carrier-board</loc>
+				<priority>0.84</priority>
+				<lastmod>2025-05-07T03:06:15.890Z</lastmod>
+</url>
+
+
+</urlset>

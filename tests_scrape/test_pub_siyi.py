@@ -401,11 +401,13 @@ def test_the_fixtures_are_verbatim_excerpts_of_their_captures():
     index.jsonl gives the URL, the status and the time of the read); robots.txt and the sitemap index are their captures whole; every
     other fixture is passages of its capture in page order, each found once, joined by the omission line."""
     assert CAPTURE_DIR is not None
-    index = {r["sha256"]: r for r in map(json.loads, (CAPTURE_DIR / "index.jsonl").read_text().splitlines())}
+    index: dict[str, list[dict]] = {}  # a body read again unchanged keeps its file and gains a row, so one sha256 may have several reads
+    for r in map(json.loads, (CAPTURE_DIR / "index.jsonl").read_text().splitlines()):
+        index.setdefault(r["sha256"], []).append(r)
     for name, (url, fetched_at, fixture) in CAPTURES.items():
         sha = name.split(".")[0]
         body = (CAPTURE_DIR / name).read_bytes()
-        assert hashlib.sha256(body).hexdigest() == sha and (index[sha]["url"], index[sha]["status"], index[sha]["fetched_at"]) == (url, 200, fetched_at)
+        assert hashlib.sha256(body).hexdigest() == sha and any((r["url"], r["status"], r["fetched_at"]) == (url, 200, fetched_at) for r in index[sha])
         if fixture is None:
             continue
         kept = fixture_bytes(FX, fixture)
@@ -417,4 +419,4 @@ def test_the_fixtures_are_verbatim_excerpts_of_their_captures():
         pieces = kept.split(OMITTED.encode())
         assert len(pieces) > 1 and all(body.count(p) == 1 for p in pieces), fixture
         assert [body.index(p) for p in pieces] == sorted(body.index(p) for p in pieces), fixture
-    assert index["1b8e142d3fd1078ec0345e056b2c5eede0306188358ed2b75ae1f65a2f8c888e"]["headers"]["x-final-url"] == f"{SITE}/en/privacyPolicy/"
+    assert any(r["headers"].get("x-final-url") == f"{SITE}/en/privacyPolicy/" for r in index["1b8e142d3fd1078ec0345e056b2c5eede0306188358ed2b75ae1f65a2f8c888e"])
