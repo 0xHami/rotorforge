@@ -55,6 +55,7 @@ derivation `extracted_image`. A reparse of saved captures holds such a page rath
 | nvidia.com, developer.nvidia.com | free | nvidia.com prohibits automation (Terms of Service 3.2 (f), (a); 3.1 personal, non-commercial); developer.nvidia.com unknown | http once permitted (GAT-014) |
 | raspberrypi.com, foxtechfpv.com | free | unknown (each home page answered the HTTP client with a Cloudflare managed challenge, 403, before the terms were read) | none until the owner reads the terms and decides the route; the browser is not used on a host that challenged the client (GAT-014) |
 | frsky-rc.com | free | unknown (robots.txt disallows every page) | none until FrSky permits the agent or the owner records a robots override (GAT-014) |
+| s.campbellsci.com (its policies on www.campbellsci.com) | free | silent: the Copyright Policy reserves reproduction and grants viewing and printing for one's own use; the Terms and Conditions are the terms of sale; neither names automated access; licence unknown | http: application note 3RF-F, kept as an excerpt, the source of `link_fade_margin_db` |
 | racedayquads.com, newbeedrone.com, rotorriot.com | free | prohibits automation (Shopify template §12(i)) | structured once permitted (GAT-014) |
 | pyrodrone.com | free | prohibits (content for shopping use only) | structured once permitted (GAT-014) |
 | getfpv.com | free | unknown (the terms pages answer 403 to a client) | http and JSON-LD once read (GAT-014) |
