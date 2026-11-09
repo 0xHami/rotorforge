@@ -26,6 +26,7 @@ from . import (  # noqa: F401
     hqprop,
     iflight,
     isdt,
+    jumper,
     kde,
     mad,
     matek,
