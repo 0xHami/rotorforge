@@ -66,6 +66,7 @@ _NOT_THIS = {
     "shaft_mm": ("length",),  # "Shaft Length" is not the shaft diameter
     "stator": ("pole", "poles"),  # "Stator Poles" is a winding count, not a size
     "mass_g": ("rotor inertia",),
+    "uarts": ("baud",),  # "UART baudrate: 38400 default" (Matek's GNSS pages) is a line speed, not a UART count
 }
 
 

@@ -1,7 +1,7 @@
 """Manufacturer adapters, batch A (SCR-013..015): iFlight, EMAX and the Holybro documentation are built on pages saved 2026-10-10 — the
 engine's parsers run on the excerpts, product URLs are told apart from the rest of each sitemap, categories and MPNs come from the real
-titles and slugs, and discovery files the frontier through jobs.discover on the fake session; Hobbywing, SunnySky, MAD Components,
-BrotherHobby and Matek are placeholders with no seeds, each for a recorded reason (terms, a 403, a JavaScript shell). The modules are
+titles and slugs, and discovery files the frontier through jobs.discover on the fake session; Hobbywing, SunnySky, MAD Components
+and BrotherHobby are placeholders with no seeds, each for a recorded reason (terms, a 403); Matek is built (tests_scrape/test_pub_matek.py). The modules are
 imported inside a module fixture, not at collection: they are not wired into the registry yet, and the registry test in test_adapters.py
 checks every built adapter against the main access register, whose rows for these hosts are the lead's to add. The saved robots.txt
 files are checked against the verdicts the register rows claim. No test opens the network."""
@@ -25,7 +25,7 @@ from rotorforge_scrape.settings import REPO_ROOT
 
 from .fakes import FakeSession, fixture_bytes, fixture_text, make_runtime
 
-MODULES = ("iflight", "emax", "holybro", "brotherhobby", "hobbywing", "sunnysky", "mad", "matek")
+MODULES = ("iflight", "emax", "holybro", "brotherhobby", "hobbywing", "sunnysky", "mad")
 NOW = datetime(2026, 10, 10, 23, 0, tzinfo=UTC)
 TODAY = date(2026, 10, 10)
 IFLIGHT_PRODUCT = "https://shop.iflight.com/xing2-2207-4s-6s-fpv-motor-unibell-pro1464"
@@ -250,7 +250,7 @@ def test_holybro_discovery_walks_the_sitemap_index_through_jobs(tmp_path, batch_
 def test_placeholders_have_no_seeds_and_discovery_never_fetches(tmp_path, batch_a):
     sess = FakeSession()
     rt = make_runtime(tmp_path, sess, NOW, register_path=register_with_batch_a_rows(tmp_path))
-    reasons = {"brotherhobby": "HTTP 403", "hobbywing": "terms prohibit", "sunnysky": "terms unknown", "mad": "terms prohibit", "matek": "needs browser"}
+    reasons = {"brotherhobby": "HTTP 403", "hobbywing": "terms prohibit", "sunnysky": "terms unknown", "mad": "terms prohibit"}
     for name, reason in reasons.items():
         a = batch_a[name].ADAPTERS[0]
         assert a.name == name and a.status == "placeholder" and a.seeds == () and reason in a.note, name
@@ -279,7 +279,7 @@ def test_brotherhobby_sitemap_shapes_mpns_and_categories(batch_a):
 
 
 def test_other_placeholders_recognise_their_product_urls(batch_a):
-    hw, ss, mad, mk = batch_a["hobbywing"].HOBBYWING, batch_a["sunnysky"].SUNNYSKY, batch_a["mad"].MAD, batch_a["matek"].MATEK
+    hw, ss, mad = batch_a["hobbywing"].HOBBYWING, batch_a["sunnysky"].SUNNYSKY, batch_a["mad"].MAD
     assert hw.is_product_url("https://www.hobbywing.com/products/xerun-v10-g5") and not hw.is_product_url("https://www.hobbywing.com/products?id=1") and not hw.is_product_url("https://www.hobbywing.com/Service/policy")
     assert hw.mpn_of("XRotor Pro X6 Plus Power System") == "XROTOR PRO X6" and hw.mpn_of("Platinum 60A V5 ESC") == "PLATINUM 60A"
     assert ss.is_product_url("http://en.rcsunnysky.com/x-fixedwingseries/1102.html") and ss.is_product_url("https://sunnyskyusa.com/collections/v-motors/products/sunnysky-v2806-motor")
@@ -290,9 +290,6 @@ def test_other_placeholders_recognise_their_product_urls(batch_a):
     assert mad.mpn_of(None, None, "mad-components-5008-eee") == "5008 EEE" and mad.mpn_of("https://mad-motor.com/products/mad-components-m6c12-eee-industrial-drone-motor") == "M6C12 EEE"
     assert mad.mpn_of("mad-eastwind-80a-bldc-14s-drone-esc") == "EASTWIND 80A" and mad.category_of("https://mad-motor.com/products/mad-eastwind-80a-bldc-14s-drone-esc") == "esc"
     assert mad.category_of("https://mad-motor.com/products/mad-components-m6c12-eee-industrial-drone-motor") == "motor"
-    assert mk.is_product_url("https://www.mateksys.com/?portfolio=h743-slim") and not mk.is_product_url("https://www.mateksys.com/?page_id=3834") and mk.route.value == "browser"
-    assert mk.category_of("https://www.mateksys.com/?page_id=3834") == "flight_controller" and mk.category_of("https://www.mateksys.com/?page_id=2845") == "pdb"
-    assert mk.mpn_of(None, None, "https://www.mateksys.com/?portfolio=h743-slim") == "H743-SLIM" and mk.mpn_of("Matek H743-SLIM V3") == "H743-SLIM"
 
 
 # ---------------------------------------------------------------- the saved robots.txt files agree with the register rows -------------------
