@@ -47,9 +47,12 @@ discovery.py   parse_sitemap (index, gzip), discover_sitemaps, file_urls, pagina
                document_base (the `<base href>` relative links resolve against)
 platforms.py   detect (shopify | woocommerce | magento | docs | custom), shopify_products, woocommerce_products, jsonld, opengraph
 adapters/      SourceAdapter + REGISTRY: name, hosts, publisher, kind (pacing class), platform, route, seeds, product_url_patterns,
-               brand, mpn_of, category_of, name_from_page, pager, parse_specs, status built | placeholder | gated, note
-  manufacturers/   kde, tmotor, tmotor_uav (table pictures, `table_images` hook), apc, hqprop, cnhl, speedybee, iflight, emax, runcam, siyi, tbs, radiolink, tarot, cubepilot, isdt, happymodel, jumper, lumenier, benewake, orqa, matek (built); caddx, betafpv, radiomaster, flywoo, toolkitrc, skyzone (placeholders, terms prohibit); hdzero, nvidia (placeholders, terms prohibit); arducam, frsky (placeholders, robots.txt disallows every page); raspberrypi, foxtech (placeholders, a Cloudflare challenge to the client); the placeholders of docs/SOURCES.md
-  databases/       ardupilot, px4, betaflight, uiuc, mqtb (built); ecalc (gated)
+               brand, mpn_of, category_of, name_from_page, pager, spec_url (where a page's specification is served: the page URL or
+               GitBook's `<path>.md`), parse_specs, status built | placeholder | gated, note
+  manufacturers/   kde, tmotor, tmotor_uav (table pictures, `table_images` hook), apc, hqprop, cnhl, speedybee, iflight, emax, runcam, siyi, tbs, radiolink, tarot, cubepilot, isdt, happymodel, jumper, lumenier, benewake, orqa, matek, holybro (Markdown route: `llms.txt` and `<path>.md`) (built); caddx, betafpv, radiomaster, flywoo, toolkitrc, skyzone (placeholders, terms prohibit); hdzero, nvidia (placeholders, terms prohibit); arducam, frsky (placeholders, robots.txt disallows every page); raspberrypi, foxtech (placeholders, a Cloudflare challenge to the client); the placeholders of docs/SOURCES.md
+  databases/       ardupilot, px4, betaflight (built; a board page gives what `board_page_facts` reads plus mass and
+                   dimensions, the generic parser's other readings left out with their statements in unmapped), uiuc, mqtb
+                   (built); ecalc (gated)
   stores/          shopify.py (ShopifyStore; `category_rule` for a manufacturer's own store), kde_store (live; names listings by the KDE
                    adapter's rule, so a listing agrees with its part); the gated and placeholder stores of docs/SOURCES.md; amazon, aliexpress (API routes)
 listings/      extract.py (JSON-LD, platform JSON, selectors, Open Graph), variants.py (units from text, variant fields),
@@ -135,6 +138,21 @@ cables and spare arms), so its record is held. Linked files on a named product p
 category and MPN so their fields land on the same component id; when the page's markup named the part, the file's
 candidate carries the same note with the page's URL. A held page files its links without a name.
 
+An adapter's own index reader (`index_entries`) includes a GitBook site's `llms.txt`. A record without category
+and MPN, or whose frontier entry carries `held`, is fetched and saved, then held with the reason. An index
+reader's holds are its statement on each reading: a hold its latest reading no longer gives is lifted at the next
+discovery. Holybro holds the pages of a section without a category (radios, kits, carrier boards, root pages) and
+of a part whose pages document several products (CAT-046). An entry or linked file whose names change (category,
+MPN, title, list, hold, variants) loses its ETag and Last-Modified and is due at once, so its next fetch is
+unconditional and read under the new names; the discover and specs reports count these under `renamed`. Linked
+files are filed after the page is parsed, under the names of the page's records: a named page passes its name
+(and the naming note when its markup named the part); a page that gave one record per variant passes its
+variants and the file is read once per variant (`fetch.for_variants`); a page the adapter may split into several
+records (`parse_many`) that was not parsed files them held; a page its frontier entry holds passes that hold with
+its entry's name; a page nothing names files them without a name, and a name another page gave them stays. On a
+Markdown page its Markdown link targets are read too (`linked_files(markdown=True)`, resolved against the page URL,
+without the fragment); never on an HTML page. Data pages (`linked_pages`) are filed the same way.
+
 Cadence (`frontier.CADENCE_DAYS`): sitemaps weekly; category and index pages monthly; spec pages, PDFs, images and
 `.dat` monthly, re-parsed only when the content hash changes; bench databases quarterly; listings for parts in
 any saved build daily (`hot_component_ids` from the builds table), every other sourced part weekly; FX daily;
@@ -158,7 +176,9 @@ catalogue read in part, judges none of them stale and leaves the store's seed on
 
 `jobs.reparse(source)` runs the adapter's parser again over the newest usable capture (never the evidence of a
 block) of every product, PDF, `.dat` and JSON record in the source's frontier, so a parser fix reaches the
-catalogue without a refetch. It names the parts as `refresh_specs` does, applies the register row as it stands,
+catalogue without a refetch. It reads a product page's capture at the adapter's `spec_url`, as `refresh_specs`
+fetches it, applies the entry's hold, reads a linked file once per variant, names the parts as `refresh_specs`
+does, applies the register row as it stands,
 writes `<source>_<timestamp>_reparse.json`, makes no request and leaves the frontier unchanged. A page whose
 adapter names table pictures is held: each picture costs a paid transcription request, which only `refresh_specs`
 makes. `--dry-run` lists what would be parsed. It runs by hand after a parser fix (`cli reparse --source`,

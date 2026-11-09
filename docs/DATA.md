@@ -9,9 +9,9 @@ listings attached by component id. Pydantic models in `rotorforge_engine/schema/
 |---|---|
 | `Source` | id `src-<hash10>`, url, publisher, publisher_class, licence, retrieved_at, title, note, access, cost, cost_note, terms, robots, robots_override; `is_paid` |
 | `PublisherClass` | manufacturer, professional_database, firmware_project, measured_inhouse, unsourced |
-| `Derivation` | stated, parsed_html, parsed_pdf, parsed_dat, extracted_image, read_calculator, computed, measured, migrated_unsourced |
+| `Derivation` | stated, parsed_html, parsed_markdown, parsed_pdf, parsed_dat, extracted_image, read_calculator, computed, measured, migrated_unsourced |
 | `Licence` | commercial_ok, private_use, unknown |
-| `FieldProvenance` | source_id, derivation, retrieved_at, note, derived_from[] |
+| `FieldProvenance` | source_id, derivation, retrieved_at, note, derived_from[] (a computed field's stated figures or fields; the note says how) |
 
 `relative_uncertainty(publisher_class, derivation)`: measured 3 %, professional database 5 %, manufacturer 8 %;
 +2 % image, +3 % calculator, +2 % computed; unsourced 1.0 (never used in a build).
@@ -97,8 +97,13 @@ catalogue_hash, seed), `requirement`, `selection`, `score_terms`. `Part` carries
 ## Ingestion (`catalog/ingest/`)
 
 The scraper fetches (docs/ACQUISITION.md); the engine only parses captures. `ingest_capture` routes a capture by
-format to the parsers, `normalise_record` maps keys and units, and `write_candidates` writes `{sources,
-components}` files to `catalog_data/candidates/`.
+format (PDF, Markdown, APC `.dat`, else HTML) to the parsers, `normalise_record` maps keys and units, and
+`write_candidates` writes `{sources, components}` files to `catalog_data/candidates/`. A field worked out from
+stated figures carries `computed` with `derived_from` and a note; merge ranks it below a stated figure.
+`ingest_variants` gives one candidate per variant of a Markdown page that states fields per variant: its MPN and
+name are followed by the variant in brackets ('PIXHAWK-6C (Aluminum Case)'), it carries `variant` and a note
+starting 'variant: <label>' that names the statements read for it, and every other field is shared;
+`variant_names` lists the variants and `for_variants` gives a document such a page links once per variant.
 
 | Module | Parses |
 |---|---|
@@ -109,7 +114,8 @@ components}` files to `catalog_data/candidates/`.
 | `firmware_targets.py` | Betaflight targets in both layouts, unified `.config` and betaflight/config `config.h` (outputs, pins, UARTs, gyro, MCU; a baro, OSD chip or blackbox only from a wired chip-select or card-detect pin or a named blackbox device, never from a driver declaration or a bus setting; `baro_hardware = NONE` and an absent baro both read as has_baro False (a board on an I2C baro states nothing in the target)); ArduPilot and PX4 board indexes and pages, each count with the phrase it was read from |
 | `measured.py` | KRC thrust-stand CSV (throttle, thrust, current, voltage, rpm, temperature) as `measured_inhouse`, 3 % |
 | `image_table.py` | a table or spec-block picture through Claude via the Anthropic API (`ROTORFORGE_IMAGE_TABLE_MODEL`, default `claude-sonnet-5-5`) to JSON: one table per propeller with the voltage per row, a spec block mapped through the normaliser; `ingest_capture(table_images=, transcriber=)` reads a page's pictures when its HTML holds no thrust table, derivation `extracted_image` on the tables and the fields read that way; without a transcriber the record is held (`is_held`); validated on T-Motor (docs/SOURCES.md) |
-| `normalise.py` | category-aware key synonyms, numbers, cell ranges, stator codes, mount patterns, prop sizes, dimensions, milliohm conversion |
+| `markdown_specs.py` | GitBook Markdown pages (preamble and agent section cut, code blocks skipped): statements on list items, paragraphs, quotes and hint blocks; Markdown and embedded HTML tables; thrust tables with the heading's voltage and propeller; count lines at any count, read as stated and never added to another. A field is read only from plain statements that agree. A key qualified in brackets speaks of a variant or a condition and is never read for the part; a qualifier names a variant only from a closed list of publisher words (v2, Rev 8, Mini, Pro, Aluminum Case, Standard Version), and a field stated per variant gives one record per variant (the Pixhawk 6C: 59.3 g aluminium case, 34.6 g plastic case); a unit, a rating time, a temperature or a size's axis order in brackets qualifies nothing. Unread statements stay in unmapped with a note; a motor's largest tabulated current standing in for a missing maximum is `computed`; no figure is capped and none is read from inside a longer one |
+| `normalise.py` | category-aware key synonyms, numbers, cell ranges, stator codes, mount patterns, prop sizes, dimensions, milliohm conversion. IMU statements give every sensor named (a sensor named twice is two; a bracketed remark is no sensor, 'MPU6000 (SPI)' is the MPU6000); a statement that counts its sensors ('Twin (orthogonal) ICM-42688', 'ICM42688*2'), names two versions' sensors or an alternative, or holds a word that names no sensor stays unread in unmapped. The keys Barometer, Barometers and Baro give has_baro from a bare answer only: yes or part numbers alone are true, no or none false, anything else ('DPS310 (not fitted)', 'Optional BMP280') unread; a GPS module's or a stack's Barometer stays unmapped. 'FMU Processor' gives mcu and 'Accel/Gyro' imus. A statement a field holds only in part (a barometer's part name beside has_baro) stays in unmapped beside the field, and every parser and adapter that files the normaliser's fields keeps it |
 | `merge.py` | `merge_candidates`: per-field best provenance by publisher rank and derivation, thrust tables concatenated, conflicts flagged |
 | `calc_match.py` | calculator records (eCalc) keyed by brand, size code and KV, matched to the manufacturer motors held and merged under the manufacturer id; `targets_for_calculator` gives the eCalc reader its targeted list |
 | `migrate_contractor.py` | the contractor's JSON to unsourced candidates |
