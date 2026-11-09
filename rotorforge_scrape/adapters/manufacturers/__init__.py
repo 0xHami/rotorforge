@@ -28,6 +28,7 @@ from . import (  # noqa: F401
     mad,
     matek,
     nvidia,
+    radiolink,
     radiomaster,
     raspberrypi,
     runcam,
