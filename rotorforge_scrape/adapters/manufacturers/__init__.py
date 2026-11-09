@@ -25,6 +25,7 @@ from . import (  # noqa: F401
     kde,
     mad,
     matek,
+    nvidia,
     radiomaster,
     raspberrypi,
     runcam,

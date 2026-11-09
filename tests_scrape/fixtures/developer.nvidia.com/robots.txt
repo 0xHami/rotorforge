@@ -1,0 +1,175 @@
+#
+# Welcome to NVIDIA Developer Zone
+#
+#@@@@@@@@@@@@@@@@@@@@@@@@@@@///////////////////////////////////@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@@@@@@@@@@@@@@@@@@@///////////////////////////////////@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@@@@@@@@@@@@@@@@@@%#@#////////////////////////////////@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@@@@@@@@@//////////@@@@@@@@@@@@///////////////////////@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@@@@@//////@@@@@@@@/////////@@@@@@@///////////////////@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@//////@@@@@@//////@@@@@@@//////@@@@@@////////////////@@@@@@@@@@@@@@@@@@
+#@@@@@@//////@@@@@//////@@@@///@@@@@@@/////&@@@@@//////////////@@@@@@@@@@@@@@@@@@
+#@@@@@@//////@@@@////@@@@@@@/////@@@@/////@@@@@@///////////////@@@@@@@@@@@@@@@@@@
+#@@@@@@@@/////@@@@/////@@@@@////////////@@@@@///////@//////////@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@//////@@@@/////@@@/////////@@@@@///////@@@@@@@@//////@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@@@//////@@@@@/////@@@@@@@@@@////////@@@@@@@@@@@//////@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@@@@@@//////@@@@@@@/////////////@@@@@@@@@@@///////////@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@@@@@@@@@/////////%/////@@@@@@@@@@@@@/////////////////@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@@@@@@@@@@@@@@@&///@@@@@@@@///////////////////////////@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@@@@@@@@@@@@@@@@@@@///////////////////////////////////@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+#
+# We dig it when people read our code! Check out the jobs while you're here.
+# https://www.nvidia.com/en-us/about-nvidia/careers/
+#
+# Check out our YouTube channel for our latest
+# https://www.youtube.com/user/nvidia
+#
+# Last updated 4 Jun 2026 by AW
+
+User-agent: *
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
+Allow: /
+Allow: /llms.txt$
+Allow: /*/llms.txt$
+Allow: /*.md$
+Sitemap: https://developer.nvidia.com/sitemap_index.xml
+Sitemap: https://www.nvidia.com/sitemap_index.xml
+Sitemap: https://build.nvidia.com/sitemap.xml
+Sitemap: https://docs.nvidia.com/bsp-sitemap.xml
+Sitemap: https://docs.nvidia.com/nvidia_sitemap_index.xml
+Sitemap: https://docs.nvidia.com/s3-sitemap-index.xml
+
+User-agent: Googlebot
+User-agent: Googlebot Smartphone
+User-agent: Google AdsBot
+User-agent: Bingbot
+Disallow: /*.md$
+Disallow: /*.llms.txt$
+
+# GSC Parameters
+User-agent: *
+Disallow: /*[?&]AMJnQtSpH=*
+Disallow: /*[?&]__prclt=*
+Disallow: /*[?&]_bg=*
+Disallow: /*[?&]_bt=*
+Disallow: /*[?&]_hsenc=*
+Disallow: /*[?&]_hsmi=*
+Disallow: /*[?&]_lrsc=*
+Disallow: /*[?&]adbid=*
+Disallow: /*[?&]adbpl=*
+Disallow: /*[?&]adbpr=*
+Disallow: /*[?&]adbsc=*
+Disallow: /*[?&]amp;utm_medium=*
+Disallow: /*[?&]amp;utm_source=*
+Disallow: /*[?&]by8Vk=*
+Disallow: /*[?&]cat=*
+Disallow: /*[?&]cm_cat=*
+Disallow: /*[?&]cm_ite=*
+Disallow: /*[?&]cm_pla=*
+Disallow: /*[?&]cm_ven=*
+Disallow: /*[?&]dysig_tid=*
+Disallow: /*[?&]es_id=*
+Disallow: /*[?&]fbclid=*
+Disallow: /*[?&]filter_by=*
+Disallow: /*[?&]gad_source=*
+Disallow: /*[?&]gclid=*
+Disallow: /*[?&]gh_src=*
+Disallow: /*[?&]hsCtaTracking=*
+Disallow: /*[?&]infl_anl=*
+Disallow: /*[?&]linkId=*
+Disallow: /*[?&]mkt_tok=*
+Disallow: /*[?&]ncid=*
+Disallow: /*[?&]network=*
+Disallow: /*[?&]nvid=*
+Disallow: /*[?&]org=*
+Disallow: /*[?&]p=*
+Disallow: /*[?&]reader=*
+Disallow: /*[?&]ref=*
+Disallow: /*[?&]rel=*
+Disallow: /*[?&]sfdcid=*
+Disallow: /*[?&]source=*
+Disallow: /*[?&]spm=*
+Disallow: /*[?&]szn-session=*
+Disallow: /*[?&]trk=*
+Disallow: /*[?&]userID=*
+Disallow: /*[?&]utm*
+
+# CSS, JS, Images
+Allow: /misc/*.css$
+Allow: /misc/*.css?
+Allow: /misc/*.js$
+Allow: /misc/*.js?
+Allow: /misc/*.gif
+Allow: /misc/*.jpg
+Allow: /misc/*.jpeg
+Allow: /misc/*.png
+Allow: /modules/*.css$
+Allow: /modules/*.css?
+Allow: /modules/*.js$
+Allow: /modules/*.js?
+Allow: /modules/*.gif
+Allow: /modules/*.jpg
+Allow: /modules/*.jpeg
+Allow: /modules/*.png
+Allow: /profiles/*.css$
+Allow: /profiles/*.css?
+Allow: /profiles/*.js$
+Allow: /profiles/*.js?
+Allow: /profiles/*.gif
+Allow: /profiles/*.jpg
+Allow: /profiles/*.jpeg
+Allow: /profiles/*.png
+Allow: /themes/*.css$
+Allow: /themes/*.css?
+Allow: /themes/*.js$
+Allow: /themes/*.js?
+Allow: /themes/*.gif
+Allow: /themes/*.jpg
+Allow: /themes/*.jpeg
+Allow: /themes/*.png
+
+# Directories
+Disallow: /includes/
+Disallow: /profiles/
+Disallow: /scripts/
+
+# Files
+Disallow: /CHANGELOG.txt
+Disallow: /cron.php
+Disallow: /INSTALL.mysql.txt
+Disallow: /INSTALL.pgsql.txt
+Disallow: /INSTALL.sqlite.txt
+Disallow: /install.php
+Disallow: /INSTALL.txt
+Disallow: /LICENSE.txt
+Disallow: /MAINTAINERS.txt
+Disallow: /update.php
+Disallow: /UPGRADE.txt
+Disallow: /xmlrpc.php
+
+# Paths (clean URLs)
+Disallow: /pt-br/
+Disallow: /es-la/
+Disallow: /admin/
+Disallow: /comment/reply/
+Disallow: /filter/tips/
+Disallow: /node/add/
+Disallow: /search/
+Disallow: /user/
+
+# Paths (no clean URLs)
+Disallow: /?q=admin/
+Disallow: /?q=comment/reply/
+Disallow: /?q=filter/tips/
+Disallow: /?q=node/add/
+Disallow: /?q=search/
+Disallow: /?q=user/*
+
+# DevZone
+Disallow: /buy-jetson?*
+Disallow: /taxonomy/term/
+Disallow: /*.woff$
+Disallow: /*.woff2$
+

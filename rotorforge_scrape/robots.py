@@ -1,11 +1,11 @@
 """robots.txt for our user agent (SCR-003): fetched once per host, cached 24 h, `Disallow`, `Allow` and `Crawl-delay` honoured.
 
-The matcher follows RFC 9309: the group for our product token (else `*`), the most specific matching rule wins (longest
-pattern, `*` wildcards and `$` anchors), and `Allow` wins a tie. Python's `urllib.robotparser` applies rules in file order
-instead, so a file that opens its `*` group with `Allow: /` (Shopify storefronts since 2026) would read as "everything
-allowed" there, including `/checkout`; that is why the parser is our own. Directive names are matched after Unicode
-hyphens are normalised: one Shopify store spells `User‑agent` with U+2011, which would otherwise leave its file without a
-group and every path allowed.
+The matcher follows RFC 9309: the groups for our product token (else the `*` groups), combined into one when a file splits
+them; the most specific matching rule wins (longest pattern, `*` wildcards and `$` anchors), and `Allow` wins a tie.
+Python's `urllib.robotparser` applies rules in file order instead, so a file that opens its `*` group with `Allow: /`
+(Shopify storefronts since 2026) would read as "everything allowed" there, including `/checkout`; that is why the parser
+is our own. Directive names are matched after Unicode hyphens are normalised: one Shopify store spells `User‑agent` with
+U+2011, which would otherwise leave its file without a group and every path allowed.
 
 The fetch is injected (a callable returning status and text), so tests feed saved files and the real run uses the HTTP
 fetcher without pacing (one small file per host per day). With a `cache_dir` the text is kept at
@@ -92,14 +92,17 @@ class Robots:
         return cls(groups, sitemaps)
 
     def group_for(self, token: str = UA_TOKEN) -> Group | None:
+        """The rules for `token`: every group that names it, else every `*` group, combined into one, as RFC 9309 section 2.2.1
+        requires when a file splits them (NVIDIA's two hosts open with a `*` group that holds 'Allow: /' and list their disallows
+        in a second; ReadyMadeRC also writes two). One matching group comes back as it is; a combined group keeps the longest
+        Crawl-delay among them, so no stated delay is shortened. None when no group applies."""
         t = token.lower()
-        for g in self.groups:
-            if any(a == t or a.startswith(t) or (t.startswith(a) and a not in ("*", "")) for a in g.agents):
-                return g
-        for g in self.groups:
-            if "*" in g.agents:
-                return g
-        return None
+        named = [g for g in self.groups if any(a == t or a.startswith(t) or (t.startswith(a) and a not in ("*", "")) for a in g.agents)]
+        matching = named or [g for g in self.groups if "*" in g.agents]
+        if len(matching) < 2:
+            return matching[0] if matching else None
+        delays = [g.crawl_delay for g in matching if g.crawl_delay is not None]
+        return Group(list(dict.fromkeys(a for g in matching for a in g.agents)), [r for g in matching for r in g.rules], max(delays) if delays else None)
 
     def allowed(self, url: str, token: str = UA_TOKEN) -> bool:
         g = self.group_for(token)

@@ -168,7 +168,7 @@ def test_robots_fixture_matches_the_register_claim():
     the two success-story query traps. It names the sitemap index and sets no crawl delay."""
     text = fixture_text(*ROBOTS)
     parsed = Robots.parse(text)
-    assert [g.agents for g in parsed.groups] == [["*"], ["*"]] and parsed.groups[1].rules == [] and parsed.group_for("Rotorforge") is parsed.groups[0]
+    assert [g.agents for g in parsed.groups] == [["*"], ["*"]] and parsed.groups[1].rules == [] and parsed.group_for("Rotorforge").rules == parsed.groups[0].rules  # RFC 9309 combines split groups; the second adds no rule
     assert [(r.allow, r.pattern) for r in parsed.groups[0].rules] == [(False, "/wp/wp-admin/"), (True, "/wp/wp-admin/admin-ajax.php"), (False, "/news/archive/"),
                                                                      (False, "/success-stories/*?*solution"), (False, "/success-stories/*?*industry")]
     rc = RobotsCache(None)
