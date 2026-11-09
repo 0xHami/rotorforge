@@ -35,6 +35,7 @@ from . import (  # noqa: F401
     siyi,
     speedybee,
     sunnysky,
+    tarot,
     tattu,
     tbs,
     tmotor,

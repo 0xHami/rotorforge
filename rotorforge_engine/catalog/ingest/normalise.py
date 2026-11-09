@@ -49,6 +49,10 @@ AMBIGUOUS = {  # (synonym -> field) by category when a key means different thing
     "peak current": {"motor": "max_current_a", "esc": "burst_current_a"},
     "continuous current": {"motor": "max_current_a", "esc": "cont_current_a"},
     "voltage": {"motor": "cells", "esc": "cells", "battery": "cells", "flight_controller": "cells", "vtx": "cells"},
+    # a frame's own keys on Tarot's pages (tarotrc.com): the wheelbase twice over, and the propeller size the frame is specified for
+    "symmetric motor axis distance": {"frame": "wheelbase_mm"},
+    "distance from motor to motor": {"frame": "wheelbase_mm"},
+    "rotor specifications": {"frame": "max_prop_in"},
 }
 
 
