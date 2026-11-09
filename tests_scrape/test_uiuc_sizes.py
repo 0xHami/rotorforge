@@ -232,7 +232,7 @@ def edited_volume_3() -> str:
     """The saved volume 3 excerpt with the Data line of the Aero-naut 12.5 x 6 moved up, between the 'Carbon Electric' series line
     and the first size line of its heading ('9 X 4'): its links then have the brand and the series above them and no size line,
     as on a page edited that way. Nothing else changes; the line endings are kept."""
-    lines = page_path(3).read_text(encoding="utf-8", newline="").splitlines(keepends=True)
+    lines = page_path(3).read_bytes().decode("utf-8").splitlines(keepends=True)  # bytes keep the page's own line endings (read_text(newline=) needs Python 3.13)
     moved = lines.pop(next(i for i, ln in enumerate(lines) if 'href="data/ancf_125x6_static_0924od.txt"' in ln))
     lines.insert(next(i for i, ln in enumerate(lines) if "<b>Carbon Electric</b>" in ln) + 1, moved)
     return "".join(lines)
