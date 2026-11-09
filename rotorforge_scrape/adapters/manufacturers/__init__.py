@@ -3,6 +3,7 @@ prohibit automation, or whose site blocked the first request is a `placeholder` 
 discovery never fetches it (docs/SOURCES.md has the table; docs/SOURCES.md GAT-014 the owner's actions)."""
 from . import (  # noqa: F401
     apc,
+    arducam,
     axisflying,
     betafpv,
     brotherhobby,

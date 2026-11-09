@@ -1,0 +1,37 @@
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Slurp
+User-agent: DuckDuckBot
+User-agent: Yandex
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: GrokAgent
+User-agent: Twitterbot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+
+Disallow: /checkout/
+Disallow: /customer/
+Disallow: /wishlist/
+Disallow: /sendfriend/
+Disallow: /review/
+Disallow: /newsletter/
+Disallow: /catalog/product_compare/
+Disallow: /catalogsearch/
+Disallow: /index.php/
+Disallow: /search/
+
+Disallow: /*?SID=
+Disallow: /*?p=
+Disallow: /*?q=
+Disallow: /*&SID=
+
+User-agent: *
+Disallow: /
+Allow: /media/
+Allow: /static/
+Allow: /pub/media/
+
+Sitemap: https://www.arducam.com/sitemap.xml
