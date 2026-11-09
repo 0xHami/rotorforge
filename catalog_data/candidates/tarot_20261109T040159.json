@@ -1,0 +1,279 @@
+{
+ "sources": [
+  {
+   "id": "src-7d32132907",
+   "url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=310fa991-87d4-4286-85a2-84693daf1d67",
+   "publisher": "Tarot",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "none",
+   "robots_override": null
+  },
+  {
+   "id": "src-ce0975b9af",
+   "url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=3c10d887-e87e-4a44-a8ee-4f6e794dbbdc",
+   "publisher": "Tarot",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "none",
+   "robots_override": null
+  },
+  {
+   "id": "src-6f636d9549",
+   "url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=468b854f-7977-4cef-a8ca-0fa9acc7972a",
+   "publisher": "Tarot",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "none",
+   "robots_override": null
+  },
+  {
+   "id": "src-47bece4c1f",
+   "url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=d85af58f-eb22-45ee-ad9e-3cbd1c6782bb",
+   "publisher": "Tarot",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "none",
+   "robots_override": null
+  },
+  {
+   "id": "src-33102b67ae",
+   "url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=faf2286e-d823-4666-a0c1-bffe29932f12",
+   "publisher": "Tarot",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "none",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-REL-66BD93D9",
+   "category": "release",
+   "brand": "Tarot",
+   "mpn": "TL2965",
+   "name": "Tarot Thrower/Air Thrower/Electronic Thrower/Quick Press/Large Load 20KG/Insurance Version TL2965",
+   "mass_g": 103.0,
+   "rated_load_kg": 20.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-7d32132907",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "rated_load_kg": {
+     "source_id": "src-7d32132907",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=310fa991-87d4-4286-85a2-84693daf1d67",
+   "notes": "not filed, the release schema has no field for them: 'Operating Voltage: DC5-12V', 'Mounting Position: 11mm * 75mm (M3 * 10-4)'; rated_load_kg 20 from the product name 'Tarot Thrower/Air Thrower/Electronic Thrower/Quick Press/Large Load 20KG/Insurance Version TL2965' ('Large Load 20KG'); unmapped fields: {\"Product Size\": \"82*51*18mm\", \"Power Wastage\": \"Standby: 0.2W (5V 0.04A), Throw: 3.7W (5V 0.74A)\", \"Control Method\": \"PWM\", \"Wiring Method\": \"3P Dupont head/wire length 150mm\", \"Operating Voltage\": \"DC5-12V\", \"Mounting Position\": \"11mm * 75mm (M3 * 10-4)\"}",
+   "capture": {
+    "url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=310fa991-87d4-4286-85a2-84693daf1d67",
+    "sha256": "319b8f24f6b34c4f34312e492d95c5fd8ca26b7d30da6fa17534847ddbb3dfaf",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.tarotrc.com/319b8f24f6b34c4f34312e492d95c5fd8ca26b7d30da6fa17534847ddbb3dfaf.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-REL-72DC8743",
+   "category": "release",
+   "brand": "Tarot",
+   "mpn": "TL2963",
+   "name": "Tarot Thrower/Air Thrower/Electronic Thrower/Quick Press/Large Load 60KG TL2963",
+   "dims": {
+    "l_mm": 95.6,
+    "w_mm": 60.6,
+    "h_mm": 23.0
+   },
+   "mass_g": 178.0,
+   "rated_load_kg": 60.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-ce0975b9af",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-ce0975b9af",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "rated_load_kg": {
+     "source_id": "src-ce0975b9af",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=3c10d887-e87e-4a44-a8ee-4f6e794dbbdc",
+   "notes": "not filed, the release schema has no field for them: 'Voltage: DC12-60V'; rated_load_kg 60 from the product name 'Tarot Thrower/Air Thrower/Electronic Thrower/Quick Press/Large Load 60KG TL2963' ('Large Load 60KG TL2963'); unmapped fields: {\"Voltage\": \"DC12-60V\"}",
+   "capture": {
+    "url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=3c10d887-e87e-4a44-a8ee-4f6e794dbbdc",
+    "sha256": "562dcb30a584b2f3520a59a602d104baba91cd89217c465b2d686b8f3b9d8efb",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.tarotrc.com/562dcb30a584b2f3520a59a602d104baba91cd89217c465b2d686b8f3b9d8efb.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-REL-FB1F845F",
+   "category": "release",
+   "brand": "Tarot",
+   "mpn": "TL2964",
+   "name": "Tarot Thrower/Air Thrower/Electronic Thrower/Quick Press/Large Load 120KG TL2964",
+   "dims": {
+    "l_mm": 108.0,
+    "w_mm": 70.0,
+    "h_mm": 25.0
+   },
+   "mass_g": 308.0,
+   "rated_load_kg": 120.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-6f636d9549",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-6f636d9549",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "rated_load_kg": {
+     "source_id": "src-6f636d9549",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=468b854f-7977-4cef-a8ca-0fa9acc7972a",
+   "notes": "not filed, the release schema has no field for them: 'Voltage: DC12-60V'; rated_load_kg 120 from the product name 'Tarot Thrower/Air Thrower/Electronic Thrower/Quick Press/Large Load 120KG TL2964' ('Large Load 120KG TL2964'); unmapped fields: {\"Voltage\": \"DC12-60V\"}",
+   "capture": {
+    "url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=468b854f-7977-4cef-a8ca-0fa9acc7972a",
+    "sha256": "2c5cc24cd66ba3c2bd36c2c8461327e76771e68ed6de3faad8b1ca9dbc60637c",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.tarotrc.com/2c5cc24cd66ba3c2bd36c2c8461327e76771e68ed6de3faad8b1ca9dbc60637c.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FRM-61656942",
+   "category": "frame",
+   "brand": "Tarot",
+   "mpn": "TL6X001",
+   "name": "Tarot Multi-rotor Frame/Hexarotor/X6 TL6X001",
+   "wheelbase_mm": 960.0,
+   "max_prop_in": 18.0,
+   "mass_g": 2000.0,
+   "arms": 6,
+   "max_takeoff_mass_g": 9000.0,
+   "provenance": {
+    "wheelbase_mm": {
+     "source_id": "src-47bece4c1f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_prop_in": {
+     "source_id": "src-47bece4c1f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-47bece4c1f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "arms": {
+     "source_id": "src-47bece4c1f",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_takeoff_mass_g": {
+     "source_id": "src-47bece4c1f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=d85af58f-eb22-45ee-ad9e-3cbd1c6782bb",
+   "notes": "not filed, the frame schema has no field for them: 'Maximum power consumption: 4000W'; mass_g 2000 from 'Net weight: 2.0KG', read in its printed unit; arms 6 from the product name 'Tarot Multi-rotor Frame/Hexarotor/X6 TL6X001' ('Hexarotor': 6 rotors, one to an arm); max_takeoff_mass_g 9000 from 'Max takeoff weight: 9 KG.'; unmapped fields: {\"Single arm length\": \"392MM\", \"Single arm weight\": \"113G\", \"Center plate diameter\": \"328MM\", \"Landing gear headroom\": \"395MM\", \"Battery specification\": \"15C, 22.2V, 10000-20000MHA\", \"Hovering power consumption\": \"1800W\", \"Hovering time\": \"18MIN\", \"Operating ambient temperature\": \"-10\\u2103\\uff5e40\\u2103\", \"Full weight\": \"2.7KG\", \"Maximum power consumption\": \"4000W\"}",
+   "capture": {
+    "url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=d85af58f-eb22-45ee-ad9e-3cbd1c6782bb",
+    "sha256": "f0f4488fdf1825aec30d6cf3d51207b46fbe826e88a4c5edf7db2a63524e6981",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.tarotrc.com/f0f4488fdf1825aec30d6cf3d51207b46fbe826e88a4c5edf7db2a63524e6981.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-REL-DA8D14C4",
+   "category": "release",
+   "brand": "Tarot",
+   "mpn": "TL2962",
+   "name": "Tarot Thrower/Air Thrower/Electronic Thrower/Quick Press/Large Load 20KG TL2962",
+   "dims": {
+    "l_mm": 78.5,
+    "w_mm": 48.0,
+    "h_mm": 18.0
+   },
+   "mass_g": 91.5,
+   "rated_load_kg": 20.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-33102b67ae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-33102b67ae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "rated_load_kg": {
+     "source_id": "src-33102b67ae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=faf2286e-d823-4666-a0c1-bffe29932f12",
+   "notes": "not filed, the release schema has no field for them: 'Voltage: 5-12V'; rated_load_kg 20 from the product name 'Tarot Thrower/Air Thrower/Electronic Thrower/Quick Press/Large Load 20KG TL2962' ('Large Load 20KG TL2962'); unmapped fields: {\"Voltage\": \"5-12V\"}",
+   "capture": {
+    "url": "http://www.tarotrc.com/Product/Detail.aspx?Lang=en&Id=faf2286e-d823-4666-a0c1-bffe29932f12",
+    "sha256": "c27f3aa651aaf46ac6f4e5511cb6d34d030a51aa5fe4b323bc86a689ca4dd860",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.tarotrc.com/c27f3aa651aaf46ac6f4e5511cb6d34d030a51aa5fe4b323bc86a689ca4dd860.html",
+    "fetched_at": "2026-11-09"
+   }
+  }
+ ]
+}
