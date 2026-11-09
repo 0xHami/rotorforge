@@ -56,6 +56,8 @@ AMBIGUOUS: dict[str, dict[str, str | None]] = {  # (synonym -> field) by categor
     # a charger's input voltage is its supply (mains or a DC source), never a pack's cell count: 'AC 100~240V / DC 10~34V' is no
     # 3 to 65 cells; None keeps the row unmapped, so the generic cells synonym never reads it (ISDT, 2026-11-09)
     "input voltage": {"charger": None},
+    # a motor's supported cell range under the two spellings Happymodel's motor posts print, 'No.of Cells(Lipo)' and 'No. of Cells(Lipo)' (2026-11-07)
+    "no.of cells": {"motor": "cells"}, "no. of cells": {"motor": "cells"},
 }
 
 

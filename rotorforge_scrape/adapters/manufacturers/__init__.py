@@ -19,6 +19,7 @@ from . import (  # noqa: F401
     foxtech,
     gemfan,
     geprc,
+    happymodel,
     hdzero,
     hobbywing,
     holybro,
