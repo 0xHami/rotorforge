@@ -25,5 +25,5 @@ from .performance import (  # noqa: F401
     thrust_to_weight,
     twr_voltage,
 )
-from .propeller import PropModel, calibrate_from_table, typical_ct0  # noqa: F401
+from .propeller import FallbackFM, PropModel, calibrate_from_table, fallback_fm, typical_ct0  # noqa: F401
 from .rotor import RotorState, RotorUnit, match_table  # noqa: F401

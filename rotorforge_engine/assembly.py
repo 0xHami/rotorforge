@@ -23,7 +23,7 @@ from .physics import (
     drag_area_m2,
     match_table,
 )
-from .physics.propeller import calibrate_from_table
+from .physics.propeller import calibrate_from_table, fallback_fm
 from .policy import Policy
 from .schema import (
     ESC,
@@ -133,12 +133,6 @@ _ROTOR_CACHE: dict[tuple, tuple[RotorUnit, dict[str, float], list[str], object, 
 _ROTOR_CACHE_MAX = 50000
 
 
-def _fm_for(policy: Policy, d_in: float) -> float:
-    xs = [p[0] for p in policy.figure_of_merit_by_diameter]
-    ys = [p[1] for p in policy.figure_of_merit_by_diameter]
-    return float(np.interp(d_in, xs, ys))
-
-
 def _prov_unc(cat: Catalogue, comp: ComponentBase, field_name: str, policy: Policy) -> float:
     p = comp.provenance.get(field_name)
     if p is None:
@@ -152,7 +146,8 @@ def _prov_unc(cat: Catalogue, comp: ComponentBase, field_name: str, policy: Poli
 def build_rotor_unit(cat: Catalogue, motor: Motor, prop: Propeller, v_pack: float, policy: Policy, rho: float) -> tuple[RotorUnit, dict[str, float], list[str]]:
     """Rotor unit for this motor + prop at this voltage and density; cached per identical inputs (ENG-103)."""
     key = (id(motor), id(prop), round(v_pack, 3), round(rho, 5), policy.electrical_efficiency_fallback,
-           policy.fallback_uncertainty, tuple(tuple(p) for p in policy.figure_of_merit_by_diameter))
+           policy.fallback_uncertainty, tuple(tuple(p) for p in policy.figure_of_merit_by_diameter),
+           tuple(tuple(p) for p in policy.figure_of_merit_pitch_factor))
     hit = _ROTOR_CACHE.get(key)
     if hit is not None and hit[3] is motor and hit[4] is prop:
         ru, unc, notes, _, _ = hit
@@ -169,8 +164,9 @@ def _build_rotor_unit(cat: Catalogue, motor: Motor, prop: Propeller, v_pack: flo
     unc: dict[str, float] = {}
     mm = MotorModel(kv=motor.kv, rm_ohm=motor.rm_ohm, io_a=motor.io_a, max_current_a=motor.max_current_a,
                     max_power_w=motor.max_power_w, electrical_efficiency_fallback=policy.electrical_efficiency_fallback)
+    fm = fallback_fm(policy, prop.diameter_in, prop.pitch_in)  # used only while the prop has no cp0 (PHY-011)
     pm = PropModel(prop.diameter_in, prop.pitch_in, prop.blades, ct0=prop.ct0, cp0=prop.cp0,
-                   fm_fallback=_fm_for(policy, prop.diameter_in))
+                   fm_fallback=fm.value, fm_fallback_from=fm.note)
     table = match_table(motor.thrust_tables, pm, v_pack)
     if table is None and motor.thrust_tables:
         # calibrate coefficients from any table on this motor with the same prop diameter

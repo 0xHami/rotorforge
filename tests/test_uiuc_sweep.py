@@ -1,17 +1,18 @@
-"""PHY-010: the engine's propeller model against the UIUC wind-tunnel database on small propellers.
+"""PHY-010, PHY-011: the engine's propeller model against the UIUC wind-tunnel database on small propellers.
 
 The saved subset under fixtures/ingest/uiuc/ (twelve static files and one the page does not link, copied verbatim from the
 UIUC-propDB.zip of 2026-11-07, with verbatim-line excerpts of the four volume pages; README there) is read the way the whole
 archive was read: the size of each static file from its name checked against the volume page's size line, the blade count
 where a name, a page line or a volume introduction states it, ct0 and cp0 as the median over the file's points. Then the
-fallback (momentum theory with the policy's figure of merit by diameter) and the coefficient path (PropModel with the file's
-ct0 and cp0) against every published point, by diameter class. The subset's report is pinned.
+fallback (momentum theory with the policy's figure of merit by diameter, times its factor by diameter and pitch ratio when the
+file states a pitch, PHY-011), the fallback by diameter alone (PHY-010's) and the coefficient path (PropModel with the file's
+ct0 and cp0) against every published point, by diameter class and by pitch-ratio class. The subset's report is pinned.
 
 The saved report of the whole archive (catalog_data/reports/validation_uiuc_2026-11-07.json) names the capture the README
 names, with the sha256 pinned here. Every number in it is computed again from its own 262 records, whose points (rows) are the
-published ones: by the engine's report code for every block, and by the formulas alone for the headline numbers. Every record's
-size, blade count, propeller, key and run, and where each came from, are computed again from its file name and its page lines
-by the code that read the archive. Its results are pinned, and every value is held by the sha256 of its block, the file being
+published ones: by the engine's report code for every block (the pitch-factor fit included), and by the formulas alone for the
+headline numbers of both fallbacks. Every record's size, blade count, propeller, key and run, and where each came from, are
+computed again from its file name and its page lines by the code that read the archive. Its results are pinned, and every value is held by the sha256 of its block, the file being
 the script's own serialisation of them. Where the capture itself is at hand (RAW_DIR, a KRC machine), the script rebuilds
 the saved report byte for byte from the zip, and the data files and the page excerpts are checked against it. The script itself
 is run on a zip of the saved subset, and it stops when the zip is not the one its capture row records."""
@@ -53,6 +54,7 @@ from rotorforge_engine.physics.prop_validation import (
     PITCH_RATIO_BANDS,
     StaticMeasurement,
     diameter_class,
+    fit_pitch_factor,
     static_points,
     static_residual_report,
 )
@@ -61,13 +63,15 @@ from rotorforge_engine.physics.validation import fm_for
 REPO = Path(__file__).resolve().parents[1]
 FIX = Path(__file__).parent / "fixtures" / "ingest" / "uiuc"
 REPORT = REPO / "catalog_data" / "reports" / "validation_uiuc_2026-11-07.json"
+SAVED_POLICY = REPO / "catalog_data" / "policy" / "default.json"
 SCRIPT = REPO / "scripts" / "uiuc_sweep.py"
 HOST = "m-selig.ae.illinois.edu"
 SQRT_2_PI = math.sqrt(2.0 / math.pi)
 ARCHIVE_SHA256 = "089b66db10391b9a3ad53aac1b95fa63d24bb7130f0dc1e6a4e7d971c5645995"  # the capture of 2026-11-07 that the README names
 EXCERPT_LINES = {1: (78, 935), 2: (79, 614), 3: (64, 375), 4: (45, 221)}  # volume: (lines of the excerpt, lines of the whole page), as the README states
 MEMBER = re.compile(r"UIUC-propDB/volume-[^/]+/(?:data/[^/]*_static_[^/]*\.txt|propDB-volume-[^/]+\.html)")  # the members the sweep reads and verifies
-PER_FILE = ("class", "points", "points_skipped", "fm_measured", "fm_policy", "fallback_error", "fallback_points_median", "coefficient_points_median",
+PER_FILE = ("class", "pitch_ratio", "pitch_class", "points", "points_skipped", "fm_measured", "fm_policy", "fm_by_diameter", "pitch_factor", "fallback_error",
+            "fallback_error_diameter_only", "fallback_points_median", "fallback_points_median_diameter_only", "coefficient_points_median",
             "coefficient_points_min", "coefficient_points_max")
 AS_READ = ("page", "volume", "brand", "series", "size_line", "prop", "key", "run", "diameter_in", "pitch_in", "size_from", "blades", "blades_from", "rpm_range", "rows")
 
@@ -260,8 +264,9 @@ def test_static_records_on_the_saved_subset(subset):
 
 def test_the_residuals_are_the_engine_model_against_each_published_point(subset):
     """At every published point the measured thrust and shaft power follow from CT and CP; PropModel predicts the power for that
-    thrust. The fallback's error equals FM_point / FM_policy - 1 and the coefficient path's (CT / ct0)^1.5 cp0 / CP - 1, with
-    FM = sqrt(2 / pi) CT^1.5 / CP; neither depends on air density. The measured FM of a propeller is PropModel's figure of
+    thrust. A fallback's error equals FM_point / FM_fallback - 1 (FM_fallback the diameter table's value times the pitch factor
+    at the file's diameter and pitch ratio, or the diameter table's alone) and the coefficient path's (CT / ct0)^1.5 cp0 / CP - 1,
+    with FM = sqrt(2 / pi) CT^1.5 / CP; none depends on air density. The measured FM of a propeller is PropModel's figure of
     merit with its ct0 and cp0."""
     records, _ = subset
     rec = next(r for r in records if r["file"].endswith("apcsf_8x3.8_static_2777rd.txt"))
@@ -269,22 +274,27 @@ def test_the_residuals_are_the_engine_model_against_each_published_point(subset)
     pol = Policy()
     fm_pol = fm_for(pol, 8.0)
     assert fm_pol == pytest.approx(float(np.interp(8.0, [3, 5, 7, 10, 15, 21, 30], [0.42, 0.48, 0.55, 0.60, 0.65, 0.70, 0.72]))) and fm_pol == pytest.approx(0.55 + 0.05 / 3)
+    k = 1.0 + (3.8 / 8.0 - 0.4) / (0.6 - 0.4) * (1.03 - 1.0)  # 8 in is above the 7 in row, which holds: pitch ratio 0.475 between its nodes [0.4, 1.0] and [0.6, 1.03]
     pts = static_points(m, pol, 1.225)
     assert len(pts) == 16
     for p in pts:
         fm_point = SQRT_2_PI * p.ct ** 1.5 / p.cp
-        assert p.fallback_error == pytest.approx(fm_point / fm_pol - 1.0, abs=1e-12)
+        assert p.fallback_error == pytest.approx(fm_point / (fm_pol * k) - 1.0, abs=1e-12)
+        assert p.fallback_error_diameter_only == pytest.approx(fm_point / fm_pol - 1.0, abs=1e-12)
         assert p.coefficient_error == pytest.approx((p.ct / m.ct0) ** 1.5 * m.cp0 / p.cp - 1.0, abs=1e-12)
         n, d = p.rpm / 60.0, 8.0 * 0.0254
         assert p.thrust_n == pytest.approx(p.ct * 1.225 * n**2 * d**4) and p.measured_w == pytest.approx(p.cp * 1.225 * n**3 * d**5)
     thin = static_points(m, pol, 0.9)
     assert [round(p.fallback_error, 12) for p in thin] == [round(p.fallback_error, 12) for p in pts]
+    assert [round(p.fallback_error_diameter_only, 12) for p in thin] == [round(p.fallback_error_diameter_only, 12) for p in pts]
     assert [round(p.coefficient_error, 12) for p in thin] == [round(p.coefficient_error, 12) for p in pts]
     rep = static_residual_report([m], pol)
     f = rep["files"][0]
-    assert f["fm_measured"] == round(SQRT_2_PI * m.ct0 ** 1.5 / m.cp0, 4) == 0.6008 and f["fm_policy"] == round(fm_pol, 4) == 0.5667
-    assert f["fallback_error"] == round((SQRT_2_PI * m.ct0 ** 1.5 / m.cp0) / fm_pol - 1.0, 4)
-    assert rep["rho"] == pol.air_density_sea_level and rep["fm_table"] == pol.figure_of_merit_by_diameter
+    assert f["fm_measured"] == round(SQRT_2_PI * m.ct0 ** 1.5 / m.cp0, 4) == 0.6008 and f["fm_by_diameter"] == round(fm_pol, 4) == 0.5667
+    assert f["pitch_ratio"] == 0.475 and f["pitch_class"] == "under 0.5" and f["pitch_factor"] == round(k, 4) == 1.0112 and f["fm_policy"] == round(fm_pol * k, 4) == 0.5730
+    assert f["fallback_error"] == round((SQRT_2_PI * m.ct0 ** 1.5 / m.cp0) / (fm_pol * k) - 1.0, 4)
+    assert f["fallback_error_diameter_only"] == round((SQRT_2_PI * m.ct0 ** 1.5 / m.cp0) / fm_pol - 1.0, 4)
+    assert rep["rho"] == pol.air_density_sea_level and rep["fm_table"] == pol.figure_of_merit_by_diameter and rep["pitch_factor"] == pol.figure_of_merit_pitch_factor
     # a point without positive RPM, CT or CP has no power to compare: skipped and counted
     odd = StaticMeasurement("odd", 8.0, 0.1, 0.05, [(3000.0, 0.1, 0.05), (0.0, 0.1, 0.05), (3000.0, -0.01, 0.05)])
     assert len(static_points(odd, pol, 1.225)) == 1 and static_residual_report([odd], pol)["files"][0]["points_skipped"] == 2
@@ -296,29 +306,38 @@ def test_the_residuals_are_the_engine_model_against_each_published_point(subset)
 
 
 def test_residual_report_on_the_saved_subset_is_pinned(subset):
-    """The report on the twelve saved files, nothing tuned: counts, the measured FM and both error distributions per class."""
+    """The report on the twelve saved files, nothing tuned: counts, the measured FM and the error distributions per class, the
+    fallback with the pitch factor and by diameter alone (the latter PHY-010's numbers, unchanged)."""
     records, _ = subset
     rep = static_residual_report([StaticMeasurement.from_record(r) for r in records], Policy())
     assert {k: (v["files"], v["propellers"], v["points"]) for k, v in rep["classes"].items()} == PINNED_COUNTS
     assert {k: v["fm_measured"] for k, v in rep["classes"].items()} == PINNED_FM
     assert {k: v["fallback"] for k, v in rep["classes"].items()} == PINNED_FALLBACK
+    assert {k: v["fallback_diameter_only"] for k, v in rep["classes"].items()} == PINNED_FALLBACK_DIAMETER_ONLY
     assert {k: v["coefficient_points"] for k, v in rep["classes"].items()} == PINNED_COEFFICIENT
     assert rep["overall"]["files"] == 12 and rep["overall"]["propellers"] == 11 and rep["overall"]["fallback"] == PINNED_OVERALL_FALLBACK
+    assert rep["overall"]["fallback_diameter_only"] == PINNED_OVERALL_FALLBACK_DIAMETER_ONLY
     assert rep["measured_fm_by_class"] == PINNED_BY_CLASS
     assert rep["measured_fm_by_pitch_ratio"] == PINNED_BY_PITCH  # cfnq_45t1 states no pitch: eleven files in the bands
-    # three of the numbers above, recomputed by hand from the files (median CT and CP, FM = sqrt(2/pi) CT^1.5 / CP, the policy
-    # table interpolated): kpf_96x70 (3.78 in) 0.5325 against 0.4434, mi_3.2x2.2 0.5672 against 0.426, apce_14x85 0.7512 against 0.64
+    assert {k: (v["files"], v["fallback"]["median"], v["fallback_diameter_only"]["median"]) for k, v in rep["pitch_classes"].items()} == PINNED_PITCH_CLASSES
+    # three of the numbers above, recomputed by hand from the files (median CT and CP, FM = sqrt(2/pi) CT^1.5 / CP, the policy tables
+    # interpolated): kpf_96x70 (3.78 in, pitch ratio 0.729) 0.5325 against 0.4434 x 1.197, mi_3.2x2.2 (3.2 in, 0.688) 0.5672 against
+    # 0.426 x 1.255, apce_14x85 (14 in, 0.607) 0.7512 against 0.64 x 1.023
     by = {f["file"].rsplit("/", 1)[1]: f for f in rep["files"]}
-    assert [(by[n]["fm_measured"], by[n]["fm_policy"], by[n]["fallback_error"]) for n in ("kpf_96x70_static_0382rd.txt", "mi_3.2x2.2_static_0519rd.txt",
-                                                                                       "apce_14x85_static_1014od.txt")] == [
-        (0.5325, 0.4434, 0.2011), (0.5672, 0.426, 0.3314), (0.7512, 0.64, 0.1738)]
+    assert [(by[n]["fm_measured"], by[n]["fm_by_diameter"], by[n]["pitch_factor"], by[n]["fm_policy"], by[n]["fallback_error"], by[n]["fallback_error_diameter_only"])
+            for n in ("kpf_96x70_static_0382rd.txt", "mi_3.2x2.2_static_0519rd.txt", "apce_14x85_static_1014od.txt")] == [
+        (0.5325, 0.4434, 1.197, 0.5307, 0.0034, 0.2011), (0.5672, 0.426, 1.255, 0.5346, 0.0608, 0.3314), (0.7512, 0.64, 1.0232, 0.6549, 0.1472, 0.1738)]
+    x, d = 70 / 96, 96 / 25.4  # kpf_96x70: the page's 96 mm x 70 mm
+    k3, k7 = 1.28 + (x - 0.6) / 0.2 * (1.26 - 1.28), 1.03 + (x - 0.6) / 0.2 * (0.84 - 1.03)  # the 3 in and 7 in rows at pitch ratio 0.729
+    assert by["kpf_96x70_static_0382rd.txt"]["pitch_factor"] == round(k3 + (d - 3.0) / (7.0 - 3.0) * (k7 - k3), 4)  # 3.78 in, between the rows
 
 
 def test_saved_whole_archive_report_names_its_capture_and_holds_these_files(subset):
     """The saved report of the whole archive names the capture the README names (the sha256 pinned here, its size and
     Last-Modified date, the 268 members verified against it) and its citation; its counts add up to every static file in the
-    archive; its policy table is the policy's; and for the twelve saved files its records hold what the code reads from them
-    (the points as published, size, blade count and where they came from) and the per-file results the code gives."""
+    archive; its policy tables, version and hash are the saved policy's; and for the twelve saved files its records hold what
+    the code reads from them (the points as published, size, blade count and where they came from) and the per-file results the
+    code gives."""
     rep = _saved()
     src = rep["source"]
     assert src["url"] == ARCHIVE_URL == "https://m-selig.ae.illinois.edu/props/download/UIUC-propDB.zip" and src["retrieved"] == "2026-11-07"
@@ -327,8 +346,10 @@ def test_saved_whole_archive_report_names_its_capture_and_holds_these_files(subs
     assert src["citation"].startswith("J.B. Brandt, R.W. Deters, G.K. Ananda, O.D. Dantsker, and M.S. Selig (2026-11-07), UIUC Propeller Database, Vols 1-4")
     assert src["licence"] == "unknown" and "silent" in src["terms"]
     assert rep["files"]["static"] == rep["files"]["used"] + rep["files"]["excluded"] == len(rep["records"]) + len(rep["excluded"])
-    assert sum(c["files"] for c in rep["classes"].values()) == rep["overall"]["files"] == rep["files"]["used"]
-    assert rep["policy"]["figure_of_merit_by_diameter"] == Policy().figure_of_merit_by_diameter and rep["policy"]["version"] == Policy().version
+    assert sum(c["files"] for c in rep["classes"].values()) == sum(c["files"] for c in rep["pitch_classes"].values()) == rep["overall"]["files"] == rep["files"]["used"]
+    saved_policy = Policy.load(SAVED_POLICY)
+    assert rep["policy"]["figure_of_merit_by_diameter"] == Policy().figure_of_merit_by_diameter and rep["policy"]["figure_of_merit_pitch_factor"] == Policy().figure_of_merit_pitch_factor
+    assert rep["policy"]["version"] == saved_policy.version == 7 and rep["policy"]["hash"] == saved_policy.hash() == Policy().hash()
     records, _ = subset
     mine = static_residual_report([StaticMeasurement.from_record(r) for r in records], Policy())
     saved = {r["file"]: r for r in rep["records"]}
@@ -344,9 +365,10 @@ def test_saved_whole_archive_report_names_its_capture_and_holds_these_files(subs
 
 def test_saved_whole_archive_report_rebuilds_from_its_own_records():
     """Every number of the saved whole-archive report follows from its own 262 records. Each record's ct0, cp0, spreads and RPM
-    range are those of its published points (rows); the engine's residual report on the records gives the saved classes,
-    overall, measured FM by class and by pitch-ratio band, and every record's per-file results; catalogue_readiness on them
-    gives the saved catalogue block; the method's bins are the code's. A hand edit to any of these numbers fails here."""
+    range are those of its published points (rows); the engine's residual report on the records gives the saved classes, pitch
+    classes, overall, measured FM by class and by pitch-ratio band, and every record's per-file results; fit_pitch_factor on them
+    gives the saved fit (its table the policy's); catalogue_readiness gives the saved catalogue block; the method's bins are the
+    code's. A hand edit to any of these numbers fails here."""
     rep = _saved()
     ms = []
     for r in rep["records"]:
@@ -357,9 +379,11 @@ def test_saved_whole_archive_report_rebuilds_from_its_own_records():
         assert len(r["rows"]) == r["points"] + r["points_skipped"], r["file"]
         ms.append(StaticMeasurement.from_record(dict(r, ct0=ct0, cp0=cp0)))
     mine = static_residual_report(ms, Policy())
-    assert (mine["rho"], mine["fm_table"]) == (rep["method"]["rho"], rep["policy"]["figure_of_merit_by_diameter"])
-    for block in ("classes", "overall", "measured_fm_by_class", "measured_fm_by_pitch_ratio"):
+    assert (mine["rho"], mine["fm_table"], mine["pitch_factor"]) == (rep["method"]["rho"], rep["policy"]["figure_of_merit_by_diameter"],
+                                                                    rep["policy"]["figure_of_merit_pitch_factor"])
+    for block in ("classes", "pitch_classes", "overall", "measured_fm_by_class", "measured_fm_by_pitch_ratio"):
         assert mine[block] == rep[block], block
+    assert fit_pitch_factor(ms, Policy()) == rep["pitch_factor_fit"] and rep["pitch_factor_fit"]["table"] == Policy().figure_of_merit_pitch_factor
     for f, s in zip(mine["files"], rep["records"], strict=True):
         assert f["file"] == s["file"] and {k: f[k] for k in PER_FILE} == {k: s[k] for k in PER_FILE}, s["file"]
     assert catalogue_readiness(rep["records"], date.fromisoformat(rep["source"]["retrieved"])) == rep["catalogue"]
@@ -369,19 +393,28 @@ def test_saved_whole_archive_report_rebuilds_from_its_own_records():
 
 def test_whole_archive_headline_numbers_follow_from_the_points_by_formula():
     """The headline numbers again from the saved points with no report code: per file, ct0 and cp0 the median of its points,
-    FM = sqrt(2 / pi) ct0^1.5 / cp0 against the report's policy table interpolated linearly (held at its ends), the fallback
-    error FM / FM_policy - 1; per point, the coefficient path's (CT / ct0)^1.5 cp0 / CP - 1; then medians and p10 / p90 by linear
-    interpolation. Overall, in each diameter class and in each pitch-ratio band they are the saved report's numbers."""
+    FM = sqrt(2 / pi) ct0^1.5 / cp0 against the report's diameter table interpolated linearly (held at its ends), alone (the
+    fallback by diameter) and times the report's pitch factor (each row interpolated in pitch ratio, then the rows in diameter,
+    all held at their ends), each fallback error FM / FM_fallback - 1; per point, the coefficient path's (CT / ct0)^1.5 cp0 / CP
+    - 1; then medians and p10 / p90 by linear interpolation. Overall, in each diameter class and in each pitch-ratio band they
+    are the saved report's numbers."""
     rep = _saved()
     xs, ys = zip(*rep["policy"]["figure_of_merit_by_diameter"], strict=True)
-    files = []  # (diameter, pitch ratio or None, measured FM, fallback error, coefficient-path errors at its points)
+    rows_d = sorted({e[0] for e in rep["policy"]["figure_of_merit_pitch_factor"]})
+    table = {d: sorted((e[1], e[2]) for e in rep["policy"]["figure_of_merit_pitch_factor"] if e[0] == d) for d in rows_d}
+
+    def factor(d: float, x: float) -> float:
+        return float(np.interp(d, rows_d, [np.interp(x, [n[0] for n in table[r]], [n[1] for n in table[r]]) for r in rows_d]))
+
+    files = []  # (diameter, pitch ratio or None, measured FM, fallback error by diameter alone, with the factor, coefficient-path errors at its points)
     for r in rep["records"]:
         rows = np.array(r["rows"])
         ct0, cp0 = float(np.median(rows[:, 1])), float(np.median(rows[:, 2]))
         pos = rows[(rows > 0).all(axis=1)]
-        fm = SQRT_2_PI * ct0**1.5 / cp0
-        files.append((r["diameter_in"], r["pitch_in"] / r["diameter_in"] if r["pitch_in"] is not None else None, fm,
-                      fm / float(np.interp(r["diameter_in"], xs, ys)) - 1.0, (pos[:, 1] / ct0) ** 1.5 * cp0 / pos[:, 2] - 1.0))
+        fm, fm_d = SQRT_2_PI * ct0**1.5 / cp0, float(np.interp(r["diameter_in"], xs, ys))
+        x = r["pitch_in"] / r["diameter_in"] if r["pitch_in"] is not None else None
+        files.append((r["diameter_in"], x, fm, fm / fm_d - 1.0, fm / (fm_d * (factor(r["diameter_in"], x) if x is not None else 1.0)) - 1.0,
+                      (pos[:, 1] / ct0) ** 1.5 * cp0 / pos[:, 2] - 1.0))
 
     def q(v) -> list[float]:
         return [round(float(np.median(v)), 3), round(float(np.percentile(v, 10)), 3), round(float(np.percentile(v, 90)), 3)]
@@ -389,28 +422,30 @@ def test_whole_archive_headline_numbers_follow_from_the_points_by_formula():
     def saved(s: dict) -> list[float]:
         return [s["median"], s["p10"], s["p90"]]
 
-    assert q([f[3] for f in files]) == saved(rep["overall"]["fallback"]) == [-0.016, -0.335, 0.174]
-    assert q(np.concatenate([f[4] for f in files])) == saved(rep["overall"]["coefficient_points"]) == [0.002, -0.146, 0.082]
+    assert q([f[3] for f in files]) == saved(rep["overall"]["fallback_diameter_only"]) == [-0.016, -0.335, 0.174]  # PHY-010's numbers
+    assert q([f[4] for f in files]) == saved(rep["overall"]["fallback"]) == [0.023, -0.179, 0.167]
+    assert q(np.concatenate([f[5] for f in files])) == saved(rep["overall"]["coefficient_points"]) == [0.002, -0.146, 0.082]
     for name, lo, hi in DIAMETER_CLASSES:
         fs = [f for f in files if lo <= f[0] < hi]
         c = rep["classes"][name]
-        assert (len(fs), round(float(np.median([f[2] for f in fs])), 3), q([f[3] for f in fs]), q(np.concatenate([f[4] for f in fs]))) == (
-            c["files"], c["fm_measured"]["median"], saved(c["fallback"]), saved(c["coefficient_points"])), name
+        assert (len(fs), round(float(np.median([f[2] for f in fs])), 3), q([f[3] for f in fs]), q([f[4] for f in fs]), q(np.concatenate([f[5] for f in fs]))) == (
+            c["files"], c["fm_measured"]["median"], saved(c["fallback_diameter_only"]), saved(c["fallback"]), saved(c["coefficient_points"])), name
     for band, (name, lo, hi) in zip(rep["measured_fm_by_pitch_ratio"], PITCH_RATIO_BANDS, strict=True):
         fs = [f for f in files if f[1] is not None and lo <= f[1] < hi]
-        assert (band["band"], band["files"], band["fm_measured"], band["fallback_median"]) == (
-            name, len(fs), round(float(np.median([f[2] for f in fs])), 3), round(float(np.median([f[3] for f in fs])), 3))
+        assert (band["band"], band["files"], band["fm_measured"], band["fallback_median_diameter_only"], band["fallback_median"]) == (
+            name, len(fs), round(float(np.median([f[2] for f in fs])), 3), round(float(np.median([f[3] for f in fs])), 3), round(float(np.median([f[4] for f in fs])), 3))
 
 
 def test_whole_archive_results_are_pinned():
-    """The PHY-010 results as the saved report states them, held here so that a changed number is a visible change: 264 static
-    files, 262 used and the two the page does not link left out; each diameter class and the whole set (counts, measured FM,
-    the fallback over files, both errors over points); the measured FM by class, the table proposed beside the policy's; the
-    measured FM and fallback error by pitch-ratio band; the catalogue readiness; where every size and blade count came from;
-    and the rank correlation of measured FM with pitch ratio over the files that state a pitch."""
+    """The PHY-010 and PHY-011 results as the saved report states them, held here so that a changed number is a visible change:
+    264 static files, 262 used and the two the page does not link left out; each diameter class, each pitch-ratio class and the
+    whole set (counts, measured FM, both fallbacks over files and over points, the coefficient path over points), the fallback
+    by diameter alone being PHY-010's numbers; the measured FM by class beside the diameter table; the measured FM and both
+    fallback errors by pitch-ratio band; the catalogue readiness; where every size and blade count came from; and the rank
+    correlation of measured FM with pitch ratio over the files that state a pitch."""
     rep = _saved()
     assert rep["files"] == {"static": 264, "used": 262, "excluded": 2} and rep["excluded"] == WHOLE_EXCLUDED
-    assert rep["classes"] == WHOLE_CLASSES and rep["overall"] == WHOLE_OVERALL
+    assert rep["classes"] == WHOLE_CLASSES and rep["overall"] == WHOLE_OVERALL and rep["pitch_classes"] == WHOLE_PITCH_CLASSES
     assert rep["measured_fm_by_class"] == WHOLE_BY_CLASS and rep["measured_fm_by_pitch_ratio"] == WHOLE_BY_PITCH
     assert rep["catalogue"] == WHOLE_CATALOGUE
     sizes = {"name and page agree (inches)": 0, "page millimetres (the name prints them)": 0, "page inches (the name drops the decimal point)": 0,
@@ -519,8 +554,11 @@ def test_saved_report_and_fixtures_are_the_capture(tmp_path, sweep):
         assert (s["ct0"], s["cp0"], s["ct_spread"], s["cp_spread"]) == (round(r["ct0"], 7), round(r["cp0"], 7), round(r["ct_spread"], 4), round(r["cp_spread"], 4))
     rebuilt = sweep.build_report(root, row, *taken, date.fromisoformat(row["fetched_at"][:10]), sweep.verify_against_zip(z, root))
     # the report names the policy it was written under (version, hash); a policy change elsewhere (a new margin) leaves it valid as long as
-    # the values the sweep reads are today's, so those are compared and the name is kept; a change to them fails here and the report is rebuilt
-    used = ("figure_of_merit_by_diameter", "fallback_uncertainty")
+    # the values the sweep reads are today's, so those are compared and the name is kept; a change to them (the diameter table, the pitch
+    # factor every fallback error and the fit's input depend on, the uncertainty) fails here and the report is rebuilt. The compared values
+    # are every value the policy block holds, so a value the sweep comes to read and write there is compared too
+    used = ("figure_of_merit_by_diameter", "figure_of_merit_pitch_factor", "fallback_uncertainty")
+    assert set(rebuilt["policy"]) == {"version", "hash", *used}
     assert {k: rebuilt["policy"][k] for k in used} == {k: rep["policy"][k] for k in used}
     rebuilt["policy"] = {**rebuilt["policy"], "version": rep["policy"]["version"], "hash": rep["policy"]["hash"]}
     assert {k: _digest(v) for k, v in rebuilt.items()} == REPORT_SHA256
@@ -600,85 +638,141 @@ def test_catalogue_readiness_against_the_required_propeller_fields(subset):
     assert r["sourced"] == 0 and r["unsourced_fields"] == {"units_per_pack": 11, "blades": 8}
 
 
-# The subset's report (twelve files, policy version 1), computed once by the code above and kept as the expected result.
+# The subset's report (twelve files, policy version 7), computed once by the code above and kept as the expected result. The
+# fallback by diameter alone is the fallback of policy versions 1 to 6: its numbers are the ones pinned before PHY-011.
 PINNED_COUNTS = {"under 4 in": (3, 3, 53), "4 to 6 in": (3, 2, 49), "6 to 8 in": (2, 2, 32), "8 to 10 in": (2, 2, 30), "10 in and over": (2, 2, 28)}
 PINNED_FM = {"under 4 in": {"median": 0.533, "p10": 0.447, "p90": 0.56}, "4 to 6 in": {"median": 0.572, "p10": 0.506, "p90": 0.59},
              "6 to 8 in": {"median": 0.344, "p10": 0.315, "p90": 0.374}, "8 to 10 in": {"median": 0.587, "p10": 0.576, "p90": 0.598},
              "10 in and over": {"median": 0.733, "p10": 0.719, "p90": 0.748}}
-PINNED_FALLBACK = {"under 4 in": {"n": 3, "median": 0.201, "median_abs": 0.201, "p10": 0.052, "p90": 0.305},
-                   "4 to 6 in": {"n": 3, "median": 0.191, "median_abs": 0.191, "p10": 0.055, "p90": 0.229},
-                   "6 to 8 in": {"n": 2, "median": -0.382, "median_abs": 0.382, "p10": -0.428, "p90": -0.336},
-                   "8 to 10 in": {"n": 2, "median": 0.021, "median_abs": 0.039, "p10": -0.01, "p90": 0.052},
-                   "10 in and over": {"n": 2, "median": 0.159, "median_abs": 0.159, "p10": 0.147, "p90": 0.171}}
-PINNED_COEFFICIENT = {"under 4 in": {"n": 53, "median": -0.008, "median_abs": 0.037, "p10": -0.105, "p90": 0.062},
-                      "4 to 6 in": {"n": 49, "median": -0.014, "median_abs": 0.026, "p10": -0.129, "p90": 0.026},
-                      "6 to 8 in": {"n": 32, "median": -0.009, "median_abs": 0.034, "p10": -0.086, "p90": 0.087},
-                      "8 to 10 in": {"n": 30, "median": 0.0, "median_abs": 0.04, "p10": -0.134, "p90": 0.106},
-                      "10 in and over": {"n": 28, "median": 0.017, "median_abs": 0.053, "p10": -0.192, "p90": 0.067}}
-PINNED_OVERALL_FALLBACK = {"n": 12, "median": 0.102, "median_abs": 0.183, "p10": -0.293, "p90": 0.234}
-PINNED_BY_CLASS = [{"class": "under 4 in", "diameter_in": 3.2, "fm_measured": 0.533, "files": 3, "fm_policy": 0.426, "pitch_ratio": 0.71},
-                   {"class": "4 to 6 in", "diameter_in": 5.0, "fm_measured": 0.572, "files": 3, "fm_policy": 0.48, "pitch_ratio": 0.86},
-                   {"class": "6 to 8 in", "diameter_in": 7.4, "fm_measured": 0.344, "files": 2, "fm_policy": 0.557, "pitch_ratio": 0.81},
-                   {"class": "8 to 10 in", "diameter_in": 8.5, "fm_measured": 0.587, "files": 2, "fm_policy": 0.575, "pitch_ratio": 0.46},
-                   {"class": "10 in and over", "diameter_in": 13.25, "fm_measured": 0.733, "files": 2, "fm_policy": 0.633, "pitch_ratio": 0.54}]
-PINNED_BY_PITCH = [{"band": "under 0.5", "files": 3, "fm_measured": 0.601, "fallback_median": 0.06},
-                   {"band": "0.5 to 0.75", "files": 3, "fm_measured": 0.567, "fallback_median": 0.201},
-                   {"band": "0.75 to 1.0", "files": 5, "fm_measured": 0.49, "fallback_median": 0.021},
-                   {"band": "1.0 and over", "files": 0, "fm_measured": None, "fallback_median": None}]
+PINNED_FALLBACK = {
+    "under 4 in": {"n": 3, "median": 0.014, "median_abs": 0.014, "p10": 0.006, "p90": 0.052},
+    "4 to 6 in": {"n": 3, "median": 0.107, "median_abs": 0.107, "p10": 0.064, "p90": 0.243},
+    "6 to 8 in": {"n": 2, "median": -0.24, "median_abs": 0.24, "p10": -0.254, "p90": -0.226},
+    "8 to 10 in": {"n": 2, "median": 0.012, "median_abs": 0.036, "p10": -0.017, "p90": 0.041},
+    "10 in and over": {"n": 2, "median": 0.139, "median_abs": 0.139, "p10": 0.133, "p90": 0.146}}
+PINNED_FALLBACK_DIAMETER_ONLY = {
+    "under 4 in": {"n": 3, "median": 0.201, "median_abs": 0.201, "p10": 0.052, "p90": 0.305},
+    "4 to 6 in": {"n": 3, "median": 0.191, "median_abs": 0.191, "p10": 0.055, "p90": 0.229},
+    "6 to 8 in": {"n": 2, "median": -0.382, "median_abs": 0.382, "p10": -0.428, "p90": -0.336},
+    "8 to 10 in": {"n": 2, "median": 0.021, "median_abs": 0.039, "p10": -0.01, "p90": 0.052},
+    "10 in and over": {"n": 2, "median": 0.159, "median_abs": 0.159, "p10": 0.147, "p90": 0.171}}
+PINNED_COEFFICIENT = {
+    "under 4 in": {"n": 53, "median": -0.008, "median_abs": 0.037, "p10": -0.105, "p90": 0.062},
+    "4 to 6 in": {"n": 49, "median": -0.014, "median_abs": 0.026, "p10": -0.129, "p90": 0.026},
+    "6 to 8 in": {"n": 32, "median": -0.009, "median_abs": 0.034, "p10": -0.086, "p90": 0.087},
+    "8 to 10 in": {"n": 30, "median": 0.0, "median_abs": 0.04, "p10": -0.134, "p90": 0.106},
+    "10 in and over": {"n": 28, "median": 0.017, "median_abs": 0.053, "p10": -0.192, "p90": 0.067}}
+PINNED_OVERALL_FALLBACK = {"n": 12, "median": 0.051, "median_abs": 0.084, "p10": -0.202, "p90": 0.146}
+PINNED_OVERALL_FALLBACK_DIAMETER_ONLY = {"n": 12, "median": 0.102, "median_abs": 0.183, "p10": -0.293, "p90": 0.234}
+PINNED_BY_CLASS = [{"class": "under 4 in", "diameter_in": 3.2, "fm_measured": 0.533, "files": 3, "fm_by_diameter": 0.426, "pitch_ratio": 0.71},
+                   {"class": "4 to 6 in", "diameter_in": 5.0, "fm_measured": 0.572, "files": 3, "fm_by_diameter": 0.48, "pitch_ratio": 0.86},
+                   {"class": "6 to 8 in", "diameter_in": 7.4, "fm_measured": 0.344, "files": 2, "fm_by_diameter": 0.557, "pitch_ratio": 0.81},
+                   {"class": "8 to 10 in", "diameter_in": 8.5, "fm_measured": 0.587, "files": 2, "fm_by_diameter": 0.575, "pitch_ratio": 0.46},
+                   {"class": "10 in and over", "diameter_in": 13.25, "fm_measured": 0.733, "files": 2, "fm_by_diameter": 0.633, "pitch_ratio": 0.54}]
+PINNED_BY_PITCH = [{"band": "under 0.5", "files": 3, "fm_measured": 0.601, "fallback_median": 0.048, "fallback_median_diameter_only": 0.06},
+                   {"band": "0.5 to 0.75", "files": 3, "fm_measured": 0.567, "fallback_median": 0.061, "fallback_median_diameter_only": 0.201},
+                   {"band": "0.75 to 1.0", "files": 5, "fm_measured": 0.49, "fallback_median": 0.054, "fallback_median_diameter_only": 0.021},
+                   {"band": "1.0 and over", "files": 0, "fm_measured": None, "fallback_median": None, "fallback_median_diameter_only": None}]
+PINNED_PITCH_CLASSES = {"under 0.5": (3, 0.048, 0.06), "0.5 to 0.75": (3, 0.061, 0.201), "0.75 to 1.0": (5, 0.054, 0.021), "1.0 and over": (0, None, None), "no pitch stated": (1, 0.014, 0.014)}
 
-# The whole archive's report (262 static files, policy version 1) as saved on 2026-11-07: the numbers PHY-010 reports.
+# The whole archive's report (262 static files, policy version 7) as saved: the fallback by diameter alone (fallback_diameter_only,
+# fallback_points_diameter_only) holds the numbers PHY-010 reported, the fallback with the pitch factor PHY-011's.
 WHOLE_EXCLUDED = [{"file": "volume-1/data/magf_10x6_static_pg0728.txt", "reason": "not linked from its volume page"},
                   {"file": "volume-1/data/mas_11x6_static_kt0696.txt", "reason": "not linked from its volume page"}]
 WHOLE_CLASSES = {
-    "under 4 in": {"files": 16, "propellers": 14, "points": 309, "diameter_in": [1.85, 3.94], "fm_measured": {"median": 0.478, "p10": 0.401, "p90": 0.565}, "fm_policy": [0.42, 0.448],
-                   "fallback": {"n": 16, "median": 0.139, "median_abs": 0.139, "p10": -0.067, "p90": 0.337},
-                   "fallback_points": {"n": 309, "median": 0.112, "median_abs": 0.153, "p10": -0.187, "p90": 0.35},
+    "under 4 in": {"files": 16, "propellers": 14, "points": 309, "diameter_in": [1.85, 3.94], "fm_measured": {"median": 0.478, "p10": 0.401, "p90": 0.565}, "fm_policy": [0.42, 0.535],
+                   "fallback": {"n": 16, "median": 0.061, "median_abs": 0.102, "p10": -0.093, "p90": 0.249},
+                   "fallback_diameter_only": {"n": 16, "median": 0.139, "median_abs": 0.139, "p10": -0.067, "p90": 0.337},
+                   "fallback_points": {"n": 309, "median": 0.045, "median_abs": 0.123, "p10": -0.208, "p90": 0.277},
+                   "fallback_points_diameter_only": {"n": 309, "median": 0.112, "median_abs": 0.153, "p10": -0.187, "p90": 0.35},
                    "coefficient_points": {"n": 309, "median": 0.008, "median_abs": 0.046, "p10": -0.185, "p90": 0.093}},
-    "4 to 6 in": {"files": 33, "propellers": 31, "points": 533, "diameter_in": [4.0, 5.51], "fm_measured": {"median": 0.49, "p10": 0.381, "p90": 0.591}, "fm_policy": [0.45, 0.498],
-                  "fallback": {"n": 33, "median": 0.021, "median_abs": 0.134, "p10": -0.206, "p90": 0.256},
-                  "fallback_points": {"n": 533, "median": 0.009, "median_abs": 0.154, "p10": -0.285, "p90": 0.257},
+    "4 to 6 in": {"files": 33, "propellers": 31, "points": 533, "diameter_in": [4.0, 5.51], "fm_measured": {"median": 0.49, "p10": 0.381, "p90": 0.591}, "fm_policy": [0.385, 0.554],
+                  "fallback": {"n": 33, "median": -0.017, "median_abs": 0.107, "p10": -0.219, "p90": 0.15},
+                  "fallback_diameter_only": {"n": 33, "median": 0.021, "median_abs": 0.134, "p10": -0.206, "p90": 0.256},
+                  "fallback_points": {"n": 533, "median": -0.012, "median_abs": 0.119, "p10": -0.261, "p90": 0.155},
+                  "fallback_points_diameter_only": {"n": 533, "median": 0.009, "median_abs": 0.154, "p10": -0.285, "p90": 0.257},
                   "coefficient_points": {"n": 533, "median": 0.003, "median_abs": 0.044, "p10": -0.158, "p90": 0.084}},
-    "6 to 8 in": {"files": 6, "propellers": 6, "points": 96, "diameter_in": [7.0, 7.8], "fm_measured": {"median": 0.345, "p10": 0.266, "p90": 0.422}, "fm_policy": [0.55, 0.563],
-                  "fallback": {"n": 6, "median": -0.384, "median_abs": 0.384, "p10": -0.517, "p90": -0.241},
-                  "fallback_points": {"n": 96, "median": -0.403, "median_abs": 0.403, "p10": -0.591, "p90": -0.168},
+    "6 to 8 in": {"files": 6, "propellers": 6, "points": 96, "diameter_in": [7.0, 7.8], "fm_measured": {"median": 0.345, "p10": 0.266, "p90": 0.422}, "fm_policy": [0.237, 0.564],
+                  "fallback": {"n": 6, "median": -0.185, "median_abs": 0.206, "p10": -0.24, "p90": 0.175},
+                  "fallback_diameter_only": {"n": 6, "median": -0.384, "median_abs": 0.384, "p10": -0.517, "p90": -0.241},
+                  "fallback_points": {"n": 96, "median": -0.176, "median_abs": 0.228, "p10": -0.276, "p90": 0.369},
+                  "fallback_points_diameter_only": {"n": 96, "median": -0.403, "median_abs": 0.403, "p10": -0.591, "p90": -0.168},
                   "coefficient_points": {"n": 96, "median": -0.009, "median_abs": 0.049, "p10": -0.109, "p90": 0.109}},
-    "8 to 10 in": {"files": 80, "propellers": 78, "points": 1334, "diameter_in": [8.0, 9.0], "fm_measured": {"median": 0.545, "p10": 0.353, "p90": 0.63}, "fm_policy": [0.567, 0.583],
-                   "fallback": {"n": 80, "median": -0.061, "median_abs": 0.103, "p10": -0.39, "p90": 0.092},
-                   "fallback_points": {"n": 1334, "median": -0.086, "median_abs": 0.12, "p10": -0.398, "p90": 0.087},
+    "8 to 10 in": {"files": 80, "propellers": 78, "points": 1334, "diameter_in": [8.0, 9.0], "fm_measured": {"median": 0.545, "p10": 0.353, "p90": 0.63}, "fm_policy": [0.244, 0.597],
+                   "fallback": {"n": 80, "median": -0.009, "median_abs": 0.098, "p10": -0.176, "p90": 0.142},
+                   "fallback_diameter_only": {"n": 80, "median": -0.061, "median_abs": 0.103, "p10": -0.39, "p90": 0.092},
+                   "fallback_points": {"n": 1334, "median": -0.016, "median_abs": 0.106, "p10": -0.24, "p90": 0.167},
+                   "fallback_points_diameter_only": {"n": 1334, "median": -0.086, "median_abs": 0.12, "p10": -0.398, "p90": 0.087},
                    "coefficient_points": {"n": 1334, "median": -0.001, "median_abs": 0.042, "p10": -0.121, "p90": 0.079}},
-    "10 in and over": {"files": 127, "propellers": 127, "points": 1873, "diameter_in": [10.0, 21.0], "fm_measured": {"median": 0.613, "p10": 0.433, "p90": 0.737},
-                       "fm_policy": [0.6, 0.7], "fallback": {"n": 127, "median": 0.01, "median_abs": 0.125, "p10": -0.303, "p90": 0.167},
-                       "fallback_points": {"n": 1873, "median": -0.014, "median_abs": 0.128, "p10": -0.358, "p90": 0.172},
+    "10 in and over": {"files": 127, "propellers": 127, "points": 1873, "diameter_in": [10.0, 21.0], "fm_measured": {"median": 0.613, "p10": 0.433, "p90": 0.737}, "fm_policy": [0.258, 0.708],
+                       "fallback": {"n": 127, "median": 0.059, "median_abs": 0.121, "p10": -0.151, "p90": 0.17},
+                       "fallback_diameter_only": {"n": 127, "median": 0.01, "median_abs": 0.125, "p10": -0.303, "p90": 0.167},
+                       "fallback_points": {"n": 1873, "median": 0.023, "median_abs": 0.124, "p10": -0.226, "p90": 0.198},
+                       "fallback_points_diameter_only": {"n": 1873, "median": -0.014, "median_abs": 0.128, "p10": -0.358, "p90": 0.172},
                        "coefficient_points": {"n": 1873, "median": 0.003, "median_abs": 0.039, "p10": -0.164, "p90": 0.078}}}
-WHOLE_OVERALL = {"files": 262, "propellers": 256, "points": 4145, "diameter_in": [1.85, 21.0], "fm_measured": {"median": 0.562, "p10": 0.379, "p90": 0.704}, "fm_policy": [0.42, 0.7],
-                 "fallback": {"n": 262, "median": -0.016, "median_abs": 0.127, "p10": -0.335, "p90": 0.174},
-                 "fallback_points": {"n": 4145, "median": -0.034, "median_abs": 0.134, "p10": -0.376, "p90": 0.179},
+WHOLE_PITCH_CLASSES = {
+    "under 0.5": {"files": 45, "propellers": 43, "points": 756, "diameter_in": [2.24, 18.0], "fm_measured": {"median": 0.569, "p10": 0.429, "p90": 0.713}, "fm_policy": [0.428, 0.679],
+                  "fallback": {"n": 45, "median": -0.009, "median_abs": 0.099, "p10": -0.136, "p90": 0.137},
+                  "fallback_diameter_only": {"n": 45, "median": 0.001, "median_abs": 0.092, "p10": -0.132, "p90": 0.144},
+                  "fallback_points": {"n": 756, "median": -0.007, "median_abs": 0.112, "p10": -0.256, "p90": 0.167},
+                  "fallback_points_diameter_only": {"n": 756, "median": 0.0, "median_abs": 0.112, "p10": -0.25, "p90": 0.174},
+                  "coefficient_points": {"n": 756, "median": 0.003, "median_abs": 0.063, "p10": -0.188, "p90": 0.099}},
+    "0.5 to 0.75": {"files": 119, "propellers": 117, "points": 1828, "diameter_in": [3.0, 21.0], "fm_measured": {"median": 0.607, "p10": 0.481, "p90": 0.731}, "fm_policy": [0.529, 0.708],
+                    "fallback": {"n": 119, "median": 0.043, "median_abs": 0.098, "p10": -0.165, "p90": 0.152},
+                    "fallback_diameter_only": {"n": 119, "median": 0.035, "median_abs": 0.116, "p10": -0.17, "p90": 0.193},
+                    "fallback_points": {"n": 1828, "median": 0.018, "median_abs": 0.104, "p10": -0.23, "p90": 0.165},
+                    "fallback_points_diameter_only": {"n": 1828, "median": 0.018, "median_abs": 0.11, "p10": -0.243, "p90": 0.206},
+                    "coefficient_points": {"n": 1828, "median": 0.003, "median_abs": 0.04, "p10": -0.146, "p90": 0.078}},
+    "0.75 to 1.0": {"files": 69, "propellers": 67, "points": 1077, "diameter_in": [3.94, 16.0], "fm_measured": {"median": 0.49, "p10": 0.342, "p90": 0.609}, "fm_policy": [0.32, 0.584],
+                    "fallback": {"n": 69, "median": 0.03, "median_abs": 0.159, "p10": -0.205, "p90": 0.232},
+                    "fallback_diameter_only": {"n": 69, "median": -0.128, "median_abs": 0.175, "p10": -0.394, "p90": 0.102},
+                    "fallback_points": {"n": 1077, "median": -0.006, "median_abs": 0.153, "p10": -0.236, "p90": 0.236},
+                    "fallback_points_diameter_only": {"n": 1077, "median": -0.137, "median_abs": 0.175, "p10": -0.417, "p90": 0.109},
+                    "coefficient_points": {"n": 1077, "median": 0.001, "median_abs": 0.031, "p10": -0.108, "p90": 0.06}},
+    "1.0 and over": {"files": 15, "propellers": 15, "points": 232, "diameter_in": [3.0, 12.0], "fm_measured": {"median": 0.285, "p10": 0.226, "p90": 0.409}, "fm_policy": [0.237, 0.428],
+                     "fallback": {"n": 15, "median": -0.045, "median_abs": 0.091, "p10": -0.101, "p90": 0.186},
+                     "fallback_diameter_only": {"n": 15, "median": -0.509, "median_abs": 0.509, "p10": -0.594, "p90": -0.155},
+                     "fallback_points": {"n": 232, "median": -0.019, "median_abs": 0.09, "p10": -0.15, "p90": 0.264},
+                     "fallback_points_diameter_only": {"n": 232, "median": -0.509, "median_abs": 0.509, "p10": -0.608, "p90": -0.036},
+                     "coefficient_points": {"n": 232, "median": -0.002, "median_abs": 0.037, "p10": -0.09, "p90": 0.078}},
+    "no pitch stated": {"files": 14, "propellers": 14, "points": 252, "diameter_in": [1.85, 9.0], "fm_measured": {"median": 0.469, "p10": 0.365, "p90": 0.555}, "fm_policy": [0.42, 0.583],
+                        "fallback": {"n": 14, "median": -0.028, "median_abs": 0.107, "p10": -0.278, "p90": 0.222},
+                        "fallback_diameter_only": {"n": 14, "median": -0.028, "median_abs": 0.107, "p10": -0.278, "p90": 0.222},
+                        "fallback_points": {"n": 252, "median": -0.038, "median_abs": 0.146, "p10": -0.368, "p90": 0.238},
+                        "fallback_points_diameter_only": {"n": 252, "median": -0.038, "median_abs": 0.146, "p10": -0.368, "p90": 0.238},
+                        "coefficient_points": {"n": 252, "median": 0.008, "median_abs": 0.052, "p10": -0.204, "p90": 0.096}}}
+WHOLE_OVERALL = {"files": 262, "propellers": 256, "points": 4145, "diameter_in": [1.85, 21.0], "fm_measured": {"median": 0.562, "p10": 0.379, "p90": 0.704}, "fm_policy": [0.237, 0.708],
+                 "fallback": {"n": 262, "median": 0.023, "median_abs": 0.114, "p10": -0.179, "p90": 0.167},
+                 "fallback_diameter_only": {"n": 262, "median": -0.016, "median_abs": 0.127, "p10": -0.335, "p90": 0.174},
+                 "fallback_points": {"n": 4145, "median": 0.003, "median_abs": 0.12, "p10": -0.241, "p90": 0.191},
+                 "fallback_points_diameter_only": {"n": 4145, "median": -0.034, "median_abs": 0.134, "p10": -0.376, "p90": 0.179},
                  "coefficient_points": {"n": 4145, "median": 0.002, "median_abs": 0.042, "p10": -0.146, "p90": 0.082}}
-WHOLE_BY_CLASS = [{"class": "under 4 in", "diameter_in": 2.5, "fm_measured": 0.478, "files": 16, "fm_policy": 0.42, "pitch_ratio": 0.53},
-                  {"class": "4 to 6 in", "diameter_in": 5.0, "fm_measured": 0.49, "files": 33, "fm_policy": 0.48, "pitch_ratio": 0.75},
-                  {"class": "6 to 8 in", "diameter_in": 7.2, "fm_measured": 0.345, "files": 6, "fm_policy": 0.553, "pitch_ratio": 0.88},
-                  {"class": "8 to 10 in", "diameter_in": 9.0, "fm_measured": 0.545, "files": 80, "fm_policy": 0.583, "pitch_ratio": 0.67},
-                  {"class": "10 in and over", "diameter_in": 11.0, "fm_measured": 0.613, "files": 127, "fm_policy": 0.61, "pitch_ratio": 0.64}]
-WHOLE_BY_PITCH = [{"band": "under 0.5", "files": 45, "fm_measured": 0.569, "fallback_median": 0.001},
-                  {"band": "0.5 to 0.75", "files": 119, "fm_measured": 0.607, "fallback_median": 0.035},
-                  {"band": "0.75 to 1.0", "files": 69, "fm_measured": 0.49, "fallback_median": -0.128},
-                  {"band": "1.0 and over", "files": 15, "fm_measured": 0.285, "fallback_median": -0.509}]
-WHOLE_CATALOGUE = {"required": ["diameter_in", "pitch_in", "blades"], "records": 262, "stating": {"diameter_in": 262, "pitch_in": 248, "blades": 33}, "stating_all_required": 29,
-                   "schema_refuses": {"pitch_in": 14}, "parsed": 248, "sourced": 0, "unsourced_fields": {"blades": 219, "units_per_pack": 248}}
+WHOLE_BY_CLASS = [{"class": "under 4 in", "diameter_in": 2.5, "fm_measured": 0.478, "files": 16, "fm_by_diameter": 0.42, "pitch_ratio": 0.53},
+                  {"class": "4 to 6 in", "diameter_in": 5.0, "fm_measured": 0.49, "files": 33, "fm_by_diameter": 0.48, "pitch_ratio": 0.75},
+                  {"class": "6 to 8 in", "diameter_in": 7.2, "fm_measured": 0.345, "files": 6, "fm_by_diameter": 0.553, "pitch_ratio": 0.88},
+                  {"class": "8 to 10 in", "diameter_in": 9.0, "fm_measured": 0.545, "files": 80, "fm_by_diameter": 0.583, "pitch_ratio": 0.67},
+                  {"class": "10 in and over", "diameter_in": 11.0, "fm_measured": 0.613, "files": 127, "fm_by_diameter": 0.61, "pitch_ratio": 0.64}]
+WHOLE_BY_PITCH = [{"band": "under 0.5", "files": 45, "fm_measured": 0.569, "fallback_median": -0.009, "fallback_median_diameter_only": 0.001},
+                  {"band": "0.5 to 0.75", "files": 119, "fm_measured": 0.607, "fallback_median": 0.043, "fallback_median_diameter_only": 0.035},
+                  {"band": "0.75 to 1.0", "files": 69, "fm_measured": 0.49, "fallback_median": 0.03, "fallback_median_diameter_only": -0.128},
+                  {"band": "1.0 and over", "files": 15, "fm_measured": 0.285, "fallback_median": -0.045, "fallback_median_diameter_only": -0.509}]
+WHOLE_CATALOGUE = {"required": ["diameter_in", "pitch_in", "blades"], "records": 262, "stating": {"diameter_in": 262, "pitch_in": 248, "blades": 33}, "stating_all_required": 29, "schema_refuses": {"pitch_in": 14}, "parsed": 248, "sourced": 0, "unsourced_fields": {"blades": 219, "units_per_pack": 248}}
 # Every value of the saved report: the sha256 of each top-level block as compact JSON in the report's key order (_digest), taken
 # from the report scripts/uiuc_sweep.py builds byte for byte from the capture of 2026-11-07 (sha256 ARCHIVE_SHA256).
 REPORT_SHA256 = {
-    "item": "dcdaad618758406c620dd47ba7c403a9cf3dc856d75eb2a4ccaba90f55cfa824",
+    "item": "57a9ad426bab73a09337d3f93c5013a7151937c60c62f64af9c23b87324b9d70",
     "run_at": "f528027a3840eeb8e5a67bd8b2f9d8b99c9e6bd4a435112b045cef46a5b252b5",
     "source": "8177d15ea59b9a846c85e06f63ac43e5d52277d40e2a59162d20b0ed6fea3110",
-    "method": "3f6fc79e25453177ed2146995ace49d1230d57f63bd7886187b946031e476b4a",
-    "policy": "fcc40ef4875fb1560f328a541232bd0bff2cfe8d3db61edbe2bbc6176befa194",
+    "method": "1f1ded30f869c28591015e57f678d41526a92abbb03927049acc6c5acbab2f9c",
+    "policy": "c481c6317928a7edd078f1ea92405e28e9368647bcc80cbfcd1d5999da57baa0",
     "files": "0004873c36fa08d5b45c7ff125a5a8b0e4b2daff20b09cb6e0546eaf5d2f41cc",
-    "classes": "8434132abc27be9d468ee8b6f5b6b3c4d7123dcf3c96c69bfe3d870e604789de",
-    "overall": "717c0bffbd14032e8e8b284040bb5ef97f0a155501e318a316a822785d717922",
-    "measured_fm_by_class": "472269d18f23a5b71227e98378d8801c1652dd1c5a8e6433447fb6ff7e6c8436",
-    "measured_fm_by_pitch_ratio": "8464deeaaa0df56a6e8bc42000e298692e2d9d63b887acd69609deb05cd3628e",
+    "classes": "6922e15710e72d1f37924d7cd19917688d8c35dd79aeb02fcc70f61629f87fd7",
+    "pitch_classes": "94e6f8e98d51b4b4ada34095f1608aae08a286602896243458c481ec71f9df09",
+    "overall": "aaab77c6c7f15d9f950ee746f87f815b47cc2e659e64ce4315e08141dd9ea9ea",
+    "measured_fm_by_class": "b17afe5ef08bed9bfc56022b1132251fed65e7ef17f259664a6fee7e8a533c1b",
+    "measured_fm_by_pitch_ratio": "156a5c7543133ccefb2a312072432f6e2f9ef781ca5afe47e920bafdbda6c1ca",
+    "pitch_factor_fit": "49afe597167cb16673156dda1b18f3103569c8614cdb7fd1e9171ace161d9157",
     "catalogue": "d301ebed312f57965b9bc500d8bf875e00853d8ece920b9031d82bc1c0297826",
-    "records": "130e004477c08a0fe834df4a9ab16306ace37bf575ca7789c1a48a6ad869252c",
+    "records": "17a23672fb7b4ee7c5242eceb15d83e0e3cd11d65887fcf672174b2fe7af7665",
     "excluded": "3832b55dd3165749b352831f2aea1afb7e67fc539fa26e1fbf2a66c70831612c",
 }

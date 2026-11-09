@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "changelog": [
     {
       "version": 2,
@@ -30,6 +30,12 @@
       "date": "2026-11-08",
       "who": "Claude Code (owner-directed round)",
       "change": "PHY-014 link range: link_fade_margin_db (20 dB, conservative and standard 20, minimal 10, user-adjustable from 0 dB with no ceiling), the fade margin every radio link keeps at the mission's farthest point, from Campbell Scientific application note 3RF-F; an override limit side may be null, open on that side"
+    },
+    {
+      "version": 7,
+      "date": "2026-11-08",
+      "who": "Claude Code (owner-directed round)",
+      "change": "PHY-011: figure_of_merit_pitch_factor, the fallback figure of merit's factor by diameter and pitch ratio on figure_of_merit_by_diameter, fitted on the UIUC Propeller Database (UIUC-propDB.zip retrieved 2026-11-07, the 248 static files that state a pitch): rows at 3 and 7 in chosen by leave-one-brand-out cross-validation; 3 in: 1.02, 1.28, 1.26, 1.02 at pitch ratio 0.4, 0.6, 0.8, 1.0; 7 in: 1.00, 1.03, 0.84, 0.54, 0.43 at 0.4, 0.6, 0.8, 1.0, 1.2"
     }
   ],
   "thrust_derate": 0.7,
@@ -253,6 +259,53 @@
     [
       30.0,
       0.72
+    ]
+  ],
+  "figure_of_merit_pitch_factor": [
+    [
+      3.0,
+      0.4,
+      1.02
+    ],
+    [
+      3.0,
+      0.6,
+      1.28
+    ],
+    [
+      3.0,
+      0.8,
+      1.26
+    ],
+    [
+      3.0,
+      1.0,
+      1.02
+    ],
+    [
+      7.0,
+      0.4,
+      1.0
+    ],
+    [
+      7.0,
+      0.6,
+      1.03
+    ],
+    [
+      7.0,
+      0.8,
+      0.84
+    ],
+    [
+      7.0,
+      1.0,
+      0.54
+    ],
+    [
+      7.0,
+      1.2,
+      0.43
     ]
   ],
   "electrical_efficiency_fallback": 0.78,

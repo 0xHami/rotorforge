@@ -160,7 +160,8 @@ def test_the_fade_margin_is_a_user_adjustable_policy_value_from_the_saved_note()
     with pytest.raises(ValueError, match=re.escape("'link_fade_margin_db'=-1.0 is below the allowed minimum 0.0")):
         p.with_overrides({"link_fade_margin_db": -1})
     saved = Policy.load(Path(__file__).parents[1] / "catalog_data" / "policy" / "default.json")
-    assert saved.link_fade_margin_db == 20.0 and saved.changelog[-1]["change"].startswith("PHY-014")
+    # PHY-014's changelog entry, version 6, found by what it says: a later change (PHY-011, version 7) is listed after it
+    assert saved.link_fade_margin_db == 20.0 and [e["version"] for e in saved.changelog if e["change"].startswith("PHY-014")] == [6]
     assert saved.override_limits["link_fade_margin_db"] == [0.0, None]
     # a two-sided limit still refuses on both sides, with the range in the message
     with pytest.raises(ValueError, match=re.escape("outside the allowed range 1.15-5.0")):

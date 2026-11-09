@@ -10,7 +10,7 @@ import json
 import math
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class Policy(BaseModel):
@@ -96,7 +96,22 @@ class Policy(BaseModel):
     # --- physics fallbacks (used only when the catalogue lacks the real figure) ------
     figure_of_merit_by_diameter: list[list[float]] = Field(
         default_factory=lambda: [[3.0, 0.42], [5.0, 0.48], [7.0, 0.55], [10.0, 0.60], [15.0, 0.65], [21.0, 0.70], [30.0, 0.72]],
-        description="Rotor figure of merit vs propeller diameter (inches) when no CT/CP data exists. Small props are poor at hover.",
+        description="Rotor figure of merit vs propeller diameter (inches) when no CT/CP data exists, times figure_of_merit_pitch_factor when the propeller states its pitch. Small props are poor at hover.",
+    )
+    figure_of_merit_pitch_factor: list[list[float]] = Field(
+        default_factory=lambda: [[3.0, 0.4, 1.02], [3.0, 0.6, 1.28], [3.0, 0.8, 1.26], [3.0, 1.0, 1.02],
+                                 [7.0, 0.4, 1.0], [7.0, 0.6, 1.03], [7.0, 0.8, 0.84], [7.0, 1.0, 0.54], [7.0, 1.2, 0.43]],
+        description="Factor on figure_of_merit_by_diameter by diameter and pitch over diameter, entries [diameter in, pitch ratio, factor]: each diameter's row is "
+                    "interpolated in pitch ratio and held at its ends, and the rows are interpolated in diameter and held beyond the first and the last; a propeller "
+                    "that states no pitch uses the diameter table alone. Fitted on the UIUC Propeller Database (Brandt, Deters, Ananda, Dantsker and Selig; "
+                    "UIUC-propDB.zip retrieved 2026-11-07, catalog_data/reports/validation_uiuc_2026-11-07.json, prop_validation.fit_pitch_factor): the 248 static "
+                    "files that state a pitch, 2.24 to 21 in, 17 brands. Rows at 3 and 7 in, nodes of the diameter table, are the set of its nodes from 3 to 21 in "
+                    "that best predicts each brand's files from the other brands' files (leave-one-brand-out); a node every 0.2 of pitch ratio where files of at "
+                    "least two brands reach it; values by least squares on the log of measured over fallback figure of merit, each above zero, to two decimals. Propellers of 3 to "
+                    "5 in hold their figure of merit to pitch ratio 0.8; from 7 in up it falls from 0.6, as high-pitch blades stall at static thrust. The files' points "
+                    "run at blade tip speeds of 8 to 148 m/s, those of 4 to 6 in at 8 to 84 m/s; the miniquadtestbench's 4 to 6 in propellers, run at 80 to 243 m/s "
+                    "(SCR-038), show no fall from pitch ratio 0.8 to 1.0 at 5 in, and there the fallback with the factor errs on the pessimistic side. The 7 in row "
+                    "is 1.00 at pitch ratio 0.4 and below, so the 24 to 30 in values the manufacturer tables check (PHY-002, pitch ratio 0.32 to 0.33) stay as they are.",
     )
     electrical_efficiency_fallback: float = Field(0.78, description="Motor + ESC efficiency at hover when Rm/Io are unknown (hover is low-load, where motors are least efficient).")
     fallback_uncertainty: float = Field(0.20, description="Relative 1-sigma uncertainty attached to any fallback figure.")
@@ -231,6 +246,19 @@ class Policy(BaseModel):
                                  "link_fade_margin_db": [0.0, None]}),
         description="Allowed range [min, max] for each user override; null leaves that side open (a margin with a floor and no ceiling). A thrust-to-weight floor below 1.15 cannot hover with any authority, so it is refused.",
     )
+
+    @field_validator("figure_of_merit_pitch_factor")
+    @classmethod
+    def _pitch_factor_entries(cls, v: list[list[float]]) -> list[list[float]]:
+        """Each entry is [diameter in, pitch ratio, factor], all three above zero, one factor per diameter and pitch ratio."""
+        seen: set[tuple[float, float]] = set()
+        for e in v:
+            if len(e) != 3 or not all(x > 0 for x in e):
+                raise ValueError(f"figure_of_merit_pitch_factor entry {e} is not [diameter in, pitch ratio, factor] with all three above zero")
+            if (e[0], e[1]) in seen:
+                raise ValueError(f"figure_of_merit_pitch_factor gives {e[0]:g} in at pitch ratio {e[1]:g} twice")
+            seen.add((e[0], e[1]))
+        return v
 
     def margin_keys(self) -> list[str]:
         return list(self.margin_profiles["conservative"].keys())

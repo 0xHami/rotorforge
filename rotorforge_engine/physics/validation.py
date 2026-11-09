@@ -4,8 +4,10 @@ For every point of a table at or above a throttle threshold, two paths predict t
 residual is (predicted − published) / published. Positive means the model is pessimistic (predicts more power than the motor
 really needed).
 
-- fallback: momentum theory with the policy's figure of merit by diameter and the fallback electrical efficiency, what the engine
-  uses when a part has no table and no coefficients;
+- fallback: momentum theory with the policy's fallback figure of merit (`propeller.fallback_fm`, the lookup `assembly` uses: the
+  diameter table times the factor by diameter and pitch ratio when the table states its propeller's pitch, the diameter table
+  alone when it does not) and the fallback electrical efficiency, what the engine uses when a part has no table and no
+  coefficients;
 - coefficient path: what the engine runs on a motor whose table it holds but cannot match at the asked voltage
   (`assembly._build_rotor_unit`): ct0 and cp0 calibrated from the table's own points by `propeller.calibrate_from_table` (RPM
   and thrust give ct0; with no Rm or Io the electrical power times the policy's fallback efficiency gives cp0, and the same
@@ -30,7 +32,7 @@ import numpy as np
 from ..policy import Policy
 from ..schema.components import ThrustPoint, ThrustTable
 from .motor import MotorModel
-from .propeller import PropModel, calibrate_from_table
+from .propeller import PropModel, calibrate_from_table, fallback_fm
 from .rotor import G, RotorUnit
 
 # Reporting bins for the residuals (PHY-010, SCR-038), lower bound inclusive, upper bound exclusive: diameter in inches. Not
@@ -55,9 +57,9 @@ class PointResidual:
 
 
 def fm_for(policy: Policy, d_in: float) -> float:
-    xs = [p[0] for p in policy.figure_of_merit_by_diameter]
-    ys = [p[1] for p in policy.figure_of_merit_by_diameter]
-    return float(np.interp(d_in, xs, ys))
+    """The policy's figure of merit at this diameter from the diameter table alone (`figure_of_merit_by_diameter`), without
+    the pitch factor: the fallback for a propeller that states no pitch."""
+    return fallback_fm(policy, d_in, None).by_diameter
 
 
 def diameter_class(d_in: float, classes: Sequence[tuple[str, float, float]] = DIAMETER_CLASSES) -> str:
@@ -93,11 +95,13 @@ def _residuals(t: dict, ru: RotorUnit, mm: MotorModel, rho: float, min_throttle_
 
 
 def fallback_residuals(table: ThrustTable | dict, policy: Policy, rho: float = 1.225, min_throttle_pct: float = 40.0) -> list[PointResidual]:
-    """Residuals of the fallback power model against one published table (no KV, no Rm, no coefficients used)."""
+    """Residuals of the fallback power model against one published table (no KV, no Rm, no coefficients used). The figure
+    of merit takes the table's stated pitch; a table that states none gets the diameter table alone (`fallback_fm`)."""
     t = _as_dict(table)
     d = t["prop_diameter_in"]
-    pitch, blades = t.get("prop_pitch_in") or d * 0.5, t.get("prop_blades") or 2  # a missing pitch defaults to half the diameter
-    pm = PropModel(d, pitch, blades, fm_fallback=fm_for(policy, d))
+    fm = fallback_fm(policy, d, t.get("prop_pitch_in"))
+    pitch, blades = t.get("prop_pitch_in") or d * 0.5, t.get("prop_blades") or 2  # rpm estimate only: a missing pitch defaults to half the diameter
+    pm = PropModel(d, pitch, blades, fm_fallback=fm.value, fm_fallback_from=fm.note)
     mm = MotorModel(kv=1000.0, electrical_efficiency_fallback=policy.electrical_efficiency_fallback)  # KV is irrelevant on the fallback path
     ru = RotorUnit(mm, pm, fallback_uncertainty=policy.fallback_uncertainty)
     return _residuals(t, ru, mm, rho, min_throttle_pct)
@@ -116,7 +120,9 @@ def coefficient_residuals(table: ThrustTable | dict, policy: Policy, rho: float 
     if not ct0 or not cp0:
         return []
     d = t["prop_diameter_in"]
-    pm = PropModel(d, t.get("prop_pitch_in") or d * 0.5, t.get("prop_blades") or 2, ct0=ct0, cp0=cp0, fm_fallback=fm_for(policy, d), source="calibrated")
+    fm = fallback_fm(policy, d, t.get("prop_pitch_in"))  # as `assembly._build_rotor_unit` builds it; not read, cp0 being set
+    pm = PropModel(d, t.get("prop_pitch_in") or d * 0.5, t.get("prop_blades") or 2, ct0=ct0, cp0=cp0, fm_fallback=fm.value, fm_fallback_from=fm.note,
+                   source="calibrated")
     mm = MotorModel(kv=1000.0, electrical_efficiency_fallback=policy.electrical_efficiency_fallback)  # with ct0 the RPM comes from the coefficient, not KV
     ru = RotorUnit(mm, pm, fallback_uncertainty=policy.fallback_uncertainty)
     return _residuals(t, ru, mm, rho, min_throttle_pct)
@@ -138,9 +144,11 @@ def summarise(residuals: list[PointResidual]) -> dict:
 def residual_report(tables: Sequence[Case], policy: Policy, rho: float = 1.225, classes: Sequence[tuple[str, float, float]] = DIAMETER_CLASSES) -> dict:
     """Per-table, per-size-class and overall summaries of both paths for a list of (label, table) or (label, table, rho), a third
     item being the table's own air density (None: `rho`). `tables` maps each label to the fallback's summary with `coefficient`
-    (the coefficient path's), `rho`, `class`, `diameter_in` and `points` (every point the table prints); `overall` is the
-    fallback over every point, `coefficient` the coefficient path's; `classes` gives, per diameter class, the tables, their
-    printed points and both summaries (n counts the points at or above the threshold with a power)."""
+    (the coefficient path's), `rho`, `class`, `diameter_in`, `points` (every point the table prints), `fm_fallback` (the figure
+    of merit the fallback used, `fallback_fm`) and `pitch_factor` (the factor in it; None when the table states no pitch), both
+    to four decimals; `overall` is the fallback over every point, `coefficient` the coefficient path's; `classes` gives, per
+    diameter class, the tables, their printed points and both summaries (n counts the points at or above the threshold with a
+    power)."""
     per: dict[str, dict] = {}
     fb_all: list[PointResidual] = []
     co_all: list[PointResidual] = []
@@ -153,7 +161,9 @@ def residual_report(tables: Sequence[Case], policy: Policy, rho: float = 1.225, 
         fb = fallback_residuals(t, policy, r)
         co = coefficient_residuals(t, policy, r)
         cls = diameter_class(t["prop_diameter_in"], classes)
-        per[label] = {**summarise(fb), "coefficient": summarise(co), "rho": r, "class": cls, "diameter_in": t["prop_diameter_in"], "points": len(t["points"])}
+        fm = fallback_fm(policy, t["prop_diameter_in"], t.get("prop_pitch_in"))
+        per[label] = {**summarise(fb), "coefficient": summarise(co), "rho": r, "class": cls, "diameter_in": t["prop_diameter_in"], "points": len(t["points"]),
+                      "fm_fallback": round(fm.value, 4), "pitch_factor": None if fm.pitch_factor is None else round(fm.pitch_factor, 4)}
         g = groups[cls]
         g["tables"] += 1
         g["points"] += len(t["points"])
@@ -164,4 +174,4 @@ def residual_report(tables: Sequence[Case], policy: Policy, rho: float = 1.225, 
     by_class = {name: {"tables": g["tables"], "points": g["points"], "fallback": summarise(g["fallback"]), "coefficient": summarise(g["coefficient"])}
                 for name, g in groups.items()}
     return {"tables": per, "overall": summarise(fb_all), "coefficient": summarise(co_all), "classes": by_class,
-            "fm_table": policy.figure_of_merit_by_diameter, "eta_fallback": policy.electrical_efficiency_fallback}
+            "fm_table": policy.figure_of_merit_by_diameter, "pitch_factor": policy.figure_of_merit_pitch_factor, "eta_fallback": policy.electrical_efficiency_fallback}

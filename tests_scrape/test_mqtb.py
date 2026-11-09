@@ -467,10 +467,15 @@ def _phy002_tables() -> list[tuple[str, dict]]:
 def test_the_validation_join_reads_the_saved_tables_and_pins_the_residuals_by_size_class():
     """The 31 saved tables join the PHY-002 report beside KDE's and T-Motor's 19, each at the air density its page states (29-30 inHg and
     70-74 F: 1.178 kg/m^3 at the middle; the manufacturers state none, 1.225). At 40 % throttle and above (the 50, 75 and 100 % rows):
-    4 to 6 in, 24 tables of 120 points, 72 compared: the fallback +26.1 % (p10 +5.2 %, p90 +42.9 %), the coefficient path calibrated from
-    each table +13.0 %; 6 to 8 in, 7 tables of 35 points, 21 compared: +21.9 % and +11.3 %; 10 in and over unchanged, +6.3 % and +0.6 %.
-    No saved page has a propeller under 4 in or over 6 in: the under 4 in class is empty and 6 to 8 in holds 6.0 in tables only, so 3
-    and 7 inch stay unmeasured until a results page at each size is saved."""
+    4 to 6 in, 24 tables of 120 points, 72 compared: the fallback +32.6 % (p10 +8.3 %, p90 +60.0 %), the coefficient path calibrated from
+    each table +13.0 %; 6 to 8 in, 7 tables of 35 points, 21 compared: +23.5 % and +11.3 %; 10 in and over unchanged, +6.3 % and +0.6 %.
+    The fallback's figure of merit takes each propeller's pitch from its name (PHY-011: the diameter table times the pitch factor, which
+    the UIUC files fitted at tip speeds up to 84 m/s at 4 to 6 in, where these points run at 80 to 243 m/s): at the bench's pitch ratios,
+    0.667 to 1.125 (median 0.9, factor 0.779 to 1.069, median 0.915), it lowers the figure of merit of most tables and the fallback asks
+    for more power, on the pessimistic side; by the diameter table alone the classes were +26.1 % (p10 +5.2 %, p90 +42.9 %) and +21.9 %, the overall
+    +10.3 % and the bench alone +25.0 % (tests/test_fm_pitch.py pins both). The coefficient path does not read the fallback and is
+    unchanged. No saved page has a propeller under 4 in or over 6 in: the under 4 in class is empty and 6 to 8 in holds 6.0 in tables
+    only, so 3 and 7 inch stay unmeasured until a results page at each size is saved."""
     cases = [c for uid in PAGES for c in validation_cases(results_html(uid))]
     assert len(cases) == 31 and len({rho for _, _, rho in cases}) == 1 and cases[0][2] == pytest.approx(1.17823, abs=1e-5)
     assert page_air_density(results_page(results_html(95))) == pytest.approx(29.5 * 3386.389 / (287.05 * ((72 - 32) * 5 / 9 + 273.15)))
@@ -478,19 +483,19 @@ def test_the_validation_join_reads_the_saved_tables_and_pins_the_residuals_by_si
     empty = {"tables": 0, "points": 0, "fallback": {"n": 0, "median": None, "median_abs": None}, "coefficient": {"n": 0, "median": None, "median_abs": None}}
     assert report["classes"] == {
         "under 4 in": empty,
-        "4 to 6 in": {"tables": 24, "points": 120, "fallback": {"n": 72, "median": 0.261, "median_abs": 0.261, "p10": 0.052, "p90": 0.429},
+        "4 to 6 in": {"tables": 24, "points": 120, "fallback": {"n": 72, "median": 0.326, "median_abs": 0.326, "p10": 0.083, "p90": 0.6},
                       "coefficient": {"n": 72, "median": 0.13, "median_abs": 0.13, "p10": 0.0, "p90": 0.305}},
-        "6 to 8 in": {"tables": 7, "points": 35, "fallback": {"n": 21, "median": 0.219, "median_abs": 0.224, "p10": -0.074, "p90": 0.307},
+        "6 to 8 in": {"tables": 7, "points": 35, "fallback": {"n": 21, "median": 0.235, "median_abs": 0.235, "p10": -0.001, "p90": 0.329},
                       "coefficient": {"n": 21, "median": 0.113, "median_abs": 0.113, "p10": 0.0, "p90": 0.287}},
         "8 to 10 in": empty,
         "10 in and over": {"tables": 19, "points": 134, "fallback": {"n": 102, "median": 0.063, "median_abs": 0.064, "p10": -0.003, "p90": 0.132},
                            "coefficient": {"n": 102, "median": 0.006, "median_abs": 0.02, "p10": -0.022, "p90": 0.051}},
     }
     assert {t["diameter_in"] for t in report["tables"].values() if t["class"] == "6 to 8 in"} == {6.0}
-    assert report["overall"] == {"n": 195, "median": 0.103, "median_abs": 0.104, "p10": 0.002, "p90": 0.365}
+    assert report["overall"] == {"n": 195, "median": 0.116, "median_abs": 0.116, "p10": 0.005, "p90": 0.442}
     assert report["coefficient"] == {"n": 195, "median": 0.024, "median_abs": 0.032, "p10": -0.017, "p90": 0.239}
     alone = residual_report(cases, Policy())
-    assert alone["overall"] == {"n": 93, "median": 0.25, "median_abs": 0.25, "p10": 0.042, "p90": 0.411}
+    assert alone["overall"] == {"n": 93, "median": 0.304, "median_abs": 0.304, "p10": 0.078, "p90": 0.557}
     assert alone["coefficient"] == {"n": 93, "median": 0.129, "median_abs": 0.129, "p10": 0.0, "p90": 0.305}
     king = report["tables"]["T-Motor F80 2408 2200kv 4S | KingKong 6x4 | 16.08 V"]
     assert (king["class"], king["points"], king["n"], king["coefficient"]["n"]) == ("6 to 8 in", 5, 3, 3) and king["rho"] == pytest.approx(1.17823, abs=1e-5)

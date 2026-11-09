@@ -557,7 +557,7 @@ def test_the_fixtures_are_verbatim_excerpts_of_their_captures():
     whole capture as on the excerpt; the whole privacy policy says nothing on automated access; the home page's footer, where the
     terms link was found, is the privacy page's; and the reads were at least 18 seconds apart."""
     assert CAPTURES is not None
-    index = {r["sha256"]: r for r in map(json.loads, (CAPTURES / "index.jsonl").read_text().splitlines())}
+    index = {r["sha256"]: r for r in reversed(list(map(json.loads, (CAPTURES / "index.jsonl").read_text().splitlines())))}  # the first read of each body: an unchanged re-read adds a later row
     for fixture, (name, url, at) in (*CAPTURE_OF.items(), ("home page (raw store only)", HOME)):
         body = (CAPTURES / name).read_bytes()
         sha = name.split(".")[0]

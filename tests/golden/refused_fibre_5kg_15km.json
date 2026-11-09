@@ -4,7 +4,7 @@
  "nearest": {
   "cells": 12,
   "layout": "hexa",
-  "prop_in": 23.0
+  "prop_in": 28.0
  },
  "ok": false,
  "passes_under_profile": "standard",

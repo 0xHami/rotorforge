@@ -6,7 +6,8 @@
     again  = engine.reevaluate(build, {"battery": "RF-BAT-..."})  -> Build | Refusal (ENG-123)
 
 Every result carries run metadata (ENG-121): the same request on the same catalogue and policy
-gives the same run_id, the same Monte Carlo seed and therefore the same numbers.
+gives the same run_id, the same Monte Carlo seed and therefore the same numbers. The seed comes
+from the request alone, so a policy value or a part a build does not read leaves its numbers alone.
 """
 from __future__ import annotations
 
@@ -115,10 +116,15 @@ class Engine:
 
     # ------------------------------------------------------------------ run identity (ENG-121)
     def run_meta(self, req: RequirementSet, pol: Policy) -> RunMeta:
-        """Deterministic run id from the request, the effective policy, the catalogue and the engine version."""
+        """Deterministic run id from the request, the effective policy, the catalogue and the engine version. The Monte Carlo
+        seed comes from the request alone: the same request draws the same samples whatever the policy, the catalogue or the
+        engine version, so a result moves only when a value it reads moves (a policy value no build reads, or a part no build
+        uses, leaves every number as it was), and builds under two policies differ by the policy alone."""
         ph, ch = pol.hash(), self.cat.hash()
-        digest = hashlib.sha256((req.model_dump_json() + ph + ch + __version__).encode()).hexdigest()
-        return RunMeta(run_id=digest[:12], engine_version=__version__, policy_hash=ph, catalogue_hash=ch, seed=int(digest[:8], 16) % (2**31 - 1))
+        request = req.model_dump_json()
+        digest = hashlib.sha256((request + ph + ch + __version__).encode()).hexdigest()
+        seed = int(hashlib.sha256(request.encode()).hexdigest()[:8], 16) % (2**31 - 1)
+        return RunMeta(run_id=digest[:12], engine_version=__version__, policy_hash=ph, catalogue_hash=ch, seed=seed)
 
     # ------------------------------------------------------------------ build
     def effective_policy(self, req: RequirementSet) -> Policy:

@@ -106,7 +106,8 @@ class RotorUnit:
         if op["mode"] == "fallback_efficiency":
             notes.append("motor Rm/Io unknown: fallback electrical efficiency used")
         if self.prop.cp0 is None:
-            notes.append(f"no cp0: momentum theory with figure of merit {self.prop.fm_fallback:.2f}")
+            how = f" ({self.prop.fm_fallback_from})" if self.prop.fm_fallback_from else ""
+            notes.append(f"no cp0: momentum theory with figure of merit {self.prop.fm_fallback:.2f}{how}")
         return RotorState(thrust_n, rpm, shaft, op["p_pack_w"], op["pack_current_a"], op["duty"], mode, unc, notes)
 
     def state_for_thrust(self, thrust_n: float, rho: float, v_pack: float) -> RotorState:
