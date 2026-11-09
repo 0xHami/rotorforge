@@ -5,6 +5,7 @@ from . import (  # noqa: F401
     apc,
     arducam,
     axisflying,
+    benewake,
     betafpv,
     brotherhobby,
     caddx,
