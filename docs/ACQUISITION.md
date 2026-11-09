@@ -48,7 +48,7 @@ discovery.py   parse_sitemap (index, gzip), discover_sitemaps, file_urls, pagina
 platforms.py   detect (shopify | woocommerce | magento | docs | custom), shopify_products, woocommerce_products, jsonld, opengraph
 adapters/      SourceAdapter + REGISTRY: name, hosts, publisher, kind (pacing class), platform, route, seeds, product_url_patterns,
                brand, mpn_of, category_of, name_from_page, pager, parse_specs, status built | placeholder | gated, note
-  manufacturers/   kde, tmotor, tmotor_uav (table pictures, `table_images` hook), apc, hqprop, cnhl, speedybee, iflight, emax, runcam (built); caddx, betafpv, radiomaster, flywoo (placeholders, terms prohibit); arducam (placeholder, robots.txt disallows every page); the placeholders of docs/SOURCES.md
+  manufacturers/   kde, tmotor, tmotor_uav (table pictures, `table_images` hook), apc, hqprop, cnhl, speedybee, iflight, emax, runcam (built); caddx, betafpv, radiomaster, flywoo (placeholders, terms prohibit); hdzero, nvidia (placeholders, terms prohibit); arducam (placeholder, robots.txt disallows every page); raspberrypi, foxtech (placeholders, a Cloudflare challenge to the client); the placeholders of docs/SOURCES.md
   databases/       ardupilot, px4, betaflight, uiuc (built); mqtb (placeholder); ecalc (gated)
   stores/          shopify.py (ShopifyStore; `category_rule` for a manufacturer's own store), kde_store (live; names listings by the KDE
                    adapter's rule, so a listing agrees with its part); the gated and placeholder stores of docs/SOURCES.md; amazon, aliexpress (API routes)
