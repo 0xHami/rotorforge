@@ -11,6 +11,7 @@ from . import (  # noqa: F401
     cnhl,
     dalprop,
     diatone,
+    dji,
     emax,
     flywoo,
     foxeer,
