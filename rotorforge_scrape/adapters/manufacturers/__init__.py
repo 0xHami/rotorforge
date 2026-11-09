@@ -21,6 +21,7 @@ from . import (  # noqa: F401
     kde,
     mad,
     matek,
+    runcam,
     speedybee,
     sunnysky,
     tattu,
