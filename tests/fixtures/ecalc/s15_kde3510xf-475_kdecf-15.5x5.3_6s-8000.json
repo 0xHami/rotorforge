@@ -1,0 +1,580 @@
+{
+  "alerts": [],
+  "date": "2026-11-07",
+  "format": "rotorforge.ecalc_result/1",
+  "inputs": {
+    "accessories": {
+      "current_a": 0.0,
+      "mass_g": 0.0
+    },
+    "battery": {
+      "c_cont": 80.0,
+      "c_max": 120.0,
+      "capacity_mah": 8000.0,
+      "cell": "LiPo 8000mAh - 80/120C",
+      "cell_capacity_mah": 8000.0,
+      "cells_p": 1.0,
+      "cells_s": 6.0,
+      "charge_state": "normal",
+      "discharge_label": "85%",
+      "ir_ohm": 0.0016,
+      "mass_g": 228.0,
+      "max_discharge": 0.85,
+      "v_cell": 3.7
+    },
+    "esc": {
+      "cont_current_a": 40.0,
+      "mass_g": 50.0,
+      "max_current_a": 40.0,
+      "ri_ohm": 0.006,
+      "type": "max 40A"
+    },
+    "general": {
+      "config": "flat",
+      "elevation_m": 0.0,
+      "frame_mm": 680.0,
+      "pressure_hpa": 1013.0,
+      "rotors": 4.0,
+      "temperature_c": 25.0,
+      "tilt": "no limit",
+      "weight_g": 4000.0,
+      "weight_mode": "incl. Drive"
+    },
+    "motor": {
+      "case_length_mm": 35.0,
+      "cooling": "good",
+      "io_a": 0.2,
+      "io_at_v": 10.0,
+      "kv": 475.0,
+      "manufacturer": "KDEDirect",
+      "mass_g": 120.0,
+      "max_power_w": 665.0,
+      "poles": 14.0,
+      "rm_ohm": 0.105,
+      "type": "KDE3510XF-475 (475)"
+    },
+    "propeller": {
+      "blades": 2.0,
+      "diameter_in": 15.5,
+      "gear_ratio": 1.0,
+      "pconst": 1.07,
+      "pitch_in": 5.3,
+      "tconst": 1.0,
+      "twist": "0°",
+      "type": "KDE Direct KDE-CF"
+    }
+  },
+  "inputs_raw": {
+    "inACurrent": "0",
+    "inAWeight": "0",
+    "inBCap": "8000",
+    "inBCcont": "80",
+    "inBCellCap": "8000",
+    "inBCmax": "120",
+    "inBDisc": "0.85",
+    "inBP": "1",
+    "inBRi": "0.0016",
+    "inBS": "6",
+    "inBVcell": "3.7",
+    "inBWeight": "228",
+    "inEContCurrent": "40",
+    "inEMaxCurrent": "40",
+    "inERi": "0.006",
+    "inEWeight": "50",
+    "inGElevation": "0",
+    "inGFrame": "680",
+    "inGPressure": "1013",
+    "inGRotors": "4",
+    "inGTemp": "25",
+    "inGWeight": "4000",
+    "inMIo": "0.2",
+    "inMKv": "475",
+    "inMLength": "35",
+    "inMLimit": "665",
+    "inMLimitType": "W",
+    "inMPoles": "14",
+    "inMRi": "0.105",
+    "inMVIo": "10",
+    "inMWeight": "120",
+    "inPBlades": "2",
+    "inPConst": "1.07",
+    "inPDiameter": "15.5",
+    "inPGearRatio": "1",
+    "inPPitch": "5.3",
+    "inTConst": "1.0"
+  },
+  "key": "s15_kde3510xf-475_kdecf-15.5x5.3_6s-8000",
+  "notes": [
+    "screenshot calc_s15_kde3510xf-475_kdecf-15.5x5.3_6s-8000.png in the raw captures (not kept with the numbers)"
+  ],
+  "read_at": "2026-11-07T18:15:40+00:00",
+  "results": {
+    "outBCapacity": {
+      "label": "Total Capacity:",
+      "number": 8000.0,
+      "unit": "mAh",
+      "value": "8000"
+    },
+    "outBCapacityUsed": {
+      "label": "Used Capacity:",
+      "number": 6800.0,
+      "unit": "mAh",
+      "value": "6800"
+    },
+    "outBEnergy": {
+      "label": "Energy:",
+      "number": 177.6,
+      "unit": "Wh",
+      "value": "177.6"
+    },
+    "outBFlightTime": {
+      "label": "min. Flight Time:",
+      "number": 2.8,
+      "unit": "min",
+      "value": "2.8"
+    },
+    "outBHoverFlightTime": {
+      "label": "Hover Flight Time:",
+      "number": 16.9,
+      "unit": "min",
+      "value": "16.9"
+    },
+    "outBLoad": {
+      "label": "Load:",
+      "number": 18.4,
+      "unit": "C",
+      "value": "18.40"
+    },
+    "outBMixedFlightTime": {
+      "label": "Mixed Flight Time:",
+      "number": 14.7,
+      "unit": "min",
+      "value": "14.7"
+    },
+    "outBRatedVoltage": {
+      "label": "Rated Voltage:",
+      "number": 22.2,
+      "unit": "V",
+      "value": "22.20"
+    },
+    "outBVoltage": {
+      "label": "Voltage:",
+      "number": 20.79,
+      "unit": "V",
+      "value": "20.79"
+    },
+    "outBWeight": {
+      "label": "Weight:",
+      "number": 1368.0,
+      "unit": "g",
+      "value": "1368"
+    },
+    "outBWeightOz": {
+      "label": null,
+      "number": 48.3,
+      "unit": "oz",
+      "value": "48.3"
+    },
+    "outCopterEF": {
+      "label": "with Rotor fail:",
+      "number": null,
+      "unit": null,
+      "value": ""
+    },
+    "outCopterTilt": {
+      "label": "max Tilt:",
+      "number": 44.0,
+      "unit": "°",
+      "value": "44"
+    },
+    "outCopterV": {
+      "label": "max. Speed:",
+      "number": 86.0,
+      "unit": "km/h",
+      "value": "86"
+    },
+    "outCopterVmph": {
+      "label": null,
+      "number": 53.4,
+      "unit": "mph",
+      "value": "53.4"
+    },
+    "outDiscArea": {
+      "label": "Total Disc Area:",
+      "number": 48.69,
+      "unit": "dm²",
+      "value": "48.69"
+    },
+    "outDiscAreaIn2": {
+      "label": null,
+      "number": 754.7,
+      "unit": "in²",
+      "value": "754.7"
+    },
+    "outHoverEfficiency": {
+      "label": "Efficiency:",
+      "number": 83.2,
+      "unit": "%",
+      "value": "83.2"
+    },
+    "outHoverI": {
+      "label": "Current:",
+      "number": 6.04,
+      "unit": "A",
+      "value": "6.04"
+    },
+    "outHoverPowerWeight": {
+      "label": "Power-Weight:",
+      "number": 134.1,
+      "unit": "W/kg",
+      "value": "134.1"
+    },
+    "outHoverPowerWeightWOz": {
+      "label": null,
+      "number": 60.8,
+      "unit": "W/lb",
+      "value": "60.8"
+    },
+    "outHoverRpm": {
+      "label": "Revolutions*:",
+      "number": 3944.0,
+      "unit": "rpm",
+      "value": "3944"
+    },
+    "outHoverTemp": {
+      "label": "est. Temperature:",
+      "number": 33.0,
+      "unit": "°C",
+      "value": "33"
+    },
+    "outHoverTempF": {
+      "label": null,
+      "number": 91.0,
+      "unit": "°F",
+      "value": "91"
+    },
+    "outHoverThrottle": {
+      "label": "Throttle (linear):",
+      "number": 45.0,
+      "unit": "%",
+      "value": "45"
+    },
+    "outHoverThrottleLog": {
+      "label": "Throttle (log):",
+      "number": 30.0,
+      "unit": "%",
+      "value": "30"
+    },
+    "outHoverV": {
+      "label": "Voltage:",
+      "number": 21.93,
+      "unit": "V",
+      "value": "21.93"
+    },
+    "outHoverWin": {
+      "label": "electric Power:",
+      "number": 132.5,
+      "unit": "W",
+      "value": "132.5"
+    },
+    "outHoverWout": {
+      "label": "mech. Power:",
+      "number": 110.2,
+      "unit": "W",
+      "value": "110.2"
+    },
+    "outLoggerI": {
+      "label": "Current:",
+      "number": 147.24,
+      "unit": "A",
+      "value": "147.24"
+    },
+    "outLoggerP": {
+      "label": "Power:",
+      "number": 3061.1,
+      "unit": "W",
+      "value": "3061.1"
+    },
+    "outLoggerV": {
+      "label": "Voltage:",
+      "number": 20.79,
+      "unit": "V",
+      "value": "20.79"
+    },
+    "outMRange": {
+      "label": "est. Range:",
+      "number": 11263.0,
+      "unit": "m",
+      "value": "11263"
+    },
+    "outMRangeMi": {
+      "label": null,
+      "number": 7.0,
+      "unit": "mi",
+      "value": "7"
+    },
+    "outMRoc": {
+      "label": "est. rate of climb:",
+      "number": 9.5,
+      "unit": "m/s",
+      "value": "9.5"
+    },
+    "outMRocFt": {
+      "label": null,
+      "number": 1870.0,
+      "unit": "ft/min",
+      "value": "1870"
+    },
+    "outMaxESC": {
+      "label": "Controller",
+      "number": 54425.0,
+      "unit": "epm",
+      "value": "54425"
+    },
+    "outMaxEfficiency": {
+      "label": "Efficiency:",
+      "number": 79.1,
+      "unit": "%",
+      "value": "79.1"
+    },
+    "outMaxI": {
+      "label": "Current:",
+      "number": 36.81,
+      "unit": "A",
+      "value": "36.81"
+    },
+    "outMaxRm": {
+      "label": null,
+      "number": 120.0,
+      "unit": null,
+      "value": "120.0"
+    },
+    "outMaxRpm": {
+      "label": "Revolutions*:",
+      "number": 7775.0,
+      "unit": "rpm",
+      "value": "7775"
+    },
+    "outMaxTemp": {
+      "label": "est. Temperature:",
+      "number": 84.0,
+      "unit": "°C",
+      "value": "84"
+    },
+    "outMaxTempF": {
+      "label": null,
+      "number": 183.0,
+      "unit": "°F",
+      "value": "183"
+    },
+    "outMaxV": {
+      "label": "Voltage:",
+      "number": 20.57,
+      "unit": "V",
+      "value": "20.57"
+    },
+    "outMaxWin": {
+      "label": "electric Power:",
+      "number": 756.9,
+      "unit": "W",
+      "value": "756.9"
+    },
+    "outMaxWout": {
+      "label": "mech. Power:",
+      "number": 598.4,
+      "unit": "W",
+      "value": "598.4"
+    },
+    "outOptEfficiency": {
+      "label": "Efficiency:",
+      "number": 92.2,
+      "unit": "%",
+      "value": "92.2"
+    },
+    "outOptI": {
+      "label": "Current:",
+      "number": 7.72,
+      "unit": "A",
+      "value": "7.72"
+    },
+    "outOptRpm": {
+      "label": "Revolutions*:",
+      "number": 9964.0,
+      "unit": "rpm",
+      "value": "9964"
+    },
+    "outOptV": {
+      "label": "Voltage:",
+      "number": 21.86,
+      "unit": "V",
+      "value": "21.86"
+    },
+    "outOptWin": {
+      "label": "electric Power:",
+      "number": 168.8,
+      "unit": "W",
+      "value": "168.8"
+    },
+    "outOptWout": {
+      "label": "mech. Power:",
+      "number": 155.6,
+      "unit": "W",
+      "value": "155.6"
+    },
+    "outPEfficiency": {
+      "label": "specific Thrust:",
+      "number": 7.55,
+      "unit": "g/W",
+      "value": "7.55"
+    },
+    "outPEfficiencyOzW": {
+      "label": null,
+      "number": 0.27,
+      "unit": "oz/W",
+      "value": "0.27"
+    },
+    "outTotAUW": {
+      "label": "All-up Weight:",
+      "number": 4000.0,
+      "unit": "g",
+      "value": "4000"
+    },
+    "outTotAUWOz": {
+      "label": null,
+      "number": 141.1,
+      "unit": "oz",
+      "value": "141.1"
+    },
+    "outTotDriveWeight": {
+      "label": "Drive Weight:",
+      "number": 2253.0,
+      "unit": "g",
+      "value": "2253"
+    },
+    "outTotDriveWeightOz": {
+      "label": null,
+      "number": 79.5,
+      "unit": "oz",
+      "value": "79.5"
+    },
+    "outTotEfficiency": {
+      "label": "Efficiency @ max:",
+      "number": 73.2,
+      "unit": "%",
+      "value": "73.2"
+    },
+    "outTotHoverEfficiency": {
+      "label": "Efficiency @ Hover:",
+      "number": 82.2,
+      "unit": "%",
+      "value": "82.2"
+    },
+    "outTotHoverI": {
+      "label": "Current @ Hover:",
+      "number": 24.17,
+      "unit": "A",
+      "value": "24.17"
+    },
+    "outTotHoverPin": {
+      "label": "P(in) @ Hover:",
+      "number": 536.6,
+      "unit": "W",
+      "value": "536.6"
+    },
+    "outTotHoverPout": {
+      "label": "P(out) @ Hover:",
+      "number": 440.9,
+      "unit": "W",
+      "value": "440.9"
+    },
+    "outTotI": {
+      "label": "Current @ max:",
+      "number": 147.22,
+      "unit": "A",
+      "value": "147.22"
+    },
+    "outTotPayload": {
+      "label": "add. Payload:",
+      "number": 6662.0,
+      "unit": "g",
+      "value": "6662"
+    },
+    "outTotPayloadOz": {
+      "label": null,
+      "number": 235.0,
+      "unit": "oz",
+      "value": "235"
+    },
+    "outTotPin": {
+      "label": "P(in) @ max:",
+      "number": 3268.3,
+      "unit": "W",
+      "value": "3268.3"
+    },
+    "outTotPout": {
+      "label": "P(out) @ max:",
+      "number": 2393.5,
+      "unit": "W",
+      "value": "2393.5"
+    },
+    "outTotPowerWeight": {
+      "label": "Power-Weight:",
+      "number": 756.9,
+      "unit": "W/kg",
+      "value": "756.9"
+    },
+    "outTotPowerWeightWOz": {
+      "label": null,
+      "number": 343.3,
+      "unit": "W/lb",
+      "value": "343.3"
+    },
+    "outTotThrustWeight": {
+      "label": "Thrust-Weight:",
+      "number": 3.1,
+      "unit": ": 1",
+      "value": "3.1"
+    }
+  },
+  "setup": {
+    "accessory_current_a": 0.0,
+    "accessory_weight_g": 0.0,
+    "battery_cell": "LiPo 8000mAh - 80/120C",
+    "cells_p": 1,
+    "cells_s": 6,
+    "charge_state": "normal",
+    "config": "flat",
+    "elevation_m": 0.0,
+    "esc_type": "max 40A",
+    "frame_mm": 680,
+    "key": "s15_kde3510xf-475_kdecf-15.5x5.3_6s-8000",
+    "max_discharge": 0.85,
+    "motor_brand": "KDE Direct",
+    "motor_cooling": "good",
+    "motor_kv": 475.0,
+    "motor_manufacturer": "KDEDirect",
+    "motor_mpn": "KDE3510XF-475",
+    "motor_type": "KDE3510XF-475 (475)",
+    "pressure_hpa": 1013.0,
+    "prop_blades": 2,
+    "prop_diameter_in": 15.5,
+    "prop_pitch_in": 5.3,
+    "prop_twist": "0°",
+    "prop_type": "KDE Direct KDE-CF",
+    "purpose": "size sweep: a motor eCalc lists that our candidates hold",
+    "rotors": 4,
+    "temperature_c": 25.0,
+    "tilt_limit": "no limit",
+    "weight_g": 4000,
+    "weight_mode": "incl. Drive"
+  },
+  "source": {
+    "calculator": "xcopterCalc",
+    "derivation": "read_calculator",
+    "licence": "private_use",
+    "note": "read from eCalc xcopterCalc under the owner's private-use membership; not for a public catalogue without eCalc's contract",
+    "publisher": "eCalc (Solution for All Markus Mueller)",
+    "publisher_class": "professional_database",
+    "url": "https://www.ecalc.ch/xcoptercalc.php"
+  }
+}

@@ -47,7 +47,8 @@ def test_all_gates_closed_without_env_and_status_says_so():
     rows = status()
     assert all(not r["configured"] for r in rows) and all(r["missing_env"] for r in rows)
     blocked = blocked_items()
-    assert {"CAT-013", "PHY-004", "SCR-024"} <= set(blocked) and "SCR-017" not in blocked and "CAT-012" not in blocked  # the reader is built (its live run is CAT-013); the image route is validated
+    assert {"CAT-013", "SCR-024"} <= set(blocked) and "SCR-017" not in blocked and "CAT-012" not in blocked  # the reader is built (its live run is CAT-013); the image route is validated
+    assert "PHY-004" not in blocked  # the cross-check ran on the open gate (tests/test_ecalc_check.py)
     assert blocked["SCR-024"] == ["keepa", "aliexpress"] and "SCR-016" not in blocked  # miniquadtestbench is ungated (2026-11-06); PA-API 5 is gone
 
 
@@ -139,14 +140,6 @@ def test_image_agreement_is_pure_and_scores_cells():
     # the harness with an injected transcriber (the gate stays closed): the report names the tables on both sides
     rep = anthropic_api.validation_run([("/x/picture.jpg", sag)], transcriber=lambda p: {"tables": [{"voltage_v": 48, "prop": "P20x6", "points": picture[0]["points"]}]})
     assert rep["passes"] and rep["cells"] == 6 and rep["images"][0]["transcribed_tables"] == [(48.0, 20.0, 6.0, 2)] and rep["images"][0]["parsed_tables"] == [(20.0, 6.0, 2)]
-
-
-def test_ecalc_cross_check_is_pure():
-    ours = [{"setup": "5in-4S", "hover_current_a": 10.0, "flight_time_min": 8.0}, {"setup": "7in-6S", "hover_current_a": 6.0, "flight_time_min": 20.0}]
-    theirs = [{"setup": "5in-4S", "hover_current_a": 10.5, "flight_time_min": 7.5}, {"setup": "7in-6S", "hover_current_a": 8.0, "flight_time_min": 19.0}]
-    r = ecalc.compare_predictions(ours, theirs)
-    assert r["n"] == 4 and r["matched_setups"] == 2 and r["within_tolerance"] == 0.75 and r["worst"][0]["field"] == "hover_current_a"
-    assert ecalc.compare_predictions([], theirs)["within_tolerance"] is None
 
 
 def test_status_cli_prints_every_gate(capsys):

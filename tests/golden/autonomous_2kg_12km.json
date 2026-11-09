@@ -1,13 +1,13 @@
 {
  "auw_g": 11241.2,
  "cells": 12,
- "climb_rate_ms": 16.88,
- "confidence": 0.886,
+ "climb_rate_ms": 16.8,
+ "confidence": 0.904,
  "cost_aircraft_usd": 2670.0,
  "cost_ground_kit_usd": 90.0,
  "cruise_speed_kmh": 40.0,
  "firmware": "ardupilot",
- "hover_min": 43.6,
+ "hover_min": 45.74,
  "landing_cell_v": 3.596,
  "layout": "quad",
  "ok": true,
@@ -55,7 +55,7 @@
   "Serial ports": "ok"
  },
  "prop_in": 28.0,
- "range_km": 17.1,
+ "range_km": 17.94,
  "rotors": 4,
  "twr_derated": 2.167,
  "warnings": 6

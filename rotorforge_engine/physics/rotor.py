@@ -17,6 +17,7 @@ from .motor import MotorModel
 from .propeller import PropModel
 
 G = 9.80665
+TABLE_RHO = 1.225  # ISA sea-level air density, kg/m3: the engine takes a published thrust table (and coefficients fitted to one) at it
 
 
 @dataclass
@@ -42,7 +43,7 @@ class RotorUnit:
     table_uncertainty: float = 0.08
     model_uncertainty: float = 0.10
     fallback_uncertainty: float = 0.20
-    rho0: float = 1.225
+    rho0: float = TABLE_RHO
 
     # ---------------------------------------------------------------- tables
     def _table_curve(self) -> list[tuple[float, float, float]] | None:
@@ -61,18 +62,23 @@ class RotorUnit:
         return pts if len(pts) >= 2 else None
 
     def _interp_table(self, thrust_n: float, rho: float, v_pack: float) -> RotorState | None:
+        """The table's power at the required thrust, density-corrected once. Assumes the table was taken at `rho0`. With constant
+        coefficients P = CP / CT^1.5 * T^1.5 / (sqrt(rho) D), so the same thrust at density rho costs sqrt(rho0 / rho) times the
+        table's power at that thrust; the table is read at the thrust itself (reading it at T rho0 / rho as well would count the
+        density twice). The most the table can give at rho is its top thrust times rho / rho0 (the same top rpm), the figure
+        `max_thrust_n` takes. Outside the measured thrusts the same law extrapolates with T^1.5: below the first point, and in air
+        denser than the table's above the top point up to that maximum (where it gives the top point's power times rho / rho0, the
+        same rpm); both carry the table's uncertainty plus 0.03 and say so."""
         curve = self._table_curve()
         if curve is None:
             return None
-        # density correction: same thrust at lower density costs power * sqrt(rho0/rho)
         scale = math.sqrt(self.rho0 / rho)
         t_max = curve[-1][0] * (rho / self.rho0)
         if thrust_n > t_max:
             return None
-        t_eq = thrust_n / (rho / self.rho0)  # equivalent sea-level thrust on the table
         for (t0, w0, _i0), (t1, w1, _i1) in zip(curve, curve[1:]):
-            if t0 <= t_eq <= t1:
-                f = (t_eq - t0) / (t1 - t0) if t1 > t0 else 0.0
+            if t0 <= thrust_n <= t1:
+                f = (thrust_n - t0) / (t1 - t0) if t1 > t0 else 0.0
                 w = (w0 + f * (w1 - w0)) * scale
                 return RotorState(
                     thrust_n=thrust_n, rpm=None, shaft_w=None, pack_w=w,
@@ -80,11 +86,16 @@ class RotorUnit:
                     uncertainty=self.table_uncertainty,
                     notes=[f"thrust table at {self.table.voltage_v:g} V, {self.table.prop_diameter_in:g} in"],
                 )
-        if t_eq < curve[0][0]:  # below the first point: scale by T^1.5
+        if thrust_n < curve[0][0]:  # below the first point: scale by T^1.5
             t0, w0, _ = curve[0]
-            w = w0 * (t_eq / t0) ** 1.5 * scale
+            w = w0 * (thrust_n / t0) ** 1.5 * scale
             return RotorState(thrust_n, None, None, w, w / v_pack, None, "table",
                               self.table_uncertainty + 0.03, ["below first table point, T^1.5 extrapolation"])
+        if thrust_n > curve[-1][0]:  # denser air than the table's: above the top point, up to t_max (what the top rpm lifts here)
+            t1, w1, _ = curve[-1]
+            w = w1 * (thrust_n / t1) ** 1.5 * scale
+            return RotorState(thrust_n, None, None, w, w / v_pack, None, "table",
+                              self.table_uncertainty + 0.03, ["above the top table point in air denser than the table's, T^1.5 extrapolation to its top rpm"])
         return None
 
     # ---------------------------------------------------------------- model

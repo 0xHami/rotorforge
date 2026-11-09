@@ -71,7 +71,7 @@ REGISTRY: tuple[GatedSource, ...] = (
                       ("Run `python -m rotorforge_scrape.gated status`, then the reader headed once (`ecalc.read_motor_database(out, manufacturers=[...])`: "
                        "it opens Chrome through undetected-chromedriver, waits for your login, and reads only the motors you list); the records carry licence private_use."),
                       "For a public Rotorforge, ask eCalc for a commercial contract first; until then `Catalogue.public_view()` drops these records."),
-        blocked_items=("CAT-013", "PHY-004"),
+        blocked_items=("CAT-013",),  # PHY-004 ran on the open gate (2026-11-07): rotorforge_scrape.gated.ecalc_check, rotorforge_engine.calculator_check
         notes="eCalc has no export and no API: the reader (SCR-017, built on the browser interface and tested on a fake calculator page) drives the "
               "calculator UI under the owner's login, one part at a time, politely; the sign-up page's 'extensive use' clause means it refuses to run "
               "without a targeted list of manufacturers or motors, never all 15,000 parts.",

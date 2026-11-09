@@ -181,8 +181,9 @@ class Engine:
         return b
 
     def _alternatives(self, ranked: list[Candidate], best: Candidate, n: int, objective: Objective) -> list[BuildSummary]:
-        """Up to n alternatives, distinct in layout / prop / cells / packs. Diversity rule (ENG-104): the best build of the
-        other layout and the cheapest feasible build are always included when they exist and differ from the best."""
+        """Up to n alternatives, distinct in layout / prop / cells / packs. Diversity rule (ENG-104, DECISIONS.md): the best build of
+        the other layout and the cheapest feasible build are always included when they exist and are not the best, the cheapest
+        even when it shares the best's layout, prop, cells and packs (it then differs in parts, a pack size or a motor)."""
         seen = {best.key}
         chosen: list[Candidate] = []
 
@@ -195,8 +196,9 @@ class Engine:
         if other is not None:
             take(other)
         cheapest = min(ranked, key=lambda c: c.cost_aircraft)
-        if cheapest is not best:
-            take(cheapest)
+        if cheapest is not best and all(c is not cheapest for c in chosen):
+            seen.add(cheapest.key)
+            chosen.append(cheapest)
         for c in ranked[1:]:
             if len(chosen) >= n:
                 break

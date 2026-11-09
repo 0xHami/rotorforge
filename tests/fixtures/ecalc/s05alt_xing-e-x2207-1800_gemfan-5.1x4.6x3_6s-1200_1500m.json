@@ -1,0 +1,580 @@
+{
+  "alerts": [],
+  "date": "2026-11-07",
+  "format": "rotorforge.ecalc_result/1",
+  "inputs": {
+    "accessories": {
+      "current_a": 0.0,
+      "mass_g": 0.0
+    },
+    "battery": {
+      "c_cont": 80.0,
+      "c_max": 120.0,
+      "capacity_mah": 1200.0,
+      "cell": "LiPo 1200mAh - 80/120C",
+      "cell_capacity_mah": 1200.0,
+      "cells_p": 1.0,
+      "cells_s": 6.0,
+      "charge_state": "normal",
+      "discharge_label": "85%",
+      "ir_ohm": 0.0108,
+      "mass_g": 35.0,
+      "max_discharge": 0.85,
+      "v_cell": 3.7
+    },
+    "esc": {
+      "cont_current_a": 40.0,
+      "mass_g": 50.0,
+      "max_current_a": 40.0,
+      "ri_ohm": 0.006,
+      "type": "max 40A"
+    },
+    "general": {
+      "config": "flat",
+      "elevation_m": 1500.0,
+      "frame_mm": 220.0,
+      "pressure_hpa": 1013.0,
+      "rotors": 4.0,
+      "temperature_c": 25.0,
+      "tilt": "no limit",
+      "weight_g": 650.0,
+      "weight_mode": "incl. Drive"
+    },
+    "motor": {
+      "case_length_mm": 19.6,
+      "cooling": "good",
+      "io_a": 1.2,
+      "io_at_v": 10.0,
+      "kv": 1800.0,
+      "manufacturer": "iFlight",
+      "mass_g": 34.0,
+      "max_power_w": 845.0,
+      "poles": 14.0,
+      "rm_ohm": 0.0815,
+      "type": "XING-E X2207-1800KV (1800)"
+    },
+    "propeller": {
+      "blades": 3.0,
+      "diameter_in": 5.1,
+      "gear_ratio": 1.0,
+      "pconst": 1.13,
+      "pitch_in": 4.6,
+      "tconst": 0.88,
+      "twist": "0°",
+      "type": "GemFan"
+    }
+  },
+  "inputs_raw": {
+    "inACurrent": "0",
+    "inAWeight": "0",
+    "inBCap": "1200",
+    "inBCcont": "80",
+    "inBCellCap": "1200",
+    "inBCmax": "120",
+    "inBDisc": "0.85",
+    "inBP": "1",
+    "inBRi": "0.0108",
+    "inBS": "6",
+    "inBVcell": "3.7",
+    "inBWeight": "35",
+    "inEContCurrent": "40",
+    "inEMaxCurrent": "40",
+    "inERi": "0.006",
+    "inEWeight": "50",
+    "inGElevation": "1500",
+    "inGFrame": "220",
+    "inGPressure": "1013",
+    "inGRotors": "4",
+    "inGTemp": "25",
+    "inGWeight": "650",
+    "inMIo": "1.2",
+    "inMKv": "1800",
+    "inMLength": "19.6",
+    "inMLimit": "845",
+    "inMLimitType": "W",
+    "inMPoles": "14",
+    "inMRi": "0.0815",
+    "inMVIo": "10",
+    "inMWeight": "34",
+    "inPBlades": "3",
+    "inPConst": "1.13",
+    "inPDiameter": "5.1",
+    "inPGearRatio": "1",
+    "inPPitch": "4.6",
+    "inTConst": "0.88"
+  },
+  "key": "s05alt_xing-e-x2207-1800_gemfan-5.1x4.6x3_6s-1200_1500m",
+  "notes": [
+    "screenshot calc_s05alt_xing-e-x2207-1800_gemfan-5.1x4.6x3_6s-1200_1500m.png in the raw captures (not kept with the numbers)"
+  ],
+  "read_at": "2026-11-07T18:11:50+00:00",
+  "results": {
+    "outBCapacity": {
+      "label": "Total Capacity:",
+      "number": 1200.0,
+      "unit": "mAh",
+      "value": "1200"
+    },
+    "outBCapacityUsed": {
+      "label": "Used Capacity:",
+      "number": 1020.0,
+      "unit": "mAh",
+      "value": "1020"
+    },
+    "outBEnergy": {
+      "label": "Energy:",
+      "number": 26.64,
+      "unit": "Wh",
+      "value": "26.64"
+    },
+    "outBFlightTime": {
+      "label": "min. Flight Time:",
+      "number": 0.7,
+      "unit": "min",
+      "value": "0.7"
+    },
+    "outBHoverFlightTime": {
+      "label": "Hover Flight Time:",
+      "number": 8.5,
+      "unit": "min",
+      "value": "8.5"
+    },
+    "outBLoad": {
+      "label": "Load:",
+      "number": 71.74,
+      "unit": "C",
+      "value": "71.74"
+    },
+    "outBMixedFlightTime": {
+      "label": "Mixed Flight Time:",
+      "number": 5.8,
+      "unit": "min",
+      "value": "5.8"
+    },
+    "outBRatedVoltage": {
+      "label": "Rated Voltage:",
+      "number": 22.2,
+      "unit": "V",
+      "value": "22.20"
+    },
+    "outBVoltage": {
+      "label": "Voltage:",
+      "number": 16.62,
+      "unit": "V",
+      "value": "16.62"
+    },
+    "outBWeight": {
+      "label": "Weight:",
+      "number": 210.0,
+      "unit": "g",
+      "value": "210"
+    },
+    "outBWeightOz": {
+      "label": null,
+      "number": 7.4,
+      "unit": "oz",
+      "value": "7.4"
+    },
+    "outCopterEF": {
+      "label": "with Rotor fail:",
+      "number": null,
+      "unit": null,
+      "value": ""
+    },
+    "outCopterTilt": {
+      "label": "max Tilt:",
+      "number": 58.0,
+      "unit": "°",
+      "value": "58"
+    },
+    "outCopterV": {
+      "label": "max. Speed:",
+      "number": 143.0,
+      "unit": "km/h",
+      "value": "143"
+    },
+    "outCopterVmph": {
+      "label": null,
+      "number": 88.8,
+      "unit": "mph",
+      "value": "88.8"
+    },
+    "outDiscArea": {
+      "label": "Total Disc Area:",
+      "number": 5.27,
+      "unit": "dm²",
+      "value": "5.27"
+    },
+    "outDiscAreaIn2": {
+      "label": null,
+      "number": 81.68,
+      "unit": "in²",
+      "value": "81.68"
+    },
+    "outHoverEfficiency": {
+      "label": "Efficiency:",
+      "number": 79.0,
+      "unit": "%",
+      "value": "79.0"
+    },
+    "outHoverI": {
+      "label": "Current:",
+      "number": 1.79,
+      "unit": "A",
+      "value": "1.79"
+    },
+    "outHoverPowerWeight": {
+      "label": "Power-Weight:",
+      "number": 244.9,
+      "unit": "W/kg",
+      "value": "244.9"
+    },
+    "outHoverPowerWeightWOz": {
+      "label": null,
+      "number": 111.1,
+      "unit": "W/lb",
+      "value": "111.1"
+    },
+    "outHoverRpm": {
+      "label": "Revolutions*:",
+      "number": 11130.0,
+      "unit": "rpm",
+      "value": "11130"
+    },
+    "outHoverTemp": {
+      "label": "est. Temperature:",
+      "number": 30.0,
+      "unit": "°C",
+      "value": "30"
+    },
+    "outHoverTempF": {
+      "label": null,
+      "number": 86.0,
+      "unit": "°F",
+      "value": "86"
+    },
+    "outHoverThrottle": {
+      "label": "Throttle (linear):",
+      "number": 31.0,
+      "unit": "%",
+      "value": "31"
+    },
+    "outHoverThrottleLog": {
+      "label": "Throttle (log):",
+      "number": 20.0,
+      "unit": "%",
+      "value": "20"
+    },
+    "outHoverV": {
+      "label": "Voltage:",
+      "number": 21.71,
+      "unit": "V",
+      "value": "21.71"
+    },
+    "outHoverWin": {
+      "label": "electric Power:",
+      "number": 38.9,
+      "unit": "W",
+      "value": "38.9"
+    },
+    "outHoverWout": {
+      "label": "mech. Power:",
+      "number": 30.7,
+      "unit": "W",
+      "value": "30.7"
+    },
+    "outLoggerI": {
+      "label": "Current:",
+      "number": 86.08,
+      "unit": "A",
+      "value": "86.08"
+    },
+    "outLoggerP": {
+      "label": "Power:",
+      "number": 1430.6,
+      "unit": "W",
+      "value": "1430.6"
+    },
+    "outLoggerV": {
+      "label": "Voltage:",
+      "number": 16.62,
+      "unit": "V",
+      "value": "16.62"
+    },
+    "outMRange": {
+      "label": "est. Range:",
+      "number": 6733.0,
+      "unit": "m",
+      "value": "6733"
+    },
+    "outMRangeMi": {
+      "label": null,
+      "number": 4.18,
+      "unit": "mi",
+      "value": "4.18"
+    },
+    "outMRoc": {
+      "label": "est. rate of climb:",
+      "number": 33.2,
+      "unit": "m/s",
+      "value": "33.2"
+    },
+    "outMRocFt": {
+      "label": null,
+      "number": 6535.0,
+      "unit": "ft/min",
+      "value": "6535"
+    },
+    "outMaxESC": {
+      "label": "Controller",
+      "number": 183806.0,
+      "unit": "epm",
+      "value": "183806"
+    },
+    "outMaxEfficiency": {
+      "label": "Efficiency:",
+      "number": 80.5,
+      "unit": "%",
+      "value": "80.5"
+    },
+    "outMaxI": {
+      "label": "Current:",
+      "number": 21.52,
+      "unit": "A",
+      "value": "21.52"
+    },
+    "outMaxRm": {
+      "label": null,
+      "number": 94.5,
+      "unit": null,
+      "value": "94.5"
+    },
+    "outMaxRpm": {
+      "label": "Revolutions*:",
+      "number": 26258.0,
+      "unit": "rpm",
+      "value": "26258"
+    },
+    "outMaxTemp": {
+      "label": "est. Temperature:",
+      "number": 71.0,
+      "unit": "°C",
+      "value": "71"
+    },
+    "outMaxTempF": {
+      "label": null,
+      "number": 160.0,
+      "unit": "°F",
+      "value": "160"
+    },
+    "outMaxV": {
+      "label": "Voltage:",
+      "number": 16.49,
+      "unit": "V",
+      "value": "16.49"
+    },
+    "outMaxWin": {
+      "label": "electric Power:",
+      "number": 354.9,
+      "unit": "W",
+      "value": "354.9"
+    },
+    "outMaxWout": {
+      "label": "mech. Power:",
+      "number": 285.9,
+      "unit": "W",
+      "value": "285.9"
+    },
+    "outOptEfficiency": {
+      "label": "Efficiency:",
+      "number": 80.5,
+      "unit": "%",
+      "value": "80.5"
+    },
+    "outOptI": {
+      "label": "Current:",
+      "number": 20.98,
+      "unit": "A",
+      "value": "20.98"
+    },
+    "outOptRpm": {
+      "label": "Revolutions*:",
+      "number": 26603.0,
+      "unit": "rpm",
+      "value": "26603"
+    },
+    "outOptV": {
+      "label": "Voltage:",
+      "number": 16.64,
+      "unit": "V",
+      "value": "16.64"
+    },
+    "outOptWin": {
+      "label": "electric Power:",
+      "number": 349.0,
+      "unit": "W",
+      "value": "349.0"
+    },
+    "outOptWout": {
+      "label": "mech. Power:",
+      "number": 281.1,
+      "unit": "W",
+      "value": "281.1"
+    },
+    "outPEfficiency": {
+      "label": "specific Thrust:",
+      "number": 4.18,
+      "unit": "g/W",
+      "value": "4.18"
+    },
+    "outPEfficiencyOzW": {
+      "label": null,
+      "number": 0.15,
+      "unit": "oz/W",
+      "value": "0.15"
+    },
+    "outTotAUW": {
+      "label": "All-up Weight:",
+      "number": 650.0,
+      "unit": "g",
+      "value": "650"
+    },
+    "outTotAUWOz": {
+      "label": null,
+      "number": 22.9,
+      "unit": "oz",
+      "value": "22.9"
+    },
+    "outTotDriveWeight": {
+      "label": "Drive Weight:",
+      "number": 601.0,
+      "unit": "g",
+      "value": "601"
+    },
+    "outTotDriveWeightOz": {
+      "label": null,
+      "number": 21.2,
+      "unit": "oz",
+      "value": "21.2"
+    },
+    "outTotEfficiency": {
+      "label": "Efficiency @ max:",
+      "number": 59.8,
+      "unit": "%",
+      "value": "59.8"
+    },
+    "outTotHoverEfficiency": {
+      "label": "Efficiency @ Hover:",
+      "number": 77.2,
+      "unit": "%",
+      "value": "77.2"
+    },
+    "outTotHoverI": {
+      "label": "Current @ Hover:",
+      "number": 7.17,
+      "unit": "A",
+      "value": "7.17"
+    },
+    "outTotHoverPin": {
+      "label": "P(in) @ Hover:",
+      "number": 159.2,
+      "unit": "W",
+      "value": "159.2"
+    },
+    "outTotHoverPout": {
+      "label": "P(out) @ Hover:",
+      "number": 122.9,
+      "unit": "W",
+      "value": "122.9"
+    },
+    "outTotI": {
+      "label": "Current @ max:",
+      "number": 86.08,
+      "unit": "A",
+      "value": "86.08"
+    },
+    "outTotPayload": {
+      "label": "add. Payload:",
+      "number": 1968.0,
+      "unit": "g",
+      "value": "1968"
+    },
+    "outTotPayloadOz": {
+      "label": null,
+      "number": 69.4,
+      "unit": "oz",
+      "value": "69.4"
+    },
+    "outTotPin": {
+      "label": "P(in) @ max:",
+      "number": 1911.1,
+      "unit": "W",
+      "value": "1911.1"
+    },
+    "outTotPout": {
+      "label": "P(out) @ max:",
+      "number": 1143.5,
+      "unit": "W",
+      "value": "1143.5"
+    },
+    "outTotPowerWeight": {
+      "label": "Power-Weight:",
+      "number": 2184.2,
+      "unit": "W/kg",
+      "value": "2184.2"
+    },
+    "outTotPowerWeightWOz": {
+      "label": null,
+      "number": 990.7,
+      "unit": "W/lb",
+      "value": "990.7"
+    },
+    "outTotThrustWeight": {
+      "label": "Thrust-Weight:",
+      "number": 4.7,
+      "unit": ": 1",
+      "value": "4.7"
+    }
+  },
+  "setup": {
+    "accessory_current_a": 0.0,
+    "accessory_weight_g": 0.0,
+    "battery_cell": "LiPo 1200mAh - 80/120C",
+    "cells_p": 1,
+    "cells_s": 6,
+    "charge_state": "normal",
+    "config": "flat",
+    "elevation_m": 1500.0,
+    "esc_type": "max 40A",
+    "frame_mm": 220,
+    "key": "s05alt_xing-e-x2207-1800_gemfan-5.1x4.6x3_6s-1200_1500m",
+    "max_discharge": 0.85,
+    "motor_brand": "iFlight",
+    "motor_cooling": "good",
+    "motor_kv": 1800.0,
+    "motor_manufacturer": "iFlight",
+    "motor_mpn": "XING-E X2207-1800KV",
+    "motor_type": "XING-E X2207-1800KV (1800)",
+    "pressure_hpa": 1013.0,
+    "prop_blades": 3,
+    "prop_diameter_in": 5.1,
+    "prop_pitch_in": 4.6,
+    "prop_twist": "0°",
+    "prop_type": "GemFan",
+    "purpose": "PHY-004 5-inch reference (catalog_data/profiles/02-5-inch-trainer-cheapest.json: radio FPV, 5 in, calm), pack 1, at 1500 m (density)",
+    "rotors": 4,
+    "temperature_c": 25.0,
+    "tilt_limit": "no limit",
+    "weight_g": 650,
+    "weight_mode": "incl. Drive"
+  },
+  "source": {
+    "calculator": "xcopterCalc",
+    "derivation": "read_calculator",
+    "licence": "private_use",
+    "note": "read from eCalc xcopterCalc under the owner's private-use membership; not for a public catalogue without eCalc's contract",
+    "publisher": "eCalc (Solution for All Markus Mueller)",
+    "publisher_class": "professional_database",
+    "url": "https://www.ecalc.ch/xcoptercalc.php"
+  }
+}

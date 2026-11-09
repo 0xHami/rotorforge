@@ -1,19 +1,19 @@
 {
- "asked": "15 km",
- "constraint": "range",
+ "asked": "5 kg cargo over 15 km at thrust-to-weight 2.10 in moderate wind",
+ "constraint": "payload_and_range",
  "nearest": {
   "cells": 12,
   "layout": "hexa",
-  "prop_in": 28.0
+  "prop_in": 23.0
  },
  "ok": false,
  "passes_under_profile": "standard",
- "possible": "5.5 km is the most any combination that lifts the payload achieves",
+ "possible": "combinations that lift 5 kg at that margin reach at most 5.8 km / 16 min; a pack big enough for the mission pushes the mass over the thrust margin",
  "what_to_relax": [
   "margin profile: the nearest build passes under 'standard'",
-  "range",
+  "range or endurance",
   "payload",
-  "cruise speed",
-  "reserve"
+  "wind",
+  "add larger propulsion to the catalogue"
  ]
 }

@@ -556,13 +556,14 @@ def _manufacturer_tables() -> list[tuple[str, dict]]:
 def test_phy002_anchor_is_unchanged():
     """The 19 manufacturer tables of PHY-002 (24.5 to 30.5 in) all state a pitch, at pitch ratios 0.318 to 0.331: above the 7 in
     row, below its 0.4 node, where the factor is exactly 1, so the fallback against them is the same with and without the
-    factor, inside the PHY-002 bound."""
+    factor, inside the PHY-002 bound. The residuals compare the model's pack power, ESC loss included, with the tables' watts at
+    the ESC input (PHY-004): +9.6 % at the median, (1 + r) / 0.97 - 1 of the +6.3 % taken with the ESC loss off the model."""
     tables = _manufacturer_tables()
     assert len(tables) == 19
     prs = [t["prop_pitch_in"] / t["prop_diameter_in"] for _, t in tables]
     assert min(prs) > 0.318 and max(prs) < 0.331 and all(fallback_fm(Policy(), t["prop_diameter_in"], t["prop_pitch_in"]).pitch_factor == 1.0 for _, t in tables)
     now, before = residual_report(tables, Policy()), residual_report(tables, _flat(Policy()))
-    assert now["overall"] == before["overall"] == {"n": 102, "median": 0.063, "median_abs": 0.064, "p10": -0.003, "p90": 0.132}
+    assert now["overall"] == before["overall"] == {"n": 102, "median": 0.096, "median_abs": 0.096, "p10": 0.028, "p90": 0.167}
     assert now["tables"] == before["tables"] and now["pitch_factor"] == TABLE
     assert abs(now["overall"]["median"]) < 0.15 and now["overall"]["median_abs"] < 0.25  # tests/test_physics_validation.py's bound
 
@@ -588,10 +589,12 @@ def test_the_bench_tables_take_each_propellers_pitch_and_lean_further_to_the_pes
     diameter table alone over the factor (pack power is shaft power over two constant efficiencies, shaft power the ideal power
     over the figure of merit). Their pitch ratios run 0.667 to 1.125 (median 0.9) and the factor 0.779 to 1.069 (median 0.915): it
     lowers most tables' figure of merit, and the fallback, pessimistic on the bench by the diameter table alone already, asks for
-    more power. By the diameter table alone the report gives SCR-038's numbers; with the factor the fallback's median moves at 4 to
-    6 in from +26.1 % to +32.6 %, at 6 to 8 in from +21.9 % to +23.5 %, for the bench alone from +25.0 % to +30.4 % and over all 50
-    tables from +10.3 % to +11.6 %, and every bench table's median stays above zero (+1.9 % to +82.0 %); 10 in and over (PHY-002,
-    factor 1) and the coefficient path, which does not read the fallback, are as they were."""
+    more power. By the diameter table alone the report gives SCR-038's numbers at the pack (the model's pack power, ESC loss
+    included, against the bench's watts at the ESC input, PHY-004); with the factor the fallback's median moves at 4 to 6 in from
+    +30.0 % to +36.7 %, at 6 to 8 in from +25.7 % to +27.3 %, for the bench alone from +28.9 % to +34.4 % and over all 50 tables from
+    +13.7 % to +15.0 %, and every bench table's median stays above zero (+5.0 % to +87.7 %); 10 in and over (PHY-002, factor 1) and
+    the coefficient path, which does not read the fallback, are as they were. Each figure is (1 + r) / 0.97 - 1 of the one taken with
+    the ESC loss off the model (+26.1 % to +32.6 %, +21.9 % to +23.5 %, +25.0 % to +30.4 %, +10.3 % to +11.6 %, +1.9 % to +82.0 %)."""
     pol = Policy()
     flat = _flat(pol)
     cases = _bench_cases()
@@ -611,20 +614,20 @@ def test_the_bench_tables_take_each_propellers_pitch_and_lean_further_to_the_pes
         assert len(with_factor) == len(alone) == now["tables"][label]["n"] > 0
         for a, b in zip(with_factor, alone, strict=True):
             assert a.published_w == b.published_w and a.predicted_w * fm.pitch_factor == pytest.approx(b.predicted_w, rel=1e-12), label
-    # by the diameter table alone: SCR-038's numbers, as main pinned them before PHY-011 joined the bench
+    # by the diameter table alone: SCR-038's numbers, compared at the pack (PHY-004)
     assert {c: before["classes"][c]["fallback"] for c in ("4 to 6 in", "6 to 8 in", "10 in and over")} == {
-        "4 to 6 in": {"n": 72, "median": 0.261, "median_abs": 0.261, "p10": 0.052, "p90": 0.429},
-        "6 to 8 in": {"n": 21, "median": 0.219, "median_abs": 0.224, "p10": -0.074, "p90": 0.307},
-        "10 in and over": {"n": 102, "median": 0.063, "median_abs": 0.064, "p10": -0.003, "p90": 0.132}}
-    assert before["overall"] == {"n": 195, "median": 0.103, "median_abs": 0.104, "p10": 0.002, "p90": 0.365}
-    assert residual_report(cases, flat)["overall"] == {"n": 93, "median": 0.25, "median_abs": 0.25, "p10": 0.042, "p90": 0.411}
+        "4 to 6 in": {"n": 72, "median": 0.3, "median_abs": 0.3, "p10": 0.085, "p90": 0.473},
+        "6 to 8 in": {"n": 21, "median": 0.257, "median_abs": 0.257, "p10": -0.045, "p90": 0.348},
+        "10 in and over": {"n": 102, "median": 0.096, "median_abs": 0.096, "p10": 0.028, "p90": 0.167}}
+    assert before["overall"] == {"n": 195, "median": 0.137, "median_abs": 0.138, "p10": 0.033, "p90": 0.408}
+    assert residual_report(cases, flat)["overall"] == {"n": 93, "median": 0.289, "median_abs": 0.289, "p10": 0.075, "p90": 0.455}
     # with the factor (tests_scrape/test_mqtb.py pins the same numbers)
-    assert {c: now["classes"][c]["fallback"]["median"] for c in ("4 to 6 in", "6 to 8 in", "10 in and over")} == {"4 to 6 in": 0.326, "6 to 8 in": 0.235, "10 in and over": 0.063}
+    assert {c: now["classes"][c]["fallback"]["median"] for c in ("4 to 6 in", "6 to 8 in", "10 in and over")} == {"4 to 6 in": 0.367, "6 to 8 in": 0.273, "10 in and over": 0.096}
     assert now["classes"]["10 in and over"] == before["classes"]["10 in and over"]
-    assert (now["overall"]["median"], residual_report(cases, pol)["overall"]["median"]) == (0.116, 0.304)
+    assert (now["overall"]["median"], residual_report(cases, pol)["overall"]["median"]) == (0.15, 0.344)
     assert now["coefficient"] == before["coefficient"] and all(now["classes"][c]["coefficient"] == before["classes"][c]["coefficient"] for c in now["classes"])
     bench = [now["tables"][label]["median"] for label, _, _ in cases]
-    assert (min(bench), max(bench)) == (0.019, 0.82)
+    assert (min(bench), max(bench)) == (0.05, 0.877)
     # a table that states no pitch takes the diameter table alone and says so (no factor), whatever the policy's factor
     label, t, rho = cases[0]
     unpitched = {k: v for k, v in t.items() if k != "prop_pitch_in"}
@@ -639,9 +642,10 @@ def test_the_factor_was_fitted_slower_than_the_bench_runs_and_the_policy_says_so
     throttle and above run at 80 to 243 m/s (72 points, 4 to 6 in) and 91 to 215 m/s (21 points, 6 in). There the bench shows no fall
     of the figure of merit from pitch ratio 0.8 to 1.0 at 5 in, where the factor falls from 1.05 to 0.78: on each of the three motors
     that ran the Lumenier Buttercutter 5x5x3 (pitch ratio 1.0) beside two HQ 5 x 4 propellers (0.8), the 5x5x3's fallback residual by
-    the diameter table alone, one figure of merit for all three, is the highest (T-Motor F80 +42.0 % against +41.4 % and +39.3 %; Emax
-    RS2205S +30.5 % against +23.5 % and +25.0 %; Turnigy D2826-6 +38.4 % against +36.3 % and +36.9 %). The policy value's meaning
-    states the speeds and that the fallback with the factor errs on the pessimistic side there."""
+    the diameter table alone, one figure of merit for all three, is the highest (at the pack, PHY-004: T-Motor F80 +46.4 % against
+    +45.8 % and +43.6 %; Emax RS2205S +34.5 % against +27.3 % and +28.9 %; Turnigy D2826-6 +42.7 % against +40.5 % and +41.1 %; each
+    (1 + r) / 0.97 - 1 of the figure with the ESC loss off the model, so the order is the same). The policy value's meaning states
+    the speeds and that the fallback with the factor errs on the pessimistic side there."""
     rep = json.loads(REPORT.read_text())
     stated = [r for r in rep["records"] if r["pitch_in"] is not None]
     assert len(stated) == 248
@@ -667,8 +671,8 @@ def test_the_factor_was_fitted_slower_than_the_bench_runs_and_the_policy_says_so
               "Emax RS2205S 2600kv": ("16.11 V", ("HQ 5x4GF | 16.12 V", "HQ 5x4x3GF | 16.09 V")),
               "Turnigy D2826-6 2200kv 3S": ("12.18 V", ("HQ 5x4x4 | 12.18 V", "HQ 5x4x6 | 12.15 V"))}
     got = {m: (alone[f"{m} | Lumenier Buttercutter 5x5x3 | {v}"]["median"], tuple(alone[f"{m} | {o}"]["median"] for o in others)) for m, (v, others) in motors.items()}
-    assert got == {"T-Motor F80 2408 2200kv 4S": (0.42, (0.414, 0.393)), "Emax RS2205S 2600kv": (0.305, (0.235, 0.25)),
-                   "Turnigy D2826-6 2200kv 3S": (0.384, (0.363, 0.369))}
+    assert got == {"T-Motor F80 2408 2200kv 4S": (0.464, (0.458, 0.436)), "Emax RS2205S 2600kv": (0.345, (0.273, 0.289)),
+                   "Turnigy D2826-6 2200kv 3S": (0.427, (0.405, 0.411))}
     assert all(high > max(lows) for high, lows in got.values())
     meaning = Policy.model_fields["figure_of_merit_pitch_factor"].description or ""
     for said in ("tip speeds of 8 to 148 m/s", "4 to 6 in at 8 to 84 m/s", "run at 80 to 243 m/s", "no fall from pitch ratio 0.8 to 1.0 at 5 in",

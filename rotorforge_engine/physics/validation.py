@@ -10,14 +10,17 @@ really needed).
   coefficients;
 - coefficient path: what the engine runs on a motor whose table it holds but cannot match at the asked voltage
   (`assembly._build_rotor_unit`): ct0 and cp0 calibrated from the table's own points by `propeller.calibrate_from_table` (RPM
-  and thrust give ct0; with no Rm or Io the electrical power times the policy's fallback efficiency gives cp0, and the same
-  efficiency divides it out again in the motor model, so it cancels), then `RotorUnit._model` with those coefficients at every
-  point. It measures how far one ct0 and one cp0, the medians over all the table's points, are from each point.
+  and thrust give ct0; with no Rm or Io the electrical power times the policy's fallback efficiency gives cp0, and the motor
+  model divides the same efficiency out again), then `RotorUnit._model` with those coefficients at every point. It measures how
+  far one ct0 and one cp0, the medians over all the table's points, are from each point.
 
-A table without RPM has no ct0 and no coefficient path. Both paths compare `pack_w × esc_efficiency` with the published power,
-because the fallback efficiency is the motor and ESC together and the published power is at the ESC input. `residual_report`
-gives per-table, per-size-class (the PHY-010 diameter classes) and overall summaries; a table may carry its own air density (a
-bench that states its atmosphere). The test asserts the median magnitudes; docs/ENGINE.md states the numbers.
+A table without RPM has no ct0 and no coefficient path. Both paths compare the model's pack power (`pack_w`) with the table's
+power as printed: a maker or a bench measures supply volts times amps, at the ESC input, and the table path
+(`RotorUnit._interp_table`) takes that figure as the pack power, so the model is held to the same point with its ESC loss in.
+The motor model divides by `esc_efficiency` after the fallback efficiency, which the policy defines as motor and ESC together, so
+a fallback-efficiency pack power is 1 / esc_efficiency times what that efficiency alone gives (PHY-016) and these residuals carry
+it as a build does. `residual_report` gives per-table, per-size-class (the PHY-010 diameter classes) and overall summaries; a
+table may carry its own air density (a bench that states its atmosphere). The tests pin the numbers; docs/ENGINE.md states them.
 """
 from __future__ import annotations
 
@@ -88,9 +91,10 @@ def _published(t: dict, min_throttle_pct: float) -> Iterator[tuple[float | None,
         yield thr, p["thrust_g"], float(pub)
 
 
-def _residuals(t: dict, ru: RotorUnit, mm: MotorModel, rho: float, min_throttle_pct: float) -> list[PointResidual]:
-    # published input power is at the ESC input; the model's pack_w includes the ESC loss on top of the motor + ESC efficiency
-    return [PointResidual(thr, thrust_g, pub, ru._model(thrust_g / 1000.0 * G, rho, t["voltage_v"]).pack_w * mm.esc_efficiency)
+def _residuals(t: dict, ru: RotorUnit, rho: float, min_throttle_pct: float) -> list[PointResidual]:
+    # a table's power is measured at the ESC input (supply V x I) and the table path takes it as pack power; the model's pack_w
+    # is at the same point (ESC loss included), so the two compare as they are
+    return [PointResidual(thr, thrust_g, pub, ru._model(thrust_g / 1000.0 * G, rho, t["voltage_v"]).pack_w)
             for thr, thrust_g, pub in _published(t, min_throttle_pct)]
 
 
@@ -104,14 +108,14 @@ def fallback_residuals(table: ThrustTable | dict, policy: Policy, rho: float = 1
     pm = PropModel(d, pitch, blades, fm_fallback=fm.value, fm_fallback_from=fm.note)
     mm = MotorModel(kv=1000.0, electrical_efficiency_fallback=policy.electrical_efficiency_fallback)  # KV is irrelevant on the fallback path
     ru = RotorUnit(mm, pm, fallback_uncertainty=policy.fallback_uncertainty)
-    return _residuals(t, ru, mm, rho, min_throttle_pct)
+    return _residuals(t, ru, rho, min_throttle_pct)
 
 
 def coefficient_residuals(table: ThrustTable | dict, policy: Policy, rho: float = 1.225, min_throttle_pct: float = 40.0) -> list[PointResidual]:
     """Residuals of the coefficient path against one table: ct0 and cp0 from `calibrate_from_table` over every point of the table at
-    density rho (no Rm, Io or KV: the policy's fallback efficiency, which cancels), then `RotorUnit._model` at each point at or above
-    the threshold. Empty when the table gives no ct0 or no cp0 (no RPM, no power or current). Pitch does not enter: with ct0 the
-    model takes the RPM from it."""
+    density rho (no Rm, Io or KV: the policy's fallback efficiency, which the motor model divides out again, its ESC term staying),
+    then `RotorUnit._model` at each point at or above the threshold. Empty when the table gives no ct0 or no cp0 (no RPM, no power or
+    current). Pitch does not enter: with ct0 the model takes the RPM from it."""
     t = _as_dict(table)
     # the table only as `calibrate_from_table` reads it (no validation, no provenance: it is never stored)
     values: dict[str, Any] = {"voltage_v": t["voltage_v"], "prop_diameter_in": t["prop_diameter_in"], "prop_pitch_in": t.get("prop_pitch_in"),
@@ -125,7 +129,7 @@ def coefficient_residuals(table: ThrustTable | dict, policy: Policy, rho: float 
                    source="calibrated")
     mm = MotorModel(kv=1000.0, electrical_efficiency_fallback=policy.electrical_efficiency_fallback)  # with ct0 the RPM comes from the coefficient, not KV
     ru = RotorUnit(mm, pm, fallback_uncertainty=policy.fallback_uncertainty)
-    return _residuals(t, ru, mm, rho, min_throttle_pct)
+    return _residuals(t, ru, rho, min_throttle_pct)
 
 
 def _r3(x: float) -> float:

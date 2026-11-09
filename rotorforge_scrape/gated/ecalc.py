@@ -1,4 +1,4 @@
-"""eCalc xcopterCalc database reader (SCR-017, CAT-013) and the eCalc cross-check of the fallback model (PHY-004).
+"""eCalc xcopterCalc database reader (SCR-017, CAT-013) and xcopterCalc driven as a calculator for the engine's cross-check (PHY-004).
 
 Gate: a paid eCalc membership on the owner's account (`require("ecalc")`). eCalc has no export and no API; its
 database is visible one part at a time inside the calculator, so the reader logs in with the membership credentials from
@@ -23,6 +23,8 @@ import os
 import re
 import time
 from collections.abc import Callable, Iterable, Mapping
+from dataclasses import asdict, dataclass, fields
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
 
@@ -92,7 +94,9 @@ GENERIC_CELL_PREFIXES = ("lipo", "hv-lipo", "nimh")  # eCalc's generic cell type
 
 # eCalc's spelling -> the catalogue's spelling written on the record (matching compares brands through calc_match.brand_key)
 BRAND_ALIASES = {"kdedirect": "KDE Direct", "hobbywing": "Hobbywing"}
-MOTOR_LABEL = re.compile(r"^(?P<mpn>.*?)\s*\((?P<kv>\d+(?:\.\d+)?)\)\s*(?P<disc>²)?\s*$")
+# `<type> (<kv>)`; the discontinued mark `²` sits on the type before the bracket on the live page ("U8II Pro-100² (100)", read
+# 2026-11-07), after it in older captures
+MOTOR_LABEL = re.compile(r"^(?P<mpn>.*?)\s*(?P<disc>²)?\s*\((?P<kv>\d+(?:\.\d+)?)\)\s*(?P<disc_after>²)?\s*$")
 
 
 class LoginError(RuntimeError):
@@ -152,7 +156,7 @@ def split_motor_label(label: str) -> tuple[str, float | None, bool]:
     m = MOTOR_LABEL.match(label.strip())
     if not m:
         return label.strip().rstrip("²").strip(), None, label.strip().endswith("²")
-    return m.group("mpn").strip(), float(m.group("kv")), bool(m.group("disc"))
+    return m.group("mpn").strip(), float(m.group("kv")), bool(m.group("disc") or m.group("disc_after"))
 
 
 def catalogue_brand(ecalc_brand: str) -> str:
@@ -683,24 +687,476 @@ def read_battery_database(out_path: str | Path, delay_s: float = 1.5, limit: int
     return Path(out_path)
 
 
-def compare_predictions(ours: list[dict], ecalc: list[dict], tolerance: float = 0.10) -> dict:
-    """PHY-004 cross-check, pure: our hover current / flight time against eCalc's for the same setups.
+# ---------------------------------------------------------------- xcopterCalc as a calculator (PHY-004)
+# The engine's main independent check: the calculator and the engine get identical inputs and their outputs are compared
+# (`rotorforge_engine.calculator_check`). `run_calculation` fills the calculator's inputs for one `CalculatorSetup`, reads
+# back what the calculator holds in its input fields (the database values it filled in for the motor, cell, controller and
+# propeller type, and our own entries as it kept them), presses calculate and reads every result field with its label and unit as
+# the page prints them. Input names as read on the logged-in page on 2026-11-07 (`catalog_data/raw/ecalc/xcoptercalc_dom.json`,
+# re-read on the live run of the same day: `calculator_dom_2026-11-07.json`, kept as the structural fixture
+# `tests_scrape/fixtures/ecalc.ch/calculator_structure_2026-11-07_excerpt.json`). Text fields are typed and then left (Tab), which fires the page's own change handler
+# (its number check and unit conversion); dropdowns are chosen by their visible label. A result row is three spans: `lbl<X>` the
+# label, `out<X>` the value, `u<X>` the unit.
 
-    `ours` and `ecalc` are lists of {"setup": <key>, "hover_current_a": x, "flight_time_min": y, ...}; setups are matched
-    by key, every shared numeric field is compared, and the result says the fraction within `tolerance` and the worst
-    disagreements. This works today on hand-copied eCalc screens; the automated feed waits on the gate.
-    """
-    theirs = {d["setup"]: d for d in ecalc}
-    rows: list[dict] = []
-    for o in ours:
-        t = theirs.get(o["setup"])
-        if t is None:
+def _sel(name: str) -> str:
+    return f"[name='{name}']"
+
+
+ECALC_CALC_SELECTORS = {
+    "weight": "input[name='inGWeight']", "weight_mode": "select[name='inGWeightCalc']", "rotors": "input[name='inGRotors']", "config": "select[name='inGConfig']",
+    "frame_mm": "input[name='inGFrame']", "tilt": "select[name='inGTilt']", "elevation_m": "input[name='inGElevation']", "temperature_c": "input[name='inGTemp']",
+    "pressure_hpa": "input[name='inGPressure']", "motor_cooling": "select[name='inGMotorCooling']",
+    "battery_cell": "select[name='inBCell']", "charge_state": "select[name='inBChargeState']", "cells_s": "input[name='inBS']", "cells_p": "input[name='inBP']",
+    "max_discharge": "select[name='inBDisc']",
+    "esc_type": "select[name='inEType']",
+    "acc_current_a": "input[name='inACurrent']", "acc_weight_g": "input[name='inAWeight']",
+    "motor_manufacturer": "select[name='inMManufacturer']", "motor_type": "select[name='inMType']",
+    "prop_type": "select[name='inPType']", "prop_twist": "select[name='inPTwist']", "prop_diameter_in": "input[name='inPDiameter']",
+    "prop_pitch_in": "input[name='inPPitch']", "prop_blades": "input[name='inPBlades']", "gear_ratio": "input[name='inPGearRatio']",
+    "calculate": "input[name='btnCalculate']",
+}
+
+# What the calculator holds in its input fields when it calculates: section -> our name -> element name.
+ECALC_READBACK: dict[str, dict[str, str]] = {
+    "motor": {"kv": "inMKv", "io_a": "inMIo", "io_at_v": "inMVIo", "limit": "inMLimit", "limit_type": "inMLimitType", "rm_ohm": "inMRi", "case_length_mm": "inMLength",
+              "poles": "inMPoles", "mass_g": "inMWeight"},
+    "propeller": {"diameter_in": "inPDiameter", "pitch_in": "inPPitch", "blades": "inPBlades", "pconst": "inPConst", "tconst": "inTConst", "gear_ratio": "inPGearRatio"},
+    "battery": {"cells_s": "inBS", "cells_p": "inBP", "cell_capacity_mah": "inBCellCap", "capacity_mah": "inBCap", "ir_ohm": "inBRi", "v_cell": "inBVcell", "c_cont": "inBCcont",
+                "c_max": "inBCmax", "mass_g": "inBWeight", "max_discharge": "inBDisc"},
+    "esc": {"cont_current_a": "inEContCurrent", "max_current_a": "inEMaxCurrent", "ri_ohm": "inERi", "mass_g": "inEWeight"},
+    "accessories": {"current_a": "inACurrent", "mass_g": "inAWeight"},
+    "general": {"weight_g": "inGWeight", "rotors": "inGRotors", "frame_mm": "inGFrame", "elevation_m": "inGElevation", "temperature_c": "inGTemp", "pressure_hpa": "inGPressure"},
+}
+# Dropdowns whose visible label is kept with the read-back (the option value stays in `inputs_raw`).
+ECALC_READBACK_LABELS: dict[str, dict[str, str]] = {
+    "motor": {"manufacturer": "inMManufacturer", "type": "inMType", "cooling": "inGMotorCooling"},
+    "propeller": {"type": "inPType", "twist": "inPTwist"},
+    "battery": {"cell": "inBCell", "charge_state": "inBChargeState", "discharge_label": "inBDisc"},
+    "esc": {"type": "inEType"},
+    "general": {"weight_mode": "inGWeightCalc", "config": "inGConfig", "tilt": "inGTilt"},
+}
+CALC_SOURCE_NOTE = "read from eCalc xcopterCalc under the owner's private-use membership; not for a public catalogue without eCalc's contract"
+_NUMBER = re.compile(r"^[+-]?\d+(?:\.\d+)?$")
+
+
+class CalculatorInputError(RuntimeError):
+    """The calculator holds another value than the one asked (its own number check put a value back, or a dropdown kept another
+    entry): the inputs would not be identical, so nothing is calculated."""
+
+
+@dataclass(frozen=True)
+class CalculatorSetup:
+    """One xcopterCalc calculation as asked: the motor, propeller type, cell type and controller as eCalc names them in its dropdowns,
+    the propeller size, cells in series and parallel, the weight and how eCalc reads it (`incl. Drive`: the all-up weight; `w/o
+    Battery`; `w/o Drive`), rotors and their arrangement, frame size, field elevation, air temperature, QNH pressure, charge state,
+    maximum discharge (a fraction), motor cooling, propeller twist, tilt limit and the accessory load. The defaults are eCalc's own
+    defaults except elevation (0 m) and the accessory load (none); every one is recorded with the result. `key` names the result
+    file; `purpose` says why the setup is in the run."""
+
+    key: str
+    motor_manufacturer: str
+    motor_type: str
+    prop_type: str
+    prop_diameter_in: float
+    prop_pitch_in: float
+    prop_blades: int
+    battery_cell: str
+    cells_s: int
+    esc_type: str
+    weight_g: float
+    cells_p: int = 1
+    weight_mode: str = "incl. Drive"
+    rotors: int = 4
+    config: str = "flat"
+    frame_mm: float | None = None
+    elevation_m: float = 0.0
+    temperature_c: float = 25.0
+    pressure_hpa: float = 1013.0
+    charge_state: str = "normal"
+    max_discharge: float = 0.85
+    motor_cooling: str = "good"
+    prop_twist: str = "0°"
+    tilt_limit: str = "no limit"
+    accessory_current_a: float = 0.0
+    accessory_weight_g: float = 0.0
+    purpose: str = ""
+
+    def __post_init__(self) -> None:
+        if not self.key.strip():
+            raise ValueError("a calculator setup needs a key (it names the result file)")
+        if not 0.0 < self.max_discharge <= 1.0:
+            raise ValueError(f"max_discharge is a fraction of the capacity (eCalc's 85 % is 0.85), not {self.max_discharge}")
+        if min(self.prop_diameter_in, self.prop_pitch_in, self.weight_g) <= 0 or min(self.cells_s, self.cells_p, self.rotors, self.prop_blades) < 1:
+            raise ValueError(f"{self.key}: sizes, weight, cells, rotors and blades must be positive")
+
+    @property
+    def motor_brand(self) -> str:
+        """The catalogue's spelling of eCalc's manufacturer label (KDEDirect -> KDE Direct)."""
+        return catalogue_brand(self.motor_manufacturer)
+
+    @property
+    def motor_mpn(self) -> str:
+        """eCalc's motor label without the KV it carries in brackets."""
+        return split_motor_label(self.motor_type)[0]
+
+    @property
+    def motor_kv(self) -> float | None:
+        return split_motor_label(self.motor_type)[1]
+
+    @property
+    def discharge_label(self) -> str:
+        return f"{round(self.max_discharge * 100):d}%"
+
+    def to_dict(self) -> dict:
+        return asdict(self) | {"motor_brand": self.motor_brand, "motor_mpn": self.motor_mpn, "motor_kv": self.motor_kv}
+
+    @classmethod
+    def from_dict(cls, d: Mapping) -> CalculatorSetup:
+        names = {f.name for f in fields(cls)}
+        return cls(**{k: v for k, v in d.items() if k in names})
+
+
+class XcopterPage(Protocol):
+    """What `run_calculation` needs from the calculator page: the dropdowns, typing, the button, the alert, the result spans and the
+    session state."""
+
+    def options(self, selector: str) -> list[str]: ...
+
+    def select(self, selector: str, label: str) -> None: ...
+
+    def selected_label(self, selector: str) -> str | None: ...
+
+    def value(self, selector: str) -> str | None: ...
+
+    def fill(self, selector: str, text: str) -> None: ...
+
+    def click(self, selector: str) -> None: ...
+
+    def accept_alert(self) -> str | None: ...
+
+    def results(self) -> list[dict]: ...
+
+    def exists(self, selector: str) -> bool: ...
+
+    def title(self) -> str: ...
+
+    def html(self) -> str: ...
+
+    def screenshot(self) -> bytes | None: ...
+
+
+def result_number(text: str | None) -> float | None:
+    """A printed result value -> its number; a dash, an empty cell or anything but one plain number is None (the text is kept)."""
+    s = (text or "").strip()
+    return float(s) if _NUMBER.match(s) else None
+
+
+_ACCURACY = re.compile(r"Accuracy:\s*(?:</span>)?\s*\+/-\s*(\d+(?:\.\d+)?)\s*%", re.I)
+
+
+def stated_accuracy(html: str) -> float | None:
+    """The accuracy the calculator page states for its own results ("all data without guarantee - Accuracy: +/-15%" in its
+    `td.accuracy` cell, read on 2026-11-07) as a fraction; None when the page states none."""
+    m = _ACCURACY.search(html or "")
+    return float(m.group(1)) / 100.0 if m else None
+
+
+def _fmt(x: float) -> str:
+    return f"{x:g}" if abs(x) < 1e6 else str(x)
+
+
+def _ensure_session(page: XcopterPage, when: str) -> None:
+    reason = detect_block(None, page.title(), page.html())
+    if reason:
+        raise Blocked(f"eCalc {when}: {reason}; stopped, not fought (docs/ACQUISITION.md)")
+    if not page.exists(ECALC_LOGIN_SELECTORS["logged_in"]):
+        raise LoginError(f"eCalc {when}: the calculator page is logged out (no Logout link); stopped, nothing kept from this calculation")
+
+
+def _choose(page: XcopterPage, selector: str, label: str) -> None:
+    opts = page.options(selector)
+    hit = next((o for o in opts if o.strip() == label.strip()), None)
+    if hit is None:
+        raise ValueError(f"eCalc lists no '{label}' in {selector} ({len(opts)} options read)")
+    page.select(selector, hit)
+
+
+def _alerts(page: XcopterPage, into: list[str]) -> None:
+    for _ in range(5):  # the page raises at most one dialog per action; five is never reached on a sane page
+        text = page.accept_alert()
+        if not text:
+            return
+        into.append(text.strip())
+
+
+def read_inputs(page: XcopterPage) -> tuple[dict[str, dict], dict[str, str | None]]:
+    """What the calculator holds in its input fields: (by section, numbers under our names and dropdown labels; raw strings by
+    element name). Motor values go through `motor_fields` (a blank field is absent, the limit becomes max_current_a or max_power_w
+    by its unit); every other field is its number, or absent when blank."""
+    raw: dict[str, str | None] = {}
+    out: dict[str, dict] = {}
+    for section, names in ECALC_READBACK.items():
+        vals = {ours: page.value(_sel(name)) for ours, name in names.items()}
+        raw.update({name: vals[ours] for ours, name in names.items()})
+        if section == "motor":
+            sec: dict = dict(motor_fields(vals))
+            for extra in ("poles", "case_length_mm"):
+                v = _num(vals.get(extra))
+                if v is not None and v > 0:
+                    sec[extra] = v
+        else:
+            sec = {ours: v for ours, v in ((o, _num(vals[o])) for o in names) if v is not None}
+        for ours, name in ECALC_READBACK_LABELS.get(section, {}).items():
+            sec[ours] = page.selected_label(_sel(name))
+        out[section] = sec
+    return out, raw
+
+
+def run_calculation(page: XcopterPage, setup: CalculatorSetup, delay_s: float = 1.0, sleep: Callable[[float], None] = time.sleep,
+                    screenshot_dir: str | Path | None = None, selectors: Mapping[str, str] = ECALC_CALC_SELECTORS) -> dict:
+    """One calculation, human-paced (`delay_s` after each dropdown choice and after the typing): the motor (manufacturer first, its
+    type list fills after), propeller type and twist, cell type, charge state and maximum discharge, controller, weight mode,
+    arrangement, tilt limit and cooling; then the typed fields; then a read-back that must show exactly what was asked
+    (`CalculatorInputError` otherwise, before calculating); then calculate, the page's dialogs (kept in `alerts`), a session check
+    (`LoginError` when logged out, `Blocked` on a challenge: stopped, never fought) and every result span. Returns the saved form
+    (`rotorforge_engine.calculator_check.RESULT_FORMAT`): setup, date, source (licence private_use, derivation
+    read_calculator), inputs read back, raw input strings, results by element id with label, value, unit and number, alerts."""
+    from rotorforge_engine.calculator_check import RESULT_FORMAT
+
+    s = selectors
+    alerts: list[str] = []
+    _ensure_session(page, "before the calculation")
+    chosen: list[tuple[str, str]] = []
+
+    def choose(key: str, label: str, wait: bool = True) -> None:
+        _choose(page, s[key], label)
+        chosen.append((s[key], label))
+        _alerts(page, alerts)
+        if wait:
+            sleep(delay_s)
+
+    choose("motor_manufacturer", setup.motor_manufacturer)
+    choose("motor_type", setup.motor_type)
+    choose("prop_type", setup.prop_type)
+    choose("prop_twist", setup.prop_twist, wait=False)
+    choose("battery_cell", setup.battery_cell)
+    choose("charge_state", setup.charge_state, wait=False)
+    choose("max_discharge", setup.discharge_label, wait=False)
+    choose("esc_type", setup.esc_type)
+    for key, label in (("weight_mode", setup.weight_mode), ("config", setup.config), ("tilt", setup.tilt_limit), ("motor_cooling", setup.motor_cooling)):
+        choose(key, label, wait=False)
+    typed: list[tuple[str, float]] = [(s["weight"], setup.weight_g), (s["rotors"], setup.rotors), (s["elevation_m"], setup.elevation_m), (s["temperature_c"], setup.temperature_c),
+                                      (s["pressure_hpa"], setup.pressure_hpa), (s["cells_s"], setup.cells_s), (s["cells_p"], setup.cells_p),
+                                      (s["prop_diameter_in"], setup.prop_diameter_in), (s["prop_pitch_in"], setup.prop_pitch_in), (s["prop_blades"], setup.prop_blades),
+                                      (s["gear_ratio"], 1.0), (s["acc_current_a"], setup.accessory_current_a), (s["acc_weight_g"], setup.accessory_weight_g)]
+    if setup.frame_mm is not None:
+        typed.append((s["frame_mm"], setup.frame_mm))
+    for sel, x in typed:
+        page.fill(sel, _fmt(float(x)))
+        _alerts(page, alerts)
+    sleep(delay_s)
+    wrong = [f"{sel} asked {_fmt(float(x))} shows {page.value(sel)!r}" for sel, x in typed
+             if (v := _num(page.value(sel))) is None or abs(v - float(x)) > 1e-9 * max(1.0, abs(float(x)))]
+    wrong += [f"{sel} asked '{label}' shows {page.selected_label(sel)!r}" for sel, label in chosen if (page.selected_label(sel) or "").strip() != label.strip()]
+    if wrong:
+        raise CalculatorInputError(f"eCalc kept other values than asked for {setup.key}: " + "; ".join(wrong) + " (alerts: " + ("; ".join(alerts) or "none") + ")")
+    inputs, raw = read_inputs(page)
+    page.click(s["calculate"])
+    sleep(delay_s)
+    _alerts(page, alerts)
+    _ensure_session(page, "after the calculation")
+    results = {}
+    for span in page.results():
+        sid = str(span.get("id") or "").strip()
+        if not sid:
             continue
-        for k, v in o.items():
-            if k == "setup" or not isinstance(v, (int, float)) or not isinstance(t.get(k), (int, float)) or t[k] == 0:
-                continue
-            rel = (v - t[k]) / t[k]
-            rows.append({"setup": o["setup"], "field": k, "ours": v, "ecalc": t[k], "rel": rel, "within": abs(rel) <= tolerance})
-    n = len(rows)
-    return {"n": n, "matched_setups": len({r["setup"] for r in rows}), "within_tolerance": (sum(r["within"] for r in rows) / n) if n else None,
-            "tolerance": tolerance, "worst": sorted(rows, key=lambda r: -abs(r["rel"]))[:10]}
+        value = (span.get("value") or "").strip()
+        label = span.get("label")
+        unit = span.get("unit")
+        results[sid] = {"label": label.strip() if isinstance(label, str) else None, "value": value, "unit": unit.strip() if isinstance(unit, str) else None,
+                        "number": result_number(value)}
+    notes: list[str] = []
+    if screenshot_dir:
+        shots = Path(screenshot_dir)
+        shots.mkdir(parents=True, exist_ok=True)
+        png = page.screenshot()
+        if png:
+            (shots / f"calc_{setup.key}.png").write_bytes(png)
+            notes.append(f"screenshot calc_{setup.key}.png in the raw captures (not kept with the numbers)")
+    now = datetime.now(UTC)
+    return {"format": RESULT_FORMAT, "key": setup.key, "date": now.date().isoformat(), "read_at": now.isoformat(timespec="seconds"),
+            "source": {"publisher": ECALC_PUBLISHER, "url": ECALC_URL, "calculator": "xcopterCalc", "publisher_class": PublisherClass.PRO_DATABASE.value,
+                       "licence": Licence.PRIVATE_USE.value, "derivation": Derivation.READ_CALCULATOR.value, "note": CALC_SOURCE_NOTE},
+            "setup": setup.to_dict(), "inputs": inputs, "inputs_raw": raw, "results": results, "alerts": alerts, "notes": notes}
+
+
+class UCXcopterPage(UCCalculatorPage):
+    """The real calculator through the UC session, with what a calculation needs beyond the reader: typing that fires the page's
+    change handler (select the field, type, Tab), the selected label of a dropdown and every result span in one script."""
+
+    RESULTS_JS = ("return Array.from(document.querySelectorAll(\"span[id^='out']\")).map(function (el) {"
+                  " var k = el.id.slice(3), l = document.getElementById('lbl' + k), u = document.getElementById('u' + k);"
+                  " return {id: el.id, value: el.textContent, label: l ? l.textContent : null, unit: u ? u.textContent : null}; });")
+
+    def fill(self, selector: str, text: str) -> None:
+        from selenium.webdriver.common.keys import Keys
+
+        el = self._el(selector)
+        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", el)
+        el.click()
+        el.send_keys(Keys.CONTROL, "a")
+        el.send_keys(text)
+        el.send_keys(Keys.TAB)
+
+    def selected_label(self, selector: str) -> str | None:
+        from selenium.webdriver.support.ui import Select
+
+        try:
+            return Select(self._el(selector)).first_selected_option.text
+        except Exception:
+            return None
+
+    def click(self, selector: str) -> None:
+        el = self._el(selector)
+        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", el)
+        el.click()
+
+    def results(self) -> list[dict]:
+        return list(self.driver.execute_script(self.RESULTS_JS) or [])
+
+
+class FakeXcopterPage:
+    """xcopterCalc for tests: the motor database ({manufacturer: {label: {inM* name: raw string}}}), the cell, controller and
+    propeller-type databases in the same raw form, the fixed dropdowns with eCalc's labels and option values, eCalc's default field
+    values, and `compute(state) -> {result id: (label, value, unit)}` standing in for the calculation. `refuse` maps a selector to
+    the value the page's own check puts back; `alert_on_calculate`, `logout_after` and `challenge_after` stage what a real session
+    can do."""
+
+    TEXT_DEFAULTS = {"inGWeight": "850", "inGRotors": "4", "inGFrame": "400", "inGElevation": "500", "inGTemp": "25", "inGPressure": "1013", "inBS": "3", "inBP": "1",
+                     "inACurrent": "0", "inAWeight": "0", "inPDiameter": "10", "inPPitch": "4.7", "inPBlades": "2", "inPConst": "1.2", "inTConst": "1.0", "inPGearRatio": "1"}
+    FIXED = {"inGWeightCalc": [("AUW", "incl. Drive"), ("BAT", "w/o Battery"), ("SUM", "w/o Drive")], "inGConfig": [("flat", "flat"), ("coax", "coaxial")],
+             "inGTilt": [("90", "no limit")] + [(str(a), f"{a}°") for a in (10, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80)],
+             "inBChargeState": [("6", "full"), ("0", "normal"), ("-6", "low")], "inBDisc": [(f"{p / 100:.2f}", f"{p}%") for p in range(10, 105, 5)],
+             "inGMotorCooling": [("excellent", "excellent"), ("good", "good"), ("medium", "medium"), ("poor", "poor"), ("verypoor", "very poor")],
+             "inPTwist": [("7", "+7.0°"), ("6", "+6.0°"), ("5", "+5.0°"), ("4", "+4.0°"), ("3.5", "+3.5°"), ("3", "+3.0°"), ("2.5", "+2.5°"), ("2", "+2.0°"), ("0", "0°"),
+                          ("-2.5", "-2.5°"), ("-5", "-5.0°"), ("-7", "-7.0°")],
+             "inMLimitType": [("A", "A"), ("W", "W")]}
+    FIXED_DEFAULTS = {"inGWeightCalc": "incl. Drive", "inGConfig": "flat", "inGTilt": "no limit", "inBChargeState": "normal", "inBDisc": "85%", "inGMotorCooling": "good",
+                      "inPTwist": "0°", "inMLimitType": "W"}
+    _NAME = re.compile(r"name='([^']+)'")
+
+    def __init__(self, motors: Mapping[str, Mapping[str, Mapping[str, str]]], cells: Mapping[str, Mapping[str, str]], escs: Mapping[str, Mapping[str, str]],
+                 props: Mapping[str, Mapping[str, str]], compute: Callable[[dict], Mapping[str, tuple[str | None, str, str | None]]], refuse: Mapping[str, str] | None = None,
+                 alert_on_calculate: str | None = None, logged_in: bool = True, logout_after: int | None = None, challenge_after: int | None = None) -> None:
+        self.motors, self.cells, self.escs, self.props, self.compute = motors, cells, escs, props, compute
+        self.refuse = {self._name(k): v for k, v in (refuse or {}).items()}
+        self.alert_on_calculate, self.logged_in, self.logout_after, self.challenge_after = alert_on_calculate, logged_in, logout_after, challenge_after
+        self.fields: dict[str, str] = dict(self.TEXT_DEFAULTS)
+        self.chosen: dict[str, str] = dict(self.FIXED_DEFAULTS) | {"inMManufacturer": "select...", "inMType": "custom", "inBCell": "custom", "inEType": "custom", "inPType": "custom"}
+        self.spans: dict[str, tuple[str | None, str, str | None]] = {}
+        self.selections: list[tuple[str, str]] = []
+        self.calculations = 0
+        self.challenged = False
+        self.pending_alert: str | None = None
+
+    def _name(self, selector: str) -> str:
+        m = self._NAME.search(selector)
+        if not m:
+            raise KeyError(selector)
+        return m.group(1)
+
+    def options(self, selector: str) -> list[str]:
+        n = self._name(selector)
+        if n == "inMManufacturer":
+            return ["select...", *self.motors]
+        if n == "inMType":
+            return ["custom", *self.motors.get(self.chosen["inMManufacturer"], {})]
+        if n == "inBCell":
+            return ["custom", *self.cells]
+        if n == "inEType":
+            return ["custom", *self.escs]
+        if n == "inPType":
+            return ["custom", *self.props]
+        if n in self.FIXED:
+            return [label for _v, label in self.FIXED[n]]
+        raise KeyError(selector)
+
+    def select(self, selector: str, label: str) -> None:
+        n = self._name(selector)
+        if label not in self.options(selector):
+            raise KeyError(label)
+        self.selections.append((selector, label))
+        self.chosen[n] = label
+        if n == "inMManufacturer":
+            self.chosen["inMType"] = "custom"
+        elif n == "inMType":
+            raw = dict(self.motors[self.chosen["inMManufacturer"]][label])
+            if "inMLimitType" in raw:
+                self.chosen["inMLimitType"] = raw.pop("inMLimitType")
+            self.fields.update(raw)
+        elif n == "inBCell":
+            self.fields.update(self.cells[label])
+            self._capacity()
+        elif n == "inEType":
+            self.fields.update(self.escs[label])
+        elif n == "inPType":
+            self.fields.update(self.props[label])
+
+    def _capacity(self) -> None:
+        cap, p = _num(self.fields.get("inBCellCap")), _num(self.fields.get("inBP"))
+        self.fields["inBCap"] = _fmt(cap * p) if cap is not None and p is not None else ""
+
+    def selected_label(self, selector: str) -> str | None:
+        return self.chosen.get(self._name(selector))
+
+    def value(self, selector: str) -> str | None:
+        n = self._name(selector)
+        if n in self.FIXED:
+            return next(v for v, label in self.FIXED[n] if label == self.chosen[n])
+        if n in self.chosen:
+            return self.chosen[n]
+        return self.fields.get(n, "")
+
+    def fill(self, selector: str, text: str) -> None:
+        n = self._name(selector)
+        self.fields[n] = self.refuse.get(n, text)
+        if n in ("inBP", "inBCellCap"):
+            self._capacity()
+
+    def click(self, selector: str) -> None:
+        if self._name(selector) != "btnCalculate":
+            raise KeyError(selector)
+        self.calculations += 1
+        self.spans = dict(self.compute({"fields": dict(self.fields), "chosen": dict(self.chosen)}))
+        if self.alert_on_calculate:
+            self.pending_alert = self.alert_on_calculate
+        if self.logout_after is not None and self.calculations >= self.logout_after:
+            self.logged_in = False
+        if self.challenge_after is not None and self.calculations >= self.challenge_after:
+            self.challenged = True
+
+    def accept_alert(self) -> str | None:
+        text, self.pending_alert = self.pending_alert, None
+        return text
+
+    def results(self) -> list[dict]:
+        return [{"id": k, "label": lab, "value": val, "unit": unit} for k, (lab, val, unit) in self.spans.items()]
+
+    def exists(self, selector: str) -> bool:
+        if selector == ECALC_LOGIN_SELECTORS["logged_in"]:
+            return self.logged_in
+        return False
+
+    def title(self) -> str:
+        return "Just a moment..." if self.challenged else "eCalc - xcopterCalc - the most reliable Multicopter Calculator on the Web"
+
+    def html(self) -> str:
+        if self.challenged:
+            return "<html><head><title>Just a moment...</title></head><body><script>cf-challenge-running</script></body></html>"
+        return f"<html><head><title>{self.title()}</title></head><body>{'xcopterCalc Member Full Version General Battery Cell Controller Motor Propeller ' * 30}</body></html>"
+
+    def screenshot(self) -> bytes | None:
+        return b"\x89PNG fake"
+
+    def close(self) -> None:
+        return None

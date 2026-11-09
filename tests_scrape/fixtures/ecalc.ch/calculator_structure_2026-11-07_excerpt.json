@@ -1,0 +1,698 @@
+{
+ "read": "2026-11-07, the logged-in xcopterCalc page in the headless UC session, before and after one calculation",
+ "kept": "structure only: tag, type and name of every input and dropdown (no values; the member field user is dropped), and id, label and unit of every result span",
+ "inputs": [
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inProject"
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "lang"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inGWeight"
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "inGWeightCalc"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inGWeightOz"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inGRotors"
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "inGConfig"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inGFrame"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inGFrameInch"
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "inGTilt"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inGElevation"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inGElevationFt"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inGTemp"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inGTempF"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inGPressure"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inGPressureInHg"
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "inBCell"
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "inBChargeState"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inBS"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inBP"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inBCellCap"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inBCap"
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "inBDisc"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inBRi"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inBVcell"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inBCcont"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inBCmax"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inBWeight"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inBWeightOz"
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "inEType"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inEContCurrent"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inEMaxCurrent"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inERi"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inEWeight"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inEWeightOz"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inACurrent"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inAWeight"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inAWeightOz"
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "inMManufacturer"
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "inMType"
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "inGMotorCooling"
+  },
+  {
+   "tag": "INPUT",
+   "type": "button",
+   "name": "BtnSearch"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inMKv"
+  },
+  {
+   "tag": "INPUT",
+   "type": "button",
+   "name": "BtnWizard"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inMIo"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inMVIo"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inMLimit"
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "inMLimitType"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inMRi"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inMLength"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inMLengthInch"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inMPoles"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inMWeight"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inMWeightOz"
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "inPType"
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "inPTwist"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inPDiameter"
+  },
+  {
+   "tag": "INPUT",
+   "type": "hidden",
+   "name": "outPEffDiameter"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inPDiameterMm"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inPPitch"
+  },
+  {
+   "tag": "INPUT",
+   "type": "hidden",
+   "name": "outPEffPitch"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inPPitchMm"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inPBlades"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inPConst"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inTConst"
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "inPGearRatio"
+  },
+  {
+   "tag": "INPUT",
+   "type": "button",
+   "name": "btnCalculate"
+  }
+ ],
+ "result_spans": [
+  {
+   "id": "outBLoad",
+   "label": "Load:",
+   "unit": "C"
+  },
+  {
+   "id": "outBVoltage",
+   "label": "Voltage:",
+   "unit": "V"
+  },
+  {
+   "id": "outBRatedVoltage",
+   "label": "Rated Voltage:",
+   "unit": "V"
+  },
+  {
+   "id": "outBEnergy",
+   "label": "Energy:",
+   "unit": "Wh"
+  },
+  {
+   "id": "outBCapacity",
+   "label": "Total Capacity:",
+   "unit": "mAh"
+  },
+  {
+   "id": "outBCapacityUsed",
+   "label": "Used Capacity:",
+   "unit": "mAh"
+  },
+  {
+   "id": "outBFlightTime",
+   "label": "min. Flight Time:",
+   "unit": "min"
+  },
+  {
+   "id": "outBMixedFlightTime",
+   "label": "Mixed Flight Time:",
+   "unit": "min"
+  },
+  {
+   "id": "outBHoverFlightTime",
+   "label": "Hover Flight Time:",
+   "unit": "min"
+  },
+  {
+   "id": "outBWeight",
+   "label": "Weight:",
+   "unit": "g"
+  },
+  {
+   "id": "outBWeightOz",
+   "label": null,
+   "unit": "oz"
+  },
+  {
+   "id": "outOptI",
+   "label": "Current:",
+   "unit": "A"
+  },
+  {
+   "id": "outOptV",
+   "label": "Voltage:",
+   "unit": "V"
+  },
+  {
+   "id": "outOptRpm",
+   "label": "Revolutions*:",
+   "unit": "rpm"
+  },
+  {
+   "id": "outOptWin",
+   "label": "electric Power:",
+   "unit": "W"
+  },
+  {
+   "id": "outOptWout",
+   "label": "mech. Power:",
+   "unit": "W"
+  },
+  {
+   "id": "outOptEfficiency",
+   "label": "Efficiency:",
+   "unit": "%"
+  },
+  {
+   "id": "outLoggerI",
+   "label": "Current:",
+   "unit": "A"
+  },
+  {
+   "id": "outLoggerV",
+   "label": "Voltage:",
+   "unit": "V"
+  },
+  {
+   "id": "outLoggerP",
+   "label": "Power:",
+   "unit": "W"
+  },
+  {
+   "id": "outMaxI",
+   "label": "Current:",
+   "unit": "A"
+  },
+  {
+   "id": "outMaxV",
+   "label": "Voltage:",
+   "unit": "V"
+  },
+  {
+   "id": "outMaxRpm",
+   "label": "Revolutions*:",
+   "unit": "rpm"
+  },
+  {
+   "id": "outMaxWin",
+   "label": "electric Power:",
+   "unit": "W"
+  },
+  {
+   "id": "outMaxWout",
+   "label": "mech. Power:",
+   "unit": "W"
+  },
+  {
+   "id": "outTotPowerWeight",
+   "label": "Power-Weight:",
+   "unit": "W/kg"
+  },
+  {
+   "id": "outTotPowerWeightWOz",
+   "label": null,
+   "unit": "W/lb"
+  },
+  {
+   "id": "outMaxEfficiency",
+   "label": "Efficiency:",
+   "unit": "%"
+  },
+  {
+   "id": "outMaxTemp",
+   "label": "est. Temperature:",
+   "unit": "°C"
+  },
+  {
+   "id": "outMaxTempF",
+   "label": null,
+   "unit": "°F"
+  },
+  {
+   "id": "outMaxRm",
+   "label": null,
+   "unit": null
+  },
+  {
+   "id": "outMaxESC",
+   "label": "Controller",
+   "unit": "epm"
+  },
+  {
+   "id": "outHoverI",
+   "label": "Current:",
+   "unit": "A"
+  },
+  {
+   "id": "outHoverV",
+   "label": "Voltage:",
+   "unit": "V"
+  },
+  {
+   "id": "outHoverRpm",
+   "label": "Revolutions*:",
+   "unit": "rpm"
+  },
+  {
+   "id": "outHoverThrottleLog",
+   "label": "Throttle (log):",
+   "unit": "%"
+  },
+  {
+   "id": "outHoverThrottle",
+   "label": "Throttle (linear):",
+   "unit": "%"
+  },
+  {
+   "id": "outHoverWin",
+   "label": "electric Power:",
+   "unit": "W"
+  },
+  {
+   "id": "outHoverWout",
+   "label": "mech. Power:",
+   "unit": "W"
+  },
+  {
+   "id": "outHoverPowerWeight",
+   "label": "Power-Weight:",
+   "unit": "W/kg"
+  },
+  {
+   "id": "outHoverPowerWeightWOz",
+   "label": null,
+   "unit": "W/lb"
+  },
+  {
+   "id": "outHoverEfficiency",
+   "label": "Efficiency:",
+   "unit": "%"
+  },
+  {
+   "id": "outHoverTemp",
+   "label": "est. Temperature:",
+   "unit": "°C"
+  },
+  {
+   "id": "outHoverTempF",
+   "label": null,
+   "unit": "°F"
+  },
+  {
+   "id": "outPEfficiency",
+   "label": "specific Thrust:",
+   "unit": "g/W"
+  },
+  {
+   "id": "outPEfficiencyOzW",
+   "label": null,
+   "unit": "oz/W"
+  },
+  {
+   "id": "outTotDriveWeight",
+   "label": "Drive Weight:",
+   "unit": "g"
+  },
+  {
+   "id": "outTotDriveWeightOz",
+   "label": null,
+   "unit": "oz"
+  },
+  {
+   "id": "outTotThrustWeight",
+   "label": "Thrust-Weight:",
+   "unit": ": 1"
+  },
+  {
+   "id": "outTotHoverI",
+   "label": "Current @ Hover:",
+   "unit": "A"
+  },
+  {
+   "id": "outTotHoverPin",
+   "label": "P(in) @ Hover:",
+   "unit": "W"
+  },
+  {
+   "id": "outTotHoverPout",
+   "label": "P(out) @ Hover:",
+   "unit": "W"
+  },
+  {
+   "id": "outTotHoverEfficiency",
+   "label": "Efficiency @ Hover:",
+   "unit": "%"
+  },
+  {
+   "id": "outTotI",
+   "label": "Current @ max:",
+   "unit": "A"
+  },
+  {
+   "id": "outTotPin",
+   "label": "P(in) @ max:",
+   "unit": "W"
+  },
+  {
+   "id": "outTotPout",
+   "label": "P(out) @ max:",
+   "unit": "W"
+  },
+  {
+   "id": "outTotEfficiency",
+   "label": "Efficiency @ max:",
+   "unit": "%"
+  },
+  {
+   "id": "outTotAUW",
+   "label": "All-up Weight:",
+   "unit": "g"
+  },
+  {
+   "id": "outTotAUWOz",
+   "label": null,
+   "unit": "oz"
+  },
+  {
+   "id": "outTotPayload",
+   "label": "add. Payload:",
+   "unit": "g"
+  },
+  {
+   "id": "outTotPayloadOz",
+   "label": null,
+   "unit": "oz"
+  },
+  {
+   "id": "outCopterTilt",
+   "label": "max Tilt:",
+   "unit": "°"
+  },
+  {
+   "id": "outCopterV",
+   "label": "max. Speed:",
+   "unit": "km/h"
+  },
+  {
+   "id": "outCopterVmph",
+   "label": null,
+   "unit": "mph"
+  },
+  {
+   "id": "outMRange",
+   "label": "est. Range:",
+   "unit": "m"
+  },
+  {
+   "id": "outMRangeMi",
+   "label": null,
+   "unit": "mi"
+  },
+  {
+   "id": "outMRoc",
+   "label": "est. rate of climb:",
+   "unit": "m/s"
+  },
+  {
+   "id": "outMRocFt",
+   "label": null,
+   "unit": "ft/min"
+  },
+  {
+   "id": "outDiscArea",
+   "label": "Total Disc Area:",
+   "unit": "dm²"
+  },
+  {
+   "id": "outDiscAreaIn2",
+   "label": null,
+   "unit": "in²"
+  },
+  {
+   "id": "outCopterEF",
+   "label": "with Rotor fail:",
+   "unit": null
+  }
+ ]
+}

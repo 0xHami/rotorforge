@@ -8,7 +8,7 @@
  },
  "ok": false,
  "passes_under_profile": null,
- "possible": "$3,368 is the cheapest build that meets everything else",
+ "possible": "$3,232 is the cheapest build that meets everything else",
  "what_to_relax": [
   "budget",
   "objective: cheap",

@@ -24,6 +24,7 @@ from .physics import (
     match_table,
 )
 from .physics.propeller import calibrate_from_table, fallback_fm
+from .physics.rotor import TABLE_RHO
 from .policy import Policy
 from .schema import (
     ESC,
@@ -169,10 +170,11 @@ def _build_rotor_unit(cat: Catalogue, motor: Motor, prop: Propeller, v_pack: flo
                    fm_fallback=fm.value, fm_fallback_from=fm.note)
     table = match_table(motor.thrust_tables, pm, v_pack)
     if table is None and motor.thrust_tables:
-        # calibrate coefficients from any table on this motor with the same prop diameter
+        # calibrate coefficients from any table on this motor with the same prop diameter, at the density the table was taken at
+        # (the build's density then enters through the coefficient model, once)
         same_d = [t for t in motor.thrust_tables if abs(t.prop_diameter_in - prop.diameter_in) < 0.15 and t.prop_blades == prop.blades]
         if same_d and (pm.ct0 is None or pm.cp0 is None):
-            ct0, cp0, _diag = calibrate_from_table(same_d[0], rho, motor.rm_ohm, motor.io_a, motor.kv, policy.electrical_efficiency_fallback)
+            ct0, cp0, _diag = calibrate_from_table(same_d[0], TABLE_RHO, motor.rm_ohm, motor.io_a, motor.kv, policy.electrical_efficiency_fallback)
             if ct0 and (pm.ct0 is None):
                 pm.ct0 = ct0
             if cp0 and (pm.cp0 is None):
