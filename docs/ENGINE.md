@@ -39,7 +39,7 @@ is the saved default and `tests/test_policy_version.py` fails when it drifts fro
 thrust-to-weight floors by wind; hover throttle band and current fraction; pack mass fraction; climb and
 ceiling; duty; ESC, BEC, connector and battery margins; wire current density; connector limits; tip clearance;
 OCV curves and default internal resistance per chemistry; cruise defaults and drag area scaling; cargo
-density; hardware and frame-spec mass estimates; figure of merit by diameter; fallback efficiency and
+density; hardware and frame-spec mass estimates; figure of merit by diameter and its factor by diameter and pitch ratio; fallback efficiency and
 uncertainty; Monte Carlo samples and confidence thresholds; reliability weights and failure-report penalty;
 motor thermal model; tip Mach; display caps; placement fractions and CG envelope; search beam and battery
 classes; pin tolerances; lifetime and mission values; printed-bracket and screw-engagement rules; workshop
@@ -127,7 +127,7 @@ nothing tuned. The 3 to 7 inch bench leg is SCR-038.
 | fallback (per file) | −1.6 % | −33.5 % | +17.4 % |
 | coefficients (per point) | +0.2 % | −14.6 % | +8.2 % |
 
-The fallback depends on pitch ratio the policy table ignores: median +0.1 %, +3.5 %, −12.8 % and −50.9 % for pitch ratio under 0.5, 0.5 to 0.75, 0.75 to 1.0 and 1.0 and over (measured FM against pitch ratio: Spearman −0.489, 248 files); PHY-011 fixes it. Size and blade count come only from the volume page's own line (5 names print millimetres, 7 drop the decimal point, 14 print no size); the zip's sha256 is checked before reading.
+The fallback figure of merit is `propeller.fallback_fm`: `figure_of_merit_by_diameter` at the diameter times `figure_of_merit_pitch_factor` at the diameter and pitch ratio (each row linear in pitch ratio and held at its ends, the rows linear in diameter and held beyond them; a propeller that states no pitch keeps the diameter value and says so). The factor is fitted on the 248 UIUC static files that state a pitch (17 brands) by least squares on log(FM_measured / FM_fallback), every node at zero or above, a node only where files of two brands reach it, the row set chosen by leave-one-brand-out error (0.02744 against 0.03814 for one row); the 7 in row's 0.4 node is fixed at 1 so the PHY-002 tables keep a factor of 1. Fallback error by pitch-ratio class, diameter table alone then with the factor: under 0.5, +0.1 % then −0.9 %; 0.5 to 0.75, +3.5 % then +4.3 %; 0.75 to 1.0, −12.8 % then +3.0 %; 1.0 and over, −50.9 % then −4.5 %. The fit covers blade tip speeds of 8 to 148 m/s; the miniquadtestbench tables run at 80 to 243 m/s (PHY-019). Size and blade count come only from the volume page's own line (5 names print millimetres, 7 drop the decimal point, 14 print no size); the zip's sha256 is checked before reading.
 
 ## Geometry and electrical
 
