@@ -15,6 +15,7 @@ from . import (  # noqa: F401
     emax,
     flywoo,
     foxeer,
+    foxtech,
     gemfan,
     geprc,
     hdzero,
