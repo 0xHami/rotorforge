@@ -28,6 +28,7 @@ from . import (  # noqa: F401
     isdt,
     jumper,
     kde,
+    lumenier,
     mad,
     matek,
     nvidia,
