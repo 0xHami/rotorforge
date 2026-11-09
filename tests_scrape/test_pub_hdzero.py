@@ -133,7 +133,7 @@ def package_texts() -> dict[str, str]:
 
 def capture_index() -> dict[str, dict]:
     assert CAPTURES is not None
-    return {r["sha256"]: r for r in map(json.loads, (CAPTURES / "index.jsonl").read_text().splitlines())}
+    return {r["sha256"]: r for r in reversed(list(map(json.loads, (CAPTURES / "index.jsonl").read_text().splitlines())))}  # the first read of each body: an unchanged re-read adds a later row
 
 
 def note_of_the_row() -> str:

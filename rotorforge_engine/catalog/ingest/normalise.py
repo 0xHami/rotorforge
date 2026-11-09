@@ -41,7 +41,7 @@ SYNONYMS: dict[str, list[str]] = {
 _REVERSE = {syn: field for field, syns in SYNONYMS.items() for syn in syns}
 
 
-AMBIGUOUS = {  # (synonym -> field) by category when a key means different things on different parts
+AMBIGUOUS: dict[str, dict[str, str | None]] = {  # (synonym -> field) by category when a key means different things on different parts
     "mounting holes": {"motor": "mount_patterns", "flight_controller": "mount_mm", "esc": "mount_mm", "stack": "mount_mm", "frame": "motor_mount_patterns"},
     "mounting": {"motor": "mount_patterns", "flight_controller": "mount_mm", "esc": "mount_mm", "stack": "mount_mm"},
     "prop size": {"motor": "prop_range", "frame": "max_prop_in", "propeller": "prop_size"},
@@ -53,6 +53,9 @@ AMBIGUOUS = {  # (synonym -> field) by category when a key means different thing
     "symmetric motor axis distance": {"frame": "wheelbase_mm"},
     "distance from motor to motor": {"frame": "wheelbase_mm"},
     "rotor specifications": {"frame": "max_prop_in"},
+    # a charger's input voltage is its supply (mains or a DC source), never a pack's cell count: 'AC 100~240V / DC 10~34V' is no
+    # 3 to 65 cells; None keeps the row unmapped, so the generic cells synonym never reads it (ISDT, 2026-11-09)
+    "input voltage": {"charger": None},
 }
 
 

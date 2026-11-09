@@ -415,7 +415,7 @@ def test_the_fixtures_are_verbatim_excerpts_of_their_captures():
     """On the machine that read the pages: each capture is the file CaptureStore filed (its sha256 is its name; its row in index.jsonl
     gives the URL, the status and the time of the read, and says no redirect was followed), and each fixture is passages of it, each
     once and in page order."""
-    index = {r["sha256"]: r for r in map(json.loads, (CAPTURES / "index.jsonl").read_text().splitlines())}
+    index = {r["sha256"]: r for r in reversed(list(map(json.loads, (CAPTURES / "index.jsonl").read_text().splitlines())))}  # the first read of each body: an unchanged re-read adds a later row
     for name, (sha, url, status, when) in CAPTURES_READ.items():
         raw = (CAPTURES / f"{sha}.html").read_bytes()
         assert hashlib.sha256(raw).hexdigest() == sha

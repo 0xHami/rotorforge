@@ -235,7 +235,7 @@ def test_the_fixtures_are_verbatim_excerpts_of_their_captures():
     robots fixture is the capture but for lines 2 to 18, which are all comments."""
     for name in CAPTURE_NAMES:
         assert hashlib.sha256((CAPTURES / name).read_bytes()).hexdigest() == name.split(".")[0]
-    index = {r["sha256"]: r for r in map(json.loads, (CAPTURES / "index.jsonl").read_text().splitlines())}
+    index = {r["sha256"]: r for r in reversed(list(map(json.loads, (CAPTURES / "index.jsonl").read_text().splitlines())))}  # the first read of each body: an unchanged re-read adds a later row
     assert (index[TERMS_SHA]["url"], index[TERMS_SHA]["status"], index[TERMS_SHA]["fetched_at"]) == (BF + "pages/terms-conditions", 200, "2026-11-07T17:41:06+00:00")
     assert (index[ROBOTS_SHA]["url"], index[ROBOTS_SHA]["status"], index[ROBOTS_SHA]["fetched_at"]) == (BF + "robots.txt", 200, "2026-11-07T17:41:49+00:00")
     terms = (CAPTURES / f"{TERMS_SHA}.html").read_bytes()

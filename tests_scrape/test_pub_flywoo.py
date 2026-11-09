@@ -281,7 +281,7 @@ def test_the_fixtures_are_verbatim_excerpts_of_their_captures():
     assert CAPTURES is not None
     for name in CAPTURE_NAMES:
         assert hashlib.sha256((CAPTURES / name).read_bytes()).hexdigest() == name.split(".")[0]
-    index = {r["sha256"]: r for r in map(json.loads, (CAPTURES / "index.jsonl").read_text().splitlines())}
+    index = {r["sha256"]: r for r in reversed(list(map(json.loads, (CAPTURES / "index.jsonl").read_text().splitlines())))}  # the first read of each body: an unchanged re-read adds a later row
     reads = [(index[s]["url"], index[s]["status"], index[s]["fetched_at"]) for s in (ROBOTS_SHA, HOME_SHA, TERMS_SHA)]
     assert reads == [(SITE + "robots.txt", 200, "2026-11-07T18:48:57+00:00"), (SITE, 200, "2026-11-07T18:49:10+00:00"), (TERMS_URL, 200, "2026-11-07T18:49:27+00:00")]
     times = [datetime.fromisoformat(t) for _, _, t in reads]

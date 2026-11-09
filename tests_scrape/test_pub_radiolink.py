@@ -503,7 +503,7 @@ def test_the_fixtures_are_verbatim_excerpts_of_their_captures():
     index.jsonl gives the URL, the status, the time, the size and the final URL), robots.txt is kept whole, and every other fixture is
     passages of its capture, each found once, in page order."""
     assert RAW is not None
-    index = {r["sha256"]: r for r in map(json.loads, (RAW / "index.jsonl").read_text().splitlines())}
+    index = {r["sha256"]: r for r in reversed(list(map(json.loads, (RAW / "index.jsonl").read_text().splitlines())))}  # the first read of each body: an unchanged re-read adds a later row
     for name, (sha, url, at, size, final) in CAPTURES.items():
         body = next(RAW.glob(f"{sha}.*")).read_bytes()
         assert hashlib.sha256(body).hexdigest() == sha and len(body) == size, name

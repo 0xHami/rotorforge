@@ -259,7 +259,7 @@ def test_the_fixtures_are_verbatim_excerpts_of_their_captures():
     excerpt is eight passages of the capture in page order, and the robots fixture is the capture whole."""
     for name in CAPTURE_NAMES:
         assert hashlib.sha256((CAPTURES / name).read_bytes()).hexdigest() == name.split(".")[0]
-    index = {r["sha256"]: r for r in map(json.loads, (CAPTURES / "index.jsonl").read_text().splitlines())}
+    index = {r["sha256"]: r for r in reversed(list(map(json.loads, (CAPTURES / "index.jsonl").read_text().splitlines())))}  # the first read of each body: an unchanged re-read adds a later row
     home, robots = index[HOME_SHA], index[ROBOTS_SHA]
     assert (home["url"], home["status"], home["fetched_at"], home["headers"]["x-rotorforge-blocked"]) == (SITE, 403, "2026-11-09T02:12:26+00:00", "HTTP 403")
     assert (robots["url"], robots["status"], robots["fetched_at"], robots["size"]) == (SITE + "robots.txt", 200, "2026-11-09T02:11:58+00:00", 355)

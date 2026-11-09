@@ -24,6 +24,7 @@ from . import (  # noqa: F401
     holybro,
     hqprop,
     iflight,
+    isdt,
     kde,
     mad,
     matek,
