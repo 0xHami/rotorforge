@@ -12,6 +12,7 @@ from . import (  # noqa: F401
     dalprop,
     diatone,
     emax,
+    flywoo,
     foxeer,
     gemfan,
     geprc,
