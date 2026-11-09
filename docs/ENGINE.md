@@ -114,7 +114,16 @@ per build.
 `physics/validation.py` recomputes every published point at 40 % throttle and above with the fallback path
 only and reports `(P_predicted − P_published) / P_published`. On the saved KDE Direct and T-Motor tables
 (19 tables, 102 points, 24.5 to 30.5 inch): median +6.3 %, median absolute 6.4 %, p10 −0.3 %, p90 +13.2 %,
-nothing tuned. The 3 to 10 inch leg is open (docs/TODO.md).
+nothing tuned. The 3 to 7 inch bench leg is SCR-038.
+
+`physics/prop_validation.py` checks the propeller model against the whole UIUC wind-tunnel database (`scripts/uiuc_sweep.py`, report `catalog_data/reports/validation_uiuc_2026-11-07.json`): 262 static files, 1.85 to 21 in, 4,145 points. The implied hover-power error is (predicted − measured) / measured: the fallback's is FM_point / FM_policy − 1, the coefficient path's (CT/ct0)^1.5 · cp0/CP − 1 with the file's median ct0 and cp0.
+
+| Path | Median | p10 | p90 |
+|---|---|---|---|
+| fallback (per file) | −1.6 % | −33.5 % | +17.4 % |
+| coefficients (per point) | +0.2 % | −14.6 % | +8.2 % |
+
+The fallback depends on pitch ratio the policy table ignores: median +0.1 %, +3.5 %, −12.8 % and −50.9 % for pitch ratio under 0.5, 0.5 to 0.75, 0.75 to 1.0 and 1.0 and over (measured FM against pitch ratio: Spearman −0.489, 248 files); PHY-011 fixes it. Size and blade count come only from the volume page's own line (5 names print millimetres, 7 drop the decimal point, 14 print no size); the zip's sha256 is checked before reading.
 
 ## Geometry and electrical
 
