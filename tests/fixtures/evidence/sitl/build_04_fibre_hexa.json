@@ -1,0 +1,861 @@
+{
+ "ok": true,
+ "layout": "hexa",
+ "parts": [
+  {
+   "role": "frame",
+   "component_id": "SPEC-FRAME",
+   "name": "Frame spec: 6 arms, 1285 mm wheelbase, 23 in props",
+   "quantity": 1.0,
+   "unit_price_usd": null,
+   "line_usd": null,
+   "store": null,
+   "url": null,
+   "reliability": 0.0,
+   "bucket": "aircraft",
+   "why": "specification only: motor pattern clamp; estimated 2652 g",
+   "price_retrieved_at": null,
+   "price_stale": false
+  },
+  {
+   "role": "powertrain",
+   "component_id": "RF-PWT-SX6",
+   "name": "Synthetic X6-class integrated powertrain (motor + ESC + 23 in prop)",
+   "quantity": 6.0,
+   "unit_price_usd": 315.0,
+   "line_usd": 1890.0,
+   "store": "Synthetic CN Store",
+   "url": "https://example.invalid/cn/RF-PWT-SX6",
+   "reliability": 0.6832579297022138,
+   "bucket": "aircraft",
+   "why": "integrated motor + ESC unit",
+   "price_retrieved_at": "2026-10-08",
+   "price_stale": false
+  },
+  {
+   "role": "flight_controller",
+   "component_id": "RF-FC-SPIX6C",
+   "name": "Synthetic Pixhawk-class (ArduPilot/PX4) with power module",
+   "quantity": 1.0,
+   "unit_price_usd": 315.0,
+   "line_usd": 315.0,
+   "store": "Synthetic CN Store",
+   "url": "https://example.invalid/cn/RF-FC-SPIX6C",
+   "reliability": 0.6832579297022138,
+   "bucket": "aircraft",
+   "why": "ardupilot, px4",
+   "price_retrieved_at": "2026-10-08",
+   "price_stale": false
+  },
+  {
+   "role": "battery",
+   "component_id": "RF-BAT-S12S22000",
+   "name": "Synthetic 12S 22000 mAh LiPo",
+   "quantity": 1.0,
+   "unit_price_usd": 525.0,
+   "line_usd": 525.0,
+   "store": "Synthetic CN Store",
+   "url": "https://example.invalid/cn/RF-BAT-S12S22000",
+   "reliability": 0.6395079297022138,
+   "bucket": "aircraft",
+   "why": "12S 22000 mAh lipo",
+   "price_retrieved_at": "2026-10-08",
+   "price_stale": false
+  },
+  {
+   "role": "fibre_kit",
+   "component_id": "RF-FIB-S10",
+   "name": "Synthetic 10 km fibre kit",
+   "quantity": 1.0,
+   "unit_price_usd": 562.5,
+   "line_usd": 562.5,
+   "store": "Synthetic CN Store",
+   "url": "https://example.invalid/cn/RF-FIB-S10",
+   "reliability": 0.6832579297022138,
+   "bucket": "aircraft",
+   "why": null,
+   "price_retrieved_at": "2026-10-08",
+   "price_stale": false
+  },
+  {
+   "role": "camera",
+   "component_id": "RF-CAM-SAN19",
+   "name": "Synthetic analog 19 mm camera",
+   "quantity": 1.0,
+   "unit_price_usd": 18.75,
+   "line_usd": 18.75,
+   "store": "Synthetic CN Store",
+   "url": "https://example.invalid/cn/RF-CAM-SAN19",
+   "reliability": 0.6832579297022138,
+   "bucket": "aircraft",
+   "why": null,
+   "price_retrieved_at": "2026-10-08",
+   "price_stale": false
+  },
+  {
+   "role": "receiver",
+   "component_id": "RF-RX-SELRS915",
+   "name": "Synthetic ELRS 915 MHz receiver",
+   "quantity": 1.0,
+   "unit_price_usd": 18.75,
+   "line_usd": 18.75,
+   "store": "Synthetic CN Store",
+   "url": "https://example.invalid/cn/RF-RX-SELRS915",
+   "reliability": 0.6832579297022138,
+   "bucket": "aircraft",
+   "why": null,
+   "price_retrieved_at": "2026-10-08",
+   "price_stale": false
+  },
+  {
+   "role": "release",
+   "component_id": "RF-REL-S5",
+   "name": "Synthetic 5 kg servo release",
+   "quantity": 1.0,
+   "unit_price_usd": 22.5,
+   "line_usd": 22.5,
+   "store": "Synthetic CN Store",
+   "url": "https://example.invalid/cn/RF-REL-S5",
+   "reliability": 0.6832579297022138,
+   "bucket": "aircraft",
+   "why": null,
+   "price_retrieved_at": "2026-10-08",
+   "price_stale": false
+  },
+  {
+   "role": "pdb",
+   "component_id": "RF-PDB-S6S",
+   "name": "Synthetic 6S 100 A PDB with 5 V / 12 V BEC",
+   "quantity": 1.0,
+   "unit_price_usd": 15.0,
+   "line_usd": 15.0,
+   "store": "Synthetic CN Store",
+   "url": "https://example.invalid/cn/RF-PDB-S6S",
+   "reliability": 0.6832579297022138,
+   "bucket": "aircraft",
+   "why": null,
+   "price_retrieved_at": "2026-10-08",
+   "price_stale": false
+  },
+  {
+   "role": "monitor",
+   "component_id": "RF-GOG-SMON",
+   "name": "Synthetic 7-inch ground monitor with speaker",
+   "quantity": 1.0,
+   "unit_price_usd": 90.0,
+   "line_usd": 90.0,
+   "store": "Synthetic CN Store",
+   "url": "https://example.invalid/cn/RF-GOG-SMON",
+   "reliability": null,
+   "bucket": "ground_kit",
+   "why": null,
+   "price_retrieved_at": "2026-10-08",
+   "price_stale": false
+  },
+  {
+   "role": "radio",
+   "component_id": "RF-RAD-SELRS",
+   "name": "Synthetic ELRS dual-band radio handset",
+   "quantity": 1.0,
+   "unit_price_usd": 135.0,
+   "line_usd": 135.0,
+   "store": "Synthetic CN Store",
+   "url": "https://example.invalid/cn/RF-RAD-SELRS",
+   "reliability": null,
+   "bucket": "ground_kit",
+   "why": null,
+   "price_retrieved_at": "2026-10-08",
+   "price_stale": false
+  },
+  {
+   "role": "charger",
+   "component_id": "RF-CHG-S14",
+   "name": "Synthetic 14S 1600 W charger",
+   "quantity": 1.0,
+   "unit_price_usd": 337.5,
+   "line_usd": 337.5,
+   "store": "Synthetic CN Store",
+   "url": "https://example.invalid/cn/RF-CHG-S14",
+   "reliability": null,
+   "bucket": "fleet",
+   "why": null,
+   "price_retrieved_at": "2026-10-08",
+   "price_stale": false
+  }
+ ],
+ "mass_table": [
+  {
+   "item": "Frame spec: 6 arms, 1285 mm wheelbase, 23 in props",
+   "mass_g": 2651.5081035155276,
+   "provenance": "policy"
+  },
+  {
+   "item": "6 x powertrain Synthetic X6-class integrated powertrain (motor + ESC + 23 in prop)",
+   "mass_g": 5400.0,
+   "provenance": "spec"
+  },
+  {
+   "item": "flight controller Synthetic Pixhawk-class (ArduPilot/PX4) with power module",
+   "mass_g": 70.0,
+   "provenance": "spec"
+  },
+  {
+   "item": "1 x battery Synthetic 12S 22000 mAh LiPo",
+   "mass_g": 5600.0,
+   "provenance": "spec"
+  },
+  {
+   "item": "fibre spool canister + airborne unit (Synthetic 10 km fibre kit)",
+   "mass_g": 210.0,
+   "provenance": "spec"
+  },
+  {
+   "item": "camera Synthetic analog 19 mm camera",
+   "mass_g": 6.0,
+   "provenance": "spec"
+  },
+  {
+   "item": "receiver Synthetic ELRS 915 MHz receiver",
+   "mass_g": 2.0,
+   "provenance": "spec"
+  },
+  {
+   "item": "release Synthetic 5 kg servo release",
+   "mass_g": 35.0,
+   "provenance": "spec"
+  },
+  {
+   "item": "pdb Synthetic 6S 100 A PDB with 5 V / 12 V BEC",
+   "mass_g": 20.0,
+   "provenance": "spec"
+  },
+  {
+   "item": "wiring, connectors, hardware",
+   "mass_g": 638.5754051757764,
+   "provenance": "policy"
+  }
+ ],
+ "performance": {
+  "auw_g": 18433.083508691307,
+  "empty_g": 14633.083508691305,
+  "cargo_g": 3000.0,
+  "rotors": 6,
+  "prop_in": 23.0,
+  "cells": 12,
+  "pack_v_nom": 44.400000000000006,
+  "hover_thrust_per_rotor_g": 3072.1805847818846,
+  "hover_throttle_fraction": 0.4541094518139863,
+  "hover_current_a": 47.4993115703692,
+  "hover_power_w": 2108.9694337243927,
+  "motor_max_current_a": 44.99999999999999,
+  "hover_min": 26.078199975972776,
+  "cruise_speed_kmh": 35.0,
+  "cruise_speed_origin": "range-optimal",
+  "cruise_power_w": 2551.095948368096,
+  "cruise_min": 21.895425412508633,
+  "range_km": 12.772331490630023,
+  "twr_derated": 2.2021122793313337,
+  "twr_published": 3.1458746847590486,
+  "climb_rate_ms": 20.861514615494574,
+  "climb_rate_display": "20.9 m/s",
+  "climb_rate_clamped": false,
+  "landing_cell_v": 3.593347237184832,
+  "max_payload_g": 3896.3067486558557,
+  "ceiling_m": 4229.399938888368,
+  "ceiling_display": "4229 m",
+  "ceiling_clamped": false,
+  "cruise_authority": 1.9986983395184577,
+  "mission_minutes": 21.428571428571427,
+  "design_life_flights": null,
+  "wheelbase_mm": 1285.24,
+  "tip_clearance_mm": 58.41999999999996,
+  "overall_diameter_mm": 1869.44,
+  "footprint_folded_mm": null,
+  "tip_mach": 0.4121357407378731,
+  "cg_offset_mm_full": 12.271535573163563,
+  "cg_offset_mm_empty": 3.161920040469856,
+  "packs_over_life": null,
+  "pack_cycle_life": 300,
+  "pack_wh": 976.8000000000002,
+  "efficiency_g_per_w": 8.740327485988686,
+  "notes": [
+   "propulsion figures from: table",
+   "thrust derate 0.7; thrust-to-weight floor 2.1 in moderate wind",
+   "thrust table at 44.4 V, 23 in",
+   "cruise speed 35 km/h chosen for maximum range (least energy per metre at take-off mass, 10 m/s headwind share)"
+  ]
+ },
+ "proofs": [
+  {
+   "interface": "Motor to frame arm",
+   "requirement": "motor pattern clamp",
+   "chosen": "frame to be specified",
+   "state": "warn",
+   "result": "Frame spec carries the motor pattern",
+   "margin": "no catalogue frame; the frame spec lists this pattern as a requirement"
+  },
+  {
+   "interface": "Propeller to motor",
+   "requirement": "prop mount clamp",
+   "chosen": "motor clamp",
+   "state": "ok",
+   "result": "Fits the motor",
+   "margin": null
+  },
+  {
+   "interface": "Propeller size to motor",
+   "requirement": "23 in",
+   "chosen": "motor rated 23-23 in",
+   "state": "ok",
+   "result": "Inside the manufacturer's range",
+   "margin": null
+  },
+  {
+   "interface": "Propeller tip clearance",
+   "requirement": "23 in propeller is 584 mm",
+   "chosen": "6 arms at 1285 mm wheelbase: 643 mm between adjacent motors",
+   "state": "ok",
+   "result": "Clearance 58 mm",
+   "margin": "policy minimum 58 mm"
+  },
+  {
+   "interface": "Battery to motor",
+   "requirement": "Motor rated 12S to 14S",
+   "chosen": "battery is 12S lipo",
+   "state": "ok",
+   "result": "Inside the rated range",
+   "margin": "44.4 V nominal"
+  },
+  {
+   "interface": "Battery to esc",
+   "requirement": "ESC rated 12S to 14S",
+   "chosen": "battery is 12S lipo",
+   "state": "ok",
+   "result": "Inside the rated range",
+   "margin": "44.4 V nominal"
+  },
+  {
+   "interface": "Battery to flight controller",
+   "requirement": "Flight controller rated 2S to 12S",
+   "chosen": "battery is 12S lipo",
+   "state": "ok",
+   "result": "Inside the rated range",
+   "margin": "44.4 V nominal"
+  },
+  {
+   "interface": "Motor current to ESC",
+   "requirement": "motor max 45.0 A, policy headroom 25 % -> 56.2 A",
+   "chosen": "ESC 60 A continuous per channel",
+   "state": "ok",
+   "result": "Headroom kept",
+   "margin": "33 % above the motor maximum"
+  },
+  {
+   "interface": "Flight controller motor outputs",
+   "requirement": "6 rotors",
+   "chosen": "16 motor outputs",
+   "state": "ok",
+   "result": "Enough outputs",
+   "margin": null
+  },
+  {
+   "interface": "ESC channels",
+   "requirement": "6 rotors",
+   "chosen": "6 ESC channels",
+   "state": "ok",
+   "result": "Enough outputs",
+   "margin": null
+  },
+  {
+   "interface": "Pack discharge rating",
+   "requirement": "hover 47 A x 1.25 = 59 A continuous; peak 146 A momentary",
+   "chosen": "pack 550 A continuous, 825 A burst",
+   "state": "ok",
+   "result": "Pack can deliver it",
+   "margin": "11.6 x hover draw continuous"
+  },
+  {
+   "interface": "Battery connector",
+   "requirement": "hover 47 A x 1.5; peak 146 A within 3 x the rating",
+   "chosen": "AS150 rated 150 A continuous",
+   "state": "ok",
+   "result": "Rated for the current",
+   "margin": "103 A spare at hover"
+  },
+  {
+   "interface": "Hover current to motor rating",
+   "requirement": "hover 7.9 A per motor",
+   "chosen": "motor max 45 A continuous",
+   "state": "ok",
+   "result": "Cool at hover",
+   "margin": "18 % of the rating, allowed 60 % (derived for this mission and ambient)"
+  },
+  {
+   "interface": "Hexacopter firmware",
+   "requirement": "motor-out handling and hexa mixer",
+   "chosen": "ardupilot, px4",
+   "state": "ok",
+   "result": "ArduPilot/PX4 supported",
+   "margin": null
+  },
+  {
+   "interface": "Camera to frame cage",
+   "requirement": "19 mm body",
+   "chosen": "frame to be specified",
+   "state": "warn",
+   "result": "Frame spec must take the camera",
+   "margin": "the camera mount is a printed part (guide section 7)"
+  },
+  {
+   "interface": "Camera to fibre kit",
+   "requirement": "camera output CVBS",
+   "chosen": "kit accepts CVBS, HDMI",
+   "state": "ok",
+   "result": "Video goes down the fibre",
+   "margin": null
+  },
+  {
+   "interface": "Fibre kit to flight controller",
+   "requirement": "kit emits SBUS, CRSF",
+   "chosen": "flight controller serial receiver input",
+   "state": "ok",
+   "result": "Standard RC protocol",
+   "margin": "configure the FC's receiver input to match"
+  },
+  {
+   "interface": "Fibre length to mission",
+   "requirement": "10 km",
+   "chosen": "10 km spool",
+   "state": "ok",
+   "result": "Long enough",
+   "margin": null
+  },
+  {
+   "interface": "Monitor to fibre ground unit",
+   "requirement": "ground unit outputs cvbs, hdmi",
+   "chosen": "Synthetic 7-inch ground monitor with speaker shows analog, hdmi",
+   "state": "ok",
+   "result": "Monitor takes the ground unit's video",
+   "margin": null
+  },
+  {
+   "interface": "Cargo release rating",
+   "requirement": "3 kg cargo",
+   "chosen": "release rated 5 kg",
+   "state": "ok",
+   "result": "Rated above the cargo",
+   "margin": null
+  },
+  {
+   "interface": "Receiver to radio handset",
+   "requirement": "receiver ELRS 915 MHz",
+   "chosen": "handset ELRS on 2400, 915 MHz",
+   "state": "ok",
+   "result": "Same protocol and band",
+   "margin": null
+  },
+  {
+   "interface": "Serial ports",
+   "requirement": "2 UARTs needed (receiver, fibre kit control)",
+   "chosen": "6 UARTs",
+   "state": "ok",
+   "result": "Enough ports",
+   "margin": "4 spare"
+  },
+  {
+   "interface": "Propeller tip speed",
+   "requirement": "tip Mach under 0.6 at full throttle",
+   "chosen": "Mach 0.41 (model rpm)",
+   "state": "ok",
+   "result": "Tips stay subsonic with margin",
+   "margin": "+0.19 Mach to the limit"
+  },
+  {
+   "interface": "Centre of gravity",
+   "requirement": "within +/-129 mm of the motor-circle centre, spool full and paid out",
+   "chosen": "+12 mm at take-off, +3 mm at the end of the mission",
+   "state": "ok",
+   "result": "Balanced with the policy placement",
+   "margin": null
+  },
+  {
+   "interface": "Charger to battery",
+   "requirement": "12S pack with AS150",
+   "chosen": "Synthetic 14S 1600 W charger: up to 14S, leads AS150, XT90",
+   "state": "ok",
+   "result": "Charger takes the pack",
+   "margin": null
+  }
+ ],
+ "requirement_checks": [
+  {
+   "check": "thrust_to_weight",
+   "ok": true,
+   "asked": "2.10 (moderate wind)",
+   "got": "2.20 on derated thrust",
+   "margin": 0.0486
+  },
+  {
+   "check": "cruise_authority",
+   "ok": true,
+   "asked": "1.30 at 89 km/h airspeed (cruise + gust)",
+   "got": "2.00",
+   "margin": 0.5375
+  },
+  {
+   "check": "range",
+   "ok": true,
+   "asked": "10 km one way",
+   "got": "12.8 km",
+   "margin": 0.2772
+  },
+  {
+   "check": "climb",
+   "ok": true,
+   "asked": "3 m/s",
+   "got": "20.9 m/s",
+   "margin": 5.9538
+  },
+  {
+   "check": "motor_thermal",
+   "ok": true,
+   "asked": "hover under 60 % of motor rating (reusable)",
+   "got": "18 %",
+   "margin": 2.4106
+  },
+  {
+   "check": "pack_fraction",
+   "ok": true,
+   "asked": "battery under 70 % of all-up mass",
+   "got": "30 %",
+   "margin": 1.3041
+  },
+  {
+   "check": "pack_power",
+   "ok": true,
+   "asked": "pack can supply hover power",
+   "got": "ok",
+   "margin": 0.0
+  }
+ ],
+ "cost_aircraft_usd": 3367.5,
+ "cost_ground_kit_usd": 225.0,
+ "cost_fleet_usd": 337.5,
+ "confidence": {
+  "score": 0.6485,
+  "samples": 2000,
+  "pass_fraction_by_check": {
+   "thrust_to_weight": 0.7065,
+   "cruise_authority": 0.9985,
+   "range": 0.878,
+   "climb": 1.0,
+   "motor_thermal": 1.0
+  },
+  "dominant_inputs": [
+   "thrust",
+   "power",
+   "hardware_mass"
+  ],
+  "inputs_uncertainty": {
+   "thrust": 0.08,
+   "power": 0.16999999999999998,
+   "capacity": 0.08,
+   "hardware_mass": 0.2,
+   "cd_a": 0.3,
+   "avionics_w": 0.1
+  },
+  "flagged": false,
+  "refused": false,
+  "sigma_margin_by_check": {
+   "thrust_to_weight": 0.55,
+   "cruise_authority": 2.29,
+   "range": 1.0,
+   "climb": 5.28,
+   "motor_thermal": 13.37
+  },
+  "thrust_power_correlation": -0.5
+ },
+ "warnings": [
+  "no off-the-shelf frame in the catalogue fits this geometry; mass estimated from policy",
+  "thrust table at 44.4 V, 23 in",
+  "no off-the-shelf frame in the catalogue fits; a frame specification is emitted instead"
+ ],
+ "alternatives": [
+  {
+   "layout": "hexa",
+   "prop_in": 23.0,
+   "cells": 12,
+   "rotors": 6,
+   "motor": "Synthetic X6-class integrated powertrain (motor + ESC + 23 in prop)",
+   "battery": "Synthetic 12S 10000 mAh LiPo x2",
+   "auw_g": 18033.083508691307,
+   "hover_min": 24.546371612806414,
+   "range_km": 11.7550198464326,
+   "twr_derated": 2.2509583300529425,
+   "cost_aircraft_usd": 3337.5,
+   "confidence": 0.64,
+   "reliability": 0.4991466421975053,
+   "score_terms": {
+    "reliability": 0.2246,
+    "confidence": 0.128,
+    "cost": 0.0165,
+    "performance_margin": 0.0784,
+    "hover_band": 0.15,
+    "reliability_raw": 0.499,
+    "confidence_raw": 0.64,
+    "cost_usd": 3337.5,
+    "hover_fraction": 0.429
+   },
+   "why_not_chosen": "less margin over the mission; confidence 64 % vs 65 %",
+   "selection": {
+    "layout": "hexa",
+    "rotors": 6,
+    "packs_parallel": 2,
+    "esc_units": 0,
+    "roles": {
+     "powertrain": "RF-PWT-SX6",
+     "flight_controller": "RF-FC-SPIX6C",
+     "propeller": "RF-PRP-SX6P",
+     "battery": "RF-BAT-S12S10000"
+    },
+    "avionics": {
+     "fibre_kit": "RF-FIB-S10",
+     "camera": "RF-CAM-SAN19",
+     "receiver": "RF-RX-SELRS915",
+     "release": "RF-REL-S5",
+     "pdb": "RF-PDB-S6S"
+    },
+    "ground_kit": {
+     "monitor": "RF-GOG-SMON",
+     "radio": "RF-RAD-SELRS"
+    },
+    "fleet": {
+     "charger": "RF-CHG-S14"
+    },
+    "frame_spec": {
+     "arms": 6,
+     "wheelbase_mm": 1285.24,
+     "max_prop_in": 23.0,
+     "motor_mount_patterns": [
+      "clamp"
+     ],
+     "mass_g": 2651.5081035155276
+    }
+   }
+  },
+  {
+   "layout": "hexa",
+   "prop_in": 28.0,
+   "cells": 12,
+   "rotors": 6,
+   "motor": "Synthetic 8012 100KV",
+   "battery": "Synthetic 12S 22000 mAh LiPo",
+   "auw_g": 16535.811140844984,
+   "hover_min": 33.30365747069214,
+   "range_km": 10.557544731888246,
+   "twr_derated": 2.2092987924945127,
+   "cost_aircraft_usd": 3525.0,
+   "confidence": 0.4785,
+   "reliability": 0.5342504456789834,
+   "score_terms": {
+    "reliability": 0.2404,
+    "confidence": 0.0957,
+    "cost": 0.009,
+    "performance_margin": 0.0704,
+    "hover_band": 0.15,
+    "reliability_raw": 0.534,
+    "confidence_raw": 0.478,
+    "cost_usd": 3525.0,
+    "hover_fraction": 0.437
+   },
+   "why_not_chosen": "confidence 48 % vs 65 %; less margin over the mission",
+   "selection": {
+    "layout": "hexa",
+    "rotors": 6,
+    "packs_parallel": 1,
+    "esc_units": 6,
+    "roles": {
+     "motor": "RF-MOT-S8012-100",
+     "esc": "RF-ESC-S60HV",
+     "flight_controller": "RF-FC-SPIX6C",
+     "propeller": "RF-PRP-S2892",
+     "battery": "RF-BAT-S12S22000"
+    },
+    "avionics": {
+     "fibre_kit": "RF-FIB-S10",
+     "camera": "RF-CAM-SAN19",
+     "receiver": "RF-RX-SELRS915",
+     "release": "RF-REL-S5",
+     "pdb": "RF-PDB-S6S"
+    },
+    "ground_kit": {
+     "monitor": "RF-GOG-SMON",
+     "radio": "RF-RAD-SELRS"
+    },
+    "fleet": {
+     "charger": "RF-CHG-S14"
+    },
+    "frame_spec": {
+     "arms": 6,
+     "wheelbase_mm": 1564.64,
+     "max_prop_in": 28.0,
+     "motor_mount_patterns": [
+      "30x30",
+      "40x40"
+     ],
+     "mass_g": 3632.296324614272
+    }
+   }
+  }
+ ],
+ "firmware": "ardupilot",
+ "margins": {
+  "profile": "conservative",
+  "values": {
+   "battery_c_margin": 1.25,
+   "bec_headroom": 0.3,
+   "confidence_flag_below": 0.6,
+   "confidence_refuse_below": 0.4,
+   "connector_cont_margin": 1.5,
+   "esc_headroom": 0.25,
+   "hover_current_fraction_max": 0.6,
+   "max_duty_hover": 0.8,
+   "max_pack_mass_fraction": 0.7,
+   "min_climb_rate_ms": 3.0,
+   "min_twr_calm": 1.9,
+   "min_twr_moderate": 2.1,
+   "min_twr_strong": 2.5,
+   "thrust_derate": 0.7,
+   "tip_clearance_fraction": 0.1
+  },
+  "defaults": {
+   "battery_c_margin": 1.25,
+   "bec_headroom": 0.3,
+   "confidence_flag_below": 0.6,
+   "confidence_refuse_below": 0.4,
+   "connector_cont_margin": 1.5,
+   "esc_headroom": 0.25,
+   "hover_current_fraction_max": 0.6,
+   "max_duty_hover": 0.8,
+   "max_pack_mass_fraction": 0.7,
+   "min_climb_rate_ms": 3.0,
+   "min_twr_calm": 1.9,
+   "min_twr_moderate": 2.1,
+   "min_twr_strong": 2.5,
+   "thrust_derate": 0.7,
+   "tip_clearance_fraction": 0.1
+  },
+  "overrides": {},
+  "derived": {
+   "single_flight": false,
+   "pack_reused": true,
+   "reserve_pct": 10.0,
+   "hover_floor": 2.1,
+   "hover_floor_origin": "hover/landing phases in moderate wind: profile floor",
+   "cruise_authority_floor": 1.3,
+   "thermal_fraction_max": 0.6,
+   "thermal_origin": "reusable: min(per-flight 0.79, heat model 0.92 for 21 min [rise 45 of 60 C, tau 600 s], profile cap 0.60) -> profile cap",
+   "esc_headroom": 0.25,
+   "hover_share": 0.2,
+   "gust_ms": 15.0,
+   "mission_minutes": 21.4,
+   "ambient_derate": 1.0
+  }
+ },
+ "run": {
+  "run_id": "a63f3b8bff86",
+  "engine_version": "0.1.0",
+  "policy_hash": "b2d5b3db63d130f7",
+  "catalogue_hash": "47337c440109cf31",
+  "seed": 641678220
+ },
+ "requirement": {
+  "control_system": "fibre_human",
+  "mission_class": "cargo",
+  "layout": "auto",
+  "payload_kg": 3.0,
+  "cargo_dims": null,
+  "range_km": 10.0,
+  "endurance_min": null,
+  "one_way": true,
+  "return_empty": false,
+  "cruise_speed_kmh": null,
+  "wind": "moderate",
+  "motor_out_tolerance": false,
+  "reserve_pct": 10.0,
+  "fibre_length_km": 10.0,
+  "sub_250g": false,
+  "video_system": "auto",
+  "needs_gps": false,
+  "dev_video": false,
+  "ip_rated": false,
+  "altitude_m": 0.0,
+  "temperature_c": 25.0,
+  "prop_size_in": null,
+  "cells": null,
+  "max_dimension_mm": null,
+  "design_life_flights": null,
+  "pack_reused": true,
+  "hover_share": null,
+  "precision_landing": true,
+  "gust_ms": null,
+  "margin_profile": "conservative",
+  "margin_overrides": {},
+  "objective": "best_reliable",
+  "budget_usd": null,
+  "budget_scope": {
+   "aircraft": true,
+   "ground_kit": false,
+   "workshop": false
+  },
+  "quantity": 1,
+  "sorties_per_day": 1,
+  "technicians": 1
+ },
+ "selection": {
+  "layout": "hexa",
+  "rotors": 6,
+  "packs_parallel": 1,
+  "esc_units": 0,
+  "roles": {
+   "powertrain": "RF-PWT-SX6",
+   "flight_controller": "RF-FC-SPIX6C",
+   "propeller": "RF-PRP-SX6P",
+   "battery": "RF-BAT-S12S22000"
+  },
+  "avionics": {
+   "fibre_kit": "RF-FIB-S10",
+   "camera": "RF-CAM-SAN19",
+   "receiver": "RF-RX-SELRS915",
+   "release": "RF-REL-S5",
+   "pdb": "RF-PDB-S6S"
+  },
+  "ground_kit": {
+   "monitor": "RF-GOG-SMON",
+   "radio": "RF-RAD-SELRS"
+  },
+  "fleet": {
+   "charger": "RF-CHG-S14"
+  },
+  "frame_spec": {
+   "arms": 6,
+   "wheelbase_mm": 1285.24,
+   "max_prop_in": 23.0,
+   "motor_mount_patterns": [
+    "clamp"
+   ],
+   "mass_g": 2651.5081035155276
+  }
+ },
+ "score_terms": {
+  "reliability": 0.2246,
+  "confidence": 0.1297,
+  "cost": 0.0153,
+  "performance_margin": 0.0851,
+  "hover_band": 0.15,
+  "reliability_raw": 0.499,
+  "confidence_raw": 0.648,
+  "cost_usd": 3367.5,
+  "hover_fraction": 0.439
+ }
+}
