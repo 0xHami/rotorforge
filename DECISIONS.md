@@ -126,7 +126,10 @@ The rules the system is built to. Decided with the owner; change a decision here
   records source, derivation and date; every source carries a licence flag (`private_use` /
   `commercial_ok`) so a public Rotorforge can exclude what it must.
 - No human verification step. Automated validation: schema and unit checks, physical plausibility,
-  cross-source agreement; a conflict keeps a part out of "best reliable" until the data resolves it.
+  cross-source agreement, each stated field's printed text found in its saved capture and read again to
+  the same value, the category named by the part's own page, one record per part. A part that fails the
+  evidence, category or duplicate check is held at promote with the reason; a conflict keeps a part out
+  of "best reliable" until the data resolves it.
 - Calibration comes from independent benches; the thrust-stand import format exists for KRC's own data.
 - Tyto Robotics is not a source: human-gated access and user-uploaded data.
 - The service serves `catalog_data/sourced` or nothing. The synthetic fixture is test data and never
