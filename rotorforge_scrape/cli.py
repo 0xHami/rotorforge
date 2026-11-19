@@ -1,9 +1,9 @@
-"""The acquisition CLI (SCR-031/034): `python -m rotorforge_scrape.cli discover|specs|reparse|fetch|listings|fx|match|status|robots|sources|browser`.
-Runs on KRC machines; `--dry-run` plans without the network; `status`, `sources`, `match` and `reparse` never fetch; `browser`
-opens the persistent profile headed for a one-time login. Every job command ends with its report, never a traceback for a
-refusal, a block or a request that got no response. Exit codes: 0 done, 2 refused by the register / robots / a block, a URL
-discovery could not read, or a host that sat out the run after requests in a row got no response (the report says which and
-why), 3 nothing could run."""
+"""The acquisition CLI (SCR-031/034): `python -m rotorforge_scrape.cli discover|specs|reparse|fetch|listings|fx|match|status|robots|sources|browser|verify`.
+Runs on KRC machines; `--dry-run` plans without the network; `status`, `sources`, `match`, `reparse` and `verify` without
+`--online` never fetch; `browser` opens the persistent profile headed for a one-time login. Every job command ends with its
+report, never a traceback for a refusal, a block or a request that got no response. Exit codes: 0 done, 2 refused by the
+register / robots / a block, a URL discovery could not read, or a host that sat out the run after requests in a row got no
+response (the report says which and why), 3 nothing could run; `verify` exits 1 when a field did not verify (CAT-042)."""
 from __future__ import annotations
 
 import argparse
@@ -16,7 +16,7 @@ from rotorforge_engine.catalog.ingest.base import write_candidates
 from rotorforge_engine.catalog.store import Catalogue
 from rotorforge_engine.schema.provenance import Licence, PublisherClass
 
-from . import jobs
+from . import jobs, verify
 from .access import AccessDenied
 from .adapters import REGISTRY, adapter_for_url
 from .browser import Blocked
@@ -132,6 +132,25 @@ def cmd_browser(a) -> int:
     return 0
 
 
+def cmd_verify(a) -> int:
+    """Every field of a catalogue against its source (CAT-042): the saved capture re-parsed, or with `--online` the source read again
+    on its own route. Prints the report without its list of fields (the report file holds it). 0 every field verified, 1 a field did
+    not, 2 an online block, a host that sat out the run or no browser session, 3 nothing to check (no catalogue there, or no field)."""
+    try:
+        rep = verify.verify(a.catalogue, source=a.source, online=a.online, dry_run=a.dry_run, reports_dir=a.reports_dir)
+    except (OSError, ValueError) as e:
+        print(f"no catalogue to verify: {type(e).__name__}: {e}")
+        return 3
+    _print({k: (len(v) if k == "not_verified" else v) for k, v in rep.items()}, True)
+    if not rep["fields"]:
+        return 3
+    if a.dry_run:
+        return 0
+    if rep.get("blocked_hosts") or rep.get("paused_hosts") or rep.get("browser_unavailable"):
+        return 2
+    return 1 if rep["not_verified"] else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m rotorforge_scrape.cli", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -181,13 +200,19 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("sources", help="list the adapters")
     p = sub.add_parser("browser", help="open the persistent browser profile headed for a one-time login (KRC machine)")
     p.add_argument("--url", default="https://www.ecalc.ch/")
+    p = sub.add_parser("verify", help="check every field of a catalogue against its source: the saved capture re-parsed, or with --online the source read again")
+    p.add_argument("--catalogue", default=None, help="a catalogue directory or a candidates file (default: CATALOG_DIR, catalog_data/sourced)")
+    p.add_argument("--source", default=None, choices=sorted(REGISTRY), help="only the fields whose source this adapter re-parses")
+    p.add_argument("--online", action="store_true", help="read every source again on its own route through the register, robots and pacing (acquisition, KRC machine)")
+    p.add_argument("--reports-dir", default=None, help="where the report is written (default: STATUS_DIR, catalog_data/reports)")
+    p.add_argument("--dry-run", action="store_true", help="list what would be checked and on which route; read and write nothing")
     return ap
 
 
 def main(argv=None) -> int:
     a = build_parser().parse_args(argv)
     return {"discover": cmd_discover, "specs": cmd_specs, "reparse": cmd_reparse, "fetch": cmd_fetch, "listings": cmd_listings, "fx": cmd_fx, "match": cmd_match,
-            "status": cmd_status, "robots": cmd_robots, "sources": cmd_sources, "browser": cmd_browser}[a.cmd](a)
+            "status": cmd_status, "robots": cmd_robots, "sources": cmd_sources, "browser": cmd_browser, "verify": cmd_verify}[a.cmd](a)
 
 
 if __name__ == "__main__":
