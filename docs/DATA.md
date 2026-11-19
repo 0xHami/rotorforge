@@ -115,19 +115,31 @@ starting 'variant: <label>' that names the statements read for it, and every oth
 | `measured.py` | KRC thrust-stand CSV (throttle, thrust, current, voltage, rpm, temperature) as `measured_inhouse`, 3 % |
 | `image_table.py` | a table or spec-block picture through Claude via the Anthropic API (`ROTORFORGE_IMAGE_TABLE_MODEL`, default `claude-sonnet-5-5`) to JSON: one table per propeller with the voltage per row, a spec block mapped through the normaliser; `ingest_capture(table_images=, transcriber=)` reads a page's pictures when its HTML holds no thrust table, derivation `extracted_image` on the tables and the fields read that way; without a transcriber the record is held (`is_held`); validated on T-Motor (docs/SOURCES.md) |
 | `markdown_specs.py` | GitBook Markdown pages (preamble and agent section cut, code blocks skipped): statements on list items, paragraphs, quotes and hint blocks; Markdown and embedded HTML tables; thrust tables with the heading's voltage and propeller; count lines at any count, read as stated and never added to another. A field is read only from plain statements that agree. A key qualified in brackets speaks of a variant or a condition and is never read for the part; a qualifier names a variant only from a closed list of publisher words (v2, Rev 8, Mini, Pro, Aluminum Case, Standard Version), and a field stated per variant gives one record per variant (the Pixhawk 6C: 59.3 g aluminium case, 34.6 g plastic case); a unit, a rating time, a temperature or a size's axis order in brackets qualifies nothing. Unread statements stay in unmapped with a note; a motor's largest tabulated current standing in for a missing maximum is `computed`; no figure is capped and none is read from inside a longer one |
-| `normalise.py` | category-aware key synonyms, numbers, cell ranges, stator codes, mount patterns, prop sizes, dimensions, milliohm conversion. IMU statements give every sensor named (a sensor named twice is two; a bracketed remark is no sensor, 'MPU6000 (SPI)' is the MPU6000); a statement that counts its sensors ('Twin (orthogonal) ICM-42688', 'ICM42688*2'), names two versions' sensors or an alternative, or holds a word that names no sensor stays unread in unmapped. The keys Barometer, Barometers and Baro give has_baro from a bare answer only: yes or part numbers alone are true, no or none false, anything else ('DPS310 (not fitted)', 'Optional BMP280') unread; a GPS module's or a stack's Barometer stays unmapped. 'FMU Processor' gives mcu and 'Accel/Gyro' imus. A statement a field holds only in part (a barometer's part name beside has_baro) stays in unmapped beside the field, and every parser and adapter that files the normaliser's fields keeps it |
+| `normalise.py` | category-aware key synonyms, numbers, cell ranges, stator codes, mount patterns, prop sizes, dimensions, milliohm conversion. IMU statements give every sensor named (a sensor named twice is two; a bracketed remark is no sensor, 'MPU6000 (SPI)' is the MPU6000); a statement that counts its sensors ('Twin (orthogonal) ICM-42688', 'ICM42688*2'), names two versions' sensors or an alternative, or holds a word that names no sensor stays unread in unmapped. The keys Barometer, Barometers and Baro give has_baro from a bare answer only: yes or part numbers alone are true, no or none false, anything else ('DPS310 (not fitted)', 'Optional BMP280') unread; a GPS module's or a stack's Barometer stays unmapped. 'FMU Processor' gives mcu and 'Accel/Gyro' imus. A statement a field holds only in part (a barometer's part name beside has_baro) stays in unmapped beside the field, and every parser and adapter that files the normaliser's fields keeps it. Figures: digits grouped by thousands read whole ('1,350' is 1350; a comma before exactly three digits); any other comma is a decimal comma ('0,386'), and a comma followed by a space separates list items. A motor's no-load current takes `io_at_v` only from the same page: the voltage its own key or value states ('Io (@10V)', 'Idle Current(24V)') or the page's no-load voltage key; two voltages, or none, give none and the strings stay unmapped |
 | `merge.py` | `merge_candidates`: per-field best provenance by publisher rank and derivation, thrust tables concatenated, conflicts flagged |
 | `calc_match.py` | calculator records (eCalc) keyed by brand, size code and KV, matched to the manufacturer motors held and merged under the manufacturer id; `targets_for_calculator` gives the eCalc reader its targeted list |
 | `migrate_contractor.py` | the contractor's JSON to unsourced candidates |
 
-Promote (`cli.py promote`) runs three steps. Candidates of one brand and MPN merge (`merge_candidates`). Calculator
-records (every field `read_calculator`) are set apart and matched to the manufacturer motors (`calc_match`): each
-merges into the one motor it matches, and one that matches none is not promoted. A record then becomes sourced only
-if every required field is present, every present spec field has provenance from a reliable publisher class, and
-the validator reports no error. The run report names each match with the fields it added, held back and found in
-conflict, and each calculator record not promoted with its reason. The database promote (`CandidateRepo.promote`)
-gates each candidate alone, without either merge step (DAT-028). CLI commands: `file`, `validate`, `promote`,
-`audit` (licence), `nightly`, `listings`, `measured`; `url` checks the register and points to the scrape CLI.
+Promote is one plan (`promote.plan_promotion`) for `cli.py promote` and the database promote (`CandidateRepo.promote`):
+
+1. A record without brand or MPN is set aside with the reason.
+2. Each document's newest read stands. Reads share a document by capture URL, else datasheet URL; the newer capture wins,
+   then the newer file (`written_at`, else the timestamp in a jobs file name; an undated file loses to a dated one).
+   Superseded reads take no part in the merge, the conflict check or the gate; the report names each with the file
+   that replaced it.
+3. The other records merge per brand and MPN (`merge_candidates`).
+4. Calculator records (every field `read_calculator`) join the one manufacturer motor they match (`calc_match`) and
+   are never promoted alone.
+5. A record the schema refuses is held with the parse error. The rest become sourced when every required field is
+   present, every present field has provenance from a reliable publisher class and the validator reports no error.
+
+Every input record is accounted for once. A stale value is one a superseded read states (value, source, derivation,
+derived_from; not the read date or note) that no standing read states, so a document read again with the same values
+leaves nothing stale. A part whose every read now files another part is retired; a held part whose superseded read
+left stale values is withdrawn; either leaves the output, and the live catalogue only where the served component
+carries a stale value. The run report names each match with the fields it added, held back and found in conflict.
+CLI commands: `file`, `validate`, `promote`, `audit` (licence), `nightly`, `listings`, `measured`; `url` checks the
+register and points to the scrape CLI.
 
 Calculator matching (`calc_match.py`): equal strings and equal numbers only, no similarity score.
 

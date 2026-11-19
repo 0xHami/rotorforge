@@ -252,6 +252,23 @@ factor; distribution and motor leads from the full-throttle current).
 | `cad.py`, `materials.py` | `planned_parts()`: spool mount, release bracket, camera mount, computer tray, landing-gear extension, frame-spec plates, each dimension with its source; STEP and STL through CadQuery (optional `cad` extra); print settings per material (PETG, ASA, PA-CF) |
 | `guide.py` | the nine-section build guide (summary, parts, tools, build order with per-part steps from dimensions, firmware, first flight, cargo, spool and computer specifics with the printed parts, bench checks, software and simulation) as Markdown, HTML and PDF |
 | `explain.py` | deterministic English for builds, confidence and refusals; the LLM-off fallback |
+| `evidence.py` | the evidence bundle per build, JSON and Markdown (`python -m rotorforge_engine.outputs.evidence --profile P --catalogue DIR --policy FILE [--ecalc DIR] [--reports DIR] [--sitl FILE] --out DIR`), below |
+
+Evidence bundle: every number names its source (URL, path or source id), a policy key or the computation that produced
+it. `unexplained` lists a number that names none; `not_reproduced` every comparison with the engine or a stated formula
+that does not come out equal, with both values; `absent_as_zero` every entry whose engine number counts a figure no
+record states as zero (a part's mass, an avionics part's power, the motor current in the hardware line and the Monte
+Carlo's thermal check, ENG-146). A bundle with any such entry is never called fully sourced, and the CLI exits 1.
+
+| Part | Content |
+|---|---|
+| Parts | every spec field with value, unit, source URL, publisher and class, licence, derivation and read date; a field without reliable provenance flagged `unsourced`; an absent field with what the computation uses in its place |
+| Mass | each line with the field or policy values behind it and its formula checked; the hardware line's three policy values, the masses its fraction multiplies and the motor current |
+| Performance | each figure with its formula, the rotor path (table with the density counted once; model with coefficients from the record or calibrated from a named table; fallback with `fallback_fm`'s pieces), and the part fields, policy values and derived margins it read |
+| Checks and proofs | each margin formula; each proof with the fields it compares, a radio link with its reach, the limit that sets it and its budget |
+| Re-evaluation | the stored selection evaluated again with the run's seed; every figure carries `recomputed_equal` |
+| Cross-checks | the UIUC sweep, the eCalc calculator check and the propulsion residuals of the build's size class; a saved eCalc result of the same motor, propeller and pack; a simulator report whose layout and frame equal the build's |
+| Run | the hashes and the command that reproduces the bundle byte for byte |
 
 ## Workshop (`outputs/workshop.py`, `schema/components.py`)
 

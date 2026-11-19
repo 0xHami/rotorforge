@@ -61,7 +61,9 @@ jobs.py        runtime(), discover(source), refresh_specs(source), reparse(sourc
                hot_component_ids
 status.py      status() and render(): per source frontier, captures, due, blocked; candidates; listings; fx; paid sources; gated; refused hosts
 cli.py         python -m rotorforge_scrape.cli discover | specs | reparse | fetch | listings | fx | match | status | robots | sources |
-               browser; --dry-run
+               browser | verify; --dry-run
+verify.py      provenance re-verification: every sourced field against its source, offline (the saved capture re-parsed) or
+               online (read again on its own route); one report per run
 gated/         ecalc (reader on the browser interface; calculator driver `run_calculation` for the calculator check), anthropic_api (image tables), amazon (Keepa), aliexpress; status and steps commands
 ```
 
@@ -124,7 +126,7 @@ gives an http(s) URL, else against the page URL (T-Motor's category pages declar
 reported with the reason: the type and message of the refusal, block or network error, or the HTTP status. A child
 sitemap that answers 404 or 410 is not an error.
 
-An index printed over several pages is read page after page while the adapter's `pager` names a page not yet read in the run (the miniquadtestbench motors index, ten tests a page). A product page also files the pages that hold its data where the adapter names them (`linked_pages`: a miniquadtestbench test page's full results page); the next refresh reads them. Discovery keeps what an earlier discovery knew wherever a new one states nothing, except for an adapter whose parser reads the frontier meta (`reads_frontier_meta`, UIUC): there each discovery's reading of an entry replaces the last one key by key, None included, so a record never keeps a size line its page has dropped. Category and MPN come from product type, title, URL slug or file name through the adapter. The slug `mpn_of` reads is the URL's handle (`handle_from_url`): the last path segment without the query, the fragment or a trailing slash, so `/products/<h>?variant=1` names `<h>`; EMAX's directory pages (`?motor=<slug>`) and Matek's portfolio pages (`?portfolio=<slug>`) name the product in the query and take the handle from there. A URL keeps its query on the frontier (it names the page on those sites) and never its fragment; a link that is only a fragment is not followed, and a datasheet linked at a page (`sheet.pdf#page=3`) is filed as the file. A fetched product page
+An index printed over several pages is read page after page while the adapter's `pager` names a page not yet read in the run (the miniquadtestbench motors index, ten tests a page). A product page also files the pages that hold its data where the adapter names them (`linked_pages`: a miniquadtestbench test page's full results page); the next refresh reads them. Discovery keeps what an earlier discovery knew wherever a new one states nothing, except for an adapter whose parser reads the frontier meta (`reads_frontier_meta`, UIUC): there each discovery's reading of an entry replaces the last one key by key, None included, so a record never keeps a size line its page has dropped. Category and MPN come from product type, title, tags, URL path or file name through the adapter. A category rule reads only a URL's words (`SourceAdapter.url_text`): its path, plus the handle an adapter reads off the query (EMAX's `?motor=<slug>`, Matek's `?portfolio=<slug>`), never the scheme, the host, the rest of the query or the fragment, so `motor` in store.tmotor.com and `prop` in hqprop.com name no part; a T-Motor store page whose path names none is named from its page (the JSON-LD Product name). Every adapter rule that reads a URL itself reads the same words. The slug `mpn_of` reads is the URL's handle (`handle_from_url`): the last path segment without the query, the fragment or a trailing slash, so `/products/<h>?variant=1` names `<h>`; EMAX's directory pages (`?motor=<slug>`) and Matek's portfolio pages (`?portfolio=<slug>`) name the product in the query and take the handle from there. A URL keeps its query on the frontier (it names the page on those sites) and never its fragment; a link that is only a fragment is not followed, and a datasheet linked at a page (`sheet.pdf#page=3`) is filed as the file. A fetched product page
 whose frontier entry lacks one is named from the page: `name_from_page` reads the JSON-LD Product (name, sku, mpn,
 brand, category), `og:title`, `<title>` and the first `<h1>` through the same `category_of` and `mpn_of`, fills
 only what the entry lacks, and the candidate's notes name the page field behind each value: the field from which
@@ -183,6 +185,37 @@ writes `<source>_<timestamp>_reparse.json`, makes no request and leaves the fron
 adapter names table pictures is held: each picture costs a paid transcription request, which only `refresh_specs`
 makes. `--dry-run` lists what would be parsed. It runs by hand after a parser fix (`cli reparse --source`,
 `scripts/jobs.py reparse`), never on a timer.
+
+## Provenance re-verification
+
+`python -m rotorforge_scrape.cli verify [--catalogue DIR|FILE] [--source S] [--online] [--reports-dir DIR] [--dry-run]`
+checks every sourced field of a catalogue (default `CATALOG_DIR`, or a candidates file) against the source its
+provenance names. Offline, the default, it makes no request: a field's source URL and read date lead to one capture,
+the one a candidates record names by sha256, else the store's capture of that URL on the read date (the day's newest),
+else the newest before it (the note says so); a block's evidence or an answer of 400 or above is never a capture. The
+capture is re-parsed as `jobs.reparse` parses it: the frontier entry, register row and hold as they stand, table
+pictures held and never transcribed.
+
+| Verdict | Meaning |
+|---|---|
+| `verified` | equal (numbers as floats, no tolerance) |
+| `different` | the stored and re-read values, both kept |
+| `absent` | the re-parse does not give the field; never a pass |
+| `no_capture` | no capture of the source |
+| `not_reparsed` | a gate stopped the re-parse, or the parser held, failed or gave no record of the part; the reason is kept |
+| `unknown_source` | the provenance names no known source |
+
+Thrust tables are compared per source as multisets of tables. A calculator readout and a computed field are checked
+through their inputs (`no_inputs`, `input_not_verified`). Online (`--online`, a KRC machine) reads each source URL once
+on its own route through the register, robots and pacing (a Shopify store's `products.json` first, the browser for a
+browser-route page, else `HttpFetcher` conditional on the stored ETag and Last-Modified), saves the body and compares
+again: a 404 or 410 is `gone`; a 403, CAPTCHA or challenge is `blocked` and stops the host; a shell, a refusal, a missing
+response or an error status is `not_reread` with the reason. The browser route records 200 for every rendered page, so a
+page gone there reads `absent` or `not_reparsed`, never verified (SCR-055). Each run writes
+`<reports>/provenance_<date>_<catalogue>_<digest>[_<source>][_online].json` (default `STATUS_DIR`) with the counts in all
+and per source, every field that did not verify with its capture and reason, and online the requests, captures saved,
+blocked and paused hosts and gone URLs. Exit codes: 0 all verified; 1 a field did not; 2 a block, a paused host or no
+browser; 3 no catalogue or field.
 
 ## Listings
 

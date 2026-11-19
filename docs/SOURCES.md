@@ -20,7 +20,7 @@ catalogue needs the category).
 | `aliexpress` | listing layer: AliExpress prices, ships-to-US flags and ratings | an affiliate registration at portals.aliexpress.com plus an app on open.aliexpress.com | nothing to buy; the app is reviewed by hand (one to three business days) | free | `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET`, `ALIEXPRESS_TRACKING_ID` | SCR-024 |
 
 eCalc licence: private use granted, copyright applies, no copying to other servers, commercial use needs a
-contract; `Catalogue.public_view()` drops every component carrying a private-use source. The eCalc reader
+contract; `Catalogue.public_view()` drops every component carrying a private-use source. eCalc records carry the ecalc.ch register row (cost membership with its cost note, terms api_only, route browser), so `Catalogue.paid_sources()` lists eCalc; a register without the row stops the read with AccessDenied. The eCalc reader
 (`gated/ecalc.py`) refuses to run without a targeted list and logs in headless with the credentials in `.env`. The calculator check drives xcopterCalc headless in the same session, one calculation per turn of the database pacing (5 to 10 s, 200 a day), each result saved as numbers. Its list
 is normally the catalogue's own motors: `targets=` takes the keys of the manufacturer motors held
 (`targets_from_candidates(catalog_data/candidates)`); a manufacturer no target names is never opened and an entry is
