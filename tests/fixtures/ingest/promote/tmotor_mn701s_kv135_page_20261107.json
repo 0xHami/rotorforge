@@ -1,0 +1,1794 @@
+{
+ "excerpt": {
+  "from": "catalog_data/candidates/tmotor_20261107T182247.json",
+  "copied_on": "2026-11-08",
+  "method": "records and the sources they cite copied verbatim from the candidates file of the acquisition run",
+  "records": [
+   "T-Motor MN701 S KV135"
+  ]
+ },
+ "sources": [
+  {
+   "id": "src-21f943c54b",
+   "url": "https://store.tmotor.com/product/mn701-s-kv135-motor-navigator-type.html",
+   "publisher": "T-Motor",
+   "publisher_class": "manufacturer",
+   "licence": "commercial_ok",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-MOT-EEC06EF8",
+   "category": "motor",
+   "brand": "T-Motor",
+   "mpn": "MN701 S KV135",
+   "name": "T-Motor MN701 S KV135",
+   "shaft_mm": 8.0,
+   "kv": 135.0,
+   "cells_min": 6,
+   "cells_max": 12,
+   "io_a": 2.0,
+   "max_current_a": 42.0,
+   "prop_min_in": 24.0,
+   "prop_max_in": 24.0,
+   "mass_g": 350.0,
+   "rm_ohm": 0.094,
+   "thrust_tables": [
+    {
+     "voltage_v": 47.87,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 40.0,
+       "voltage_v": 47.87,
+       "thrust_g": 1875.0,
+       "current_a": 3.3,
+       "rpm": 2487.0,
+       "power_w": 158.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.85,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 42.0,
+       "voltage_v": 47.85,
+       "thrust_g": 1976.0,
+       "current_a": 3.6,
+       "rpm": 2560.0,
+       "power_w": 172.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.84,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 44.0,
+       "voltage_v": 47.84,
+       "thrust_g": 2220.0,
+       "current_a": 4.2,
+       "rpm": 2692.0,
+       "power_w": 201.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.82,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 46.0,
+       "voltage_v": 47.82,
+       "thrust_g": 2380.0,
+       "current_a": 4.6,
+       "rpm": 2773.0,
+       "power_w": 220.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.8,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 48.0,
+       "voltage_v": 47.8,
+       "thrust_g": 2477.0,
+       "current_a": 4.9,
+       "rpm": 2853.0,
+       "power_w": 234.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.79,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 50.0,
+       "voltage_v": 47.79,
+       "thrust_g": 2692.0,
+       "current_a": 5.5,
+       "rpm": 2972.0,
+       "power_w": 263.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.76,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 52.0,
+       "voltage_v": 47.76,
+       "thrust_g": 2812.0,
+       "current_a": 6.0,
+       "rpm": 3058.0,
+       "power_w": 287.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.74,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 54.0,
+       "voltage_v": 47.74,
+       "thrust_g": 3155.0,
+       "current_a": 7.1,
+       "rpm": 3202.0,
+       "power_w": 339.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.73,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 56.0,
+       "voltage_v": 47.73,
+       "thrust_g": 3239.0,
+       "current_a": 7.4,
+       "rpm": 3273.0,
+       "power_w": 353.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.7,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 58.0,
+       "voltage_v": 47.7,
+       "thrust_g": 3387.0,
+       "current_a": 8.0,
+       "rpm": 3469.0,
+       "power_w": 382.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.68,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 60.0,
+       "voltage_v": 47.68,
+       "thrust_g": 3625.0,
+       "current_a": 8.8,
+       "rpm": 3456.0,
+       "power_w": 420.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.66,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 62.0,
+       "voltage_v": 47.66,
+       "thrust_g": 3801.0,
+       "current_a": 9.4,
+       "rpm": 3517.0,
+       "power_w": 448.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.63,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 64.0,
+       "voltage_v": 47.63,
+       "thrust_g": 3934.0,
+       "current_a": 10.0,
+       "rpm": 3600.0,
+       "power_w": 476.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.61,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 66.0,
+       "voltage_v": 47.61,
+       "thrust_g": 4165.0,
+       "current_a": 10.8,
+       "rpm": 3687.0,
+       "power_w": 514.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.58,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 68.0,
+       "voltage_v": 47.58,
+       "thrust_g": 4403.0,
+       "current_a": 11.6,
+       "rpm": 3755.0,
+       "power_w": 552.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.55,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 70.0,
+       "voltage_v": 47.55,
+       "thrust_g": 4628.0,
+       "current_a": 12.4,
+       "rpm": 3856.0,
+       "power_w": 590.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.48,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 75.0,
+       "voltage_v": 47.48,
+       "thrust_g": 5047.0,
+       "current_a": 14.2,
+       "rpm": 4024.0,
+       "power_w": 674.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.39,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 80.0,
+       "voltage_v": 47.39,
+       "thrust_g": 5561.0,
+       "current_a": 16.3,
+       "rpm": 4221.0,
+       "power_w": 772.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.22,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 90.0,
+       "voltage_v": 47.22,
+       "thrust_g": 6515.0,
+       "current_a": 21.1,
+       "rpm": 4546.0,
+       "power_w": 996.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.03,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 100.0,
+       "voltage_v": 47.03,
+       "thrust_g": 8011.0,
+       "current_a": 28.6,
+       "rpm": 4981.0,
+       "power_w": 1345.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.78,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 40.0,
+       "voltage_v": 47.78,
+       "thrust_g": 2774.0,
+       "current_a": 5.1,
+       "rpm": 2380.0,
+       "power_w": 244.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.76,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 42.0,
+       "voltage_v": 47.76,
+       "thrust_g": 3067.0,
+       "current_a": 5.7,
+       "rpm": 2484.0,
+       "power_w": 272.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.74,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 44.0,
+       "voltage_v": 47.74,
+       "thrust_g": 3212.0,
+       "current_a": 6.5,
+       "rpm": 2568.0,
+       "power_w": 310.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.71,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 46.0,
+       "voltage_v": 47.71,
+       "thrust_g": 3378.0,
+       "current_a": 6.9,
+       "rpm": 2643.0,
+       "power_w": 329.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.69,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 48.0,
+       "voltage_v": 47.69,
+       "thrust_g": 3546.0,
+       "current_a": 7.5,
+       "rpm": 2707.0,
+       "power_w": 358.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.67,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 50.0,
+       "voltage_v": 47.67,
+       "thrust_g": 3837.0,
+       "current_a": 8.3,
+       "rpm": 2812.0,
+       "power_w": 396.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.64,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 52.0,
+       "voltage_v": 47.64,
+       "thrust_g": 4094.0,
+       "current_a": 9.2,
+       "rpm": 2903.0,
+       "power_w": 438.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.61,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 54.0,
+       "voltage_v": 47.61,
+       "thrust_g": 4279.0,
+       "current_a": 9.8,
+       "rpm": 2962.0,
+       "power_w": 467.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.58,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 56.0,
+       "voltage_v": 47.58,
+       "thrust_g": 4494.0,
+       "current_a": 10.6,
+       "rpm": 3037.0,
+       "power_w": 504.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.53,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 58.0,
+       "voltage_v": 47.53,
+       "thrust_g": 4943.0,
+       "current_a": 12.2,
+       "rpm": 3172.0,
+       "power_w": 580.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.5,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 60.0,
+       "voltage_v": 47.5,
+       "thrust_g": 5002.0,
+       "current_a": 12.6,
+       "rpm": 3212.0,
+       "power_w": 599.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.47,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 62.0,
+       "voltage_v": 47.47,
+       "thrust_g": 5230.0,
+       "current_a": 13.5,
+       "rpm": 3285.0,
+       "power_w": 641.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.44,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 64.0,
+       "voltage_v": 47.44,
+       "thrust_g": 5470.0,
+       "current_a": 14.5,
+       "rpm": 3362.0,
+       "power_w": 688.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.41,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 66.0,
+       "voltage_v": 47.41,
+       "thrust_g": 5637.0,
+       "current_a": 15.5,
+       "rpm": 3446.0,
+       "power_w": 735.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.37,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 68.0,
+       "voltage_v": 47.37,
+       "thrust_g": 5824.0,
+       "current_a": 16.4,
+       "rpm": 3516.0,
+       "power_w": 777.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.33,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 70.0,
+       "voltage_v": 47.33,
+       "thrust_g": 6011.0,
+       "current_a": 17.4,
+       "rpm": 3617.0,
+       "power_w": 824.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.24,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 75.0,
+       "voltage_v": 47.24,
+       "thrust_g": 6613.0,
+       "current_a": 20.1,
+       "rpm": 3730.0,
+       "power_w": 950.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 47.13,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 80.0,
+       "voltage_v": 47.13,
+       "thrust_g": 7194.0,
+       "current_a": 22.9,
+       "rpm": 3869.0,
+       "power_w": 1079.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 46.89,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 90.0,
+       "voltage_v": 46.89,
+       "thrust_g": 8321.0,
+       "current_a": 29.6,
+       "rpm": 4164.0,
+       "power_w": 1388.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 46.64,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 100.0,
+       "voltage_v": 46.64,
+       "thrust_g": 9733.0,
+       "current_a": 39.5,
+       "rpm": 4468.0,
+       "power_w": 1842.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.82,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 40.0,
+       "voltage_v": 23.82,
+       "thrust_g": 1511.0,
+       "current_a": 6.0,
+       "rpm": 2262.0,
+       "power_w": 143.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.79,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 42.0,
+       "voltage_v": 23.79,
+       "thrust_g": 1684.0,
+       "current_a": 6.8,
+       "rpm": 2382.0,
+       "power_w": 162.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.75,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 44.0,
+       "voltage_v": 23.75,
+       "thrust_g": 1810.0,
+       "current_a": 7.4,
+       "rpm": 2476.0,
+       "power_w": 176.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.72,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 46.0,
+       "voltage_v": 23.72,
+       "thrust_g": 2022.0,
+       "current_a": 8.7,
+       "rpm": 2592.0,
+       "power_w": 206.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.68,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 48.0,
+       "voltage_v": 23.68,
+       "thrust_g": 2252.0,
+       "current_a": 9.8,
+       "rpm": 2754.0,
+       "power_w": 232.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.63,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 50.0,
+       "voltage_v": 23.63,
+       "thrust_g": 2483.0,
+       "current_a": 11.4,
+       "rpm": 2880.0,
+       "power_w": 269.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.58,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 52.0,
+       "voltage_v": 23.58,
+       "thrust_g": 2648.0,
+       "current_a": 12.6,
+       "rpm": 3004.0,
+       "power_w": 297.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.54,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 54.0,
+       "voltage_v": 23.54,
+       "thrust_g": 2881.0,
+       "current_a": 14.0,
+       "rpm": 3096.0,
+       "power_w": 330.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.5,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 56.0,
+       "voltage_v": 23.5,
+       "thrust_g": 3077.0,
+       "current_a": 15.3,
+       "rpm": 3193.0,
+       "power_w": 360.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.45,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 58.0,
+       "voltage_v": 23.45,
+       "thrust_g": 3268.0,
+       "current_a": 16.6,
+       "rpm": 3260.0,
+       "power_w": 389.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.43,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 60.0,
+       "voltage_v": 23.43,
+       "thrust_g": 3466.0,
+       "current_a": 18.2,
+       "rpm": 3312.0,
+       "power_w": 426.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.36,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 62.0,
+       "voltage_v": 23.36,
+       "thrust_g": 3669.0,
+       "current_a": 19.6,
+       "rpm": 3463.0,
+       "power_w": 458.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.31,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 64.0,
+       "voltage_v": 23.31,
+       "thrust_g": 3862.0,
+       "current_a": 21.2,
+       "rpm": 3555.0,
+       "power_w": 494.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.25,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 66.0,
+       "voltage_v": 23.25,
+       "thrust_g": 4087.0,
+       "current_a": 22.8,
+       "rpm": 3638.0,
+       "power_w": 530.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.19,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 68.0,
+       "voltage_v": 23.19,
+       "thrust_g": 4247.0,
+       "current_a": 24.4,
+       "rpm": 3724.0,
+       "power_w": 566.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.14,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 70.0,
+       "voltage_v": 23.14,
+       "thrust_g": 4490.0,
+       "current_a": 27.1,
+       "rpm": 3820.0,
+       "power_w": 627.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 22.99,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 75.0,
+       "voltage_v": 22.99,
+       "thrust_g": 4963.0,
+       "current_a": 30.8,
+       "rpm": 4004.0,
+       "power_w": 708.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 22.85,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 80.0,
+       "voltage_v": 22.85,
+       "thrust_g": 5398.0,
+       "current_a": 35.3,
+       "rpm": 4206.0,
+       "power_w": 807.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 22.46,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 90.0,
+       "voltage_v": 22.46,
+       "thrust_g": 6602.0,
+       "current_a": 48.1,
+       "rpm": 4604.0,
+       "power_w": 1080.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 22.1,
+     "prop_diameter_in": 24.0,
+     "prop_pitch_in": 7.2,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 100.0,
+       "voltage_v": 22.1,
+       "thrust_g": 7618.0,
+       "current_a": 60.6,
+       "rpm": 4935.0,
+       "power_w": 1339.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.55,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 40.0,
+       "voltage_v": 23.55,
+       "thrust_g": 2189.0,
+       "current_a": 8.7,
+       "rpm": 2161.0,
+       "power_w": 205.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.5,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 42.0,
+       "voltage_v": 23.5,
+       "thrust_g": 2351.0,
+       "current_a": 9.8,
+       "rpm": 2236.0,
+       "power_w": 230.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.46,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 44.0,
+       "voltage_v": 23.46,
+       "thrust_g": 2603.0,
+       "current_a": 11.1,
+       "rpm": 2336.0,
+       "power_w": 260.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.41,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 46.0,
+       "voltage_v": 23.41,
+       "thrust_g": 2854.0,
+       "current_a": 12.4,
+       "rpm": 2433.0,
+       "power_w": 290.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.33,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 48.0,
+       "voltage_v": 23.33,
+       "thrust_g": 3100.0,
+       "current_a": 14.0,
+       "rpm": 2536.0,
+       "power_w": 327.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.27,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 50.0,
+       "voltage_v": 23.27,
+       "thrust_g": 3376.0,
+       "current_a": 15.9,
+       "rpm": 2642.0,
+       "power_w": 370.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.21,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 52.0,
+       "voltage_v": 23.21,
+       "thrust_g": 3675.0,
+       "current_a": 17.6,
+       "rpm": 2757.0,
+       "power_w": 409.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.13,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 54.0,
+       "voltage_v": 23.13,
+       "thrust_g": 3879.0,
+       "current_a": 19.5,
+       "rpm": 2835.0,
+       "power_w": 451.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 23.05,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 56.0,
+       "voltage_v": 23.05,
+       "thrust_g": 4144.0,
+       "current_a": 21.4,
+       "rpm": 2923.0,
+       "power_w": 493.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 22.97,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 58.0,
+       "voltage_v": 22.97,
+       "thrust_g": 4441.0,
+       "current_a": 23.8,
+       "rpm": 3024.0,
+       "power_w": 547.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 22.9,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 60.0,
+       "voltage_v": 22.9,
+       "thrust_g": 4612.0,
+       "current_a": 25.3,
+       "rpm": 3089.0,
+       "power_w": 579.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 22.81,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 62.0,
+       "voltage_v": 22.81,
+       "thrust_g": 4831.0,
+       "current_a": 27.7,
+       "rpm": 3164.0,
+       "power_w": 632.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 22.72,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 64.0,
+       "voltage_v": 22.72,
+       "thrust_g": 5180.0,
+       "current_a": 30.4,
+       "rpm": 3265.0,
+       "power_w": 691.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 22.65,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 66.0,
+       "voltage_v": 22.65,
+       "thrust_g": 5355.0,
+       "current_a": 32.0,
+       "rpm": 3322.0,
+       "power_w": 725.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 22.58,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 68.0,
+       "voltage_v": 22.58,
+       "thrust_g": 5555.0,
+       "current_a": 34.1,
+       "rpm": 3391.0,
+       "power_w": 770.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 22.5,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 70.0,
+       "voltage_v": 22.5,
+       "thrust_g": 5782.0,
+       "current_a": 36.3,
+       "rpm": 3457.0,
+       "power_w": 817.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 22.24,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 75.0,
+       "voltage_v": 22.24,
+       "thrust_g": 6390.0,
+       "current_a": 43.0,
+       "rpm": 3634.0,
+       "power_w": 956.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 22.05,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 80.0,
+       "voltage_v": 22.05,
+       "thrust_g": 6860.0,
+       "current_a": 48.8,
+       "rpm": 3773.0,
+       "power_w": 1076.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 21.58,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 90.0,
+       "voltage_v": 21.58,
+       "thrust_g": 8005.0,
+       "current_a": 63.7,
+       "rpm": 4076.0,
+       "power_w": 1375.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 21.11,
+     "prop_diameter_in": 26.0,
+     "prop_pitch_in": 8.5,
+     "prop_blades": 2,
+     "points": [
+      {
+       "throttle_pct": 100.0,
+       "voltage_v": 21.11,
+       "thrust_g": 9040.0,
+       "current_a": 80.6,
+       "rpm": 4333.0,
+       "power_w": 1701.0
+      }
+     ],
+     "provenance": {
+      "source_id": "src-21f943c54b",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    }
+   ],
+   "provenance": {
+    "shaft_mm": {
+     "source_id": "src-21f943c54b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "kv": {
+     "source_id": "src-21f943c54b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_min": {
+     "source_id": "src-21f943c54b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-21f943c54b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "io_a": {
+     "source_id": "src-21f943c54b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "max_current_a": {
+     "source_id": "src-21f943c54b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "prop_min_in": {
+     "source_id": "src-21f943c54b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "prop_max_in": {
+     "source_id": "src-21f943c54b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-21f943c54b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "rm_ohm": {
+     "source_id": "src-21f943c54b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "thrust_tables": {
+     "source_id": "src-21f943c54b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://store.tmotor.com/product/mn701-s-kv135-motor-navigator-type.html",
+   "notes": "unmapped fields: {\"Motor Size\": \"\\u03a679.2*37.4mm\", \"Copper Wire\": \"220\\u2103 high temperature resistance: Level C\", \"Coil Insulation Test\": \"500V\", \"Configuration\": \"24N28P\", \"Centrifugal Cooling Design\": \"YES\", \"Rotor Dynamic Balance Standard\": \"\\u22645Mg\", \"Bearing\": \"Imported 608ZZ\", \"Motor Dynamic Balance Standard\": \"\\u226410Mg\", \"Magnet Level\": \"150\\u2103 high temperature resistance\", \"IP\": \"IP45\", \"ESC Recommendation\": \"FLAME 60A 12S FLAME 80A 12S V2.0\", \"Max.Power\\uff08180s\\uff09\": \"1900W\", \"Package Wei",
+   "capture": {
+    "url": "https://store.tmotor.com/product/mn701-s-kv135-motor-navigator-type.html",
+    "sha256": "4b1771f3f00a1ff6ad7e1878da2984b07713e99b0e460bac70a412984f9d7881",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/store.tmotor.com/4b1771f3f00a1ff6ad7e1878da2984b07713e99b0e460bac70a412984f9d7881.html",
+    "fetched_at": "2026-11-07"
+   }
+  }
+ ]
+}

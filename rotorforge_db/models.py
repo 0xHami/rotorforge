@@ -32,7 +32,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 COMPONENT_STATUSES: tuple[str, ...] = ("candidate", "sourced", "held", "retired")
-CANDIDATE_STATES: tuple[str, ...] = ("new", "held", "promoted")
+CANDIDATE_STATES: tuple[str, ...] = ("new", "held", "promoted", "superseded")  # superseded: a later read of the same document replaced it
 FRONTIER_KINDS: tuple[str, ...] = ("sitemap", "category", "product", "pdf", "image", "json")
 FRONTIER_STATUSES: tuple[str, ...] = ("discovered", "due", "fetched", "blocked", "gone")
 

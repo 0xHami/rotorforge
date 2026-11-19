@@ -132,7 +132,8 @@ def validate_frame(f: Frame, rep: ValidationReport) -> None:
 
 
 def cross_source_conflicts(records: list[dict], tolerance: float = 0.08) -> list[Finding]:
-    """Same brand+mpn from different sources: flag numeric fields that disagree beyond tolerance."""
+    """Same brand+mpn from different sources: flag numeric fields that disagree beyond tolerance, field by field in name order, so
+    the promote and nightly reports read the same on every run."""
     by_key: dict[tuple, list[dict]] = {}
     for r in records:
         by_key.setdefault((r["brand"].lower(), r["mpn"].lower()), []).append(r)
@@ -143,7 +144,7 @@ def cross_source_conflicts(records: list[dict], tolerance: float = 0.08) -> list
         fields = set()
         for r in recs:
             fields |= {k for k, v in r.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
-        for fld in fields:
+        for fld in sorted(fields):
             vals = [(r[fld], r.get("datasheet_url")) for r in recs if isinstance(r.get(fld), (int, float))]
             if len(vals) < 2:
                 continue

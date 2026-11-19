@@ -9,8 +9,9 @@ manufacturers theirs ("U8II Pro KV100" on the T-Motor store, "XING E PRO 2306" w
   and after them kept apart as the stator marks (MN, X, BL before; XF, SL after) and a generation mark kept on it (2216II,
   6007II); without a stator, a series code (U8II, AM40);
 - KV: the KV field and the KV the name states ("-2750KV", "KV100", or a bare number after the size code, "-920"). A record
-  whose field and name differ keeps both, so a parse slip on one side (KDE's "2,050" read as 2.05) still meets the calculator
-  through the part number and the merge flags the field. An extra figure that agrees with no motor of the same brand and size
+  whose field and name differ keeps both, so a parse slip on one side (a KV field of 2.05 on a "KDE2306XF-2050" record, as
+  candidates read before thousands separators were parsed carry) still meets the calculator through the part number and the
+  merge flags the field. An extra figure that agrees with no motor of the same brand and size
   (EMAX's winding code in "BL2210-25") changes nothing.
 
 Two keys agree when brand and size are equal, a KV of one is within `KV_TOLERANCE_RPM_PER_V` of a KV of the other, and
@@ -36,7 +37,7 @@ from typing import Any, TypeGuard
 
 from ...schema.provenance import Derivation, PublisherClass
 from ..validate import Finding, cross_source_conflicts
-from .merge import merge_candidates
+from .merge import merge_candidates, part_key, read_date
 
 # Spellings of one brand -> the spelling keys compare. Shared with the listing matcher (rotorforge_scrape.listings.match).
 BRAND_ALIASES: dict[str, str] = {"kde": "kde direct", "kdedirect": "kde direct", "t-motor": "t-motor", "tmotor": "t-motor", "t motor": "t-motor",
@@ -52,7 +53,7 @@ KV_TOLERANCE_RPM_PER_V = 1.0
 
 # Fields that state one measurement together (io_a is the no-load current at io_at_v volts). A pair joins only when the
 # manufacturer record states no member of it and the calculator states its first member, so the merged record never pairs one
-# source's figure with the other's: KDE's Io (read without its voltage) does not take eCalc's 10 V.
+# source's figure with the other's: a manufacturer Io stated without its voltage does not take eCalc's 10 V.
 PAIRED_FIELDS: tuple[tuple[str, ...], ...] = (("io_a", "io_at_v"),)
 
 NO_CANDIDATE = "no candidate"
@@ -71,9 +72,10 @@ _TOKEN = re.compile(r"[A-Za-z0-9]+(?:\.[0-9]+)?")
 _STATOR = re.compile(r"^([A-Za-z]*)(\d{3,5})([A-Za-z]*)$")
 _SERIES_CODE = re.compile(r"^([A-Za-z]{1,3})(\d{1,2})(ii|iii|iv)?$", re.IGNORECASE)
 _ROMAN = frozenset({"ii", "iii", "iv"})
-# Keys a record carries that are not spec fields: identity, bookkeeping and the conflict flag the merge sets itself.
+# Keys a record carries that are not spec fields: identity, bookkeeping (the capture, the sources and the candidates file a
+# database row was uploaded from) and the conflict flag the merge sets itself.
 _IDENTITY = frozenset({"id", "category", "brand", "mpn", "name", "provenance", "datasheet_url", "notes", "capture", "sources", "source",
-                       "source_conflict", "sku_aliases"})
+                       "candidates_file", "source_conflict", "sku_aliases"})
 
 
 @dataclass(frozen=True)
@@ -135,6 +137,9 @@ class Joined:
     fields: list[str]  # calculator fields that joined
     held_back: list[str]  # calculator fields of a pair kept out: the manufacturer states a member, or the calculator lacks the first
     conflicts: list[Finding]
+    # the part keys (`merge.part_key`) of the two records, so a caller can trace every input document to the part it joined
+    manufacturer_key: tuple[str, str] = ("", "")
+    calculator_key: tuple[str, str] = ("", "")
 
 
 @dataclass
@@ -407,11 +412,8 @@ def merge_calculator(manufacturer: Mapping[str, Any], calculator: Mapping[str, A
     merged["source_conflict"] = bool(manufacturer.get("source_conflict") or calculator.get("source_conflict") or conflicts)
     note = f"calculator entry {label} joined: {', '.join(joined) or 'no field'}" + (f"; held back: {', '.join(held_back)}" if held_back else "")
     merged["notes"] = "; ".join(n for n in (manufacturer.get("notes"), note) if n)
-    return merged, Joined(manufacturer_id=str(manufacturer.get("id")), calculator=label, fields=joined, held_back=held_back, conflicts=conflicts)
-
-
-def _newest(record: Mapping[str, Any]) -> str:
-    return max((str(p.get("retrieved_at") or "") for p in (record.get("provenance") or {}).values() if isinstance(p, Mapping)), default="")
+    return merged, Joined(manufacturer_id=str(manufacturer.get("id")), calculator=label, fields=joined, held_back=held_back, conflicts=conflicts,
+                          manufacturer_key=part_key(manufacturer), calculator_key=part_key(calculator))
 
 
 def apply_calculator_records(records: list[dict], calculator_records: list[dict], publisher_of: Mapping[str, PublisherClass],
@@ -423,7 +425,7 @@ def apply_calculator_records(records: list[dict], calculator_records: list[dict]
     report = CalcReport()
     if not calculator_records:
         return list(records), report
-    newest_first = sorted(calculator_records, key=_newest, reverse=True)
+    newest_first = sorted(calculator_records, key=read_date, reverse=True)
     calc, calc_conflicts = merge_candidates(newest_first, publisher_of, tolerance)
     report.conflicts.extend(calc_conflicts)
     result = match(calc, manufacturer_motors(records, publisher_of))

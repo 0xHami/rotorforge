@@ -28,9 +28,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
 
+from rotorforge_engine.catalog.access import AccessRule, check_access
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, make_source, read_candidates, write_candidates
 from rotorforge_engine.catalog.ingest.calc_match import MotorKey, brand_key, keys_agree, manufacturer_motors, motor_key, targets_for_calculator
-from rotorforge_engine.schema.provenance import Derivation, Licence, PublisherClass
+from rotorforge_engine.schema.provenance import Derivation, Licence, PublisherClass, Source
 
 from ..browser import Blocked, detect_block
 from . import require
@@ -228,8 +229,15 @@ def battery_fields(label: str, values: Mapping[str, str | None]) -> dict[str, fl
     return out
 
 
-def _source(title: str):
-    return make_source(ECALC_URL, ECALC_PUBLISHER, PublisherClass.PRO_DATABASE, Licence.PRIVATE_USE, title=title)
+def _source(title: str, register: Mapping[str, AccessRule] | None = None) -> Source:
+    """The eCalc source with the ecalc.ch register row on it (SCR-044): cost `membership` with its cost note, terms `api_only`,
+    route `browser`, so the paid source is flagged on every record it feeds and `Catalogue.paid_sources()` lists it (DECISIONS.md
+    §7). `register` defaults to `catalog_data/access_register.json`; a register without the row stops the read with
+    `AccessDenied`, because a membership read without its row would be an unflagged cost."""
+    rule = check_access(ECALC_URL, register)
+    src = make_source(ECALC_URL, ECALC_PUBLISHER, PublisherClass.PRO_DATABASE, Licence.PRIVATE_USE, title=title)
+    src.terms, src.cost, src.cost_note, src.robots, src.access = rule.terms, rule.cost, rule.cost_note, rule.robots, rule.access
+    return src
 
 
 def _shoot(page: CalculatorPage, shots: Path | None, rec: CandidateRecord) -> None:
@@ -244,9 +252,10 @@ def _shoot(page: CalculatorPage, shots: Path | None, rec: CandidateRecord) -> No
 def read_motor_records(page: CalculatorPage, delay_s: float = 1.5, limit: int | None = None, manufacturers: Iterable[str] | None = None,
                        motors: Iterable[str] | None = None, sleep: Callable[[float], None] = time.sleep, screenshot_dir: str | Path | None = None,
                        selectors: Mapping[str, str] = ECALC_SELECTORS, per_manufacturer: int | None = None,
-                       targets: Iterable[MotorKey] | None = None) -> list[CandidateRecord]:
+                       targets: Iterable[MotorKey] | None = None, register: Mapping[str, AccessRule] | None = None) -> list[CandidateRecord]:
     """Drive the manufacturer and motor dropdowns and read each motor's fields into a CandidateRecord (licence private_use,
-    derivation read_calculator). Targeted by design: without `manufacturers`, `motors`, `targets` or `limit` it refuses (the
+    derivation read_calculator, the ecalc.ch register row's cost and terms on its source: `_source`, `register` defaults to the
+    access register file). Targeted by design: without `manufacturers`, `motors`, `targets` or `limit` it refuses (the
     membership's 'extensive use' clause, docs/SOURCES.md). `targets` are the keys of the motors the catalogue holds
     (`calc_match.targets_for_calculator`, or `targets_from_candidates`): a manufacturer no target names is never selected, and a
     motor is selected only when its label (`<type> (<kv>)`) parses to a key that agrees with a target (`calc_match.keys_agree`);
@@ -262,7 +271,7 @@ def read_motor_records(page: CalculatorPage, delay_s: float = 1.5, limit: int | 
     if want_k is not None and not want_k:
         return []  # no motor held, nothing to read
     target_brands = {k.brand for k in want_k} if want_k is not None else None
-    source = _source("xcopterCalc motor database, read through the calculator UI")
+    source = _source("xcopterCalc motor database, read through the calculator UI", register)
     records: list[CandidateRecord] = []
     shots = Path(screenshot_dir) if screenshot_dir else None
     if shots:
@@ -314,15 +323,16 @@ def read_motor_records(page: CalculatorPage, delay_s: float = 1.5, limit: int | 
 
 def read_battery_records(page: CalculatorPage, delay_s: float = 1.5, limit: int | None = None, brands: Iterable[str] | None = None,
                          types: Iterable[str] | None = None, sleep: Callable[[float], None] = time.sleep, screenshot_dir: str | Path | None = None,
-                         selectors: Mapping[str, str] = ECALC_BATTERY_SELECTORS) -> list[CandidateRecord]:
+                         selectors: Mapping[str, str] = ECALC_BATTERY_SELECTORS, register: Mapping[str, AccessRule] | None = None) -> list[CandidateRecord]:
     """The same loop over the battery type dropdown. `brands` matches the brand eCalc's label starts with (Samsung, Molicel,
     A123); generic cell types (LiPo, HV-LiPo, NiMH) carry no brand and are read only when named in `types` or under a bare
-    `limit`, as brand `generic`. Without `brands`, `types` or `limit` it refuses (the 'extensive use' clause)."""
+    `limit`, as brand `generic`. Without `brands`, `types` or `limit` it refuses (the 'extensive use' clause). The source carries
+    the ecalc.ch register row as in `read_motor_records`."""
     want_b = {b.strip().lower() for b in brands} if brands else None
     want_t = {t.strip().lower() for t in types} if types else None
     if want_b is None and want_t is None and limit is None:
         raise ValueError("eCalc's membership forbids extensive use: pass a targeted list (brands=, types=) or a limit= (docs/SOURCES.md)")
-    source = _source("xcopterCalc battery cell database, read through the calculator UI")
+    source = _source("xcopterCalc battery cell database, read through the calculator UI", register)
     records: list[CandidateRecord] = []
     shots = Path(screenshot_dir) if screenshot_dir else None
     if shots:

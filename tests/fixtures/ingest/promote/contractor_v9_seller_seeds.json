@@ -1,0 +1,18 @@
+[
+ {
+  "component_id": "RF-FRM-F7CF4102",
+  "store": "Rotor Village",
+  "url": "https://rotorvillage.ca/flyfishrc-volador-vx3-5-o4-3-5-fpv-frame/",
+  "region": "Canada",
+  "option": "No options",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ },
+ {
+  "component_id": "RF-FRM-F7CF4102",
+  "store": "RaceDayQuads",
+  "url": "https://www.racedayquads.com/products/flyfishrc-volador-vx3-5-3-5-o4-pro-freestyle-frame-kit-black",
+  "region": "USA",
+  "option": "Default",
+  "note": "seed URL from contractor file; price and stock not loaded, re-scrape"
+ }
+]

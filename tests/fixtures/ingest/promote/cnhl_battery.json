@@ -1,0 +1,71 @@
+{
+ "excerpt": {
+  "from": "catalog_data/candidates/cnhl_20261107T142622.json",
+  "copied_on": "2026-11-07",
+  "method": "records and the sources they cite copied verbatim from the candidates file of the acquisition run",
+  "records": [
+   "CNHL HV50751C4 UK"
+  ]
+ },
+ "sources": [
+  {
+   "id": "src-5a83da2d4d",
+   "url": "https://chinahobbyline.com/products/16-packs-cnhl-ministar-hv-500mah-3-8v-1s-75c-lipo-battery-with-bt2-0-plug-for-betafpv-air75",
+   "publisher": "CNHL (ChinaHobbyLine)",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-BAT-A71B3952",
+   "category": "battery",
+   "brand": "CNHL",
+   "mpn": "HV50751C4 UK",
+   "name": "16 Packs CNHL MiniStar HV 500mAh 3.8V 1S 75C Lipo Battery with BT2.0 Plug For BETAFPV Air75",
+   "capacity_mah": 500.0,
+   "cells_min": 1,
+   "cells_max": 1,
+   "c_rating_cont": 75.0,
+   "provenance": {
+    "capacity_mah": {
+     "source_id": "src-5a83da2d4d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_min": {
+     "source_id": "src-5a83da2d4d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "cells_max": {
+     "source_id": "src-5a83da2d4d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "c_rating_cont": {
+     "source_id": "src-5a83da2d4d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://chinahobbyline.com/products/16-packs-cnhl-ministar-hv-500mah-3-8v-1s-75c-lipo-battery-with-bt2-0-plug-for-betafpv-air75",
+   "notes": "unmapped fields: {\"Global warehouse countries\": \"EU (except Malta/Cyprus),US,AU,CA,UK,CH,BR,CL,SA,JP,MY,SG,KR,PH,BY,MX,NZ,NO,PE.\", \"Stock Number\": \"HV50751C4\", \"Charge Rate\": \"5C Max\", \"Output Connector\": \"BT2.0\", \"Balance Connector\": \"JST / XH\", \"Wire (AWG)\": \"20#\", \"Package Included\": \"16 \\u00d7 CNHL MiniStar HV 500mAh 3.8V 1S 75C LiPo Batteries with BT2.0\", \"See our dedicated setup page here\": \"Battery for BETAFPV Meteor75 Pro P1 .\"}",
+   "capture": {
+    "url": "https://chinahobbyline.com/products/16-packs-cnhl-ministar-hv-500mah-3-8v-1s-75c-lipo-battery-with-bt2-0-plug-for-betafpv-air75",
+    "sha256": "77945add7d3b4e16e4ed558cc0338f12b73b2340a033a03f32e50cffffc10651",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/chinahobbyline.com/77945add7d3b4e16e4ed558cc0338f12b73b2340a033a03f32e50cffffc10651.html",
+    "fetched_at": "2026-11-07"
+   }
+  }
+ ]
+}

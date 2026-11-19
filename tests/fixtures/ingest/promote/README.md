@@ -1,0 +1,18 @@
+# tests/fixtures/ingest/promote: excerpts of real candidates files for promote
+
+Records and the sources they cite, copied verbatim from the committed candidates files in `catalog_data/candidates/` (on
+2026-11-07, the T-Motor record on 2026-11-08); no value is edited. `tests/test_data_fixes.py` runs the file promote and its
+plan over them (CAT-038, CAT-041, DAT-028), `tests_scrape/test_data_fixes.py` the file promote beside re-parses of the saved
+pages (CAT-041), `tests_db/test_data_fixes.py` and `tests_api/test_data_fixes.py` the database promote (CAT-041, DAT-028).
+A test that copies a file into a candidates directory gives it the name of the file it was copied from, so the promote dates
+it as it dates the original (the timestamp of a jobs file name; the files of 2026-10-10 state no date).
+
+| File | Copied from | Records | What it is for |
+|---|---|---|---|
+| `cnhl_battery.json` | `cnhl_20261107T142622.json` (the `cnhl` adapter, 2026-11-07, derivation `parsed_html`); the `excerpt` key names it | CNHL HV50751C4 UK (RF-BAT-A71B3952) with its source | a record the schema refuses: a Battery without `chemistry` or `cells` (none of the 134 CNHL batteries of that run carries either; 83 read their cell count to `cells_min` / `cells_max`) |
+| `contractor_v9_seller_seeds.json` | `contractor_v9_seller_seeds.json`, the first 2 of 311 entries, a bare list as in the original | two listing seed URLs of RF-FRM-F7CF4102 | records without brand or MPN (store, URL, region: no part) |
+| `contractor_v9_workshop_seed.json` | `contractor_v9_workshop_seed.json`, the first 2 of 72 entries, a bare list as in the original | two soldering stations of the contractor's workshop list | records without brand or MPN (a name and sellers only) |
+| `kde_6213xf_108_page.json` | `kde_6213xf_108_page.json`, the whole file (written by the first live ingestion on 2026-10-10, before candidates files stated when they were written: no `written_at`, no timestamp in its name) | KDE6213XF-108 (RF-MOT-934037FA) as read from its product page on 2026-10-10 | the page document of one part: KV, mass, cells and the other spec fields, no thrust table; an undated file |
+| `kde_6213xf_108_KDE6213-108kV.json` | `kde_6213xf_108_KDE6213-108kV.json`, the whole file (written the same day, undated like the page) | KDE6213XF-108 (RF-MOT-934037FA) as read from its performance PDF on 2026-10-10 | the PDF document of the same part: 16 thrust tables and no KV, so the schema refuses it alone and only the merge with the page promotes it; a document of its own, never superseded by a read of the page |
+| `kde_6213xf_108_page_20261107.json` | `kde_20261107T142616.json` (the `kde` adapter, 2026-11-07, derivation `parsed_html`), record 92 of 132; the `excerpt` key names it | KDE6213XF-108 (RF-MOT-934037FA) as read from the same product page on 2026-11-07, with its source | a newer capture of the page document: the same source and field values as the read of 2026-10-10, the product title as its name; the newer capture stands whichever read arrives last (CAT-041) |
+| `tmotor_mn701s_kv135_page_20261107.json` | `tmotor_20261107T182247.json` (the `tmotor` adapter, 2026-11-07, derivation `parsed_html`), record 119 of 207; the `excerpt` key names it | T-Motor MN701 S KV135 (RF-MOT-EEC06EF8) as read from its store page (capture `4b1771f3f00a1ff6…`, fetched 2026-11-07), with its source | the old parse CAT-040 describes: the page's one performance table filed as 80 thrust tables of one point each (one per measured voltage); the saved page parsed again (`tests_scrape/fixtures/store.tmotor.com/product_mn701-s-kv135_excerpt.html`) supersedes it (CAT-041) |

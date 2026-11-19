@@ -1,0 +1,22 @@
+[
+ {
+  "name": "Weller WE1010NA 70 W digital soldering station",
+  "category": "tool",
+  "priority": "Must have",
+  "qty": 1,
+  "sellers": [
+   "https://www.digikey.ca/en/products/detail/apex-tool-group/WE1010NA/8017918"
+  ],
+  "source": "contractor workshop list, unsourced"
+ },
+ {
+  "name": "Hakko FX888DX-010BY digital soldering station (70 W)",
+  "category": "tool",
+  "priority": "Must have",
+  "qty": 1,
+  "sellers": [
+   "https://www.amazon.ca/dp/B0D4DJW54S"
+  ],
+  "source": "contractor workshop list, unsourced"
+ }
+]

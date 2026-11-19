@@ -22,18 +22,16 @@ import json
 from datetime import date
 from pathlib import Path
 
-from ...schema.components import REQUIRED_FIELDS, parse_component
 from ...schema.provenance import Licence, PublisherClass, Source
 from ..access import AccessDenied, check_access, load_register
 from ..jobs import nightly_validation
 from ..listings_io import apply_listings, load_listing_lines
 from ..store import Catalogue
 from ..validate import validate_all
-from .base import RawCapture, read_candidates, write_candidates
-from .calc_match import apply_calculator_records, split_calculator_records
+from .base import RawCapture, read_candidates_file, write_candidates
 from .fetch import ingest_variants
 from .measured import import_thrust_stand
-from .merge import merge_candidates
+from .promote import Origin, file_dating, plan_promotion
 
 
 def _apply_rule(src: Source, rule) -> None:
@@ -85,54 +83,105 @@ def cmd_validate(a) -> int:
     return 0
 
 
-def _load_candidates(cand_dir: Path, out: Catalogue) -> list[dict]:
+def _load_candidates(cand_dir: Path, out: Catalogue) -> tuple[list[dict], list[Origin], list[str]]:
+    """(records of every `*.json` in the directory in name order, the file each record came from, report lines for files whose
+    `written_at` is no ISO 8601 time); their sources join `out`. A file is dated by its `written_at`, else by the timestamp in a
+    jobs file name (`promote.file_dating`); its position is its place in name order."""
     recs: list[dict] = []
-    for f in sorted(cand_dir.glob("*.json")):
-        srcs, items = read_candidates(f)
-        for s in srcs:
+    origins: list[Origin] = []
+    notes: list[str] = []
+    for position, f in enumerate(sorted(cand_dir.glob("*.json"))):
+        cf = read_candidates_file(f)
+        for s in cf.sources:
             out.add_source(s)
-        recs.extend(items)
-    return recs
+        if cf.written_at_text is not None and cf.written_at is None:
+            notes.append(f"written_at of {f.name} is no ISO 8601 time ({cf.written_at_text!r}); the file is dated by its name or undated")
+        origin = Origin(label=f.name, written_at=file_dating(f.name, cf.written_at), position=position)
+        recs.extend(cf.components)
+        origins.extend([origin] * len(cf.components))
+    return recs, origins, notes
+
+
+def _record_label(record: dict) -> str:
+    """'<id> (<brand> <MPN>)' for a report line; brand and MPN alone for a record without an id."""
+    name = f"{record.get('brand')} {record.get('mpn')}"
+    return f"{record['id']} ({name})" if record.get("id") else name
 
 
 def cmd_promote(a) -> int:
-    """Merge candidates of the same part (CAT-018), join calculator records to the manufacturer motors they match (CAT-035), then
-    move the records whose every field is reliably sourced into the sourced catalogue. A calculator record that matches no
-    manufacturer record is not promoted alone; the report names it with the reason, and each match with the fields it added,
-    held back and found in conflict."""
+    """The promote plan (`promote.plan_promotion`) over every candidates file, read in name order: each document's newest parse
+    stands (CAT-041: the newer capture, a read of a saved capture before one filed without it, then the newer file by its
+    `written_at` or the timestamp in its jobs name, an undated file losing to a dated one), and the report names every
+    superseded record with the file that replaced it. A part left without a document is retired from the output, and a part
+    whose standing reads are held while a superseded read of it left stale values is withdrawn from it, each when the component
+    an earlier run wrote holds one of those values (a value a superseded read states, from its source by its derivation, and no
+    read that stands states, whatever day each was read: `promote.stale_values`); a component that holds none stays, so the same
+    file read twice, a document fetched again unchanged or a re-parse that gives the same record withdraws nothing. Candidates
+    of the same part merge (CAT-018), calculator records join the manufacturer motors they match (CAT-035), and the records
+    whose every field is reliably sourced move into the sourced catalogue. The run finishes on records it cannot read (CAT-038):
+    a record the schema refuses is held with the parse error, and records without brand or MPN are skipped with one line per
+    file. A calculator record that matches no manufacturer record is not promoted alone; the report names it with the reason,
+    and each match with the fields it added, held back and found in conflict. Any other held part an earlier run wrote stays in
+    the output as it was."""
     cand_dir = Path(a.candidates)
     out = Catalogue.load_dir(a.out, allow_unsourced=False) if Path(a.out).exists() else Catalogue()
-    recs = _load_candidates(cand_dir, out)
-    pub = out.publisher_of
-    calc, rest = split_calculator_records(recs)
-    merged, conflicts = merge_candidates(rest, pub)
-    merged, calc_report = apply_calculator_records(merged, calc, pub)
-    conflicts = conflicts + calc_report.conflicts
-    for j in calc_report.joined:
+    recs, origins, notes = _load_candidates(cand_dir, out)
+    for line in notes:
+        print(line)
+    plan = plan_promotion(recs, out.publisher_of, origins=origins)
+    skipped: dict[tuple[str, str], int] = {}
+    for s in plan.skipped:
+        skipped[(origins[s.index].label, s.reason)] = skipped.get((origins[s.index].label, s.reason), 0) + 1
+    for (name, reason), count in skipped.items():
+        print(f"skipped {count} record{'s' if count != 1 else ''} of {name}: {reason}")
+    for r in plan.superseded:
+        print(f"superseded {_record_label(recs[r.index])} of {origins[r.index].label}: {r.reason}")
+    retired = 0
+    for orphan in plan.orphaned:
+        files = sorted({origins[s.by].label for s in plan.superseded if s.index in orphan.inputs})
+        line = f"no document left for {orphan.label}: every read of it was superseded by reads that name other parts ({', '.join(files)})"
+        earlier = out.components.get(orphan.component_id) if orphan.component_id is not None else None
+        if earlier is not None and orphan.stale.fields_in(earlier):
+            line += "; retired from the output"
+            out.remove_component(earlier.id)
+            retired += 1
+        elif earlier is not None:
+            line += "; the component in the output holds none of their values and stays"
+        print(line)
+    for j in plan.calculator.joined:
         print(f"calculator {j.calculator} -> {j.manufacturer_id}: joined {', '.join(j.fields) or 'no field'}"
               + (f"; held back {', '.join(j.held_back)}" if j.held_back else "")
               + (f"; conflict {'; '.join(f.detail for f in j.conflicts)}" if j.conflicts else ""))
-    for u in calc_report.unmatched:
-        print(f"calculator record not promoted: {u.label}: {u.reason}: {u.detail}")
-    promoted, held = 0, 0
-    for d in merged:
-        d2 = {k: v for k, v in d.items() if k not in ("capture", "sources", "source")}
-        comp = parse_component(d2)
-        rep = validate_all([comp])
-        if comp.is_sourced(pub) and not rep.errors(comp.id):
-            out.add_component(comp)
-            promoted += 1
+    for left in plan.not_promoted:
+        print(f"calculator record not promoted: {left.unmatched.label}: {left.unmatched.reason}: {left.unmatched.detail}")
+    for o in plan.outcomes:
+        if o.promoted and o.component is not None:
+            out.add_component(o.component)
         else:
-            held += 1
-            present = comp.spec_fields()
-            why = ([f"missing required field '{m}'" for m in REQUIRED_FIELDS.get(comp.category, ["mass_g"]) if m not in present]
-                   + [f"unsourced '{u}'" for u in comp.unsourced_fields(pub)] + [f"error: {f.detail}" for f in rep.errors(comp.id)])
-            print(f"held {comp.id}: {'; '.join(why)}")
+            print(f"held {o.label}: {'; '.join(o.reasons)}")
+    withdrawn = 0
+    for w in plan.withdrawn:
+        earlier = out.components.get(str(w.outcome.record.get("id")))
+        if earlier is None:
+            continue
+        read_in = ", ".join(sorted({origins[i].label for i in w.superseded}))
+        fields = w.stale.fields_in(earlier)
+        if fields:
+            print(f"withdrawn {earlier.id} from the output: its standing reads are held ({'; '.join(w.outcome.reasons)}), and the "
+                  f"component an earlier run wrote holds {', '.join(fields)} as a superseded read stated {'them' if len(fields) > 1 else 'it'} "
+                  f"({read_in}), which no read that stands states")
+            out.remove_component(earlier.id)
+            withdrawn += 1
+        else:
+            print(f"kept {earlier.id} in the output as an earlier run wrote it: its standing reads are held ({'; '.join(w.outcome.reasons)}), "
+                  f"and it holds none of the values only a superseded read stated ({read_in})")
     out.rebuild_summaries()
     out.save_dir(a.out)
-    added = sum(1 for j in calc_report.joined if j.fields)
-    print(f"promoted {promoted}, held {held}, merged from {len(recs)} records, calculator records matched {len(calc_report.joined)} "
-          f"(fields added to {added}), not promoted {len(calc_report.unmatched)}, conflicts flagged {len({c.component_id for c in conflicts})} -> {a.out}")
+    added = sum(1 for j in plan.calculator.joined if j.fields)
+    print(f"promoted {len(plan.promoted)}, held {len(plan.held)}, merged from {plan.merged_from} records, calculator records matched "
+          f"{len(plan.calculator.joined)} (fields added to {added}), not promoted {len(plan.not_promoted)}, conflicts flagged "
+          f"{len({c.component_id for c in plan.conflicts})}, skipped {len(plan.skipped)} without brand or MPN, superseded "
+          f"{len(plan.superseded)} older reads, retired {retired}, withdrawn {withdrawn} -> {a.out}")
     return 0
 
 

@@ -20,7 +20,8 @@ PUBLISHER_RANK = {PublisherClass.MEASURED_INHOUSE: 4, PublisherClass.PRO_DATABAS
                   PublisherClass.FIRMWARE_PROJECT: 2, PublisherClass.UNSOURCED: 0}
 DERIVATION_PENALTY = {Derivation.STATED: 0, Derivation.PARSED_HTML: 0, Derivation.PARSED_MARKDOWN: 0, Derivation.PARSED_PDF: 0, Derivation.PARSED_DAT: 0, Derivation.MEASURED: 0,
                       Derivation.EXTRACTED_IMAGE: 1, Derivation.READ_CALCULATOR: 1, Derivation.COMPUTED: 1, Derivation.MIGRATED_UNSOURCED: 5}
-_META = {"id", "category", "brand", "mpn", "name", "provenance", "datasheet_url", "notes", "capture", "sources", "thrust_tables", "source_conflict"}
+_META = {"id", "category", "brand", "mpn", "name", "provenance", "datasheet_url", "notes", "capture", "sources", "source", "candidates_file",
+         "thrust_tables", "source_conflict"}
 
 
 def _score(prov: Mapping | None, publisher_of: Mapping[str, PublisherClass]) -> int:
@@ -35,11 +36,22 @@ def _score(prov: Mapping | None, publisher_of: Mapping[str, PublisherClass]) -> 
     return rank * 10 - pen
 
 
+def part_key(record: Mapping) -> tuple[str, str]:
+    """What the documents of one part share: brand and MPN in lower case. `merge_candidates` groups by it."""
+    return str(record.get("brand", "")).lower(), str(record.get("mpn", "")).lower()
+
+
+def read_date(record: Mapping) -> str:
+    """When the record was read: the latest `retrieved_at` its field provenance states (ISO text, so dates compare as strings);
+    '' when it states none."""
+    return max((str(p.get("retrieved_at") or "") for p in (record.get("provenance") or {}).values() if isinstance(p, Mapping)), default="")
+
+
 def merge_candidates(records: list[dict], publisher_of: Mapping[str, PublisherClass], tolerance: float = 0.08) -> tuple[list[dict], list[Finding]]:
     """(merged records, conflict findings). Records of different parts pass through unchanged."""
     groups: dict[tuple[str, str], list[dict]] = {}
     for r in records:
-        groups.setdefault((str(r.get("brand", "")).lower(), str(r.get("mpn", "")).lower()), []).append(r)
+        groups.setdefault(part_key(r), []).append(r)
     conflicts = cross_source_conflicts(records, tolerance)
     conflicted_ids = {c.component_id for c in conflicts}
     out: list[dict] = []

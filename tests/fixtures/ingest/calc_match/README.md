@@ -3,7 +3,9 @@
 Records and the sources they cite, copied verbatim on 2026-11-07 from the candidates files of the acquisition runs in
 `catalog_data/candidates/`; no value is edited. The `excerpt` key of each file names its origin and its records. A record a
 test changes is built inside the test and marked constructed. `tests/test_calc_match.py` matches these records;
-`tests_scrape/test_ecalc_port.py` takes the eCalc reader's targets from the manufacturer files.
+`tests_scrape/test_ecalc_port.py` takes the eCalc reader's targets from the manufacturer files; the `test_data_fixes.py` files
+of `tests/`, `tests_scrape/`, `tests_db/` and `tests_api/` promote them (CAT-038, CAT-041, DAT-028), `kde.json` under the
+name of the run's file it was copied from.
 
 | File | Copied from | Read | Records | What it is for |
 |---|---|---|---|---|

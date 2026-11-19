@@ -18,6 +18,7 @@ SYNONYMS: dict[str, list[str]] = {
     "max_power_w": ["max power", "max. power", "maximum power", "max power (w)", "max continuous power", "maximum continuous power", "peak power"],
     "rm_ohm": ["internal resistance", "resistance", "rm", "winding resistance", "phase resistance", "internal resistance (mω)", "internal resistance(mω)"],
     "io_a": ["no load current", "no-load current", "io", "idle current", "no load current (a)", "no load current@10v"],
+    "io_at_v": ["no-load volts"],  # iFlight's iPower motor pages: the no-load test voltage as a key of its own beside the current
     "cells": ["lipo cells", "cells", "battery cells", "voltage range", "recommended lipo", "rated voltage", "lipo", "input voltage", "operating voltage", "voltage"],
     "shaft_mm": ["shaft diameter", "shaft", "shaft dia", "motor shaft", "shaft size"],
     "stator": ["stator size", "stator", "stator dimensions", "stator diameter x height"],
@@ -124,18 +125,58 @@ def prop_inches(s: str) -> list[float]:
     return [float(x) for x in _INCH.findall(s)]
 
 
-_NUM = r"(-?\d+(?:[.,]\d+)?)"
+# A figure (CAT-036): digits grouped by thousands read whole ("1,350", "11,100", "360,000": a comma before exactly three digits,
+# behind one to three digits that do not start with 0); any other comma is a decimal comma ("1,0", "0,386", "1,5 A").
+_GROUPED = r"-?[1-9]\d{0,2}(?:,\d{3})+(?!\d)(?:\.\d+)?"
+_GROUPED_RE = re.compile(_GROUPED)
+_NUM = rf"({_GROUPED}|-?\d+(?:[.,]\d+)?)"
+# a voltage as a key or a value writes it next to a figure: "Io (@10V)", "Idle Current(24V)", "0.6A/22.2V", "1.5A @ 10V"
+_VOLTS = re.compile(r"(\d+(?:[.,]\d+)?)\s*v(?:olts?|dc)?\b", re.IGNORECASE)
+# a comma followed by a space separates the items of a list ("540, 555 and other compatible brushed motors"): it is neither a
+# thousands separator nor a decimal comma, so `number` sets it apart before it removes the spaces
+_LIST_COMMA = re.compile(r",\s+")
+
+
+def _figure(text: str) -> float:
+    """One matched figure: thousands separators dropped, a decimal comma read as a point."""
+    return float(text.replace(",", "") if _GROUPED_RE.fullmatch(text) else text.replace(",", "."))
 
 
 def number(s: str) -> float | None:
-    m = re.search(_NUM, s.replace(" ", "").replace(" ", ""))
+    """The first figure in `s`, spaces removed first ('1 350' reads 1350) once each comma followed by a space is set apart as a
+    list separator ('540, 555 and other' reads 540); None when there is none."""
+    m = re.search(_NUM, _LIST_COMMA.sub(";", s).replace("\u2009", "").replace(" ", ""))
     if not m:
         return None
-    return float(m.group(1).replace(",", "."))
+    return _figure(m.group(1))
 
 
 def numbers(s: str) -> list[float]:
-    return [float(x.replace(",", ".")) for x in re.findall(_NUM, s)]
+    """Every figure in `s`, in order."""
+    return [_figure(x) for x in re.findall(_NUM, s)]
+
+
+def io_test_voltage(key: str, value: str) -> float | None:
+    """The voltage a no-load current was measured at, as its own pair states it (CAT-037): in the key ('Io (@10V)',
+    'Idle Current(24V)') or in the value next to the current ('0.6A/22.2V', '1.5A @ 10V'). None when the pair states none, or
+    two different ones: a test voltage is never assumed or chosen. A page's own no-load voltage key ('No-load volts: 20V') is
+    paired with the current in `normalise_record`."""
+    volts = {_figure(m.group(1)) for text in (key, value) for m in _VOLTS.finditer(text)}
+    return volts.pop() if len(volts) == 1 else None
+
+
+def _pair_io_voltage(fields: dict, unmapped: dict[str, str], pair_volts: float | None, volt_keys: dict[str, str]) -> None:
+    """Set `io_at_v` beside the record's no-load current (CAT-037): the voltage the current's own key or value states and the
+    figures with a volt unit in the page's no-load voltage keys ('No-load volts: 20V') must name one figure between them. Two
+    different figures, a voltage key without a current, or one whose value carries no volt unit give no `io_at_v`, and the
+    voltage keys stay among the unmapped strings."""
+    stated = {pair_volts} if pair_volts is not None else set()
+    for v in volt_keys.values():
+        stated |= {_figure(m.group(1)) for m in _VOLTS.finditer(v)}
+    if "io_a" in fields and len(stated) == 1:
+        fields["io_at_v"] = stated.pop()
+    else:
+        unmapped.update(volt_keys)
 
 
 def cells_range(s: str) -> tuple[int, int] | None:
@@ -251,22 +292,31 @@ def imu_names(value: str) -> list[str]:
 
 
 def normalise_record(raw: dict[str, str], category: str | None = None) -> tuple[dict, dict[str, str]]:
-    """Map raw key/value strings to typed schema fields. Returns (fields, unmapped). A statement a field holds only in part stays in
-    unmapped as well: a barometer's part name or any value `baro_fact` does not read (has_baro holds the fact only), and an IMU
-    statement with a remark in brackets. A caller that files the fields keeps the unmapped statements beside them, so the record still
-    carries what the field does not hold."""
+    """Map raw key/value strings to typed schema fields. Returns (fields, unmapped). A motor's no-load current takes its test
+    voltage from the same page only (`_pair_io_voltage`): its own key or value, or the page's no-load voltage key. A statement a
+    field holds only in part stays in unmapped as well: a barometer's part name or any value `baro_fact` does not read (has_baro
+    holds the fact only), and an IMU statement with a remark in brackets. A caller that files the fields keeps the unmapped
+    statements beside them, so the record still carries what the field does not hold."""
     fields: dict = {}
     unmapped: dict[str, str] = {}
+    motor = category in (None, "motor")
+    io_pair_volts: float | None = None  # the voltage the key or value that gave io_a states
+    io_volt_keys: dict[str, str] = {}  # the page's no-load voltage keys ("No-load volts: 20V")
     for k, v in raw.items():
         f = canonical_key(k, category)
-        if f is None:
+        if f is None or (f == "io_at_v" and not motor):  # a no-load voltage is a motor figure
             unmapped[k] = v
+            continue
+        if f == "io_at_v":
+            io_volt_keys[k] = v
             continue
         if f in ("kv", "mass_g", "max_current_a", "max_power_w", "io_a", "shaft_mm", "capacity_mah", "c_rating_cont",
                  "c_rating_burst", "wheelbase_mm", "max_prop_in", "cont_current_a", "burst_current_a", "uarts", "motor_outputs"):
             n = number(v)
             if n is not None:
                 fields[f] = n
+                if f == "io_a":  # the test voltage travels with the current of the same pair
+                    io_pair_volts = io_test_voltage(k, v)
         elif f == "rm_ohm":
             n = number(v)
             if n is not None:
@@ -325,6 +375,8 @@ def normalise_record(raw: dict[str, str], category: str | None = None) -> tuple[
                 unmapped[k] = v
         else:
             unmapped[k] = v
+    if motor:
+        _pair_io_voltage(fields, unmapped, io_pair_volts, io_volt_keys)
     return fields, unmapped
 
 

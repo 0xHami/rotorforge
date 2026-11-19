@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from ...schema.provenance import Derivation, Licence, PublisherClass, Source
@@ -106,10 +106,28 @@ def save_capture(raw_dir: str | Path, url: str, content: bytes, content_type: st
     return RawCapture(url=url, fetched_at=date.today(), content_type=content_type, sha256=sha, path=str(path))
 
 
-def write_candidates(records: list[CandidateRecord], out_path: str | Path) -> None:
-    """Write `{"sources": [...], "components": [...]}`: the sources travel with the records, so `promote` and the API upload
-    register them before the sourced gate runs (a record whose source is unknown is unsourced by definition). Readers also
-    accept the older bare list."""
+def utc_iso(moment: datetime) -> str:
+    """`moment` in UTC as ISO 8601 to the second ('2026-11-08T10:15:00+00:00'); a naive time is taken as UTC."""
+    aware = moment.replace(tzinfo=UTC) if moment.tzinfo is None else moment.astimezone(UTC)
+    return aware.isoformat(timespec="seconds")
+
+
+def parse_written_at(value: object) -> datetime | None:
+    """A candidates file's `written_at` as an aware UTC time (a naive one is taken as UTC); None when the file states none.
+    Raises ValueError for text that is not an ISO 8601 time."""
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str):
+        raise ValueError(f"written_at is not text: {value!r}")
+    moment = datetime.fromisoformat(value)
+    return moment.replace(tzinfo=UTC) if moment.tzinfo is None else moment.astimezone(UTC)
+
+
+def write_candidates(records: list[CandidateRecord], out_path: str | Path, written_at: datetime | None = None) -> None:
+    """Write `{"written_at": ..., "sources": [...], "components": [...]}`. `written_at` is when the file was written (UTC, ISO
+    8601 to the second; now unless given), so promote can tell a later parse of a document from an earlier one (CAT-041). The
+    sources travel with the records, so `promote` and the API upload register them before the sourced gate runs (a record whose
+    source is unknown is unsourced by definition). Readers also accept the older bare list and files without `written_at`."""
     out: list[dict] = []
     sources: dict[str, dict] = {}
     for r in records:
@@ -119,16 +137,42 @@ def write_candidates(records: list[CandidateRecord], out_path: str | Path) -> No
         if r.source is not None:
             sources[r.source.id] = r.source.model_dump(mode="json")
         out.append(d)
-    Path(out_path).write_text(json.dumps({"sources": list(sources.values()), "components": out}, indent=1))
+    stamp = utc_iso(written_at if written_at is not None else datetime.now(UTC))
+    Path(out_path).write_text(json.dumps({"written_at": stamp, "sources": list(sources.values()), "components": out}, indent=1))
 
 
-def read_candidates(path: str | Path) -> tuple[list[Source], list[dict]]:
-    """(sources, component dicts) from a candidates file in either format."""
+@dataclass
+class CandidatesFile:
+    """One candidates file as read: its name, the `written_at` it states (as written, and parsed: None when absent or not an
+    ISO 8601 time), its sources and its component dicts."""
+
+    name: str
+    written_at_text: str | None
+    written_at: datetime | None
+    sources: list[Source]
+    components: list[dict]
+
+
+def read_candidates_file(path: str | Path) -> CandidatesFile:
+    """A candidates file in either format (`write_candidates`, or the older bare list, which states no `written_at`)."""
     data = json.loads(Path(path).read_text())
     if isinstance(data, list):
         items = data
         srcs = [d["source"] for d in items if isinstance(d.get("source"), dict)]
+        stated = None
     else:
         items = data.get("components", [])
         srcs = list(data.get("sources", [])) + ([data["source"]] if data.get("source") else [])
-    return [Source.model_validate(s) for s in srcs], items
+        stated = data.get("written_at")
+    try:
+        written = parse_written_at(stated)
+    except ValueError:
+        written = None
+    return CandidatesFile(name=Path(path).name, written_at_text=None if stated is None else str(stated), written_at=written,
+                          sources=[Source.model_validate(s) for s in srcs], components=items)
+
+
+def read_candidates(path: str | Path) -> tuple[list[Source], list[dict]]:
+    """(sources, component dicts) from a candidates file in either format."""
+    f = read_candidates_file(path)
+    return f.sources, f.components
