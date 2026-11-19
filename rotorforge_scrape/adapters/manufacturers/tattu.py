@@ -20,7 +20,7 @@ from ..base import SourceAdapter
 
 class TattuAdapter(SourceAdapter):
     def category_of(self, url=None, product_type=None, title=None, tags=()):
-        blob = " ".join(t for t in (product_type, title, url) if t).lower()
+        blob = " ".join(t for t in (product_type, title, self.url_text(url)) if t).lower()  # never the host (SCR-052)
         if "charger" in blob or "imars" in blob:
             return "charger"
         if any(k in blob for k in ("mah", "lipo", "battery", "li-ion", "lihv", "semi-solid")):

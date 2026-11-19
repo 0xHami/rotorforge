@@ -15,7 +15,7 @@ TITLE_CATEGORY: tuple[tuple[str, str], ...] = (("goggle", "goggles"), ("antenna"
 
 class FoxeerAdapter(SourceAdapter):
     def category_of(self, url=None, product_type=None, title=None, tags=()):
-        blob = (" ".join(t for t in (product_type, title, url) if t).lower().replace("-", " ")) + " "
+        blob = (" ".join(t for t in (product_type, title, self.url_text(url)) if t).lower().replace("-", " ")) + " "  # never the host (SCR-052)
         for key, cat in TITLE_CATEGORY:
             if key in blob:
                 return cat

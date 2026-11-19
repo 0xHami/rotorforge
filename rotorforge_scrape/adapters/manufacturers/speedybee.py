@@ -30,7 +30,7 @@ SLUG_CATEGORY: tuple[tuple[str, str | None], ...] = (
 
 class SpeedyBeeAdapter(SourceAdapter):
     def category_of(self, url=None, product_type=None, title=None, tags=()):
-        blob = " ".join(t for t in (product_type, title, url) if t).lower().replace(" ", "-").replace("_", "-")
+        blob = " ".join(t for t in (product_type, title, self.url_text(url)) if t).lower().replace(" ", "-").replace("_", "-")  # never the host (SCR-052)
         if NOT_A_PART.intersection(re.split(r"[^a-z0-9]+", blob)):
             return None
         for key, cat in SLUG_CATEGORY:

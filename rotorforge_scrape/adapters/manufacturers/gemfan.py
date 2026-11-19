@@ -18,7 +18,7 @@ SIZE_CODE = re.compile(r"(?<![0-9])(\d{4,5}(?:-\d)?)(?![0-9])")  # 8040-3, 1811-
 
 class GemfanAdapter(SourceAdapter):
     def category_of(self, url=None, product_type=None, title=None, tags=()):
-        blob = " ".join(t for t in (product_type, title, url) if t).lower()
+        blob = " ".join(t for t in (product_type, title, self.url_text(url)) if t).lower()  # never the host (SCR-052)
         if "prop" in blob or SIZE_CODE.search(blob):
             return "propeller"
         return super().category_of(url, product_type, title, tags)

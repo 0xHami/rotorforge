@@ -18,7 +18,8 @@ from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherC
 from ..listings.shipping import ShippingRule
 from ..platforms import jsonld_products, opengraph
 
-# product-type / title keywords → catalogue category (shared default; adapters override `category_of` when the site is clearer)
+# product-type / title / URL-path keywords → catalogue category (shared default; adapters override `category_of` when the site is
+# clearer); a URL's host never takes part (`SourceAdapter.url_text`, SCR-052)
 CATEGORY_KEYWORDS: tuple[tuple[str, str], ...] = (
     ("flight controller", "flight_controller"), ("fc ", "flight_controller"), ("esc", "esc"), ("speed controller", "esc"),
     ("propeller", "propeller"), ("prop ", "propeller"), ("props", "propeller"), ("blade", "propeller"),
@@ -41,17 +42,18 @@ def guess_category(*texts: str | None) -> str | None:
 
 
 def url_path(text: str) -> str:
-    """The path of a URL, a relative path or a bare handle, without its query and fragment: 'https://x.example/products/a-b?variant=1'
-    and '/products/a-b#specs' give '/products/a-b', 'a-b?variant=1' gives 'a-b'. Assumes a full URL holds '://'; any other text is
-    read as a path, so a ':' in a handle is never taken for a scheme."""
-    return urlsplit(text).path if "://" in text else re.split(r"[?#]", text, maxsplit=1)[0]
+    """The path of a URL, a relative path or a bare handle, without its query and fragment: 'https://x.example/products/a-b?variant=1',
+    '//x.example/products/a-b' and '/products/a-b#specs' give '/products/a-b', 'a-b?variant=1' gives 'a-b'. A full URL holds '://' or
+    starts with '//' (protocol-relative: its first segment is the host, as urljoin reads it), so a host never comes back as part of
+    a path (SCR-052); any other text is read as a path, so a ':' in a handle is never taken for a scheme."""
+    return urlsplit(text).path if "://" in text or text.startswith("//") else re.split(r"[?#]", text, maxsplit=1)[0]
 
 
 def url_handle(url_or_handle: str | None) -> str | None:
     """The handle a URL names its page by (SCR-047): the last segment of its path without the query, the fragment or a trailing
     slash ('https://www.caddxfpv.com/products/walksnail-moonlight-vtx?variant=1' gives 'walksnail-moonlight-vtx',
     '/speedybee-f7-v3/?setCurrencyId=1' gives 'speedybee-f7-v3'); a bare handle is itself without its query and fragment; None when
-    nothing is left (a site root, or '?portfolio=h743-slim', whose path is empty)."""
+    nothing is left (a site root, '//store.tmotor.com/' among them, or '?portfolio=h743-slim', whose path is empty). Never the host."""
     if not url_or_handle:
         return None
     return url_path(url_or_handle).rstrip("/").rsplit("/", 1)[-1] or None
@@ -168,7 +170,24 @@ class SourceAdapter:
         return self.claims(url) and any(re.search(p, url) for p in self.product_url_patterns)
 
     def category_of(self, url: str | None = None, product_type: str | None = None, title: str | None = None, tags: Iterable[str] = ()) -> str | None:
-        return guess_category(product_type, title, " ".join(tags), url)
+        """The shared keyword guess (`guess_category`) over the product type, the title, the tags and the URL's words (`url_text`: its
+        path and this adapter's handle, never its scheme, host or query, SCR-052). Adapters override it where the site is clearer."""
+        return guess_category(product_type, title, " ".join(tags), self.url_text(url))
+
+    def url_text(self, url: str | None) -> str | None:
+        """The words of a URL a category rule may read (SCR-052): its path, plus the handle this adapter reads off the URL where
+        that is not the path's last segment (`handle_from_url`: EMAX's '?motor=<slug>', Matek's '?portfolio=<slug>'). Never the
+        scheme, the host, the rest of the query or the fragment, so the word 'motor' in store.tmotor.com or mad-motor.com names no
+        part. 'https://store.tmotor.com/product/u-power-u5.html?x=1' and '//store.tmotor.com/product/u-power-u5.html' give
+        '/product/u-power-u5.html'; a site root ('https://store.tmotor.com/', '//store.tmotor.com'), or a URL that leaves nothing,
+        gives None. Assumes a full URL holds '://' or starts with '//' (`url_path`); other text is read as a path."""
+        if not url or not url.strip():
+            return None
+        text = url.strip()
+        path, handle = url_path(text), self.handle_from_url(text)  # both read a protocol-relative URL's path, never its host
+        last = path.rstrip("/").rsplit("/", 1)[-1]
+        words = [w for w in (path if path.strip("/") else None, handle if handle and handle != last else None) if w]
+        return " ".join(words) or None
 
     def mpn_of(self, title: str | None, sku: str | None = None, handle: str | None = None) -> str | None:
         if self.mpn_pattern:
@@ -182,8 +201,9 @@ class SourceAdapter:
     def handle_from_url(self, url: str) -> str | None:
         """The handle this adapter's `mpn_of` reads off a page's URL, as discovery's sitemap and link routes and `name_from_page`
         hand it over (SCR-047): the last segment of the URL's path without its query or fragment (`url_handle`), so
-        '/products/<h>?variant=1' gives '<h>' and no query or fragment reaches an MPN. An adapter whose pages name the product in
-        the query reads it there instead (EMAX's directory pages, Matek's portfolio pages)."""
+        '/products/<h>?variant=1' gives '<h>', a site root ('//store.tmotor.com/' too) gives None, and no query, fragment or host
+        reaches an MPN. An adapter whose pages name the product in the query reads it there instead (EMAX's directory pages,
+        Matek's portfolio pages)."""
         return url_handle(url)
 
     def spec_url(self, url: str) -> str:

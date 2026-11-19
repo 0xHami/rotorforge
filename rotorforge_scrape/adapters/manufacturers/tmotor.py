@@ -55,7 +55,8 @@ ROMAN = {"Ⅰ": "I", "Ⅱ": "II", "Ⅲ": "III", "Ⅳ": "IV", "Ⅴ": "V"}
 
 
 def _from_slug(text: str) -> str:
-    """The words of a URL's or a path's last segment ('product/U8II-Pro-KV100.html?x=1' → 'U8II Pro KV100'), never its query or fragment (SCR-047)."""
+    """The words of a URL's or a path's last segment ('product/U8II-Pro-KV100.html?x=1' → 'U8II Pro KV100'), never its query or fragment
+    (SCR-047) nor its host (`url_handle`, SCR-052): a site root, full or protocol-relative ('//store.tmotor.com/'), gives ''."""
     return re.sub(r"\.html?$", "", url_handle(text) or "").replace("_", ".").replace("-", " ").strip()
 
 
@@ -67,9 +68,10 @@ def uav_title(text: str) -> str:
 
 
 def keyword_category(url: str | None, product_type: str | None, title: str | None) -> str | None:
-    """T-Motor's own words for its product kinds (store and UAV site alike); None when none of them is present, so the caller
-    falls through to the shared keyword rule. A module function, not a method, so both adapters use it without one calling the
-    other's method on a foreign object (that raised TypeError through super(), found by the acquisition round on 2026-11-07)."""
+    """T-Motor's own words for its product kinds (store and UAV site alike) in the product type, the title and the last segment of
+    the URL's path (`_from_slug`, never the host); None when none of them is present, so the caller falls through to the shared
+    keyword rule. A module function, not a method, so both adapters use it without one calling the other's method on a foreign
+    object (that raised TypeError through super(), found by the acquisition round on 2026-11-07)."""
     blob = " ".join(x for x in (product_type, title, _from_slug(url) if url else None) if x).lower()
     if any(k in blob for k in ("combo", "integrated", "propulsion", "power system", "air gear", "airgear")):
         return "powertrain"
@@ -84,6 +86,9 @@ def keyword_category(url: str | None, product_type: str | None, title: str | Non
 
 class TMotorAdapter(SourceAdapter):
     def category_of(self, url=None, product_type=None, title=None, tags=()):
+        """T-Motor's own words (`keyword_category`: product type, title, the URL's last path segment), else the shared guess (the
+        URL's path, `url_text`). Neither reads the host, of a full or a protocol-relative URL, so the 'motor' in store.tmotor.com
+        names no part (SCR-052)."""
         return keyword_category(url, product_type, title) or super().category_of(url, product_type, title, tags)
 
     def mpn_of(self, title, sku=None, handle=None):

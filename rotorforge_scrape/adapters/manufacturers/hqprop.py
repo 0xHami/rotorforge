@@ -24,7 +24,8 @@ NOT_PARTS = ("standoff", "swag", "shirt", "hat", "sticker", "hoodie", "keychain"
 
 class HQPropAdapter(SourceAdapter):
     def category_of(self, url=None, product_type=None, title=None, tags=()):
-        blob = " ".join(t for t in (product_type, title, url) if t).lower()
+        # the URL's path only (`url_text`): the 'prop' in the host hqprop.com names no part (SCR-052)
+        blob = " ".join(t for t in (product_type, title, self.url_text(url)) if t).lower()
         if "motor" in blob:
             return "motor"
         if any(k in blob for k in NOT_PARTS):

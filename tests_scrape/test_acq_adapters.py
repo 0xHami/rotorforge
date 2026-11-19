@@ -80,7 +80,7 @@ def test_tmotor_category_discovery_files_the_store_product_urls(tmp_path):
     assert set(fr.records) == TM_PRODUCTS and all(r.kind == "product" and r.parent_url == TM_CATEGORY for r in fr.records.values())
     assert {u.rsplit("/", 1)[-1]: r.meta["category"] for u, r in fr.records.items()} == {
         "air-gear-355-combo-set.html": "powertrain", "air-gear-450II-combo-set.html": "powertrain", "air-gear-355-quick-release-version.html": "powertrain",
-        "u3-motor-u-power.html": "motor", "u-power-u5.html": "motor", "tmotor-u7-v2-motor-u-power.html": "motor"}
+        "u3-motor-u-power.html": "motor", "u-power-u5.html": None, "tmotor-u7-v2-motor-u-power.html": "motor"}  # 'u-power-u5' names no part (SCR-052)
     assert not TMOTOR.is_product_url(TM + "categorys/product/u3-motor-u-power.html")  # the shape the page-relative resolution produced does not exist
 
 

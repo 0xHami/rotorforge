@@ -104,7 +104,7 @@ from __future__ import annotations
 
 import html as html_lib
 import re
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
 from rotorforge_engine.catalog.ingest.fetch import HELD_PREFIX, ingest_capture
@@ -114,7 +114,7 @@ from rotorforge_engine.schema.components import CATEGORY_MODEL, Category, Compon
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter
+from ..base import SourceAdapter, url_path
 
 SITE = "https://www.happymodel.cn"
 LISTING = SITE + "/index.php/news-2/"
@@ -228,10 +228,11 @@ def clean(text: str) -> str:
 
 def slug_text(url_or_slug: str | None) -> str | None:
     """'…/2022/09/01/happymodel-ep1-dual-receiver-true-diversity-2-4ghz-expresslrs-rx/' -> 'happymodel ep1 dual receiver …' (a bare slug
-    is read the same way); None for a numeric slug ('…/2025/01/08/7419/' names nothing) and for a file name."""
+    is read the same way); None for a numeric slug ('…/2025/01/08/7419/' names nothing) and for a file name. The path alone
+    (`url_path`): never the query, the fragment or the host, so '//happymodel.cn/?ref=motor#prop' names nothing (SCR-052)."""
     if not url_or_slug:
         return None
-    path = urlsplit(url_or_slug).path if "://" in url_or_slug else url_or_slug
+    path = url_path(url_or_slug)
     m = POST_PATH.search(path)
     slug = m.group(1) if m else path.rstrip("/").rsplit("/", 1)[-1]
     if not slug or slug.isdigit() or "." in slug:
