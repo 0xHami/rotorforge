@@ -4,11 +4,11 @@
  "nearest": {
   "cells": 12,
   "layout": "hexa",
-  "prop_in": 23.0
+  "prop_in": 28.0
  },
  "ok": false,
  "passes_under_profile": null,
- "possible": "$3,232 is the cheapest build that meets everything else",
+ "possible": "$3,750 is the cheapest build that meets everything else",
  "what_to_relax": [
   "budget",
   "objective: cheap",

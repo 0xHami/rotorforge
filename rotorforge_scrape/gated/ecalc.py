@@ -1136,6 +1136,53 @@ class UCXcopterPage(UCCalculatorPage):
         return list(self._page().execute_script(self.RESULTS_JS) or [])
 
 
+# eCalc's generic controller types in the `inEType` dropdown are named by their current, "max 20A" (read on 2026-11-07: fifteen of
+# them, 10 A to 300 A, before the branded controllers). PHY-012 takes the resistance of an ESC without a sourced one from them.
+GENERIC_CONTROLLER = re.compile(r"^max\s*(\d+(?:\.\d+)?)\s*A$")
+
+
+def read_controller_types(page: XcopterPage, delay_s: float = 5.0, settle_s: float = 1.5, settle_reads: int = 3,
+                          sleep: Callable[[float], None] = time.sleep, selectors: Mapping[str, str] = ECALC_CALC_SELECTORS) -> dict:
+    """eCalc's generic controller classes (the `inEType` entries named "max <N>A") with what the calculator fills into the controller
+    fields when each is chosen: continuous and maximum current, resistance (`inERi`) and mass, as numbers and as the raw strings.
+    The branded controllers of the same dropdown are counted, not read: the engine's table is by current class (PHY-012). One
+    choice at a time, `delay_s` before each; the page's change handler fills the fields after the choice, so the fields are read
+    `settle_s` later and read again (at most `settle_reads` times) until the continuous current shows the class's own current. A row
+    whose current never does is kept with `settled` False: it may hold the previous entry's values. The session is checked before and
+    after (`LoginError` when logged out, `Blocked` on a challenge: stopped, never fought); a choice the page does not keep raises
+    `CalculatorInputError`. Returns {date, read_at, source, options, generic, classes: [{type, current_class_a, cont_current_a,
+    max_current_a, ri_ohm, mass_g, raw, settled}], alerts}."""
+    _ensure_session(page, "before reading the controller types")
+    sel = selectors["esc_type"]
+    options = page.options(sel)
+    generic = [o for o in options if GENERIC_CONTROLLER.match(o.strip())]
+    alerts: list[str] = []
+    classes: list[dict] = []
+    for label in generic:
+        sleep(delay_s)
+        page.select(sel, label)
+        _alerts(page, alerts)
+        if (page.selected_label(sel) or "").strip() != label.strip():
+            raise CalculatorInputError(f"eCalc kept {page.selected_label(sel)!r} after '{label}' was chosen in {sel}")
+        m = GENERIC_CONTROLLER.match(label.strip())
+        current = float(m.group(1)) if m else None
+        raw: dict[str, str | None] = {}
+        nums: dict[str, float | None] = {}
+        for _ in range(max(1, settle_reads)):
+            sleep(settle_s)
+            raw = {name: page.value(_sel(name)) for name in ECALC_READBACK["esc"].values()}
+            nums = {ours: _num(raw[name]) for ours, name in ECALC_READBACK["esc"].items()}
+            if nums.get("cont_current_a") == current:
+                break
+        classes.append({"type": label.strip(), "current_class_a": current, **nums, "raw": raw, "settled": nums.get("cont_current_a") == current})
+    _ensure_session(page, "after reading the controller types")
+    now = datetime.now(UTC)
+    return {"date": now.date().isoformat(), "read_at": now.isoformat(timespec="seconds"),
+            "source": {"publisher": ECALC_PUBLISHER, "url": ECALC_URL, "calculator": "xcopterCalc", "publisher_class": PublisherClass.PRO_DATABASE.value,
+                       "licence": Licence.PRIVATE_USE.value, "derivation": Derivation.READ_CALCULATOR.value, "note": CALC_SOURCE_NOTE},
+            "options": len(options), "generic": len(generic), "classes": classes, "alerts": alerts}
+
+
 class FakeXcopterPage:
     """xcopterCalc for tests: the motor database ({manufacturer: {label: {inM* name: raw string}}}), the cell, controller and
     propeller-type databases in the same raw form, the fixed dropdowns with eCalc's labels and option values, eCalc's default field

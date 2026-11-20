@@ -57,18 +57,22 @@ def _env_path(name: str, default: str) -> Path:
 
 
 # ----------------------------------------------------------------------------- validation (CAT-021)
-def job_validation(catalogue: Path, reports: Path) -> int:
-    """Run `nightly_validation` over `catalogue` and write `validation_<date>.json` into `reports`.
+def job_validation(catalogue: Path, reports: Path, policy: Path | None = None) -> int:
+    """Run `nightly_validation` over `catalogue` and write `validation_<date>.json` into `reports`, with the policy in force
+    (`policy`, default POLICY_PATH or catalog_data/policy/default.json, as the api reads it) audited beside the catalogue when the
+    file exists.
 
     Refuses a catalogue directory that does not exist (a typo must not produce an empty report); an existing empty
     directory gives a truthful report with zero components.
     """
     from rotorforge_engine.catalog.jobs import nightly_validation
+    from rotorforge_engine.policy import Policy
 
     if not catalogue.is_dir():
         print(f"validation: no catalogue directory at {catalogue} (CATALOG_DIR or --catalogue)", file=sys.stderr)
         return EXIT_FAILED
-    report = nightly_validation(catalogue, reports)
+    pol_path = policy if policy is not None else _env_path("POLICY_PATH", "catalog_data/policy/default.json")
+    report = nightly_validation(catalogue, reports, policy=Policy.load(pol_path) if pol_path.is_file() else None)
     v, ls = report["validation"], report["listings"]
     print(f"validation: {report['components']} components ({report['sourced']} sourced); "
           f"{v['errors']} errors, {v['warnings']} warnings, {v['infos']} infos; {len(report['conflicts'])} conflicts; "

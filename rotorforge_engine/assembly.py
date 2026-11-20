@@ -16,15 +16,20 @@ from .geometry import CGItem, CGResult, Geometry, estimate_cg, geometry_for
 from .physics import (
     Aircraft,
     MotorModel,
+    PackCurrent,
     PackModel,
     PropModel,
+    RatingCurrent,
     RotorUnit,
     default_ir_mohm,
     drag_area_m2,
+    esc_class_resistance,
     match_table,
+    pack_full_throttle_current,
+    rating_current,
 )
 from .physics.propeller import calibrate_from_table, fallback_fm
-from .physics.rotor import TABLE_RHO
+from .physics.rotor import TABLE_RHO, point_current_a, published_maximum
 from .policy import Policy
 from .schema import (
     ESC,
@@ -120,10 +125,15 @@ class Assembled:
     geometry: Geometry
     mass_table: list[MassItem]
     rotor_source: str
-    motor_max_current_a: float
+    motor_max_current_a: float  # the rating current's value (`rating`), 0 when nothing gives one
     notes: list[str]
     uncertainties: dict[str, float]  # input name -> relative 1-sigma
     cg: CGResult | None = None  # longitudinal CG from the policy placement rules (ENG-041)
+    # the full-throttle current per motor the ratings read, with its candidates (performance.rating_current, PHY-012): the ESC check,
+    # the full-throttle current proof, the wiring runs and the per-amp hardware mass
+    rating: RatingCurrent | None = None
+    # the pack's current at full throttle the pack leads are sized for (`lead_current`, performance.pack_full_throttle_current)
+    pack_current: PackCurrent | None = None
 
 
 # Rotor units are expensive to build (table matching, coefficient calibration) and identical for the same
@@ -132,6 +142,11 @@ class Assembled:
 # their ids cannot be recycled by a later object while the entry lives, which keeps the key sound.
 _ROTOR_CACHE: dict[tuple, tuple[RotorUnit, dict[str, float], list[str], object, object]] = {}
 _ROTOR_CACHE_MAX = 50000
+# The rating current of a motor and propeller on a pack: the search reads it for its ESC options and assembles each selection twice
+# (its screen and its evaluation), and the figure does not depend on the ESC (the ratings take no ESC drop), so it is keyed on what
+# the rotor unit is built from less the ESC, the pack's full-charge voltage and resistance and the rotor count; every entry holds its
+# motor and propeller so their ids cannot be recycled while it lives (as above).
+_RATING_CACHE: dict[tuple, tuple[RatingCurrent, object, object]] = {}
 
 
 def _prov_unc(cat: Catalogue, comp: ComponentBase, field_name: str, policy: Policy) -> float:
@@ -144,27 +159,52 @@ def _prov_unc(cat: Catalogue, comp: ComponentBase, field_name: str, policy: Poli
     return relative_uncertainty(src.publisher_class, p.derivation)
 
 
-def build_rotor_unit(cat: Catalogue, motor: Motor, prop: Propeller, v_pack: float, policy: Policy, rho: float) -> tuple[RotorUnit, dict[str, float], list[str]]:
-    """Rotor unit for this motor + prop at this voltage and density; cached per identical inputs (ENG-103)."""
-    key = (id(motor), id(prop), round(v_pack, 3), round(rho, 5), policy.electrical_efficiency_fallback,
+def esc_resistance(cat: Catalogue, sel: Selection, policy: Policy) -> tuple[float, str]:
+    """Series resistance of one ESC channel of the selection and where it came from (PHY-012): the ESC record's own resistance when
+    the record (or the stack or powertrain carrying it) is sourced, else eCalc's resistance for the ESC's current class
+    (`Policy.esc_resistance_by_class`, by its continuous rating); 0 with a note when the ESC states no current either, or when the
+    policy holds no class table (its public view leaves eCalc's private-use classes out, `Policy.public_view`)."""
+    esc = sel.esc_spec
+    record = sel.powertrain or sel.stack or sel.esc
+    if esc is None:
+        return 0.0, "no ESC in the selection: no ESC loss"
+    if esc.resistance_ohm is not None and record is not None and cat.is_sourced(record):
+        return esc.resistance_ohm, f"ESC resistance {esc.resistance_ohm:g} ohm from the record of {record.name}"
+    if not policy.esc_resistance_by_class:
+        return 0.0, (f"{esc.name} states no sourced resistance and the policy holds no ESC class table (policy esc_resistance_by_class is empty): "
+                     "no ESC series resistance in the coefficient model")
+    hit = esc_class_resistance(policy.esc_resistance_by_class, esc.cont_current_a)
+    if hit is None:
+        return 0.0, f"{esc.name} states no current rating: no ESC class, no ESC loss"
+    ohms, cls = hit
+    return ohms, f"ESC resistance {ohms:g} ohm: eCalc's class 'max {cls:g}A' for a {esc.cont_current_a:g} A ESC (policy esc_resistance_by_class)"
+
+
+def build_rotor_unit(cat: Catalogue, motor: Motor, prop: Propeller, v_pack: float, policy: Policy, rho: float, esc_r_ohm: float = 0.0,
+                     esc_note: str = "") -> tuple[RotorUnit, dict[str, float], list[str]]:
+    """Rotor unit for this motor + prop (+ the ESC channel's series resistance, `esc_resistance`) at this voltage and density; cached
+    per identical inputs (ENG-103), each value exactly: table matching uses v_pack, the pack's nominal voltage, so two voltages equal
+    to a rounding are two rotor units (either side of a table's match limit they match different tables)."""
+    key = (id(motor), id(prop), v_pack, rho, policy.electrical_efficiency_fallback,
            policy.fallback_uncertainty, tuple(tuple(p) for p in policy.figure_of_merit_by_diameter),
-           tuple(tuple(p) for p in policy.figure_of_merit_pitch_factor))
+           tuple(tuple(p) for p in policy.figure_of_merit_pitch_factor), esc_r_ohm, esc_note)
     hit = _ROTOR_CACHE.get(key)
     if hit is not None and hit[3] is motor and hit[4] is prop:
         ru, unc, notes, _, _ = hit
         return ru, dict(unc), list(notes)
     if len(_ROTOR_CACHE) >= _ROTOR_CACHE_MAX:
         _ROTOR_CACHE.clear()
-    ru, unc, notes = _build_rotor_unit(cat, motor, prop, v_pack, policy, rho)
+    ru, unc, notes = _build_rotor_unit(cat, motor, prop, v_pack, policy, rho, esc_r_ohm, esc_note)
     _ROTOR_CACHE[key] = (ru, dict(unc), list(notes), motor, prop)
     return ru, unc, notes
 
 
-def _build_rotor_unit(cat: Catalogue, motor: Motor, prop: Propeller, v_pack: float, policy: Policy, rho: float) -> tuple[RotorUnit, dict[str, float], list[str]]:
+def _build_rotor_unit(cat: Catalogue, motor: Motor, prop: Propeller, v_pack: float, policy: Policy, rho: float, esc_r_ohm: float = 0.0,
+                      esc_note: str = "") -> tuple[RotorUnit, dict[str, float], list[str]]:
     notes: list[str] = []
     unc: dict[str, float] = {}
     mm = MotorModel(kv=motor.kv, rm_ohm=motor.rm_ohm, io_a=motor.io_a, max_current_a=motor.max_current_a,
-                    max_power_w=motor.max_power_w, electrical_efficiency_fallback=policy.electrical_efficiency_fallback)
+                    max_power_w=motor.max_power_w, electrical_efficiency_fallback=policy.electrical_efficiency_fallback, esc_r_ohm=esc_r_ohm)
     fm = fallback_fm(policy, prop.diameter_in, prop.pitch_in)  # used only while the prop has no cp0 (PHY-011)
     pm = PropModel(prop.diameter_in, prop.pitch_in, prop.blades, ct0=prop.ct0, cp0=prop.cp0,
                    fm_fallback=fm.value, fm_fallback_from=fm.note)
@@ -175,41 +215,86 @@ def _build_rotor_unit(cat: Catalogue, motor: Motor, prop: Propeller, v_pack: flo
         same_d = [t for t in motor.thrust_tables if abs(t.prop_diameter_in - prop.diameter_in) < 0.15 and t.prop_blades == prop.blades]
         if same_d and (pm.ct0 is None or pm.cp0 is None):
             ct0, cp0, _diag = calibrate_from_table(same_d[0], TABLE_RHO, motor.rm_ohm, motor.io_a, motor.kv, policy.electrical_efficiency_fallback)
+            lacking = [name for name in ("ct0", "cp0") if getattr(pm, name) is None]
             if ct0 and (pm.ct0 is None):
                 pm.ct0 = ct0
             if cp0 and (pm.cp0 is None):
                 pm.cp0 = cp0
-            pm.source = "calibrated"
-            notes.append(f"prop coefficients calibrated from the motor's {same_d[0].voltage_v} V table")
-    # published maximum thrust: the largest table maximum at a matching diameter, else none
-    pub_g, pub_v = None, None
-    for t in motor.thrust_tables:
-        if abs(t.prop_diameter_in - prop.diameter_in) < 0.15:
-            m = max(p.thrust_g for p in t.points)
-            if pub_g is None or m > pub_g:
-                pub_g, pub_v = m, t.voltage_v
+            if any(getattr(pm, name) is not None for name in lacking):
+                pm.source = "calibrated"
+                notes.append(f"prop coefficients calibrated from the motor's {same_d[0].voltage_v} V table")
+            else:  # nothing to fit from: the rotor keeps what it had (momentum theory without cp0), and the note says why
+                notes.append(f"no coefficients calibrated from the motor's {same_d[0].voltage_v} V table at this propeller's diameter: its points give no "
+                             + " and no ".join(lacking) + " (ct0 needs rpm and thrust, cp0 rpm and power or current)")
+    # published maximum thrust: the largest table point measured on this propeller (its diameter, blades and stated pitch), with the
+    # voltage it was measured at, its current and rpm; else none (another propeller's figure bounds nothing for this one)
+    pub = published_maximum(motor.thrust_tables, pm)
+    pub_g = pub[0].thrust_g if pub else None
     if table is not None:
         unc["thrust"] = _prov_unc(cat, motor, "thrust_tables", policy)
         table_unc = unc["thrust"]
     else:
         table_unc = policy.fallback_uncertainty
         unc["thrust"] = _prov_unc(cat, motor, "thrust_tables", policy) if pub_g else policy.fallback_uncertainty
-    ru = RotorUnit(mm, pm, published_max_thrust_g=pub_g, published_max_thrust_v=pub_v, table=table,
-                   table_uncertainty=table_unc, model_uncertainty=0.10, fallback_uncertainty=policy.fallback_uncertainty)
+    ru = RotorUnit(mm, pm, published_max_thrust_g=pub_g, published_max_thrust_v=(pub[0].voltage_v or pub[1].voltage_v) if pub else None, table=table,
+                   table_uncertainty=table_unc, model_uncertainty=0.10, fallback_uncertainty=policy.fallback_uncertainty,
+                   published_max_current_a=point_current_a(pub[0], pub[1].voltage_v) if pub else None, esc_note=esc_note,
+                   published_max_rpm=pub[0].rpm if pub else None, published_max_throttle_pct=pub[0].throttle_pct if pub else None)
     return ru, unc, notes
 
 
-def motor_max_current(motor: Motor, prop: Propeller, v_pack: float) -> float | None:
-    """Max current the motor draws on this prop at this voltage: table max if present, else nameplate."""
-    best = None
-    for t in motor.thrust_tables:
-        if abs(t.prop_diameter_in - prop.diameter_in) < 0.15 and abs(t.voltage_v - v_pack) / v_pack < 0.08:
-            cur = [p.current_a for p in t.points if p.current_a is not None]
-            if cur:
-                best = max(cur) if best is None else max(best, max(cur))
-    if best is not None:
-        return best
-    return motor.max_current_a
+def rating_for(motor: Motor, prop: Propeller, ru: RotorUnit, pack: PackModel, rotors: int, policy: Policy, rho: float) -> RatingCurrent:
+    """`performance.rating_current` of the rotor unit `ru` (built by `build_rotor_unit` for this motor and propeller at the pack's
+    nominal voltage, any ESC) on this pack: one figure for the search's ESC options and the build's ratings, cached on what the rotor
+    unit is built from less the ESC, which the ratings do not read, each value exactly (rho and the nominal voltage unrounded, as the
+    rating reads them)."""
+    key = (id(motor), id(prop), pack.v_nom, rho, policy.electrical_efficiency_fallback, policy.fallback_uncertainty,
+           tuple(tuple(p) for p in policy.figure_of_merit_by_diameter), tuple(tuple(p) for p in policy.figure_of_merit_pitch_factor),
+           pack.ocv(1.0), pack.r_pack_ohm, rotors)
+    hit = _RATING_CACHE.get(key)
+    if hit is not None and hit[1] is motor and hit[2] is prop:
+        return hit[0]
+    if len(_RATING_CACHE) >= _ROTOR_CACHE_MAX:
+        _RATING_CACHE.clear()
+    rc = rating_current(ru, pack, rotors, rho)
+    _RATING_CACHE[key] = (rc, motor, prop)
+    return rc
+
+
+def lead_current(esc: ESC | None, rating: RatingCurrent | None) -> tuple[float | None, str, str]:
+    """The current per rotor the full-throttle leads are sized for (the pack leads and the motor leads): the rating current
+    (`performance.rating_current`, an upper estimate at full charge); where a part-throttle lower limit holds the rating (no upper
+    estimate) the larger of it and the ESC's continuous rating per channel ('part_throttle'); where nothing gives one, the ESC's
+    continuous rating per channel, the most the ESC is rated to deliver to one motor; None without either. Returns (current, source
+    'rating', 'part_throttle', 'esc_rating' or 'none', the note's words)."""
+    if rating is not None and rating.current_a is not None and rating.source == "part_throttle" and esc is not None:
+        i = max(rating.current_a, esc.cont_current_a)  # a lower limit, no upper estimate: at least it, the most the ESC is rated to deliver
+        return i, "part_throttle", (f"the larger of the {rating.current_a:.2f} A lower limit a point measured below full throttle sets and the "
+                                    f"{esc.name}'s {esc.cont_current_a:g} A continuous rating per channel: nothing gives an upper estimate of the motor's "
+                                    "full-throttle current")
+    if rating is not None and rating.current_a is not None:
+        return rating.current_a, "rating", f"the full-throttle current for the ratings, {rating.current_a:.2f} A"
+    if esc is not None:
+        return esc.cont_current_a, "esc_rating", (f"the {esc.name}'s {esc.cont_current_a:g} A continuous rating per channel, the most it is rated to "
+                                                  "deliver to one motor: nothing gives the motor's full-throttle current on this propeller")
+    return None, "none", "no full-throttle current on this propeller and no ESC rating"
+
+
+def build_pack(bat: Battery, packs_parallel: int, policy: Policy, temperature_c: float) -> tuple[PackModel, list[str], bool]:
+    """The pack model of a battery in `packs_parallel` (its internal resistance from the record, else the policy default scaled by
+    capacity, times the cold-pack factor below the policy reference temperature, PHY-005), the notes and whether the resistance is
+    the policy default. One construction for the build and for the search's ESC options, so both read the same pack."""
+    notes: list[str] = []
+    ir = bat.ir_mohm_per_cell if bat.ir_mohm_per_cell is not None else default_ir_mohm(bat.chemistry, bat.capacity_mah, policy.default_ir_mohm_per_cell[bat.chemistry])
+    cold = max(0.0, policy.ir_reference_c - temperature_c)
+    if cold > 0:  # PHY-005: a cold pack sags more
+        factor = 1.0 + policy.ir_temp_coeff_per_c * cold
+        ir *= factor
+        notes.append(f"pack internal resistance x{factor:.2f} for {temperature_c:g} C ambient (policy ir_temp_coeff_per_c {policy.ir_temp_coeff_per_c:g} per C below {policy.ir_reference_c:g} C)")
+    pack = PackModel(bat.chemistry, bat.cells, bat.capacity_mah * packs_parallel, policy.ocv_per_cell[bat.chemistry],
+                     ir_mohm_per_cell=ir / packs_parallel, c_rating_cont=bat.c_rating_cont,
+                     v_nom_per_cell=bat.v_nom_per_cell, v_min_per_cell=bat.v_min_per_cell)
+    return pack, notes, bat.ir_mohm_per_cell is None
 
 
 def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy, rho: float) -> Assembled:
@@ -238,23 +323,21 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
         notes.append(sel.frame_spec.note)
 
     # ---- pack
-    ir = bat.ir_mohm_per_cell if bat.ir_mohm_per_cell is not None else default_ir_mohm(bat.chemistry, bat.capacity_mah, policy.default_ir_mohm_per_cell[bat.chemistry])
-    if bat.ir_mohm_per_cell is None:
+    pack, pack_notes, ir_default = build_pack(bat, sel.packs_parallel, policy, req.temperature_c)
+    if ir_default:
         unc["pack_ir"] = policy.fallback_uncertainty
-    cold = max(0.0, policy.ir_reference_c - req.temperature_c)
-    if cold > 0:  # PHY-005: a cold pack sags more
-        factor = 1.0 + policy.ir_temp_coeff_per_c * cold
-        ir *= factor
-        notes.append(f"pack internal resistance x{factor:.2f} for {req.temperature_c:g} C ambient (policy ir_temp_coeff_per_c {policy.ir_temp_coeff_per_c:g} per C below {policy.ir_reference_c:g} C)")
-    pack = PackModel(bat.chemistry, bat.cells, bat.capacity_mah * sel.packs_parallel, policy.ocv_per_cell[bat.chemistry],
-                     ir_mohm_per_cell=ir / sel.packs_parallel, c_rating_cont=bat.c_rating_cont,
-                     v_nom_per_cell=bat.v_nom_per_cell, v_min_per_cell=bat.v_min_per_cell)
+    notes += pack_notes
     unc["capacity"] = _prov_unc(cat, bat, "capacity_mah", policy)
 
-    # ---- rotor
-    ru, r_unc, r_notes = build_rotor_unit(cat, motor, prop, pack.v_nom, policy, rho)
+    # ---- rotor (the ESC channel's series resistance travels with it, PHY-012)
+    esc_r, esc_note = esc_resistance(cat, sel, policy)
+    ru, r_unc, r_notes = build_rotor_unit(cat, motor, prop, pack.v_nom, policy, rho, esc_r, esc_note)
     unc.update(r_unc)
     notes += r_notes
+    # the full-throttle current the ratings read: the ESC's headroom, the pack's full-throttle draw, the wire gauge, the hardware mass
+    # (its derivation is a note of the build's performance, Engine._to_build; an unknown one is a warning, below)
+    rating = rating_for(motor, prop, ru, pack, n, policy, rho)
+    mmc = rating.current_a
 
     # ---- masses
     mt: list[MassItem] = [frame_item]
@@ -299,7 +382,7 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
             compute_w += pw
         else:
             avionics_w += pw
-    i_max_est = (motor_max_current(motor, prop, pack.v_nom) or 0.0) * n
+    i_max_est = (mmc or 0.0) * n
     hw = hardware_mass_g(frame_mass, motors_g, escs_g, i_max_est, policy)
     mt.append(MassItem(item="wiring, connectors, hardware", mass_g=hw, provenance="policy"))
     unc["hardware_mass"] = policy.fallback_uncertainty
@@ -313,14 +396,15 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
     ac = Aircraft(rotors=n, rotor=ru, pack=pack, empty_mass_g=empty, cargo_g=req.payload_kg * 1000.0,
                   fibre_mass_g=fibre_mass, fibre_g_per_m=fibre_g_per_m, avionics_w=avionics_w, compute_w=compute_w,
                   cd_a_m2=cda, wheelbase_mm=geo.wheelbase_mm, prop_in=prop.diameter_in)
-    mmc = motor_max_current(motor, prop, pack.v_nom)
     if mmc is None:
         notes.append("motor maximum current unknown: ESC headroom cannot be verified")
+    i_lead, lead_src, lead_words = lead_current(sel.esc_spec, rating)
+    pack_current = None if i_lead is None else pack_full_throttle_current(i_lead, lead_src, lead_words, n, pack, ac.continuous_w)
     cg = cg_for(sel, geo, policy, bat_mass_g=(bat.mass_g or 0.0) * sel.packs_parallel, cargo_g=req.payload_kg * 1000.0,
                 fibre_mass_g=fibre_mass, hw_mass_g=hw, centred_mass_g=frame_mass + motors_g + escs_g + ((prop.mass_g_each or prop.mass_g or 0.0) * n if not sel.powertrain else 0.0)
                 + ((sel.fc.mass_g or 0.0) if (sel.fc and not sel.stack) else 0.0))
     return Assembled(sel, ac, geo, mt, (ru.table and "table") or ("model" if (ru.prop.ct0 and ru.prop.cp0 and ru.motor.has_dc_model) else "fallback"),
-                     mmc or 0.0, notes, unc, cg)
+                     mmc or 0.0, notes, unc, cg, rating, pack_current)
 
 
 _FORWARD_ROLES = ("compute", "camera", "cam_down", "cam_fwd", "vtx", "dev_vtx", "dev_camera", "rangefinder", "optical_flow")

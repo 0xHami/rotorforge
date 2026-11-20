@@ -10,10 +10,11 @@ import math
 from dataclasses import dataclass, field
 
 from ..geometry import min_wheelbase_mm
+from ..physics.rotor import TABLE_RHO
 from ..schema import Battery, Category, ComponentBase, Frame, Motor, Propeller
 
 G = 9.80665
-RHO = 1.225
+RHO = TABLE_RHO  # the bench's density a published table is taken at, ISA sea level as the atmosphere model computes it
 
 
 @dataclass

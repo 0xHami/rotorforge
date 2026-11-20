@@ -19,7 +19,7 @@ from ..electrical import wire_awg_for_current
 from ..policy import Policy
 from ..schema import Build, Category, RequirementSet, ToolCategory
 from .bom import SparesPolicy, packs_needed
-from .wiring import Wire, wiring
+from .wiring import Wire, live_build, wiring
 
 CHARGER_CLASSES = (6, 8, 12, 14, 16)
 HEX_FOR_SCREW_MM = {2.0: 1.5, 2.5: 2.0, 3.0: 2.5, 4.0: 3.0, 5.0: 4.0}  # ISO 4762 socket-head screws: hex key by thread
@@ -30,8 +30,8 @@ HEAVY_CONNECTORS = ("AS150", "XT150", "QS8", "XT90")
 class WorkshopInputs:
     cells_max: int
     pack_voltage_max_v: float
-    pack_lead_awg: int  # thickest pack lead across the builds (smallest AWG number)
-    max_motor_thrust_g: float
+    pack_lead_awg: int | None  # thickest pack lead across the builds (smallest AWG number); None when no build's pack lead is verified
+    max_motor_thrust_g: float | None  # the most thrust per motor the stand carries across the builds (stand_figure_g); None: unverified
     heaviest_auw_g: float
     screw_sizes_mm: list[float]
     connectors: list[str]
@@ -48,6 +48,27 @@ class WorkshopInputs:
     heavy: bool  # any build with 8S or more, or more than four rotors
     wiring_rows: list[Wire] = field(default_factory=list)
     hours_per_aircraft: float = 0.0
+    stand_note: str = ""  # why max_motor_thrust_g is unverified (the builds that carry no stand figure)
+
+
+# Why a build carries no stand figure (physics stand_thrust gives None), in the words the stand line and the guide say it with: nothing
+# gives the figure, or a point measured below full throttle lies above everything that gives one (a lower limit sizes no stand).
+NO_STAND_FIGURE = ("no upper estimate of it: no figure measured at full throttle on the propeller and no coefficient model, or a point measured "
+                   "below full throttle above them")
+
+
+def stand_figure_g(b: Build) -> float | None:
+    """The thrust per motor the shop's stand carries for a build (WSH-010): the build's Performance.stand_thrust_g, on its propeller
+    at the pack's full charge in the bench's air, an upper estimate (physics stand_thrust); a build read through `wiring.live_build`
+    carries it where its stored selection still assembles. None where it carries none (`NO_STAND_FIGURE` says why): the stand line
+    is unverified, never sized from a lower figure."""
+    return b.performance.stand_thrust_g
+
+
+def build_words(b: Build) -> str:
+    """A build in a few words: layout, propeller, cells and all-up mass."""
+    p = b.performance
+    return f"the {b.layout} {p.prop_in:g} in {p.cells}S build ({p.auw_g / 1000.0:.2f} kg)"
 
 
 @dataclass
@@ -80,16 +101,19 @@ class WorkshopList:
         return {"lines": [asdict(l) for l in self.lines], "layout": self.layout, "totals": self.totals, "inputs": self.inputs, "notes": self.notes}
 
 
-def _awg_number(gauge: str) -> int | None:
+def awg_number(gauge: str) -> int | None:
     m = re.match(r"(\d+)\s*AWG", gauge)
     return int(m.group(1)) if m else None
 
 
 def inputs_from_builds(builds: list[tuple[Build, RequirementSet]], policy: Policy, cat: Catalogue | None, quantity: int | None = None, technicians: int = 1,
                        throughput_per_week: float | None = None, in_house_parts: bool = False, charge_time_min: float = 60.0) -> WorkshopInputs:
-    """What the rules need, read from the builds and their catalogue parts (never guessed when the catalogue has the figure)."""
+    """What the rules need, read from the builds and their catalogue parts (never guessed when the catalogue has the figure). Each
+    build is read with its full-throttle figures (`wiring.live_build`: a stored build lacking one gets it from its stored selection);
+    a figure no build gives leaves its rule unverified."""
     if not builds:
         raise ValueError("the workshop needs at least one build")
+    builds = [(live_build(b, req, policy, cat), req) for b, req in builds]
     cells = max(b.performance.cells for b, _ in builds)
     v_max = max(b.performance.cells * 4.35 for b, _ in builds)
     rows: list[Wire] = []
@@ -102,7 +126,7 @@ def inputs_from_builds(builds: list[tuple[Build, RequirementSet]], policy: Polic
     for b, req in builds:
         w = wiring(b, req, policy, cat)
         rows += w
-        a = _awg_number(w[0].gauge) if w else None
+        a = awg_number(w[0].gauge) if w else None
         if a is not None:
             awgs.append(a)
         q = quantity if quantity is not None else req.quantity
@@ -122,15 +146,19 @@ def inputs_from_builds(builds: list[tuple[Build, RequirementSet]], policy: Polic
             bat = cat.components.get(roles["battery"].component_id) if "battery" in roles and roles["battery"].component_id in cat.components else None
             if bat is not None and getattr(bat, "connector", None):
                 connectors.add(bat.connector)
+    stands = [(b, stand_figure_g(b)) for b, _ in builds]
+    unstood = [build_words(b) for b, g in stands if g is None]
     return WorkshopInputs(
-        cells_max=cells, pack_voltage_max_v=round(v_max, 1), pack_lead_awg=min(awgs) if awgs else 12,
-        max_motor_thrust_g=max(b.performance.twr_published * b.performance.auw_g / b.performance.rotors for b, _ in builds),
+        cells_max=cells, pack_voltage_max_v=round(v_max, 1), pack_lead_awg=min(awgs) if len(awgs) == len(builds) else None,
+        max_motor_thrust_g=None if unstood else max(g for _b, g in stands if g is not None),
         heaviest_auw_g=max(b.performance.auw_g for b, _ in builds), screw_sizes_mm=sorted(screws) or [3.0], connectors=sorted(connectors),
         packs_per_day=packs_per_day, charge_time_min=charge_time_min, aircraft_total=total_aircraft, technicians=max(1, technicians),
         throughput_per_week=throughput_per_week, in_house_parts=in_house_parts, footprint_mm=max(b.performance.overall_diameter_mm or b.performance.wheelbase_mm for b, _ in builds),
         part_types=len({pt.component_id for b, _ in builds for pt in b.parts}), rotors_max=max(b.performance.rotors for b, _ in builds),
         wheelbase_mm_max=max(b.performance.wheelbase_mm for b, _ in builds), heavy=any(b.performance.cells >= 8 or b.performance.rotors > 4 for b, _ in builds),
         wiring_rows=rows, hours_per_aircraft=hours / max(total_aircraft, 1),
+        stand_note="" if not unstood else (f"unverified: {', '.join(unstood)} carr{'ies' if len(unstood) == 1 else 'y'} no thrust on the stand "
+                                           f"({NO_STAND_FIGURE})"),
     )
 
 
@@ -168,20 +196,32 @@ def _line(cat: Catalogue | None, name: str, subtype: ToolCategory, per: str, qty
 
 
 # ----------------------------------------------------------------------------- the rules (one function each, one test each)
+def lead_words(inp: WorkshopInputs) -> str:
+    """The pack leads' gauge in words: its AWG, or unverified where a build's pack lead is."""
+    return f"{inp.pack_lead_awg} AWG" if inp.pack_lead_awg is not None else "an unverified gauge (a build's pack lead is unverified)"
+
+
+def heavy_leads(inp: WorkshopInputs, policy: Policy) -> bool:
+    """The pack leads are at or thicker than policy workshop_heavy_lead_awg; an unverified gauge counts as heavy, the tooling that
+    also takes a thinner lead."""
+    return inp.pack_lead_awg is None or inp.pack_lead_awg <= policy.workshop_heavy_lead_awg
+
+
 def rule_per_technician(inp: WorkshopInputs, policy: Policy, cat: Catalogue | None) -> list[WorkshopLine]:
     n = inp.technicians
-    heavy_leads = inp.pack_lead_awg <= policy.workshop_heavy_lead_awg
-    iron_w = policy.workshop_iron_w_heavy if heavy_leads else policy.workshop_iron_w_small
+    heavy = heavy_leads(inp, policy)
+    iron_w = policy.workshop_iron_w_heavy if heavy else policy.workshop_iron_w_small
     hexes = sorted({HEX_FOR_SCREW_MM.get(s, 2.5) for s in inp.screw_sizes_mm})
+    awg = inp.pack_lead_awg
     return [
-        _line(cat, "Soldering station", ToolCategory.SOLDERING, "technician", n, "pcs", "per_technician", f"≥ {iron_w:.0f} W" + (f" (pack leads are {inp.pack_lead_awg} AWG)" if heavy_leads else ""),
+        _line(cat, "Soldering station", ToolCategory.SOLDERING, "technician", n, "pcs", "per_technician", f"≥ {iron_w:.0f} W" + (f" (pack leads are {lead_words(inp)})" if heavy else ""),
               pred=lambda t: (t.power_w or 0) >= iron_w),
         _line(cat, "Fume extractor", ToolCategory.REWORK, "technician", n, "pcs", "per_technician", "any", pred=lambda t: "fume" in t.name.lower()),
         _line(cat, "ESD mat and wrist strap", ToolCategory.ESD, "technician", n, "pcs", "per_technician", "mat + strap"),
         _line(cat, "Hex drivers and screwdrivers", ToolCategory.HAND_TOOLS, "technician", n, "pcs", "per_technician", f"hex {', '.join(f'{h:g}' for h in hexes)} mm for M{', M'.join(f'{s:g}' for s in inp.screw_sizes_mm)} screws",
               pred=lambda t: "hex" in t.name.lower() or "driver" in t.name.lower()),
-        _line(cat, "Cutters, strippers, tweezers", ToolCategory.HAND_TOOLS, "technician", n, "pcs", "per_technician", f"strippers down to {inp.pack_lead_awg} AWG",
-              pred=lambda t: ("cutter" in t.name.lower() or "stripper" in t.name.lower()) and (t.awg_min is None or t.awg_min <= inp.pack_lead_awg)),
+        _line(cat, "Cutters, strippers, tweezers", ToolCategory.HAND_TOOLS, "technician", n, "pcs", "per_technician", f"strippers down to {lead_words(inp)}",
+              pred=lambda t: awg is not None and ("cutter" in t.name.lower() or "stripper" in t.name.lower()) and (t.awg_min is None or t.awg_min <= awg)),
         _line(cat, "Multimeter", ToolCategory.MEASUREMENT, "technician", n, "pcs", "per_technician", f"DC ≥ {inp.pack_voltage_max_v:.0f} V", pred=lambda t: "multimeter" in t.name.lower()),
         _line(cat, "Smoke stopper", ToolCategory.BATTERY_SAFETY, "technician", n, "pcs", "per_technician", f"rated ≥ {inp.cells_max}S", pred=lambda t: "smoke" in t.name.lower() and (t.cells_max or 0) >= inp.cells_max),
     ]
@@ -202,11 +242,21 @@ def benches_for(inp: WorkshopInputs) -> int:
 
 
 def rule_propulsion_test(inp: WorkshopInputs, policy: Policy, cat: Catalogue | None) -> list[WorkshopLine]:
-    stand_g = inp.max_motor_thrust_g * policy.workshop_stand_margin
+    """The thrust stand rated policy workshop_stand_margin over the most thrust any motor makes on the stand (WSH-010); where a build
+    carries no stand figure the rating is unverified, no stand is matched and the line stays unpriced. A tachometer and the precision
+    scale over the heaviest all-up mass."""
     scale_g = inp.heaviest_auw_g * policy.workshop_scale_margin
+    if inp.max_motor_thrust_g is None:
+        stand = _line(cat, "Thrust stand", ToolCategory.THRUST_STAND, "shop", 1, "pcs", "propulsion_test",
+                      f"rated above {policy.workshop_stand_margin:g} x the largest motor's thrust on the stand at full charge; {inp.stand_note}",
+                      pred=lambda t: False)
+    else:
+        stand_g = inp.max_motor_thrust_g * policy.workshop_stand_margin
+        stand = _line(cat, "Thrust stand", ToolCategory.THRUST_STAND, "shop", 1, "pcs", "propulsion_test",
+                      f"rated ≥ {stand_g / 1000:.1f} kg ({policy.workshop_stand_margin:g} x the largest motor's {inp.max_motor_thrust_g / 1000:.1f} kg on the "
+                      "stand at full charge)", pred=lambda t: (t.thrust_rating_g or 0) >= stand_g)
     return [
-        _line(cat, "Thrust stand", ToolCategory.THRUST_STAND, "shop", 1, "pcs", "propulsion_test", f"rated ≥ {stand_g / 1000:.1f} kg ({policy.workshop_stand_margin:g} x the largest motor's {inp.max_motor_thrust_g / 1000:.1f} kg published maximum)",
-              pred=lambda t: (t.thrust_rating_g or 0) >= stand_g),
+        stand,
         _line(cat, "Optical tachometer", ToolCategory.MEASUREMENT, "shop", 1, "pcs", "propulsion_test", "any", pred=lambda t: "tacho" in t.name.lower()),
         _line(cat, "Precision scale", ToolCategory.MEASUREMENT, "shop", 1, "pcs", "propulsion_test", f"capacity ≥ {scale_g / 1000:.1f} kg ({policy.workshop_scale_margin:g} x the heaviest all-up mass {inp.heaviest_auw_g / 1000:.1f} kg)",
               pred=lambda t: (t.capacity_g or 0) >= scale_g),
@@ -263,13 +313,15 @@ def rule_charging(inp: WorkshopInputs, policy: Policy, cat: Catalogue | None, bu
 
 
 def rule_crimping(inp: WorkshopInputs, policy: Policy, cat: Catalogue | None) -> list[WorkshopLine]:
-    heavy = [c for c in inp.connectors if any(c.upper().startswith(h) for h in HEAVY_CONNECTORS)] or ([] if inp.pack_lead_awg > policy.workshop_heavy_lead_awg else ["pack lugs"])
+    heavy = [c for c in inp.connectors if any(c.upper().startswith(h) for h in HEAVY_CONNECTORS)] or (["pack lugs"] if heavy_leads(inp, policy) else [])
     if not heavy:
         return []
-    return [_line(cat, "Heavy connector crimp or solder tooling", ToolCategory.CRIMPING, "shop", 1, "pcs", "crimping", f"{', '.join(heavy)}; {inp.pack_lead_awg} AWG lugs",
-                  pred=lambda t: (t.awg_min is None or t.awg_min <= inp.pack_lead_awg)),
-            _line(cat, f"Lugs and ferrules {inp.pack_lead_awg} AWG", ToolCategory.CONSUMABLE, "aircraft", inp.aircraft_total * 4, "pcs", "crimping", "4 per aircraft (two pack leads, two distribution ends)",
-                  pred=lambda t: "lug" in t.name.lower())]
+    awg = inp.pack_lead_awg
+    return [_line(cat, "Heavy connector crimp or solder tooling", ToolCategory.CRIMPING, "shop", 1, "pcs", "crimping", f"{', '.join(heavy)}; " + (f"{awg} AWG lugs" if awg is not None else f"lugs for {lead_words(inp)}"),
+                  pred=lambda t: awg is not None and (t.awg_min is None or t.awg_min <= awg)),
+            _line(cat, f"Lugs and ferrules {lead_words(inp) if awg is not None else 'for the pack leads'}", ToolCategory.CONSUMABLE, "aircraft", inp.aircraft_total * 4, "pcs",
+                  "crimping", "4 per aircraft (two pack leads, two distribution ends)" + ("" if awg is not None else f"; {lead_words(inp)}"),
+                  pred=lambda t: awg is not None and "lug" in t.name.lower())]
 
 
 def wire_lengths_m(inp: WorkshopInputs, per_aircraft_rows: list[Wire], wheelbase_mm: float, rotors: int) -> dict[str, float]:
@@ -307,12 +359,12 @@ def rule_consumables(inp: WorkshopInputs, policy: Policy, cat: Catalogue | None,
         if g == "signal":
             lines.append(_line(cat, "Signal wire (26-28 AWG)", ToolCategory.CONSUMABLE, "aircraft", m, "m", "consumables", "silicone, 26-28 AWG", pred=lambda t: "signal" in t.name.lower() or "26" in t.name or "28" in t.name))
         else:
-            awg = _awg_number(g) or 0
+            awg = awg_number(g) or 0
             lines.append(_line(cat, f"Silicone wire {g}", ToolCategory.CONSUMABLE, "aircraft", m, "m", "consumables", f"{g} from the wiring rows",
                                pred=lambda t, a=awg: "wire" in t.name.lower() and t.unit == "m" and t.awg_min is not None and t.awg_max is not None and t.awg_min <= a <= t.awg_max))
     solder_g = round(joints * 1.5, 0)
     lines.append(_line(cat, "Solder", ToolCategory.CONSUMABLE, "aircraft", solder_g, "g", "consumables", f"{joints} joints x 1.5 g", pred=lambda t: "solder" in t.name.lower() and "station" not in t.name.lower()))
-    lines.append(_line(cat, "Heat-shrink assortment", ToolCategory.CONSUMABLE, "aircraft", round(joints * 0.03, 1), "m", "consumables", f"30 mm per joint, sizes for {inp.pack_lead_awg} AWG and signal wire", pred=lambda t: "shrink" in t.name.lower()))
+    lines.append(_line(cat, "Heat-shrink assortment", ToolCategory.CONSUMABLE, "aircraft", round(joints * 0.03, 1), "m", "consumables", f"30 mm per joint, sizes for {lead_words(inp)} and signal wire", pred=lambda t: "shrink" in t.name.lower()))
     for c in inp.connectors:
         lines.append(_line(cat, f"Connectors {c}", ToolCategory.CONSUMABLE, "aircraft", inp.aircraft_total * 2, "pairs", "consumables", "one pair per aircraft plus one spare", pred=lambda t, cc=c: cc.upper() in [x.upper() for x in t.connector_types] or cc.lower() in t.name.lower()))
     lines.append(_line(cat, "Zip ties", ToolCategory.CONSUMABLE, "aircraft", math.ceil(inp.aircraft_total / 5), "pack of 100", "consumables", "one pack per five aircraft", pred=lambda t: "zip" in t.name.lower()))
@@ -370,11 +422,13 @@ def workshop(builds: list[tuple[Build, RequirementSet]], policy: Policy, cat: Ca
     return WorkshopList(lines, layout, totals, inputs, notes)
 
 
-def workshop_cost_estimate(cells: int, hover_current_a: float, max_motor_thrust_g: float, auw_g: float, rotors: int, wheelbase_mm: float, quantity: int, technicians: int,
-                           policy: Policy, cat: Catalogue | None) -> tuple[float, list[str]]:
+def workshop_cost_estimate(cells: int, pack_lead_current_a: float | None, max_motor_thrust_g: float | None, auw_g: float, rotors: int, wheelbase_mm: float, quantity: int,
+                           technicians: int, policy: Policy, cat: Catalogue | None) -> tuple[float, list[str]]:
     """WSH-014: the priced must-have workshop lines for one candidate, from its numbers alone (no Build yet), for the budget
-    check in the search. Consumables and storage are included at the given quantity; unpriced lines are named, never costed."""
-    awg = wire_awg_for_current(hover_current_a * policy.connector_cont_margin, policy)
+    check in the search: the pack lead sized for pack_lead_current_a (`wiring.pack_lead_current`, the rule the wiring applies; None: unverified) and
+    the stand for max_motor_thrust_g (None: unverified, the stand unpriced). Consumables and storage are included at the given
+    quantity; unpriced lines are named, never costed."""
+    awg = None if pack_lead_current_a is None else wire_awg_for_current(pack_lead_current_a, policy)
     inp = WorkshopInputs(cells_max=cells, pack_voltage_max_v=cells * 4.35, pack_lead_awg=awg, max_motor_thrust_g=max_motor_thrust_g, heaviest_auw_g=auw_g,
                          screw_sizes_mm=[3.0], connectors=[], packs_per_day=quantity, charge_time_min=60.0, aircraft_total=quantity, technicians=technicians,
                          throughput_per_week=None, in_house_parts=False, footprint_mm=wheelbase_mm, part_types=8, rotors_max=rotors, wheelbase_mm_max=wheelbase_mm,

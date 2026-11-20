@@ -28,7 +28,7 @@ const error = ref<string | null>(null);
 const conflict = ref(false);
 const filter = ref("");
 
-const READ_ONLY = new Set(["version", "changelog"]);
+const READ_ONLY = new Set(["version", "changelog", "value_sources"]); // value_sources is the record of where a value was read, not a value to tune
 
 function isScalar(v: unknown): v is number | string | boolean {
   return typeof v === "number" || typeof v === "string" || typeof v === "boolean";

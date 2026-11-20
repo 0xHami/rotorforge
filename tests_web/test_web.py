@@ -125,6 +125,10 @@ def test_result_page_renders_all_sections(page: Page, base_url: str):
     expect(page.get_by_test_id("proofs-table")).to_contain_text("OK")
     expect(page.get_by_test_id("proofs-table")).to_contain_text("Propeller to motor")
     expect(page.get_by_test_id("performance-table")).to_contain_text("Landing voltage")
+    # the rating current names where it comes from (Performance.motor_max_current_source): here a figure measured at full throttle
+    expect(page.get_by_test_id("performance-table")).to_contain_text("Source: full-throttle figure")
+    expect(page.get_by_test_id("performance-table")).to_contain_text("before the derate")
+    expect(page.get_by_test_id("tile-twr").locator("xpath=..")).to_contain_text("before the derate")  # the tile's line beneath its value
     expect(page.get_by_test_id("mass-table")).to_contain_text("spec")
     expect(page.get_by_test_id("confidence-score")).to_contain_text("%")
     expect(page.get_by_test_id("explanation")).to_contain_text("Confidence")
@@ -404,7 +408,8 @@ def test_pages_carry_no_catalogue_status_line(page: Page, base_url: str):
 def test_parts_table_shows_price_date_and_stale_marker(page: Page, base_url: str):
     b = api_build(page, base_url, FIBRE)
     page.goto(f"/build/{b['run']['run_id']}")
-    battery = page.get_by_test_id("parts-aircraft").get_by_role("row").filter(has_text="22000 mAh")
+    pack = next(p["name"] for p in b["parts"] if p["role"] == "battery")  # the build's own pack, whichever the engine chose
+    battery = page.get_by_test_id("parts-aircraft").get_by_role("row").filter(has_text=pack)
     expect(battery).to_have_count(1)
     price = battery.get_by_test_id("part-price")
     expect(price).to_contain_text("$")
@@ -426,7 +431,7 @@ def test_parts_table_shows_price_date_and_stale_marker(page: Page, base_url: str
     marker = page.get_by_test_id("price-stale")
     expect(marker).to_have_count(1)
     expect(marker).to_have_text("stale")
-    stale_row = page.get_by_test_id("parts-aircraft").get_by_role("row").filter(has_text="22000 mAh")
+    stale_row = page.get_by_test_id("parts-aircraft").get_by_role("row").filter(has_text=pack)
     expect(stale_row).to_contain_text("2026-08-01")
 
 
@@ -487,6 +492,22 @@ def test_fonts_icons_and_no_glyphs_on_every_page(page: Page, base_url: str):
         text = page.inner_text("body")
         bad = sorted(set(GLYPHS.findall(text)))
         assert not bad, f"{path} renders banned glyphs {bad}"
+
+
+def test_the_rating_source_reads_in_three_words():
+    """The performance table names the rating current's source as the engine states it (Performance.motor_max_current_source): the
+    motor's rated current ('motor_rating'), a lower limit a point measured below full throttle sets ('part_throttle', unverified), a
+    full-throttle figure (a table, the published maximum or the coefficient model), n/a without a rating. The fixture catalogue's builds
+    all read a full-throttle figure, so the page test sees the last; the mapping is read from the island itself."""
+    from pathlib import Path
+
+    src = (Path(__file__).resolve().parents[1] / "rotorforge_web" / "src" / "islands" / "Performance.vue").read_text()
+    body = src[src.index("function ratingSource"):]
+    body = body[:body.index("\n}") + 2]
+    assert 'if (source === "motor_rating") return "rated current";' in body
+    assert 'if (source === "part_throttle") return "lower limit, unverified";' in body
+    assert 'if (source === null) return "n/a";' in body and body.rstrip().endswith('return "full-throttle figure";\n}')
+    assert "Source: ${ratingSource(p.motor_max_current_source)}" in src
 
 
 # ----------------------------------------------------------------------------- WEB-024

@@ -39,7 +39,7 @@ def evaluate(
     nominal keys: twr_derated, hover_min, cruise_min, range_km, climb_ms, hover_current_fraction,
                   policy_mass_share (share of AUW that is policy-estimated), parasite_share (of cruise power)
     uncertainties keys (relative 1-sigma): thrust, power, capacity, hardware_mass, frame_mass, cd_a, avionics_w
-    requirements keys: min_twr, endurance_min (optional), range_km (optional), min_climb_ms,
+    requirements keys: min_twr, endurance_min (optional), range_km (optional), min_climb_ms (0: no climb check),
                        hover_current_fraction_max, sub_250 (optional, 1/0), auw_g (nominal), max_duty (optional)
     The seed makes the result reproducible for a given run (ENG-121).
     """
@@ -88,8 +88,9 @@ def evaluate(
     if requirements.get("range_km"):
         checks["range"] = range_km >= requirements["range_km"]
         margins["range"] = _sigma_margin(range_km, requirements["range_km"], True)
-    checks["climb"] = climb >= requirements["min_climb_ms"]
-    margins["climb"] = _sigma_margin(climb, requirements["min_climb_ms"], True)
+    if requirements.get("min_climb_ms"):  # a floor of 0 asks no climb (search.evaluate carries no climb check either)
+        checks["climb"] = climb >= requirements["min_climb_ms"]
+        margins["climb"] = _sigma_margin(climb, requirements["min_climb_ms"], True)
     checks["motor_thermal"] = hover_frac <= requirements["hover_current_fraction_max"]
     margins["motor_thermal"] = _sigma_margin(hover_frac, requirements["hover_current_fraction_max"], False)
     if requirements.get("sub_250"):

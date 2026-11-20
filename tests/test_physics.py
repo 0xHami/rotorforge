@@ -2,7 +2,10 @@
 
 from datetime import date
 
+import pytest
+
 from rotorforge_engine.physics import Aircraft, MotorModel, PackModel, PropModel, RotorUnit, air_density, altitude_for_density, calibrate_from_table, cruise_power_w, hover_state, simulate
+from rotorforge_engine.physics.rotor import TABLE_RHO
 from rotorforge_engine.policy import Policy
 from rotorforge_engine.schema import Derivation, FieldProvenance, ThrustPoint, ThrustTable
 
@@ -127,6 +130,6 @@ def test_table_interpolation_matches_model_at_table_points(cat):
     table = m.thrust_tables[0]
     rotor = RotorUnit(MotorModel(kv=m.kv, rm_ohm=m.rm_ohm, io_a=m.io_a), PropModel(5.1, 4.6, 3, ct0=0.25, cp0=0.1157), table=table)
     pt = table.points[3]
-    st = rotor.state_for_thrust(pt.thrust_g / 1000 * 9.80665, 1.225, table.voltage_v)
+    st = rotor.state_for_thrust(pt.thrust_g / 1000 * 9.80665, TABLE_RHO, table.voltage_v)  # the table's own density: its own power
     assert st.mode == "table"
-    assert abs(st.pack_w - pt.power_w / 0.97) / pt.power_w < 0.05 or abs(st.pack_w - pt.power_w) / pt.power_w < 0.05
+    assert st.pack_w == pytest.approx(pt.power_w, rel=1e-12)

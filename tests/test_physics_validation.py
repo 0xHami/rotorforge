@@ -15,8 +15,11 @@ def test_cold_pack_sags_more(engine):
     voltage is lower. Hover endurance is not compared: cold air is denser, which lowers hover power and more than offsets the
     extra sag in this fixture; the test pins the sag, which is what the policy value models."""
     warm = engine.build(RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm"))
-    cold = engine.build(RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm", temperature_c=-5))
-    assert isinstance(warm, Build) and isinstance(cold, Build)
+    assert isinstance(warm, Build)
+    # the same aircraft in the cold: a cold pack's sag also lowers its full-throttle thrust (PHY-012), which can move the search to
+    # another pack, so the comparison keeps the warm build's parts
+    cold = engine.reevaluate(warm, {}, RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm", temperature_c=-5))
+    assert isinstance(cold, Build) and cold.selection == warm.selection
     assert cold.performance.landing_cell_v < warm.performance.landing_cell_v
     assert cold.performance.hover_power_w < warm.performance.hover_power_w  # denser air
     assert any("internal resistance x1.90" in w for w in cold.warnings)  # 1 + 0.03/C x 30 C

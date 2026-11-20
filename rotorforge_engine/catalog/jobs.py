@@ -7,12 +7,16 @@ import json
 from datetime import date, timedelta
 from pathlib import Path
 
+from ..policy import Policy
 from .store import Catalogue
 from .validate import cross_source_conflicts, validate_all
 
 
-def nightly_validation(catalogue_dir: str | Path, report_dir: str | Path | None = None, today: date | None = None, old_after_days: int = 14) -> dict:
-    """Validate the catalogue at `catalogue_dir`; write `<report_dir>/validation_<date>.json` when a directory is given."""
+def nightly_validation(catalogue_dir: str | Path, report_dir: str | Path | None = None, today: date | None = None, old_after_days: int = 14,
+                       policy: Policy | None = None) -> dict:
+    """Validate the catalogue at `catalogue_dir`; write `<report_dir>/validation_<date>.json` when a directory is given. With the policy
+    in force, the report lists the policy values read from a third party that a public Rotorforge leaves out (`Policy.licence_audit`)
+    and their paid sources (`Policy.paid_sources`), beside the catalogue's own."""
     today = today or date.today()
     cat = Catalogue.load_dir(catalogue_dir)
     comps = list(cat.components.values())
@@ -32,6 +36,9 @@ def nightly_validation(catalogue_dir: str | Path, report_dir: str | Path | None 
         "paid_sources": [s.id for s in cat.paid_sources()],
         "licence_flags": cat.licence_audit(),
     }
+    if policy is not None:
+        report["policy_paid_sources"] = [s.id for s in policy.paid_sources()]
+        report["policy_licence_flags"] = policy.licence_audit()
     if report_dir is not None:
         rd = Path(report_dir)
         rd.mkdir(parents=True, exist_ok=True)

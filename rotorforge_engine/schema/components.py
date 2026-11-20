@@ -262,6 +262,8 @@ class ESC(ComponentBase):
     mount_mm: str | None = None  # "30.5x30.5", "20x20", None for standalone
     telemetry: bool | None = None
     input_connector: str | None = None
+    resistance_ohm: float | None = Field(None, description="Series resistance of one channel (switches and traces), ohms, as the manufacturer states it; "
+                                                           "the ESC's loss is I^2 R at the motor current (PHY-012). Absent: the policy's class table.")
 
 
 class FlightController(ComponentBase):

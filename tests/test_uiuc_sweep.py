@@ -349,7 +349,12 @@ def test_saved_whole_archive_report_names_its_capture_and_holds_these_files(subs
     assert sum(c["files"] for c in rep["classes"].values()) == sum(c["files"] for c in rep["pitch_classes"].values()) == rep["overall"]["files"] == rep["files"]["used"]
     saved_policy = Policy.load(SAVED_POLICY)
     assert rep["policy"]["figure_of_merit_by_diameter"] == Policy().figure_of_merit_by_diameter and rep["policy"]["figure_of_merit_pitch_factor"] == Policy().figure_of_merit_pitch_factor
-    assert rep["policy"]["version"] == saved_policy.version == 7 and rep["policy"]["hash"] == saved_policy.hash() == Policy().hash()
+    # version 12: monte_carlo_seed, one seed for every request (ENG-145), on top of version 11 (score_tie_z, the near tie's band), version 10
+    # (esc_resistance_by_class's machine-readable source and two meanings, PHY-012 review), version 9 (the sea-level density the atmosphere model computes, the method's rho, which no residual
+    # depends on, and the fallback efficiency's meaning), PHY-012's version 8 and PHY-011's version 7; the report was written again under
+    # it, its policy version and hash the only values that changed (REPORT_SHA256)
+    assert rep["policy"]["version"] == saved_policy.version == 12 and rep["policy"]["hash"] == saved_policy.hash() == Policy().hash()
+    assert rep["method"]["rho"] == saved_policy.air_density_sea_level == Policy().air_density_sea_level
     records, _ = subset
     mine = static_residual_report([StaticMeasurement.from_record(r) for r in records], Policy())
     saved = {r["file"]: r for r in rep["records"]}
@@ -763,8 +768,8 @@ REPORT_SHA256 = {
     "item": "57a9ad426bab73a09337d3f93c5013a7151937c60c62f64af9c23b87324b9d70",
     "run_at": "f528027a3840eeb8e5a67bd8b2f9d8b99c9e6bd4a435112b045cef46a5b252b5",
     "source": "8177d15ea59b9a846c85e06f63ac43e5d52277d40e2a59162d20b0ed6fea3110",
-    "method": "1f1ded30f869c28591015e57f678d41526a92abbb03927049acc6c5acbab2f9c",
-    "policy": "c481c6317928a7edd078f1ea92405e28e9368647bcc80cbfcd1d5999da57baa0",
+    "method": "982c36707d988608b27766380467f625c62a3c64ead861f69a62de2dd471d904",  # its rho: the policy's sea-level density, 1.2250122659906946
+    "policy": "ba5b81c61df9aa02e1af6ecaa05a80093789307ec89e35a1adf2577fd64f5664",  # the policy it names: version 12, hash a372e1c65df5b85f (PHY-012, ENG-145)
     "files": "0004873c36fa08d5b45c7ff125a5a8b0e4b2daff20b09cb6e0546eaf5d2f41cc",
     "classes": "6922e15710e72d1f37924d7cd19917688d8c35dd79aeb02fcc70f61629f87fd7",
     "pitch_classes": "94e6f8e98d51b4b4ada34095f1608aae08a286602896243458c481ec71f9df09",

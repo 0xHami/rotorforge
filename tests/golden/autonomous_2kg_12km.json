@@ -1,13 +1,13 @@
 {
- "auw_g": 11241.2,
+ "auw_g": 11387.5,
  "cells": 12,
- "climb_rate_ms": 16.8,
- "confidence": 0.904,
- "cost_aircraft_usd": 2670.0,
+ "climb_rate_ms": 16.18,
+ "confidence": 0.855,
+ "cost_aircraft_usd": 2820.0,
  "cost_ground_kit_usd": 90.0,
  "cruise_speed_kmh": 40.0,
  "firmware": "ardupilot",
- "hover_min": 45.74,
+ "hover_min": 44.91,
  "landing_cell_v": 3.596,
  "layout": "quad",
  "ok": true,
@@ -17,7 +17,7 @@
   "cam_fwd": "RF-CAM-SGSMIPI",
   "charger": "RF-CHG-S14",
   "compute": "RF-CMP-SORIN",
-  "esc": "RF-ESC-S60HV",
+  "esc": "RF-ESC-S80HV",
   "flight_controller": "RF-FC-SPIX6C",
   "frame": "SPEC-FRAME",
   "motor": "RF-MOT-S8012-100",
@@ -55,8 +55,8 @@
   "Serial ports": "ok"
  },
  "prop_in": 28.0,
- "range_km": 17.94,
+ "range_km": 17.75,
  "rotors": 4,
- "twr_derated": 2.167,
+ "twr_derated": 2.114,
  "warnings": 6
 }

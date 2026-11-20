@@ -25,8 +25,8 @@ from rotorforge_engine.catalog.ingest.fetch import is_held
 from rotorforge_engine.catalog.ingest.html_tables import parse_component_page
 from rotorforge_engine.catalog.ingest.kde_pdf import parse_kde_performance
 from rotorforge_engine.catalog.ingest.mqtb_html import TABLE_HELD, motor_identity, page_air_density, prop_size, results_page, validation_cases
-from rotorforge_engine.physics.motor import MotorModel
-from rotorforge_engine.physics.validation import PointResidual, coefficient_residuals, diameter_class, fallback_residuals, residual_report, summarise
+from rotorforge_engine.physics.propeller import PropModel, fallback_fm
+from rotorforge_engine.physics.validation import coefficient_residuals, fallback_residuals, residual_report
 from rotorforge_engine.schema.components import parse_component
 from rotorforge_engine.schema.provenance import Derivation, PublisherClass
 from rotorforge_scrape import jobs
@@ -468,16 +468,17 @@ def _phy002_tables() -> list[tuple[str, dict]]:
 def test_the_validation_join_reads_the_saved_tables_and_pins_the_residuals_by_size_class():
     """The 31 saved tables join the PHY-002 report beside KDE's and T-Motor's 19, each at the air density its page states (29-30 inHg and
     70-74 F: 1.178 kg/m^3 at the middle; the manufacturers state none, 1.225). A bench's watts, like a maker's, are supply V x I at the
-    ESC input, the point the table path takes as pack power, so each is compared with the model's pack power, ESC loss included
-    (PHY-004). The fallback's figure of merit takes each propeller's pitch from its name (PHY-011: the diameter table times the pitch
-    factor, which the UIUC files fitted at tip speeds up to 84 m/s at 4 to 6 in, where these points run at 80 to 243 m/s): at the
-    bench's pitch ratios, 0.667 to 1.125 (median 0.9, factor 0.779 to 1.069, median 0.915), it lowers the figure of merit of most tables
-    and the fallback asks for more power, on the pessimistic side. At 40 % throttle and above (the 50, 75 and 100 % rows): 4 to 6 in, 24
-    tables of 120 points, 72 compared: the fallback +36.7 % (p10 +11.6 %, p90 +64.9 %), the coefficient path calibrated from each table
-    +16.5 %; 6 to 8 in, 7 tables of 35 points, 21 compared: +27.3 % and +14.7 %; 10 in and over, PHY-002's 19 tables (pitch ratios 0.32
-    to 0.33, factor 1): +9.6 % and +3.7 %. Every residual is (1 + r) / 0.97 - 1 of the one taken with the ESC loss off the model, which
-    gives PHY-011's figures (+32.6 %, +13.0 %, +23.5 %, +11.3 %, +6.3 %, +0.6 %); by the diameter table alone the fallback's classes are
-    +30.0 % (p10 +8.5 %, p90 +47.3 %) and +25.7 %, the overall +13.7 % and the bench alone +28.9 % (tests/test_fm_pitch.py pins both).
+    ESC input, the point the table path takes as pack power, so each is compared with the model's pack power (PHY-004). Both paths run
+    on the policy's fallback efficiency, motor and ESC together, so the model adds no ESC term of its own (PHY-012). The fallback's
+    figure of merit takes each propeller's pitch from its name (PHY-011: the diameter table times the pitch factor, which the UIUC files
+    fitted at tip speeds up to 84 m/s at 4 to 6 in, where these points run at 80 to 243 m/s): at the bench's pitch ratios, 0.667 to
+    1.125 (median 0.9, factor 0.779 to 1.069, median 0.915), it lowers the figure of merit of most tables and the fallback asks for more
+    power, on the pessimistic side. At 40 % throttle and above (the 50, 75 and 100 % rows): 4 to 6 in, 24 tables of 120 points, 72
+    compared: the fallback +32.6 % (p10 +8.3 %, p90 +60.0 %), the coefficient path calibrated from each table +13.0 %; 6 to 8 in, 7
+    tables of 35 points, 21 compared: +23.5 % and +11.3 %; 10 in and over, PHY-002's 19 tables (pitch ratios 0.32 to 0.33, factor 1):
+    +6.3 % and +0.6 %. With the unsourced 0.97 ESC efficiency PHY-012 removed, every residual read (1 + r) / 0.97 - 1 of these (+36.7 %,
+    +16.5 %, +27.3 %, +14.7 %, +9.6 %, +3.7 %). By the diameter table alone the fallback's classes are +26.1 % (p10 +5.2 %, p90 +42.9 %)
+    and +21.9 %, the overall +10.3 % and the bench alone +25.0 % (tests/test_fm_pitch.py pins both).
     The coefficient path does not read the fallback, so the pitch factor leaves it as it was. No saved page has a propeller under 4 in
     or over 6 in: the under 4 in class is empty and 6 to 8 in holds 6.0 in tables only, so 3 and 7 inch stay unmeasured until a results
     page at each size is saved."""
@@ -488,37 +489,34 @@ def test_the_validation_join_reads_the_saved_tables_and_pins_the_residuals_by_si
     empty = {"tables": 0, "points": 0, "fallback": {"n": 0, "median": None, "median_abs": None}, "coefficient": {"n": 0, "median": None, "median_abs": None}}
     assert report["classes"] == {
         "under 4 in": empty,
-        "4 to 6 in": {"tables": 24, "points": 120, "fallback": {"n": 72, "median": 0.367, "median_abs": 0.367, "p10": 0.116, "p90": 0.649},
-                      "coefficient": {"n": 72, "median": 0.165, "median_abs": 0.165, "p10": 0.031, "p90": 0.346}},
-        "6 to 8 in": {"tables": 7, "points": 35, "fallback": {"n": 21, "median": 0.273, "median_abs": 0.273, "p10": 0.03, "p90": 0.37},
-                      "coefficient": {"n": 21, "median": 0.147, "median_abs": 0.147, "p10": 0.031, "p90": 0.327}},
+        "4 to 6 in": {"tables": 24, "points": 120, "fallback": {"n": 72, "median": 0.326, "median_abs": 0.326, "p10": 0.083, "p90": 0.6},
+                      "coefficient": {"n": 72, "median": 0.13, "median_abs": 0.13, "p10": 0.0, "p90": 0.305}},
+        "6 to 8 in": {"tables": 7, "points": 35, "fallback": {"n": 21, "median": 0.235, "median_abs": 0.235, "p10": -0.001, "p90": 0.329},
+                      "coefficient": {"n": 21, "median": 0.113, "median_abs": 0.113, "p10": 0.0, "p90": 0.287}},
         "8 to 10 in": empty,
-        "10 in and over": {"tables": 19, "points": 134, "fallback": {"n": 102, "median": 0.096, "median_abs": 0.096, "p10": 0.028, "p90": 0.167},
-                           "coefficient": {"n": 102, "median": 0.037, "median_abs": 0.037, "p10": 0.008, "p90": 0.083}},
+        "10 in and over": {"tables": 19, "points": 134, "fallback": {"n": 102, "median": 0.063, "median_abs": 0.064, "p10": -0.003, "p90": 0.132},
+                           "coefficient": {"n": 102, "median": 0.006, "median_abs": 0.02, "p10": -0.022, "p90": 0.051}},
     }
     assert {t["diameter_in"] for t in report["tables"].values() if t["class"] == "6 to 8 in"} == {6.0}
-    assert report["overall"] == {"n": 195, "median": 0.15, "median_abs": 0.15, "p10": 0.036, "p90": 0.487}
-    assert report["coefficient"] == {"n": 195, "median": 0.056, "median_abs": 0.056, "p10": 0.013, "p90": 0.277}
+    assert report["overall"] == {"n": 195, "median": 0.116, "median_abs": 0.116, "p10": 0.005, "p90": 0.442}
+    assert report["coefficient"] == {"n": 195, "median": 0.024, "median_abs": 0.032, "p10": -0.017, "p90": 0.239}
     alone = residual_report(cases, Policy())
-    assert alone["overall"] == {"n": 93, "median": 0.344, "median_abs": 0.344, "p10": 0.111, "p90": 0.606}
-    assert alone["coefficient"] == {"n": 93, "median": 0.164, "median_abs": 0.164, "p10": 0.031, "p90": 0.345}
-    # the same points with the ESC loss taken off the model (x 0.97, the comparison before PHY-004 moved it to the pack): PHY-011's figures
-    esc = MotorModel(kv=1000.0).esc_efficiency
-    every = [(label, t, 1.225) for label, t in _phy002_tables()] + cases  # the manufacturers state no atmosphere: the report's 1.225
-
-    def esc_off(cls: str, path: Callable[..., list[PointResidual]]) -> dict:
-        return summarise([PointResidual(r.throttle_pct, r.thrust_g, r.published_w, r.predicted_w * esc) for _, t, rho in every
-                          if diameter_class(t["prop_diameter_in"]) == cls for r in path(t, Policy(), rho)])
-
-    assert {(cls, p.__name__): esc_off(cls, p)["median"] for cls in ("4 to 6 in", "6 to 8 in", "10 in and over") for p in (fallback_residuals, coefficient_residuals)} == {
-        ("4 to 6 in", "fallback_residuals"): 0.326, ("4 to 6 in", "coefficient_residuals"): 0.13, ("6 to 8 in", "fallback_residuals"): 0.235,
-        ("6 to 8 in", "coefficient_residuals"): 0.113, ("10 in and over", "fallback_residuals"): 0.063, ("10 in and over", "coefficient_residuals"): 0.006}
+    assert alone["overall"] == {"n": 93, "median": 0.304, "median_abs": 0.304, "p10": 0.078, "p90": 0.557}
+    assert alone["coefficient"] == {"n": 93, "median": 0.129, "median_abs": 0.129, "p10": 0.0, "p90": 0.305}
+    # no ESC term on top of the fallback efficiency (PHY-012): every point's pack power is the momentum-theory shaft power (ideal power
+    # over the figure of merit) over that efficiency alone
+    eta = Policy().electrical_efficiency_fallback
+    for _, t, rho in cases:
+        fm = fallback_fm(Policy(), t["prop_diameter_in"], t["prop_pitch_in"])
+        pm = PropModel(t["prop_diameter_in"], t["prop_pitch_in"], t.get("prop_blades") or 2, fm_fallback=fm.value)
+        for r in fallback_residuals(t, Policy(), rho):
+            assert r.predicted_w == pytest.approx(pm.ideal_power(r.thrust_g / 1000.0 * 9.80665, rho) / fm.value / eta, rel=1e-12)
     king = report["tables"]["T-Motor F80 2408 2200kv 4S | KingKong 6x4 | 16.08 V"]
     assert (king["class"], king["points"], king["n"], king["coefficient"]["n"]) == ("6 to 8 in", 5, 3, 3) and king["rho"] == pytest.approx(1.17823, abs=1e-5)
-    # the coefficient path takes ct0 and cp0 from the table's median row (50 %), so that row is off by the motor model's ESC term alone
-    # (the calibration takes the policy's fallback efficiency out, the model puts it back and then divides by the ESC efficiency: PHY-016)
-    # and 75 % and 100 % run high
+    # the coefficient path takes ct0 and cp0 from the table's median row (50 %), so it gives that row's watts back exactly (the
+    # calibration takes the policy's fallback efficiency out and the motor model puts it back, with no ESC term of its own since
+    # PHY-012; the 0.97 ESC efficiency left it +3.1 % off) and 75 % and 100 % run high
     table = next(t for _, t, _ in cases if t["prop_name"] == "KingKong 6x4" and t["voltage_v"] == 16.08)
     rows = [r.residual for r in coefficient_residuals(table, Policy(), cases[0][2])]
-    assert [round(r, 3) for r in rows] == [0.031, 0.274, 0.353] and rows[0] == pytest.approx(1.0 / MotorModel(kv=1000.0).esc_efficiency - 1.0, abs=1e-12)
-    assert residual_report(_phy002_tables(), Policy())["overall"] == {"n": 102, "median": 0.096, "median_abs": 0.096, "p10": 0.028, "p90": 0.167}
+    assert [round(r, 3) for r in rows] == [0.0, 0.236, 0.313] and rows[0] == pytest.approx(0.0, abs=1e-12)
+    assert residual_report(_phy002_tables(), Policy())["overall"] == {"n": 102, "median": 0.063, "median_abs": 0.064, "p10": -0.003, "p90": 0.132}

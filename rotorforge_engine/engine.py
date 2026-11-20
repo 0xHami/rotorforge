@@ -6,18 +6,20 @@
     again  = engine.reevaluate(build, {"battery": "RF-BAT-..."})  -> Build | Refusal (ENG-123)
 
 Every result carries run metadata (ENG-121): the same request on the same catalogue and policy
-gives the same run_id, the same Monte Carlo seed and therefore the same numbers. The seed comes
-from the request alone, so a policy value or a part a build does not read leaves its numbers alone.
+gives the same run_id, the same Monte Carlo seed and therefore the same numbers. The seed is the
+policy's `monte_carlo_seed`: every request and every candidate draws the same samples (ENG-145).
 """
 from __future__ import annotations
 
 import hashlib
 import math
+from collections.abc import Callable
 
 from .assembly import Selection
 from .catalog.store import Catalogue
 from .compat.links import VIDEO, failing_links, is_link_proof, link_shortfall
 from .optimise import AvionicsPlan, Candidate, enumerate_candidates, evaluate, rank
+from .optimise.search import CAPABILITY_CHECKS, tie_margins
 from .physics import (
     ALTITUDE_SOLVER_CAP_M,
     CLIMB_SOLVER_CAP_MS,
@@ -25,6 +27,7 @@ from .physics import (
     display_clamped,
     hover_state,
     packs_over_life,
+    stand_thrust,
 )
 from .policy import Policy
 from .schema import (
@@ -83,6 +86,21 @@ def _selection_dict(c: Candidate) -> dict:
                                                "motor_mount_patterns": s.frame_spec.motor_mount_patterns, "mass_g": s.frame_spec.mass_g} if s.frame_spec else None}
 
 
+def esc_unmodelled_effect(hover_mode: str, thrust_source: str, rpm_source: str) -> str:
+    """What a build without an ESC series resistance (the policy's class table empty, as its public view leaves it, and no sourced
+    resistance on the ESC) leaves out, path by path: a matched thrust table and a measured full-throttle figure were measured at the ESC
+    input with the bench's ESC, so they already include one; the coefficient model leaves out the ESC's I^2 R loss at hover and its
+    drop at full throttle, so those figures read optimistic; the fallback efficiency counts motor and ESC together."""
+    hover = {"table": "the hover power is the matched table's, measured with the bench's ESC, so it is unaffected",
+             "model": "the hover power on the coefficient model leaves out the ESC's I^2 R loss, so it reads optimistic",
+             "fallback": "the hover power on the fallback efficiency counts motor and ESC together, so it is unaffected"}.get(hover_mode, f"the hover path is {hover_mode}")
+    thrust = ("the full-throttle thrust is a figure measured at the ESC input with the bench's ESC, so it is unaffected" if thrust_source in ("table", "published")
+              else "the full-throttle thrust on the coefficient model leaves out the ESC's drop, so it and its rpm read optimistic" if thrust_source == "model"
+              else "no full-throttle thrust is computed")
+    rpm = "" if thrust_source == "model" or rpm_source != "model" else "; its rpm is the coefficient model's, which leaves out the ESC's drop, so it reads high"
+    return f"no ESC series resistance modelled: {hover}; {thrust}{rpm}"
+
+
 def _firmware(req: RequirementSet, c: Candidate) -> str:
     fc = c.sel.fc_spec
     fw = [f.lower() for f in (fc.firmware_support if fc else [])]
@@ -91,8 +109,82 @@ def _firmware(req: RequirementSet, c: Candidate) -> str:
     return "betaflight" if ("betaflight" in fw or not fw) else fw[0]
 
 
+def _selection_words(s: Selection) -> str:
+    """A selection in a few words: layout, propeller, motor, pack (and how many in parallel) and ESC."""
+    unit = s.powertrain.name if s.powertrain else s.motor_spec.name
+    esc = s.stack.name if s.stack else (s.esc.name if s.esc else "")
+    return (f"{s.layout} on {s.prop.diameter_in:g} in, {unit}, {s.battery.name}" + (f" x{s.packs_parallel}" if s.packs_parallel > 1 else "")
+            + (f", {esc}" if esc else ""))
+
+
+def _apart(x: float, y: float, fmt: Callable[[float, int], str], start: int, scale: float = 1.0) -> tuple[str, str]:
+    """Two figures written with the decimals their difference needs (at least `start`; `scale` the factor `fmt` prints them at), so a
+    why-not never names two equal figures, nor a rounding that overstates the gap ($715 against $716 for $715.49 against $715.50)."""
+    gap = abs(x - y) * scale
+    first = start if gap <= 0.0 else max(start, math.ceil(-math.log10(gap) - 1e-9))  # 1e-9: a gap of 0.01 held as 0.00999... still needs 2
+    for d in range(first, first + 7):
+        a, b = fmt(x, d), fmt(y, d)
+        if a != b:
+            return a, b
+    return a, b
+
+
+def _tie_words(a: Candidate, b: Candidate, checks: list[str], mine: str = "the build's", theirs: str = "this one's") -> str:
+    """Why the build `a` leads `b` in a near tie (ENG-145): the capability check that decided (`optimise.search.tie_key`, on the checks
+    both carry, `checks`), with both builds' figures (`mine` and `theirs` name them); else the mass, else the cost."""
+    ma, mb = tie_margins(a, checks), tie_margins(b, checks)
+
+    def pct(v: float, d: int) -> str:
+        return f"{v * 100.0:+.{d}f} %"
+
+    if [m for m, _n in ma] != [m for m, _n in mb]:
+        i = next(j for j, (x, y) in enumerate(zip(ma, mb)) if x[0] != y[0])
+        (xa, na), (xb, nb) = ma[i], mb[i]
+        fa, fb = _apart(xa, xb, pct, 1, 100.0)
+        rank_words = "" if i == 0 else f" (capability margin {i + 1} from the smallest; the smaller ones are equal)"
+        if na == nb:
+            return f"{CAPABILITY_CHECKS[na]}: {mine} {fa} against {theirs} {fb}{rank_words}"
+        return f"the smallest capability margins: {mine} {CAPABILITY_CHECKS[na]} {fa} against {theirs} {CAPABILITY_CHECKS[nb]} {fb}{rank_words}"
+    wa, wb = a.asm.aircraft.takeoff_mass_g, b.asm.aircraft.takeoff_mass_g
+    if wa != wb:
+        fa, fb = _apart(wa, wb, lambda v, d: f"{v:.{d}f} g", 0)
+        return f"mass, the capability margins being equal: {mine} {fa} against {theirs} {fb}"
+    if a.cost_aircraft != b.cost_aircraft:
+        fa, fb = _apart(a.cost_aircraft, b.cost_aircraft, lambda v, d: f"${v:,.{d}f}", 0)
+        return f"cost, the capability margins and the mass being equal: {mine} {fa} against {theirs} {fb}"
+    return "the order found: the capability margins, the mass and the cost are equal"
+
+
+def _tie_note(c: Candidate) -> list[str]:
+    """The build's own note on a near tie it won (ENG-145): the candidates, their scores and the rule's deciding key; none without."""
+    if not c.tie or len(c.tie["members"]) < 2:
+        return []
+    others = [m for m in c.tie["members"] if m is not c.sel]
+    scores = ", ".join(f"{x:.4f}" for x in c.tie["scores"])
+    checks = ", ".join(CAPABILITY_CHECKS[k] for k in c.tie["checks"]) or "none"
+    runner = c.tie.get("runner_up")
+    decided = (_tie_words(c, runner, c.tie["checks"], "this build's", "the next one's") if runner is not None and runner is not c
+               else c.tie["decided_by"])
+    return [f"near tie: {len(c.tie['members'])} candidates score within the confidence term's sampling error of the top score, {c.tie['lead_score']:.4f} "
+            f"({scores}; {c.tie['z']:g} standard errors at {c.tie['samples']} samples), so the Monte Carlo cannot order them; they are ranked by the "
+            f"margins of the capability checks they all carry ({checks}), then mass, then cost (decided by {decided}), and this build leads "
+            + "; ".join(_selection_words(o) for o in others)]
+
+
 def _why_not(best: Candidate, alt: Candidate, objective: Objective) -> str:
-    """The terms on which the chosen build beat this alternative (ENG-122)."""
+    """The terms on which the chosen build beat this alternative (ENG-122); a near tie names the rule that ordered them (ENG-145)."""
+    if best.tie:
+        t = best.tie
+        hit = next((j for j, m in enumerate(t["members"]) if m is alt.sel), None)
+        if hit is not None:
+            mine = next(j for j, m in enumerate(t["members"]) if m is best.sel)
+            if alt.sel is t["lead"]:  # the top score lost the tie: this build's score lies within the sampling error of it
+                where = (f"it has the top score, {alt.score:.4f}, and the build's {best.score:.4f} lies within {t['bands'][mine]:.4f} of it, the confidence "
+                         "term's sampling error")
+            else:
+                where = (f"its score {alt.score:.4f} lies within {t['bands'][hit]:.4f} of the top score {t['lead_score']:.4f}, the confidence term's "
+                         "sampling error")
+            return f"a near tie: {where}, so the tie is ranked by {_tie_words(best, alt, t['checks'])}"
     if objective == Objective.CHEAP:
         if alt.score_terms.get("below_reliability_floor"):
             return "below the reliability floor for the cheap objective"
@@ -116,15 +208,14 @@ class Engine:
 
     # ------------------------------------------------------------------ run identity (ENG-121)
     def run_meta(self, req: RequirementSet, pol: Policy) -> RunMeta:
-        """Deterministic run id from the request, the effective policy, the catalogue and the engine version. The Monte Carlo
-        seed comes from the request alone: the same request draws the same samples whatever the policy, the catalogue or the
-        engine version, so a result moves only when a value it reads moves (a policy value no build reads, or a part no build
-        uses, leaves every number as it was), and builds under two policies differ by the policy alone."""
+        """Deterministic run id from the request, the effective policy, the catalogue and the engine version, and the Monte Carlo
+        seed, the policy's `monte_carlo_seed`: every request and every candidate draws the same confidence samples (DECISIONS.md
+        section 5), so a field no aircraft figure reads (sorties per day, quantity, technicians) never changes the aircraft, and a
+        result moves only when a value it reads moves. No choice rests on the sample: candidates the sample cannot order are a near
+        tie, ranked by a deterministic rule (`optimise.search.rank`, ENG-145)."""
         ph, ch = pol.hash(), self.cat.hash()
-        request = req.model_dump_json()
-        digest = hashlib.sha256((request + ph + ch + __version__).encode()).hexdigest()
-        seed = int(hashlib.sha256(request.encode()).hexdigest()[:8], 16) % (2**31 - 1)
-        return RunMeta(run_id=digest[:12], engine_version=__version__, policy_hash=ph, catalogue_hash=ch, seed=seed)
+        digest = hashlib.sha256((req.model_dump_json() + ph + ch + __version__).encode()).hexdigest()
+        return RunMeta(run_id=digest[:12], engine_version=__version__, policy_hash=ph, catalogue_hash=ch, seed=pol.monte_carlo_seed)
 
     # ------------------------------------------------------------------ build
     def effective_policy(self, req: RequirementSet) -> Policy:
@@ -183,7 +274,8 @@ class Engine:
     def _alternatives(self, ranked: list[Candidate], best: Candidate, n: int, objective: Objective) -> list[BuildSummary]:
         """Up to n alternatives, distinct in layout / prop / cells / packs. Diversity rule (ENG-104, DECISIONS.md): the best build of
         the other layout and the cheapest feasible build are always included when they exist and are not the best, the cheapest
-        even when it shares the best's layout, prop, cells and packs (it then differs in parts, a pack size or a motor)."""
+        even when it shares the best's layout, prop, cells and packs (it then differs in parts, a pack size or a motor); so is every
+        build of a near tie the best won (ENG-145), whatever it shares with the best, so the figures that decided the tie are shown."""
         seen = {best.key}
         chosen: list[Candidate] = []
 
@@ -192,18 +284,25 @@ class Engine:
                 seen.add(c.key)
                 chosen.append(c)
 
+        def keep(c: Candidate) -> None:  # always shown, even when it shares the best's layout, prop, cells and packs
+            if c is not best and all(x is not c for x in chosen):
+                seen.add(c.key)
+                chosen.append(c)
+
         other = next((c for c in ranked if c.sel.layout != best.sel.layout), None)
         if other is not None:
             take(other)
         cheapest = min(ranked, key=lambda c: c.cost_aircraft)
-        if cheapest is not best and all(c is not cheapest for c in chosen):
-            seen.add(cheapest.key)
-            chosen.append(cheapest)
+        keep(cheapest)
+        tied = [c for c in ranked if best.tie and any(m is c.sel for m in best.tie["members"])]
+        for c in tied:
+            keep(c)
         for c in ranked[1:]:
             if len(chosen) >= n:
                 break
             take(c)
-        chosen = chosen[:max(n, len([c for c in chosen if c is other or c is cheapest]))]
+        always = [c for c in chosen if c is other or c is cheapest or any(c is t for t in tied)]  # added first, so kept by the cut
+        chosen = chosen[:max(n, len(always))]
         chosen.sort(key=lambda c: c.score, reverse=True)
         return [_summary(c, _why_not(best, c, objective)) for c in chosen]
 
@@ -342,7 +441,9 @@ class Engine:
             part(role, comp, 1, bucket="fleet")
 
         ac = c.asm.aircraft
-        tmax_n, _ = ac.rotor.max_thrust_n(rho, ac.pack.v_nom)
+        # PHY-012: the candidate's one full-throttle point (loaded pack, ESC resistance), the figure its checks and its ranking read
+        ft = c.full_throttle
+        tmax_n = ft.thrust_per_rotor_n
         climb_disp, climb_clamped = display_clamped(c.climb_ms, CLIMB_SOLVER_CAP_MS, pol.climb_display_cap_ms, "m/s")
         ceil_disp, ceil_clamped = display_clamped(c.ceiling_m, ALTITUDE_SOLVER_CAP_M, pol.ceiling_display_cap_m, "m", 0)
         folded = None
@@ -351,6 +452,18 @@ class Engine:
         life_packs = packs_over_life(req.design_life_flights, s.battery.cycle_life)
         notes = [f"propulsion figures from: {c.asm.rotor_source}",
                  f"thrust derate {pol.thrust_derate:g}; thrust-to-weight floor {pol.min_twr(req.wind.value):g} in {req.wind.value} wind"] + hs.notes + list(c.speed_notes)
+        origin = {"table": "the matched thrust table", "published": "the published maximum", "model": "the coefficient model"}.get(ft.source, ft.source)
+        notes += [f"full-throttle thrust {ft.thrust_per_rotor_n / 9.80665 * 1000.0:.0f} g per rotor from {origin}, {ft.rpm or 0.0:.0f} rpm ({ft.rpm_source.replace('_', ' ')})"] + ft.notes
+        if ac.rotor.esc_note:  # where the ESC resistance came from (the record or eCalc's class), PHY-012
+            notes.append(ac.rotor.esc_note)
+        if c.sel.esc_spec is not None and ac.rotor.motor.esc_r_ohm == 0.0 and not pol.esc_resistance_by_class:
+            notes.append(esc_unmodelled_effect(hs.mode, ft.source, ft.rpm_source))
+        if c.asm.rating is not None and c.asm.rating.current_a is not None:  # the full-throttle current the ratings read (PHY-012)
+            notes.append(c.asm.rating.note)
+        if c.asm.pack_current is not None:  # the pack's full-throttle current the pack leads are sized for
+            notes.append(c.asm.pack_current.note)
+        stand = stand_thrust(ac.rotor, ac.pack)  # what a thrust stand carries on this propeller at full charge (WSH-010)
+        notes.append(stand.note)
         if climb_clamped or ceil_clamped:
             notes.append("climb and/or ceiling sit on the solver's bound and are shown as '> cap'")
         if req.design_life_flights and life_packs is None:
@@ -363,7 +476,10 @@ class Engine:
             auw_g=ac.takeoff_mass_g, empty_g=ac.empty_mass_g, cargo_g=ac.cargo_g, rotors=s.rotors, prop_in=s.prop.diameter_in,
             cells=s.battery.cells, pack_v_nom=ac.pack.v_nom, hover_thrust_per_rotor_g=hs.thrust_per_rotor_n / 9.80665 * 1000.0,
             hover_throttle_fraction=(hs.thrust_per_rotor_n / (tmax_n * pol.thrust_derate)) if tmax_n else 0.0,
-            hover_current_a=hs.pack_current_a, hover_power_w=hs.pack_w, motor_max_current_a=c.asm.motor_max_current_a or None, hover_min=c.mission.hover_min,
+            hover_current_a=hs.pack_current_a, hover_power_w=hs.pack_w, motor_max_current_a=c.asm.motor_max_current_a or None, hover_duty=hs.duty,
+            pack_full_throttle_current_a=c.asm.pack_current.current_a if c.asm.pack_current is not None else None,
+            motor_max_current_source=c.asm.rating.source if c.asm.rating is not None and c.asm.rating.current_a is not None else None,
+            stand_thrust_g=stand.thrust_g, hover_min=c.mission.hover_min,
             cruise_speed_kmh=c.cruise_speed_ms * 3.6, cruise_speed_origin=c.cruise_speed_origin,
             cruise_power_w=c.mission.cruise_power_w, cruise_min=c.mission.cruise_min, range_km=c.mission.range_km,
             twr_derated=c.twr_derated, twr_published=c.twr_published, climb_rate_ms=c.climb_ms, climb_rate_display=climb_disp, climb_rate_clamped=climb_clamped,
@@ -379,7 +495,7 @@ class Engine:
             layout=s.layout, parts=parts, mass_table=c.asm.mass_table, performance=perf, proofs=c.proofs,
             requirement_checks=[{"check": k.name, "ok": k.ok, "asked": k.asked, "got": k.got, "margin": round(k.margin, 4)} for k in c.checks],
             cost_aircraft_usd=c.cost_aircraft, cost_ground_kit_usd=c.cost_ground, cost_fleet_usd=c.cost_fleet,
-            confidence=c.confidence, warnings=c.warnings, alternatives=alts, firmware=_firmware(req, c),
+            confidence=c.confidence, warnings=c.warnings + _tie_note(c), alternatives=alts, firmware=_firmware(req, c),
             run=meta, requirement=req.model_dump(mode="json"), selection=_selection_dict(c), score_terms=dict(c.score_terms),
         )
 
@@ -406,8 +522,10 @@ class Engine:
 
         def closeness(c: Candidate) -> tuple[float, float]:
             f = failures(c)
-            # every candidate of a search carries the same radios, so a short link ranks none above another; the airframe's failures do
-            ratios = [r for _, r, n in f if n != "link_range"] or [r for _, r, _ in f]
+            # every candidate of a search carries the same radios, so a short link ranks none above another; the airframe's failures do.
+            # A confidence below the floor is the sample's consequence of the checks that fail, so while a check fails it orders none
+            # above another either (ENG-145: no choice rests on the Monte Carlo sample)
+            ratios = [r for _, r, n in f if n not in ("link_range", "confidence")] or [r for _, r, _ in f]
             return (-len(f), min(ratios, default=1.0))
 
         nearest = max(cands, key=closeness)

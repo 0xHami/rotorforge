@@ -22,6 +22,12 @@ page of the U8II Pro KV100 read 2026-10-10, its thrust tables with their source)
 `s28_u8iipro-100_*` setups, pinned here so a later crawl does not move the test. The coefficient setups (`s08*apcsf*`) take the UIUC
 static file `tests_scrape/fixtures/m-selig.ae.illinois.edu/apcsf_8x3.8_static_2777rd.txt`.
 
+`controllers/ecalc_controller_classes_2026-11-07.json` is xcopterCalc's controller dropdown (`inEType`, 321 entries) read in one
+headless session on 2026-11-07 through `rotorforge_scrape.gated.ecalc.read_controller_types`: the fifteen generic classes "max 10A" to
+"max 300A" with the continuous and maximum current, resistance (`inERi`) and mass the calculator filled in; `settled` marks the rows
+read after the page had filled them (the note in the file says which, and which values the saved calculations give instead). The
+policy's `esc_resistance_by_class` (PHY-012) takes its values from the settled rows and from `inputs.esc` of the calculations above.
+
 The comparison is `rotorforge_engine.calculator_check.calculator_residuals`; its report is
 `catalog_data/reports/validation_ecalc_2026-11-07.json`, written by `python -m rotorforge_scrape.gated.ecalc_check report` from these
 files, `published/`, the UIUC file and the committed accuracy cell `tests_scrape/fixtures/ecalc.ch/xcoptercalc_accuracy_2026-11-07_excerpt.html`

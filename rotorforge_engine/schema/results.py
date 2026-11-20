@@ -58,7 +58,24 @@ class Performance(BaseModel):
     hover_throttle_fraction: float  # of derated max thrust
     hover_current_a: float  # total pack current at hover, avionics included
     hover_power_w: float
-    motor_max_current_a: float | None = None  # per motor at full throttle on this prop and voltage (wiring runs, ENG-055)
+    # per motor at full throttle on the build's own propeller, the ratings' upper estimate at full charge (performance.rating_current,
+    # PHY-012): the ESC check, the full-throttle current proof, the wiring runs (ENG-055) and the per-amp hardware mass read it
+    motor_max_current_a: float | None = None
+    # where motor_max_current_a comes from (performance.rating_current): a full-throttle figure on the propeller ('table', 'published',
+    # 'model'), the motor's rated current ('motor_rating'), a part-throttle lower limit holding it ('part_throttle', unverified); None
+    # without a rating
+    motor_max_current_source: str | None = None
+    # the pack's current at full throttle at full charge, an upper estimate the pack leads are sized for: every rotor at
+    # motor_max_current_a (where a part-throttle lower limit holds it, the larger of it and the ESC's continuous rating per channel;
+    # where nothing gives it, that rating) and the continuous loads at the pack's terminal voltage under that draw
+    # (assembly.lead_current, physics performance.pack_full_throttle_current)
+    pack_full_throttle_current_a: float | None = None
+    # the throttle the ESC applies at hover, (V_m + I R_esc) / V at the nominal pack (the throttle_headroom check); None on a table path
+    hover_duty: float | None = None
+    # per motor: the most thrust a thrust stand carries on the build's propeller, at the pack's full charge in the bench's air, an
+    # upper estimate (physics stand_thrust, WSH-010); the workshop and the guide size the stand from it. None (unverified) where
+    # nothing gives one or a part-throttle lower limit holds it: a lower limit sizes no stand
+    stand_thrust_g: float | None = None
     hover_min: float  # endurance at hover to the reserve
     cruise_speed_kmh: float
     cruise_speed_origin: str | None = None  # "user" | "range-optimal" | "class default"

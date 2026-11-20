@@ -1,5 +1,5 @@
 {
- "auw_g": 670.0,
+ "auw_g": 679.0,
  "cells": 6,
  "climb_rate_ms": 40.0,
  "confidence": 1.0,
@@ -7,7 +7,7 @@
  "cost_ground_kit_usd": 180.0,
  "cruise_speed_kmh": 45.0,
  "firmware": "betaflight",
- "hover_min": 16.36,
+ "hover_min": 16.07,
  "landing_cell_v": 3.589,
  "layout": "quad",
  "ok": true,
@@ -55,8 +55,8 @@
   "Video transmitter to battery": "ok"
  },
  "prop_in": 5.1,
- "range_km": 6.25,
+ "range_km": 6.18,
  "rotors": 4,
- "twr_derated": 8.078,
+ "twr_derated": 6.825,
  "warnings": 2
 }

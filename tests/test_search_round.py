@@ -1,8 +1,12 @@
 """ENG-032 parallel packs, ENG-063 powertrain without prop, ENG-104 diverse alternatives, ENG-105 pin tolerance,
 ENG-106 pins in refusals, ENG-107 search knobs, ENG-111 correlated inputs, ENG-035/112 margins to limits,
-ENG-121 run ids, ENG-122 why-not, ENG-123 reevaluate, ENG-133 packs over the design life, DAT-021 catalogue hash."""
+ENG-121 run ids, ENG-122 why-not, ENG-123 reevaluate, ENG-133 packs over the design life, ENG-145 near ties, DAT-021 catalogue hash."""
+import math
 import sys
 from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
 from synthetic_catalogue import synthetic_catalogue
@@ -10,7 +14,7 @@ from synthetic_catalogue import synthetic_catalogue
 from rotorforge_engine import Policy, RequirementSet
 from rotorforge_engine.confidence import evaluate as confidence
 from rotorforge_engine.optimise import enumerate_candidates, rank
-from rotorforge_engine.optimise.search import pin_tolerance_in
+from rotorforge_engine.optimise.search import CHEAP_CONFIDENCE_WEIGHT, SCORE_WEIGHTS, near_tie, pin_tolerance_in, score_band, tie_checks, tie_key
 from rotorforge_engine.outputs import bom
 from rotorforge_engine.schema import Build, Objective, Refusal
 
@@ -104,6 +108,264 @@ def test_run_id_is_deterministic_and_on_every_result(engine):
     assert env.run and env.run.catalogue_hash == a.run.catalogue_hash
 
 
+CAP = ("thrust_to_weight", "endurance", "range")  # three of search.CAPABILITY_CHECKS the stand-ins carry
+
+
+def _stand_in(score: float, p: float, margins: tuple[float, ...], mass_g: float, cost: float, extra: dict[str, float] | None = None) -> SimpleNamespace:
+    """A candidate as the ranking reads it: its score, its confidence p, its requirement checks (capability margins on CAP in order,
+    the pack's share of the mass and the pass/fail pack_power check beside them, `extra` more by name), its take-off mass, its cost,
+    and what the score reads (feasible, full-throttle thrust, rotors, mission, reliability)."""
+    checks = [SimpleNamespace(name=n, margin=m) for n, m in zip(CAP, margins)] + [SimpleNamespace(name="pack_fraction", margin=0.9),
+                                                                                  SimpleNamespace(name="pack_power", margin=0.0)]
+    checks += [SimpleNamespace(name=n, margin=m) for n, m in (extra or {}).items()]
+    return SimpleNamespace(score=score, confidence=SimpleNamespace(score=p), checks=checks, cost_aircraft=cost, sel=SimpleNamespace(rotors=4), tie={}, feasible=True,
+                           reliability=1.0, score_terms={}, full_throttle=SimpleNamespace(thrust_per_rotor_n=20.0),
+                           asm=SimpleNamespace(aircraft=SimpleNamespace(takeoff_mass_g=mass_g)), mission=SimpleNamespace(hover_min=20.0, range_km=10.0))
+
+
+def test_the_near_tie_rule_orders_by_the_capability_margins_then_mass_then_cost():
+    """ENG-145 (DECISIONS.md section 5) on stand-in candidates. Two scores closer than policy score_tie_z standard errors of the
+    confidence term's sampling, 1.96 x 0.20 x sqrt(v_a / n + v_b / n) at n = monte_carlo_samples with each variance v = p (1 - p) at
+    least (n - 1) / n^2 (0.0037 at p = 0.9; at p = 1 the floor keeps 0.00028), are a near tie. It is ranked by the margins of the
+    checks both builds carry that measure what the aircraft can do, the smallest first and the larger leading, whatever the scores'
+    order; never the pack's share of the mass (whose margin dead mass raises) or the pass/fail pack_power check, nor a capability
+    check one build carries and the other does not. Equal margins go to the lighter, equal mass to the cheaper; each member carries the
+    tie, which names the leader, its score, the checks compared and the check that decided. Outside the band the score's order stands."""
+    pol = Policy()
+    w = SCORE_WEIGHTS["confidence"]
+    a, b = _stand_in(0.5600, 0.9, (0.014, 0.30, 0.5), 9000.0, 2000.0), _stand_in(0.5577, 0.9, (0.022, 0.10, 0.5), 9500.0, 2100.0)
+    band = score_band(a, b, pol, w)
+    assert band == pytest.approx(1.96 * 0.20 * math.sqrt(2 * 0.9 * 0.1 / 2000), rel=1e-12) and round(band, 4) == 0.0037 > a.score - b.score
+    one = _stand_in(0.9, 1.0, (0.1, 0.1, 0.1), 1.0, 1.0)
+    floor_band = score_band(one, one, pol, w)  # a pass fraction of 1 keeps the band of one sample in n
+    assert floor_band == pytest.approx(1.96 * 0.20 * math.sqrt(2 * (1999 / 2000**2) / 2000), rel=1e-12) and round(floor_band, 5) == 0.00028
+    assert [c is b for c in near_tie([a, b], pol, w)] == [True, False]  # the larger smallest capability margin leads the lower score
+    assert b.tie is a.tie and b.tie["members"] == [b.sel, a.sel] and b.tie["lead"] is a.sel and b.tie["lead_score"] == 0.5600
+    assert (b.tie["checks"], b.tie["decided_by"]) == (["endurance", "range", "thrust_to_weight"], "thrust-to-weight")  # each smallest: +2.2 % against +1.4 %
+    assert b.tie["bands"] == [band, score_band(a, a, pol, w)] and tie_checks([a, b]) == ["endurance", "range", "thrust_to_weight"]
+    assert tie_key(b, b.tie["checks"]) == ((-0.022, -0.10, -0.5), 9500.0, 2100.0)  # pack_fraction and pack_power are no capability margins
+    heavy, light = _stand_in(0.5600, 0.9, (0.02, 0.1, 0.5), 9800.0, 1000.0), _stand_in(0.5590, 0.9, (0.02, 0.1, 0.5), 9700.0, 3000.0)
+    assert near_tie([heavy, light], pol, w)[0] is light and light.tie["decided_by"] == "mass"  # equal margins: the lighter
+    dear, cheap = _stand_in(0.5600, 0.9, (0.02, 0.1, 0.5), 9700.0, 3000.0), _stand_in(0.5590, 0.9, (0.02, 0.1, 0.5), 9700.0, 2500.0)
+    assert near_tie([dear, cheap], pol, w)[0] is cheap and cheap.tie["decided_by"] == "cost"  # equal margins and mass: the cheaper
+    lone, both = _stand_in(0.5600, 0.9, (0.3, 0.3, 0.5), 9000.0, 2000.0, {"climb": 0.001}), _stand_in(0.5590, 0.9, (0.2, 0.3, 0.5), 9000.0, 2000.0)
+    assert tie_checks([lone, both]) == ["endurance", "range", "thrust_to_weight"] and near_tie([lone, both], pol, w)[0] is lone  # climb: one build's only
+    g, h = _stand_in(0.5600, 0.9, (0.014, 0.1, 0.5), 9000.0, 2000.0), _stand_in(0.5600 - band * 1.01, 0.9, (0.5, 0.5, 0.5), 5000.0, 100.0)
+    assert near_tie([g, h], pol, w) == [g, h] and g.tie == {} and h.tie == {}  # outside the band: the score decides
+    i, j = _stand_in(0.5600, 0.9, (0.014, 0.1, 0.5), 9000.0, 2000.0), _stand_in(0.5600 - band * 0.99, 0.9, (0.5, 0.5, 0.5), 5000.0, 100.0)
+    assert near_tie([i, j], pol, w)[0] is j  # just inside it
+    wide = pol.model_copy(update={"score_tie_z": 3.0})
+    assert score_band(a, b, wide, w) == pytest.approx(band * 3.0 / 1.96, rel=1e-12)  # the policy value sets the band
+
+
+def test_the_band_reads_both_candidates_sampling_error():
+    """The band two scores are compared within is the sampling error of their difference, both pass fractions' variances (not the
+    leader's alone): a leader at p = 0.99 beside a candidate at p = 0.5 whose score lies 0.003 below, above the leader's own band
+    (0.0012) and inside the pair's (0.0045), is a near tie, and the candidate with the larger capability margins leads it."""
+    pol = Policy()
+    w = SCORE_WEIGHTS["confidence"]
+    lead, other = _stand_in(0.6000, 0.99, (0.05, 0.5, 0.5), 9000.0, 2000.0), _stand_in(0.5970, 0.5, (0.20, 0.5, 0.5), 9000.0, 2000.0)
+    own, pair = score_band(lead, lead, pol, w), score_band(lead, other, pol, w)
+    assert (round(own, 4), round(pair, 4)) == (0.0012, 0.0045) and own < lead.score - other.score < pair
+    assert pair == pytest.approx(1.96 * 0.20 * math.sqrt((0.99 * 0.01 + 0.5 * 0.5) / 2000), rel=1e-12)
+    ranked = near_tie([lead, other], pol, w)
+    assert ranked[0] is other and other.tie["members"] == [other.sel, lead.sel] and other.tie["decided_by"] == "thrust-to-weight"
+
+
+def test_the_tie_ranking_names_throttle_headroom_at_hover():
+    """DECISIONS.md section 5 (23b644c): the hover duty check is named "throttle headroom at hover" wherever the tie names it, in the
+    policy's meaning, the build's note and the why-not; a compatibility proof's rating margin (the ESC's current headroom) ranks
+    nothing."""
+    from rotorforge_engine.engine import _tie_words
+    from rotorforge_engine.optimise.search import CAPABILITY_CHECKS
+
+    assert CAPABILITY_CHECKS["throttle_headroom"] == "throttle headroom at hover" and "esc_headroom" not in CAPABILITY_CHECKS
+    meaning = Policy.model_fields["score_tie_z"].description or ""
+    assert ("motor thermal, throttle headroom at hover; never the pack's share of the mass, which dead mass raises, nor a compatibility proof's rating "
+            "margin") in meaning
+    a = _stand_in(0.5, 0.9, (0.5, 0.5, 0.5), 1.0, 1.0, {"throttle_headroom": 0.12})
+    b = _stand_in(0.5, 0.9, (0.5, 0.5, 0.5), 1.0, 1.0, {"throttle_headroom": 0.08})
+    checks = tie_checks([a, b])
+    assert "throttle_headroom" in checks and _tie_words(a, b, checks) == "throttle headroom at hover: the build's +12.0 % against this one's +8.0 %"
+    assert _tie_words(a, b, checks, "this build's", "the next one's") == "throttle headroom at hover: this build's +12.0 % against the next one's +8.0 %"
+
+
+def test_the_default_seed_is_the_policys():
+    """search.evaluate without a seed draws its samples from the policy's monte_carlo_seed: the fibre golden's selection under a policy
+    whose seed is 11 gives the confidence of seed 11, not of 7."""
+    from rotorforge_engine import Engine
+    from rotorforge_engine.optimise import AvionicsPlan, evaluate
+
+    cat = synthetic_catalogue()
+    req = RequirementSet(**FIBRE)
+    b = Engine(cat, Policy()).build(req)
+    pol = Policy().model_copy(update={"monte_carlo_seed": 11})
+    eng = Engine(cat, pol)
+    eff = eng.effective_policy(req)
+    sel = eng._selection_from(dict(b.selection), {})
+    plan = AvionicsPlan(aircraft=dict(sel.avionics), ground_kit=dict(sel.ground_kit))
+    default, eleven, seven = (evaluate(cat, eff, req, sel, plan, **kw).confidence for kw in ({}, {"seed": 11}, {"seed": 7}))
+    assert default == eleven and default.score != seven.score
+    assert eng.run_meta(req, eff).seed == 11
+
+
+def test_every_tied_build_is_an_alternative_whatever_the_count_asked():
+    """A near tie the build won is always shown: the fibre golden asked for no alternatives (alternatives=0) still lists the tied
+    12S 10000 mAh x2 build with its near-tie why-not (beside the best build of the other layout and the cheapest, which the diversity
+    rule keeps too)."""
+    from rotorforge_engine import Engine
+
+    b = Engine(synthetic_catalogue(), Policy()).build(RequirementSet(**FIBRE), alternatives=0)
+    assert isinstance(b, Build)
+    tied = [a for a in b.alternatives if a.why_not_chosen.startswith("a near tie")]
+    assert [(a.selection["roles"]["battery"], a.selection["packs_parallel"]) for a in tied] == [("RF-BAT-S12S10000", 2)]
+
+
+def test_a_climb_floor_of_zero_asks_no_climb():
+    """min_climb_rate_ms = 0, an allowed override, asks no climb: the build returns with no climb check (no distance to a floor of 0),
+    in the requirement checks and in the confidence's samples alike, and its climb rate still computed, never a division by zero."""
+    from rotorforge_engine import Engine
+
+    b = Engine(synthetic_catalogue(), Policy()).build(RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm",
+                                                                     margin_overrides={"min_climb_rate_ms": 0.0}))
+    assert isinstance(b, Build) and all(c["check"] != "climb" for c in b.requirement_checks) and b.performance.climb_rate_ms > 0.0
+    assert "climb" not in b.confidence.pass_fraction_by_check and "climb" not in b.confidence.sigma_margin_by_check
+
+
+def test_the_cheap_objectives_band_reads_its_own_confidence_weight():
+    """The cheap objective scores -cost + 0.01 x confidence (search.CHEAP_CONFIDENCE_WEIGHT), so its band is 0.01 of the confidence
+    term's sampling error: two builds of equal cost whose confidences differ by 0.05 (0.0005 of score, against a band of 0.00016)
+    are no tie, and the more confident leads although the other carries the larger capability margins; at the best-reliable weight
+    (0.20) the same pair would be a tie."""
+    pol = Policy()
+    sure, other = _stand_in(0.0, 0.95, (0.10, 0.10, 0.10), 9000.0, 500.0), _stand_in(0.0, 0.90, (0.50, 0.50, 0.50), 9000.0, 500.0)
+    ranked = rank([other, sure], pol, Objective.CHEAP)
+    assert ranked[0] is sure and sure.tie == {} and other.tie == {}
+    assert sure.score - other.score == pytest.approx(0.01 * 0.05, rel=1e-9)
+    assert score_band(sure, other, pol, CHEAP_CONFIDENCE_WEIGHT) < sure.score - other.score < score_band(sure, other, pol, SCORE_WEIGHTS["confidence"])
+
+
+def test_the_why_not_of_a_near_tie_never_names_two_equal_figures():
+    """The tied alternative's why-not names the deciding capability check with both figures, written with the decimals that tell
+    them apart (+28.341 % against +28.344 %, never +28.3 % against +28.3 %); with equal margins the mass (1852.3 g against 1852.4 g),
+    then the cost ($715.50 against $715.49); a different check at the same place names both checks."""
+    from rotorforge_engine.engine import _tie_words
+
+    checks = ["endurance", "range", "thrust_to_weight"]
+    a, b = _stand_in(0.5, 0.9, (0.28344, 0.6, 0.7), 1852.3, 715.5), _stand_in(0.5, 0.9, (0.28341, 0.6, 0.7), 1852.3, 715.5)
+    assert _tie_words(a, b, checks) == "thrust-to-weight: the build's +28.344 % against this one's +28.341 %"
+    c, d = _stand_in(0.5, 0.9, (0.2, 0.6, 0.7), 1852.3, 715.5), _stand_in(0.5, 0.9, (0.2, 0.6, 0.7), 1852.4, 715.5)
+    assert _tie_words(c, d, checks) == "mass, the capability margins being equal: the build's 1852.3 g against this one's 1852.4 g"
+    e, f = _stand_in(0.5, 0.9, (0.2, 0.6, 0.7), 1852.3, 715.49), _stand_in(0.5, 0.9, (0.2, 0.6, 0.7), 1852.3, 715.50)
+    assert _tie_words(e, f, checks) == "cost, the capability margins and the mass being equal: the build's $715.49 against this one's $715.50"
+    g, h = _stand_in(0.5, 0.9, (0.3, 0.6, 0.7), 1.0, 1.0), _stand_in(0.5, 0.9, (0.9, 0.2, 0.7), 1.0, 1.0)
+    assert _tie_words(g, h, checks) == ("the smallest capability margins: the build's thrust-to-weight +30.0 % against this one's endurance +20.0 %")
+
+
+def test_one_policy_seed_draws_every_requests_samples(engine):
+    """DECISIONS.md section 5: every request and every candidate draws the same confidence samples, from the policy's
+    monte_carlo_seed, which the run metadata records; the run id still names the request."""
+    pol = engine.policy
+    reqs = [RequirementSet(**FIBRE), RequirementSet(**{**FIBRE, "control_system": "fibre_ai_ground"}), RequirementSet(**FIBRE, sorties_per_day=2),
+            RequirementSet(control_system="radio_fpv", prop_size_in=3, wind="calm")]
+    metas = [engine.run_meta(r, engine.effective_policy(r)) for r in reqs]
+    assert {m.seed for m in metas} == {pol.monte_carlo_seed} == {7} and len({m.run_id for m in metas}) == 4
+    other = engine.run_meta(reqs[0], pol.model_copy(update={"monte_carlo_seed": 11}))
+    assert other.seed == 11 and other.policy_hash != metas[0].policy_hash  # the seed is a policy value: changing it changes the policy
+
+
+@pytest.mark.parametrize("field", ["sorties_per_day", "quantity", "technicians"])
+def test_a_field_no_aircraft_figure_reads_never_changes_the_aircraft(engine, field):
+    """P1 of the PHY-012 review round 4: the golden autonomous request (no payload, 15 min, 1 km, calm) with `field` at each of 1 to
+    80 returns one aircraft: the field sizes the fleet's packs or the workshop and no aircraft figure reads it, and every request
+    draws the same samples, so its near tie (the 50 A and 65 A four-in-one ESCs) is decided the same way each time."""
+    base = dict(control_system="autonomous_onboard", endurance_min=15, range_km=1, wind="calm")
+    seen = set()
+    for k in range(1, 81):
+        b = engine.build(RequirementSet(**base, **{field: k}))
+        assert isinstance(b, Build), k
+        seen.add((tuple(sorted((pt.role, pt.component_id) for pt in b.parts if pt.bucket == "aircraft")), b.selection["packs_parallel"]))
+    assert len(seen) == 1
+    assert dict(next(iter(seen))[0])["esc"] == "RF-ESC-S50x4"
+
+
+def test_the_fibre_requests_fly_one_aircraft_and_name_its_tie(engine):
+    """ENG-145, DECISIONS.md sections 2 and 5: fibre_human, fibre_ai_ground (the same aircraft, another ground kit) and fibre_human
+    with sorties_per_day=2 return the same aircraft, the hexa on 12S 22000 mAh with 80 A ESCs, from the near tie with 12S 10000 mAh
+    x2 on 60 A ESCs (0.5516 against the top score 0.5544, within 0.0061): the smallest capability margins decide, the build's
+    thrust-to-weight +2.2 % against the other's range +1.4 %. The build names the tie and the tied alternative shows it."""
+    base = dict(payload_kg=3, range_km=10, fibre_length_km=10)
+    reqs = [RequirementSet(control_system="fibre_human", **base), RequirementSet(control_system="fibre_ai_ground", **base),
+            RequirementSet(control_system="fibre_human", sorties_per_day=2, **base)]
+    builds = [engine.build(r) for r in reqs]
+    assert all(isinstance(b, Build) for b in builds)
+    air = {(tuple(sorted((pt.role, pt.component_id) for pt in b.parts if pt.bucket == "aircraft")), b.selection["packs_parallel"]) for b in builds}
+    assert len(air) == 1 and {b.performance.auw_g for b in builds} == {builds[0].performance.auw_g}
+    b = builds[0]
+    assert (b.selection["roles"]["battery"], b.selection["roles"]["esc"], b.selection["packs_parallel"]) == ("RF-BAT-S12S22000", "RF-ESC-S80HV", 1)
+    note = next(x for x in b.warnings if x.startswith("near tie: 2 candidates score within the confidence term's sampling error of the top score"))
+    assert ("ranked by the margins of the capability checks they all carry (climb, cruise authority, motor thermal, range, thrust-to-weight), then mass, then "
+            "cost (decided by the smallest capability margins: this build's thrust-to-weight +2.2 % against the next one's range +1.4 %)") in note
+    assert "1.96 standard errors at 2000 samples" in note  # the note names both builds' deciding margins, not the leader's alone
+    alt = next(a for a in b.alternatives if a.why_not_chosen.startswith("a near tie"))
+    assert (alt.selection["roles"]["battery"], alt.selection["packs_parallel"]) == ("RF-BAT-S12S10000", 2)
+    assert alt.why_not_chosen == ("a near tie: it has the top score, 0.5544, and the build's 0.5516 lies within 0.0061 of it, the confidence term's sampling "
+                                  "error, so the tie is ranked by the smallest capability margins: the build's thrust-to-weight +2.2 % against this one's range "
+                                  "+1.4 %")
+    trainer = engine.build(RequirementSet(control_system="radio_fpv", prop_size_in=3, wind="calm"))  # the pack ENG-145 was filed on: no tie left
+    assert isinstance(trainer, Build) and trainer.selection["roles"]["battery"] == "RF-BAT-S4S850" and not any(w.startswith("near tie") for w in trainer.warnings)
+
+
+def _clone_esc(cat, esc_id: str, more_g: float) -> str:
+    """A test-only clone of an ESC, the same in every field, listing and source but `more_g` heavier."""
+    orig = cat.get(esc_id)
+    clone = orig.model_copy(update={"id": esc_id + "-HEAVY", "mpn": (orig.mpn or "x") + "-HEAVY", "name": orig.name + " (heavier clone)",
+                                    "mass_g": (orig.mass_g or 0.0) + more_g})
+    cat.add_component(clone)
+    for x in list(cat.listings.get(esc_id, [])):
+        cat.add_listing(x.model_copy(update={"component_id": clone.id}))
+    for x in list(cat.listing_history.get(esc_id, [])):
+        cat.add_listing_history(x.model_copy(update={"component_id": clone.id}))
+    cat.rebuild_summaries()
+    return clone.id
+
+
+def test_dead_mass_never_wins_a_near_tie():
+    """P2 of the PHY-012 review round 4: the golden autonomous build's ESC beside a test-only clone 5 g or 15 g heavier, the same in
+    rating, resistance, price and sources: the two score within the band, and the lighter leads, by thrust-to-weight (the heavier
+    clone's pack share of the mass is the larger margin, which ranks nothing). The golden autonomous build's own near tie, the 50 A
+    four-in-one against the 65 A one, is decided by thrust-to-weight, +28.3 % against +27.8 %, and the 65 A build, which shares the
+    winner's layout, propeller, cells and packs, is shown as an alternative with that why-not."""
+    from rotorforge_engine import Engine
+    from rotorforge_engine.optimise import AvionicsPlan, evaluate
+
+    req = RequirementSet(control_system="autonomous_onboard", endurance_min=15, range_km=1, wind="calm")
+    for more in (5.0, 15.0):
+        cat = synthetic_catalogue()
+        eng = Engine(cat, Policy())
+        b = eng.build(req)
+        assert isinstance(b, Build) and b.selection["roles"]["esc"] == "RF-ESC-S50x4"
+        clone = _clone_esc(cat, "RF-ESC-S50x4", more)
+        pol = eng.effective_policy(req)
+        pair = []
+        for swap in ({}, {"esc": clone}):
+            sel = eng._selection_from(dict(b.selection), swap)
+            pair.append(evaluate(cat, pol, req, sel, AvionicsPlan(aircraft=dict(sel.avionics), ground_kit=dict(sel.ground_kit))))
+        light, heavy = pair
+        margins = [{k.name: k.margin for k in c.checks} for c in pair]
+        assert margins[1]["pack_fraction"] > margins[0]["pack_fraction"] and margins[1]["thrust_to_weight"] < margins[0]["thrust_to_weight"], more
+        ranked = rank([heavy, light], pol, req.objective, req.mission_class.value, req.endurance_min, req.range_km)
+        assert ranked[0] is light and light.tie["decided_by"] == "thrust-to-weight", more
+    eng = Engine(synthetic_catalogue(), Policy())
+    golden = eng.build(req)
+    note = next(w for w in golden.warnings if w.startswith("near tie"))
+    assert "(decided by thrust-to-weight: this build's +28.3 % against the next one's +27.8 %)" in note
+    tied = next(a for a in golden.alternatives if a.selection["roles"].get("esc") == "RF-ESC-S65x4")
+    assert tied.why_not_chosen.endswith("so the tie is ranked by thrust-to-weight: the build's +28.3 % against this one's +27.8 %")
+    assert (tied.selection["layout"], tied.selection["roles"]["propeller"], tied.selection["roles"]["battery"]) == (
+        golden.selection["layout"], golden.selection["roles"]["propeller"], golden.selection["roles"]["battery"])
+
+
 def test_catalogue_hash_changes_when_a_part_changes():
     cat = synthetic_catalogue()
     h = cat.hash()
@@ -114,16 +376,22 @@ def test_catalogue_hash_changes_when_a_part_changes():
 
 
 def test_reevaluate_swaps_a_part_without_a_search(engine):
+    """The 7-inch 5 km build on its 8 Ah 6S Li-ion pack behind a 65 A four-in-one ESC: the 4 Ah Li-ion pack swaps in without a
+    search. The 10 Ah 6S LiPo, whose lower resistance lets each motor draw 59.8 A at full charge, is refused on the ESC's headroom
+    (25 % over that current is 74.7 A), and a tiny 4S pack cannot fly 5 km."""
     req = RequirementSet(control_system="radio_fpv", prop_size_in=7, wind="calm", range_km=5)
     b = engine.build(req)
     assert isinstance(b, Build) and b.selection and b.requirement
-    bat = next(p for p in b.parts if p.role == "battery").component_id
-    other = "RF-BAT-S6S10000" if bat != "RF-BAT-S6S10000" else "RF-BAT-S6S8000LI"
+    roles = {p.role: p.component_id for p in b.parts}
+    assert (roles["battery"], roles["esc"]) == ("RF-BAT-S6S8000LI", "RF-ESC-S65x4")
+    other = "RF-BAT-S6S4000LI"
     again = engine.reevaluate(b, {"battery": other})
     assert isinstance(again, Build)
     assert next(p for p in again.parts if p.role == "battery").component_id == other
     assert again.performance.hover_min != b.performance.hover_min
     assert any("re-evaluated" in w for w in again.warnings) and again.run.run_id != b.run.run_id
+    lipo = engine.reevaluate(b, {"battery": "RF-BAT-S6S10000"})
+    assert isinstance(lipo, Refusal) and lipo.constraint == "compatibility: Motor current to ESC"
     bad = engine.reevaluate(b, {"battery": "RF-BAT-S4S850"})  # a tiny 4S pack cannot fly 5 km on a 7-inch
     assert isinstance(bad, Refusal) and "swap" in " ".join(bad.what_to_relax)
 

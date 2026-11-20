@@ -25,7 +25,12 @@ def air_density(altitude_m: float = 0.0, temperature_c: float = 15.0) -> float:
     return density_at(pressure_pa(altitude_m), temperature_c)
 
 
-def density_ratio(altitude_m: float, temperature_c: float, rho0: float = 1.225) -> float:
+# ISA sea level (0 m, 15 C) as this model computes it, 1.2250123 kg/m3 (P0 over R_AIR T0): the one sea-level density of the engine, the
+# bench's density a published thrust table is taken at (rotor.TABLE_RHO) and Policy.air_density_sea_level, so standard air is the bench's
+RHO_SEA_LEVEL = air_density(0.0, 15.0)
+
+
+def density_ratio(altitude_m: float, temperature_c: float, rho0: float = RHO_SEA_LEVEL) -> float:
     return air_density(altitude_m, temperature_c) / rho0
 
 
@@ -54,4 +59,5 @@ def altitude_for_density(target_rho: float, temperature_c: float = 15.0) -> floa
     return 0.5 * (lo + hi)
 
 
-__all__ = ["ALTITUDE_SOLVER_CAP_M", "G", "air_density", "altitude_for_density", "density_at", "density_ratio", "pressure_pa", "speed_of_sound_ms"]
+__all__ = ["ALTITUDE_SOLVER_CAP_M", "RHO_SEA_LEVEL", "G", "air_density", "altitude_for_density", "density_at", "density_ratio", "pressure_pa",
+           "speed_of_sound_ms"]

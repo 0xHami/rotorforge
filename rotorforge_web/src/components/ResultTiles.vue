@@ -66,7 +66,7 @@ defineProps<{ build: Build; compact?: boolean }>();
         <span class="rf-tile-label">Thrust-to-weight</span>
       </div>
       <div class="rf-tile-value" data-testid="tile-twr">{{ ratio(build.performance.twr_derated) }}</div>
-      <div class="text-xs text-muted">Derated; published {{ ratio(build.performance.twr_published) }}</div>
+      <div class="text-xs text-muted">Derated; {{ ratio(build.performance.twr_published) }} before the derate</div>
     </div>
     <div class="rf-tile">
       <div class="flex items-center gap-1.5">

@@ -13,7 +13,9 @@ on a requirement profile and writes both. Contents:
   motor current its terms read);
 - every figure of `Build.performance` with its computation (the rotor path, table, model or fallback, with the rotor notes; the
   propeller coefficients from the record or calibrated from a named table of the motor; the fallback figure of merit from the
-  diameter table and the pitch factor), the part fields it read (a field the record does not state is marked absent, never
+  diameter table and the pitch factor; the ESC's series resistance from its record or eCalc's class table; the one full-throttle
+  point at the loaded pack that every full-throttle figure reads, with the figure that gives it, the loaded voltage and currents and
+  the rpm with its source), the part fields it read (a field the record does not state is marked absent, never
   unsourced, with what the computation uses in its place), the policy values it read (key, value, meaning, profile or override)
   and the derived margins with their origin;
 - requirement checks, compatibility proofs with the fields each compares (a radio link with its reach, the limit that sets it
@@ -43,11 +45,11 @@ refusal's own summary of it, and the run's hashes with `Engine.run_meta` on the 
 listed under `not_reproduced` with both values, a record (a check, a proof, a mass line, the run) key by key. A number that
 counts a figure no record states as zero (a part's mass, an avionics part's power, the motor's maximum current in the wiring
 and hardware mass, the motor's max_current_a in the Monte Carlo's thermal check) is listed under `absent_as_zero`, and the
-bundle never calls such a build fully sourced. The engine constants a computation names (ESC efficiency, solver bounds,
-uncertainties, the fallback rpm droop, the table density, the default seed) are read from the engine objects, never copied; a
-formula the bundle can evaluate (the full-throttle rpm, a part's, the fibre kit's, a frame specification's and the wiring and
-hardware mass line, a calibrated coefficient, the fallback figure of merit, a radio link's budget) carries its own value beside
-the engine's.
+bundle never calls such a build fully sourced. The engine constants a computation names (the ESC's series resistance on the
+rotor unit, solver bounds, uncertainties, the fallback rpm droop, the table density, the default seed) are read from the engine
+objects, never copied; a formula the bundle can evaluate (the full-throttle thrust, loaded voltage and rpm, the ESC's resistance,
+a part's, the fibre kit's, a frame specification's and the wiring and hardware mass line, a calibrated coefficient, the fallback
+figure of merit, a radio link's budget) carries its own value beside the engine's.
 
 Saved inputs (eCalc results, validation reports, a simulator report) that do not parse or do not have the expected shape are
 listed with the reason; they never stop the run. Pure: no web, database or LLM dependency; files are read only by the loaders
@@ -69,7 +71,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import margins as margins_mod
-from ..assembly import motor_max_current
+from ..assembly import esc_resistance
 from ..calculator_check import SIZE_CLASSES as CALCULATOR_SIZE_CLASSES
 from ..calculator_check import chemistry_of
 from ..catalog.ingest.calc_match import BRAND_ALIASES, brand_key, kv_agrees, marks_agree, motor_key, record_key, series_agrees
@@ -83,10 +85,10 @@ from ..physics import performance as performance_mod
 from ..physics.atmosphere import G
 from ..physics.battery import V_NOM_PER_CELL
 from ..physics.link import SPEED_OF_LIGHT_MS, dbm_from_mw
-from ..physics.motor import MotorModel
-from ..physics.performance import cruise_power_w, twr_voltage
+from ..physics.motor import MotorModel, esc_class_resistance
+from ..physics.performance import cruise_power_w, pack_supply, rating_supply
 from ..physics.propeller import calibrate_from_table, fallback_fm, pitch_factor, typical_ct0
-from ..physics.rotor import TABLE_RHO
+from ..physics.rotor import TABLE_RHO, FigurePoint, published_maximum
 from ..physics.validation import DIAMETER_CLASSES
 from ..policy import Policy
 from ..schema import Build, ConfidenceBreakdown, FibreKit, MassItem, Part, Proof, ProofState, Refusal, RequirementSet
@@ -176,7 +178,8 @@ _UNIT_EXACT: dict[str, str] = {
     "v_min_per_cell": "V per cell", "mass_g_each": "g each", "rpm": "rpm", "throttle_pct": "%", "efficiency_g_w": "g/W", "input_v_min": "V",
     "input_v_max": "V", "power_w_typ": "W", "power_w_max": "W", "awg_min": "AWG", "awg_max": "AWG", "mount_patterns": "mm",
     "motor_mount_patterns": "mm", "mount_mm": "mm", "stack_mounts": "mm", "temperature_c": "°C", "altitude_m": "m",
-    "rotors": "rotors", "hover_throttle_fraction": "fraction of derated maximum thrust", "twr_derated": "ratio", "twr_published": "ratio",
+    "rotors": "rotors", "hover_throttle_fraction": "fraction of derated maximum thrust", "hover_duty": "fraction of the ESC input voltage",
+    "twr_derated": "ratio", "twr_published": "ratio",
     "cruise_authority": "ratio", "tip_mach": "Mach", "efficiency_g_per_w": "g/W", "landing_cell_v": "V per cell", "design_life_flights": "flights",
     "packs_over_life": "packs", "pack_cycle_life": "cycles", "mission_minutes": "min", "cg_offset_mm_full": "mm", "cg_offset_mm_empty": "mm",
     "quantity": "units", "sorties_per_day": "sorties", "technicians": "technicians", "hover_share": "fraction", "payload_kg": "kg", "pack_v_nom": "V",
@@ -428,11 +431,15 @@ PROOF_FIELDS: dict[str, tuple[tuple[str, str], ...]] = {
     "Battery to motor": (("battery", "cells"), ("motor", "cells_min"), ("motor", "cells_max")),
     "Battery to esc": (("battery", "cells"), ("esc", "cells_min"), ("esc", "cells_max")),
     "Battery to flight controller": (("battery", "cells"), ("flight_controller", "cells_min"), ("flight_controller", "cells_max"), ("flight_controller", "bec")),
-    "Motor current to ESC": (("motor", "max_current_a"), ("motor", "thrust_tables"), ("esc", "cont_current_a")),
+    "Motor current to ESC": (("motor", "thrust_tables"), ("propeller", "ct0"), ("propeller", "cp0"), ("motor", "rm_ohm"), ("motor", "io_a"),
+                             ("motor", "max_current_a"), ("esc", "cont_current_a")),
+    "Full-throttle thrust": (("motor", "thrust_tables"), ("propeller", "ct0"), ("propeller", "cp0"), ("motor", "rm_ohm"), ("motor", "io_a"),
+                             ("motor", "max_current_a")),
     "Flight controller motor outputs": (("flight_controller", "motor_outputs"),),
     "ESC channels": (("esc", "channels"),),
     "Pack discharge rating": (("battery", "c_rating_cont"), ("battery", "c_rating_burst"), ("battery", "capacity_mah")),
-    "Full-throttle current": (("battery", "c_rating_burst"), ("battery", "c_rating_cont"), ("motor", "max_current_a"), ("motor", "thrust_tables")),
+    "Full-throttle current": (("battery", "c_rating_burst"), ("battery", "c_rating_cont"), ("motor", "thrust_tables"), ("propeller", "ct0"), ("propeller", "cp0"),
+                              ("motor", "max_current_a")),
     "Battery connector": (("battery", "connector"),),
     "Hover current to motor rating": (("motor", "max_current_a"),),
     "Onboard computer to flight controller": (("flight_controller", "offboard_capable"), ("flight_controller", "firmware_support")),
@@ -741,8 +748,9 @@ PolicyKey = str | tuple[str, Any]
 
 def policy_entry(ctx: _Ctx, spec: PolicyKey, used_by: str) -> dict:
     """One policy value as the build used it: key, value (the element a dict-valued key was read at), meaning (the Policy field
-    description), origin (override, profile or table) and, for a key a derived floor replaced, the table's value and the
-    derivation. Records the use in `ctx.policy_seen`."""
+    description), origin (override, profile or table), for a value read from a third party its source (`value_source`:
+    Policy.value_sources, its licence and cost) and, for a key a derived floor replaced, the table's value and the derivation.
+    Records the use in `ctx.policy_seen`."""
     key, element = (spec, None) if isinstance(spec, str) else spec
     value: Any = getattr(ctx.used, key)
     e: dict[str, Any] = {"policy_key": key}
@@ -757,12 +765,23 @@ def policy_entry(ctx: _Ctx, spec: PolicyKey, used_by: str) -> dict:
         e["interpolated"] = {"value": pitch_factor(ctx.used.figure_of_merit_pitch_factor, float(d_in), float(ratio)),
                              "computation": ("Each diameter's row interpolated linearly in pitch ratio and held at its ends, then the rows' values interpolated "
                                              "linearly in diameter and held beyond the first and the last (physics/propeller.py pitch_factor)")}
+    elif key == "esc_resistance_by_class" and element is not None:  # the element is the ESC's continuous rating
+        hit = esc_class_resistance(value, float(element))
+        e["at_cont_current_a"] = element
+        e["class_row"] = {"class_a": None if hit is None else hit[1], "ohms": None if hit is None else hit[0],  # a row of the policy value itself
+                          "note": ("The class with the largest current at or below the ESC's continuous rating, the smallest below every class "
+                                   "(physics/motor.py esc_class_resistance)")}
     elif element is not None:
         e["element"] = element
         value = value.get(element) if isinstance(value, Mapping) else value
     e["value"] = value
     e["meaning"] = Policy.model_fields[key].description
     e["origin"] = policy_origin(ctx.base, ctx.req, key)
+    vs = ctx.used.value_sources.get(key)
+    if vs is not None:  # a value read from a third party: its source, licence, cost and read date, as the policy records them
+        e["value_source"] = {"source_id": vs.source.id, "publisher": vs.source.publisher, "url": vs.source.url, "publisher_class": vs.source.publisher_class.value,
+                             "licence": vs.source.licence.value, "cost": vs.source.cost.value, "derivation": vs.derivation.value,
+                             "read_date": vs.read_on.isoformat(), "note": vs.note}
     derived = _derived_replaces(ctx.req).get(key)
     if derived is not None:
         table = getattr(ctx.eff, key)
@@ -892,16 +911,18 @@ def _derived_refs(ctx: _Ctx, keys: Iterable[str]) -> list[dict]:
 ABSENT_NOTE = "not in the record: the record states no value for this field"
 # What the engine uses in place of an absent mass, power or motor current: zero. An entry that reads such a field lists it under
 # its own `absent_as_zero`, and the bundle gathers those entries (absent_as_zero): the engine's number leaves out a figure no record
-# states. The motor's maximum current is the highest current of its tables at the propeller and pack (assembly.motor_max_current),
-# else its max_current_a; the Monte Carlo's thermal check reads max_current_a alone (optimise/search.py evaluate).
+# states. The motor's full-throttle current for the ratings is physics/performance.py rating_current's (the figures measured on the
+# build's propeller and the coefficient model, at full charge), else its max_current_a; the Monte Carlo's thermal check reads
+# max_current_a alone (optimise/search.py evaluate).
 ZERO_MASS = "counts 0 g: assembly.assemble adds no mass for a figure the record does not state"
 ZERO_POWER = "counts 0 W: assembly.assemble adds no power to the continuous loads for a figure the record does not state"
-ZERO_CURRENT = "counts 0 A: assembly.assemble adds no per-amp hardware mass for a current no record or table states"
+ZERO_CURRENT = "counts 0 A: assembly.assemble adds no per-amp hardware mass for a full-throttle current nothing gives"
 ZERO_FRACTION = ("counts a hover current fraction of 0: search.evaluate gives the Monte Carlo a nominal hover_current_fraction of 0 for a motor that states "
                  "no max_current_a, so the Monte Carlo's motor_thermal check passes in every sample")
 ZERO_IN_PLACE = frozenset({ZERO_MASS, ZERO_POWER, ZERO_CURRENT, ZERO_FRACTION})
-MOTOR_CURRENT_UNKNOWN = ("none: no table current and no max_current_a, so the motor's maximum current is not known (assembly.motor_max_current): the Motor "
-                         "current to ESC proof is UNVERIFIED, and the wiring and hardware line of the mass table counts 0 A for it")
+MOTOR_CURRENT_UNKNOWN = ("none: no figure measured on this propeller states a current, no coefficient model gives one and the record states no max_current_a, "
+                         "so the full-throttle current for the ratings is not known (physics/performance.py rating_current): the Motor current to ESC proof is "
+                         "UNVERIFIED, and the wiring and hardware line of the mass table counts 0 A for it")
 FIBRE_G_PER_M_IN_PLACE = "spool_mass_g / length_m: the whole spool counted as fibre (assembly.assemble)"
 
 
@@ -962,16 +983,6 @@ def load_fields(ctx: _Ctx) -> list[FieldSpec]:
         if name is not None:
             specs.append((role, name, ZERO_POWER))
     return specs
-
-
-def motor_current_tables(ctx: _Ctx) -> list[ThrustTable]:
-    """The motor's tables assembly.motor_max_current takes for the build's propeller at the nominal pack voltage: each table alone,
-    with no nameplate figure, gives a current only when the engine's own diameter and voltage filter takes it, so no tolerance of
-    assembly.py is restated. Empty when no table gives a current: the figure is then the motor's max_current_a, or none."""
-    sel = ctx.cand.sel
-    motor, v_nom = sel.motor_spec, ctx.cand.asm.aircraft.pack.v_nom
-    return [t for t in motor.thrust_tables
-            if motor_max_current(motor.model_copy(update={"thrust_tables": [t], "max_current_a": None}), sel.prop, v_nom) is not None]
 
 
 def _table_ref(ctx: _Ctx, table: ThrustTable) -> dict:
@@ -1108,9 +1119,48 @@ def figure_of_merit_block(ctx: _Ctx) -> tuple[dict, list[PolicyKey]]:
     return d, keys
 
 
+def esc_block(ctx: _Ctx) -> tuple[dict, list[PolicyKey]]:
+    """The ESC channel's series resistance the rotor unit holds (MotorModel.esc_r_ohm, PHY-012), where it came from and the policy
+    values it read, as assembly.esc_resistance picks it: the ESC record's own resistance_ohm (the field with its source) when the
+    record that carries it (the ESC, stack or powertrain) is sourced; else eCalc's resistance for the ESC's current class, policy
+    esc_resistance_by_class at the ESC's cont_current_a (the class with the largest current at or below the rating, the smallest
+    below every class: physics/motor.py esc_class_resistance); 0 without an ESC or a current rating. `formula_value` is
+    assembly.esc_resistance evaluated again on the selection. Where it enters: on the DC model the ESC's loss is I^2 R at the motor
+    current and at full throttle the motor sees the ESC input voltage less I R; a measured table's power and a measured
+    full-throttle figure are at the ESC input, the bench's ESC included, and take no ESC term; the fallback efficiency stands for
+    motor and ESC together."""
+    ru, sel = ctx.cand.asm.aircraft.rotor, ctx.cand.sel
+    again, note = esc_resistance(ctx.cat, sel, ctx.used)
+    esc, record = sel.esc_spec, sel.powertrain or sel.stack or sel.esc
+    d: dict[str, Any] = {"value": ru.motor.esc_r_ohm, "unit": "ohm", "note": ru.esc_note or note,
+                         "computation": ("assembly.esc_resistance: the ESC record's resistance_ohm where the record carrying it is sourced, else policy "
+                                         "esc_resistance_by_class at the ESC's cont_current_a (physics/motor.py esc_class_resistance), else 0 ohm"),
+                         "formula_value": again, "formula_equal": again == ru.motor.esc_r_ohm}
+    keys: list[PolicyKey] = []
+    if esc is None:
+        d["from"] = "none: no ESC in the selection, so no ESC loss"
+    elif esc.resistance_ohm is not None and record is not None and ctx.cat.is_sourced(record):
+        d["from"] = "the ESC record's resistance_ohm"
+        d["fields"] = _refs(ctx, [("esc", "resistance_ohm")])
+    elif esc_class_resistance(ctx.used.esc_resistance_by_class, esc.cont_current_a) is not None:
+        d["from"] = "policy esc_resistance_by_class at the ESC's cont_current_a"
+        keys.append(("esc_resistance_by_class", esc.cont_current_a))
+        d["fields"] = _refs(ctx, [("esc", "cont_current_a"), ("esc", "resistance_ohm", "policy esc_resistance_by_class at the ESC's cont_current_a")])
+    elif not ctx.used.esc_resistance_by_class:
+        d["from"] = "none: the ESC states no sourced resistance and the policy holds no ESC class table (its public view leaves eCalc's classes out), so no ESC loss"
+        keys.append("esc_resistance_by_class")
+        d["fields"] = _refs(ctx, [("esc", "resistance_ohm", "none: no ESC class table in the policy, 0 ohm")])
+    else:
+        d["from"] = "none: the ESC states no sourced resistance and no current rating, so no ESC class and no ESC loss"
+        d["fields"] = _refs(ctx, [("esc", "cont_current_a", "none: no ESC class, 0 ohm")])
+    return d, keys
+
+
 def _model_inputs(ctx: _Ctx) -> tuple[dict, list[PolicyKey]]:
     """What the coefficient and fallback paths read: the propeller coefficients with their origin, the figure of merit when the
-    propeller has no cp0, the motor model, the part fields with what stands in for an absent one, and the policy values."""
+    propeller has no cp0, the motor model (the DC model behind the ESC's series resistance, esc_block; without Rm and Io the
+    policy fallback efficiency, motor and ESC together), the part fields with what stands in for an absent one, and the policy
+    values."""
     ru = ctx.cand.asm.aircraft.rotor
     pm, mm = ru.prop, ru.motor
     origins = _coefficient_origins(ctx)
@@ -1120,10 +1170,16 @@ def _model_inputs(ctx: _Ctx) -> tuple[dict, list[PolicyKey]]:
         fm, fm_keys = figure_of_merit_block(ctx)
         d["figure_of_merit"] = fm
         keys += fm_keys
-    if not mm.has_dc_model:
+    if mm.has_dc_model:
+        esc, esc_keys = esc_block(ctx)
+        d["esc"] = esc
+        keys += esc_keys
+        d["motor"] = (f"DC model from KV, Rm and Io behind the ESC's series resistance of {mm.esc_r_ohm:g} ohm (esc): the ESC's loss I^2 R at the "
+                      "motor current, and at full throttle the motor sees the ESC input voltage less I R (physics/motor.py MotorModel)")
+    else:
         keys.append("electrical_efficiency_fallback")
-    esc = f"ESC efficiency {mm.esc_efficiency:g} (physics/motor.py MotorModel.esc_efficiency)"
-    d["motor"] = (f"DC model from KV, Rm and Io, {esc}" if mm.has_dc_model else f"fallback electrical efficiency (Rm or Io not in the record), {esc}")
+        d["motor"] = ("fallback electrical efficiency (Rm or Io not in the record): policy electrical_efficiency_fallback, one value for motor and ESC "
+                      "together, so the pack power is the shaft power over it alone and no ESC loss is added (physics/motor.py MotorModel.operating_point)")
     instead: dict[tuple[str, str], str] = {
         ("ct0", "calibrated"): "calibrated from the motor's thrust table (coefficients, calibrated_from)",
         ("cp0", "calibrated"): "calibrated from the motor's thrust table (coefficients, calibrated_from)",
@@ -1157,75 +1213,614 @@ def rotor_path(ctx: _Ctx, thrust_per_rotor_n: float) -> tuple[dict, list[PolicyK
     return d, keys
 
 
-def _published_tables(motor: Motor, thrust_g: float | None, voltage_v: float | None) -> list[ThrustTable]:
-    """The motor's tables that print the published maximum the rotor unit took (its thrust as a table's highest point, at the
-    table's voltage): the unit's own figure picks the tables, so no tolerance of assembly.py is restated here."""
-    if thrust_g is None:
-        return []
-    return [t for t in motor.thrust_tables if t.voltage_v == voltage_v and t.points and max(p.thrust_g for p in t.points) == thrust_g]
+_FT_FROM = {"table": "the matched table's top point", "published": "the published maximum, the largest point measured on this propeller",
+            "model": "the coefficient model", "none": "no full-throttle figure"}
 
 
-def max_thrust(ctx: _Ctx, v_pack: float) -> dict:
-    """Full-throttle thrust per rotor at this pack voltage and the build's density, with the figure that bounds it (the matched
-    table's top point, the published maximum at this diameter, or the coefficient model) and the table it came from."""
+def _figure_standing(ctx: _Ctx, fp: FigurePoint) -> tuple[bool, bool, str]:
+    """Where a measured figure stands at the full-throttle point, written out apart from the engine: (bounded, one point, words). Its
+    sag is computed when it states a current or is taken under a current bound (bounded); used as measured, at its own voltage (or
+    with none stated) and the bench's density, it is one operating point; anywhere else it is a lower bound."""
+    k = ctx.rho / ctx.cand.asm.aircraft.rotor.rho0
+    bounded = fp.i_ref is not None or fp.i_bound is not None
+    off = (fp.v_ref is not None and fp.v != fp.v_ref) or k != 1.0
+    if not bounded:
+        return False, False, "an estimate at the unloaded pack, no bound: it states no current and nothing bounds one"
+    if fp.part_throttle:
+        return True, False, "a lower bound of the full-throttle thrust, current and rpm: measured below full throttle, never one operating point"
+    if not off:
+        return True, True, "one operating point: used as measured, at its own voltage and the bench's density"
+    return True, False, "a lower bound of the full-throttle thrust, current and rpm: off its own voltage or the bench's density, so part throttle there"
+
+
+def _figure_rpms(ctx: _Ctx, fp: FigurePoint) -> tuple[float, float, str] | None:
+    """A measured figure's rpm, written out apart from the engine: at its own voltage in the bench's air (n_ref) and taken to the
+    loaded voltage V with its thrust (n_pt = n_ref V / V_ref below V_ref, n_ref at or above it), with the words: its own when it
+    states one; else where the propeller's thrust coefficient lifts its thrust at V in the bench's air, 60 sqrt(T / (ct0 rho0 D^4));
+    else where the thrust coefficient of the matched table's highest-rpm point does, n_hi sqrt(T / T_hi). None without either."""
+    ru = ctx.cand.asm.aircraft.rotor
+    r = 1.0 if fp.v_ref is None or fp.v >= fp.v_ref else fp.v / fp.v_ref
+    if fp.rpm:
+        return fp.rpm, fp.rpm * r, "its own rpm, x V / V_ref below its voltage"
+    t_n = fp.thrust_g / 1000.0 * G * r * r
+    if ru.prop.ct0:
+        n_pt = 60.0 * math.sqrt(t_n / (ru.prop.ct0 * ru.rho0 * ru.prop.diameter_m**4))
+        return n_pt / r, n_pt, "where the propeller's thrust coefficient lifts its thrust in the bench's air, 60 sqrt(T / (ct0 rho0 D^4))"
+    pts = [q for q in ru.table.points if q.rpm and q.thrust_g > 0] if ru.table is not None else []
+    if not pts:
+        return None
+    hi = max(pts, key=lambda q: q.rpm or 0.0)
+    n_pt = (hi.rpm or 0.0) * math.sqrt(t_n / (hi.thrust_g / 1000.0 * G))
+    return n_pt / r, n_pt, "where the thrust coefficient of the matched table's highest-rpm point lifts its thrust, n_hi sqrt(T / T_hi), an estimate"
+
+
+def _figure_floor(ctx: _Ctx, fp: FigurePoint) -> float | None:
+    """The rpm a measured figure proves full throttle turns at least here, written out apart from the engine: a bound's n_pt x
+    sqrt(min(1, rho0 / rho)) (in denser air full throttle draws more current than the figure, so rho n^2 rises above rho0 n^2); a
+    figure used as measured, its own n_pt; None for a figure no current bounds or without an rpm."""
+    bounded, one_point, _words = _figure_standing(ctx, fp)
+    rpms = _figure_rpms(ctx, fp)
+    if not bounded or rpms is None:
+        return None
+    k = ctx.rho / ctx.cand.asm.aircraft.rotor.rho0
+    return rpms[1] if one_point else rpms[1] * math.sqrt(min(1.0, 1.0 / k))
+
+
+def _close(a: float | None, b: float | None) -> bool:
+    if a is None or b is None:
+        return a is None and b is None
+    return math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9)
+
+
+def _figure_entry(ctx: _Ctx, fp: FigurePoint, supply: Any, model: Any) -> dict:
+    """One figure measured on this propeller at the full-throttle point (physics/rotor.py RotorUnit._figure_point), restated apart
+    from the engine: as measured; where it stands (`_figure_standing`); its thrust at the loaded voltage V, the figure's x min(1, rho
+    / rho0) x min(1, V / V_ref)^2 (down, never up); V against the pack under its current (its own current scaled the same way, else
+    the current bound it was taken under, the larger of the coefficient model's own and the motor's max_current_a, else no rotor
+    current); and the rpm floor it proves (`_figure_floor`). The table it was read from is named with its source."""
+    ru = ctx.cand.asm.aircraft.rotor
+    k = ctx.rho / ru.rho0
+    kd = min(1.0, k)
+    sc = 1.0 if fp.v_ref is None or fp.v >= fp.v_ref else (fp.v / fp.v_ref) ** 2
+    standing = _figure_standing(ctx, fp)[2]
+    t_g = fp.thrust_g * kd * sc
+    e: dict[str, Any] = {
+        "what": fp.what, "from": fp.source, "standing": standing,
+        "measured": {"thrust_g": fp.thrust_g, "current_a": fp.i_ref, "rpm": fp.rpm, "voltage_v": fp.v_ref,
+                     "computation": "The figure as the rotor unit holds it (assembly._build_rotor_unit: the matched table's top point, or the published maximum)"},
+        "thrust_g": {"value": fp.thrust_n / G * 1000.0, "formula_value": t_g, "formula_equal": _close(t_g, fp.thrust_n / G * 1000.0),
+                     "computation": "The figure's thrust x min(1, rho / rho0) x min(1, V / V_ref)^2 at the loaded voltage V it was taken to: down, never up"},
+    }
+    table = ru.table if fp.source == "table" else _published_table(ctx)
+    if table is not None:
+        e["table"] = _table_ref(ctx, table)
+    if fp.i_ref is not None:
+        i = fp.i_ref * kd * sc
+        e["current_a"] = {"value": fp.current_a, "formula_value": i, "formula_equal": _close(i, fp.current_a),
+                          "computation": "The figure's current x min(1, rho / rho0) x min(1, V / V_ref)^2 at V"}
+        v_again, how = supply(i), "The pack's terminal voltage with every rotor drawing the figure's current at V (physics/performance.py pack_supply): V solves V = supply(I(V))"
+    elif fp.i_bound is not None:
+        cands = ([model.current_a] if model is not None and model.current_a else []) + ([ru.motor.max_current_a] if ru.motor.max_current_a else [])
+        bound = max(cands) if cands else None
+        e["current_bound_a"] = {"value": fp.i_bound, "formula_value": bound, "formula_equal": _close(bound, fp.i_bound),
+                                "computation": ("No current published with the figure: the most current per motor full throttle draws, the larger of the coefficient "
+                                                "model's own on this supply and the motor's max_current_a (physics/rotor.py RotorUnit._current_bound)")}
+        e["fields"] = _refs(ctx, [("motor", "max_current_a", "none: the coefficient model's current alone bounds it")])
+        v_again, how = supply(fp.i_bound), ("The pack's terminal voltage under that current (physics/performance.py pack_supply): a lower bound of the loaded voltage, "
+                                            "so the figure scaled to it stays a lower bound of the thrust")
+    else:
+        v_again, how = supply(0.0), ("No current with the figure and nothing to bound it: the pack at no rotor current, the unloaded voltage; the figure there is an "
+                                     "estimate, not a bound, and the point is unverified (the Full-throttle thrust proof)")
+    e["loaded_voltage"] = {"value": fp.v, "formula_value": v_again, "formula_equal": _close(v_again, fp.v), "computation": how}
+    floor = _figure_floor(ctx, fp)
+    held = fp.floor if fp.floor is not None else (fp.n_pt if fp.one_point and fp.bounded else None)
+    if floor is not None or held is not None:
+        e["rpm_floor"] = {"value": held, "formula_value": floor, "formula_equal": _close(floor, held),
+                          "computation": ("The rpm full throttle turns at least here: a bound's n_pt x sqrt(min(1, rho0 / rho)), a figure used as measured its own n_pt; "
+                                          "n_pt the figure's rpm taken to V with its thrust (" + ((_figure_rpms(ctx, fp) or (0.0, 0.0, "none"))[2]) + ")")}
+    return e
+
+
+def _published_table(ctx: _Ctx) -> ThrustTable | None:
+    """The table the published maximum measured on this propeller comes from (the engine's own published_maximum, so no tolerance of
+    assembly.py is restated); None without one."""
+    ru = ctx.cand.asm.aircraft.rotor
+    pub = published_maximum(ctx.cand.sel.motor_spec.thrust_tables, ru.prop)
+    return pub[1] if pub is not None else None
+
+
+def _model_entry(ctx: _Ctx, m: Any, supply: Any, r_esc: float, rho: float | None = None) -> dict:
+    """The coefficient model's own full-throttle point on a supply at density rho (the build's unless given; physics/rotor.py
+    RotorUnit._model_full_throttle), restated: its rpm (the bisection of MotorModel.max_rpm_at_voltage), the motor current for the
+    propeller's torque there, cp0 rho n^2 D^5 / (2 pi) / Kt + Io, the pack's voltage under that current, the motor's terminal voltage
+    at full duty, n / KV + I Rm, against that voltage less I R_esc, and the propeller's thrust at that rpm, ct0 rho n^2 D^4."""
+    ru = ctx.cand.asm.aircraft.rotor
+    mm, pm = ru.motor, ru.prop
+    rho = ctx.rho if rho is None else rho
+    n = m.rpm or 0.0
+    i = mm.current_for_torque(pm.torque_at_rps(n / 60.0, rho) or 0.0)
+    v = supply(i)
+    t_g = (pm.thrust_at_rps(n / 60.0, rho) or 0.0) / G * 1000.0
+    emf = n / mm.kv + i * (mm.rm_ohm or 0.0)
+    return {
+        "rpm": n, "computation": ("The rpm where n / KV + I Rm equals the pack's terminal voltage at all rotors' current less I R_esc, I from the propeller's torque "
+                                  "at that rpm (physics/motor.py MotorModel.max_rpm_at_voltage, a bisection)"),
+        "current_a": {"value": m.current_a, "formula_value": i, "formula_equal": _close(i, m.current_a),
+                      "computation": "The motor current for the propeller's torque at that rpm, Q / Kt + Io with Q = cp0 rho n^2 D^5 / (2 pi) and Kt = 60 / (2 pi KV)"},
+        "loaded_voltage": {"value": m.v_in, "formula_value": v, "formula_equal": _close(v, m.v_in),
+                           "computation": "The pack's terminal voltage with every rotor drawing that current (physics/performance.py pack_supply)"},
+        "motor_voltage": {"value": m.v_motor, "formula_value": emf, "formula_equal": _close(emf, (m.v_motor if m.v_motor is not None else v - i * r_esc)),
+                          "computation": (f"At full duty the motor's terminal voltage, n / KV + I Rm, is the pack's voltage less I R_esc ({r_esc:g} ohm here): the "
+                                          "bisection's own condition, evaluated at its rpm")},
+        "thrust_g": {"value": m.thrust_n / G * 1000.0, "formula_value": t_g, "formula_equal": _close(t_g, m.thrust_n / G * 1000.0),
+                     "computation": "The propeller's thrust at that rpm, ct0 rho n^2 D^4 (physics/propeller.py PropModel.thrust_at_rps)"},
+    }
+
+
+def full_throttle_keys(ctx: _Ctx, pack: Sequence[PolicyKey]) -> list[PolicyKey]:
+    """The policy values the full-throttle point reads: the voltage behind the pack (twr_at_voltage), the pack's resistance (`pack`,
+    the keys the discharge reads), the ESC's series resistance (esc_block) and, where a coefficient model exists (its point is a
+    candidate, or gives the rpm), the coefficient model's."""
+    keys: list[PolicyKey] = ["twr_at_voltage", *pack]
+    keys += esc_block(ctx)[1]
+    ft = ctx.cand.full_throttle
+    if ft.model is not None or "model" in (ft.source, ft.rpm_source):
+        keys += _model_inputs(ctx)[1]
+    return keys
+
+
+def _ft_selection(ctx: _Ctx) -> tuple[float, str]:
+    """The full-throttle thrust per rotor (g) the candidates give, written out apart from the engine, with the rule's words: the
+    largest lower bound among the figures measured on this propeller (a weaker one proves less); the lower of it and the coefficient
+    model's own point; with neither, a figure no current bounds (its estimate at the unloaded pack); with nothing, none."""
+    ft, ru = ctx.cand.full_throttle, ctx.cand.asm.aircraft.rotor
+    kd = min(1.0, ctx.rho / ru.rho0)
+    rows = []
+    for fp in ft.figures:
+        sc = 1.0 if fp.v_ref is None or fp.v >= fp.v_ref else (fp.v / fp.v_ref) ** 2
+        rows.append((_figure_standing(ctx, fp)[0], fp.thrust_g * kd * sc))
+    bounds = [t for ok, t in rows if ok]
+    model_g = ft.model.thrust_n / G * 1000.0 if ft.model is not None else None
+    best = max(bounds) if bounds else None
+    if model_g is not None and (best is None or model_g < best):
+        return model_g, "the coefficient model's own point, below every measured lower bound" if best is not None else "the coefficient model's own point, no figure measured on this propeller bounds it"
+    if best is not None:
+        return best, "the largest measured lower bound, at or below the coefficient model's own point" if model_g is not None else "the largest measured lower bound (no coefficient model)"
+    if rows:
+        return max(t for _ok, t in rows), "a figure no current bounds, at the unloaded pack: an estimate, unverified"
+    return 0.0, "nothing: no figure measured on this propeller and no coefficient model"
+
+
+def full_throttle_point(ctx: _Ctx) -> dict:
+    """The candidate's one full-throttle point (physics/performance.py full_throttle, PHY-012), which thrust-to-weight, maximum
+    payload, climb, cruise authority, motor-out, the hover throttle fraction and the tip Mach read: thrust per rotor and what gives it
+    (`bound_by`: the matched table's top point, the published maximum measured on this propeller, or the coefficient model), the
+    voltage behind the pack (policy twr_at_voltage), the loaded pack voltage and the currents solved through the pack's resistance
+    (the one the discharge uses), the ESC's series resistance (esc_block), the rpm with its source and the engine's notes. Every
+    candidate is restated apart from the engine: each figure measured on this propeller (`figures`, `_figure_entry`: its thrust at
+    the loaded voltage, the voltage against the pack under its current, the rpm floor it proves) and the coefficient model's own point
+    (`model`, `_model_entry`); `thrust` checks the rule that picks among them (`_ft_selection`: the largest measured lower bound, and
+    the lower of it and the model's), and `figure` and `table` name the figure that gives the thrust, `loaded_voltage` checks V
+    against the pack's terminal voltage under the rotors' current (physics/performance.py pack_supply). `verified` is false where the
+    thrust comes from a figure no current bounds."""
     ac = ctx.cand.asm.aircraft
-    ru = ac.rotor
-    n, src = ru.max_thrust_n(ctx.rho, v_pack)
-    d: dict[str, Any] = {"per_rotor_g": n / G * 1000.0, "pack_voltage_v": v_pack, "bound_by": src}
-    how = {"table": "the matched table's highest point, scaled by density",
-           "published": "the largest published thrust at this diameter, scaled by density" + (" and by (V / V_published)^2 below the published voltage"
-                                                                                           if ru.published_max_thrust_v and v_pack < ru.published_max_thrust_v else ""),
-           "model": "the coefficient model's full-throttle thrust (the DC motor against the propeller's torque)", "none": "no thrust figure in the catalogue"}
-    d["how"] = how.get(src, src) + "; the lowest of the table, published and model figures is used (physics/rotor.py max_thrust_n)"
-    if src == "table" and ru.table is not None:
-        d["table"] = _table_ref(ctx, ru.table)
-    elif src == "model":  # the coefficients and the motor model it ran on, a calibrated coefficient with the table it came from
+    ru, ft = ac.rotor, ctx.cand.full_throttle
+    supply = pack_supply(ac, ft.v_policy)
+    per_rotor_g = ft.thrust_per_rotor_n / G * 1000.0
+    d: dict[str, Any] = {"per_rotor_g": per_rotor_g, "bound_by": ft.source, "rpm": ft.rpm, "rpm_source": ft.rpm_source, "policy_voltage_v": ft.v_policy,
+                         "loaded_voltage_v": ft.v_loaded, "pack_current_a": ft.pack_current_a, "rotor_current_a": ft.rotor_current_a,
+                         "pack_resistance_ohm": ft.r_pack_ohm, "esc": esc_block(ctx)[0], "verified": ft.verified, "notes": list(ft.notes)}
+    d["how"] = ("Every figure measured on this propeller (the matched table's top point and the published maximum, once where they are the same measurement) is "
+                f"taken from where it was measured (its voltage V_ref, the bench's density rho0 = {ru.rho0:.7g} kg/m3, physics/rotor.py TABLE_RHO) to the loaded "
+                "voltage V and the build's density rho, never up: thrust and current x (V / V_ref)^2 below V_ref and held at V_ref above it, x rho / rho0 into "
+                "thinner air at the figure's rpm and held at the bench's density in denser air; V solves V = the pack's terminal voltage under all rotors' current "
+                "at that current (physics/performance.py pack_supply), a figure that states no current under the most current full throttle draws. Used as "
+                "measured, at V_ref and rho0, a figure is one operating point; anywhere else its thrust, current and rpm are lower bounds and V an upper bound. A "
+                "figure takes no ESC loss of its own: it was measured at the ESC input, the bench's ESC included. The coefficient model's own point solves the DC "
+                "motor against the same pack, the motor seeing its voltage less I R_esc. The thrust is the largest measured lower bound, and the lower of it and the "
+                "model's (physics/rotor.py RotorUnit.full_throttle)")
+    d["figures"] = [_figure_entry(ctx, fp, supply, ft.model) for fp in ft.figures]
+    if ft.model is not None:
+        d["model"] = _model_entry(ctx, ft.model, supply, ru.motor.esc_r_ohm)
         inputs, _keys = _model_inputs(ctx)
-        d.update({k: val for k, val in inputs.items() if k != "figure_of_merit"})  # the model bound needs ct0 and cp0: no figure of merit enters it
-    elif src == "published":
-        d["published_thrust_g"] = ru.published_max_thrust_g
-        d["published_voltage_v"] = ru.published_max_thrust_v
-        tables = _published_tables(ctx.cand.sel.motor_spec, ru.published_max_thrust_g, ru.published_max_thrust_v)
-        if len(tables) == 1:
-            d["table"] = _table_ref(ctx, tables[0])
-        elif tables:
-            d["tables"] = [_table_ref(ctx, t) for t in tables]
-            d["tables_note"] = "each of these tables prints the published figure at its voltage; the rotor unit took one of them (assembly.py)"
+        d.update({k: val for k, val in inputs.items() if k not in ("figure_of_merit", "esc")})  # the model needs ct0 and cp0: no figure of merit enters it
+    want, rule = _ft_selection(ctx)
+    d["thrust"] = {"value": per_rotor_g, "formula_value": want, "formula_equal": _close(want, per_rotor_g), "rule": rule,
+                   "computation": ("The largest lower bound among the figures measured on this propeller (figures; a weaker one proves less), and the lower of it and the "
+                                   "coefficient model's own point (model); with neither, a figure no current bounds, at the unloaded pack (physics/rotor.py "
+                                   "RotorUnit.full_throttle)")}
+    fig = next((fp for fp in ft.figures if fp.source == ft.source), None)
+    if fig is not None:
+        d["figure"] = {"thrust_g": fig.thrust_g, "current_a": fig.i_ref, "rpm": fig.rpm, "voltage_v": fig.v_ref,
+                       "computation": "The measured figure that gives the thrust, as the rotor unit holds it (assembly._build_rotor_unit: the table's top point, or the published maximum)"}
+        entry = d["figures"][ft.figures.index(fig)]
+        if "table" in entry:
+            d["table"] = entry["table"]
+    elif ft.source == "none":
+        d["how"] = "No matched table, no published maximum measured on this propeller and no coefficients with a motor model: no full-throttle thrust"
+    if ft.rotor_current_a is not None:
+        v_again = supply(ft.rotor_current_a)
+        d["loaded_voltage"] = {"value": ft.v_loaded, "formula_value": v_again, "formula_equal": _close(v_again, ft.v_loaded),
+                               "computation": ("The pack's terminal voltage with every rotor at the rotor current and the continuous load drawing through the "
+                                               "pack's resistance (physics/performance.py pack_supply)")}
     return d
 
 
-def full_throttle_rpm(ctx: _Ctx) -> dict:
-    """The full-throttle rpm the tip Mach reads (physics/rotor.py RotorUnit.max_rpm at the nominal pack voltage), with the path
-    that gave it and how that path computes it: the DC model against the propeller's torque curve, the matched table's highest
-    rpm, or MotorModel.max_rpm_at_voltage at zero propeller torque, which is the DC model's no-load rpm when the motor has Rm and
-    Io and the loaded-droop fallback without them. Where the path has a closed form, `formula_value` is that formula evaluated
-    on the record's figures and `formula_equal` says whether it gives the engine's rpm."""
-    ac = ctx.cand.asm.aircraft
-    ru, v = ac.rotor, ac.pack.v_nom
-    mm = ru.motor
-    rpm, src = ru.max_rpm(ctx.rho, v)
-    d: dict[str, Any] = {"rpm": rpm, "from": src, "pack_voltage_v": v}
-    if src == "model":
-        d["how"] = ("The DC model against the propeller's torque curve: the rpm where the pack voltage equals the back-EMF plus the current for the "
-                    "propeller's torque through Rm (MotorModel.max_rpm_at_voltage)")
-        inputs, _keys = _model_inputs(ctx)  # the torque curve's coefficients, a calibrated one with the table it came from
-        d.update({k: val for k, val in inputs.items() if k not in ("figure_of_merit", "motor")})
-        return d
-    if src == "table" and ru.table is not None:
-        rpms = [p.rpm for p in ru.table.points if p.rpm]
-        d.update({"how": "The matched table's highest rpm", "table": _table_ref(ctx, ru.table), "formula_value": max(rpms) if rpms else None})
-    elif mm.has_dc_model:
-        d.update({"how": ("The DC model at zero propeller torque (the no-load rpm): KV x (pack voltage - Io x Rm), the rpm where the pack voltage equals the "
-                          "back-EMF plus the no-load current through Rm (MotorModel.max_rpm_at_voltage); the propeller states no ct0 and cp0 for a torque curve "
-                          "and no matched table gives an rpm"),
-                  "formula_value": max(0.0, mm.kv * (v - (mm.io_a or 0.0) * (mm.rm_ohm or 0.0))), "fields": _refs(ctx, [("motor", "kv"), ("motor", "rm_ohm"), ("motor", "io_a")])})
+def _upper_estimate(ctx: _Ctx, fp: FigurePoint, least: float) -> float | None:
+    """The upper estimate of the full-throttle rpm from a measured figure, written out apart from the engine, never below `least`
+    (the largest floor): with V the most the loaded voltage can be (the figure's loaded voltage where it states a current, else the
+    pack at no rotor current), k = rho / rho0, the figure's current at V i = I_ref min(1, k) min(1, V
+    / V_ref)^2 and its rpm (`_figure_rpms`), the ceiling KV (V - i R), R the figure's own resistance at the ESC input (V_ref - n_ref /
+    KV) / I_ref (else the record's Rm with at least Io, else 0); below V_ref max(least, ceiling), else max(least, min(n_ref V / V_ref
+    sqrt(max(1, 1 / k)), ceiling))."""
+    ac, ft = ctx.cand.asm.aircraft, ctx.cand.full_throttle
+    mm = ac.rotor.motor
+    rpms = _figure_rpms(ctx, fp)
+    if rpms is None:
+        return None
+    n_ref, _n_pt, _how = rpms
+    # the most the loaded voltage can be: the pack under the figure's own current, else the pack at no rotor current
+    v = fp.v if fp.i_ref is not None else pack_supply(ac, ft.v_policy)(0.0)
+    v_ref, i_ref, k = fp.v_ref, fp.i_ref, ctx.rho / ac.rotor.rho0
+    below = v_ref is not None and v < v_ref
+    i = None if i_ref is None else i_ref * min(1.0, k) * (((v / v_ref) ** 2) if below and v_ref else 1.0)
+    r_own = (v_ref - n_ref / mm.kv) / i_ref if v_ref and i_ref and not fp.part_throttle else None  # at full duty only
+    if r_own is not None and r_own >= 0.0 and i is not None:
+        ceiling = mm.kv * max(0.0, v - i * r_own)
+    elif mm.rm_ohm is not None and mm.rm_ohm > 0:
+        ceiling = mm.kv * max(0.0, v - max(mm.io_a or 0.0, i or 0.0) * mm.rm_ohm)
     else:
+        ceiling = mm.kv * v
+    if below or fp.part_throttle:
+        return max(least, ceiling)
+    raw = n_ref * (1.0 if v_ref is None else v / v_ref) * math.sqrt(max(1.0, 1.0 / k))
+    return max(least, min(raw, ceiling))
+
+
+def _upper_of(ctx: _Ctx, least: float) -> tuple[float | None, FigurePoint | None]:
+    """The estimate from above the figures give, written out apart from the engine: the smallest `_upper_estimate` of the figures that
+    are lower bounds (else the figure that gives the thrust), with the figure that gives it; None without an rpm to carry."""
+    ft = ctx.cand.full_throttle
+    figs = [fp for fp in ft.figures if _figure_standing(ctx, fp)[0]] or [fp for fp in ft.figures if fp.source == ft.source]
+    rows = [(u, fp) for fp in figs if (u := _upper_estimate(ctx, fp, least)) is not None]
+    if not rows:
+        return None, None
+    return min(rows, key=lambda r: r[0])
+
+
+def full_throttle_rpm(ctx: _Ctx) -> dict:
+    """The full-throttle rpm the tip Mach reads: the full-throttle point's (full_throttle_point), with its source (physics/rotor.py
+    RotorFullThrottle.rpm_source), the figure it is from (`rpm_figure`) and how that source computes it. `floor` restates the largest
+    rpm the figures measured on this propeller prove here (each figure's `_figure_floor`), which holds whichever candidate gives the
+    thrust. Where the source has a closed form, `formula_value` is that formula evaluated on the record's figures and `formula_equal`
+    says whether it gives the engine's rpm: the figure's own rpm used as measured; where the propeller's thrust coefficient, or that of
+    the matched table's highest-rpm point, lifts the figure's thrust in the bench's air; the upper estimate from the figure and the
+    motor's KV (`_upper_estimate`, never below the floor); the motor's no-load estimate at the loaded voltage, never below the floor.
+    The model's rpm is the bisection of MotorModel.max_rpm_at_voltage against the pack, restated in `model` (its own condition at its
+    rpm), and it stands only where it turns at least the floor."""
+    ac = ctx.cand.asm.aircraft
+    ru, ft = ac.rotor, ctx.cand.full_throttle
+    mm, src, rpm, v = ru.motor, ft.rpm_source, ft.rpm or 0.0, ft.v_loaded
+    floors = [f for f in (_figure_floor(ctx, fp) for fp in ft.figures) if f is not None]
+    floor = max(floors) if floors else None
+    d: dict[str, Any] = {"rpm": rpm, "from": src, "loaded_voltage_v": v, "thrust_from": ft.source, "rpm_figure": ft.rpm_figure or None}
+    if floor is not None or ft.floor is not None:
+        d["floor"] = {"value": ft.floor, "formula_value": floor, "formula_equal": _close(floor, ft.floor),
+                      "computation": ("The largest rpm the figures measured on this propeller prove full throttle turns here: each bound's n_pt x sqrt(min(1, rho0 / "
+                                      "rho)), a figure used as measured its own n_pt (physics/rotor.py RotorUnit.full_throttle)")}
+    least = floor or 0.0
+    n_hi, hi_fig = _upper_of(ctx, least) if floor is not None or ft.figures else (None, None)
+    if src == "model":
+        d["how"] = ("The coefficient model's own full-throttle point on the loaded pack: the rpm where E + I Rm equals the pack's terminal voltage at all "
+                    "rotors' current less I R_esc, I from the propeller's torque at that rpm (physics/motor.py MotorModel.max_rpm_at_voltage)"
+                    + ("" if floor is None else "; held between the rpm the figures measured on this propeller prove here (floor) and their estimate from "
+                       "above, min(upper, max(model, floor)), and inside both, so its own (physics/rotor.py RotorUnit._between)"))
+        if ft.model is not None:
+            d["model"] = _model_entry(ctx, ft.model, pack_supply(ac, ft.v_policy), mm.esc_r_ohm)
+            d["at_least_floor"] = floor is None or rpm >= floor * (1.0 - 1e-12)
+            if n_hi is not None and floor is not None:
+                d["within_upper"] = {"value": n_hi, "within": rpm <= n_hi * (1.0 + 1e-12),
+                                     "computation": "The smallest estimate from above of the figures that are lower bounds (_upper_estimate), which the model's rpm stays under"}
+        inputs, _keys = _model_inputs(ctx)  # the torque curve's coefficients, a calibrated one with the table it came from, the motor and the ESC
+        d.update({k: val for k, val in inputs.items() if k != "figure_of_merit"})
+        return d
+    fig = next((fp for fp in ft.figures if fp.source == (ft.rpm_figure or ft.source)), None)
+    formula: float | None = None
+    if src in ("table", "published") and fig is not None:
+        d["how"] = "The measured figure's own rpm, used as measured (at its own voltage and the bench's density): one operating point of the figure's rotor"
+        formula = fig.rpm
+    elif src in ("propeller", "table_estimate") and fig is not None:
+        rpms = _figure_rpms(ctx, fig)
+        d["how"] = ("The figure states no rpm and is used as measured (at its own voltage and the bench's density): "
+                    + ("where the propeller's thrust coefficient lifts its thrust in the bench's air, 60 sqrt(T / (ct0 rho0 D^4))" if src == "propeller" else
+                       "where the thrust coefficient of the matched table's highest-rpm point lifts its thrust (thrust ~ rpm^2 at a fixed propeller), "
+                       "n_hi sqrt(T / T_hi), an estimate"))
+        formula = None if rpms is None else rpms[1]
+    elif src == "floor":
+        d["how"] = ("The floor, the least full throttle turns here: the rpm is min(upper, max(model, floor)), and the floor binds where the coefficient model's "
+                    "own point turns slower than the rpm the figures measured on this propeller prove (it contradicts the measurement), where their estimate "
+                    "from above meets it (the motor record cannot turn more), or where nothing gives the rotor's rpm and the motor's no-load estimate lies "
+                    "below it (physics/rotor.py RotorUnit._between, _figure_rpm)")
+        formula = floor
+        if ft.model is not None:
+            d["model"] = _model_entry(ctx, ft.model, pack_supply(ac, ft.v_policy), mm.esc_r_ohm)
+            d["model_below_floor"] = (ft.model.rpm or 0.0) < least
+    elif src == "upper_estimate" and fig is not None:
+        above = ft.model is not None and (ft.model.rpm or 0.0) > (n_hi or 0.0)
+        d["how"] = ("An estimate from above, the smallest of the figures that are lower bounds here ("
+                    + ("the coefficient model's own point turns faster than it allows" if above else "no coefficient model gives the rpm") + "). Below a figure's "
+                    "voltage the most the rotor turns at the most the loaded voltage V can be while drawing at least the figure's current i, KV (V - i R) with the "
+                    "figure's own resistance at the ESC input R = (V_ref - n_ref / KV) / I_ref (the motor record's Rm for a part-throttle point); at or above it "
+                    "the figure's rpm x V / V_ref, x sqrt(rho0 / rho) in thinner air, within that most; never below the floor (physics/rotor.py "
+                    "RotorUnit._upper_of, _upper_rpm, _rpm_ceiling)")
+        formula = n_hi
+        fig = hi_fig or fig
+        if above and ft.model is not None:
+            d["model"] = _model_entry(ctx, ft.model, pack_supply(ac, ft.v_policy), mm.esc_r_ohm)
+            d["model_above_upper"] = True
+    elif mm.has_dc_model:
+        fv = (fig.v if fig.i_ref is not None else pack_supply(ac, ft.v_policy)(0.0)) if fig is not None else v
+        d["how"] = ("The motor's no-load estimate at the loaded voltage, KV x (V - Io x Rm), the rpm where the voltage equals the back-EMF plus the no-load "
+                    "current through Rm (MotorModel.max_rpm_at_voltage at zero torque), never below the floor: nothing gives the rotor's rpm (no rpm with the "
+                    "figure, no thrust coefficient, no rpm in a matched table)")
+        formula = max(max(0.0, mm.kv * (fv - (mm.io_a or 0.0) * (mm.rm_ohm or 0.0))), floor or 0.0)
+    else:
+        fv = (fig.v if fig.i_ref is not None else pack_supply(ac, ft.v_policy)(0.0)) if fig is not None else v
         droop = fallback_rpm_droop()
-        d.update({"how": (f"{droop:g} x KV x pack voltage: the loaded-droop fallback of a motor without Rm and Io (MotorModel.max_rpm_at_voltage); "
-                          "the propeller states no ct0 and cp0 and no matched table gives an rpm"),
-                  "formula_value": droop * mm.kv * v, "fields": _refs(ctx, [("motor", "kv")])})
-    fv = d.get("formula_value")
-    d["formula_equal"] = fv is not None and math.isclose(fv, rpm, rel_tol=1e-9, abs_tol=1e-9)
+        d["how"] = (f"{droop:g} x KV x the loaded voltage: the loaded-droop fallback of a motor without Rm and Io (MotorModel.max_rpm_at_voltage), never "
+                    "below the floor; nothing gives the rotor's rpm (no rpm with the figure, no thrust coefficient, no rpm in a matched table)")
+        formula = max(droop * mm.kv * fv, floor or 0.0)
+    specs: list[FieldSpec] = [("motor", "kv")]
+    if mm.has_dc_model:
+        specs += [("motor", "rm_ohm"), ("motor", "io_a")]
+    d["fields"] = _refs(ctx, specs)
+    if fig is not None:
+        d["figure"] = {"thrust_g": fig.thrust_g, "current_a": fig.i_ref, "rpm": fig.rpm, "voltage_v": fig.v_ref,
+                       "computation": "The measured figure the rpm is from, as the rotor unit holds it"}
+    d["formula_value"] = formula
+    d["formula_equal"] = formula is not None and math.isclose(formula, rpm, rel_tol=1e-9, abs_tol=1e-9)
+    return d
+
+
+def rating_current_block(ctx: _Ctx) -> tuple[dict, list[FieldSpec], list[PolicyKey]]:
+    """The full-throttle current per motor the ratings read (physics/performance.py rating_current, PHY-012): the Motor current to ESC
+    proof, the Full-throttle current proof, the wiring runs and the per-amp hardware mass. Restated apart from the engine on the pack at
+    full charge (its open-circuit voltage at a full charge behind its resistance, every rotor drawing the current, no continuous
+    load): each figure measured on this propeller with its current taken up, never down, I_ref x max(1, (V / V_ref)^2) x max(1, rho /
+    rho0), V against the pack under it; the coefficient model's own full-throttle current on that pack without the ESC's drop
+    (`_model_entry`); the largest of them (`formula_value`); where no figure measured at full throttle states a current, the larger of
+    the model's and the motor's max_current_a; else none. Returns (entry, the part fields it read, the policy values)."""
+    asm = ctx.cand.asm
+    ru, pack, n = asm.aircraft.rotor, asm.aircraft.pack, ctx.cand.sel.rotors
+    rc = asm.rating
+    v_full, r = pack.ocv(1.0), pack.r_pack_ohm
+    supply = rating_supply(v_full, r, n)
+    k = ctx.rho / ru.rho0
+    keys: list[PolicyKey] = [("ocv_per_cell", ctx.cand.sel.battery.chemistry), "ir_reference_c"]
+    if ctx.cand.sel.battery.ir_mohm_per_cell is None:
+        keys.append(("default_ir_mohm_per_cell", ctx.cand.sel.battery.chemistry))
+    if ctx.req.temperature_c < ctx.used.ir_reference_c:
+        keys.append("ir_temp_coeff_per_c")
+    specs: list[FieldSpec] = [("battery", "cells"), ("battery", "capacity_mah"),
+                              ("battery", "ir_mohm_per_cell", f"policy default_ir_mohm_per_cell for {ctx.cand.sel.battery.chemistry}, scaled by 1000 mAh over the capacity")]
+    rows: list[dict] = []
+    amps: list[float] = []
+    figure_amps: list[float] = []
+    rated_amps: list[float] = []
+    for c in (rc.candidates if rc is not None else []):
+        if c.source == "model":
+            row: dict[str, Any] = {"from": "model", "what": c.what, "words": c.words, "current_a": {"value": c.current_a}, "voltage_v": c.v,
+                                   "computation": ("The coefficient model's own full-throttle current on the pack at full charge without the ESC's drop: the rpm where n / "
+                                                   "KV + I Rm equals the pack's voltage under all rotors' current, I from the propeller's torque there")}
+            check = ru._model_full_throttle(ctx.rho, supply, r_esc=0.0)
+            if check is not None:
+                again = _model_entry(ctx, check, supply, 0.0)
+                row["model"] = again
+                row["current_a"].update({"formula_value": again["current_a"]["formula_value"], "formula_equal": _close(again["current_a"]["formula_value"], c.current_a),
+                                         "computation": "The motor current for the propeller's torque at the model's rpm (model)"})
+                amps.append(again["current_a"]["formula_value"])
+            specs += [("propeller", "ct0", "calibrated from the motor's thrust table"), ("propeller", "cp0", "calibrated from the motor's thrust table"),
+                      ("motor", "kv"), ("motor", "rm_ohm"), ("motor", "io_a")]
+            keys += [key for key in _model_inputs(ctx)[1] if key not in esc_block(ctx)[1]]
+        elif c.source == "motor_rating":
+            rated = ru.motor.max_current_a
+            row = {"from": "motor_rating", "what": c.what, "words": c.words,
+                   "current_a": {"value": c.current_a, "formula_value": rated, "formula_equal": _close(rated, c.current_a),
+                                 "computation": ("The motor record's max_current_a: no figure measured at full throttle on this propeller states a current (a "
+                                                 "part-throttle point's is a lower bound), so the motor's rating stands beside the model, the larger read")}}
+            specs.append(("motor", "max_current_a"))
+            rated_amps.append(rated or 0.0)
+        else:
+            vr, i_ref = c.v_ref, c.i_ref or 0.0
+            up = i_ref * (1.0 if not vr else (c.v / vr) ** 2 if c.v > vr else c.v / vr) * max(1.0, k)
+            v_again = supply(c.current_a)
+            row = {"from": c.source, "what": c.what, "words": c.words, "measured": {"current_a": c.i_ref, "voltage_v": vr,
+                                                                                   "computation": "The figure's own current and voltage, as the rotor unit holds it"},
+                   "current_a": {"value": c.current_a, "formula_value": up, "formula_equal": _close(up, c.current_a),
+                                 "computation": ("The most current the figure allows at the pack's voltage V: I_ref x (V / V_ref)^2 above its voltage, I_ref x V / V_ref "
+                                                 "below it (full throttle turns at least V / V_ref of its rpm, so I = (V - E) / R is at most V / V_ref of its current), "
+                                                 "x max(1, rho / rho0)")},
+                   "voltage": {"value": c.v, "formula_value": v_again, "formula_equal": _close(v_again, c.v),
+                               "computation": "The pack at full charge under all rotors drawing that current (physics/performance.py rating_supply): V solves V = supply(I(V))"}}
+            table = ru.table if c.source == "table" else _published_table(ctx)
+            if table is not None:
+                row["table"] = _table_ref(ctx, table)
+            amps.append(up)
+            figure_amps.append(up)
+        rows.append(row)
+    # where a full-throttle figure states a current, the largest of the figures and the model; else the larger of the model's and the
+    # motor's rating; else none; never below a point measured below full throttle, taken down to the pack (a lower limit)
+    pool = amps if figure_amps else amps + rated_amps
+    lows: list[dict] = []
+    least: list[float] = []
+    for c in (rc.minimums if rc is not None else []):
+        vr, i_ref = c.v_ref, c.i_ref or 0.0
+        down = i_ref * (min(1.0, (c.v / vr) ** 2) if vr else 1.0) * min(1.0, k)
+        v_again = supply(c.current_a)
+        lows.append({"from": c.source, "what": c.what, "words": c.words, "measured": {"current_a": c.i_ref, "voltage_v": vr,
+                                                                                      "computation": "The point as the rotor unit holds it, measured below full throttle"},
+                     "current_a": {"value": c.current_a, "formula_value": down, "formula_equal": _close(down, c.current_a),
+                                   "computation": ("The point's current taken down, never up, a lower limit: I_ref x min(1, (V / V_ref)^2) x min(1, rho / rho0); "
+                                                   "full throttle draws at least what part throttle drew at the same voltage")},
+                     "voltage": {"value": c.v, "formula_value": v_again, "formula_equal": _close(v_again, c.v),
+                                 "computation": "The pack at full charge under all rotors drawing that current (physics/performance.py rating_supply)"}})
+        least.append(down)
+    want = max(max(pool), max(least, default=0.0)) if pool else None
+    value = rc.current_a if rc is not None else None
+    e: dict[str, Any] = {
+        "value": value, "from": rc.source if rc is not None else "none", "pack_full_charge_v": v_full, "pack_resistance_ohm": r, "rotors": n,
+        "candidates": rows, "minimums": lows, "formula_value": want, "formula_equal": _close(want, value),
+        "computation": ("The largest candidate: the figures measured at full throttle on this propeller taken up to the pack at full charge and the coefficient "
+                        "model's own current there without the ESC's drop; with no such figure, the larger of the model's and the motor's max_current_a; never "
+                        "below a point measured below full throttle taken down to the pack (minimums); else none (physics/performance.py rating_current)"),
+        "note": rc.note if rc is not None else "",
+    }
+    if not pool:
+        specs.append(("motor", "max_current_a", MOTOR_CURRENT_UNKNOWN))
+    return e, specs, keys
+
+
+def pack_current_block(ctx: _Ctx, rating: Mapping[str, Any]) -> tuple[dict, list[FieldSpec], list[PolicyKey]]:
+    """The pack's current at full throttle the pack leads are sized for (Performance.pack_full_throttle_current_a; assembly.lead_current,
+    physics/performance.py pack_full_throttle_current), restated apart from the engine: the current per rotor i, the rating current as
+    `rating_current_block` restates it (`rating`), where it gives none the ESC record's cont_current_a; the continuous loads P_c, the
+    policy avionics_overhead_w and each avionics part's power (power_w, an onboard computer's power_w_typ, a fibre kit's
+    airborne_power_w); the pack at full charge, V_full behind R; V = (a + sqrt(a^2 - 4 R P_c)) / 2 with a = V_full - R N i (a / 2 where
+    the root vanishes, 0 where a is not positive), and I = N i + P_c / V (`formula_value`). Returns (entry, fields, policy values)."""
+    sel, asm = ctx.cand.sel, ctx.cand.asm
+    pack, n, pc = asm.aircraft.pack, sel.rotors, asm.pack_current
+    v_full, r = pack.ocv(1.0), pack.r_pack_ohm
+    specs: list[FieldSpec] = []
+    keys: list[PolicyKey] = ["avionics_overhead_w"]
+    esc = sel.esc_spec
+    i_rotor: float | None
+    if rating.get("value") is not None and rating.get("from") == "part_throttle" and esc is not None and rating.get("formula_value") is not None:
+        i_rotor = max(rating["formula_value"], esc.cont_current_a)
+        frm = ("part_throttle: the larger of the lower limit a point measured below full throttle sets and the ESC record's cont_current_a, "
+               "nothing giving an upper estimate of the motor's full-throttle current")
+        specs.append(("esc", "cont_current_a"))
+    elif rating.get("value") is not None:
+        i_rotor, frm = rating.get("formula_value"), "rating: the full-throttle current for the ratings (rating_current)"
+    elif esc is not None:
+        i_rotor, frm = esc.cont_current_a, "esc_rating: the ESC record's cont_current_a, nothing giving the motor's full-throttle current"
+        specs.append(("esc", "cont_current_a"))
+    else:
+        i_rotor, frm = None, "none: no full-throttle current and no ESC rating"
+    p_c = ctx.used.avionics_overhead_w
+    for comp in sel.avionics.values():
+        p_c += (comp.airborne_power_w or 0.0) if isinstance(comp, FibreKit) else (getattr(comp, "power_w", None) or getattr(comp, "power_w_typ", None) or 0.0)
+    want = v = None
+    if i_rotor is not None:
+        a = v_full - r * n * i_rotor
+        if r <= 0.0:
+            v = v_full
+        elif a <= 0.0:
+            v = 0.0
+        else:
+            disc = a * a - 4.0 * r * p_c
+            v = 0.5 * a if disc < 0.0 else 0.5 * (a + math.sqrt(disc))
+        want = n * i_rotor + (p_c / v if v > 0.0 else 0.0)
+    value = pc.current_a if pc is not None else None
+    e: dict[str, Any] = {
+        "value": value, "from": frm, "current_per_rotor_a": i_rotor, "rotors": n, "continuous_load_w": {"value": pc.continuous_w if pc is not None else None,
+                                                                                                    "formula_value": p_c, "formula_equal": _close(p_c, pc.continuous_w if pc is not None else None),
+                                                                                                    "computation": "Policy avionics_overhead_w plus each avionics part's power figure (assembly.assemble)"},
+        "pack_full_charge_v": v_full, "pack_resistance_ohm": r, "terminal_v": v, "formula_value": want, "formula_equal": _close(want, value),
+        "computation": ("I = N i + P_c / V, V the pack at full charge under that draw: the upper root of V = V_full - R (N i + P_c / V) (physics/performance.py "
+                        "terminal_voltage), i the rating current, else the ESC's continuous rating per channel"),
+        "note": pc.note if pc is not None else "",
+    }
+    return e, specs, keys
+
+
+def stand_block(ctx: _Ctx) -> tuple[dict, list[FieldSpec], list[PolicyKey]]:
+    """The most thrust per motor a thrust stand carries on the build's propeller (Performance.stand_thrust_g, physics/performance.py
+    stand_thrust, WSH-010), restated apart from the engine: on a stiff bench supply at the pack's full charge in the bench's air, each
+    figure measured on this propeller taken up, never down, x max(1, (V_full / V_ref)^2), and the coefficient model's own full
+    throttle there without an ESC drop (`_model_entry` on that supply and density); the largest of them. Returns (entry, fields, policy
+    values)."""
+    ru, pack = ctx.cand.asm.aircraft.rotor, ctx.cand.asm.aircraft.pack
+    v_full = pack.ocv(1.0)
+    st = performance_mod.stand_thrust(ru, pack)
+    rows: list[dict] = []
+    vals: list[float] = []
+    specs: list[FieldSpec] = []
+    keys: list[PolicyKey] = [("ocv_per_cell", ctx.cand.sel.battery.chemistry)]
+    for source, what, thrust_g, v_ref in st.candidates:
+        if source == "model":
+            m = ru._model_full_throttle(ru.rho0, lambda _i: v_full, r_esc=0.0)
+            row: dict[str, Any] = {"from": "model", "what": what, "thrust_g": thrust_g,
+                                   "computation": "The coefficient model's own full throttle on a stiff supply at the pack's full charge in the bench's air, without an ESC drop"}
+            if m is not None:
+                row["model"] = _model_entry(ctx, m, lambda _i: v_full, 0.0, ru.rho0)
+                vals.append(row["model"]["thrust_g"]["formula_value"])
+            keys += [key for key in _model_inputs(ctx)[1] if key not in esc_block(ctx)[1]]
+            specs += [("motor", "kv"), ("motor", "rm_ohm"), ("motor", "io_a")]
+        else:
+            fp = next((f for f in ctx.cand.full_throttle.figures if f.source == source), None)
+            measured = fp.thrust_g if fp is not None else None
+            up = (measured or 0.0) * (max(1.0, (v_full / v_ref) ** 2) if v_ref else 1.0)
+            row = {"from": source, "what": what, "thrust_g": {"value": thrust_g, "formula_value": up, "formula_equal": _close(up, thrust_g),
+                                                             "computation": "The figure's thrust x max(1, (V_full / V_ref)^2): taken up, never down, to the pack's full charge"},
+                   "measured": {"thrust_g": measured, "voltage_v": v_ref, "computation": "The figure as the rotor unit holds it"}}
+            vals.append(up)
+        rows.append(row)
+    lows: list[dict] = []
+    least: list[float] = []
+    for source, what, thrust_g, v_ref in st.minimums:  # a point measured below full throttle: a lower limit, taken down, never up
+        fp = next((f for f in ctx.cand.full_throttle.figures if f.source == source), None)
+        measured = fp.thrust_g if fp is not None else None
+        down = (measured or 0.0) * (min(1.0, (v_full / v_ref) ** 2) if v_ref else 1.0)
+        lows.append({"from": source, "what": what, "thrust_g": {"value": thrust_g, "formula_value": down, "formula_equal": _close(down, thrust_g),
+                                                                "computation": "The point's thrust x min(1, (V_full / V_ref)^2): taken down, never up, a lower limit"},
+                     "measured": {"thrust_g": measured, "voltage_v": v_ref, "computation": "The point as the rotor unit holds it, measured below full throttle"}})
+        least.append(down)
+    held = bool(vals) and max(least, default=0.0) > max(vals)  # a lower limit above every candidate: unverified, no stand figure
+    want = None if (not vals or held) else max(vals)
+    e = {"value": st.thrust_g, "from": st.source, "pack_full_charge_v": v_full, "candidates": rows, "minimums": lows, "formula_value": want,
+         "formula_equal": _close(want, st.thrust_g),
+         "computation": ("The largest candidate: each figure measured at full throttle on this propeller taken up to the pack's full charge, and the coefficient "
+                         "model's own full throttle there in the bench's air; none, unverified, where a point measured below full throttle, taken down to it "
+                         "(minimums), lies above every candidate, or without a candidate (physics/performance.py stand_thrust)"), "note": st.note}
+    return e, specs, keys
+
+
+def hover_duty_block(ctx: _Ctx) -> dict:
+    """The throttle the ESC applies at hover (Performance.hover_duty), the throttle_headroom check's value, restated apart from the
+    engine on the hover rotor path (physics/rotor.py RotorUnit._model, physics/motor.py MotorModel.operating_point): the hover rpm from
+    the propeller's thrust coefficient (typical_ct0 without one), the shaft power at the hover thrust, the motor current Q / Kt + Io
+    with Q the shaft power over omega, the motor's terminal voltage n / KV + I Rm, and the duty (V_m + I R_esc) / V at the nominal
+    pack, R_esc the ESC's series resistance (esc_block); on the fallback efficiency (no Rm and Io) the back-EMF over 0.9 over V. None on a
+    table path, which computes no duty."""
+    ac = ctx.cand.asm.aircraft
+    mm, pm = ac.rotor.motor, ac.rotor.prop
+    hs = hover_state(ac, ctx.rho)
+    d: dict[str, Any] = {"value": hs.duty, "path": hs.mode, "esc": esc_block(ctx)[0]}
+    if hs.duty is None:
+        d["computation"] = "None: the hover point is read from the matched thrust table, which gives power and current, not a duty"
+        return d
+    t = hs.thrust_per_rotor_n
+    n_s = pm.rps_for_thrust(t, ctx.rho)
+    if n_s is None:
+        n_s = math.sqrt(t / (typical_ct0(pm.blades, pm.pitch_in / pm.diameter_in) * ctx.rho * pm.diameter_m**4))
+    rpm = n_s * 60.0
+    shaft = pm.shaft_power(t, ctx.rho)
+    omega = rpm * 2.0 * math.pi / 60.0
+    v_pack = ac.pack.v_nom
+    if mm.has_dc_model:
+        i = (shaft / omega if omega > 0 else 0.0) / mm.kt + (mm.io_a or 0.0)
+        v_m = rpm / mm.kv + i * (mm.rm_ohm or 0.0)
+        duty = (v_m + i * mm.esc_r_ohm) / v_pack
+        d.update({"rpm": rpm, "current_a": i, "motor_voltage_v": v_m, "pack_voltage_v": v_pack,
+                  "computation": ("(V_m + I R_esc) / V at the nominal pack: V_m = n / KV + I Rm, I = Q / Kt + Io with Q the shaft power at the hover thrust over "
+                                  "omega, n the hover rpm (the propeller's thrust coefficient, else typical_ct0); the ESC switches V_m plus its own drop from its "
+                                  "input (physics/motor.py MotorModel.operating_point)")})
+    else:
+        duty = (rpm / mm.kv / 0.9) / v_pack
+        d.update({"rpm": rpm, "pack_voltage_v": v_pack,
+                  "computation": "The back-EMF n / KV over 0.9 (the fallback's 10 % resistive drop, no Rm and Io) over the nominal pack (physics/motor.py MotorModel.operating_point)"})
+    d["formula_value"] = duty
+    d["formula_equal"] = _close(duty, hs.duty)
     return d
 
 
@@ -1273,9 +1868,8 @@ def performance_section(ctx: _Ctx, build: Build, recomputed: Mapping[str, Any] |
     cruise_path, cruise_keys = rotor_path(ctx, math.hypot(w_n, drag_n) / sel.rotors)
     cruise_path["airspeed_ms"] = v_air
     cruise_path["drag_area_m2"] = ac.cd_a_m2
-    v_twr = twr_voltage(ac, used)
-    t_nom = max_thrust(ctx, ac.pack.v_nom)
-    t_twr = max_thrust(ctx, v_twr)
+    ft_point = full_throttle_point(ctx)  # the candidate's one full-throttle point at the loaded pack (PHY-012), which every full-throttle figure reads
+    ft_keys = full_throttle_keys(ctx, pack)
     origin = cand.cruise_speed_origin
     if origin == "user":
         speed: list[PolicyKey] = []
@@ -1330,19 +1924,36 @@ def performance_section(ctx: _Ctx, build: Build, recomputed: Mapping[str, Any] |
         + ", ".join(f"{k} {v:g} V" for k, v in V_NOM_PER_CELL.items()),
         fields=[("battery", "cells"), ("battery", "v_nom_per_cell", f"the {chem} nominal cell voltage, {_g(nominal)} V (physics/battery.py V_NOM_PER_CELL)")])
     add("hover_thrust_per_rotor_g", "auw_g / rotors", mass, inputs=["auw_g", "rotors"])
-    add("hover_throttle_fraction", "Hover thrust per rotor / (maximum thrust per rotor at the nominal pack voltage x thrust_derate)", ["thrust_derate", *mass],
-        inputs=["hover_thrust_per_rotor_g"], max_thrust=t_nom)
+    add("hover_throttle_fraction", "Hover thrust per rotor / (the full-throttle thrust per rotor at the loaded pack x thrust_derate)", ["thrust_derate", *ft_keys, *mass],
+        inputs=["hover_thrust_per_rotor_g"], full_throttle=ft_point)
     add("hover_current_a", "hover_power_w / pack_v_nom", [*mass, *hover_keys, *loads], inputs=["hover_power_w", "pack_v_nom"], rotor=hover_path)
     add("hover_power_w", "rotors x pack power per rotor at the hover thrust on the rotor path, plus the continuous loads (the policy avionics overhead and the "
         "itemised power_w of the avionics, the onboard computer's power_w_typ and a fibre kit's airborne_power_w)", [*mass, *hover_keys, *loads],
         inputs=["auw_g", "rotors"], fields=load_specs, rotor=hover_path)
-    mmc_tables = motor_current_tables(ctx)
-    if mmc_tables:
-        add("motor_max_current_a", "The highest current in the motor's tables that assembly.motor_max_current takes for this propeller diameter at the nominal "
-            "pack voltage", inputs=["pack_v_nom", "prop_in"], tables=[_table_ref(ctx, t) for t in mmc_tables])
-    else:
-        add("motor_max_current_a", "The motor's max_current_a: assembly.motor_max_current takes no table current for this propeller diameter at the nominal pack "
-            "voltage", source_field=("motor", "max_current_a", MOTOR_CURRENT_UNKNOWN))
+    rating, rating_specs, rating_keys = rating_current_block(ctx)
+    add("motor_max_current_a", "The full-throttle current per motor the ratings read, an upper estimate at full charge (physics/performance.py rating_current, "
+        "PHY-012): the pack's open-circuit voltage at a full charge behind its resistance, every rotor drawing it; where a figure measured at full throttle on "
+        "this propeller states a current, the largest of those figures taken up, never down, and the coefficient model's own current there without the ESC's "
+        "drop; where none does, the larger of the model's current and the motor's max_current_a", rating_keys, inputs=["prop_in", "rotors"], fields=rating_specs,
+        rating=rating)
+    add("motor_max_current_source", "Where motor_max_current_a comes from (physics/performance.py rating_current): a figure measured at full throttle on "
+        "this propeller ('table' or 'published') or the coefficient model ('model'), each an upper estimate; the motor's rated current ('motor_rating'), "
+        "where no full-throttle figure states one; a lower limit a point measured below full throttle sets ('part_throttle'), unverified, where the "
+        "candidates fall under it; none without a rating", rating_keys, inputs=["motor_max_current_a"], fields=rating_specs, rating_from=rating.get("from"))
+    pack_cur, pack_cur_specs, pack_cur_keys = pack_current_block(ctx, rating)
+    add("pack_full_throttle_current_a", "The pack's current at full throttle at full charge, an upper estimate the pack leads are sized for (assembly.lead_current, "
+        "physics/performance.py pack_full_throttle_current): every rotor at motor_max_current_a (where a part-throttle lower limit holds it, the larger of it "
+        "and the ESC's continuous rating per channel; where nothing gives it, that rating) and the continuous loads at the pack's terminal voltage under that "
+        "draw", [*rating_keys, *pack_cur_keys], inputs=["motor_max_current_a", "rotors"],
+        fields=[*rating_specs, *pack_cur_specs, *load_specs], pack_current=pack_cur)
+    duty = hover_duty_block(ctx)
+    add("hover_duty", "The throttle the ESC applies at hover, (V_m + I R_esc) / V at the nominal pack on the hover rotor path, the throttle_headroom check's value "
+        "(physics/motor.py MotorModel.operating_point); none on a table path", [*mass, *hover_keys], inputs=["hover_thrust_per_rotor_g", "pack_v_nom"],
+        rotor=hover_path, duty=duty)
+    stand, stand_specs, stand_keys = stand_block(ctx)
+    add("stand_thrust_g", "The most thrust per motor a thrust stand carries on this propeller, an upper estimate (physics/performance.py stand_thrust, WSH-010): on "
+        "a stiff bench supply at the pack's full charge in the bench's air, the largest of each figure measured on this propeller taken up to that voltage and "
+        "the coefficient model's own full throttle there", stand_keys, inputs=["prop_in", "cells"], fields=stand_specs, stand=stand)
     ir_text = ("the battery's ir_mohm_per_cell" if sel.battery.ir_mohm_per_cell is not None else
                f"policy default_ir_mohm_per_cell for {chem} scaled by 1000 mAh over the capacity, the battery stating no ir_mohm_per_cell (physics/battery.py default_ir_mohm)")
     add("hover_min", f"Step discharge from full to the reserve at hover power ({discharge_steps()} steps of state of charge, physics/performance.py _discharge; "
@@ -1362,28 +1973,31 @@ def performance_section(ctx: _Ctx, build: Build, recomputed: Mapping[str, Any] |
     add("range_km", "Distance flown at the cruise ground speed during the cruise discharge x " + ("1 (one way)" if req.one_way else "0.5 (round trip)")
         + ("; the cargo is released at the far end and the turnaround solved by fixed point" if (req.return_empty and not req.one_way and req.payload_kg > 0) else ""),
         [*pack, *mass, *drag, *winds, *cruise_keys, *loads], ["reserve_pct"], inputs=["cruise_speed_kmh", "cruise_power_w"], rotor=cruise_path)
-    add("twr_derated", "rotors x maximum thrust per rotor at the policy twr_at_voltage x thrust_derate / weight", [*twr, *mass], inputs=["auw_g"], max_thrust=t_twr)
-    add("twr_published", "rotors x maximum thrust per rotor at the policy twr_at_voltage / weight", ["twr_at_voltage", *mass], inputs=["auw_g"], max_thrust=t_twr)
-    t_avail = t_twr["per_rotor_g"] / 1000.0 * G * used.thrust_derate
+    add("twr_derated", "rotors x the full-throttle thrust per rotor at the loaded pack (its voltage behind the pack from policy twr_at_voltage) x thrust_derate / "
+        "weight (physics/performance.py full_throttle)", [*twr, *ft_keys, *mass], inputs=["auw_g"], full_throttle=ft_point)
+    add("twr_published", "rotors x the full-throttle thrust per rotor at the loaded pack (its voltage behind the pack from policy twr_at_voltage) / weight",
+        [*ft_keys, *mass], inputs=["auw_g"], full_throttle=ft_point)
+    t_avail = ft_point["per_rotor_g"] / 1000.0 * G * used.thrust_derate
     climb_path, climb_keys = rotor_path(ctx, t_avail) if t_avail > hs.thrust_per_rotor_n else ({"path": "none: derated thrust does not exceed the weight"}, [])
     climb_cap = f"the solver's {climb_solver_cap_ms():g} m/s bound (physics/performance.py CLIMB_SOLVER_CAP_MS)"
     add("climb_rate_ms", "Climb rate where the climb power at mission mass, p_hover (v_c / 2 + sqrt((v_c / 2)^2 + v_h^2)) / v_h, reaches the pack power at derated "
-        f"maximum thrust; bisection up to {climb_cap} (physics max_climb_rate_ms)", [*twr, *mass, *hover_keys, *climb_keys], inputs=["auw_g"],
-        rotor_at_hover=hover_path, rotor_at_derated_maximum=climb_path, max_thrust=t_twr)
+        f"full-throttle thrust; bisection up to {climb_cap} (physics max_climb_rate_ms)", [*twr, *ft_keys, *mass, *hover_keys, *climb_keys], inputs=["auw_g"],
+        rotor_at_hover=hover_path, rotor_at_derated_maximum=climb_path, full_throttle=ft_point)
     add("climb_rate_display", f"The climb rate as shown: '> cap' at or above the lower of policy climb_display_cap_ms and {climb_cap}", ["climb_display_cap_ms"],
         inputs=["climb_rate_ms"])
     add("climb_rate_clamped", "True when the climb rate is shown as '> cap'", ["climb_display_cap_ms"], inputs=["climb_rate_ms"])
     add("landing_cell_v", "Cell voltage under load at the reserve state of charge at the end of the hover discharge (open-circuit voltage minus current x resistance)",
         [*pack, *mass, *hover_keys, *loads], ["reserve_pct"], inputs=["hover_power_w"])
-    add("max_payload_g", "rotors x maximum thrust per rotor x thrust_derate / the thrust-to-weight floor / g - empty_g - the fibre, at least 0",
-        [*twr, f"min_twr_{wind}", *mass], ["hover_floor"], inputs=["empty_g"], max_thrust=t_twr)
-    add("ceiling_m", "Altitude where derated thrust-to-weight falls to ceiling_twr: thrust scales with density from the sea-level figure; ISA density at the "
-        "requirement temperature (physics service_ceiling_m)", ["ceiling_twr", "air_density_sea_level", *twr, *mass], inputs=["auw_g"])
+    add("max_payload_g", "rotors x the full-throttle thrust per rotor at the loaded pack x thrust_derate / the thrust-to-weight floor / g - empty_g - the fibre, "
+        "at least 0", [*twr, *ft_keys, f"min_twr_{wind}", *mass], ["hover_floor"], inputs=["empty_g"], full_throttle=ft_point)
+    add("ceiling_m", "Altitude where derated thrust-to-weight falls to ceiling_twr: thrust scales with density from the full-throttle thrust at sea level (the "
+        "full-throttle point at policy air_density_sea_level, the loaded pack at policy twr_at_voltage); ISA density at the requirement temperature (physics "
+        "service_ceiling_m)", ["ceiling_twr", "air_density_sea_level", *twr, *ft_keys, *mass], inputs=["auw_g"])
     add("ceiling_display", f"The ceiling as shown: '> cap' at or above the lower of policy ceiling_display_cap_m and the solver's {altitude_solver_cap_m():g} m bound "
         "(physics/atmosphere.py ALTITUDE_SOLVER_CAP_M)", ["ceiling_display_cap_m"], inputs=["ceiling_m"])
     add("ceiling_clamped", "True when the ceiling is shown as '> cap'", ["ceiling_display_cap_m"], inputs=["ceiling_m"])
-    add("cruise_authority", "rotors x maximum thrust per rotor at the nominal pack voltage x thrust_derate / sqrt(W^2 + D^2), with the drag at cruise speed plus the gust",
-        ["thrust_derate", *drag, *mass], ["gust_ms"], inputs=["auw_g", "cruise_speed_kmh"], max_thrust=t_nom)
+    add("cruise_authority", "rotors x the full-throttle thrust per rotor at the loaded pack x thrust_derate / sqrt(W^2 + D^2), with the drag at cruise speed plus "
+        "the gust", ["thrust_derate", *ft_keys, *drag, *mass], ["gust_ms"], inputs=["auw_g", "cruise_speed_kmh"], full_throttle=ft_point)
     add("mission_minutes", "The derived mission minutes (margins.estimate_mission_minutes)", [], ["mission_minutes"])
     add("design_life_flights", "Requirement design_life_flights", inputs=["requirement.design_life_flights"])
     if sel.frame is not None:
@@ -1397,8 +2011,9 @@ def performance_section(ctx: _Ctx, build: Build, recomputed: Mapping[str, Any] |
         add("footprint_folded_mm", "The frame's folded_dims (it folds)", source_field=("frame", "folded_dims"))
     else:
         add("footprint_folded_mm", "None: the frame does not fold or states no folded dimensions")
-    add("tip_mach", "pi x D x full-throttle rpm / 60 / the speed of sound at the requirement temperature", inputs=["prop_in", "requirement.temperature_c"],
-        full_throttle_rpm=full_throttle_rpm(ctx))
+    rpm_keys = [*ft_keys] if ctx.cand.full_throttle.rpm_source != "fallback" else ["twr_at_voltage", *pack]
+    add("tip_mach", "pi x D x the full-throttle point's rpm / 60 / the speed of sound at the requirement temperature", rpm_keys,
+        inputs=["prop_in", "requirement.temperature_c"], full_throttle_rpm=full_throttle_rpm(ctx))
     add("cg_offset_mm_full", "Longitudinal CG from the policy placement fractions of half the wheelbase (pack, cargo, spool, forward avionics) at take-off", [*cg_keys, *mass],
         inputs=["mass_table", "wheelbase_mm"])
     add("cg_offset_mm_empty", "The same with the fibre paid out and the cargo released", [*cg_keys, *mass], inputs=["mass_table", "wheelbase_mm"])
@@ -1487,9 +2102,9 @@ def hardware_entry(ctx: _Ctx) -> dict[str, Any]:
     """What the wiring and hardware line reads (assembly.assemble through electrical.hardware_mass_g): its policy values (with a
     frame specification's, whose mass the fraction multiplies), the part fields of each term (the frame's, the motors' and the
     ESCs' masses the fraction multiplies, and the motor's maximum current:
-    the tables assembly.motor_max_current takes for the propeller at the nominal pack voltage, else max_current_a), each term's
-    figure (`terms`) and the formula evaluated on the record's figures (`formula_value`). A mass the record does not state counts
-    0 g and a current no record or table states counts 0 A, as assembly.assemble counts them, and the field is marked so: the
+    the full-throttle current per motor the ratings read, Performance.motor_max_current_a, restated as rating_current_block gives
+    it), each term's figure (`terms`) and the formula evaluated on the record's figures (`formula_value`). A mass the record does
+    not state counts 0 g and a current nothing gives counts 0 A, as assembly.assemble counts them, and the field is marked so: the
     line lists it under `absent_as_zero`."""
     sel, u = ctx.cand.sel, ctx.used
     n, motor = sel.rotors, sel.motor_spec
@@ -1514,18 +2129,17 @@ def hardware_entry(ctx: _Ctx) -> dict[str, Any]:
         elif sel.esc is not None:
             specs.append(("esc", "mass_g", ZERO_MASS))
             escs_g, parts_text = sel.esc_units * (sel.esc.mass_g or 0.0), parts_text + f" + {sel.esc_units} x the ESC's mass_g"
-    tables = motor_current_tables(ctx)
-    currents = [p.current_a for t in tables for p in t.points if p.current_a is not None]
-    if currents:
-        per_motor: float | None = max(currents)
-        current_text = "the highest current of the motor's tables at this propeller and the nominal pack voltage (assembly.motor_max_current; motor_current_tables)"
+    rating, _rating_specs, _rating_keys = rating_current_block(ctx)
+    per_motor = rating["formula_value"]
+    if rating["candidates"]:
+        current_text = ("the full-throttle current per motor the ratings read (Performance.motor_max_current_a, physics/performance.py rating_current; "
+                        "rating_current): " + ("the motor's rated max_current_a, the larger of it and the coefficient model's, no figure measured at full "
+                                               "throttle on this propeller stating a current" if rating["from"] == "motor_rating" else
+                                               "the figures measured at full throttle on this propeller and the coefficient model at full charge"))
     else:
-        per_motor = motor.max_current_a
         specs.append(("motor", "max_current_a", ZERO_CURRENT))
-        current_text = ("the motor's max_current_a, no table of the motor giving a current at this propeller and the nominal pack voltage (assembly.motor_max_current)"
-                        if per_motor is not None else
-                        "not known: no table of the motor gives a current at this propeller and the nominal pack voltage and the record states no max_current_a, so "
-                        "assembly.assemble counts 0 A")
+        current_text = ("not known: nothing measured at full throttle on this propeller or modelled gives a current and the record states no max_current_a, "
+                        "so assembly.assemble counts 0 A")
     amps = n * (per_motor or 0.0)
     e: dict[str, Any] = {
         "computation": ("hardware_mass_fixed_g + hardware_mass_fraction x (frame + motors + ESCs) + hardware_mass_per_amp_g x rotors x the motor's maximum current "
@@ -1534,8 +2148,8 @@ def hardware_entry(ctx: _Ctx) -> dict[str, Any]:
         "policy": _policies(ctx, keys, "mass table: wiring and hardware"),
         "fields": _refs(ctx, specs),
     }
-    if tables:
-        e["motor_current_tables"] = [_table_ref(ctx, t) for t in tables]
+    if rating["candidates"]:
+        e["rating_current"] = rating
     e["terms"] = {"frame_g": frame_g, "motors_g": motors_g, "escs_g": escs_g, "max_pack_current_a": amps}
     e["formula_value"] = u.hardware_mass_fixed_g + u.hardware_mass_fraction * (frame_g + motors_g + escs_g) + u.hardware_mass_per_amp_g * amps
     return e
@@ -1649,6 +2263,10 @@ def _check_specs(ctx: _Ctx, name: str) -> tuple[list[PolicyKey], list[str], str]
 
 
 CHECK_KEYS = ("ok", "asked", "got", "margin")
+# The Performance figure whose number a check's `got` states, where it is one: the figure in the bundle's performance section carries
+# its computation (the hover duty, with the ESC's series resistance it reads, for throttle_headroom).
+CHECK_FIGURES: dict[str, str] = {"thrust_to_weight": "twr_derated", "cruise_authority": "cruise_authority", "endurance": "hover_min", "range": "range_km",
+                                 "climb": "climb_rate_ms", "throttle_headroom": "hover_duty"}
 
 
 def checks_section(ctx: _Ctx, checks: Sequence[Mapping[str, Any]], recomputed: Sequence[Mapping[str, Any]] | None = None) -> list[dict]:
@@ -1670,6 +2288,8 @@ def checks_section(ctx: _Ctx, checks: Sequence[Mapping[str, Any]], recomputed: S
             margin.update({"bound": bound, "computation": MARGIN_FORMULAS[bound]})
         e: dict[str, Any] = {"check": k["check"], "ok": k["ok"], "asked": k["asked"], "got": k["got"], "margin": margin,
                              "limit_from": limit, "policy": _policies(ctx, specs, f"check {name}")}
+        if name in CHECK_FIGURES:
+            e["value_from"] = f"build.performance {CHECK_FIGURES[name]}: the figure the check's value states, with its computation"
         if derived:
             e["derived"] = _derived_refs(ctx, derived)
         if again is not None and pairs is not None:
@@ -1801,7 +2421,7 @@ def confidence_inputs(ctx: _Ctx, sampled: Mapping[str, float]) -> list[dict]:
     if ac.rotor.table is not None or ac.rotor.published_max_thrust_g:
         explain["thrust"] = _provenance_uncertainty(ctx, sel.motor_spec, "thrust_tables", sampled.get("thrust", math.nan))
     else:
-        explain["thrust"] = {"from": "no thrust table at this propeller diameter: policy fallback_uncertainty", "policy": _policies(ctx, fallback, "confidence input uncertainty")}
+        explain["thrust"] = {"from": "no thrust table measured on this propeller: policy fallback_uncertainty", "policy": _policies(ctx, fallback, "confidence input uncertainty")}
     engine = {**unc, "power": max(hs.uncertainty, u_cruise)}
     rows: list[dict] = []
     for key, value in sampled.items():
@@ -1818,11 +2438,15 @@ def confidence_inputs(ctx: _Ctx, sampled: Mapping[str, float]) -> list[dict]:
 _MC = "confidence/montecarlo.py evaluate"
 
 
-def confidence_figures(seed: int | None) -> dict[str, dict[str, str]]:
+def confidence_figures(seed: int | None, policy_seed: int | None = None) -> dict[str, dict[str, str]]:
     """Each field of ConfidenceBreakdown with what produced it: its own computation, or the policy key it is (the sample count).
     The Monte Carlo samples thrust and power (correlated), capacity, the policy-estimated masses, drag area and avionics power
-    around the nominal figures and re-derives each requirement check per sample."""
-    run = f"seed {seed} from the run id" if seed is not None else "the result carries no run, so its seed is not known"
+    around the nominal figures and re-derives each requirement check per sample, from the run's seed: the policy's monte_carlo_seed
+    (`policy_seed`) for a result stored since policy version 12, else the seed its own request gave it then."""
+    run = ("the result carries no run, so its seed is not known" if seed is None else
+           f"seed {seed}, the policy's monte_carlo_seed the run metadata records (every request and candidate draws the same samples)" if seed == policy_seed
+           else (f"seed {seed}, the one the run metadata records: drawn from the request when the result was stored, before policy version 12 gave every "
+                 f"request the policy's monte_carlo_seed ({policy_seed} here), so the samples are re-drawn from {seed}"))
     return {
         "score": {"computation": f"The share of the samples that pass every requirement check the Monte Carlo models, each against its limit ({_MC}; {run})"},
         "samples": {"policy_key": "monte_carlo_samples"},
@@ -1861,7 +2485,7 @@ def confidence_section(ctx: _Ctx, build: Build, recomputed: ConfidenceBreakdown 
     again = recomputed.model_dump(mode="json") if recomputed is not None and seed is not None else None
     thermal = thermal_zero_ref(ctx, build)
     d: dict[str, Any] = {}
-    for key, how in confidence_figures(seed).items():
+    for key, how in confidence_figures(seed, ctx.eff.monte_carlo_seed).items():
         e: dict[str, Any] = {"value": stored.get(key), **how}
         if thermal is not None and key in ("score", "pass_fraction_by_check", "sigma_margin_by_check"):
             e["fields"] = [thermal]
@@ -1882,7 +2506,8 @@ def confidence_section(ctx: _Ctx, build: Build, recomputed: ConfidenceBreakdown 
         d["recomputed_note"] = "The result carries no run, so the seed its Monte Carlo used is not known: its confidence is not compared with the re-evaluation"
     d["inputs_uncertainty_from"] = confidence_inputs(ctx, build.confidence.inputs_uncertainty)
     d["provenance_uncertainty"] = provenance_uncertainty_table()
-    d["policy"] = _policies(ctx, ["monte_carlo_samples", "thrust_power_correlation", "confidence_flag_below", "confidence_refuse_below", "fallback_uncertainty"], "confidence")
+    d["policy"] = _policies(ctx, ["monte_carlo_samples", "monte_carlo_seed", "thrust_power_correlation", "confidence_flag_below", "confidence_refuse_below",
+                                  "fallback_uncertainty"], "confidence")
     return d
 
 

@@ -64,12 +64,12 @@ from rotorforge_engine.compat.links import CONTROL, LINK_INTERFACES, VIDEO
 from rotorforge_engine.optimise import AvionicsPlan, evaluate
 from rotorforge_engine.outputs import evidence as ev
 from rotorforge_engine.outputs.firmware import ardupilot_params
-from rotorforge_engine.physics import air_density, hover_state
+from rotorforge_engine.physics import air_density, full_throttle, hover_state, rating_current, twr_voltage
 from rotorforge_engine.physics import atmosphere as atmosphere_mod
 from rotorforge_engine.physics import performance as performance_mod
 from rotorforge_engine.physics.atmosphere import G
-from rotorforge_engine.physics.motor import MotorModel
-from rotorforge_engine.physics.rotor import TABLE_RHO
+from rotorforge_engine.physics.motor import MotorModel, esc_class_resistance
+from rotorforge_engine.physics.rotor import TABLE_RHO, RotorUnit
 from rotorforge_engine.physics.validation import residual_report
 from rotorforge_engine.schema import Build, BuildSummary, ConfidenceBreakdown, Performance, Proof, ProofState, Refusal
 from rotorforge_engine.schema import components as components_mod
@@ -296,7 +296,7 @@ def _check_operands(cand, used: Policy, dm, req: RequirementSet, rho: float) -> 
     an oracle written apart from evidence.py, so the test does not grade the module's formulas with themselves."""
     ac, sel = cand.asm.aircraft, cand.sel
     hs = hover_state(ac, rho)
-    t_max = ac.rotor.max_thrust_n(rho, ac.pack.v_nom)[0]
+    t_max = full_throttle(ac, rho, twr_voltage(ac, used)).thrust_per_rotor_n  # the one full-throttle point at the loaded pack (PHY-012)
     ops = {"thrust_to_weight": (cand.twr_derated, used.min_twr(req.wind.value)), "cruise_authority": (cand.cruise_authority, dm.cruise_authority_floor),
            "motor_out": (t_max * used.thrust_derate * (sel.rotors - 2) / (ac.takeoff_mass_g / 1000.0 * G), used.motor_out_twr),
            "endurance": (cand.mission.hover_min, req.endurance_min), "range": (cand.mission.range_km, req.range_km), "climb": (cand.climb_ms, used.min_climb_rate_ms),
@@ -461,7 +461,11 @@ def test_every_numeric_part_field_carries_its_unit(six, default_policy):
             units[("receiver", "antenna_gain_dbi")]) == ("mW", "dBi", "dBm", "mW", "dBi")
 
 
-def test_a_frame_specification_names_its_policy_values(six):
+def test_a_frame_specification_names_its_policy_values(six, cat, default_policy):
+    """The fibre hexa of profile 04 specifies its frame: the specification's mass names its policy values. A powertrain's nested
+    records carry their own provenance: the saved simulator build (the SX6 powertrain the report flew; today's profile 04 takes a
+    motor and a separate ESC, the powertrain's integrated ESC lacking the policy headroom over the full-throttle current at full
+    charge, PHY-012) shows them."""
     _req_, build, b = six["04-fibre-human-pilot-3-kg-10-km"]
     frame = next(p for p in b["build"]["parts"] if p["role"] == "frame")
     assert frame["component_id"] == "SPEC-FRAME" and frame["reliability"] == {"value": 0.0, "policy_key": "frame_spec_reliability"}
@@ -470,7 +474,9 @@ def test_a_frame_specification_names_its_policy_values(six):
     assert {p["policy_key"] for p in spec["mass_g"]["policy"]} == {"frame_spec_mass_ref_g", "wheelbase_ref_m", "frame_spec_mass_exponent", "tip_clearance_fraction",
                                                                     "tip_clearance_min_mm", "frame_spec_hexa_factor"}
     assert frame["quantity"]["computation"] == "One per aircraft"
-    powertrain = {f["field"]: f for f in next(p for p in b["build"]["parts"] if p["role"] == "powertrain")["fields"]}
+    flown = Build.model_validate(json.loads(SITL_BUILD.read_text()))
+    fb = _bundle(flown, cat, default_policy, _req(PROFILES[3]), PROFILES[3])
+    powertrain = {f["field"]: f for f in next(p for p in fb["build"]["parts"] if p["role"] == "powertrain")["fields"]}
     assert powertrain["motor.kv"]["value"] == 130 and powertrain["motor.kv"].get("provenance_from") is None  # the nested motor carries its own provenance
     assert powertrain["prop.diameter_in"]["value"] == 23
     assert powertrain["motor.mount_patterns"]["value"] == ["clamp"] and powertrain["motor.mount_patterns"]["unit"] is None  # a clamp is no spacing in mm
@@ -709,20 +715,26 @@ def _median(xs: list[float]) -> float:
 
 @pytest.mark.parametrize("path", ["model", "fallback", "calibrated"])
 def test_a_figure_off_the_table_names_its_path_the_part_fields_and_the_policy_values(path, tmp_path, default_policy, reports_dir):
-    """The 3-inch build off its motor's tables. Model: the tables are moved to another pitch, so none matches and the propeller's own
-    ct0 and cp0 drive the DC motor model. Fallback: the tables state two blades against the three-blade propeller and the propeller
-    loses its coefficients, so hover power is momentum theory with the policy figure of merit (the diameter table times the pitch
-    factor), and the maximum thrust is the published figure at this diameter. Calibrated: the tables are moved to another pitch and
+    """The 3-inch build off its motor's tables. Model: the tables are moved to another pitch, so none matches the propeller (and none
+    gives a published maximum on it, PHY-012) and the propeller's own ct0 and cp0 drive the DC motor model, behind the ESC's series
+    resistance from eCalc's class table; the model gives the full-throttle thrust and rpm. Fallback: the tables keep the propeller but
+    are moved to 0.9 of their voltages and state no rpm, so none matches the pack, none calibrates a coefficient, and the propeller
+    loses its own: hover power is momentum theory with the policy figure of merit (the diameter table times the pitch factor), the
+    full-throttle thrust is the published maximum measured on this propeller (held at its voltage, below the loaded pack), and with no
+    rpm anywhere the rpm is the motor's no-load estimate at the loaded voltage. Calibrated: the tables are moved to another pitch and
     the propeller loses its coefficients, so assembly calibrates ct0 and cp0 from the motor's first table at the propeller's diameter
-    and blade count; the 14.8 V table's top thrust is tripled so the published maximum lies above what the model gives and the model
-    bounds the maximum thrust. The rotor path, the full-throttle rpm and the model bound each name that table with its source and the
-    calibrated coefficients, which an oracle written here from the stated computation gives again."""
+    and blade count (its 14.8 V table's top thrust tripled, test-only); the model gives the full-throttle thrust. The rotor path, the
+    full-throttle rpm and the full-throttle point each name that table with its source and the calibrated coefficients, which an
+    oracle written here from the stated computation gives again."""
     def edit(c):
         for t in c["RF-MOT-S1404"]["thrust_tables"]:
             if path in ("model", "calibrated"):
                 t["prop_pitch_in"] = 4.0
             else:
-                t["prop_blades"] = 2
+                t["voltage_v"] = round(t["voltage_v"] * 0.9, 6)
+                for q in t["points"]:
+                    q["rpm"] = None
+                    q["voltage_v"] = t["voltage_v"]
         if path in ("fallback", "calibrated"):
             for k in ("ct0", "cp0"):
                 c["RF-PRP-S3025"].pop(k)
@@ -741,21 +753,39 @@ def test_a_figure_off_the_table_names_its_path_the_part_fields_and_the_policy_va
     assert rotor["path"] == ("model" if path == "calibrated" else path) and "table" not in rotor
     keys = {p["policy_key"] for p in perf["hover_power_w"]["policy"]}
     motor = cat.get("RF-MOT-S1404")
-    assert rotor["motor"].endswith(f"ESC efficiency {MotorModel(kv=1.0).esc_efficiency:g} (physics/motor.py MotorModel.esc_efficiency)")
+    assert not hasattr(MotorModel(kv=1.0), "esc_efficiency")  # the ESC is a series resistance (PHY-012), no efficiency constant
+    held = cat.get(build.selection["roles"].get("stack") or build.selection["roles"]["esc"])  # the ESC, or the stack that carries it
+    esc = held.esc if isinstance(held, components_mod.Stack) else held
+    assert esc.resistance_ohm is None  # no sourced resistance of its own: eCalc's class for its rating
+    want = esc_class_resistance(default_policy.esc_resistance_by_class, esc.cont_current_a)
+    assert want is not None and rotor["esc"]["value"] == want[0] and rotor["esc"]["formula_equal"] is True and "esc_resistance_by_class" in keys
+    row = next(q for q in perf["hover_power_w"]["policy"] if q["policy_key"] == "esc_resistance_by_class")
+    assert (row["at_cont_current_a"], row["class_row"]["class_a"], row["class_row"]["ohms"]) == (esc.cont_current_a, want[1], want[0])
+    assert row["value"] == default_policy.esc_resistance_by_class and row["meaning"] == Policy.model_fields["esc_resistance_by_class"].description
+    vs = default_policy.value_sources["esc_resistance_by_class"]  # eCalc's classes: private use, a membership, read on the calculator
+    assert row["value_source"] == {"source_id": vs.source.id, "publisher": "eCalc", "url": "https://www.ecalc.ch/xcoptercalc.php", "publisher_class": "professional_database",
+                                   "licence": "private_use", "cost": "membership", "derivation": "read_calculator", "read_date": "2026-11-07", "note": vs.note}
+    assert rotor["motor"] == (f"DC model from KV, Rm and Io behind the ESC's series resistance of {want[0]:g} ohm (esc): the ESC's loss I^2 R at the motor "
+                              "current, and at full throttle the motor sees the ESC input voltage less I R (physics/motor.py MotorModel)")
     rpm = perf["tip_mach"]["computation"]["full_throttle_rpm"]
+    top = perf["twr_derated"]["computation"]["full_throttle"]
+    assert top["esc"]["value"] == want[0] and top["thrust"].get("formula_equal", True) is True and top["loaded_voltage"]["formula_equal"] is True
     fields = {f["field"]: f for f in rotor["fields"]}
     if path == "model":
         assert rotor["propeller"] == "ct0 and cp0 from the propeller record" and rotor["motor"].startswith("DC model from KV, Rm and Io")
         assert set(fields) == {"propeller.ct0", "propeller.cp0", "motor.kv", "motor.rm_ohm", "motor.io_a"} and "calibrated_from" not in rotor
         assert all("source" in f for f in rotor["fields"]) and "figure_of_merit_by_diameter" not in keys
         assert [(c["coefficient"], c["from"], "source" in c) for c in rotor["coefficients"]] == [("ct0", "the propeller record", True), ("cp0", "the propeller record", True)]
-        assert perf["twr_derated"]["computation"]["max_thrust"]["bound_by"] in ("published", "model")
-        assert rpm["from"] == "model" and rpm["how"].startswith("The DC model against the propeller's torque curve") and "formula_value" not in rpm
+        assert top["bound_by"] == "model" and top["thrust"]["formula_equal"] is True and "table" not in top
+        assert rpm["from"] == "model" and rpm["how"].startswith("The coefficient model's own full-throttle point on the loaded pack") and "formula_value" not in rpm
+        assert rpm["esc"]["value"] == want[0]  # the ESC's drop enters the model's full-throttle rpm
     elif path == "fallback":
         # main's fallback figure of merit: 0.42 by diameter at 3 in x 1.22 at pitch ratio 2.5 / 3 (the 3 in row: 1.26 at 0.8, 1.02 at 1.0)
-        assert rotor["rotor_notes"] == ["rpm estimated from a typical ct0 (no coefficient in catalogue)",
-                                        ("no cp0: momentum theory with figure of merit 0.51 (0.42 at 3 in x 1.22 at pitch ratio 0.83; policy "
-                                         "figure_of_merit_by_diameter and figure_of_merit_pitch_factor)")]
+        assert rotor["rotor_notes"][0] == "rpm estimated from a typical ct0 (no coefficient in catalogue)"
+        # the motor states Rm and Io, so the DC model counts the ESC's loss once, I^2 R at the motor current (PHY-012)
+        assert re.fullmatch(rf"ESC loss \d+\.\d\d W per rotor: I\^2 R at \d+\.\d A through the ESC's {want[0]:.4f} ohm", rotor["rotor_notes"][1])
+        assert rotor["rotor_notes"][2:] == [("no cp0: momentum theory with figure of merit 0.51 (0.42 at 3 in x 1.22 at pitch ratio 0.83; policy "
+                                             "figure_of_merit_by_diameter and figure_of_merit_pitch_factor)")]
         assert rotor["propeller"].startswith("no ct0 and no cp0: momentum theory with the policy figure of merit")
         fm = rotor["figure_of_merit"]
         assert fm["by_diameter"]["value"] == 0.42 and fm["pitch_ratio"]["value"] == pytest.approx(2.5 / 3.0) and fm["pitch_factor"]["value"] == pytest.approx(1.22)
@@ -768,17 +798,22 @@ def test_a_figure_off_the_table_names_its_path_the_part_fields_and_the_policy_va
         assert fields["propeller.ct0"]["in_place"].startswith("physics/propeller.py typical_ct0") and fields["propeller.cp0"]["in_place"].startswith("momentum theory")
         ct0_row = next(c for c in rotor["coefficients"] if c["coefficient"] == "ct0")
         assert ct0_row["in_place"]["value"] == pytest.approx(0.13 * (1.0 + 0.5 * (2.5 / 3.0 - 0.5)))  # typical_ct0 of a three-blade propeller
-        top = perf["twr_derated"]["computation"]["max_thrust"]
         assert top["bound_by"] == "published" and top["table"]["field"].startswith("motor.thrust_tables[")
         idx = int(re.fullmatch(r"motor\.thrust_tables\[(\d+)\]", top["table"]["field"]).group(1))
-        assert top["published_thrust_g"] == max(p.thrust_g for p in motor.thrust_tables[idx].points) and top["published_voltage_v"] == motor.thrust_tables[idx].voltage_v
+        assert top["figure"]["thrust_g"] == max(p.thrust_g for p in motor.thrust_tables[idx].points) and top["figure"]["voltage_v"] == motor.thrust_tables[idx].voltage_v
+        assert top["loaded_voltage_v"] > top["figure"]["voltage_v"] and top["thrust"]["formula_equal"] is True  # held at its voltage, density-scaled
+        assert "prop coefficients calibrated" not in " ".join(b["build"]["assembly_notes"])
+        assert ("no coefficients calibrated from the motor's 13.32 V table at this propeller's diameter: its points give no ct0 and no cp0 (ct0 needs rpm "
+                "and thrust, cp0 rpm and power or current)") in b["build"]["assembly_notes"]
         uiuc = next(v for v in b["cross_checks"]["validation"] if v["report"]["path"].endswith(UIUC.name))
         assert uiuc["statistic_for_build"].startswith("fallback_points (per point) and fallback (per file)")
         assert "fallback_diameter_only" in uiuc["statistic_for_build"] and uiuc["policy_compared"] == {"figure_of_merit_by_diameter": True, "figure_of_merit_pitch_factor": True}
-        # no torque curve and no table rpm, but the motor has Rm and Io: the engine's fallback is the DC model's no-load rpm, not 0.9 KV V
-        assert rpm["from"] == "fallback" and rpm["how"].startswith("The DC model at zero propeller torque (the no-load rpm): KV x (pack voltage - Io x Rm)")
-        assert rpm["formula_value"] == pytest.approx(motor.kv * (build.performance.pack_v_nom - motor.io_a * motor.rm_ohm)) and rpm["formula_equal"] is True
-        assert rpm["rpm"] == pytest.approx(rpm["formula_value"], rel=1e-9) and rpm["rpm"] != pytest.approx(0.9 * motor.kv * build.performance.pack_v_nom, rel=1e-3)
+        # no torque curve and no rpm with the figure or in a matched table, but the motor has Rm and Io: the engine's fallback is the DC
+        # model's no-load rpm at the loaded voltage, not 0.9 KV V
+        v = rpm["loaded_voltage_v"]
+        assert rpm["from"] == "fallback" and rpm["how"].startswith("The motor's no-load estimate at the loaded voltage, KV x (V - Io x Rm)")
+        assert v == top["loaded_voltage_v"] and rpm["formula_value"] == pytest.approx(motor.kv * (v - motor.io_a * motor.rm_ohm)) and rpm["formula_equal"] is True
+        assert rpm["rpm"] == pytest.approx(rpm["formula_value"], rel=1e-9) and rpm["rpm"] != pytest.approx(0.9 * motor.kv * v, rel=1e-3)
         assert {f["field"] for f in rpm["fields"]} == {"motor.kv", "motor.rm_ohm", "motor.io_a"}
     else:
         # the oracle: the stated computation (medians of T / (rho n^2 D^4) and of (I - Io) rpm / KV / (rho n^3 D^5) at the table's density)
@@ -789,12 +824,15 @@ def test_a_figure_off_the_table_names_its_path_the_part_fields_and_the_policy_va
         source = {"source_id": "src-synthetic-fixture", "derivation": "stated", "read_date": "2026-10-08", "url": "https://example.invalid/synthetic",
                   "publisher": "SYNTHETIC TEST FIXTURE", "publisher_class": "manufacturer", "licence": "commercial_ok"}
         assert "prop coefficients calibrated from the motor's 14.8 V table" in b["build"]["assembly_notes"]
-        top = perf["twr_derated"]["computation"]["max_thrust"]
-        assert top["bound_by"] == "model"
-        for where in (rotor, rpm, top):  # the rotor path, the full-throttle rpm and the model bound each name the calibration
+        assert top["bound_by"] == "model" and top["thrust"]["formula_equal"] is True
+        for where in (rotor, rpm, top):  # the rotor path, the full-throttle rpm and the full-throttle point each name the calibration
             assert where["propeller"] == "ct0 and cp0 calibrated from the motor's thrust table (calibrated_from)"
             cal = where["calibrated_from"]
-            assert cal["table"]["field"] == "motor.thrust_tables[0]" and cal["table"]["voltage_v"] == table.voltage_v and cal["table"]["source"] == source
+            # assembly took the motor's first table at this diameter and blade count; the bundle names every table that gives the
+            # coefficients again, and on this synthetic catalogue (one ct0 and cp0 for every point) both tables give them to the bit
+            named = [cal["table"]] if "table" in cal else cal["tables"]
+            first = next(t for t in named if t["field"] == "motor.thrust_tables[0]")
+            assert first["voltage_v"] == table.voltage_v and first["source"] == source and all(t["source"] == source for t in named)
             assert cal["air_density_kg_m3"]["value"] == TABLE_RHO
             rows = {c["coefficient"]: c for c in where["coefficients"]}
             assert rows["ct0"]["value"] == pytest.approx(ct0, rel=1e-12) and rows["cp0"]["value"] == pytest.approx(cp0, rel=1e-12)
@@ -804,18 +842,51 @@ def test_a_figure_off_the_table_names_its_path_the_part_fields_and_the_policy_va
         assert cat.get("RF-PRP-S3025").ct0 is None and "figure_of_merit_by_diameter" not in keys and "figure_of_merit" not in rotor
         assert rpm["from"] == "model"
     assert all(f.get("recomputed_equal") is True for f in perf.values()) and b["unexplained"] == [] and b["not_reproduced"] == []
+    # the hover duty the throttle_headroom check reads: off the table the hover point is the DC motor's, (V_m + I R_esc) / V at the
+    # nominal pack, the ESC's series resistance from eCalc's class, restated apart from the engine and named by the check
+    duty = perf["hover_duty"]
+    block = duty["computation"]["duty"]
+    assert duty["value"] == build.performance.hover_duty is not None and block["formula_equal"] is True and block["esc"]["value"] == want[0]
+    assert block["formula_value"] == pytest.approx((block["motor_voltage_v"] + block["current_a"] * want[0]) / build.performance.pack_v_nom, rel=1e-12)
+    assert "esc_resistance_by_class" in {q["policy_key"] for q in duty["policy"]}
+    check = next(c for c in b["build"]["requirement_checks"] if c["check"] == "throttle_headroom")
+    assert check["got"] == f"{build.performance.hover_duty:.2f}" and check["value_from"].startswith("build.performance hover_duty")
 
 
-def _off_table(c):
-    """The 1404 motor's tables moved to another pitch: no table matches the 3-inch propeller, so the rotor takes the model path."""
+def test_in_air_denser_than_the_benchs_the_bundle_holds_the_measured_figure_at_the_benchs_density(tmp_path, default_policy):
+    """Profile 01 at -20 C (air denser than the bench's): the matched 14.8 V table's top point gives the full-throttle thrust, held at
+    the bench's density (never scaled up by rho / rho0) and scaled by (V / V_ref)^2 to the loaded pack below its voltage. The bundle
+    writes the figure out apart from the engine, x min(1, rho / rho0) = 1, and gives the engine's thrust; the rpm it proves carries
+    sqrt(rho0 / rho) (in denser air full throttle draws more current than the figure, so rho n^2 rises above rho0 n^2)."""
+    cat = Catalogue.load_dir(_fixture_dir(tmp_path / "cat"))
+    req = _req(PROFILES[0]).model_copy(update={"temperature_c": -20.0})
+    build = Engine(cat, default_policy).build(req)
+    assert isinstance(build, Build)
+    rho = air_density(req.altitude_m, req.temperature_c)
+    assert rho > TABLE_RHO
+    b = _bundle(build, cat, default_policy, req)
+    top = next(f for f in b["build"]["performance"] if f["figure"] == "twr_derated")["computation"]["full_throttle"]
+    fig = next(f for f in top["figures"] if f["from"] == top["bound_by"])
+    assert top["bound_by"] == "table" and top["thrust"]["formula_equal"] is True and fig["thrust_g"]["formula_equal"] is True
+    t_g, v_ref, v = fig["measured"]["thrust_g"], fig["measured"]["voltage_v"], fig["loaded_voltage"]["value"]
+    assert v < v_ref and fig["thrust_g"]["formula_value"] == pytest.approx(t_g * (v / v_ref) ** 2, rel=1e-12) == top["per_rotor_g"]
+    assert fig["rpm_floor"]["formula_equal"] is True and fig["rpm_floor"]["value"] == pytest.approx(fig["measured"]["rpm"] * v / v_ref * math.sqrt(TABLE_RHO / rho), rel=1e-12)
+    assert b["unexplained"] == [] and b["not_reproduced"] == []
+
+
+def _off_voltage(c):
+    """The 1404 motor's tables moved to 0.9 of their voltages: none matches the pack, so the rotor takes the model path with the
+    propeller's own coefficients, while each table is still measured on the 3-inch propeller and gives the published maximum (PHY-012)."""
     for t in c["RF-MOT-S1404"]["thrust_tables"]:
-        t["prop_pitch_in"] = 4.0
+        t["voltage_v"] = round(t["voltage_v"] * 0.9, 6)
+        for q in t["points"]:
+            q["voltage_v"] = t["voltage_v"]
 
 
 def test_the_constants_a_computation_names_follow_the_engine(monkeypatch, tmp_path, default_policy):
     """The engine constants a computation's text names are read from the engine when the bundle is made: changed in the engine, they
-    change in the text (the climb and altitude solver bounds, the discharge steps, the provenance base uncertainty, the ESC
-    efficiency of the rotor unit). A fresh catalogue keeps the rotor cache of the other tests apart."""
+    change in the text (the climb and altitude solver bounds, the discharge steps, the provenance base uncertainty, the ESC's series
+    resistance on the rotor unit). A fresh catalogue keeps the rotor cache of the other tests apart."""
     monkeypatch.setattr(performance_mod, "CLIMB_SOLVER_CAP_MS", 55.0)
     monkeypatch.setattr(atmosphere_mod, "ALTITUDE_SOLVER_CAP_M", 9000.0)
     monkeypatch.setitem(provenance_mod._BASE_UNCERTAINTY, PublisherClass.MANUFACTURER, 0.09)
@@ -825,7 +896,7 @@ def test_the_constants_a_computation_names_follow_the_engine(monkeypatch, tmp_pa
         return discharge(ac, policy, power_fn, reserve_frac, steps, cargo_until_m)
 
     monkeypatch.setattr(performance_mod, "_discharge", longer)
-    cat = Catalogue.load_dir(_fixture_dir(tmp_path / "cat", _off_table))
+    cat = Catalogue.load_dir(_fixture_dir(tmp_path / "cat", _off_voltage))
     req = _req(PROFILES[0])
     build = Engine(cat, default_policy).build(req)
     assert isinstance(build, Build)
@@ -843,19 +914,59 @@ def test_the_constants_a_computation_names_follow_the_engine(monkeypatch, tmp_pa
     assert b["not_reproduced"] == [] and b["unexplained"] == []
     cand, _rebuilt, eff = ev.reevaluate_selection(cat, default_policy, req, build.selection, build.run.seed)
     ctx = ev._context(cat, default_policy, req, cand, eff, build.parts)
-    cand.asm.aircraft.rotor.motor.esc_efficiency = 0.95
+    cand.asm.aircraft.rotor.motor.esc_r_ohm = 0.02
     rotor, _keys = ev.rotor_path(ctx, hover_state(cand.asm.aircraft, ctx.rho).thrust_per_rotor_n)
-    assert rotor["path"] == "model" and rotor["motor"] == "DC model from KV, Rm and Io, ESC efficiency 0.95 (physics/motor.py MotorModel.esc_efficiency)"
+    assert rotor["path"] == "model" and rotor["motor"].startswith("DC model from KV, Rm and Io behind the ESC's series resistance of 0.02 ohm (esc)")
+    assert rotor["esc"]["value"] == 0.02 and rotor["esc"]["formula_equal"] is False  # the rotor unit's value, which assembly no longer gives
+    assembly._ROTOR_CACHE.clear()
+
+
+def test_an_upper_estimate_of_the_full_throttle_rpm_is_written_out_and_checked(monkeypatch, tmp_path, default_policy):
+    """The 3-inch build with its propeller's coefficients taken out (so no coefficient model) on its matched 14.8 V table: the table's
+    top point, taken down to the sagging 4S pack, is part throttle, a lower bound, and the full-throttle rpm is an upper estimate, the
+    most the rotor turns at the loaded voltage while drawing at least the figure's current, with the figure's own resistance at the
+    ESC input (physics/rotor.py). The bundle writes that estimate out apart from the engine (evidence._upper_estimate) and it gives the
+    engine's rpm; changed in the engine (100 rpm more), the bundle lists the figure instead of passing it."""
+    def edit(c):
+        for k in ("ct0", "cp0"):
+            c["RF-PRP-S3025"].pop(k)
+            c["RF-PRP-S3025"]["provenance"].pop(k)
+
+    cat = Catalogue.load_dir(_fixture_dir(tmp_path / "cat", edit))
+    req = _req(PROFILES[0])
+    build = Engine(cat, default_policy).build(req)
+    assert isinstance(build, Build) and build.selection["roles"]["propeller"] == "RF-PRP-S3025"
+    b = _bundle(build, cat, default_policy, req, PROFILES[0])
+    perf = {f["figure"]: f for f in b["build"]["performance"]}
+    rpm, top = perf["tip_mach"]["computation"]["full_throttle_rpm"], perf["twr_derated"]["computation"]["full_throttle"]
+    assert (top["bound_by"], top["rpm_source"], rpm["from"]) == ("table", "upper_estimate", "upper_estimate")
+    assert top["loaded_voltage_v"] < top["figure"]["voltage_v"] == 14.8  # below the table's voltage: part throttle
+    t_g, i_a, n_fig, v_ref = (top["figure"][k] for k in ("thrust_g", "current_a", "rpm", "voltage_v"))
+    kv, v, k = cat.get("RF-MOT-S1404").kv, top["loaded_voltage_v"], min(1.0, air_density(req.altitude_m, req.temperature_c) / TABLE_RHO)
+    r_own = (v_ref - n_fig / kv) / i_a
+    assert rpm["formula_value"] == pytest.approx(kv * (v - i_a * k * (v / v_ref) ** 2 * r_own), rel=1e-12) and rpm["formula_equal"] is True
+    assert rpm["rpm"] > n_fig * v / v_ref and rpm["how"].startswith("An estimate from above, the smallest of the figures that are lower bounds here (no "
+                                                                    "coefficient model gives the rpm)")
+    assert b["not_reproduced"] == [] and b["unexplained"] == []
+    real = RotorUnit._rpm_ceiling
+    monkeypatch.setattr(RotorUnit, "_rpm_ceiling", lambda self, v_in, i_min, own, words=True: (real(self, v_in, i_min, own, words)[0] + 100.0, "a changed ceiling"))
+    performance_mod._FT_CACHE.clear()  # the engine changed in place: its cached full-throttle points are not the changed engine's
+    drifted = _bundle(build, cat, default_policy, req, PROFILES[0])
+    rpm2 = next(f for f in drifted["build"]["performance"] if f["figure"] == "tip_mach")["computation"]["full_throttle_rpm"]
+    assert rpm2["formula_equal"] is False and rpm2["rpm"] == pytest.approx(rpm["rpm"] + 100.0, rel=1e-12) and rpm2["formula_value"] == rpm["formula_value"]
+    assert any(u["path"].endswith(".computation.full_throttle_rpm") for u in drifted["not_reproduced"])
     assembly._ROTOR_CACHE.clear()
 
 
 def test_a_formula_the_engine_no_longer_runs_is_listed_as_not_reproduced(monkeypatch, tmp_path, default_policy):
-    """The 1404 motor without Rm and Io on a propeller without coefficients and no matched table: the full-throttle rpm is the
-    loaded-droop fallback, stated with the engine's own factor and checked against the engine's rpm. When the engine's fallback
-    changes into something that formula does not describe, the bundle lists it instead of passing it."""
+    """The 1404 motor without Rm and Io on a propeller without coefficients, its tables stating no rpm: the full-throttle thrust is the
+    matched table's top point, and with no rpm with it, no thrust coefficient and no rpm in the table, the full-throttle rpm is the
+    loaded-droop fallback at the loaded voltage, stated with the engine's own factor and checked against the engine's rpm. When the
+    engine's fallback changes into something that formula does not describe, the bundle lists it instead of passing it."""
     def edit(c):
         for t in c["RF-MOT-S1404"]["thrust_tables"]:
-            t["prop_blades"] = 2
+            for q in t["points"]:
+                q["rpm"] = None
         for comp, keys in (("RF-MOT-S1404", ("rm_ohm", "io_a")), ("RF-PRP-S3025", ("ct0", "cp0"))):
             for k in keys:
                 c[comp].pop(k)
@@ -867,12 +978,14 @@ def test_a_formula_the_engine_no_longer_runs_is_listed_as_not_reproduced(monkeyp
     assert isinstance(build, Build) and build.selection["roles"]["motor"] == "RF-MOT-S1404"
     b = _bundle(build, cat, default_policy, req, PROFILES[0])
     rpm = next(f for f in b["build"]["performance"] if f["figure"] == "tip_mach")["computation"]["full_throttle_rpm"]
-    v, kv = build.performance.pack_v_nom, cat.get("RF-MOT-S1404").kv
-    assert rpm["from"] == "fallback" and rpm["how"].startswith(f"{MotorModel(kv=1.0).max_rpm_at_voltage(1.0, lambda r: 0.0):g} x KV x pack voltage: the loaded-droop fallback")
+    v, kv = rpm["loaded_voltage_v"], cat.get("RF-MOT-S1404").kv
+    assert rpm["thrust_from"] == "table" and v < build.performance.pack_v_nom  # the table's top point at the loaded pack
+    assert rpm["from"] == "fallback" and rpm["how"].startswith(f"{MotorModel(kv=1.0).max_rpm_at_voltage(1.0, lambda r: 0.0):g} x KV x the loaded voltage: the loaded-droop fallback")
     assert rpm["how"].startswith("0.9 x KV") and rpm["formula_equal"] is True and rpm["rpm"] == pytest.approx(0.9 * kv * v)
     assert b["not_reproduced"] == [] and b["unexplained"] == []
     real = MotorModel.max_rpm_at_voltage
     monkeypatch.setattr(MotorModel, "max_rpm_at_voltage", lambda self, v_pack, torque: real(self, v_pack, torque) - 1000.0)
+    performance_mod._FT_CACHE.clear()  # the engine changed in place: its cached full-throttle points are not the changed engine's
     drifted = _bundle(build, cat, default_policy, req, PROFILES[0])
     rpm = next(f for f in drifted["build"]["performance"] if f["figure"] == "tip_mach")["computation"]["full_throttle_rpm"]
     assert rpm["formula_equal"] is False and rpm["rpm"] == pytest.approx(0.9 * kv * v - 1000.0)
@@ -885,7 +998,9 @@ def test_a_formula_the_engine_no_longer_runs_is_listed_as_not_reproduced(monkeyp
 
 def test_the_confidence_inputs_and_the_motor_current_come_from_the_engine(six, cat, default_policy):
     """Each relative one-sigma the Monte Carlo sampled is the engine's own value for the selection, with where it came from; the
-    tables named for the motor's maximum current are those assembly.motor_max_current takes, and their highest current is the figure."""
+    motor's full-throttle current for the ratings is the engine's (physics/performance.py rating_current) on the build's own
+    propeller: on the 3-inch the matched 14.8 V table's top point (16 A, the published maximum, one figure) taken up to the 4S pack at
+    full charge, the larger of it and the coefficient model's own current there, each restated and checked."""
     req, build, b = six["01-3-inch-trainer"]
     cand, _rebuilt, _eff = ev.reevaluate_selection(cat, default_policy, req, build.selection, build.run.seed)
     rows = {r["input"]: r for r in b["build"]["confidence"]["inputs_uncertainty_from"]}
@@ -898,11 +1013,18 @@ def test_the_confidence_inputs_and_the_motor_current_come_from_the_engine(six, c
     assert rows["hardware_mass"]["policy"][0]["policy_key"] == "fallback_uncertainty" and rows["cd_a"]["from"].startswith("the drag-area estimate: a constant of assembly")
     assert rows["power"]["drag_area_estimate_uncertainty"] == pytest.approx(math.sqrt(rows["power"]["cruise_power_uncertainty"] ** 2 - rows["power"]["cruise_rotor_path_uncertainty"] ** 2))
     mmc = next(f for f in b["build"]["performance"] if f["figure"] == "motor_max_current_a")
-    motor, prop = cat.get("RF-MOT-S1404"), cat.get(build.selection["roles"]["propeller"])
-    assert mmc["value"] == assembly.motor_max_current(motor, prop, build.performance.pack_v_nom)
-    # the 3-inch tables are at 14.8 V and 11.1 V: only the first is at the 14.8 V pack, and its highest current is the figure
-    assert [t["field"] for t in mmc["computation"]["tables"]] == ["motor.thrust_tables[0]"] and motor.thrust_tables[1].voltage_v == pytest.approx(11.1)
-    assert max(p.current_a for p in motor.thrust_tables[0].points if p.current_a is not None) == mmc["value"]
+    ac = cand.asm.aircraft
+    rc = rating_current(ac.rotor, ac.pack, ac.rotors, air_density(req.altitude_m, req.temperature_c))
+    rating = mmc["computation"]["rating"]
+    assert mmc["value"] == rating["value"] == rc.current_a == build.performance.motor_max_current_a and rating["formula_equal"] is True
+    rows = {r["from"]: r for r in rating["candidates"]}
+    assert set(rows) == {"table", "model"} and rating["from"] == "table" and rows["table"]["table"]["field"] == "motor.thrust_tables[0]"
+    assert all(r["current_a"]["formula_equal"] is True for r in rows.values()) and rows["table"]["voltage"]["formula_equal"] is True
+    v = rows["table"]["voltage"]["value"]
+    assert rating["pack_full_charge_v"] == pytest.approx(16.8) and 14.8 < v < 16.8 and rows["table"]["measured"] == {**rows["table"]["measured"], "current_a": pytest.approx(16.0), "voltage_v": 14.8}
+    assert rows["table"]["current_a"]["value"] == pytest.approx(16.0 * (v / 14.8) ** 2, rel=1e-12)
+    assert rows["table"]["current_a"]["value"] > rows["model"]["current_a"]["value"]
+    assert all(x["formula_equal"] is True for x in (rows["model"]["model"][k] for k in ("current_a", "loaded_voltage", "motor_voltage", "thrust_g")))
 
 
 def test_each_confidence_figure_names_its_own_computation(six, monkeypatch, cat, default_policy):
@@ -923,7 +1045,8 @@ def test_each_confidence_figure_names_its_own_computation(six, monkeypatch, cat,
     assert len(set(texts)) == len(texts)
     assert conf["sigma_margin_by_check"]["computation"].startswith("Per check: (mean of the sampled value - the limit) / the standard deviation of the sampled value")
     assert conf["pass_fraction_by_check"]["computation"].startswith("Per check: the share of the samples whose sampled value meets that check's limit")
-    assert f"seed {build.run.seed} from the run id" in conf["score"]["computation"] and b["build"]["recomputed"]["confidence_equal"] is True
+    assert f"seed {build.run.seed}, the policy's monte_carlo_seed the run metadata records" in conf["score"]["computation"] and build.run.seed == default_policy.monte_carlo_seed
+    assert b["build"]["recomputed"]["confidence_equal"] is True
     explained_by = {p: k for p, _v, k in _kinds(b) if p.startswith("$.build.confidence.") and not p.startswith("$.build.confidence.policy")}
     assert explained_by and set(explained_by.values()) <= {"computation", "policy_key"}
     md = ev.to_markdown(b)
@@ -931,7 +1054,7 @@ def test_each_confidence_figure_names_its_own_computation(six, monkeypatch, cat,
     assert f"| {check} | {build.confidence.pass_fraction_by_check[check]:.6g} | {build.confidence.sigma_margin_by_check[check]:.6g} |" in md
     assert f"Pass fraction. {conf['pass_fraction_by_check']['computation']}." in md and f"Sigma margin. {conf['sigma_margin_by_check']['computation']}." in md
     real = ev.confidence_figures
-    monkeypatch.setattr(ev, "confidence_figures", lambda seed: {k: v for k, v in real(seed).items() if k != "score"})
+    monkeypatch.setattr(ev, "confidence_figures", lambda seed, policy_seed=None: {k: v for k, v in real(seed, policy_seed).items() if k != "score"})
     partial = _bundle(build, cat, default_policy, req, PROFILES[0])
     assert partial["build"]["confidence"]["score"]["note"].startswith("not described by the evidence table")
     assert {"path": "$.build.confidence.score.value", "value": build.confidence.score} in partial["unexplained"]
@@ -1092,7 +1215,7 @@ def test_a_part_without_a_mass_counts_none_and_the_bundle_says_the_build_is_not_
     assert isinstance(build, Build) and build.selection["avionics"]["receiver"] == "RF-RX-SELRS24"
     b = _bundle(build, cat, default_policy, req, PROFILES[0])
     zero = {z["name"]: z["fields"] for z in b["absent_as_zero"]}
-    assert zero == {"hover_power_w": ["receiver.power_w"], "cruise_power_w": ["receiver.power_w"]}
+    assert zero == {"hover_power_w": ["receiver.power_w"], "pack_full_throttle_current_a": ["receiver.power_w"], "cruise_power_w": ["receiver.power_w"]}
     hover = next(f for f in b["build"]["performance"] if f["figure"] == "hover_power_w")
     loads = {f["field"]: f for f in hover["fields"]}
     assert loads["receiver.power_w"]["in_place"] == ev.ZERO_POWER and loads["vtx.power_w"]["value"] == 10.0 and "source" in loads["vtx.power_w"]
@@ -1116,7 +1239,8 @@ def _hardware_formula(p: Policy, t: dict) -> float:
 def test_the_wiring_and_hardware_line_names_each_term_and_its_formula_gives_the_line(six, cat, default_policy):
     """On the six profiles the wiring and hardware line names its three policy values (and a frame specification's, whose mass its
     fraction multiplies) and the part fields of each term: the masses the fraction multiplies (the frame, the motors and the stack
-    or ESCs, or the powertrains) and the motor tables whose highest current is the motor's maximum current. Each term's figure is
+    or ESCs, or the powertrains) and the full-throttle current the ratings read (the motor_max_current_a figure's own block, its
+    candidates naming the tables measured on the build's propeller). Each term's figure is
     the mass table's own line for that part (the frame specification's policy mass for the hexa) and rotors x
     Performance.motor_max_current_a; the formula on those figures gives the line, and nothing counts as zero. A frame
     specification's line gives its policy formula the same way."""
@@ -1137,41 +1261,47 @@ def test_the_wiring_and_hardware_line_names_each_term_and_its_formula_gives_the_
                                                                   ["motor", "stack" if roles.get("stack") else "esc"])
         assert [f["field"] for f in line["fields"]] == [f"{r}.mass_g" for r in mass_roles], name
         assert all(f["value"] == cat.get(roles[r]).mass_g and f["source"]["url"] for f, r in zip(line["fields"], mass_roles)), name
-        tables = line["motor_current_tables"]
+        mmc = next(f for f in b["build"]["performance"] if f["figure"] == "motor_max_current_a")
+        assert line["rating_current"] == mmc["computation"]["rating"], name  # the same full-throttle current the ratings read
+        tables = [c["table"] for c in line["rating_current"]["candidates"] if "table" in c]
         motor_field = "powertrain.motor" if roles.get("powertrain") else "motor"
         assert tables and all(x["field"].startswith(f"{motor_field}.thrust_tables[") and x["source"]["url"] for x in tables), name
-        mmc = next(f for f in b["build"]["performance"] if f["figure"] == "motor_max_current_a")
-        assert tables == mmc["computation"]["tables"], name  # the same tables the motor's maximum current names
         if frame_spec is not None:
             assert frame_spec["formula_equal"] is True and frame_spec["formula_value"] == pytest.approx(build.selection["frame_spec"]["mass_g"], rel=1e-12), name
     _req_, build, b = six["01-3-inch-trainer"]
-    motor = cat.get("RF-MOT-S1404")
-    assert [x["field"] for x in _hardware(b)[1]["motor_current_tables"]] == ["motor.thrust_tables[0]"]
-    assert _hardware(b)[1]["terms"]["max_pack_current_a"] == 4 * max(p.current_a for p in motor.thrust_tables[0].points if p.current_a is not None)
+    line = _hardware(b)[1]
+    assert [c["table"]["field"] for c in line["rating_current"]["candidates"] if "table" in c] == ["motor.thrust_tables[0]"]
+    assert line["terms"]["max_pack_current_a"] == 4 * line["rating_current"]["value"] == 4 * build.performance.motor_max_current_a
 
 
 def _no_motor_current(c):
-    """The 1404 motor without max_current_a and with its tables moved off the 4S pack's 14.8 V (to 16.1 V and 10 V): no table gives
-    a current at the nominal voltage and the record states none, so assembly.motor_max_current gives none."""
+    """The 1404 motor with nothing that gives its full-throttle current: no max_current_a, no Rm and Io (so no coefficient model), and
+    its tables' points without current or power (a figure measured on the propeller that states no current), so
+    physics/performance.py rating_current gives none."""
     m = c["RF-MOT-S1404"]
-    m.pop("max_current_a")
-    m["provenance"].pop("max_current_a")
+    for k in ("max_current_a", "rm_ohm", "io_a"):
+        m.pop(k)
+        m["provenance"].pop(k)
     for t in m["thrust_tables"]:
-        t["voltage_v"] = 16.1 if t["voltage_v"] > 12 else 10.0
+        for q in t["points"]:
+            q["current_a"] = q["power_w"] = None
 
 
 def test_a_motor_current_no_record_or_table_states_counts_0_a_and_the_build_is_not_fully_sourced(tmp_path, default_policy, capsys):
-    """The 1404 motor with no maximum current at the 4S pack (no max_current_a, no table at 14.8 V) still builds profile 01: the
-    Motor current to ESC proof is UNVERIFIED and assembly.assemble adds no per-amp hardware mass (0.8 g/A x 4 x 16 A, about 51 g,
-    with the stated 16 A). The wiring and hardware line names the absent field with 0 A in its place, its 0 A term and its formula,
-    and lists the field under absent_as_zero; so do the confidence figures (the Monte Carlo's thermal check reads max_current_a).
-    The summary never says every number is sourced and the CLI exits 1."""
+    """The 1404 motor with nothing that gives its full-throttle current (no max_current_a, no coefficient model, no current with its
+    tables' points) still builds profile 01: the Motor current to ESC proof is UNVERIFIED, so is the Full-throttle thrust proof (the
+    published maximum states no current and nothing bounds one, so its thrust is taken at the unloaded pack, an estimate), and
+    assembly.assemble adds no per-amp hardware mass. The wiring and hardware line names the absent field with 0 A in its place, its 0 A
+    term and its formula, and lists the field under absent_as_zero; so do the confidence figures (the Monte Carlo's thermal check reads
+    max_current_a). The summary never says every number is sourced and the CLI exits 1."""
     d = _fixture_dir(tmp_path / "cat", _no_motor_current)
     cat = Catalogue.load_dir(d)
     req = _req(PROFILES[0])
     build = Engine(cat, default_policy).build(req)
     assert isinstance(build, Build) and build.selection["roles"]["motor"] == "RF-MOT-S1404" and build.performance.motor_max_current_a is None
     assert next(p for p in build.proofs if p.interface == "Motor current to ESC").state == ProofState.UNVERIFIED
+    thrust = next(p for p in build.proofs if p.interface == "Full-throttle thrust")
+    assert thrust.state == ProofState.UNVERIFIED and thrust.chosen.startswith("published maximum ") and "an estimate, not a lower bound" in thrust.margin
     b = _bundle(build, cat, default_policy, req, PROFILES[0])
     k, line = _hardware(b)
     roles = build.selection["roles"]
@@ -1179,11 +1309,12 @@ def test_a_motor_current_no_record_or_table_states_counts_0_a_and_the_build_is_n
     assert line["terms"] == {"frame_g": cat.get(roles["frame"]).mass_g, "motors_g": 4 * cat.get("RF-MOT-S1404").mass_g, "escs_g": cat.get(roles["stack"]).mass_g,
                              "max_pack_current_a": 0.0}
     assert line["mass_g"] == pytest.approx(default_policy.hardware_mass_fixed_g + default_policy.hardware_mass_fraction * parts_g, rel=1e-12)
-    assert line["formula_equal"] is True and "motor_current_tables" not in line and line["recomputed_equal"] is True
+    assert line["formula_equal"] is True and "rating_current" not in line and line["recomputed_equal"] is True
     assert {"field": "motor.max_current_a", "component_id": "RF-MOT-S1404", "absent": True, "note": ev.ABSENT_NOTE, "in_place": ev.ZERO_CURRENT} in line["fields"]
     assert line["absent_as_zero"] == ["motor.max_current_a"] and line["computation"].endswith("the record states no max_current_a, so assembly.assemble counts 0 A")
     mmc = next(f for f in b["build"]["performance"] if f["figure"] == "motor_max_current_a")
-    assert mmc["value"] is None and mmc["fields"][0]["in_place"] == ev.MOTOR_CURRENT_UNKNOWN
+    assert mmc["value"] is None and next(f for f in mmc["fields"] if f["field"] == "motor.max_current_a")["in_place"] == ev.MOTOR_CURRENT_UNKNOWN
+    assert mmc["computation"]["rating"]["candidates"] == [] and mmc["computation"]["rating"]["formula_value"] is None
     assert b["absent_as_zero"] == [{"path": f"$.build.mass_table[{k}]", "name": HARDWARE, "fields": ["motor.max_current_a"]},
                                    {"path": "$.build.confidence.score", "name": "score", "fields": ["motor.max_current_a"]},
                                    {"path": "$.build.confidence.pass_fraction_by_check", "name": "pass_fraction_by_check", "fields": ["motor.max_current_a"]},
@@ -1195,9 +1326,243 @@ def test_a_motor_current_no_record_or_table_states_counts_0_a_and_the_build_is_n
     assert "count as zero (motor.max_current_a)" in capsys.readouterr().out
 
 
+def test_with_no_full_throttle_current_the_leads_carry_the_escs_rating(tmp_path, default_policy):
+    """PHY-012 review round 3 (P4) on the same build (profile 01, the 1404 motor with nothing that gives its full-throttle current): no
+    lead is sized below the draw. The motor leads carry the stack's 35 A continuous rating per channel, the most its ESC is rated to
+    deliver to one motor, and the note says so (by its own table that motor draws 16 A at 14.8 V, 18.17 A at full charge on the 3-inch
+    golden's pack). The pack leads carry the larger of the hover current x connector_cont_margin and the pack's full-throttle current,
+    every motor at that rating and the continuous loads at the pack's voltage under that draw (Performance.pack_full_throttle_current_a),
+    / connector_peak_factor; the evidence bundle restates that current apart from the engine. The guide's soldering station reads the
+    wiring's pack-lead gauge. With the stack's record gone from the catalogue the motor leads read n/a, unverified."""
+    from rotorforge_engine.electrical import wire_awg_for_current
+    from rotorforge_engine.outputs.guide import tools_for
+    from rotorforge_engine.outputs.wiring import wiring
+
+    d = _fixture_dir(tmp_path / "cat", _no_motor_current)
+    cat = Catalogue.load_dir(d)
+    req = _req(PROFILES[0])
+    pol = default_policy
+    build = Engine(cat, pol).build(req)
+    assert isinstance(build, Build) and build.performance.motor_max_current_a is None
+    p = build.performance
+    stack = cat.get(build.selection["roles"]["stack"])
+    assert stack.esc.cont_current_a == 35.0 and p.rotors == 4
+    rows = wiring(build, req, pol, cat)
+    pack, motors = rows[0], next(w for w in rows if w.carries == "three phase")
+    assert motors.current_a == 35.0 and motors.gauge == f"{wire_awg_for_current(35.0, pol)} AWG"
+    assert motors.note.startswith(f"motor leads at the {stack.esc.name}'s 35 A continuous rating per channel, the most it is rated to deliver to one motor "
+                                  "(no full-throttle current on this propeller")
+    i_full = p.pack_full_throttle_current_a
+    assert i_full is not None and 4 * 35.0 < i_full < 4 * 35.0 * 1.01  # the motors at the ESC's rating and the continuous loads
+    assert pack.current_a == max(p.hover_current_a * pol.connector_cont_margin, i_full / pol.connector_peak_factor) == i_full / pol.connector_peak_factor
+    assert pack.gauge == f"{wire_awg_for_current(pack.current_a, pol)} AWG" and f"every motor at the {stack.esc.name}'s 35 A continuous rating per channel" in pack.note
+    b = _bundle(build, cat, pol, req, PROFILES[0])
+    entry = next(f for f in b["build"]["performance"] if f["figure"] == "pack_full_throttle_current_a")
+    pc = entry["computation"]["pack_current"]
+    assert (pc["from"].split(":")[0], pc["current_per_rotor_a"], pc["formula_equal"], pc["continuous_load_w"]["formula_equal"]) == ("esc_rating", 35.0, True, True)
+    assert pc["formula_value"] == pytest.approx(4 * 35.0 + pc["continuous_load_w"]["formula_value"] / pc["terminal_v"], rel=1e-12)
+    assert any(f["field"] == "stack.esc.cont_current_a" for f in entry["fields"]) and b["unexplained"] == []
+    assert tools_for(build, req, pol, cat)[0].endswith(f"(pack leads are {pack.gauge})")
+    del cat.components[stack.id]
+    bare = next(w for w in wiring(build, req, pol, cat) if w.carries == "three phase")
+    assert (bare.gauge, bare.current_a) == ("n/a", None)
+    assert bare.note == "motor leads unverified: no full-throttle current on this propeller and no ESC record to bound it; swap any two phases to reverse direction"
+
+
+def test_a_pack_limited_full_throttle_on_the_escs_rating_says_so(tmp_path, default_policy):
+    """The profile-01 build whose 1404 motor states no current: its pack's full-throttle current, 140.86 A, rests on the stack's 35 A
+    continuous rating per channel (nothing gives the motor's). On a pack stated at a 50 C burst (75 A, test-only) the Full-throttle
+    current proof warns that the pack limits full throttle and names that rating as what the current rests on."""
+    import dataclasses
+
+    from rotorforge_engine.assembly import assemble
+    from rotorforge_engine.compat import proofs as compat_proofs
+
+    cat = Catalogue.load_dir(_fixture_dir(tmp_path / "cat", _no_motor_current))
+    req = _req(PROFILES[0])
+    eng = Engine(cat, default_policy)
+    build = eng.build(req)
+    assert isinstance(build, Build) and round(build.performance.pack_full_throttle_current_a, 2) == 140.86
+    pol = eng.effective_policy(req)
+    rho = air_density(req.altitude_m, req.temperature_c)
+    asm = assemble(cat, eng._selection_from(dict(build.selection), {}), req, pol, rho)
+    assert asm.pack_current.source == "esc_rating"
+    weak = dataclasses.replace(asm, sel=dataclasses.replace(asm.sel, battery=asm.sel.battery.model_copy(update={"c_rating_burst": 50.0})))
+    proof = next(p for p in compat_proofs(weak, req, pol, rho) if p.interface == "Full-throttle current")
+    assert proof.state == ProofState.WARN and proof.chosen == "pack burst 75 A"
+    assert proof.requirement == ("motors can pull 141 A at full throttle (every motor at the ESC's continuous rating per channel: nothing gives the motor's "
+                                 "full-throttle current)")
+
+
+def test_the_bundle_names_the_seed_a_stored_build_drew(default_policy):
+    """The confidence's seed as the run records it: a build stored since policy version 12 drew the policy's monte_carlo_seed, which the
+    bundle names; one stored before (its seed drawn from its own request) is re-drawn from that seed and named so, its confidence still
+    reproduced."""
+    req = _req(PROFILES[0])
+    cat = synthetic_catalogue()
+    build = Engine(cat, default_policy).build(req)
+    assert build.run.seed == default_policy.monte_carlo_seed
+    now = _bundle(build, cat, default_policy, req)["build"]["confidence"]["score"]["computation"]
+    assert f"seed {build.run.seed}, the policy's monte_carlo_seed the run metadata records" in now
+    from rotorforge_engine.optimise import AvionicsPlan, evaluate
+
+    eng = Engine(cat, default_policy)
+    sel = eng._selection_from(dict(build.selection), {})
+    old_conf = evaluate(cat, eng.effective_policy(req), req, sel, AvionicsPlan(aircraft=dict(sel.avionics), ground_kit=dict(sel.ground_kit)), seed=1234567).confidence
+    stored = build.model_copy(update={"run": build.run.model_copy(update={"seed": 1234567}), "confidence": old_conf})
+    b = _bundle(stored, cat, default_policy, req)
+    words = b["build"]["confidence"]["score"]["computation"]
+    assert ("seed 1234567, the one the run metadata records: drawn from the request when the result was stored, before policy version 12 gave every "
+            "request the policy's monte_carlo_seed (7 here), so the samples are re-drawn from 1234567") in words
+    assert b["build"]["recomputed"]["confidence_equal"] is True
+
+
+def _s2306_at_90(only_14v8: bool = False, no_dc_model: bool = False):
+    """The S2306's points all stated at 90 % throttle (test-only), optionally with only its 14.8 V table and without Rm and Io."""
+    def edit(c):
+        m = c["RF-MOT-S2306"]
+        if only_14v8:
+            m["thrust_tables"] = [t for t in m["thrust_tables"] if abs(t["voltage_v"] - 22.2) > 1e-6]
+        for t in m["thrust_tables"]:
+            for q in t["points"]:
+                q["throttle_pct"] = 90.0
+        if no_dc_model:
+            for k in ("rm_ohm", "io_a"):
+                m.pop(k)
+                m["provenance"].pop(k)
+    return edit
+
+
+def test_points_measured_below_full_throttle_are_written_out_as_lower_bounds(tmp_path, default_policy):
+    """The bundle of a build whose full-throttle figures are stated below full throttle (PHY-012 review rounds 3 and 4).
+    (a) The S2306's points all at 90 %, the 5-inch cheapest request (4S 850 mAh): each figure, the matched 14.8 V table's top point and
+    the published maximum, is marked as measured below full throttle, a lower bound only; the rating, the motor's rated 36.0 A, and
+    the stand, the coefficient model's 1265.91 g, each restate their lower limits from those points apart from the engine; nothing is
+    unexplained or not reproduced. (b) Only the 14.8 V table, on 6S, the motor's Rm and Io left out (no coefficient model): the
+    published maximum, measured at 14.8 V below the 21.17 V loaded pack, gives the thrust as a lower bound and the rpm is the estimate
+    from above at part throttle, the most the motor turns at the loaded voltage, KV V = 37146.9 rpm (a part-throttle point's own
+    resistance at the ESC input is the switching, no rotor's), which the bundle writes out apart from the engine and finds equal. (c) As
+    (b) with a test-only rated 15 A: the point's lower limit, 18.54 A, holds the rating (source 'part_throttle', which the ESC proof
+    names), and the bundle restates it: the value is unverified (a lower limit, no upper estimate), so the ESC proof is unverified (an ESC
+    short of the limit with the headroom fails), the leads carry the larger of the limit and the ESC's 40 A rating (the motor draws
+    38.81 A unmodified, not the 18.54 A limit) and the stand line is unverified. (d) As (a) with the propeller record's ct0 x 0.7
+    (test-only): the model's stand falls under the published maximum's lower limit, 2000 g x (16.8 / 22.2)^2 = 1145.4 g, so the stand is
+    unverified (None, source 'part_throttle'), which the bundle restates."""
+    cat = Catalogue.load_dir(_fixture_dir(tmp_path / "a", _s2306_at_90()))
+    req = RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm", objective="cheap")
+    build = Engine(cat, default_policy).build(req)
+    assert isinstance(build, Build) and (build.selection["roles"]["motor"], build.selection["roles"]["battery"]) == ("RF-MOT-S2306", "RF-BAT-S4S850")
+    b = _bundle(build, cat, default_policy, req)
+    perf = {f["figure"]: f for f in b["build"]["performance"]}
+    figs = perf["twr_derated"]["computation"]["full_throttle"]["figures"]
+    assert [f["from"] for f in figs] == ["table", "published"]
+    assert all(f["standing"] == "a lower bound of the full-throttle thrust, current and rpm: measured below full throttle, never one operating point" for f in figs)
+    rating = perf["motor_max_current_a"]["computation"]["rating"]
+    assert (rating["value"], rating["from"], rating["formula_equal"]) == (36.0, "motor_rating", True)
+    assert {x["from"] for x in rating["minimums"]} == {"table", "published"} and all(x["current_a"]["formula_equal"] and x["voltage"]["formula_equal"] for x in rating["minimums"])
+    stand = perf["stand_thrust_g"]["computation"]["stand"]
+    assert (round(stand["value"], 2), stand["from"], stand["formula_equal"]) == (1265.91, "model", True)
+    assert round(max(x["thrust_g"]["formula_value"] for x in stand["minimums"]), 1) == 1145.4 and all(x["thrust_g"]["formula_equal"] for x in stand["minimums"])
+    assert b["unexplained"] == [] and b["not_reproduced"] == []
+    cat = Catalogue.load_dir(_fixture_dir(tmp_path / "b", _s2306_at_90(only_14v8=True, no_dc_model=True)))
+    req = RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm", objective="cheap", cells=6)
+    build = Engine(cat, default_policy).build(req)
+    assert isinstance(build, Build) and build.selection["roles"]["battery"] == "RF-BAT-S6S1300"
+    b = _bundle(build, cat, default_policy, req)
+    perf = {f["figure"]: f for f in b["build"]["performance"]}
+    ft = perf["twr_derated"]["computation"]["full_throttle"]
+    rpm = perf["tip_mach"]["computation"]["full_throttle_rpm"]
+    assert [f["from"] for f in ft["figures"]] == ["published"] and ft["figures"][0]["standing"].endswith("measured below full throttle, never one operating point")
+    kv, v = cat.get("RF-MOT-S2306").kv, ft["loaded_voltage_v"]
+    assert (rpm["from"], rpm["rpm_figure"], rpm["formula_equal"]) == ("upper_estimate", "published", True) and v > 14.8
+    assert rpm["rpm"] == pytest.approx(kv * v, rel=1e-12) and round(rpm["rpm"], 1) == 37146.9
+    assert b["unexplained"] == [] and b["not_reproduced"] == []
+
+    def rated_15(c):  # (c) as (b) with a test-only rated 15 A: the point's lower limit, 18.54 A, holds the rating
+        _s2306_at_90(only_14v8=True, no_dc_model=True)(c)
+        c["RF-MOT-S2306"]["max_current_a"] = 15.0
+
+    cat = Catalogue.load_dir(_fixture_dir(tmp_path / "c", rated_15))
+    build = Engine(cat, default_policy).build(req)
+    assert isinstance(build, Build) and round(build.performance.motor_max_current_a, 2) == 18.54
+    b = _bundle(build, cat, default_policy, req)
+    rating = next(f for f in b["build"]["performance"] if f["figure"] == "motor_max_current_a")["computation"]["rating"]
+    assert (rating["from"], rating["formula_equal"], rating["formula_value"]) == ("part_throttle", True, build.performance.motor_max_current_a)
+    assert rating["minimums"][0]["current_a"]["formula_value"] == build.performance.motor_max_current_a > 15.0
+    esc = next(p for p in build.proofs if p.interface == "Motor current to ESC")
+    assert esc.requirement.startswith("at least 18.5 A per motor, a point measured below full throttle on this propeller")
+    assert esc.state == ProofState.UNVERIFIED and esc.margin.endswith("a lower limit only: no figure gives an upper estimate of the motor's full-throttle current")
+    assert build.performance.motor_max_current_source == "part_throttle" and "unverified: held at 18.54 A" in next(
+        n for n in build.performance.notes if n.startswith("full-throttle current for the ratings"))
+    from rotorforge_engine.outputs.wiring import wiring
+    from rotorforge_engine.outputs.workshop import inputs_from_builds, rule_propulsion_test
+
+    esc_rec = cat.get(build.selection["roles"]["esc"])
+    phase = next(w for w in wiring(build, req, default_policy, cat) if w.carries == "three phase")
+    assert phase.current_a == max(18.543242503988584, esc_rec.cont_current_a) == esc_rec.cont_current_a == 40.0  # the motor draws 38.81 A unmodified
+    assert f"the larger of the 19 A lower limit a point measured below full throttle sets and the {esc_rec.name}'s 40 A continuous rating" in phase.note
+    pack = next(f for f in b["build"]["performance"] if f["figure"] == "pack_full_throttle_current_a")["computation"]["pack_current"]
+    assert (pack["current_per_rotor_a"], pack["formula_equal"], pack["from"].split(":")[0]) == (40.0, True, "part_throttle")
+    import dataclasses
+
+    from rotorforge_engine.assembly import assemble
+    from rotorforge_engine.compat import proofs as compat_proofs
+
+    eng, rho = Engine(cat, default_policy), air_density(req.altitude_m, req.temperature_c)
+    pol = eng.effective_policy(req)
+    asm = assemble(cat, eng._selection_from(dict(build.selection), {}), req, pol, rho)
+    weak = dataclasses.replace(asm, sel=dataclasses.replace(asm.sel, battery=asm.sel.battery.model_copy(update={"c_rating_burst": 50.0})))
+    limited = next(p for p in compat_proofs(weak, req, pol, rho) if p.interface == "Full-throttle current")  # a 50 C burst (test-only)
+    assert (limited.state, limited.chosen) == (ProofState.WARN, "pack burst 65 A") and limited.requirement == (
+        f"motors can pull {asm.pack_current.current_a:.0f} A at full throttle (every motor at the larger of the 18.54 A lower limit a point measured "
+        f"below full throttle sets and the {esc_rec.name}'s 40 A continuous rating per channel: nothing gives an upper estimate of the motor's "
+        "full-throttle current)")
+    unsourced = build.model_copy(update={"performance": build.performance.model_copy(update={"motor_max_current_source": None})})  # stored without it
+    assert next(w for w in wiring(unsourced, req, default_policy, cat) if w.carries == "three phase").current_a == 40.0  # read again from the selection
+    stand_line = next(x for x in rule_propulsion_test(inputs_from_builds([(build, req)], default_policy, cat), default_policy, cat) if x.subtype == "thrust_stand")
+    assert build.performance.stand_thrust_g is None and stand_line.component_id is None and "unverified" in stand_line.spec
+
+    def stage_esc(c):  # (c') as (c) with the 40 A ESC stated at 20 A (test-only): short of the lower limit with the headroom, so it fails
+        rated_15(c)
+        c["RF-ESC-S40"]["cont_current_a"] = 20.0
+        c["RF-ESC-S40"]["burst_current_a"] = 25.0
+
+    cat2 = Catalogue.load_dir(_fixture_dir(tmp_path / "c2", stage_esc))
+    from rotorforge_engine.optimise import AvionicsPlan, evaluate
+    eng2 = Engine(cat2, default_policy)
+    sel2 = eng2._selection_from(dict(build.selection), {})
+    cand2 = evaluate(cat2, eng2.effective_policy(req), req, sel2, AvionicsPlan(aircraft=dict(sel2.avionics), ground_kit=dict(sel2.ground_kit)))
+    short = next(p for p in cand2.proofs if p.interface == "Motor current to ESC")
+    assert (short.state, short.margin) == (ProofState.FAIL, "ESC is 3.2 A short of the policy headroom")  # 18.54 A x 1.25 = 23.2 A against 20 A
+    assert b["unexplained"] == [] and b["not_reproduced"] == []
+
+    def weak_prop(c):  # (d) as (a) with the propeller record's ct0 x 0.7: the model's stand falls under the published maximum's limit
+        _s2306_at_90()(c)
+        c["RF-PRP-S5146"]["ct0"] = c["RF-PRP-S5146"]["ct0"] * 0.7
+
+    cat = Catalogue.load_dir(_fixture_dir(tmp_path / "d", weak_prop))
+    req = RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm", objective="cheap")
+    build = Engine(cat, default_policy).build(req)
+    assert isinstance(build, Build) and build.selection["roles"]["battery"] == "RF-BAT-S4S850"
+    b = _bundle(build, cat, default_policy, req)
+    stand = next(f for f in b["build"]["performance"] if f["figure"] == "stand_thrust_g")["computation"]["stand"]
+    assert (stand["from"], stand["formula_equal"], stand["value"], stand["formula_value"]) == ("part_throttle", True, None, None)  # unverified
+    model = next(x for x in stand["candidates"] if x["from"] == "model")
+    low = max(x["thrust_g"]["formula_value"] for x in stand["minimums"])
+    assert [x["from"] for x in stand["candidates"]] == ["model"] and model["model"]["thrust_g"]["formula_value"] < low and round(low, 1) == 1145.4
+    assert build.performance.stand_thrust_g is None and stand["note"].startswith("thrust on the stand unverified: at least 1145 g")
+    assert any(n.startswith("thrust on the stand unverified: at least 1145 g") for n in build.performance.notes)  # the build's note says why
+    stand_line = next(x for x in rule_propulsion_test(inputs_from_builds([(build, req)], default_policy, cat), default_policy, cat) if x.subtype == "thrust_stand")
+    assert stand_line.component_id is None and stand_line.spec.endswith("carries no thrust on the stand (no upper estimate of it: no figure measured at "
+                                                                        "full throttle on the propeller and no coefficient model, or a point measured "
+                                                                        "below full throttle above them)")
+    assert b["unexplained"] == [] and b["not_reproduced"] == []
+
+
 def test_a_motor_without_max_current_a_passes_the_monte_carlo_thermal_check_in_every_sample_and_is_listed(six, tmp_path, default_policy, capsys):
-    """The 1404 motor without max_current_a keeps its tables: the wiring and hardware line takes the 14.8 V table's current and
-    counts nothing as zero, but search.evaluate gives the Monte Carlo a hover current fraction of 0, so its motor_thermal check
+    """The 1404 motor without max_current_a keeps its tables: the wiring and hardware line takes the full-throttle current the ratings
+    read (the 14.8 V table's top point and the coefficient model) and counts nothing as zero, but search.evaluate gives the Monte Carlo a
+    hover current fraction of 0, so its motor_thermal check
     passes in every sample (pass fraction 1, sigma margin written as 99). The score and the per-check figures name the absent field
     with that in its place and list it under absent_as_zero; the summary never says every number is sourced and the CLI exits 1.
     With the stated 16 A (profile 01 of the six) no confidence figure lists anything."""
@@ -1213,7 +1578,8 @@ def test_a_motor_without_max_current_a_passes_the_monte_carlo_thermal_check_in_e
     assert build.confidence.pass_fraction_by_check["motor_thermal"] == 1.0 and build.confidence.sigma_margin_by_check["motor_thermal"] == 99.0
     b = _bundle(build, cat, default_policy, req, PROFILES[0])
     _k, line = _hardware(b)
-    assert [x["field"] for x in line["motor_current_tables"]] == ["motor.thrust_tables[0]"] and "absent_as_zero" not in line and line["formula_equal"] is True
+    assert [c["table"]["field"] for c in line["rating_current"]["candidates"] if "table" in c] == ["motor.thrust_tables[0]"]
+    assert "absent_as_zero" not in line and line["formula_equal"] is True
     ref = {"field": "motor.max_current_a", "component_id": "RF-MOT-S1404", "absent": True, "note": ev.ABSENT_NOTE, "in_place": ev.ZERO_FRACTION}
     conf = b["build"]["confidence"]
     for key in ("score", "pass_fraction_by_check", "sigma_margin_by_check"):
@@ -1502,14 +1868,14 @@ def test_the_size_class_labels_are_read_in_their_own_words_when_the_report_is_no
 
 def test_the_propulsion_report_gives_the_build_its_class_by_the_producers_bins(six, reports_dir, default_policy, tmp_path):
     """The propulsion residual report of physics/validation.py (the PHY-002 manufacturer tables and the SCR-038 bench join, saved from
-    their inputs): its classes are DIAMETER_CLASSES and every table lies in its own class; the 5.1 in build falls in '4 to 6 in'
-    with its 24 bench tables, the 7 in builds in '6 to 8 in' whose 7 tables are all 6 in, the 23 in hexa in '10 in and over' with the
+    their inputs): its classes are DIAMETER_CLASSES and every table lies in its own class; the 5.1 in builds fall in '4 to 6 in'
+    with its 24 bench tables, the 7 in build in '6 to 8 in' whose 7 tables are all 6 in, the 28 in hexas in '10 in and over' with the
     19 manufacturer tables of 24.5 to 30.5 in; the 3 in class holds no table, so the report does not apply to the
     3 in build. The report ran on the build's figure-of-merit tables and fallback efficiency."""
     rep = json.loads((reports_dir / PROPULSION).read_text())
     want = {"01-3-inch-trainer": ("under 4 in", None), "02-5-inch-trainer-cheapest": ("4 to 6 in", 24), "03-7-inch-long-range-10-km": ("6 to 8 in", 7),
             "04-fibre-human-pilot-3-kg-10-km": ("10 in and over", 19), "05-fibre-ai-ground-station-3-kg-10-km": ("10 in and over", 19),
-            "06-autonomous-no-payload-1-km-15-min": ("6 to 8 in", 7)}
+            "06-autonomous-no-payload-1-km-15-min": ("4 to 6 in", 24)}
     for name, (_req_, build, b) in six.items():
         v = next(x for x in b["cross_checks"]["validation"] if x["report"]["path"].endswith(PROPULSION))
         cls, tables = want[name]
@@ -1748,13 +2114,22 @@ def test_the_ecalc_motor_match_checks_kv_stator_mark_and_series(cat):
 
 def test_the_saved_simulator_report_joins_the_build_it_flew(cat, default_policy):
     """The report joins the build it flew (the saved Build), and the evidence mirror of the harness's frame-model derivation equals
-    the harness's own on that build and on the engine's build of profile 04 today. Today's build has the same parts, but the engine
-    now gives it another hover current (the table's density counted once), so its frame model differs in refCurrent alone and the
-    report, flown on the older figure, does not join it: the bundle names the key."""
+    the harness's own on that build and on the engine's build of profile 04 today. Today's build is another aircraft: the ESC check
+    reads the full-throttle current at full charge on the build's own propeller (PHY-012), the SX6 powertrain the report flew draws
+    more than its integrated 60 A ESC carries with the policy headroom, and the search takes the 28 in S8012-100 with a separate 80 A
+    HV ESC on the same 12S 22000 mAh pack (a near tie with the 10000 mAh pair and 60 A ESCs, ranked by the requirement margins,
+    ENG-145), where the report flew the 23 in SX6; its frame model differs in mass, diagonal_size, disc_area, refCurrent and
+    hoverThrOut and the report does not join it: the bundle names the keys."""
     build = Build.model_validate(json.loads(SITL_BUILD.read_text()))
     req = _req(PROFILES[3])
     fresh = Engine(cat, default_policy).build(req)
-    assert isinstance(fresh, Build) and fresh.selection == build.selection
+    assert isinstance(fresh, Build) and build.selection["roles"]["battery"] == "RF-BAT-S12S22000" and build.selection.get("packs_parallel", 1) == 1
+    assert (fresh.selection["roles"]["battery"], fresh.selection["packs_parallel"]) == ("RF-BAT-S12S22000", 1)
+    assert build.selection["roles"]["powertrain"] == "RF-PWT-SX6" and "powertrain" not in fresh.selection["roles"]
+    assert (fresh.selection["roles"]["motor"], fresh.selection["roles"]["esc"], fresh.selection["roles"]["propeller"]) == ("RF-MOT-S8012-100", "RF-ESC-S80HV", "RF-PRP-S2892")
+    cand, _rebuilt, _eff = ev.reevaluate_selection(cat, default_policy, req, build.selection, build.run.seed)
+    esc = next(p for p in cand.proofs if p.interface == "Motor current to ESC")
+    assert esc.state == ProofState.FAIL and cand.asm.motor_max_current_a * (1.0 + default_policy.esc_headroom) > 60.0  # the flown selection, evaluated today
     for flown in (build, fresh):
         fj = frame_json_from_build(flown, ardupilot_params(flown, req))
         assert ev.sitl_frame_values(flown) == {k: fj.values[k] for k in ev.SITL_FRAME}  # the evidence mirror equals the harness's own derivation
@@ -1770,18 +2145,22 @@ def test_the_saved_simulator_report_joins_the_build_it_flew(cat, default_policy)
     # the saved build's own figures are not what the engine gives today: the bundle lists them, never passes them
     assert any(u["name"] == "hover_power_w" for u in b["not_reproduced"])
     moved = {k for k, v in ev.sitl_frame_values(fresh).items() if v != ev.sitl_frame_values(build)[k]}
-    assert moved == {"refCurrent"}
+    assert moved == {"mass", "diagonal_size", "disc_area", "refCurrent", "hoverThrOut"}
     today = ev.simulator_cross_check(fresh, ev.load_json_file(SITL_REPORT))
-    assert today["joined"] is False and today["reason"] == "the report's layout and frame model are not this build's: refCurrent differs"
+    assert today["joined"] is False and today["reason"] == ("the report's layout and frame model are not this build's: mass, diagonal_size, disc_area, refCurrent, "
+                                                            "hoverThrOut differ")
 
 
 def test_the_simulator_report_joins_only_the_aircraft_it_flew(six, tmp_path):
-    """None of the six builds of today is the aircraft the report flew: the two fibre hexas share its parts and differ in the hover
-    current alone, the 7-inch quad in every key and the layout. The layout decides alone, and one frame-model key decides alone."""
+    """None of the six builds of today is the aircraft the report flew: the two fibre hexas fly a 28 in motor and a separate ESC on the
+    12S 10000 mAh pack in parallel where it flew the 23 in SX6 powertrain on the 22000 mAh one (PHY-012) and differ in mass, size, disc
+    area, hover current and hover throttle, the autonomous quad in every key and the layout. The layout decides alone, and one
+    frame-model key decides alone."""
     joined = {name: b["cross_checks"]["simulator"]["joined"] for name, (_r, _b, b) in six.items()}
     assert joined == dict.fromkeys(joined, False) and len(joined) == 6
     for name in ("04-fibre-human-pilot-3-kg-10-km", "05-fibre-ai-ground-station-3-kg-10-km"):
-        assert six[name][2]["cross_checks"]["simulator"]["reason"] == "the report's layout and frame model are not this build's: refCurrent differs"
+        assert six[name][2]["cross_checks"]["simulator"]["reason"] == ("the report's layout and frame model are not this build's: mass, diagonal_size, disc_area, "
+                                                                       "refCurrent, hoverThrOut differ")
     other = six["06-autonomous-no-payload-1-km-15-min"][2]["cross_checks"]["simulator"]
     assert other["reason"].startswith("the report's layout and frame model are not this build's: mass, diagonal_size, num_motors, disc_area")
     assert other["reason"].endswith(", layout differ")
@@ -1949,10 +2328,10 @@ def test_malformed_saved_inputs_are_listed_never_fatal(tmp_path, six, cat, defau
 
 SIZE_CLASS = {"01-3-inch-trainer": "3-4 in", "02-5-inch-trainer-cheapest": "5-6 in", "03-7-inch-long-range-10-km": "7-9 in",
               "04-fibre-human-pilot-3-kg-10-km": "21 in and up", "05-fibre-ai-ground-station-3-kg-10-km": "21 in and up",
-              "06-autonomous-no-payload-1-km-15-min": "7-9 in"}  # the PHY-004 class each reference build's propeller (3, 5.1, 7, 23, 23, 7 in) falls in
+              "06-autonomous-no-payload-1-km-15-min": "5-6 in"}  # the PHY-004 class each reference build's propeller (3, 5.1, 7, 28, 28, 5.1 in) falls in
 DIAMETER_CLASS = {"01-3-inch-trainer": "under 4 in", "02-5-inch-trainer-cheapest": "4 to 6 in", "03-7-inch-long-range-10-km": "6 to 8 in",
                   "04-fibre-human-pilot-3-kg-10-km": "10 in and over", "05-fibre-ai-ground-station-3-kg-10-km": "10 in and over",
-                  "06-autonomous-no-payload-1-km-15-min": "6 to 8 in"}  # the UIUC sweep's and the propulsion report's class
+                  "06-autonomous-no-payload-1-km-15-min": "4 to 6 in"}  # the UIUC sweep's and the propulsion report's class
 
 
 @pytest.mark.parametrize("profile", PROFILES, ids=[p.stem for p in PROFILES])

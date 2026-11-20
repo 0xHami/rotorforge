@@ -35,15 +35,26 @@ def connector_for_current(current_a: float, policy: Policy) -> str:
     return "AS150 (parallel) / bus bar"
 
 
-def esc_check(motor_max_current_a: float, esc_cont_a: float, policy: Policy) -> ElectricalCheck:
-    need = motor_max_current_a * (1.0 + policy.esc_headroom)
+def esc_check(full_throttle_current_a: float, esc_cont_a: float, policy: Policy, source: str = "") -> ElectricalCheck:
+    """The ESC's continuous rating per channel against the motor's full-throttle current with the policy headroom. Assumes the
+    current is the one the ratings read (`performance.rating_current`: the build's own propeller at full charge, an upper estimate);
+    `source` 'motor_rating' names it as the motor's rated current, which a maker states, where no figure measured at full throttle on
+    the propeller gives the current (a rating, not a measured full-throttle current); 'part_throttle' as the lower limit a point measured
+    below full throttle sets, where that holds it."""
+    need = full_throttle_current_a * (1.0 + policy.esc_headroom)
     ok = esc_cont_a >= need
-    pct = (esc_cont_a / motor_max_current_a - 1.0) * 100.0 if motor_max_current_a > 0 else float("inf")
+    pct = (esc_cont_a / full_throttle_current_a - 1.0) * 100.0 if full_throttle_current_a > 0 else float("inf")
+    rated = (f"the motor's rated {full_throttle_current_a:.1f} A per motor (no figure measured at full throttle on this propeller states a "
+             "current)")
+    least = (f"at least {full_throttle_current_a:.1f} A per motor, a point measured below full throttle on this propeller (no figure gives the "
+             "full-throttle current)")
+    words = {"motor_rating": (rated, "the motor's rated current"), "part_throttle": (least, "that lower limit")}
+    what, above = words.get(source, (f"full throttle {full_throttle_current_a:.1f} A per motor at full charge", "the full-throttle current"))
     return ElectricalCheck(
         "Motor current to ESC", ok,
-        f"motor max {motor_max_current_a:.1f} A, policy headroom {policy.esc_headroom*100:.0f} % -> {need:.1f} A",
+        f"{what}, policy headroom {policy.esc_headroom*100:.0f} % -> {need:.1f} A",
         f"ESC {esc_cont_a:.0f} A continuous per channel",
-        f"{pct:.0f} % above the motor maximum" if ok else f"ESC is {need - esc_cont_a:.1f} A short of the policy headroom",
+        f"{pct:.0f} % above {above}" if ok else f"ESC is {need - esc_cont_a:.1f} A short of the policy headroom",
     )
 
 

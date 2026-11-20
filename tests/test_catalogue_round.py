@@ -97,6 +97,92 @@ def test_licence_audit_lists_private_use_and_paid_sources_and_public_view_exclud
     assert m.id not in pub.components and len(pub.components) == len(cat.components) - 1 and m.id not in pub.listings
 
 
+def test_a_policy_value_read_from_a_private_use_source_is_audited_and_left_out_of_the_public_view(tmp_path, capsys):
+    """esc_resistance_by_class is eCalc xcopterCalc's controller classes, read on the logged-in calculator on 2026-11-07 (PHY-012):
+    the policy carries its source machine-readable, as a catalogue record does (eCalc, a professional database, private use, a
+    membership, terms api_only, derivation read_calculator), in code and in the saved table. The policy's licence audit flags it as
+    the catalogue's flags a component, its paid sources list eCalc, and its public view leaves the classes out: a build there reads no
+    eCalc class, its ESC loss is none and its notes say why. The nightly report and the audit command list the policy's flags."""
+    from rotorforge_engine import Engine, Policy, RequirementSet
+    from rotorforge_engine.schema import Build
+
+    pol = Policy()
+    vs = pol.value_sources["esc_resistance_by_class"]
+    src = vs.source
+    assert (src.publisher, src.publisher_class, src.licence, src.cost, src.terms, src.url) == (
+        "eCalc", PublisherClass.PRO_DATABASE, Licence.PRIVATE_USE, CostClass.MEMBERSHIP, Terms.API_ONLY, "https://www.ecalc.ch/xcoptercalc.php")
+    assert (vs.derivation, vs.read_on, src.retrieved_at) == (Derivation.READ_CALCULATOR, date(2026, 11, 7), date(2026, 11, 7)) and src.is_paid
+    register = {r["host"]: r for r in json.loads((ROOT / "catalog_data" / "access_register.json").read_text())["hosts"]}["ecalc.ch"]
+    assert (register["licence"], register["cost"], register["terms"], register["publisher_class"]) == (src.licence.value, src.cost.value, src.terms.value,
+                                                                                                         src.publisher_class.value)
+    assert pol.licence_audit() == {"esc_resistance_by_class": [f"private_use:{src.id}", f"paid:{src.id}:membership"]}
+    assert [s.id for s in pol.paid_sources()] == [src.id]
+    saved = Policy.load(ROOT / "catalog_data" / "policy" / "default.json")
+    assert saved.value_sources == pol.value_sources and saved.licence_audit() == pol.licence_audit()
+    raw = json.loads((ROOT / "catalog_data" / "policy" / "default.json").read_text())["value_sources"]["esc_resistance_by_class"]
+    assert (raw["source"]["licence"], raw["derivation"], raw["read_on"]) == ("private_use", "read_calculator", "2026-11-07")
+    pub = pol.public_view()
+    assert pub.esc_resistance_by_class == [] and pub.value_sources == {} and pub.licence_audit() == {} and pub.paid_sources() == []
+    assert set(pub.diff(pol)) == {"esc_resistance_by_class", "value_sources"} and pub.hash() != pol.hash() and pol.esc_resistance_by_class
+    req = RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm")
+    private, public = Engine(synthetic_catalogue(), pol).build(req), Engine(synthetic_catalogue(), pub).build(req)
+    assert isinstance(private, Build) and isinstance(public, Build)
+    assert any("eCalc's class" in n for n in private.performance.notes) and not any("eCalc" in n for n in public.performance.notes)
+    assert any("the policy holds no ESC class table (policy esc_resistance_by_class is empty): no ESC series resistance in the coefficient model" in n
+               for n in public.performance.notes)
+    cat = synthetic_catalogue()
+    cat.save_dir(tmp_path / "cat")
+    rep = nightly_validation(tmp_path / "cat", today=date(2026, 11, 19), policy=pol)
+    assert rep["policy_licence_flags"] == pol.licence_audit() and rep["policy_paid_sources"] == [src.id]
+    assert "policy_licence_flags" not in nightly_validation(tmp_path / "cat", today=date(2026, 11, 19))
+    assert ingest_main(["audit", "--catalogue", str(tmp_path / "cat"), "--policy", str(ROOT / "catalog_data" / "policy" / "default.json")]) == 0
+    out = capsys.readouterr().out
+    assert f"policy esc_resistance_by_class: private_use:{src.id}, paid:{src.id}:membership" in out
+    assert "1 policy value(s) read from a third party would be left out of a public Rotorforge (Policy.public_view)" in out
+
+
+def test_without_an_esc_resistance_the_note_names_what_each_path_leaves_out():
+    """PHY-012 review round 3 (P9): a build with no ESC series resistance (the policy's public view, no class table, and no sourced
+    resistance on the ESC) says path by path what that leaves out. A matched thrust table and a measured full-throttle figure were
+    measured at the ESC input with the bench's ESC: on the table path the 5-inch cheapest trainer and the 2 kg autonomous build read
+    the same thrust-to-weight, hover power and range under the policy and its public view, and the note says the figures are
+    unaffected (an rpm the coefficient model gives, which leaves out the ESC's drop, reads high, and the note says so). On the
+    coefficient model the ESC's I^2 R loss at hover and its drop at full throttle are left out: those figures read
+    optimistic. The fallback efficiency counts motor and ESC together. The evidence bundle names the same source of the ESC term."""
+    from rotorforge_engine import Engine, Policy, RequirementSet
+    from rotorforge_engine.engine import esc_unmodelled_effect
+    from rotorforge_engine.outputs.evidence import evidence_bundle
+    from rotorforge_engine.schema import Build
+
+    pol = Policy()
+    pub = pol.public_view()
+    for kw in ({"control_system": "radio_fpv", "prop_size_in": 5, "wind": "calm", "objective": "cheap"},
+               {"control_system": "autonomous_onboard", "payload_kg": 2, "range_km": 12, "wind": "calm"}):
+        req = RequirementSet(**kw)
+        private, public = Engine(synthetic_catalogue(), pol).build(req), Engine(synthetic_catalogue(), pub).build(req)
+        assert isinstance(private, Build) and isinstance(public, Build), kw
+        a, b = private.performance, public.performance
+        assert (a.twr_published, a.twr_derated, a.hover_power_w, a.range_km) == (b.twr_published, b.twr_derated, b.hover_power_w, b.range_km), kw
+        said = [n for n in b.notes if n.startswith("no ESC series resistance modelled: ")]
+        rpm_from = next(n for n in b.notes if n.startswith("full-throttle thrust ")).rsplit("(", 1)[1].rstrip(")")
+        assert said == ["no ESC series resistance modelled: the hover power is the matched table's, measured with the bench's ESC, so it is unaffected; "
+                        "the full-throttle thrust is a figure measured at the ESC input with the bench's ESC, so it is unaffected"
+                        + ("; its rpm is the coefficient model's, which leaves out the ESC's drop, so it reads high" if rpm_from == "model" else "")], kw
+        assert rpm_from != "model" or b.tip_mach > a.tip_mach, kw  # the model's rpm without the ESC's drop: faster
+        assert not any(n.startswith("no ESC series resistance modelled") for n in a.notes) and "optimistic" not in " ".join(b.notes), kw
+        ev = evidence_bundle(public, synthetic_catalogue(), pub, req)
+        twr = next(f for f in ev["build"]["performance"] if f["figure"] == "twr_published")
+        assert twr["computation"]["full_throttle"]["esc"]["from"] == ("none: the ESC states no sourced resistance and the policy holds no ESC class table "
+                                                                       "(its public view leaves eCalc's classes out), so no ESC loss"), kw
+        assert ev["unexplained"] == [] and ev["not_reproduced"] == [], kw
+    assert esc_unmodelled_effect("model", "model", "model") == ("no ESC series resistance modelled: the hover power on the coefficient model leaves out the ESC's "
+                                                                "I^2 R loss, so it reads optimistic; the full-throttle thrust on the coefficient model leaves out "
+                                                                "the ESC's drop, so it and its rpm read optimistic")
+    assert esc_unmodelled_effect("fallback", "table", "model").startswith("no ESC series resistance modelled: the hover power on the fallback efficiency counts "
+                                                                          "motor and ESC together, so it is unaffected; the full-throttle thrust is a figure measured")
+    assert esc_unmodelled_effect("table", "table", "model").endswith("; its rpm is the coefficient model's, which leaves out the ESC's drop, so it reads high")
+
+
 def test_measured_thrust_stand_csv_imports_with_measured_uncertainty(tmp_path):
     csv_path = tmp_path / "run.csv"
     csv_path.write_text("throttle,thrust_g,current_a,voltage_v,rpm,temperature_c\n0.4,1200,4.1,25.0,2100,31\n0.6,2100,8.9,24.8,2700,34\n0.8,3000,14.2,24.5,3100,38\n1.0,3600,19.0,24.2,3300,41\n")

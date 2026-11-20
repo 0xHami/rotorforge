@@ -75,13 +75,13 @@
   ],
   "pitch_classes": "the pitch-ratio bands over the files that state a pitch, and 'no pitch stated' for the rest (their fallback is the diameter table alone)",
   "pitch_factor_fit": "prop_validation.fit_pitch_factor on the files that state a pitch, each file's ratio its fm_measured over fm_by_diameter. The factor table is read as the engine reads it (propeller.pitch_factor): rows at diameters, each linear in pitch ratio between its nodes and held at its ends, linear in diameter between rows and held beyond them. Candidate rows: the policy diameter table's nodes within the files' diameters; candidate nodes per row: pitch ratio 0.4, 0.6, 0.8, 1, 1.2, a node only where files of at least 2 brands give it weight (prop_validation.MIN_BRANDS: the fewest that let a leave-one-brand-out check reach it); the largest row's lowest node is 1, not fitted (the PHY-002 anchor). Node values: least squares on log(ratio / factor) over the files, by Gauss-Newton on the interpolated table itself, every node kept at zero or above. A fit is admissible when the files determine every node (its design has full rank) and every node, to two decimals, is above zero (the policy's rule for the table). Rows: every set of the candidates is fitted on every file and cross-validated, each brand's files predicted by the fit on the other brands' files; of the sets whose every fit is admissible, the one with the smallest mean of log(ratio / predicted)^2 is taken (selection: the admissible sets best first with their score, then the others with no score and the reason). nodes: each node's fitted value, the weight its files give it (files), its brand count and the range of the factor there over the leave-one-brand-out fits (brand_out). table: the values to two decimals, the policy's figure_of_merit_pitch_factor. out_of_sample: FM_measured / FM_predicted - 1 of every file predicted with its brand left out",
-  "rho": 1.225,
+  "rho": 1.2250122659906946,
   "density": "none of the errors depends on it",
   "statistics": "median, median absolute, p10 and p90 (linear interpolation), rounded to three decimals; per-file values to four; nothing tuned"
  },
  "policy": {
-  "version": 7,
-  "hash": "3c1e1bef45702851",
+  "version": 12,
+  "hash": "a372e1c65df5b85f",
   "figure_of_merit_by_diameter": [
    [
     3.0,

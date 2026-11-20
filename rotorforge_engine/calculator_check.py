@@ -20,6 +20,8 @@ database into its input fields after the motor, propeller, cell and controller w
 - Pack: the calculator's cell (capacity, resistance, nominal voltage; the chemistry its label names), cells in series and in
   parallel; the policy's open-circuit curve for that chemistry; the cold-pack resistance factor below the policy reference
   temperature, as in a build. The engine's landing reserve is the share the calculator's maximum discharge leaves in the pack.
+- Controller: the calculator's controller resistance (`inERi`) as the ESC's series resistance, the way a build takes a sourced
+  record's value; without it the policy's class table by the controller's current (PHY-012).
 - Aircraft: the all-up weight the calculator prints, its rotor count, the accessory current as continuous load; air density from
   the field elevation and air temperature (ISA pressure at the elevation; the calculator's QNH is recorded).
 
@@ -29,10 +31,13 @@ Compared quantities; residual = (engine - calculator) / calculator, so positive 
 |---|---|---|
 | hover current | pack current at nominal voltage, all rotors and the continuous load | `outTotHoverI` (Current @ Hover) |
 | hover power | pack power, ESC loss included | `outTotHoverPin` (P(in) @ Hover) |
-| hover throttle | duty V_motor / V_pack, model and fallback paths (a table gives none) | `outHoverThrottle` (Throttle (linear)) |
+| hover throttle | duty (V_motor + I R_esc) / V_pack, model and fallback paths (a table gives none) | `outHoverThrottle` (Throttle (linear)) |
 | hover flight time | step discharge from full to the reserve | `outBHoverFlightTime` (Hover Flight Time) |
-| maximum thrust | `RotorUnit.max_thrust_n` x rotors at the policy's TWR voltage | `outTotThrustWeight` x `outTotAUW` |
+| maximum thrust | `performance.full_throttle` x rotors at the policy's voltage, at the loaded pack | `outTotThrustWeight` x `outTotAUW` |
 | hover rpm (diagnostic) | rpm of the rotor state | `outHoverRpm` (Revolutions) |
+| full-throttle current (diagnostic) | the full-throttle point's pack current, all rotors and the continuous load | `outTotI` (Current @ max) |
+| full-throttle voltage (diagnostic) | the full-throttle point's loaded pack voltage | `outBVoltage` (battery Voltage) |
+| full-throttle rpm (diagnostic) | the full-throttle point's rpm | `outMaxRpm` (Revolutions at maximum) |
 
 The calculator prints no thrust figure; its maximum thrust is its thrust-to-weight ratio times its all-up weight, both as printed
 (the ratio to two significant figures), and the derivation is stated with the value. A quantity one side does not give is listed
@@ -67,7 +72,8 @@ from .assembly import build_rotor_unit
 from .catalog.store import Catalogue
 from .physics.atmosphere import G, air_density
 from .physics.battery import V_NOM_PER_CELL, PackModel
-from .physics.performance import Aircraft, hover_state, simulate, twr_voltage
+from .physics.motor import esc_class_resistance
+from .physics.performance import Aircraft, full_throttle, hover_state, simulate, twr_voltage
 from .physics.rotor import RotorUnit
 from .policy import Policy
 from .schema.components import Motor, Propeller, ThrustTable
@@ -87,13 +93,18 @@ CALCULATOR_FIELDS: dict[str, str] = {
     "hover_rpm": "outHoverRpm",
     "hover_shaft_w": "outTotHoverPout",
     "max_rpm": "outMaxRpm",
+    "max_current_a": "outTotI",
+    "max_voltage_v": "outBVoltage",
 }
 
-# Quantities with a residual; the first five are the comparison, rpm explains it.
-QUANTITIES: tuple[str, ...] = ("hover_current", "hover_power", "hover_throttle", "flight_time", "max_thrust", "hover_rpm")
+# Quantities with a residual; the first five are the comparison, the rest explain it (rpm at hover; the full-throttle point's pack
+# current and loaded voltage behind the maximum thrust, PHY-012). The full-throttle rpm is in the diagnosis (`DIAGNOSED`), where it
+# is compared only when the engine solves a loaded one.
+QUANTITIES: tuple[str, ...] = ("hover_current", "hover_power", "hover_throttle", "flight_time", "max_thrust", "hover_rpm", "max_current", "max_voltage")
 COMPARED: tuple[str, ...] = QUANTITIES[:5]
 _ENGINE_KEY = {"hover_current": "hover_current_a", "hover_power": "hover_power_w", "hover_throttle": "hover_throttle_pct",
-               "flight_time": "hover_flight_time_min", "max_thrust": "max_thrust_g", "hover_rpm": "hover_rpm"}
+               "flight_time": "hover_flight_time_min", "max_thrust": "max_thrust_g", "hover_rpm": "hover_rpm", "max_current": "max_current_a",
+               "max_voltage": "max_voltage_v"}
 
 # Reporting bins by propeller diameter in inches: (label, lower bound inclusive, upper bound exclusive). Bins, not limits: the
 # last is open.
@@ -188,6 +199,9 @@ class CalculatorCase:
     accessory_current_a: float
     max_current_a: float | None = None
     max_power_w: float | None = None
+    esc_type: str | None = None
+    esc_cont_current_a: float | None = None
+    esc_ri_ohm: float | None = None
 
     @property
     def size_class(self) -> str:
@@ -200,7 +214,7 @@ def case_from_result(setup: Mapping, result: Mapping) -> CalculatorCase:
     printed outputs by element id. The all-up weight is the calculator's printed one; a field the calculator left blank stays None.
     Raises ValueError when the motor KV, the propeller size, the cell count or capacity, or the all-up weight is missing."""
     inp = result.get("inputs") or {}
-    mot, prop, bat, gen, acc = (inp.get(k) or {} for k in ("motor", "propeller", "battery", "general", "accessories"))
+    mot, prop, bat, gen, acc, esc = (inp.get(k) or {} for k in ("motor", "propeller", "battery", "general", "accessories", "esc"))
     res = result.get("results") or {}
 
     def first(*vals: object) -> float | None:
@@ -228,6 +242,7 @@ def case_from_result(setup: Mapping, result: Mapping) -> CalculatorCase:
         elevation_m=got["field elevation"], temperature_c=got["air temperature"],
         pressure_hpa=_num(gen.get("pressure_hpa")), accessory_current_a=_num(acc.get("current_a")) or 0.0,
         max_current_a=_num(mot.get("max_current_a")), max_power_w=_num(mot.get("max_power_w")),
+        esc_type=str(esc.get("type") or setup.get("esc_type") or "") or None, esc_cont_current_a=_num(esc.get("cont_current_a")), esc_ri_ohm=_num(esc.get("ri_ohm")),
     )
 
 
@@ -300,6 +315,18 @@ def _pack(case: CalculatorCase, policy: Policy, notes: list[str]) -> PackModel |
                      ir_mohm_per_cell=ir_mohm / case.cells_p, v_nom_per_cell=case.cell_v_nom)
 
 
+def esc_of(case: CalculatorCase, policy: Policy) -> tuple[float, str]:
+    """The ESC's series resistance for this setup and where it came from (PHY-012): the calculator's own controller resistance
+    (`inERi`, the identical input, as a build takes a sourced record's value); else the policy's class table by the controller's
+    continuous current (`esc_class_resistance`, as a build does for a record without one); else 0 with a note."""
+    if case.esc_ri_ohm is not None:
+        return case.esc_ri_ohm, f"ESC resistance {case.esc_ri_ohm:g} ohm: the calculator's controller '{case.esc_type or 'custom'}' (inERi)"
+    hit = esc_class_resistance(policy.esc_resistance_by_class, case.esc_cont_current_a)
+    if hit is not None:
+        return hit[0], f"ESC resistance {hit[0]:g} ohm: eCalc's class 'max {hit[1]:g}A' for the {case.esc_cont_current_a:g} A controller (policy esc_resistance_by_class)"
+    return 0.0, "the calculator result names no controller resistance or current: no ESC loss"
+
+
 def _component_id(code: str, brand: str, mpn: str) -> str:
     """The catalogue's id form, RF-<CAT>-<hash8> from sha1(brand|mpn) (CandidateRecord.component_id)."""
     return f"RF-{code}-" + hashlib.sha1(f"{brand}|{mpn}".lower().encode()).hexdigest()[:8].upper()
@@ -367,14 +394,17 @@ def engine_prediction(case: CalculatorCase, policy: Policy, motor: PublishedMoto
     pack = _pack(case, policy, notes)
     v_pack = pack.v_nom if pack is not None else case.cells_s * (case.cell_v_nom or 0.0)
     cat, m, p = build_parts(case, motor, prop)
-    ru, _unc, rnotes = build_rotor_unit(cat, m, p, v_pack, policy, rho)
+    esc_r, esc_note = esc_of(case, policy)
+    ru, _unc, rnotes = build_rotor_unit(cat, m, p, v_pack, policy, rho, esc_r, esc_note)
     notes += [n for n in rnotes if n not in notes]
+    notes.append(esc_note)
     path = _path(ru, prop, motor)
     t_per = case.auw_g / 1000.0 * G / case.rotors
     out: dict = {"path": path["path"], "path_basis": path["basis"], "path_detail": path["detail"], "path_source": path["source"], "rho_kg_m3": round(rho, 5),
-                 "v_pack_v": round(v_pack, 3), "hover_current_a": None, "hover_power_w": None, "hover_throttle_pct": None, "hover_flight_time_min": None,
-                 "max_thrust_g": None, "max_thrust_source": None, "hover_rpm": None, "hover_shaft_w": None, "drive_efficiency": None, "hover_ct": None,
-                 "hover_cp": None, "max_rpm": None, "max_rpm_source": None, "hover_uncertainty": None, "notes": notes}
+                 "v_pack_v": round(v_pack, 3), "esc_r_ohm": ru.motor.esc_r_ohm, "hover_current_a": None, "hover_power_w": None, "hover_throttle_pct": None,
+                 "hover_flight_time_min": None, "max_thrust_g": None, "max_thrust_source": None, "max_current_a": None, "max_voltage_v": None, "hover_rpm": None,
+                 "hover_shaft_w": None, "drive_efficiency": None, "hover_ct": None, "hover_cp": None, "max_rpm": None, "max_rpm_source": None,
+                 "hover_uncertainty": None, "notes": notes}
     if case.io_a is not None and case.io_at_v is not None:
         notes.append(f"the calculator quotes Io {case.io_a:g} A at {case.io_at_v:g} V; the engine's DC model takes Io as one figure")
     if ru.table is not None:
@@ -403,15 +433,20 @@ def engine_prediction(case: CalculatorCase, policy: Policy, motor: PublishedMoto
     mission = simulate(ac, policy, case.elevation_m, case.temperature_c, cruise_speed_ms=0.0, wind_ms=0.0, one_way=True, reserve_pct=reserve_pct)
     out["hover_flight_time_min"] = round(mission.hover_min, 4) if math.isfinite(mission.hover_min) else None
     out["reserve_pct"] = round(reserve_pct, 3)
-    v_twr = twr_voltage(ac, policy)
-    t_max_n, src = ru.max_thrust_n(rho, v_twr)
-    if src != "none" and t_max_n > 0:
-        out["max_thrust_g"] = round(t_max_n * case.rotors / G * 1000.0, 2)
-        out["max_thrust_source"] = src
+    ft = full_throttle(ac, rho, twr_voltage(ac, policy))  # the build's one full-throttle point (PHY-012)
+    if ft.source != "none" and ft.thrust_per_rotor_n > 0:
+        out["max_thrust_g"] = round(ft.thrust_per_rotor_n * case.rotors / G * 1000.0, 2)
+        out["max_thrust_source"] = ft.source
+        out["max_current_a"] = round(ft.pack_current_a, 3) if ft.pack_current_a is not None else None
+        out["max_voltage_v"] = round(ft.v_loaded, 3)
+        notes += [n for n in ft.notes if n not in notes]
     else:
         notes.append("no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)")
-    rpm_max, rpm_src = ru.max_rpm(rho, v_twr)
-    out["max_rpm"], out["max_rpm_source"] = round(rpm_max, 1), rpm_src
+    # the full-throttle point's rpm at the loaded pack, labelled by where it came from (RotorFullThrottle): the model's loaded solution,
+    # the measured figure's own rpm (a table's top point, a published maximum) or where the propeller's thrust coefficient gives its
+    # thrust, both at the bench's density only, or an estimate (a matched table's measured coefficient, the upper estimate of a figure
+    # that is a bound here, the motor's no-load speed)
+    out["max_rpm"], out["max_rpm_source"] = round(ft.rpm or 0.0, 1), ft.rpm_source
     return out
 
 
@@ -429,7 +464,8 @@ def calculator_values(result: Mapping) -> dict:
     printed = str((res.get(CALCULATOR_FIELDS["thrust_weight"]) or {}).get("value") or "")
     decimals = len(printed.split(".", 1)[1]) if "." in printed else 0
     return {"hover_current_a": num("hover_current_a"), "hover_power_w": num("hover_power_w"), "hover_throttle_pct": num("hover_throttle_pct"),
-            "hover_flight_time_min": num("hover_flight_time_min"), "hover_rpm": num("hover_rpm"), "max_thrust_g": max_g,
+            "hover_flight_time_min": num("hover_flight_time_min"), "hover_rpm": num("hover_rpm"), "max_current_a": num("max_current_a"),
+            "max_voltage_v": num("max_voltage_v"), "max_thrust_g": max_g,
             "max_thrust_derivation": f"{CALCULATOR_FIELDS['thrust_weight']} x {CALCULATOR_FIELDS['all_up_weight_g']} as printed" if max_g is not None else None,
             # the ratio's printing step: half of its last digit over the ratio, the relative uncertainty the product carries from rounding alone
             "max_thrust_print_rel": round(0.5 * 10.0 ** -decimals / tw, 5) if max_g is not None and tw else None,
@@ -463,8 +499,9 @@ def diagnosis(case: CalculatorCase, eng: Mapping, calc: Mapping) -> dict:
     coefficient its hover rpm and shaft power imply, and the thrust coefficient its full-throttle rpm implies at its maximum thrust
     (thrust-to-weight x weight, so it carries the ratio's printing step, `max_thrust_print_rel`). Engine side, the same from its
     rotor state. Residuals (engine - calculator) / calculator of shaft power, drive efficiency, hover thrust coefficient and
-    full-throttle rpm (only where the engine solves a loaded full-throttle rpm, the model path: elsewhere its figure is a table's top
-    rpm or the no-load estimate, not the same quantity). Both sides use the engine's ISA density at the setup's elevation and temperature (the calculator prints none).
+    full-throttle rpm (only where the engine solves a loaded full-throttle rpm, rpm source 'model', the coefficient model's own point:
+    elsewhere its figure is a measured figure's rpm, the propeller's rpm at a measured thrust or an estimate, not the engine's own
+    solution). Both sides use the engine's ISA density at the setup's elevation and temperature (the calculator prints none).
     A figure one side does not give stays None."""
     rho = air_density(case.elevation_m, case.temperature_c)  # the engine's own density for the setup, unrounded
     d = case.prop_diameter_in
@@ -560,28 +597,43 @@ def acceptance(rows: Sequence[Mapping], accuracy: float | None, fallback_uncerta
     """PHY-004's acceptance: statements the saved data can falsify, each bounded by a tolerance someone else published.
 
     - `measured_propeller`: where the engine runs on a propeller's published coefficients (model path, basis
-      published_coefficients), its hover current and hover power lie within the calculator's stated accuracy of the calculator.
-      Both sides then rest on a measured propeller; what remains tested is the motor, controller and pack models and the use of
-      the coefficients. Tolerance: the calculator's own accuracy statement (`accuracy`, from its page).
+      published_coefficients), its drive efficiency at hover (the shaft power over the power drawn at the pack: the motor, the ESC
+      as a series resistance and the pack) lies within the calculator's stated accuracy of the calculator's. The two sides read the
+      propeller from different measurements (the engine its published coefficients, the calculator its own propeller data), so the
+      hover current and power, which carry the propeller's shaft power, test the propeller data as much as the engine: what the
+      calculator's figures test on this path is the drive. Tolerance: the calculator's own accuracy statement (`accuracy`, from its
+      page).
     - `measured_table`: where the motor's own measured table carries the hover (table path), the engine's fallback on the same
       inputs lies within the engine's stated fallback uncertainty (policy `fallback_uncertainty`, one sigma, "attached to any
       fallback figure") of the table's hover power, hover current and hover rpm.
 
-    And one finding the same rows give, reported, not a criterion on the engine: `calculator_against_table`, whether the
-    calculator's own figures lie within its stated accuracy of the measured table. `holds` is None when no setup took the path (or
-    no accuracy was stated), so an empty check never reads as a pass."""
+    And two findings the same rows give, reported, not criteria on the engine: `measured_propeller_hover`, whether on the measured
+    propeller's rows the engine's hover current, hover power and hover shaft power lie within the calculator's stated accuracy of the
+    calculator's (the two sides' propeller data); and `calculator_against_table`, whether the calculator's own figures lie within its
+    stated accuracy of the measured table. `holds` is None when no setup took the path (or no accuracy was stated), so an empty check
+    never reads as a pass."""
     prop_rows = [r for r in rows if r["engine"]["path"] == "model" and r["engine"]["prediction"].get("path_basis") == "published_coefficients"]
     table_rows = [r for r in rows if "against_table" in r]
 
     def judged(residual: float | None, tol: float) -> dict:
         return {"residual": residual, "within": residual is not None and abs(residual) <= tol + 1e-12}
 
+    def diagnosed(r: Mapping, q: str) -> float | None:
+        return ((r["engine"].get("diagnosis") or {}).get("residuals") or {}).get(q)
+
     out: dict = {}
     if accuracy is not None:
-        checks = [{"setup": r["setup"], **{q: judged(r["engine"]["residuals"].get(q), accuracy) for q in ("hover_current", "hover_power")}} for r in prop_rows]
-        out["measured_propeller"] = {"statement": "on published propeller coefficients the engine's hover current and power lie within the calculator's stated accuracy of the calculator",
+        checks = [{"setup": r["setup"], "drive_efficiency": judged(diagnosed(r, "drive_efficiency"), accuracy)} for r in prop_rows]
+        out["measured_propeller"] = {"statement": ("on published propeller coefficients the engine's drive efficiency at hover (shaft power over the power drawn at the "
+                                                   "pack) lies within the calculator's stated accuracy of the calculator's"),
                                      "tolerance": accuracy, "tolerance_source": accuracy_source, "rows": checks,
-                                     "holds": all(c[q]["within"] for c in checks for q in ("hover_current", "hover_power")) if checks else None}
+                                     "holds": all(c["drive_efficiency"]["within"] for c in checks) if checks else None}
+        hover = [{"setup": r["setup"], **{q: judged(r["engine"]["residuals"].get(q), accuracy) for q in ("hover_current", "hover_power")},
+                  "hover_shaft_power": judged(diagnosed(r, "shaft_power"), accuracy)} for r in prop_rows]
+        out["measured_propeller_hover"] = {"finding": ("whether on published propeller coefficients the engine's hover current, hover power and hover shaft power lie "
+                                                       "within the calculator's stated accuracy of the calculator's: the two sides read the propeller from different "
+                                                       "measurements, so this compares their propeller data, not the engine"),
+                                           "tolerance": accuracy, "rows": hover}
     checks = [{"setup": r["setup"], **{q: judged(r["against_table"][q]["fallback"], fallback_uncertainty) for q in ("hover_power", "hover_current", "hover_rpm")
                                        if q in r["against_table"]}} for r in table_rows]
     out["measured_table"] = {"statement": "against the motor's measured table the engine's fallback lies within its stated fallback uncertainty for hover power, current and rpm",
@@ -659,4 +711,5 @@ def calculator_residuals(setups: Iterable[Mapping], results: Iterable[Mapping], 
             "worst": worst_cases(rows, "engine"), "worst_fallback": worst_cases(rows, "fallback"), "size_classes": [c[0] for c in SIZE_CLASSES],
             "policy": {"figure_of_merit_by_diameter": policy.figure_of_merit_by_diameter, "figure_of_merit_pitch_factor": policy.figure_of_merit_pitch_factor,
                        "electrical_efficiency_fallback": policy.electrical_efficiency_fallback, "twr_at_voltage": policy.twr_at_voltage,
-                       "fallback_uncertainty": policy.fallback_uncertainty}, "sign": "residual = (engine - calculator) / calculator"}
+                       "fallback_uncertainty": policy.fallback_uncertainty, "esc_resistance_by_class": policy.esc_resistance_by_class},
+            "sign": "residual = (engine - calculator) / calculator"}

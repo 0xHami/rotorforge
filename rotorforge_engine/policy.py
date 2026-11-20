@@ -8,9 +8,42 @@ from __future__ import annotations
 
 import json
 import math
+from datetime import date
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from .schema.provenance import AccessRoute, CostClass, Derivation, Licence, PublisherClass, Source, Terms
+
+
+class ValueSource(BaseModel):
+    """Where a policy value read from a third party comes from, machine-readable as the catalogue's provenance is: the source record
+    (its id, URL, publisher and class, licence, cost and terms, as a catalogue Source carries them), how the value was read
+    (derivation) and when, and the files the reading is saved in. `Policy.licence_audit`, `Policy.paid_sources` and
+    `Policy.public_view` read it."""
+
+    source: Source
+    derivation: Derivation
+    read_on: date
+    note: str | None = None
+
+
+def _ecalc_classes_source() -> ValueSource:
+    """esc_resistance_by_class's source: eCalc xcopterCalc (ecalc.ch, the access register's row: professional database, private use, a
+    membership, terms api_only, read through the browser), its generic controller types read on the logged-in calculator on
+    2026-11-07."""
+    return ValueSource(
+        source=Source(id="src-ecalc-xcoptercalc-controller-classes", url="https://www.ecalc.ch/xcoptercalc.php", publisher="eCalc",
+                      publisher_class=PublisherClass.PRO_DATABASE, licence=Licence.PRIVATE_USE, retrieved_at=date(2026, 11, 7),
+                      title="xcopterCalc generic controller types 'max N A' and the resistance (inERi) the calculator fills in for each",
+                      note=("Private use granted, no copying to other websites or servers; commercial use needs a contract (ecalc.ch, read "
+                            "2026-10-08). A public Rotorforge ships Policy.public_view(), which leaves the classes out."),
+                      access=AccessRoute.BROWSER, cost=CostClass.MEMBERSHIP, cost_note="membership required for the full database; price on ecalc.ch",
+                      terms=Terms.API_ONLY),
+        derivation=Derivation.READ_CALCULATOR, read_on=date(2026, 11, 7),
+        note=("The saved calculations tests/fixtures/ecalc/*.json (inputs.esc) and the controller-type read "
+              "tests/fixtures/ecalc/controllers/ecalc_controller_classes_2026-11-07.json"),
+    )
 
 
 class Policy(BaseModel):
@@ -40,7 +73,8 @@ class Policy(BaseModel):
     max_duty_hover: float = Field(0.80, description="ESC duty (throttle) at hover must stay below this so full throttle keeps authority.")
 
     # --- electrical -----------------------------------------------------------------
-    esc_headroom: float = Field(0.25, description="ESC continuous rating must exceed the motor's max current at the chosen prop/voltage by this fraction.")
+    esc_headroom: float = Field(0.25, description=("ESC continuous rating must exceed the motor's full-throttle current on the chosen propeller by this "
+                                                   "fraction: the current at the pack's full charge, an upper estimate (physics rating_current, PHY-012)."))
     battery_c_margin: float = Field(1.25, description="Pack continuous discharge (C x Ah) must exceed max total current by this factor.")
     bec_headroom: float = Field(0.30, description="Regulated-rail loads must stay under the BEC rating by this fraction.")
     wire_current_density_a_per_mm2: float = Field(13.0, description="Wire sizing: continuous current density for short silicone-insulated airframe runs (10 A -> 18 AWG, 100 A -> 8 AWG).")
@@ -113,12 +147,50 @@ class Policy(BaseModel):
                     "(SCR-038), show no fall from pitch ratio 0.8 to 1.0 at 5 in, and there the fallback with the factor errs on the pessimistic side. The 7 in row "
                     "is 1.00 at pitch ratio 0.4 and below, so the 24 to 30 in values the manufacturer tables check (PHY-002, pitch ratio 0.32 to 0.33) stay as they are.",
     )
-    electrical_efficiency_fallback: float = Field(0.78, description="Motor + ESC efficiency at hover when Rm/Io are unknown (hover is low-load, where motors are least efficient).")
+    electrical_efficiency_fallback: float = Field(
+        0.78, description=("Motor + ESC efficiency at hover when Rm/Io are unknown (hover is low-load, where motors are least efficient): one "
+                           "value for motor and ESC together, shaft power over the power drawn at the ESC input, so the fallback path's pack "
+                           "power is the shaft power over this value alone and no separate ESC loss is added (PHY-016)."))
+    esc_resistance_by_class: list[list[float]] = Field(
+        default_factory=lambda: [[10.0, 0.015], [20.0, 0.010], [30.0, 0.008], [40.0, 0.006], [50.0, 0.005], [60.0, 0.0045], [70.0, 0.004],
+                                 [80.0, 0.0035], [90.0, 0.003], [100.0, 0.0025], [120.0, 0.002], [150.0, 0.0015], [200.0, 0.0012], [250.0, 0.001]],
+        description=("ESC series resistance by current class, [class current A, ohms], used when the ESC record carries no sourced resistance: "
+                     "eCalc xcopterCalc's generic controller types 'max N A' and the resistance (inERi) the calculator fills in for each, read "
+                     "on the logged-in calculator on 2026-11-07: 10, 20, 30, 40, 60, 80, 100 and 120 A from the saved calculations "
+                     "(tests/fixtures/ecalc/*.json, inputs.esc), 50, 70, 90, 150, 200 and 250 A from the controller-type read "
+                     "(tests/fixtures/ecalc/controllers/ecalc_controller_classes_2026-11-07.json, its settled rows; 30, 40, 60 and 80 A agree "
+                     "with the calculations); 300 A was not read settled and is absent. An ESC takes the class with the largest current at or "
+                     "below its continuous rating; a rating below every class takes the smallest class. The loss is I^2 R at the motor current, "
+                     "and at full throttle the motor sees the ESC input voltage less I R, as eCalc models a controller (PHY-012)."),
+    )
+    value_sources: dict[str, ValueSource] = Field(
+        default_factory=lambda: {"esc_resistance_by_class": _ecalc_classes_source()},
+        description=("Where each policy value read from a third party comes from (source record, licence, cost, derivation, read date), so the "
+                     "licence audit, the paid-source list and the public view see it as they see a catalogue record's: "
+                     "esc_resistance_by_class from eCalc xcopterCalc, private use, read on the logged-in calculator on 2026-11-07."),
+    )
     fallback_uncertainty: float = Field(0.20, description="Relative 1-sigma uncertainty attached to any fallback figure.")
-    air_density_sea_level: float = Field(1.225, description="kg/m^3 at ISA sea level, 15 C.")
+    air_density_sea_level: float = Field(
+        1.2250122659906946, description=("kg/m^3 at ISA sea level, 15 C, as the engine's atmosphere model computes it (101325 Pa over 287.05 "
+                                         "J/(kg K) x 288.15 K; physics/atmosphere.py RHO_SEA_LEVEL): standard air at sea level, and the bench's "
+                                         "air a published thrust table is taken at (physics/rotor.py TABLE_RHO)."))
 
     # --- confidence -----------------------------------------------------------------
     monte_carlo_samples: int = Field(2000, description="Samples per confidence evaluation.")
+    monte_carlo_seed: int = Field(
+        7, description=("The seed every confidence evaluation draws its samples from: every request and every candidate draws the same samples, "
+                        "so a field no aircraft figure reads (sorties per day, quantity, technicians) never changes the aircraft, and candidates are "
+                        "compared on common samples; recorded in each result's run metadata (ENG-121, ENG-145, DECISIONS.md section 5). Any fixed "
+                        "integer reproduces exactly; 7 is the seed search.evaluate and confidence.evaluate default to."))
+    score_tie_z: float = Field(
+        1.96, description=("Two candidates whose scores differ by less than this many standard errors of their confidence terms' sampling "
+                           "(each pass fraction p from monte_carlo_samples n, its variance p (1 - p) at least (n - 1) / n^2, that of one sample in n, "
+                           "so a pass fraction of 1 keeps a band; the two combined) are a near tie, which the Monte Carlo sample cannot order: they "
+                           "are ranked by the margins of the checks both carry that measure what the aircraft can do (thrust-to-weight, climb, "
+                           "cruise authority, endurance, range, motor thermal, throttle headroom at hover; never the pack's share of the mass, which "
+                           "dead mass raises, nor a compatibility proof's rating margin), the smallest first and the larger leading, then mass, then "
+                           "cost, and the result names the tie (ENG-145, DECISIONS.md section 5). 1.96 is the two-sided 95 % interval of a normal "
+                           "sampling distribution."))
     confidence_flag_below: float = Field(0.60, description="Builds below this confidence are shown with a red flag.")
     confidence_refuse_below: float = Field(0.40, description="Builds below this confidence are refused.")
 
@@ -163,7 +235,9 @@ class Policy(BaseModel):
     workshop_iron_w_small: float = Field(60.0, description="Soldering station power the workshop needs for builds whose pack leads are thinner than the heavy-lead gauge, W (WSH-010).")
     workshop_iron_w_heavy: float = Field(100.0, description="Soldering station power when any pack lead is at or thicker than `workshop_heavy_lead_awg`, W (WSH-010).")
     workshop_heavy_lead_awg: int = Field(10, description="Pack-lead gauge (AWG number; smaller is thicker) from which the heavy soldering station and the crimp tooling are required (WSH-010).")
-    workshop_stand_margin: float = Field(1.2, description="Thrust-stand rating over the largest motor's published maximum thrust (WSH-010).")
+    workshop_stand_margin: float = Field(1.2, description=("Thrust-stand rating over the most thrust any motor of the shop's builds makes on the stand at its "
+                                                           "pack's full charge (physics stand_thrust: its figures measured on the build's propeller, taken up to "
+                                                           "that voltage, and its coefficient model there; WSH-010)."))
     workshop_scale_margin: float = Field(1.2, description="Precision-scale capacity over the heaviest build's all-up mass (WSH-010).")
     workshop_charge_hours_per_day: float = Field(8.0, description="Hours per day the chargers run when sizing charger channels from the sortie schedule (WSH-012).")
     workshop_hours_per_small_aircraft: float = Field(6.0, description="Build hours per aircraft under 2 kg all-up, for throughput planning (WSH-010).")
@@ -337,14 +411,46 @@ class Policy(BaseModel):
 
     def save(self, path: str | Path) -> None:
         with open(path, "w") as f:
-            json.dump(self.model_dump(), f, indent=2)
+            json.dump(self.model_dump(mode="json"), f, indent=2)
+
+    # ------------------------------------------------------------------ licences of the values read from a third party (CAT-022)
+    def licence_audit(self) -> dict[str, list[str]]:
+        """Policy value -> the flags that keep it out of a public Rotorforge, as `Catalogue.licence_audit` flags a component:
+        'private_use:<source>' for a private-use licence on its source, 'paid:<source>:<cost>' for a paid source (`value_sources`).
+        Empty when nothing is flagged."""
+        out: dict[str, list[str]] = {}
+        for key, vs in sorted(self.value_sources.items()):
+            flags: list[str] = []
+            if vs.source.licence == Licence.PRIVATE_USE:
+                flags.append(f"private_use:{vs.source.id}")
+            if vs.source.is_paid:
+                flags.append(f"paid:{vs.source.id}:{vs.source.cost.value}")
+            if flags:
+                out[key] = flags
+        return out
+
+    def paid_sources(self) -> list[Source]:
+        """The sources of policy values that cost money, each once (the catalogue's `paid_sources` for the policy table)."""
+        seen: dict[str, Source] = {}
+        for vs in self.value_sources.values():
+            if vs.source.is_paid:
+                seen.setdefault(vs.source.id, vs.source)
+        return list(seen.values())
+
+    def public_view(self) -> Policy:
+        """What a public Rotorforge may ship, as `Catalogue.public_view` leaves out the components its audit flags: a copy in which
+        every value the licence audit flags is empty (an empty table: the engine then reads no such figure, and its notes say so)
+        and its source entry is gone. Its hash differs from this table's, so a result names which table it was computed with."""
+        flagged = self.licence_audit()
+        update: dict = {key: type(getattr(self, key))() for key in flagged}
+        update["value_sources"] = {k: v for k, v in self.value_sources.items() if k not in flagged}
+        return self.model_copy(update=update)
 
     def describe(self) -> list[dict]:
-        """Every policy value with its meaning, for an admin page."""
-        out = []
-        for name, field in type(self).model_fields.items():
-            out.append({"name": name, "value": getattr(self, name), "meaning": field.description})
-        return out
+        """Every policy value with its meaning, for an admin page, each value as JSON (a value's source as its record, dates as ISO
+        text), so the API returns it as it stores it."""
+        vals = self.model_dump(mode="json")
+        return [{"name": name, "value": vals[name], "meaning": field.description} for name, field in type(self).model_fields.items()]
 
     # ------------------------------------------------------------------ versioning (ENG-002)
     def diff(self, other: Policy) -> dict[str, tuple]:

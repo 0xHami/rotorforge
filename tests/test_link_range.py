@@ -240,14 +240,16 @@ def test_ten_km_with_a_1_w_vtx_and_a_high_gain_goggle_antenna_passes():
 
 
 def test_a_swap_that_also_fails_a_requirement_check_names_the_check_and_prints_the_link_shortfall():
-    # the 1 W build above flies the 10 km round trip on its 10 Ah 6S pack; a 4 Ah 6S pack reaches 8.2 km (the range check's
-    # own figures, the motor's thrust table read with the air density counted once, PHY-004) and the 25 mW unit 1.83 km: the
-    # failing check leads with its numbers, the reason prints the link's
+    # the 1 W build above flies the 10 km round trip on its 8 Ah 6S Li-ion pack (the 10 Ah LiPo draws 59.8 A per motor at full
+    # charge, beyond the 65 A ESC's headroom, PHY-012); a 4 Ah 6S pack reaches 8.3 km (the range check's own figures, the motor's
+    # thrust table read with the air density counted once, PHY-004; 8.2 km while the per-amp wiring mass read the 6S table's 48 A,
+    # where the 4 Ah pack's sag holds each motor to 45.6 A at full charge, PHY-012) and the 25 mW unit 1.83 km: the failing check
+    # leads with its numbers, the reason prints the link's
     cat = link_catalogue(VTX_25MW, VTX_1W, GOGGLES_STD, GOGGLES_HIGH_GAIN, RX_24, RADIO_1W)
     b = Engine(cat, Policy()).build(RequirementSet(**LONG_RANGE))
-    assert isinstance(b, Build) and _role(b, "battery") == "RF-BAT-S6S10000"
+    assert isinstance(b, Build) and _role(b, "battery") == "RF-BAT-S6S8000LI"
     r = Engine(cat, Policy()).reevaluate(b, {"battery": "RF-BAT-S6S4000LI", "vtx": VTX_25MW.id})
-    assert isinstance(r, Refusal) and (r.constraint, r.asked, r.possible) == ("range", "10 km round trip", "8.2 km")
+    assert isinstance(r, Refusal) and (r.constraint, r.asked, r.possible) == ("range", "10 km round trip", "8.3 km")
     assert r.reason.startswith("the swapped parts do not meet: range, compatibility: Video link range")
     assert r.reason.endswith("; at the mission's farthest point the video link falls 8.17 km short")
     assert r.what_to_relax[:2] == ["swap back or choose another part for: battery, vtx", "range_km"]

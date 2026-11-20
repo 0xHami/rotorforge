@@ -44,6 +44,10 @@ export interface Performance {
   hover_current_a: number;
   hover_power_w: number;
   motor_max_current_a: number | null;
+  motor_max_current_source: string | null;
+  pack_full_throttle_current_a: number | null;
+  hover_duty: number | null;
+  stand_thrust_g: number | null;
   hover_min: number;
   cruise_speed_kmh: number;
   cruise_speed_origin: string | null;

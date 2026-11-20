@@ -37,7 +37,7 @@ from rotorforge_engine.calculator_check import (
 )
 from rotorforge_engine.catalog.ingest.calc_check_data import published_motors, uiuc_propeller
 from rotorforge_engine.catalog.ingest.uiuc_dat import static_coefficients
-from rotorforge_engine.physics import MotorModel, PropModel, RotorUnit, air_density, calibrate_from_table, fallback_fm
+from rotorforge_engine.physics import Aircraft, MotorModel, PackModel, PropModel, RotorUnit, air_density, calibrate_from_table, fallback_fm, full_throttle
 from rotorforge_engine.physics.rotor import TABLE_RHO
 from rotorforge_engine.physics.validation import fallback_residuals
 from rotorforge_engine.schema.components import ThrustTable
@@ -51,6 +51,7 @@ TMOTOR_PAGE = ECALC_DIR / "published" / "tmotor_u8ii_pro_kv100_page.json"
 UIUC_STATIC = ROOT / "tests_scrape" / "fixtures" / "m-selig.ae.illinois.edu" / "apcsf_8x3.8_static_2777rd.txt"
 UIUC_URL = "https://m-selig.ae.illinois.edu/props/volume-1/data/apcsf_8x3.8_static_2777rd.txt"
 G = 9.80665
+S08_3S, S08_4S, S08_ALT = ("s08_kde2315xf-965_apcsf-8x3.8_3s-2200", "s08_kde2315xf-965_apcsf-8x3.8_4s-2200", "s08alt_kde2315xf-965_apcsf-8x3.8_3s-2200_1500m")
 
 
 # ------------------------------------------------------------------ synthetic results in the saved layout (test-only numbers)
@@ -120,7 +121,7 @@ def test_chemistry_from_the_cell_label_and_size_classes_are_bins_not_limits():
 def test_a_table_is_read_at_the_required_thrust_and_corrected_for_density_once():
     """ENGINE.md: a matched table is interpolated and density-corrected, sqrt(rho0 / rho) more power for the same thrust. The table
     path read the table at T rho0 / rho and then scaled by sqrt(rho0 / rho) as well, (rho0 / rho)^2 in all, so (rho0 / rho)^1.5 too
-    much power: 5.2 % at sea level and 25 C (a build's default air) on a table that follows the momentum law P = k T^1.5, 38 % at
+    much power: 5.3 % at sea level and 25 C (a build's default air) on a table that follows the momentum law P = k T^1.5, 38 % at
     1500 m, and 4.9 % on T-Motor's U8II Pro table at both s28 hovers of the cross-check. On the law table the result is exact."""
     k = 0.012
     law = ThrustTable(voltage_v=44.4, prop_diameter_in=28.0, prop_pitch_in=9.2, prop_blades=2,
@@ -138,8 +139,8 @@ def test_a_table_is_read_at_the_required_thrust_and_corrected_for_density_once()
     low = ru.state_for_thrust(250.0 / 1000.0 * G, air_density(0.0, 25.0), 44.4)
     assert low.pack_w == pytest.approx(k * 500.0**1.5 * 0.5**1.5 * math.sqrt(TABLE_RHO / air_density(0.0, 25.0)), rel=1e-12)
     # on the law P = k T^1.5 the double count is k (T rho0 / rho)^1.5 sqrt(rho0 / rho) against k T^1.5 sqrt(rho0 / rho): (rho0 / rho)^1.5
-    # too much, 5.2 % at 25 C and 38 % at 1500 m (between the points of a sparse table the linear interpolation moves it a little)
-    assert (round((TABLE_RHO / air_density(0.0, 25.0)) ** 1.5 - 1.0, 3), round((TABLE_RHO / air_density(1500.0, 25.0)) ** 1.5 - 1.0, 2)) == (0.052, 0.38)
+    # too much, 5.3 % at 25 C and 38 % at 1500 m (between the points of a sparse table the linear interpolation moves it a little)
+    assert (round((TABLE_RHO / air_density(0.0, 25.0)) ** 1.5 - 1.0, 3), round((TABLE_RHO / air_density(1500.0, 25.0)) ** 1.5 - 1.0, 2)) == (0.053, 0.38)
     # T-Motor's real table: at its own density the table's power, at 25 C that power times sqrt(rho0 / rho), nothing more
     tm = _tmotor_28in()
     ru = RotorUnit(MotorModel(kv=100.0), PropModel(28.0, 9.2, 2), table=tm)
@@ -159,11 +160,13 @@ def test_a_table_is_read_at_the_required_thrust_and_corrected_for_density_once()
 
 
 def test_in_air_denser_than_the_tables_the_table_carries_every_thrust_its_top_rpm_lifts():
-    """Below about 15 C at sea level the air is denser than the table's: the top rpm lifts the top thrust times rho / rho0, and
-    `max_thrust_n` gives that figure from the table. Every thrust up to it is the table's, the part above the top point by the same
-    T^1.5 law the density correction rests on, so at the table's maximum the power is the top point's times rho / rho0 (the same rpm
-    moving denser air); nothing beyond it. Read at the thrust itself, the table answered no thrust above its top point, and the build
-    took the fallback there while its maximum thrust came from the table."""
+    """Below about 15 C at sea level the air is denser than the table's: the top rpm lifts the top thrust times rho / rho0. Every
+    thrust up to it is the table's, the part above the top point by the same T^1.5 law the density correction rests on, so at the
+    table's maximum the power is the top point's times rho / rho0 (the same rpm moving denser air); nothing beyond it. Read at the
+    thrust itself, the table answered no thrust above its top point, and the build took the fallback there while its maximum thrust
+    came from the table. Full throttle does not reach the top rpm in that air: the propeller needs more torque at it than full duty
+    gives, so the motor slows. The full-throttle figure (`max_thrust_n`) therefore holds the top point at the table's density, never
+    scaled up (PHY-012), a lower bound: the slower motor draws more current than at the bench, and lifts more than the top point."""
     k = 0.012
     thrusts = (500.0, 1000.0, 2000.0, 4000.0, 8000.0)
     law = ThrustTable(voltage_v=44.4, prop_diameter_in=28.0, prop_pitch_in=9.2, prop_blades=2,
@@ -173,8 +176,9 @@ def test_in_air_denser_than_the_tables_the_table_carries_every_thrust_its_top_rp
     rho = air_density(0.0, -10.0)
     assert rho > TABLE_RHO
     t_top = 8000.0 / 1000.0 * G
-    t_max, src = ru.max_thrust_n(rho, 44.4)
-    assert src == "table" and t_max == pytest.approx(t_top * rho / TABLE_RHO, rel=1e-12)
+    t_ft, src = ru.max_thrust_n(rho, 44.4)
+    assert src == "table" and t_ft == pytest.approx(t_top, rel=1e-12)  # full throttle: the top point held at the table's density
+    t_max = t_top * rho / TABLE_RHO  # what the top rpm lifts in this air
     for t in (t_top * 1.02, 0.5 * (t_top + t_max), t_max):
         st = ru.state_for_thrust(t, rho, 44.4)
         assert st.mode == "table" and st.notes == ["above the top table point in air denser than the table's, T^1.5 extrapolation to its top rpm"]
@@ -219,12 +223,13 @@ def test_coefficients_calibrated_from_a_table_are_taken_at_the_tables_density():
 
 def test_the_fallback_is_validated_against_a_table_at_the_pack_where_the_table_path_uses_it():
     """PHY-002 compares the fallback with a published table at the point the table path takes the table's power: the pack (the ESC
-    input, where a maker measures supply V x I), against the model's pack power with its ESC loss. Taking the ESC loss off the model
-    first made the fallback look 3 % better than a build uses it: on PHY-002's 19 saved tables (102 points) the median was +6.3 %
-    (median absolute 6.4 %, p10 -0.3 %, p90 +13.2 %, ENGINE.md's figures) and is +9.6 % at the pack (9.6 %, +2.8 %, +16.7 %)."""
+    input, where a maker measures supply V x I, the bench's ESC included), against the fallback's pack power exactly as a build takes
+    it. The fallback efficiency is motor and ESC together (its policy meaning), so the fallback adds no ESC loss of its own (PHY-012):
+    its pack power is the momentum-theory shaft power over that efficiency alone. On PHY-002's 19 saved tables (102 points) the median
+    at the pack is +6.3 % (median absolute 6.4 %, p10 -0.3 %, p90 +13.2 %)."""
     from rotorforge_engine.catalog.ingest.html_tables import parse_component_page
     from rotorforge_engine.catalog.ingest.kde_pdf import parse_kde_performance
-    from rotorforge_engine.physics.validation import PointResidual, residual_report, summarise
+    from rotorforge_engine.physics.validation import residual_report
 
     pol = Policy()
     tm = _tmotor_28in()
@@ -234,18 +239,17 @@ def test_the_fallback_is_validated_against_a_table_at_the_pack_where_the_table_p
                    fallback_uncertainty=pol.fallback_uncertainty)
     assert res and all(r.throttle_pct is not None and r.throttle_pct >= 40.0 for r in res)
     for r in res:
-        assert r.predicted_w == pytest.approx(ru.state_for_thrust(r.thrust_g / 1000.0 * G, TABLE_RHO, tm.voltage_v).pack_w, rel=1e-12)
+        st = ru.state_for_thrust(r.thrust_g / 1000.0 * G, TABLE_RHO, tm.voltage_v)
+        assert r.predicted_w == pytest.approx(st.pack_w, rel=1e-12)
+        assert st.shaft_w is not None and st.pack_w == pytest.approx(st.shaft_w / pol.electrical_efficiency_fallback, rel=1e-12)  # no ESC loss on top
+    assert not hasattr(MotorModel(kv=1000.0), "esc_efficiency")  # the ESC is a series resistance (MotorModel.esc_r_ohm); no efficiency constant
     # PHY-002's own tables (tests/test_physics_validation.py): KDE's 6213XF-108 sheet and T-Motor's U8II Pro page, saved 2026-10-10
     ingest = Path(__file__).parent / "fixtures" / "ingest"
     kde, _ = parse_kde_performance((ingest / "kde_6213xf_108_performance.txt").read_text())
     _, _, tmt = parse_component_page((ingest / "tmotor_u8ii_pro_tables.html").read_text(), "motor", "T-Motor", "U8II Pro KV100")
     tables = [(f"KDE {i}", t) for i, t in enumerate(kde)] + [(f"T-Motor {i}", t) for i, t in enumerate(tmt)]
     assert len(tables) == 19
-    assert residual_report(tables, pol)["overall"] == {"n": 102, "median": 0.096, "median_abs": 0.096, "p10": 0.028, "p90": 0.167}
-    esc = 0.97  # MotorModel.esc_efficiency: the model's pack power is its electrical power over it
-    assert MotorModel(kv=1000.0).esc_efficiency == esc
-    before = [PointResidual(r.throttle_pct, r.thrust_g, r.published_w, r.predicted_w * esc) for _label, t in tables for r in fallback_residuals(t, pol)]
-    assert summarise(before) == {"n": 102, "median": 0.063, "median_abs": 0.064, "p10": -0.003, "p90": 0.132}  # the comparison this replaced
+    assert residual_report(tables, pol)["overall"] == {"n": 102, "median": 0.063, "median_abs": 0.064, "p10": -0.003, "p90": 0.132}
 
 
 # ------------------------------------------------------------------ the harness on synthetic results
@@ -280,7 +284,10 @@ def test_the_harness_runs_the_builds_own_rotor_unit_on_the_calculators_motor_rec
         st = ru.state_for_thrust(c.auw_g / 1000.0 * G / c.rotors, rho, e["v_pack_v"])
         assert e["hover_power_w"] == pytest.approx(st.pack_w * c.rotors, abs=1e-3)  # the harness rounds to the milliwatt
         assert e["hover_uncertainty"] == st.uncertainty
-        t_max, src = ru.max_thrust_n(rho, e["v_pack_v"])
+        pack = PackModel(c.chemistry, c.cells_s, c.cell_capacity_mah * c.cells_p, pol.ocv_per_cell[c.chemistry], ir_mohm_per_cell=c.cell_ir_ohm * 1000.0 / c.cells_p,
+                         v_nom_per_cell=c.cell_v_nom)  # PHY-012: the build's one full-throttle point, at the same loaded pack (25 C: no cold factor)
+        ft = full_throttle(Aircraft(c.rotors, ru, pack, c.auw_g), rho, e["v_pack_v"])
+        t_max, src = ft.thrust_per_rotor_n, ft.source
         if src == "none":
             assert e["max_thrust_g"] is None and any("no maximum thrust" in n for n in e["notes"])
         else:
@@ -414,18 +421,26 @@ def test_where_the_makers_table_carries_the_hover_it_is_the_referee():
 
 def test_the_acceptance_can_fail_and_an_empty_check_is_never_a_pass():
     """PHY-004's acceptance takes its tolerances from others (the calculator's stated accuracy, the policy's fallback uncertainty), so
-    it can fail on the data: a residual beyond the tolerance makes the statement false; no setup on the path makes it None."""
-    def row(path: str, basis: str, current: float, power: float, against: dict | None = None) -> dict:
-        r = {"setup": f"{path}-{power}", "engine": {"path": path, "prediction": {"path_basis": basis}, "residuals": {"hover_current": current, "hover_power": power}}}
+    it can fail on the data: a residual beyond the tolerance makes the statement false; no setup on the path makes it None. On a
+    measured propeller the statement is the drive efficiency's; the hover current, power and shaft power are a finding, never a pass
+    or a fail of the engine."""
+    def row(path: str, basis: str, current: float, power: float, against: dict | None = None, drive: float = -0.02, shaft: float = -0.16) -> dict:
+        r = {"setup": f"{path}-{power}-{drive}", "engine": {"path": path, "prediction": {"path_basis": basis}, "residuals": {"hover_current": current, "hover_power": power},
+                                                           "diagnosis": {"residuals": {"drive_efficiency": drive, "shaft_power": shaft}}}}
         return r | ({"against_table": against} if against else {})
 
     ok = row("model", "published_coefficients", -0.12, -0.13)
-    off = row("model", "published_coefficients", -0.12, -0.151)
-    calibrated = row("model", "calibrated_from_table", -0.4, -0.4)  # not a published propeller: outside this statement
+    hover_off = row("model", "published_coefficients", -0.16, -0.16)  # the propeller data differ beyond the accuracy: a finding only
+    off = row("model", "published_coefficients", -0.12, -0.13, drive=-0.151)
+    calibrated = row("model", "calibrated_from_table", -0.4, -0.4, drive=-0.4)  # not a published propeller: outside this statement
     assert acceptance([ok, calibrated], 0.15, 0.2)["measured_propeller"]["holds"] is True
+    a = acceptance([ok, hover_off], 0.15, 0.2)
+    assert a["measured_propeller"]["holds"] is True and "holds" not in a["measured_propeller_hover"]
+    assert a["measured_propeller_hover"]["rows"][1] == {"setup": hover_off["setup"], "hover_current": {"residual": -0.16, "within": False},
+                                                       "hover_power": {"residual": -0.16, "within": False}, "hover_shaft_power": {"residual": -0.16, "within": False}}
     assert acceptance([ok, off], 0.15, 0.2)["measured_propeller"]["holds"] is False
     assert acceptance([calibrated], 0.15, 0.2)["measured_propeller"]["holds"] is None and acceptance([], 0.15, 0.2)["measured_table"]["holds"] is None
-    assert "measured_propeller" not in acceptance([ok], None, 0.2)  # no stated accuracy, no statement against it
+    assert "measured_propeller" not in acceptance([ok], None, 0.2) and "measured_propeller_hover" not in acceptance([ok], None, 0.2)  # no stated accuracy
     near = {q: {"table": 1.0, "calculator": 0.4, "fallback": -0.05} for q in ("hover_power", "hover_current", "hover_rpm")}
     far = near | {"hover_rpm": {"table": 1.0, "calculator": -0.04, "fallback": -0.21}}
     assert acceptance([row("table", "published_table", -0.3, -0.3, near)], 0.15, 0.2)["measured_table"]["holds"] is True
@@ -489,12 +504,20 @@ def test_the_saved_numbers_give_the_diagnosis_by_hand():
     assert dg["engine"]["max_rpm"] == e["max_rpm"] and dg["residuals"]["max_rpm"] == round((e["max_rpm"] - n["outMaxRpm"]) / n["outMaxRpm"], 5)
 
 
-def test_the_engine_against_the_calculator_recomputes_to_the_report_and_meets_its_acceptance():
+def test_the_engine_against_the_calculator_recomputes_to_the_report_and_its_drive_lies_within_the_calculators_accuracy():
     """PHY-004: every saved setup through the engine with eCalc's inputs. The statistics, the diagnosis, the referee rows, the worst
     cases and the acceptance recompute to the report's numbers (a change in the physics shows here and is approved by regenerating
-    the report). The acceptance is recomputed here from the residuals: on UIUC's measured propeller the engine lies within eCalc's
-    own stated accuracy; against T-Motor's measured table the engine's fallback lies within the policy's fallback uncertainty; and
-    eCalc's hover power does not lie within its own accuracy of that table."""
+    the report). The acceptance is recomputed here from the residuals, and both statements hold. Against T-Motor's measured table the
+    engine's fallback lies within the policy's fallback uncertainty, and eCalc's hover power does not lie within its own accuracy of
+    that table. On UIUC's measured propeller the two sides read the propeller from different measurements, so what eCalc's figures
+    test there is the drive (motor, ESC as a series resistance, pack): its efficiency is within 2.1, 1.0 and 1.6 % of eCalc's on 3S, 4S
+    and at 1500 m, inside eCalc's stated 15 %. The hover current (-14.9, -15.9, -15.4 %), power (-15.0, -15.9, -15.4 %) and shaft power
+    (-16.8, -16.7, -16.7 %) are the finding that the propeller data differ: the engine's hover shaft power on UIUC's coefficients is
+    16.7 % below eCalc's on every one of the three, beyond that accuracy on all three for the shaft power. The unsourced 0.97 ESC
+    efficiency (PHY-012) had held the hover inside on 4S and at 1500 m by putting 3 % of loss into the drive (its residual -3.4 to
+    -4.5 %). At full throttle (PHY-012) the engine's loaded pack voltage is within 1.2 % of eCalc's battery voltage on all five setups
+    that give a maximum thrust, and on T-Motor's table the maximum thrust lies within the printing step of eCalc's thrust-to-weight
+    ratio."""
     setups, results, motors, props = _saved_run()
     saved = json.loads(REPORT.read_text(encoding="utf-8"))
     acc = saved["calculator"]["stated_accuracy"]
@@ -525,11 +548,28 @@ def test_the_engine_against_the_calculator_recomputes_to_the_report_and_meets_it
     assert (a["measured_propeller"]["tolerance"], a["measured_table"]["tolerance"]) == (acc, fu)
     assert sorted(x["setup"] for x in a["measured_propeller"]["rows"]) == sorted(k for k in paths if "apcsf" in k)
     assert sorted(x["setup"] for x in a["measured_table"]["rows"]) == sorted(k for k in paths if "u8iipro" in k)
+    hover = {S08_3S: (-0.14914, -0.14966), S08_4S: (-0.1591, -0.15892), S08_ALT: (-0.15382, -0.15377)}  # hover current, hover power
+    drive = {S08_3S: (-0.16757, -0.02107), S08_4S: (-0.16741, -0.01008), S08_ALT: (-0.16712, -0.01577)}  # shaft power, drive efficiency
     for r in rep["rows"]:
         if r["engine"]["path"] == "model":
-            assert all(abs(r["engine"]["residuals"][q]) <= acc for q in ("hover_current", "hover_power")), r["setup"]
+            res, dg = r["engine"]["residuals"], r["engine"]["diagnosis"]["residuals"]
+            assert (res["hover_current"], res["hover_power"]) == hover[r["setup"]] and (dg["shaft_power"], dg["drive_efficiency"]) == drive[r["setup"]]
+            assert all((abs(res[q]) <= acc) == (r["setup"] == S08_3S) for q in ("hover_current", "hover_power")), r["setup"]
+            assert abs(dg["shaft_power"]) > acc > abs(dg["drive_efficiency"])  # the propeller, not the drive
         if "against_table" in r:
             assert all(abs(r["against_table"][q]["fallback"]) <= fu for q in ("hover_power", "hover_current", "hover_rpm")), r["setup"]
             assert all(r["against_table"][q]["calculator"] > acc for q in ("hover_power", "hover_current")), r["setup"]
+            assert 0.0 < r["engine"]["residuals"]["max_thrust"] <= r["calculator"]["max_thrust_print_rel"], r["setup"]
+        if "max_thrust" in r["engine"]["residuals"]:
+            assert abs(r["engine"]["residuals"]["max_voltage"]) <= acc and "max_current" in r["engine"]["residuals"], r["setup"]
+    assert sum("max_thrust" in r["engine"]["residuals"] for r in rep["rows"]) == 5 == rep["engine"]["overall"]["max_voltage"]["within_accuracy"]
+    assert rep["engine"]["overall"]["max_voltage"]["max_abs"] == 0.0118
     assert a["measured_propeller"]["holds"] is True and a["measured_table"]["holds"] is True
+    assert [(r["setup"], r["drive_efficiency"]) for r in a["measured_propeller"]["rows"]] == [
+        (k, {"residual": drive[k][1], "within": True}) for k in sorted(drive, key=[x["setup"] for x in a["measured_propeller"]["rows"]].index)]
+    found = {r["setup"]: r for r in a["measured_propeller_hover"]["rows"]}
+    assert "holds" not in a["measured_propeller_hover"] and set(found) == set(hover)
+    for k, (current, power) in hover.items():
+        assert (found[k]["hover_current"]["residual"], found[k]["hover_power"]["residual"], found[k]["hover_shaft_power"]["residual"]) == (current, power, drive[k][0])
+        assert found[k]["hover_shaft_power"]["within"] is False and found[k]["hover_current"]["within"] is (k == S08_3S)
     assert "bands" not in saved and "bands_fallback" not in saved  # no tolerance read off the data

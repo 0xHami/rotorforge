@@ -1,18 +1,24 @@
 """Wiring list derived from the parts' own interfaces (connectors, protocols, rails).
 
 Every run's gauge comes from the current that run actually carries (ENG-055): pack leads from
-the hover draw with the connector margin and the full-throttle draw within the peak factor,
-distribution and motor leads from the motor's full-throttle current, rails from the loads
-they feed. Signal and video runs are fixed small gauges.
+the hover draw with the connector margin and the pack's full-throttle draw within the peak
+factor, distribution and motor leads from the motor's full-throttle current (where nothing gives
+it, the ESC's continuous rating per channel), rails from the loads they feed. A run whose current
+nothing gives is unverified and its gauge reads n/a. Signal and video runs are fixed small gauges.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ..assembly import assemble
 from ..catalog.store import Catalogue
 from ..electrical import connector_for_current, wire_awg_for_current
+from ..physics import air_density, stand_thrust
 from ..policy import Policy
-from ..schema import Build, RequirementSet
+from ..schema import ESC, Build, RequirementSet
+
+# the full-throttle figures the wiring and the workshop read from a build (`live_build` supplies one a stored build lacks)
+LIVE_FIGURES = ("motor_max_current_a", "motor_max_current_source", "pack_full_throttle_current_a", "stand_thrust_g")
 
 
 @dataclass
@@ -26,23 +32,109 @@ class Wire:
     current_a: float | None = None  # the continuous current this run was sized for
 
 
-def _awg(current_a: float, policy: Policy) -> str:
-    return f"{wire_awg_for_current(current_a, policy)} AWG"
+def _awg(current_a: float | None, policy: Policy) -> str:
+    return "n/a" if current_a is None else f"{wire_awg_for_current(current_a, policy)} AWG"
+
+
+def esc_record(build: Build, cat: Catalogue | None) -> ESC | None:
+    """The catalogue record of the build's ESC: its standalone ESC, its stack's or its integrated powertrain's; None without a
+    catalogue or with the record gone from it."""
+    if cat is None:
+        return None
+    roles = {pt.role: pt for pt in build.parts}
+    for role in ("esc", "stack", "powertrain"):
+        pt = roles.get(role)
+        if pt is not None and pt.component_id in cat.components:
+            comp = cat.get(pt.component_id)
+            esc = comp if role == "esc" else getattr(comp, "esc", None)
+            return esc if isinstance(esc, ESC) else None
+    return None
+
+
+def pack_lead_current(i_hover: float, i_full: float, policy: Policy) -> float:
+    """The current a pack lead is sized for: the larger of the hover current x policy connector_cont_margin (continuous) and the
+    pack's full-throttle current / policy connector_peak_factor (a burst within the lead's momentary limit)."""
+    return max(i_hover * policy.connector_cont_margin, i_full / policy.connector_peak_factor)
+
+
+def live_build(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | None) -> Build:
+    """The build with the full-throttle figures the wiring and the workshop read (LIVE_FIGURES: the motor's full-throttle current for the
+    ratings, the pack's full-throttle current, the thrust on the stand). A figure the build carries is read as it is. One it does not
+    carry (a build stored before the figure existed, or one nothing gave it) is computed again where the catalogue still holds the
+    stored selection: the selection assembled on the catalogue, the request and the request's effective policy, as the engine
+    assembles it (`assembly.assemble`, `physics.stand_thrust`). Else, and where the assembly gives none either, it stays absent and
+    the run or line that reads it is unverified."""
+    p = build.performance
+    missing = [k for k in LIVE_FIGURES if getattr(p, k) is None]
+    if not missing or cat is None or build.selection is None:
+        return build
+    from ..engine import Engine  # the engine assembles the stored selection (`Engine._selection_from`)
+
+    eng = Engine(cat, policy)
+    try:
+        sel = eng._selection_from(dict(build.selection), {})
+    except (KeyError, ValueError):  # a stored part the catalogue no longer holds
+        return build
+    asm = assemble(cat, sel, req, eng.effective_policy(req), air_density(req.altitude_m, req.temperature_c))
+    rated = asm.rating is not None and asm.rating.current_a is not None
+    live = {"motor_max_current_a": asm.rating.current_a if asm.rating is not None else None,
+            "motor_max_current_source": asm.rating.source if rated and asm.rating is not None else None,
+            "pack_full_throttle_current_a": asm.pack_current.current_a if asm.pack_current is not None else None,
+            "stand_thrust_g": stand_thrust(asm.aircraft.rotor, asm.aircraft.pack).thrust_g}
+    update = {k: live[k] for k in missing if live[k] is not None}
+    return build.model_copy(update={"performance": p.model_copy(update=update)}) if update else build
 
 
 def wiring(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | None = None) -> list[Wire]:
     """Wiring rows for a build. With a catalogue the rail runs are sized from the components' published draw;
-    without one they fall back to the small-signal gauge and say so."""
+    without one they fall back to the small-signal gauge and say so.
+
+    The full-throttle runs read the build's figures (`live_build` supplies one a stored build lacks). The motor leads and the
+    distribution runs carry the motor's full-throttle current (Performance.motor_max_current_a, an upper estimate at full charge);
+    where a part-throttle lower limit holds it (no upper estimate), the larger of that limit and the ESC's continuous rating per
+    channel; where nothing gives it, the ESC's continuous rating per channel from its catalogue record, the most the ESC is rated to
+    deliver to one motor, which the note says; else they are unverified and read n/a. The pack leads carry the larger of the hover current x
+    connector_cont_margin and the pack's full-throttle current (Performance.pack_full_throttle_current_a: every rotor at that current
+    and the continuous loads) / connector_peak_factor; unverified without it."""
+    build = live_build(build, req, policy, cat)
     p = build.performance
     roles = {pt.role: pt for pt in build.parts}
     rows: list[Wire] = []
     big = p.rotors > 4 or p.cells >= 8
     i_hover = p.hover_current_a
-    i_motor_max = p.motor_max_current_a or (i_hover / max(p.rotors, 1)) / max(p.hover_throttle_fraction, 0.2)
-    motor_note = "" if p.motor_max_current_a else "; motor maximum current not in catalogue: estimated from the hover fraction"
-    i_full_total = i_motor_max * p.rotors + max(0.0, i_hover - (i_hover * 0.95))  # motors at full throttle plus the continuous loads
-    i_pack_sizing = max(i_hover * policy.connector_cont_margin, i_full_total / policy.connector_peak_factor)
+    esc = esc_record(build, cat)
+    i_motor: float | None
+    lead = ""  # where the motor's full-throttle current is not known, what the leads carry instead
+    per_motor: str | None  # what one motor's runs carry, in words; None: unverified
+    if p.motor_max_current_a and p.motor_max_current_source == "part_throttle":  # a lower limit, no upper estimate (performance.rating_current)
+        if esc is not None:
+            i_motor = max(p.motor_max_current_a, esc.cont_current_a)
+            lead = (f"the larger of the {p.motor_max_current_a:.0f} A lower limit a point measured below full throttle sets and the {esc.name}'s "
+                    f"{esc.cont_current_a:g} A continuous rating per channel")
+            per_motor = f"{lead} (nothing gives an upper estimate of the motor's full-throttle current)"
+        else:  # a lower limit alone sizes no lead
+            i_motor, per_motor = None, None
+    elif p.motor_max_current_a:  # on the build's own propeller at full charge, an upper estimate (performance.rating_current, PHY-012)
+        i_motor = p.motor_max_current_a
+        per_motor = f"{i_motor:.0f} A full throttle"
+    elif esc is not None:
+        i_motor = esc.cont_current_a
+        lead = f"the {esc.name}'s {i_motor:g} A continuous rating per channel"
+        per_motor = (f"{lead}, the most it is rated to deliver to one motor (no full-throttle current on this propeller: no figure measured at full "
+                     "throttle on it states one, no coefficient model, no motor rating)")
+    else:
+        i_motor, per_motor = None, None
+    unverified = "unverified: no full-throttle current on this propeller and no ESC record to bound it"
+    i_full = p.pack_full_throttle_current_a
+    i_pack_sizing = None if i_full is None else pack_lead_current(i_hover, i_full, policy)
     main_awg = _awg(i_pack_sizing, policy)
+    if i_full is not None:
+        at_esc = lead or "the ESC's continuous rating per channel"  # the build's own figure where the record is not in the catalogue
+        pack_note = (f"sized for {i_hover:.0f} A hover x {policy.connector_cont_margin:g} and {i_full:.0f} A full throttle / {policy.connector_peak_factor:g}"
+                     + ("" if p.motor_max_current_a and p.motor_max_current_source != "part_throttle" else f", every motor at {at_esc}"))
+    else:
+        pack_note = (f"unverified: no full-throttle pack current (the build carries none and the catalogue does not hold its selection); the hover "
+                     f"alone needs {_awg(i_hover * policy.connector_cont_margin, policy)} for {i_hover * policy.connector_cont_margin:.0f} A")
     conn = connector_for_current(i_hover * policy.connector_cont_margin, policy)
     bat_part = roles.get("battery")
     if cat is not None and bat_part is not None and bat_part.component_id in cat.components:
@@ -55,14 +147,18 @@ def wiring(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | N
         n += 1
 
     add("Battery pack", "Power distribution board" if big else "ESC pack pads", f"{p.cells}S pack voltage, {conn}", main_awg,
-        f"sized for {i_hover:.0f} A hover x {policy.connector_cont_margin:g} and {i_full_total:.0f} A full throttle / {policy.connector_peak_factor:g}; smoke stopper here on first power-up"
-        + ("; keep both leads equal length" if big else "") + motor_note, i_pack_sizing)
+        f"{pack_note}; smoke stopper here on first power-up" + ("; keep both leads equal length" if big else ""), i_pack_sizing)
     if big:
-        add("Power distribution board", f"each of {p.rotors} ESCs", "pack voltage", _awg(i_motor_max, policy), f"one motor's full-throttle current ({i_motor_max:.0f} A) per run; equal-length runs so the current shares", i_motor_max)
-        add("Each ESC", "its motor", "three phase", _awg(i_motor_max, policy), "phase leads carry the motor's full current; swap any two phases to reverse direction", i_motor_max)
+        add("Power distribution board", f"each of {p.rotors} ESCs", "pack voltage", _awg(i_motor, policy),
+            (f"one motor's full-throttle current per run, {per_motor}" if per_motor else f"each run {unverified}") + "; equal-length runs so the current shares",
+            i_motor)
+        add("Each ESC", "its motor", "three phase", _awg(i_motor, policy),
+            (f"phase leads carry the motor's full current, {per_motor}" if per_motor else f"phase leads {unverified}") + "; swap any two phases to reverse direction",
+            i_motor)
         add("PDB 5 V / 12 V BEC", "flight controller and avionics", "regulated rails", "22 AWG", "the flight controller never takes raw pack voltage on a 12S build")
     else:
-        add("ESC", f"{p.rotors} motors", "three phase", _awg(i_motor_max, policy), f"motor leads at {i_motor_max:.0f} A full throttle; swap any two phases to reverse direction", i_motor_max)
+        add("ESC", f"{p.rotors} motors", "three phase", _awg(i_motor, policy),
+            (f"motor leads at {per_motor}" if per_motor else f"motor leads {unverified}") + "; swap any two phases to reverse direction", i_motor)
         add("ESC", "flight controller", "regulated 5 V / 9 V and current sense", "ribbon or 24 AWG", "")
     add("Flight controller", "each ESC signal", "DShot or PWM signal + shared ground", "signal wire", "one per rotor")
     if "receiver" in roles:

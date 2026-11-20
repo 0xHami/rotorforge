@@ -22,6 +22,7 @@ import json
 from datetime import date
 from pathlib import Path
 
+from ...policy import Policy
 from ...schema.provenance import Licence, PublisherClass, Source
 from ..access import AccessDenied, check_access, load_register
 from ..jobs import nightly_validation
@@ -185,17 +186,28 @@ def cmd_promote(a) -> int:
     return 0
 
 
+def _policy_in_force(path: str | None) -> Policy | None:
+    """The policy file a command audits beside the catalogue; None when no such file exists."""
+    return Policy.load(path) if path and Path(path).is_file() else None
+
+
 def cmd_audit(a) -> int:
     cat = Catalogue.load_dir(a.catalogue)
     flags = cat.licence_audit()
     for cid, fl in flags.items():
         print(f"{cid}: {', '.join(fl)}")
     print(f"{len(flags)} of {len(cat.components)} components would be excluded from a public Rotorforge; {len(cat.public_view().components)} remain")
+    pol = _policy_in_force(a.policy)
+    if pol is not None:
+        pflags = pol.licence_audit()
+        for key, fl in pflags.items():
+            print(f"policy {key}: {', '.join(fl)}")
+        print(f"{len(pflags)} policy value(s) read from a third party would be left out of a public Rotorforge (Policy.public_view)")
     return 0
 
 
 def cmd_nightly(a) -> int:
-    rep = nightly_validation(a.catalogue, a.reports)
+    rep = nightly_validation(a.catalogue, a.reports, policy=_policy_in_force(a.policy))
     print(json.dumps({k: v for k, v in rep.items() if k not in ("findings", "conflicts")}, indent=1))
     return 0
 
@@ -244,9 +256,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True)
     p = sub.add_parser("audit")
     p.add_argument("--catalogue", required=True)
+    p.add_argument("--policy", default="catalog_data/policy/default.json", help="the policy in force, audited beside the catalogue")
     p = sub.add_parser("nightly")
     p.add_argument("--catalogue", required=True)
     p.add_argument("--reports", default="catalog_data/reports")
+    p.add_argument("--policy", default="catalog_data/policy/default.json", help="the policy in force, audited beside the catalogue")
     p = sub.add_parser("listings")
     p.add_argument("--catalogue", required=True)
     p.add_argument("--lines", required=True)

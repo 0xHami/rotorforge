@@ -38,7 +38,7 @@ const rows = computed<Row[]>(() => {
     { label: "Cruise speed", value: speed(p.cruise_speed_kmh), note: p.cruise_speed_origin ? `Origin: ${p.cruise_speed_origin}` : undefined },
     { label: "Cruise power and time", value: `${num(p.cruise_power_w, 0)} W, ${minutes(p.cruise_min)}` },
     { label: "Range", value: distance(p.range_km) },
-    { label: "Thrust-to-weight", value: `${ratio(p.twr_derated)} derated, ${ratio(p.twr_published)} published` },
+    { label: "Thrust-to-weight", value: `${ratio(p.twr_derated)} derated, ${ratio(p.twr_published)} before the derate` },
     { label: "Cruise authority", value: ratio(p.cruise_authority), note: "Derated maximum thrust over the thrust needed at cruise airspeed plus gust" },
     { label: "Climb rate", value: climb, note: p.climb_rate_clamped ? "Display clamped at the solver's limit" : undefined },
     { label: "Ceiling", value: ceiling, note: p.ceiling_clamped ? "Display clamped" : undefined },
@@ -63,12 +63,21 @@ const rows = computed<Row[]>(() => {
       note: p.pack_cycle_life ? `Cycle life ${p.pack_cycle_life}${p.design_life_flights ? `, ${p.design_life_flights} flights` : ""}` : "Cycle life not published",
     },
     {
-      label: "Motor maximum current",
+      label: "Full-throttle current",
       value: p.motor_max_current_a === null ? "n/a" : `${num(p.motor_max_current_a, 1)} A`,
-      note: "Per motor at full throttle on this propeller and voltage",
+      note: `Per motor on this propeller at full charge, the figure the ESC and wire ratings read. Source: ${ratingSource(p.motor_max_current_source)}`,
     },
   ];
 });
+
+// Where the rating current comes from (Performance.motor_max_current_source): a figure measured at full throttle or the coefficient
+// model (an upper estimate), the motor's rated current, or a lower limit a point measured below full throttle sets (unverified).
+function ratingSource(source: string | null): string {
+  if (source === "motor_rating") return "rated current";
+  if (source === "part_throttle") return "lower limit, unverified";
+  if (source === null) return "n/a";
+  return "full-throttle figure";
+}
 
 interface ProvenanceStyle {
   label: string;

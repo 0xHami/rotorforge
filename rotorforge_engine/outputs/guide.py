@@ -12,14 +12,14 @@ import html as _html
 import re
 
 from ..catalog.store import Catalogue
-from ..electrical import wire_awg_for_current
 from ..policy import Policy
 from ..schema import Build, ControlSystem, ProofState, RequirementSet
 from .bom import SparesPolicy, bom
 from .cad import planned_parts
 from .explain import explain_build, explain_confidence
 from .firmware import ardupilot_params, bench_steps, betaflight_cli, px4_params
-from .wiring import wiring
+from .wiring import live_build, wiring
+from .workshop import NO_STAND_FIGURE, awg_number, stand_figure_g
 
 
 def _screw_mm(mount_screw: str | None) -> float:
@@ -147,16 +147,27 @@ def _table(headers: list[str], rows: list[list[str]]) -> str:
 
 
 def tools_for(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | None) -> list[str]:
-    """Tools this build class needs, derived from the parts (11_WORKSHOP rules, build-level subset)."""
+    """Tools this build class needs, derived from the parts (11_WORKSHOP rules, build-level subset): the soldering station from the
+    pack leads' gauge the wiring sizes (`wiring`, an unverified gauge taking the heavy station), the thrust stand from the build's
+    stand figure (`wiring.live_build` supplies it to a stored build; none leaves the stand's rating unverified), the stations, the
+    stand margin and the scale margin from the workshop's policy values."""
+    build = live_build(build, req, policy, cat)
     p = build.performance
-    i_pack = max(p.hover_current_a * policy.connector_cont_margin, (p.motor_max_current_a or 0.0) * p.rotors / policy.connector_peak_factor)
-    awg = wire_awg_for_current(i_pack, policy)
-    tools = [f"soldering station: {'at least 100 W' if awg <= 10 else 'at least 60 W'} (pack leads are {awg} AWG)",
+    lead = wiring(build, req, policy, cat)[0]
+    awg = awg_number(lead.gauge)
+    iron_w = policy.workshop_iron_w_heavy if awg is None or awg <= policy.workshop_heavy_lead_awg else policy.workshop_iron_w_small
+    tools = [f"soldering station: at least {iron_w:g} W (pack leads are {lead.gauge if awg is not None else 'of an unverified gauge'})",
              f"smoke stopper rated for {p.cells}S", "ESD mat and strap, hex drivers, cutters, strippers, tweezers, multimeter",
              f"charger class {p.cells}S" + (f" with a {next((pt.name for pt in build.parts if pt.role == 'charger'), 'matching')} lead" if any(pt.role == "charger" for pt in build.parts) else "")]
     if p.rotors > 4 or p.cells >= 8:
-        tools.append(f"bench power supply above {p.cells * 4.2:.0f} V; thrust stand rated above {(p.motor_max_current_a or 0) and ''}{p.twr_published * p.auw_g / p.rotors / 1000:.1f} kg per motor")
-        tools.append(f"precision scale to at least {p.auw_g * 1.2 / 1000:.1f} kg for the all-up mass check")
+        stand_g = stand_figure_g(build)
+        margin = policy.workshop_stand_margin
+        tools.append(f"bench power supply above {p.cells * 4.2:.0f} V; " + (
+            f"thrust stand rated above {stand_g * margin / 1000:.1f} kg per motor ({margin:g} x the {stand_g / 1000:.1f} kg the motor lifts on the stand at "
+            "full charge)" if stand_g is not None else
+            f"thrust stand rated above {margin:g} x the motor's thrust on the stand at full charge, which is unverified: the build carries no stand figure "
+            f"({NO_STAND_FIGURE})"))
+        tools.append(f"precision scale to at least {p.auw_g * policy.workshop_scale_margin / 1000:.1f} kg for the all-up mass check")
     if any(pt.role == "fibre_kit" for pt in build.parts):
         tools.append("fibre cleaver and connector kit the spool manufacturer specifies; a 12 V bench supply for the ground unit")
     if any(pt.role == "compute" for pt in build.parts):
@@ -177,7 +188,7 @@ def guide_markdown(build: Build, req: RequirementSet, policy: Policy, cat: Catal
     rows = [["All-up mass", f"{p.auw_g:.0f} g"], ["Empty mass", f"{p.empty_g:.0f} g"], ["Cargo", f"{p.cargo_g:.0f} g"],
             ["Hover", f"{p.hover_min:.0f} min at {p.hover_current_a:.1f} A, {p.hover_power_w:.0f} W"],
             ["Cruise", f"{p.cruise_speed_kmh:.0f} km/h ({p.cruise_speed_origin or 'class default'}), {p.range_km:.1f} km"],
-            ["Thrust-to-weight", f"{p.twr_derated:.2f} derated / {p.twr_published:.2f} published"],
+            ["Thrust-to-weight", f"{p.twr_derated:.2f} derated / {p.twr_published:.2f} before the derate"],
             ["Climb", p.climb_rate_display or f"{p.climb_rate_ms:.1f} m/s"], ["Ceiling", p.ceiling_display or (f"{p.ceiling_m:.0f} m" if p.ceiling_m else "n/a")],
             ["Landing cell voltage", f"{p.landing_cell_v:.2f} V"], ["Max payload at the thrust floor", f"{p.max_payload_g:.0f} g"],
             ["Wheelbase / overall diameter", f"{p.wheelbase_mm:.0f} mm / {p.overall_diameter_mm or 0:.0f} mm"]]

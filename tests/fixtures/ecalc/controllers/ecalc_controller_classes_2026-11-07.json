@@ -1,0 +1,308 @@
+{
+ "date": "2026-11-07",
+ "read_at": "2026-11-07T18:57:10+00:00",
+ "source": {
+  "publisher": "eCalc (Solution for All Markus Mueller)",
+  "url": "https://www.ecalc.ch/xcoptercalc.php",
+  "calculator": "xcopterCalc",
+  "publisher_class": "professional_database",
+  "licence": "private_use",
+  "derivation": "read_calculator",
+  "note": "read from eCalc xcopterCalc under the owner's private-use membership; not for a public catalogue without eCalc's contract"
+ },
+ "options": 321,
+ "generic": 15,
+ "classes": [
+  {
+   "type": "max 10A",
+   "current_class_a": 10.0,
+   "cont_current_a": null,
+   "max_current_a": null,
+   "ri_ohm": null,
+   "mass_g": null,
+   "raw": {
+    "inEContCurrent": "",
+    "inEMaxCurrent": "",
+    "inERi": "",
+    "inEWeight": ""
+   },
+   "settled": false,
+   "saved_calculations": {
+    "cont_current_a": 10.0,
+    "max_current_a": 10.0,
+    "ri_ohm": 0.015,
+    "mass_g": 13.0,
+    "n": 1
+   }
+  },
+  {
+   "type": "max 20A",
+   "current_class_a": 20.0,
+   "cont_current_a": 10.0,
+   "max_current_a": 10.0,
+   "ri_ohm": 0.015,
+   "mass_g": 25.0,
+   "raw": {
+    "inEContCurrent": "10",
+    "inEMaxCurrent": "10",
+    "inERi": "0.015",
+    "inEWeight": "25"
+   },
+   "settled": false,
+   "saved_calculations": {
+    "cont_current_a": 20.0,
+    "max_current_a": 20.0,
+    "ri_ohm": 0.01,
+    "mass_g": 25.0,
+    "n": 4
+   }
+  },
+  {
+   "type": "max 30A",
+   "current_class_a": 30.0,
+   "cont_current_a": 30.0,
+   "max_current_a": 30.0,
+   "ri_ohm": 0.008,
+   "mass_g": 40.0,
+   "raw": {
+    "inEContCurrent": "30",
+    "inEMaxCurrent": "30",
+    "inERi": "0.008",
+    "inEWeight": "40"
+   },
+   "settled": true,
+   "saved_calculations": {
+    "cont_current_a": 30.0,
+    "max_current_a": 30.0,
+    "ri_ohm": 0.008,
+    "mass_g": 40.0,
+    "n": 5
+   }
+  },
+  {
+   "type": "max 40A",
+   "current_class_a": 40.0,
+   "cont_current_a": 40.0,
+   "max_current_a": 40.0,
+   "ri_ohm": 0.006,
+   "mass_g": 50.0,
+   "raw": {
+    "inEContCurrent": "40",
+    "inEMaxCurrent": "40",
+    "inERi": "0.006",
+    "inEWeight": "50"
+   },
+   "settled": true,
+   "saved_calculations": {
+    "cont_current_a": 40.0,
+    "max_current_a": 40.0,
+    "ri_ohm": 0.006,
+    "mass_g": 50.0,
+    "n": 16
+   }
+  },
+  {
+   "type": "max 50A",
+   "current_class_a": 50.0,
+   "cont_current_a": 50.0,
+   "max_current_a": 50.0,
+   "ri_ohm": 0.005,
+   "mass_g": 65.0,
+   "raw": {
+    "inEContCurrent": "50",
+    "inEMaxCurrent": "50",
+    "inERi": "0.005",
+    "inEWeight": "65"
+   },
+   "settled": true,
+   "saved_calculations": null
+  },
+  {
+   "type": "max 60A",
+   "current_class_a": 60.0,
+   "cont_current_a": 60.0,
+   "max_current_a": 60.0,
+   "ri_ohm": 0.0045,
+   "mass_g": 80.0,
+   "raw": {
+    "inEContCurrent": "60",
+    "inEMaxCurrent": "60",
+    "inERi": "0.0045",
+    "inEWeight": "80"
+   },
+   "settled": true,
+   "saved_calculations": {
+    "cont_current_a": 60.0,
+    "max_current_a": 60.0,
+    "ri_ohm": 0.0045,
+    "mass_g": 80.0,
+    "n": 8
+   }
+  },
+  {
+   "type": "max 70A",
+   "current_class_a": 70.0,
+   "cont_current_a": 70.0,
+   "max_current_a": 70.0,
+   "ri_ohm": 0.004,
+   "mass_g": 90.0,
+   "raw": {
+    "inEContCurrent": "70",
+    "inEMaxCurrent": "70",
+    "inERi": "0.004",
+    "inEWeight": "90"
+   },
+   "settled": true,
+   "saved_calculations": null
+  },
+  {
+   "type": "max 80A",
+   "current_class_a": 80.0,
+   "cont_current_a": 80.0,
+   "max_current_a": 80.0,
+   "ri_ohm": 0.0035,
+   "mass_g": 105.0,
+   "raw": {
+    "inEContCurrent": "80",
+    "inEMaxCurrent": "80",
+    "inERi": "0.0035",
+    "inEWeight": "105"
+   },
+   "settled": true,
+   "saved_calculations": {
+    "cont_current_a": 80.0,
+    "max_current_a": 80.0,
+    "ri_ohm": 0.0035,
+    "mass_g": 105.0,
+    "n": 3
+   }
+  },
+  {
+   "type": "max 90A",
+   "current_class_a": 90.0,
+   "cont_current_a": 90.0,
+   "max_current_a": 90.0,
+   "ri_ohm": 0.003,
+   "mass_g": 115.0,
+   "raw": {
+    "inEContCurrent": "90",
+    "inEMaxCurrent": "90",
+    "inERi": "0.003",
+    "inEWeight": "115"
+   },
+   "settled": true,
+   "saved_calculations": null
+  },
+  {
+   "type": "max 100A",
+   "current_class_a": 100.0,
+   "cont_current_a": 90.0,
+   "max_current_a": 90.0,
+   "ri_ohm": 0.003,
+   "mass_g": 115.0,
+   "raw": {
+    "inEContCurrent": "90",
+    "inEMaxCurrent": "90",
+    "inERi": "0.003",
+    "inEWeight": "115"
+   },
+   "settled": false,
+   "saved_calculations": {
+    "cont_current_a": 100.0,
+    "max_current_a": 100.0,
+    "ri_ohm": 0.0025,
+    "mass_g": 130.0,
+    "n": 1
+   }
+  },
+  {
+   "type": "max 120A",
+   "current_class_a": 120.0,
+   "cont_current_a": 100.0,
+   "max_current_a": 100.0,
+   "ri_ohm": 0.0025,
+   "mass_g": 130.0,
+   "raw": {
+    "inEContCurrent": "100",
+    "inEMaxCurrent": "100",
+    "inERi": "0.0025",
+    "inEWeight": "130"
+   },
+   "settled": false,
+   "saved_calculations": {
+    "cont_current_a": 120.0,
+    "max_current_a": 120.0,
+    "ri_ohm": 0.002,
+    "mass_g": 155.0,
+    "n": 1
+   }
+  },
+  {
+   "type": "max 150A",
+   "current_class_a": 150.0,
+   "cont_current_a": 150.0,
+   "max_current_a": 150.0,
+   "ri_ohm": 0.0015,
+   "mass_g": 200.0,
+   "raw": {
+    "inEContCurrent": "150",
+    "inEMaxCurrent": "150",
+    "inERi": "0.0015",
+    "inEWeight": "200"
+   },
+   "settled": true,
+   "saved_calculations": null
+  },
+  {
+   "type": "max 200A",
+   "current_class_a": 200.0,
+   "cont_current_a": 200.0,
+   "max_current_a": 200.0,
+   "ri_ohm": 0.0012,
+   "mass_g": 260.0,
+   "raw": {
+    "inEContCurrent": "200",
+    "inEMaxCurrent": "200",
+    "inERi": "0.0012",
+    "inEWeight": "260"
+   },
+   "settled": true,
+   "saved_calculations": null
+  },
+  {
+   "type": "max 250A",
+   "current_class_a": 250.0,
+   "cont_current_a": 250.0,
+   "max_current_a": 250.0,
+   "ri_ohm": 0.001,
+   "mass_g": 325.0,
+   "raw": {
+    "inEContCurrent": "250",
+    "inEMaxCurrent": "250",
+    "inERi": "0.001",
+    "inEWeight": "325"
+   },
+   "settled": true,
+   "saved_calculations": null
+  },
+  {
+   "type": "max 300A",
+   "current_class_a": 300.0,
+   "cont_current_a": 250.0,
+   "max_current_a": 250.0,
+   "ri_ohm": 0.001,
+   "mass_g": 325.0,
+   "raw": {
+    "inEContCurrent": "250",
+    "inEMaxCurrent": "250",
+    "inERi": "0.001",
+    "inEWeight": "325"
+   },
+   "settled": false,
+   "saved_calculations": null
+  }
+ ],
+ "alerts": [],
+ "raw_capture": "catalog_data/raw/ecalc/controller_types_2026-11-07.html (git-ignored; the calculator page after the last choice)",
+ "note": "Read with the first form of ecalc.read_controller_types, which read the four controller fields at once after each choice. The page's change handler fills them a moment later, so a row read before it did holds the previous entry's values (or the empty fields of 'custom' for the first). `settled` marks the rows whose continuous current shows the class's own current, the reader's rule since; the fields are read in the order continuous current, maximum current, resistance, mass and the handler fills all four in one step, so a settled row is fresh in every field. Settled: 30, 40, 50, 60, 70, 80, 90, 150, 200, 250 A; the four of them the saved calculations also used (30, 40, 60, 80 A) agree in every field. Not settled: 10, 20, 100, 120, 300 A; the saved calculations (tests/fixtures/ecalc/*.json, inputs.esc, read after the calculator had filled the fields) give 10, 20, 100 and 120 A; 300 A has no value from either."
+}

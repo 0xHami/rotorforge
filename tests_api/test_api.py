@@ -97,13 +97,19 @@ def test_feasibility_on_partial_input(client):
 
 # ----------------------------------------------------------------------------- API-005
 def test_reevaluate_swaps_a_part(client):
+    """The 7-inch 5 km build flies the 8 Ah 6S Li-ion pack behind a 65 A four-in-one ESC: the 4 Ah Li-ion pack swaps in; the 10 Ah LiPo,
+    whose lower resistance lets each motor draw 59.8 A at full charge (74.7 A with the 25 % headroom), is refused on the ESC proof, as
+    tests/test_search_round.py's engine test states (PHY-012)."""
     b = client.post("/api/build", json=build_request(prop_size_in=7, range_km=5)).json()
-    bat = next(p for p in b["parts"] if p["role"] == "battery")["component_id"]
-    other = "RF-BAT-S6S10000" if bat != "RF-BAT-S6S10000" else "RF-BAT-S6S8000LI"
+    parts = {p["role"]: p["component_id"] for p in b["parts"]}
+    assert (parts["battery"], parts["esc"]) == ("RF-BAT-S6S8000LI", "RF-ESC-S65x4")
+    other = "RF-BAT-S6S4000LI"
     r = client.post("/api/reevaluate", json={"run_id": b["run"]["run_id"], "swaps": {"battery": other}})
     assert r.status_code == 200 and r.json()["ok"] is True
     assert next(p for p in r.json()["parts"] if p["role"] == "battery")["component_id"] == other
     assert r.json()["performance"]["hover_min"] != b["performance"]["hover_min"]
+    lipo = client.post("/api/reevaluate", json={"run_id": b["run"]["run_id"], "swaps": {"battery": "RF-BAT-S6S10000"}})
+    assert lipo.status_code == 200 and lipo.json()["ok"] is False and lipo.json()["constraint"] == "compatibility: Motor current to ESC"
     assert client.post("/api/reevaluate", json={"run_id": "nope", "swaps": {}}).status_code == 404
     assert client.post("/api/reevaluate", json={"run_id": b["run"]["run_id"], "swaps": {"battery": "RF-NOPE"}}).status_code == 422
 
@@ -124,6 +130,17 @@ def test_catalogue_endpoints_filter_and_detail(client):
 
 
 # ----------------------------------------------------------------------------- API-007
+def test_the_policy_reads_as_json_with_its_value_sources(client):
+    """GET /api/policy returns every value as JSON, the record of where a value was read included: esc_resistance_by_class's source
+    is eCalc under private use, read on the calculator (PHY-012)."""
+    r = client.get("/api/policy")
+    assert r.status_code == 200
+    rows = {d["name"]: d for d in r.json()["describe"]}
+    vs = rows["value_sources"]["value"]["esc_resistance_by_class"]
+    assert (vs["source"]["licence"], vs["source"]["publisher"], vs["derivation"], vs["read_on"]) == ("private_use", "eCalc", "read_calculator", "2026-11-07")
+    assert r.json()["values"]["value_sources"] == rows["value_sources"]["value"] and rows["thrust_derate"]["value"] == r.json()["values"]["thrust_derate"]
+
+
 def test_policy_put_creates_a_version_the_engine_uses(client):
     p0 = client.get("/api/policy").json()
     v0 = p0["version"]

@@ -62,6 +62,8 @@
     "hover_throttle_pct": 25.0,
     "hover_flight_time_min": 13.7,
     "hover_rpm": 10168.0,
+    "max_current_a": 125.33,
+    "max_voltage_v": 16.11,
     "max_thrust_g": 4160.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.00781,
@@ -77,37 +79,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 5.8369,
-     "hover_power_w": 129.579,
-     "hover_throttle_pct": 24.816,
-     "hover_flight_time_min": 14.4789,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 5.697,
+     "hover_power_w": 126.473,
+     "hover_throttle_pct": 24.97,
+     "hover_flight_time_min": 14.8388,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 10498.5,
      "hover_shaft_w": 104.552,
-     "drive_efficiency": 0.80686,
+     "drive_efficiency": 0.82667,
      "hover_ct": 0.15613,
      "hover_cp": 0.11298,
      "max_rpm": 45426.4,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 0.6 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.20 W per rotor: I^2 R at 5.7 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.44 (0.48 at 5.1 in x 0.90 at pitch ratio 0.90; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.02065,
-     "hover_power": -0.01983,
-     "hover_throttle": -0.00736,
-     "flight_time": 0.05685,
+     "hover_current": -0.04413,
+     "hover_power": -0.04332,
+     "hover_throttle": -0.0012,
+     "flight_time": 0.08312,
      "hover_rpm": 0.0325
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -122,7 +131,7 @@
      },
      "engine": {
       "hover_shaft_w": 104.552,
-      "drive_efficiency": 0.80686,
+      "drive_efficiency": 0.82667,
       "hover_ct": 0.15613,
       "hover_cp": 0.11298,
       "max_rpm": 45426.4,
@@ -130,7 +139,7 @@
      },
      "residuals": {
       "shaft_power": -0.06899,
-      "drive_efficiency": -0.05016,
+      "drive_efficiency": -0.02684,
       "hover_ct": -0.06194
      }
     }
@@ -175,6 +184,8 @@
     "hover_throttle_pct": 38.0,
     "hover_flight_time_min": 7.1,
     "hover_rpm": 16124.0,
+    "max_current_a": 23.68,
+    "max_voltage_v": 9.05,
     "max_thrust_g": 544.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01471,
@@ -190,37 +201,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 11.1,
-     "hover_current_a": 2.6432,
-     "hover_power_w": 29.339,
-     "hover_throttle_pct": 34.938,
-     "hover_flight_time_min": 8.9252,
+     "esc_r_ohm": 0.015,
+     "hover_current_a": 2.5821,
+     "hover_power_w": 28.661,
+     "hover_throttle_pct": 35.186,
+     "hover_flight_time_min": 9.1406,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 15849.5,
      "hover_shaft_w": 17.683,
-     "drive_efficiency": 0.60272,
+     "drive_efficiency": 0.61698,
      "hover_ct": 0.14083,
      "hover_cp": 0.07885,
      "max_rpm": 54650.8,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.015 ohm: the calculator's controller 'max 10A' (inERi)",
       "the calculator quotes Io 0.44 A at 5 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.05 W per rotor: I^2 R at 1.8 A through the ESC's 0.0150 ohm",
       "no cp0: momentum theory with figure of merit 0.53 (0.42 at 3 in x 1.27 at pitch ratio 0.67; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.1842,
-     "hover_power": -0.18276,
-     "hover_throttle": -0.08058,
-     "flight_time": 0.25707,
+     "hover_current": -0.20306,
+     "hover_power": -0.20164,
+     "hover_throttle": -0.07405,
+     "flight_time": 0.28741,
      "hover_rpm": -0.01702
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -235,7 +253,7 @@
      },
      "engine": {
       "hover_shaft_w": 17.683,
-      "drive_efficiency": 0.60272,
+      "drive_efficiency": 0.61698,
       "hover_ct": 0.14083,
       "hover_cp": 0.07885,
       "max_rpm": 54650.8,
@@ -243,7 +261,7 @@
      },
      "residuals": {
       "shaft_power": -0.24107,
-      "drive_efficiency": -0.07135,
+      "drive_efficiency": -0.04938,
       "hover_ct": 0.03491
      }
     }
@@ -288,6 +306,8 @@
     "hover_throttle_pct": 45.0,
     "hover_flight_time_min": 8.3,
     "hover_rpm": 22093.0,
+    "max_current_a": 29.22,
+    "max_voltage_v": 13.01,
     "max_thrust_g": 840.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01667,
@@ -303,37 +323,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 14.8,
-     "hover_current_a": 3.8912,
-     "hover_power_w": 57.589,
-     "hover_throttle_pct": 41.267,
-     "hover_flight_time_min": 11.5019,
+     "esc_r_ohm": 0.01,
+     "hover_current_a": 3.7886,
+     "hover_power_w": 56.071,
+     "hover_throttle_pct": 41.422,
+     "hover_flight_time_min": 11.8182,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 21297.2,
      "hover_shaft_w": 40.724,
-     "drive_efficiency": 0.70715,
+     "drive_efficiency": 0.7263,
      "hover_ct": 0.1365,
      "hover_cp": 0.07485,
      "max_rpm": 55847.1,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.01 ohm: the calculator's controller 'max 20A' (inERi)",
       "the calculator quotes Io 0.47 A at 5 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.05 W per rotor: I^2 R at 2.3 A through the ESC's 0.0100 ohm",
       "no cp0: momentum theory with figure of merit 0.54 (0.42 at 3 in x 1.28 at pitch ratio 0.60; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.25025,
-     "hover_power": -0.25112,
-     "hover_throttle": -0.08296,
-     "flight_time": 0.38577,
+     "hover_current": -0.27002,
+     "hover_power": -0.27086,
+     "hover_throttle": -0.07951,
+     "flight_time": 0.42388,
      "hover_rpm": -0.03602
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -348,7 +375,7 @@
      },
      "engine": {
       "hover_shaft_w": 40.724,
-      "drive_efficiency": 0.70715,
+      "drive_efficiency": 0.7263,
       "hover_ct": 0.1365,
       "hover_cp": 0.07485,
       "max_rpm": 55847.1,
@@ -356,7 +383,7 @@
      },
      "residuals": {
       "shaft_power": -0.24585,
-      "drive_efficiency": 0.00703,
+      "drive_efficiency": 0.03431,
       "hover_ct": 0.07616
      }
     }
@@ -401,6 +428,8 @@
     "hover_throttle_pct": 41.0,
     "hover_flight_time_min": 9.5,
     "hover_rpm": 12676.0,
+    "max_current_a": 47.0,
+    "max_voltage_v": 12.77,
     "max_thrust_g": 1512.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01389,
@@ -416,37 +445,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 14.8,
-     "hover_current_a": 6.333,
-     "hover_power_w": 93.728,
-     "hover_throttle_pct": 41.054,
-     "hover_flight_time_min": 9.9543,
+     "esc_r_ohm": 0.008,
+     "hover_current_a": 6.1732,
+     "hover_power_w": 91.364,
+     "hover_throttle_pct": 41.256,
+     "hover_flight_time_min": 10.2164,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 13249.9,
      "hover_shaft_w": 75.346,
-     "drive_efficiency": 0.80388,
+     "drive_efficiency": 0.82468,
      "hover_ct": 0.16738,
      "hover_cp": 0.13647,
      "max_rpm": 34670.0,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.008 ohm: the calculator's controller 'max 30A' (inERi)",
       "the calculator quotes Io 0.4 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.11 W per rotor: I^2 R at 3.7 A through the ESC's 0.0080 ohm",
       "no cp0: momentum theory with figure of merit 0.40 (0.45 at 4 in x 0.89 at pitch ratio 1.07; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.01355,
-     "hover_power": -0.01339,
-     "hover_throttle": 0.00132,
-     "flight_time": 0.04782,
+     "hover_current": -0.03844,
+     "hover_power": -0.03827,
+     "hover_throttle": 0.00624,
+     "flight_time": 0.07541,
      "hover_rpm": 0.04527
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -461,7 +497,7 @@
      },
      "engine": {
       "hover_shaft_w": 75.346,
-      "drive_efficiency": 0.80388,
+      "drive_efficiency": 0.82468,
       "hover_ct": 0.16738,
       "hover_cp": 0.13647,
       "max_rpm": 34670.0,
@@ -469,7 +505,7 @@
      },
      "residuals": {
       "shaft_power": -0.05463,
-      "drive_efficiency": -0.0418,
+      "drive_efficiency": -0.01701,
       "hover_ct": -0.0847
      }
     }
@@ -514,6 +550,8 @@
     "hover_throttle_pct": 39.0,
     "hover_flight_time_min": 7.8,
     "hover_rpm": 12058.0,
+    "max_current_a": 43.14,
+    "max_voltage_v": 12.16,
     "max_thrust_g": 1406.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01351,
@@ -529,37 +567,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 14.8,
-     "hover_current_a": 5.4964,
-     "hover_power_w": 81.346,
-     "hover_throttle_pct": 38.942,
-     "hover_flight_time_min": 8.0909,
+     "esc_r_ohm": 0.008,
+     "hover_current_a": 5.3568,
+     "hover_power_w": 79.281,
+     "hover_throttle_pct": 39.127,
+     "hover_flight_time_min": 8.3064,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 12603.1,
      "hover_shaft_w": 64.843,
-     "drive_efficiency": 0.79712,
+     "drive_efficiency": 0.81789,
      "hover_ct": 0.16737,
      "hover_cp": 0.13647,
      "max_rpm": 34670.0,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.008 ohm: the calculator's controller 'max 30A' (inERi)",
       "the calculator quotes Io 0.4 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.09 W per rotor: I^2 R at 3.4 A through the ESC's 0.0080 ohm",
       "no cp0: momentum theory with figure of merit 0.40 (0.45 at 4 in x 0.89 at pitch ratio 1.07; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.00966,
-     "hover_power": -0.01039,
-     "hover_throttle": -0.00149,
-     "flight_time": 0.03729,
+     "hover_current": -0.03481,
+     "hover_power": -0.03551,
+     "hover_throttle": 0.00326,
+     "flight_time": 0.06492,
      "hover_rpm": 0.04521
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -574,7 +619,7 @@
      },
      "engine": {
       "hover_shaft_w": 64.843,
-      "drive_efficiency": 0.79712,
+      "drive_efficiency": 0.81789,
       "hover_ct": 0.16737,
       "hover_cp": 0.13647,
       "max_rpm": 34670.0,
@@ -582,7 +627,7 @@
      },
      "residuals": {
       "shaft_power": -0.05477,
-      "drive_efficiency": -0.04485,
+      "drive_efficiency": -0.01996,
       "hover_ct": -0.08466
      }
     }
@@ -627,6 +672,8 @@
     "hover_throttle_pct": 25.0,
     "hover_flight_time_min": 9.5,
     "hover_rpm": 9705.0,
+    "max_current_a": 110.62,
+    "max_voltage_v": 15.03,
     "max_thrust_g": 3410.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.00909,
@@ -642,37 +689,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 7.1893,
-     "hover_power_w": 159.602,
-     "hover_throttle_pct": 25.635,
-     "hover_flight_time_min": 8.7476,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 7.0236,
+     "hover_power_w": 155.924,
+     "hover_throttle_pct": 25.819,
+     "hover_flight_time_min": 8.9581,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 10050.3,
      "hover_shaft_w": 114.276,
-     "drive_efficiency": 0.71601,
+     "drive_efficiency": 0.7329,
      "hover_ct": 0.1625,
      "hover_cp": 0.14075,
      "max_rpm": 42023.1,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 1.4 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.28 W per rotor: I^2 R at 6.8 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.37 (0.48 at 5.1 in x 0.77 at pitch ratio 1.00; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": 0.11117,
-     "hover_power": 0.11066,
-     "hover_throttle": 0.0254,
-     "flight_time": -0.0792,
+     "hover_current": 0.08556,
+     "hover_power": 0.08507,
+     "hover_throttle": 0.03276,
+     "flight_time": -0.05704,
      "hover_rpm": 0.03558
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -687,7 +741,7 @@
      },
      "engine": {
       "hover_shaft_w": 114.276,
-      "drive_efficiency": 0.71601,
+      "drive_efficiency": 0.7329,
       "hover_ct": 0.1625,
       "hover_cp": 0.14075,
       "max_rpm": 42023.1,
@@ -695,7 +749,7 @@
      },
      "residuals": {
       "shaft_power": 0.01941,
-      "drive_efficiency": -0.08216,
+      "drive_efficiency": -0.06051,
       "hover_ct": -0.06754
      }
     }
@@ -740,6 +794,8 @@
     "hover_throttle_pct": 32.0,
     "hover_flight_time_min": 11.1,
     "hover_rpm": 9724.0,
+    "max_current_a": 86.16,
+    "max_voltage_v": 12.01,
     "max_thrust_g": 2392.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01087,
@@ -755,37 +811,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 14.8,
-     "hover_current_a": 6.4208,
-     "hover_power_w": 95.028,
-     "hover_throttle_pct": 31.388,
-     "hover_flight_time_min": 13.1462,
+     "esc_r_ohm": 0.008,
+     "hover_current_a": 6.2814,
+     "hover_power_w": 92.965,
+     "hover_throttle_pct": 31.656,
+     "hover_flight_time_min": 13.4419,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 9856.0,
      "hover_shaft_w": 71.477,
-     "drive_efficiency": 0.75216,
+     "drive_efficiency": 0.76886,
      "hover_ct": 0.1534,
      "hover_cp": 0.10307,
      "max_rpm": 34630.3,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.008 ohm: the calculator's controller 'max 30A' (inERi)",
       "the calculator quotes Io 0.7 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.20 W per rotor: I^2 R at 5.0 A through the ESC's 0.0080 ohm",
       "no cp0: momentum theory with figure of merit 0.47 (0.48 at 5 in x 0.97 at pitch ratio 0.86; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.12997,
-     "hover_power": -0.13058,
-     "hover_throttle": -0.01912,
-     "flight_time": 0.18434,
+     "hover_current": -0.14886,
+     "hover_power": -0.14945,
+     "hover_throttle": -0.01075,
+     "flight_time": 0.21098,
      "hover_rpm": 0.01357
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -800,7 +863,7 @@
      },
      "engine": {
       "hover_shaft_w": 71.477,
-      "drive_efficiency": 0.75216,
+      "drive_efficiency": 0.76886,
       "hover_ct": 0.1534,
       "hover_cp": 0.10307,
       "max_rpm": 34630.3,
@@ -808,7 +871,7 @@
      },
      "residuals": {
       "shaft_power": -0.18591,
-      "drive_efficiency": -0.06365,
+      "drive_efficiency": -0.04286,
       "hover_ct": -0.02659
      }
     }
@@ -853,6 +916,8 @@
     "hover_throttle_pct": 31.0,
     "hover_flight_time_min": 8.5,
     "hover_rpm": 11130.0,
+    "max_current_a": 86.08,
+    "max_voltage_v": 16.62,
     "max_thrust_g": 3055.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01064,
@@ -868,37 +933,44 @@
      "path_source": "policy",
      "rho_kg_m3": 0.98799,
      "v_pack_v": 22.2,
-     "hover_current_a": 7.2267,
-     "hover_power_w": 160.433,
-     "hover_throttle_pct": 30.846,
-     "hover_flight_time_min": 8.7013,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 7.0448,
+     "hover_power_w": 156.395,
+     "hover_throttle_pct": 30.999,
+     "hover_flight_time_min": 8.9306,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 11492.5,
      "hover_shaft_w": 114.451,
-     "drive_efficiency": 0.71339,
+     "drive_efficiency": 0.73181,
      "hover_ct": 0.15613,
      "hover_cp": 0.11298,
      "max_rpm": 39784.0,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 1.2 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.19 W per rotor: I^2 R at 5.7 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.44 (0.48 at 5.1 in x 0.90 at pitch ratio 0.90; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": 0.00791,
-     "hover_power": 0.00774,
-     "hover_throttle": -0.00497,
-     "flight_time": 0.02368,
+     "hover_current": -0.01746,
+     "hover_power": -0.01762,
+     "hover_throttle": -3e-05,
+     "flight_time": 0.05066,
      "hover_rpm": 0.03257
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 0.98799,
@@ -913,7 +985,7 @@
      },
      "engine": {
       "hover_shaft_w": 114.451,
-      "drive_efficiency": 0.71339,
+      "drive_efficiency": 0.73181,
       "hover_ct": 0.15613,
       "hover_cp": 0.11298,
       "max_rpm": 39784.0,
@@ -921,7 +993,7 @@
      },
      "residuals": {
       "shaft_power": -0.06875,
-      "drive_efficiency": -0.0759,
+      "drive_efficiency": -0.05204,
       "hover_ct": -0.06206
      }
     }
@@ -987,6 +1059,8 @@
     "hover_throttle_pct": 28.0,
     "hover_flight_time_min": 9.4,
     "hover_rpm": 10168.0,
+    "max_current_a": 93.43,
+    "max_voltage_v": 16.15,
     "max_thrust_g": 3315.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.0098,
@@ -1002,37 +1076,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 6.6439,
-     "hover_power_w": 147.495,
-     "hover_throttle_pct": 28.358,
-     "hover_flight_time_min": 9.4801,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 6.4795,
+     "hover_power_w": 143.845,
+     "hover_throttle_pct": 28.512,
+     "hover_flight_time_min": 9.7252,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 10498.5,
      "hover_shaft_w": 104.552,
-     "drive_efficiency": 0.70885,
+     "drive_efficiency": 0.72683,
      "hover_ct": 0.15613,
      "hover_cp": 0.11298,
      "max_rpm": 39784.0,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 1.2 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.19 W per rotor: I^2 R at 5.7 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.44 (0.48 at 5.1 in x 0.90 at pitch ratio 0.90; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": 0.01589,
-     "hover_power": 0.01581,
-     "hover_throttle": 0.01279,
-     "flight_time": 0.00852,
+     "hover_current": -0.00925,
+     "hover_power": -0.00933,
+     "hover_throttle": 0.01829,
+     "flight_time": 0.0346,
      "hover_rpm": 0.0325
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -1047,7 +1128,7 @@
      },
      "engine": {
       "hover_shaft_w": 104.552,
-      "drive_efficiency": 0.70885,
+      "drive_efficiency": 0.72683,
       "hover_ct": 0.15613,
       "hover_cp": 0.11298,
       "max_rpm": 39784.0,
@@ -1055,7 +1136,7 @@
      },
      "residuals": {
       "shaft_power": -0.06899,
-      "drive_efficiency": -0.08349,
+      "drive_efficiency": -0.06024,
       "hover_ct": -0.06194
      }
     }
@@ -1121,6 +1202,8 @@
     "hover_throttle_pct": 30.0,
     "hover_flight_time_min": 10.8,
     "hover_rpm": 10701.0,
+    "max_current_a": 103.77,
+    "max_voltage_v": 17.16,
     "max_thrust_g": 3744.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.00962,
@@ -1136,37 +1219,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 7.6038,
-     "hover_power_w": 168.803,
-     "hover_throttle_pct": 29.914,
-     "hover_flight_time_min": 11.0737,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 7.4167,
+     "hover_power_w": 164.651,
+     "hover_throttle_pct": 30.081,
+     "hover_flight_time_min": 11.3574,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 11049.4,
      "hover_shaft_w": 121.888,
-     "drive_efficiency": 0.72207,
+     "drive_efficiency": 0.74028,
      "hover_ct": 0.15613,
      "hover_cp": 0.11298,
      "max_rpm": 39784.0,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 1.2 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.23 W per rotor: I^2 R at 6.2 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.44 (0.48 at 5.1 in x 0.90 at pitch ratio 0.90; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": 0.00713,
-     "hover_power": 0.00718,
-     "hover_throttle": -0.00287,
-     "flight_time": 0.02534,
+     "hover_current": -0.01766,
+     "hover_power": -0.0176,
+     "hover_throttle": 0.0027,
+     "flight_time": 0.05161,
      "hover_rpm": 0.03256
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -1181,7 +1271,7 @@
      },
      "engine": {
       "hover_shaft_w": 121.888,
-      "drive_efficiency": 0.72207,
+      "drive_efficiency": 0.74028,
       "hover_ct": 0.15613,
       "hover_cp": 0.11298,
       "max_rpm": 39784.0,
@@ -1189,7 +1279,7 @@
      },
      "residuals": {
       "shaft_power": -0.06885,
-      "drive_efficiency": -0.07549,
+      "drive_efficiency": -0.05217,
       "hover_ct": -0.06206
      }
     }
@@ -1255,6 +1345,8 @@
     "hover_throttle_pct": 28.0,
     "hover_flight_time_min": 13.9,
     "hover_rpm": 7480.0,
+    "max_current_a": 132.33,
+    "max_voltage_v": 17.52,
     "max_thrust_g": 5310.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.00847,
@@ -1270,37 +1362,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 6.114,
-     "hover_power_w": 135.73,
-     "hover_throttle_pct": 25.96,
-     "hover_flight_time_min": 19.0605,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 5.9658,
+     "hover_power_w": 132.441,
+     "hover_throttle_pct": 26.114,
+     "hover_flight_time_min": 19.5382,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 7061.3,
      "hover_shaft_w": 95.846,
-     "drive_efficiency": 0.70615,
+     "drive_efficiency": 0.72368,
      "hover_ct": 0.13464,
      "hover_cp": 0.06988,
      "max_rpm": 28762.0,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 1.3 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.20 W per rotor: I^2 R at 5.7 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.56 (0.55 at 7 in x 1.03 at pitch ratio 0.57; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.24425,
-     "hover_power": -0.24427,
-     "hover_throttle": -0.07286,
-     "flight_time": 0.37126,
+     "hover_current": -0.26257,
+     "hover_power": -0.26258,
+     "hover_throttle": -0.06736,
+     "flight_time": 0.40563,
      "hover_rpm": -0.05598
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -1315,7 +1414,7 @@
      },
      "engine": {
       "hover_shaft_w": 95.846,
-      "drive_efficiency": 0.70615,
+      "drive_efficiency": 0.72368,
       "hover_ct": 0.13464,
       "hover_cp": 0.06988,
       "max_rpm": 28762.0,
@@ -1323,7 +1422,7 @@
      },
      "residuals": {
       "shaft_power": -0.32928,
-      "drive_efficiency": -0.1125,
+      "drive_efficiency": -0.09047,
       "hover_ct": 0.12209
      }
     }
@@ -1368,6 +1467,8 @@
     "hover_throttle_pct": 31.0,
     "hover_flight_time_min": 17.6,
     "hover_rpm": 7794.0,
+    "max_current_a": 130.1,
+    "max_voltage_v": 18.84,
     "max_thrust_g": 5800.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.00862,
@@ -1383,37 +1484,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 6.8408,
-     "hover_power_w": 151.865,
-     "hover_throttle_pct": 28.538,
-     "hover_flight_time_min": 23.2693,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 6.6721,
+     "hover_power_w": 148.12,
+     "hover_throttle_pct": 28.695,
+     "hover_flight_time_min": 23.8619,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 7443.3,
      "hover_shaft_w": 112.256,
-     "drive_efficiency": 0.73918,
+     "drive_efficiency": 0.75787,
      "hover_ct": 0.13464,
      "hover_cp": 0.06988,
      "max_rpm": 27659.9,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 1.1 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.20 W per rotor: I^2 R at 5.8 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.56 (0.55 at 7 in x 1.03 at pitch ratio 0.57; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.2128,
-     "hover_power": -0.21273,
-     "hover_throttle": -0.07942,
-     "flight_time": 0.32212,
+     "hover_current": -0.23221,
+     "hover_power": -0.23214,
+     "hover_throttle": -0.07435,
+     "flight_time": 0.35579,
      "hover_rpm": -0.045
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -1428,7 +1536,7 @@
      },
      "engine": {
       "hover_shaft_w": 112.256,
-      "drive_efficiency": 0.73918,
+      "drive_efficiency": 0.75787,
       "hover_ct": 0.13464,
       "hover_cp": 0.06988,
       "max_rpm": 27659.9,
@@ -1436,7 +1544,7 @@
      },
      "residuals": {
       "shaft_power": -0.28087,
-      "drive_efficiency": -0.08656,
+      "drive_efficiency": -0.06347,
       "hover_ct": 0.09642
      }
     }
@@ -1502,6 +1610,8 @@
     "hover_throttle_pct": 36.0,
     "hover_flight_time_min": 32.2,
     "hover_rpm": 8714.0,
+    "max_current_a": 95.99,
+    "max_voltage_v": 15.84,
     "max_thrust_g": 4250.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01471,
@@ -1517,37 +1627,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 21.6,
-     "hover_current_a": 9.497,
-     "hover_power_w": 205.135,
-     "hover_throttle_pct": 32.942,
-     "hover_flight_time_min": 43.4167,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 9.2664,
+     "hover_power_w": 200.154,
+     "hover_throttle_pct": 33.136,
+     "hover_flight_time_min": 44.5259,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 8321.8,
      "hover_shaft_w": 156.882,
-     "drive_efficiency": 0.76478,
+     "drive_efficiency": 0.78381,
      "hover_ct": 0.13464,
      "hover_cp": 0.06988,
      "max_rpm": 26909.9,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 1.1 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.29 W per rotor: I^2 R at 7.0 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.56 (0.55 at 7 in x 1.03 at pitch ratio 0.57; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.25103,
-     "hover_power": -0.25106,
-     "hover_throttle": -0.08494,
-     "flight_time": 0.34834,
+     "hover_current": -0.26921,
+     "hover_power": -0.26924,
+     "hover_throttle": -0.07956,
+     "flight_time": 0.38279,
      "hover_rpm": -0.04501
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -1562,7 +1679,7 @@
      },
      "engine": {
       "hover_shaft_w": 156.882,
-      "drive_efficiency": 0.76478,
+      "drive_efficiency": 0.78381,
       "hover_ct": 0.13464,
       "hover_cp": 0.06988,
       "max_rpm": 26909.9,
@@ -1570,7 +1687,7 @@
      },
      "residuals": {
       "shaft_power": -0.28102,
-      "drive_efficiency": -0.03999,
+      "drive_efficiency": -0.01611,
       "hover_ct": 0.09642
      }
     }
@@ -1636,6 +1753,8 @@
     "hover_throttle_pct": 64.0,
     "hover_flight_time_min": 10.9,
     "hover_rpm": 6293.0,
+    "max_current_a": 25.51,
+    "max_voltage_v": 10.65,
     "max_thrust_g": 1620.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.02778,
@@ -1651,33 +1770,42 @@
      "path_source": "https://m-selig.ae.illinois.edu/props/volume-1/data/apcsf_8x3.8_static_2777rd.txt (UIUC Applied Aerodynamics Group, parsed_dat, 2026-11-07; median of 16 static points, 3030 to 7015 RPM)",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 11.1,
-     "hover_current_a": 8.9875,
-     "hover_power_w": 99.761,
-     "hover_throttle_pct": 60.99,
-     "hover_flight_time_min": 12.9105,
-     "max_thrust_g": 2303.14,
+     "esc_r_ohm": 0.01,
+     "hover_current_a": 8.7639,
+     "hover_power_w": 97.279,
+     "hover_throttle_pct": 61.312,
+     "hover_flight_time_min": 13.2444,
+     "max_thrust_g": 2070.7,
      "max_thrust_source": "model",
+     "max_current_a": 30.286,
+     "max_voltage_v": 10.564,
      "hover_rpm": 6181.2,
      "hover_shaft_w": 78.748,
-     "drive_efficiency": 0.78936,
+     "drive_efficiency": 0.8095,
      "hover_ct": 0.103,
      "hover_cp": 0.0439,
-     "max_rpm": 9888.1,
+     "max_rpm": 9375.9,
      "max_rpm_source": "model",
      "hover_uncertainty": 0.1,
      "notes": [
+      "ESC resistance 0.01 ohm: the calculator's controller 'max 20A' (inERi)",
       "the calculator quotes Io 0.5 A at 10 V; the engine's DC model takes Io as one figure",
+      "ESC loss 0.13 W per rotor: I^2 R at 3.6 A through the ESC's 0.0100 ohm",
+      "full throttle at the loaded pack: 10.564 V, 11.10 V less 30.29 A (4 rotors) through the pack's 17.70 mOhm",
+      "coefficient model: 9376 rpm and 7.57 A per motor at 10.488 V on the motor, the 10.564 V pack less 0.076 V across the ESC's 0.01 ohm",
       "the coefficient source states no blade count: matched on APC Slow Flyer 8x3.8"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.12743,
-     "hover_power": -0.12796,
-     "hover_throttle": -0.04703,
-     "flight_time": 0.18445,
-     "max_thrust": 0.42169,
-     "hover_rpm": -0.01777
+     "hover_current": -0.14914,
+     "hover_power": -0.14966,
+     "hover_throttle": -0.042,
+     "flight_time": 0.21508,
+     "max_thrust": 0.27821,
+     "hover_rpm": -0.01777,
+     "max_current": 0.18722,
+     "max_voltage": -0.00808
     },
     "absent": {},
     "diagnosis": {
@@ -1693,17 +1821,17 @@
      },
      "engine": {
       "hover_shaft_w": 78.748,
-      "drive_efficiency": 0.78936,
+      "drive_efficiency": 0.8095,
       "hover_ct": 0.103,
       "hover_cp": 0.0439,
-      "max_rpm": 9888.1,
+      "max_rpm": 9375.9,
       "max_rpm_source": "model"
      },
      "residuals": {
       "shaft_power": -0.16757,
-      "drive_efficiency": -0.04542,
+      "drive_efficiency": -0.02107,
       "hover_ct": 0.03653,
-      "max_rpm": 0.03725
+      "max_rpm": -0.01648
      }
     }
    },
@@ -1716,37 +1844,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 11.1,
-     "hover_current_a": 9.3895,
-     "hover_power_w": 104.224,
-     "hover_throttle_pct": 62.294,
-     "hover_flight_time_min": 12.3502,
+     "esc_r_ohm": 0.01,
+     "hover_current_a": 9.156,
+     "hover_power_w": 101.632,
+     "hover_throttle_pct": 62.623,
+     "hover_flight_time_min": 12.6697,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 6312.8,
      "hover_shaft_w": 82.562,
-     "drive_efficiency": 0.79216,
+     "drive_efficiency": 0.81237,
      "hover_ct": 0.09875,
      "hover_cp": 0.04321,
      "max_rpm": 10662.3,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.01 ohm: the calculator's controller 'max 20A' (inERi)",
       "the calculator quotes Io 0.5 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.13 W per rotor: I^2 R at 3.7 A through the ESC's 0.0100 ohm",
       "no cp0: momentum theory with figure of merit 0.57 (0.57 at 8 in x 1.01 at pitch ratio 0.47; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.0884,
-     "hover_power": -0.08895,
-     "hover_throttle": -0.02666,
-     "flight_time": 0.13305,
+     "hover_current": -0.11107,
+     "hover_power": -0.11161,
+     "hover_throttle": -0.02152,
+     "flight_time": 0.16236,
      "hover_rpm": 0.00315
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -1761,7 +1896,7 @@
      },
      "engine": {
       "hover_shaft_w": 82.562,
-      "drive_efficiency": 0.79216,
+      "drive_efficiency": 0.81237,
       "hover_ct": 0.09875,
       "hover_cp": 0.04321,
       "max_rpm": 10662.3,
@@ -1769,7 +1904,7 @@
      },
      "residuals": {
       "shaft_power": -0.12725,
-      "drive_efficiency": -0.04204,
+      "drive_efficiency": -0.0176,
       "hover_ct": -0.00624
      }
     }
@@ -1810,6 +1945,8 @@
     "hover_throttle_pct": 53.0,
     "hover_flight_time_min": 10.9,
     "hover_rpm": 6957.0,
+    "max_current_a": 40.81,
+    "max_voltage_v": 13.84,
     "max_thrust_g": 2640.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.02083,
@@ -1825,33 +1962,42 @@
      "path_source": "https://m-selig.ae.illinois.edu/props/volume-1/data/apcsf_8x3.8_static_2777rd.txt (UIUC Applied Aerodynamics Group, parsed_dat, 2026-11-07; median of 16 static points, 3030 to 7015 RPM)",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 14.8,
-     "hover_current_a": 8.9134,
-     "hover_power_w": 131.918,
-     "hover_throttle_pct": 50.781,
-     "hover_flight_time_min": 13.0194,
-     "max_thrust_g": 3927.54,
+     "esc_r_ohm": 0.01,
+     "hover_current_a": 8.6949,
+     "hover_power_w": 128.685,
+     "hover_throttle_pct": 51.069,
+     "hover_flight_time_min": 13.3508,
+     "max_thrust_g": 3341.19,
      "max_thrust_source": "model",
+     "max_current_a": 47.64,
+     "max_voltage_v": 13.676,
      "hover_rpm": 6833.6,
      "hover_shaft_w": 106.405,
-     "drive_efficiency": 0.8066,
+     "drive_efficiency": 0.82687,
      "hover_ct": 0.103,
      "hover_cp": 0.0439,
-     "max_rpm": 12912.6,
+     "max_rpm": 11909.8,
      "max_rpm_source": "model",
      "hover_uncertainty": 0.1,
      "notes": [
+      "ESC resistance 0.01 ohm: the calculator's controller 'max 20A' (inERi)",
       "the calculator quotes Io 0.5 A at 10 V; the engine's DC model takes Io as one figure",
+      "ESC loss 0.18 W per rotor: I^2 R at 4.3 A through the ESC's 0.0100 ohm",
+      "full throttle at the loaded pack: 13.676 V, 14.80 V less 47.64 A (4 rotors) through the pack's 23.60 mOhm",
+      "coefficient model: 11910 rpm and 11.91 A per motor at 13.557 V on the motor, the 13.676 V pack less 0.119 V across the ESC's 0.01 ohm",
       "the coefficient source states no blade count: matched on APC Slow Flyer 8x3.8"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.13797,
-     "hover_power": -0.13779,
-     "hover_throttle": -0.04187,
-     "flight_time": 0.19444,
-     "max_thrust": 0.4877,
-     "hover_rpm": -0.01774
+     "hover_current": -0.1591,
+     "hover_power": -0.15892,
+     "hover_throttle": -0.03643,
+     "flight_time": 0.22484,
+     "max_thrust": 0.2656,
+     "hover_rpm": -0.01774,
+     "max_current": 0.16736,
+     "max_voltage": -0.01185
     },
     "absent": {},
     "diagnosis": {
@@ -1867,17 +2013,17 @@
      },
      "engine": {
       "hover_shaft_w": 106.405,
-      "drive_efficiency": 0.8066,
+      "drive_efficiency": 0.82687,
       "hover_ct": 0.103,
       "hover_cp": 0.0439,
-      "max_rpm": 12912.6,
+      "max_rpm": 11909.8,
       "max_rpm_source": "model"
      },
      "residuals": {
       "shaft_power": -0.16741,
-      "drive_efficiency": -0.03435,
+      "drive_efficiency": -0.01008,
       "hover_ct": 0.03643,
-      "max_rpm": 0.06163
+      "max_rpm": -0.02082
      }
     }
    },
@@ -1890,37 +2036,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 14.8,
-     "hover_current_a": 9.3179,
-     "hover_power_w": 137.904,
-     "hover_throttle_pct": 51.869,
-     "hover_flight_time_min": 12.4465,
+     "esc_r_ohm": 0.01,
+     "hover_current_a": 9.0896,
+     "hover_power_w": 134.526,
+     "hover_throttle_pct": 52.163,
+     "hover_flight_time_min": 12.7635,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 6979.1,
      "hover_shaft_w": 111.56,
-     "drive_efficiency": 0.80897,
+     "drive_efficiency": 0.82928,
      "hover_ct": 0.09875,
      "hover_cp": 0.04321,
      "max_rpm": 14232.8,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.01 ohm: the calculator's controller 'max 20A' (inERi)",
       "the calculator quotes Io 0.5 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.19 W per rotor: I^2 R at 4.4 A through the ESC's 0.0100 ohm",
       "no cp0: momentum theory with figure of merit 0.57 (0.57 at 8 in x 1.01 at pitch ratio 0.47; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.09885,
-     "hover_power": -0.09867,
-     "hover_throttle": -0.02134,
-     "flight_time": 0.14188,
+     "hover_current": -0.12093,
+     "hover_power": -0.12075,
+     "hover_throttle": -0.01579,
+     "flight_time": 0.17096,
      "hover_rpm": 0.00318
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -1935,7 +2088,7 @@
      },
      "engine": {
       "hover_shaft_w": 111.56,
-      "drive_efficiency": 0.80897,
+      "drive_efficiency": 0.82928,
       "hover_ct": 0.09875,
       "hover_cp": 0.04321,
       "max_rpm": 14232.8,
@@ -1943,7 +2096,7 @@
      },
      "residuals": {
       "shaft_power": -0.12707,
-      "drive_efficiency": -0.03151,
+      "drive_efficiency": -0.0072,
       "hover_ct": -0.00634
      }
     }
@@ -1984,6 +2137,8 @@
     "hover_throttle_pct": 70.0,
     "hover_flight_time_min": 9.9,
     "hover_rpm": 6889.0,
+    "max_current_a": 22.24,
+    "max_voltage_v": 10.71,
     "max_thrust_g": 1440.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.03125,
@@ -1999,33 +2154,42 @@
      "path_source": "https://m-selig.ae.illinois.edu/props/volume-1/data/apcsf_8x3.8_static_2777rd.txt (UIUC Applied Aerodynamics Group, parsed_dat, 2026-11-07; median of 16 static points, 3030 to 7015 RPM)",
      "rho_kg_m3": 0.98799,
      "v_pack_v": 11.1,
-     "hover_current_a": 9.7926,
-     "hover_power_w": 108.698,
-     "hover_throttle_pct": 66.454,
-     "hover_flight_time_min": 11.8346,
-     "max_thrust_g": 1966.25,
+     "esc_r_ohm": 0.01,
+     "hover_current_a": 9.5449,
+     "hover_power_w": 105.948,
+     "hover_throttle_pct": 66.776,
+     "hover_flight_time_min": 12.1463,
+     "max_thrust_g": 1790.73,
      "max_thrust_source": "model",
+     "max_current_a": 26.461,
+     "max_voltage_v": 10.632,
      "hover_rpm": 6766.5,
      "hover_shaft_w": 86.203,
-     "drive_efficiency": 0.79305,
+     "drive_efficiency": 0.81364,
      "hover_ct": 0.103,
      "hover_cp": 0.0439,
-     "max_rpm": 10001.4,
+     "max_rpm": 9544.5,
      "max_rpm_source": "model",
      "hover_uncertainty": 0.1,
      "notes": [
+      "ESC resistance 0.01 ohm: the calculator's controller 'max 20A' (inERi)",
       "the calculator quotes Io 0.5 A at 10 V; the engine's DC model takes Io as one figure",
+      "ESC loss 0.13 W per rotor: I^2 R at 3.6 A through the ESC's 0.0100 ohm",
+      "full throttle at the loaded pack: 10.632 V, 11.10 V less 26.46 A (4 rotors) through the pack's 17.70 mOhm",
+      "coefficient model: 9545 rpm and 6.62 A per motor at 10.565 V on the motor, the 10.632 V pack less 0.066 V across the ESC's 0.01 ohm",
       "the coefficient source states no blade count: matched on APC Slow Flyer 8x3.8"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.13186,
-     "hover_power": -0.13181,
-     "hover_throttle": -0.05066,
-     "flight_time": 0.19541,
-     "max_thrust": 0.36545,
-     "hover_rpm": -0.01778
+     "hover_current": -0.15382,
+     "hover_power": -0.15377,
+     "hover_throttle": -0.04606,
+     "flight_time": 0.2269,
+     "max_thrust": 0.24356,
+     "hover_rpm": -0.01778,
+     "max_current": 0.18979,
+     "max_voltage": -0.00728
     },
     "absent": {},
     "diagnosis": {
@@ -2041,17 +2205,17 @@
      },
      "engine": {
       "hover_shaft_w": 86.203,
-      "drive_efficiency": 0.79305,
+      "drive_efficiency": 0.81364,
       "hover_ct": 0.103,
       "hover_cp": 0.0439,
-      "max_rpm": 10001.4,
+      "max_rpm": 9544.5,
       "max_rpm_source": "model"
      },
      "residuals": {
       "shaft_power": -0.16712,
-      "drive_efficiency": -0.04068,
+      "drive_efficiency": -0.01577,
       "hover_ct": 0.03653,
-      "max_rpm": 0.03278
+      "max_rpm": -0.01441
      }
     }
    },
@@ -2064,37 +2228,44 @@
      "path_source": "policy",
      "rho_kg_m3": 0.98799,
      "v_pack_v": 11.1,
-     "hover_current_a": 10.2306,
-     "hover_power_w": 113.56,
-     "hover_throttle_pct": 67.874,
-     "hover_flight_time_min": 11.3204,
+     "esc_r_ohm": 0.01,
+     "hover_current_a": 9.9718,
+     "hover_power_w": 110.687,
+     "hover_throttle_pct": 68.203,
+     "hover_flight_time_min": 11.6187,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 6910.5,
      "hover_shaft_w": 90.379,
-     "drive_efficiency": 0.79588,
+     "drive_efficiency": 0.81653,
      "hover_ct": 0.09875,
      "hover_cp": 0.04321,
      "max_rpm": 10662.3,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.01 ohm: the calculator's controller 'max 20A' (inERi)",
       "the calculator quotes Io 0.5 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.13 W per rotor: I^2 R at 3.7 A through the ESC's 0.0100 ohm",
       "no cp0: momentum theory with figure of merit 0.57 (0.57 at 8 in x 1.01 at pitch ratio 0.47; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.09303,
-     "hover_power": -0.09297,
-     "hover_throttle": -0.03037,
-     "flight_time": 0.14347,
+     "hover_current": -0.11598,
+     "hover_power": -0.11592,
+     "hover_throttle": -0.02567,
+     "flight_time": 0.17361,
      "hover_rpm": 0.00312
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 0.98799,
@@ -2109,7 +2280,7 @@
      },
      "engine": {
       "hover_shaft_w": 90.379,
-      "drive_efficiency": 0.79588,
+      "drive_efficiency": 0.81653,
       "hover_ct": 0.09875,
       "hover_cp": 0.04321,
       "max_rpm": 10662.3,
@@ -2117,7 +2288,7 @@
      },
      "residuals": {
       "shaft_power": -0.12677,
-      "drive_efficiency": -0.03726,
+      "drive_efficiency": -0.01228,
       "hover_ct": -0.00624
      }
     }
@@ -2158,6 +2329,8 @@
     "hover_throttle_pct": 34.0,
     "hover_flight_time_min": 11.2,
     "hover_rpm": 6090.0,
+    "max_current_a": 162.32,
+    "max_voltage_v": 18.4,
     "max_thrust_g": 7360.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01087,
@@ -2173,37 +2346,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 10.2879,
-     "hover_power_w": 228.392,
-     "hover_throttle_pct": 30.53,
-     "hover_flight_time_min": 16.9737,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 10.0515,
+     "hover_power_w": 223.143,
+     "hover_throttle_pct": 30.751,
+     "hover_flight_time_min": 17.377,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 5717.5,
      "hover_shaft_w": 166.993,
-     "drive_efficiency": 0.73117,
+     "drive_efficiency": 0.74837,
      "hover_ct": 0.13361,
      "hover_cp": 0.06528,
      "max_rpm": 19905.1,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 1.6 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.40 W per rotor: I^2 R at 8.2 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.60 (0.58 at 9 in x 1.02 at pitch ratio 0.56; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.31322,
-     "hover_power": -0.31311,
-     "hover_throttle": -0.10206,
-     "flight_time": 0.51551,
+     "hover_current": -0.32901,
+     "hover_power": -0.32889,
+     "hover_throttle": -0.09556,
+     "flight_time": 0.55152,
      "hover_rpm": -0.06117
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -2218,7 +2398,7 @@
      },
      "engine": {
       "hover_shaft_w": 166.993,
-      "drive_efficiency": 0.73117,
+      "drive_efficiency": 0.74837,
       "hover_ct": 0.13361,
       "hover_cp": 0.06528,
       "max_rpm": 19905.1,
@@ -2226,7 +2406,7 @@
      },
      "residuals": {
       "shaft_power": -0.36601,
-      "drive_efficiency": -0.07702,
+      "drive_efficiency": -0.0553,
       "hover_ct": 0.1345
      }
     }
@@ -2271,6 +2451,8 @@
     "hover_throttle_pct": 35.0,
     "hover_flight_time_min": 10.4,
     "hover_rpm": 5712.0,
+    "max_current_a": 191.14,
+    "max_voltage_v": 18.42,
     "max_thrust_g": 8400.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.0119,
@@ -2286,37 +2468,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 12.4546,
-     "hover_power_w": 276.492,
-     "hover_throttle_pct": 29.83,
-     "hover_flight_time_min": 16.9907,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 12.1918,
+     "hover_power_w": 270.658,
+     "hover_throttle_pct": 30.103,
+     "hover_flight_time_min": 17.3608,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 5249.2,
      "hover_shaft_w": 205.884,
-     "drive_efficiency": 0.74463,
+     "drive_efficiency": 0.76068,
      "hover_ct": 0.13,
      "hover_cp": 0.06141,
      "max_rpm": 19888.7,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 1.3 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.62 W per rotor: I^2 R at 10.1 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.61 (0.60 at 10 in x 1.02 at pitch ratio 0.50; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.36228,
-     "hover_power": -0.36233,
-     "hover_throttle": -0.14771,
-     "flight_time": 0.63372,
+     "hover_current": -0.37574,
+     "hover_power": -0.37579,
+     "hover_throttle": -0.13991,
+     "flight_time": 0.66931,
      "hover_rpm": -0.08102
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -2331,7 +2520,7 @@
      },
      "engine": {
       "hover_shaft_w": 205.884,
-      "drive_efficiency": 0.74463,
+      "drive_efficiency": 0.76068,
       "hover_ct": 0.13,
       "hover_cp": 0.06141,
       "max_rpm": 19888.7,
@@ -2339,7 +2528,7 @@
      },
      "residuals": {
       "shaft_power": -0.37856,
-      "drive_efficiency": -0.02544,
+      "drive_efficiency": -0.00444,
       "hover_ct": 0.18408
      }
     }
@@ -2384,6 +2573,8 @@
     "hover_throttle_pct": 37.0,
     "hover_flight_time_min": 12.7,
     "hover_rpm": 6126.0,
+    "max_current_a": 208.44,
+    "max_voltage_v": 19.45,
     "max_thrust_g": 9200.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.0125,
@@ -2399,37 +2590,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 15.2003,
-     "hover_power_w": 337.446,
-     "hover_throttle_pct": 32.197,
-     "hover_flight_time_min": 20.9231,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 14.886,
+     "hover_power_w": 330.468,
+     "hover_throttle_pct": 32.506,
+     "hover_flight_time_min": 21.3686,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 5629.2,
      "hover_shaft_w": 253.904,
-     "drive_efficiency": 0.75243,
+     "drive_efficiency": 0.76832,
      "hover_ct": 0.13,
      "hover_cp": 0.06141,
      "max_rpm": 19888.7,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 1.3 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.79 W per rotor: I^2 R at 11.4 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.61 (0.60 at 10 in x 1.02 at pitch ratio 0.50; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.36823,
-     "hover_power": -0.3682,
-     "hover_throttle": -0.12981,
-     "flight_time": 0.64749,
+     "hover_current": -0.3813,
+     "hover_power": -0.38126,
+     "hover_throttle": -0.12146,
+     "flight_time": 0.68257,
      "hover_rpm": -0.0811
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -2444,7 +2642,7 @@
      },
      "engine": {
       "hover_shaft_w": 253.904,
-      "drive_efficiency": 0.75243,
+      "drive_efficiency": 0.76832,
       "hover_ct": 0.13,
       "hover_cp": 0.06141,
       "max_rpm": 19888.7,
@@ -2452,7 +2650,7 @@
      },
      "residuals": {
       "shaft_power": -0.3786,
-      "drive_efficiency": -0.01647,
+      "drive_efficiency": 0.0043,
       "hover_ct": 0.18429
      }
     }
@@ -2497,6 +2695,8 @@
     "hover_throttle_pct": 48.0,
     "hover_flight_time_min": 16.8,
     "hover_rpm": 4879.0,
+    "max_current_a": 79.19,
+    "max_voltage_v": 20.96,
     "max_thrust_g": 7540.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01724,
@@ -2512,37 +2712,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 12.7338,
-     "hover_power_w": 282.689,
-     "hover_throttle_pct": 43.901,
-     "hover_flight_time_min": 20.8149,
+     "esc_r_ohm": 0.008,
+     "hover_current_a": 12.4231,
+     "hover_power_w": 275.792,
+     "hover_throttle_pct": 44.155,
+     "hover_flight_time_min": 21.3399,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 4548.3,
      "hover_shaft_w": 237.884,
-     "drive_efficiency": 0.8415,
+     "drive_efficiency": 0.86255,
      "hover_ct": 0.0922,
      "hover_cp": 0.03574,
      "max_rpm": 11412.9,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.008 ohm: the calculator's controller 'max 30A' (inERi)",
       "the calculator quotes Io 0.3 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.40 W per rotor: I^2 R at 7.0 A through the ESC's 0.0080 ohm",
       "no cp0: momentum theory with figure of merit 0.62 (0.62 at 12.5 in x 1.00 at pitch ratio 0.34; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.16004,
-     "hover_power": -0.16016,
-     "hover_throttle": -0.0854,
-     "flight_time": 0.23898,
+     "hover_current": -0.18053,
+     "hover_power": -0.18065,
+     "hover_throttle": -0.0801,
+     "flight_time": 0.27023,
      "hover_rpm": -0.06778
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -2557,7 +2764,7 @@
      },
      "engine": {
       "hover_shaft_w": 237.884,
-      "drive_efficiency": 0.8415,
+      "drive_efficiency": 0.86255,
       "hover_ct": 0.0922,
       "hover_cp": 0.03574,
       "max_rpm": 11412.9,
@@ -2565,7 +2772,7 @@
      },
      "residuals": {
       "shaft_power": -0.16969,
-      "drive_efficiency": -0.01135,
+      "drive_efficiency": 0.01338,
       "hover_ct": 0.15063
      }
     }
@@ -2610,6 +2817,8 @@
     "hover_throttle_pct": 47.0,
     "hover_flight_time_min": 12.4,
     "hover_rpm": 4687.0,
+    "max_current_a": 108.46,
+    "max_voltage_v": 13.67,
     "max_thrust_g": 6720.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01786,
@@ -2625,37 +2834,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 14.8,
-     "hover_current_a": 17.3479,
-     "hover_power_w": 256.75,
-     "hover_throttle_pct": 42.693,
-     "hover_flight_time_min": 15.2321,
+     "esc_r_ohm": 0.008,
+     "hover_current_a": 17.0375,
+     "hover_power_w": 252.154,
+     "hover_throttle_pct": 43.225,
+     "hover_flight_time_min": 15.5129,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 4369.9,
      "hover_shaft_w": 210.971,
-     "drive_efficiency": 0.8217,
+     "drive_efficiency": 0.83667,
      "hover_ct": 0.0922,
      "hover_cp": 0.03574,
      "max_rpm": 11443.3,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.008 ohm: the calculator's controller 'max 30A' (inERi)",
       "the calculator quotes Io 0.5 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.78 W per rotor: I^2 R at 9.9 A through the ESC's 0.0080 ohm",
       "no cp0: momentum theory with figure of merit 0.62 (0.62 at 12.5 in x 1.00 at pitch ratio 0.34; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.15869,
-     "hover_power": -0.15847,
-     "hover_throttle": -0.09164,
-     "flight_time": 0.2284,
+     "hover_current": -0.17374,
+     "hover_power": -0.17354,
+     "hover_throttle": -0.08032,
+     "flight_time": 0.25104,
      "hover_rpm": -0.06766
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -2670,7 +2886,7 @@
      },
      "engine": {
       "hover_shaft_w": 210.971,
-      "drive_efficiency": 0.8217,
+      "drive_efficiency": 0.83667,
       "hover_ct": 0.0922,
       "hover_cp": 0.03574,
       "max_rpm": 11443.3,
@@ -2678,7 +2894,7 @@
      },
      "residuals": {
       "shaft_power": -0.16973,
-      "drive_efficiency": -0.01338,
+      "drive_efficiency": 0.0046,
       "hover_ct": 0.15034
      }
     }
@@ -2723,6 +2939,8 @@
     "hover_throttle_pct": 42.0,
     "hover_flight_time_min": 13.0,
     "hover_rpm": 3689.0,
+    "max_current_a": 138.6,
+    "max_voltage_v": 20.04,
     "max_thrust_g": 11550.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01515,
@@ -2738,37 +2956,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 15.5519,
-     "hover_power_w": 345.251,
-     "hover_throttle_pct": 37.342,
-     "hover_flight_time_min": 17.0115,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 15.1956,
+     "hover_power_w": 337.342,
+     "hover_throttle_pct": 37.615,
+     "hover_flight_time_min": 17.4145,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 3434.0,
      "hover_shaft_w": 286.271,
-     "drive_efficiency": 0.82917,
+     "drive_efficiency": 0.84861,
      "hover_ct": 0.0921,
      "hover_cp": 0.03409,
      "max_rpm": 10535.0,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 0.2 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.61 W per rotor: I^2 R at 10.1 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.65 (0.65 at 15.5 in x 1.00 at pitch ratio 0.34; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.21016,
-     "hover_power": -0.20995,
-     "hover_throttle": -0.1109,
-     "flight_time": 0.30858,
+     "hover_current": -0.22826,
+     "hover_power": -0.22805,
+     "hover_throttle": -0.1044,
+     "flight_time": 0.33958,
      "hover_rpm": -0.06912
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -2783,7 +3008,7 @@
      },
      "engine": {
       "hover_shaft_w": 286.271,
-      "drive_efficiency": 0.82917,
+      "drive_efficiency": 0.84861,
       "hover_ct": 0.0921,
       "hover_cp": 0.03409,
       "max_rpm": 10535.0,
@@ -2791,7 +3016,7 @@
      },
      "residuals": {
       "shaft_power": -0.20679,
-      "drive_efficiency": 0.00401,
+      "drive_efficiency": 0.02755,
       "hover_ct": 0.15414
      }
     }
@@ -2836,6 +3061,8 @@
     "hover_throttle_pct": 45.0,
     "hover_flight_time_min": 16.9,
     "hover_rpm": 3944.0,
+    "max_current_a": 147.22,
+    "max_voltage_v": 20.79,
     "max_thrust_g": 12400.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01613,
@@ -2851,37 +3078,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 19.1147,
-     "hover_power_w": 424.346,
-     "hover_throttle_pct": 40.259,
-     "hover_flight_time_min": 22.2004,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 18.6846,
+     "hover_power_w": 414.797,
+     "hover_throttle_pct": 40.57,
+     "hover_flight_time_min": 22.7154,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 3671.1,
      "hover_shaft_w": 349.756,
-     "drive_efficiency": 0.82422,
+     "drive_efficiency": 0.8432,
      "hover_ct": 0.0921,
      "hover_cp": 0.03409,
      "max_rpm": 10535.0,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 0.2 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.80 W per rotor: I^2 R at 11.5 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.65 (0.65 at 15.5 in x 1.00 at pitch ratio 0.34; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.20916,
-     "hover_power": -0.20919,
-     "hover_throttle": -0.10536,
-     "flight_time": 0.31363,
+     "hover_current": -0.22695,
+     "hover_power": -0.22699,
+     "hover_throttle": -0.09844,
+     "flight_time": 0.34411,
      "hover_rpm": -0.06919
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -2896,7 +3130,7 @@
      },
      "engine": {
       "hover_shaft_w": 349.756,
-      "drive_efficiency": 0.82422,
+      "drive_efficiency": 0.8432,
       "hover_ct": 0.0921,
       "hover_cp": 0.03409,
       "max_rpm": 10535.0,
@@ -2904,7 +3138,7 @@
      },
      "residuals": {
       "shaft_power": -0.20672,
-      "drive_efficiency": 0.00313,
+      "drive_efficiency": 0.02623,
       "hover_ct": 0.15428
      }
     }
@@ -2949,6 +3183,8 @@
     "hover_throttle_pct": 53.0,
     "hover_flight_time_min": 18.4,
     "hover_rpm": 4183.0,
+    "max_current_a": 116.22,
+    "max_voltage_v": 21.29,
     "max_thrust_g": 11250.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.02,
@@ -2964,37 +3200,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 22.1549,
-     "hover_power_w": 491.839,
-     "hover_throttle_pct": 47.892,
-     "hover_flight_time_min": 23.9532,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 21.6263,
+     "hover_power_w": 480.104,
+     "hover_throttle_pct": 48.195,
+     "hover_flight_time_min": 24.5429,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 3893.8,
      "hover_shaft_w": 417.344,
-     "drive_efficiency": 0.84854,
+     "drive_efficiency": 0.86928,
      "hover_ct": 0.0921,
      "hover_cp": 0.03409,
      "max_rpm": 8864.0,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 0.5 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.76 W per rotor: I^2 R at 11.2 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.65 (0.65 at 15.5 in x 1.00 at pitch ratio 0.34; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.19932,
-     "hover_power": -0.19935,
-     "hover_throttle": -0.09638,
-     "flight_time": 0.3018,
+     "hover_current": -0.21842,
+     "hover_power": -0.21845,
+     "hover_throttle": -0.09066,
+     "flight_time": 0.33385,
      "hover_rpm": -0.06914
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -3009,7 +3252,7 @@
      },
      "engine": {
       "hover_shaft_w": 417.344,
-      "drive_efficiency": 0.84854,
+      "drive_efficiency": 0.86928,
       "hover_ct": 0.0921,
       "hover_cp": 0.03409,
       "max_rpm": 8864.0,
@@ -3017,7 +3260,7 @@
      },
      "residuals": {
       "shaft_power": -0.20687,
-      "drive_efficiency": -0.00939,
+      "drive_efficiency": 0.01483,
       "hover_ct": 0.15414
      }
     }
@@ -3062,6 +3305,8 @@
     "hover_throttle_pct": 57.0,
     "hover_flight_time_min": 15.9,
     "hover_rpm": 4504.0,
+    "max_current_a": 107.32,
+    "max_voltage_v": 21.36,
     "max_thrust_g": 9900.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.02273,
@@ -3077,37 +3322,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 24.1088,
-     "hover_power_w": 535.216,
-     "hover_throttle_pct": 51.219,
-     "hover_flight_time_min": 21.9978,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 23.5264,
+     "hover_power_w": 522.286,
+     "hover_throttle_pct": 51.527,
+     "hover_flight_time_min": 22.5467,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 4167.4,
      "hover_shaft_w": 434.02,
-     "drive_efficiency": 0.81092,
+     "drive_efficiency": 0.831,
      "hover_ct": 0.09167,
      "hover_cp": 0.03407,
      "max_rpm": 8846.6,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 1 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.78 W per rotor: I^2 R at 11.4 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.65 (0.65 at 15 in x 1.00 at pitch ratio 0.33; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.24754,
-     "hover_power": -0.24755,
-     "hover_throttle": -0.10142,
-     "flight_time": 0.38351,
+     "hover_current": -0.26572,
+     "hover_power": -0.26573,
+     "hover_throttle": -0.09602,
+     "flight_time": 0.41803,
      "hover_rpm": -0.07473
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -3122,7 +3374,7 @@
      },
      "engine": {
       "hover_shaft_w": 434.02,
-      "drive_efficiency": 0.81092,
+      "drive_efficiency": 0.831,
       "hover_ct": 0.09167,
       "hover_cp": 0.03407,
       "max_rpm": 8846.6,
@@ -3130,7 +3382,7 @@
      },
      "residuals": {
       "shaft_power": -0.2572,
-      "drive_efficiency": -0.01282,
+      "drive_efficiency": 0.01163,
       "hover_ct": 0.16807
      }
     }
@@ -3175,6 +3427,8 @@
     "hover_throttle_pct": 41.0,
     "hover_flight_time_min": 14.3,
     "hover_rpm": 3534.0,
+    "max_current_a": 303.94,
+    "max_voltage_v": 20.19,
     "max_thrust_g": 21450.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01515,
@@ -3190,37 +3444,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
-     "hover_current_a": 32.4866,
-     "hover_power_w": 721.203,
-     "hover_throttle_pct": 36.843,
-     "hover_flight_time_min": 19.5681,
+     "esc_r_ohm": 0.0045,
+     "hover_current_a": 31.8827,
+     "hover_power_w": 707.797,
+     "hover_throttle_pct": 37.277,
+     "hover_flight_time_min": 19.9421,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 3286.3,
      "hover_shaft_w": 584.679,
-     "drive_efficiency": 0.8107,
+     "drive_efficiency": 0.82605,
      "hover_ct": 0.09203,
      "hover_cp": 0.0328,
      "max_rpm": 10306.1,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.0045 ohm: the calculator's controller 'max 60A' (inERi)",
       "the calculator quotes Io 0.7 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 2.06 W per rotor: I^2 R at 21.4 A through the ESC's 0.0045 ohm",
       "no cp0: momentum theory with figure of merit 0.68 (0.68 at 18.5 in x 1.00 at pitch ratio 0.34; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.2399,
-     "hover_power": -0.2398,
-     "hover_throttle": -0.10139,
-     "flight_time": 0.3684,
+     "hover_current": -0.25403,
+     "hover_power": -0.25393,
+     "hover_throttle": -0.0908,
+     "flight_time": 0.39455,
      "hover_rpm": -0.07009
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -3235,7 +3496,7 @@
      },
      "engine": {
       "hover_shaft_w": 584.679,
-      "drive_efficiency": 0.8107,
+      "drive_efficiency": 0.82605,
       "hover_ct": 0.09203,
       "hover_cp": 0.0328,
       "max_rpm": 10306.1,
@@ -3243,7 +3504,7 @@
      },
      "residuals": {
       "shaft_power": -0.23601,
-      "drive_efficiency": 0.00498,
+      "drive_efficiency": 0.02401,
       "hover_ct": 0.15645
      }
     }
@@ -3288,6 +3549,8 @@
     "hover_throttle_pct": 47.0,
     "hover_flight_time_min": 16.9,
     "hover_rpm": 4158.0,
+    "max_current_a": 268.14,
+    "max_voltage_v": 27.88,
     "max_thrust_g": 27000.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01667,
@@ -3303,37 +3566,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 29.6,
-     "hover_current_a": 37.0298,
-     "hover_power_w": 1096.082,
-     "hover_throttle_pct": 42.713,
-     "hover_flight_time_min": 22.9251,
+     "esc_r_ohm": 0.0045,
+     "hover_current_a": 36.1877,
+     "hover_power_w": 1071.155,
+     "hover_throttle_pct": 43.033,
+     "hover_flight_time_min": 23.4626,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 3867.0,
      "hover_shaft_w": 952.601,
-     "drive_efficiency": 0.8691,
+     "drive_efficiency": 0.88932,
      "hover_ct": 0.09203,
      "hover_cp": 0.0328,
      "max_rpm": 9757.8,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.0045 ohm: the calculator's controller 'max 60A' (inERi)",
       "the calculator quotes Io 0.7 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 1.99 W per rotor: I^2 R at 21.0 A through the ESC's 0.0045 ohm",
       "no cp0: momentum theory with figure of merit 0.68 (0.68 at 18.5 in x 1.00 at pitch ratio 0.34; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.23222,
-     "hover_power": -0.23217,
-     "hover_throttle": -0.09121,
-     "flight_time": 0.35651,
+     "hover_current": -0.24968,
+     "hover_power": -0.24963,
+     "hover_throttle": -0.0844,
+     "flight_time": 0.38832,
      "hover_rpm": -0.06999
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -3348,7 +3618,7 @@
      },
      "engine": {
       "hover_shaft_w": 952.601,
-      "drive_efficiency": 0.8691,
+      "drive_efficiency": 0.88932,
       "hover_ct": 0.09203,
       "hover_cp": 0.0328,
       "max_rpm": 9757.8,
@@ -3356,7 +3626,7 @@
      },
      "residuals": {
       "shaft_power": -0.23602,
-      "drive_efficiency": -0.00503,
+      "drive_efficiency": 0.01812,
       "hover_ct": 0.15616
      }
     }
@@ -3401,6 +3671,8 @@
     "hover_throttle_pct": 72.0,
     "hover_flight_time_min": 18.5,
     "hover_rpm": 4637.0,
+    "max_current_a": 81.8,
+    "max_voltage_v": 43.61,
     "max_thrust_g": 15000.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.03333,
@@ -3416,37 +3688,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
-     "hover_current_a": 31.2126,
-     "hover_power_w": 1385.838,
-     "hover_throttle_pct": 64.236,
-     "hover_flight_time_min": 27.2296,
+     "esc_r_ohm": 0.006,
+     "hover_current_a": 30.3512,
+     "hover_power_w": 1347.595,
+     "hover_throttle_pct": 64.395,
+     "hover_flight_time_min": 28.0072,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 4307.7,
      "hover_shaft_w": 1153.769,
-     "drive_efficiency": 0.83254,
+     "drive_efficiency": 0.85617,
      "hover_ct": 0.09194,
      "hover_cp": 0.03296,
      "max_rpm": 7529.6,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.006 ohm: the calculator's controller 'max 40A' (inERi)",
       "the calculator quotes Io 0.4 A at 22 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.83 W per rotor: I^2 R at 11.8 A through the ESC's 0.0060 ohm",
       "no cp0: momentum theory with figure of merit 0.68 (0.68 at 18 in x 1.00 at pitch ratio 0.34; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.29223,
-     "hover_power": -0.29218,
-     "hover_throttle": -0.10783,
-     "flight_time": 0.47187,
+     "hover_current": -0.31176,
+     "hover_power": -0.31171,
+     "hover_throttle": -0.10563,
+     "flight_time": 0.5139,
      "hover_rpm": -0.07102
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -3461,7 +3740,7 @@
      },
      "engine": {
       "hover_shaft_w": 1153.769,
-      "drive_efficiency": 0.83254,
+      "drive_efficiency": 0.85617,
       "hover_ct": 0.09194,
       "hover_cp": 0.03296,
       "max_rpm": 7529.6,
@@ -3469,7 +3748,7 @@
      },
      "residuals": {
       "shaft_power": -0.28475,
-      "drive_efficiency": 0.0105,
+      "drive_efficiency": 0.03918,
       "hover_ct": 0.15866
      }
     }
@@ -3514,6 +3793,8 @@
     "hover_throttle_pct": 45.0,
     "hover_flight_time_min": 13.2,
     "hover_rpm": 3868.0,
+    "max_current_a": 275.11,
+    "max_voltage_v": 20.38,
     "max_thrust_g": 19500.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01667,
@@ -3529,37 +3810,44 @@
      "path_source": "policy",
      "rho_kg_m3": 0.98799,
      "v_pack_v": 22.2,
-     "hover_current_a": 35.1443,
-     "hover_power_w": 780.203,
-     "hover_throttle_pct": 39.857,
-     "hover_flight_time_min": 18.075,
+     "esc_r_ohm": 0.0045,
+     "hover_current_a": 34.4607,
+     "hover_power_w": 765.027,
+     "hover_throttle_pct": 40.291,
+     "hover_flight_time_min": 18.4371,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 3597.4,
      "hover_shaft_w": 640.035,
-     "drive_efficiency": 0.82034,
+     "drive_efficiency": 0.83662,
      "hover_ct": 0.09203,
      "hover_cp": 0.0328,
      "max_rpm": 10306.1,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.0045 ohm: the calculator's controller 'max 60A' (inERi)",
       "the calculator quotes Io 0.7 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 2.06 W per rotor: I^2 R at 21.4 A through the ESC's 0.0045 ohm",
       "no cp0: momentum theory with figure of merit 0.68 (0.68 at 18.5 in x 1.00 at pitch ratio 0.34; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.23979,
-     "hover_power": -0.23979,
-     "hover_throttle": -0.11429,
-     "flight_time": 0.36932,
+     "hover_current": -0.25458,
+     "hover_power": -0.25458,
+     "hover_throttle": -0.10464,
+     "flight_time": 0.39675,
      "hover_rpm": -0.06996
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 0.98799,
@@ -3574,7 +3862,7 @@
      },
      "engine": {
       "hover_shaft_w": 640.035,
-      "drive_efficiency": 0.82034,
+      "drive_efficiency": 0.83662,
       "hover_ct": 0.09203,
       "hover_cp": 0.0328,
       "max_rpm": 10306.1,
@@ -3582,7 +3870,7 @@
      },
      "residuals": {
       "shaft_power": -0.23596,
-      "drive_efficiency": 0.00504,
+      "drive_efficiency": 0.02498,
       "hover_ct": 0.15616
      }
     }
@@ -3627,6 +3915,8 @@
     "hover_throttle_pct": 44.0,
     "hover_flight_time_min": 16.5,
     "hover_rpm": 3704.0,
+    "max_current_a": 325.87,
+    "max_voltage_v": 41.27,
     "max_thrust_g": 41600.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01562,
@@ -3642,37 +3932,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
-     "hover_current_a": 36.4085,
-     "hover_power_w": 1616.536,
-     "hover_throttle_pct": 39.195,
-     "hover_flight_time_min": 23.3193,
+     "esc_r_ohm": 0.0045,
+     "hover_current_a": 35.5219,
+     "hover_power_w": 1577.173,
+     "hover_throttle_pct": 39.423,
+     "hover_flight_time_min": 23.9055,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 3442.0,
      "hover_shaft_w": 1378.431,
-     "drive_efficiency": 0.85271,
+     "drive_efficiency": 0.87399,
      "hover_ct": 0.09198,
      "hover_cp": 0.03174,
      "max_rpm": 9759.4,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.0045 ohm: the calculator's controller 'max 60A' (inERi)",
       "the calculator quotes Io 0.5 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 2.28 W per rotor: I^2 R at 22.5 A through the ESC's 0.0045 ohm",
       "no cp0: momentum theory with figure of merit 0.70 (0.70 at 21.5 in x 1.00 at pitch ratio 0.34; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.26581,
-     "hover_power": -0.26578,
-     "hover_throttle": -0.1092,
-     "flight_time": 0.41329,
+     "hover_current": -0.28369,
+     "hover_power": -0.28366,
+     "hover_throttle": -0.10402,
+     "flight_time": 0.44882,
      "hover_rpm": -0.07073
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -3687,7 +3984,7 @@
      },
      "engine": {
       "hover_shaft_w": 1378.431,
-      "drive_efficiency": 0.85271,
+      "drive_efficiency": 0.87399,
       "hover_ct": 0.09198,
       "hover_cp": 0.03174,
       "max_rpm": 9759.4,
@@ -3695,7 +3992,7 @@
      },
      "residuals": {
       "shaft_power": -0.2599,
-      "drive_efficiency": 0.008,
+      "drive_efficiency": 0.03316,
       "hover_ct": 0.15815
      }
     }
@@ -3740,6 +4037,8 @@
     "hover_throttle_pct": 68.0,
     "hover_flight_time_min": 16.5,
     "hover_rpm": 3960.0,
+    "max_current_a": 150.28,
+    "max_voltage_v": 43.32,
     "max_thrust_g": 25500.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.02941,
@@ -3755,37 +4054,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
-     "hover_current_a": 45.8235,
-     "hover_power_w": 2034.565,
-     "hover_throttle_pct": 57.938,
-     "hover_flight_time_min": 25.4865,
+     "esc_r_ohm": 0.0045,
+     "hover_current_a": 44.598,
+     "hover_power_w": 1980.15,
+     "hover_throttle_pct": 58.133,
+     "hover_flight_time_min": 26.1917,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 3569.7,
      "hover_shaft_w": 1666.997,
-     "drive_efficiency": 0.81934,
+     "drive_efficiency": 0.84185,
      "hover_ct": 0.09,
      "hover_cp": 0.03068,
      "max_rpm": 7089.8,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.0045 ohm: the calculator's controller 'max 60A' (inERi)",
       "the calculator quotes Io 0.5 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 1.66 W per rotor: I^2 R at 19.2 A through the ESC's 0.0045 ohm",
       "no cp0: momentum theory with figure of merit 0.70 (0.70 at 22 in x 1.00 at pitch ratio 0.30; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.32692,
-     "hover_power": -0.32686,
-     "hover_throttle": -0.14797,
-     "flight_time": 0.54464,
+     "hover_current": -0.34492,
+     "hover_power": -0.34486,
+     "hover_throttle": -0.1451,
+     "flight_time": 0.58738,
      "hover_rpm": -0.09856
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -3800,7 +4106,7 @@
      },
      "engine": {
       "hover_shaft_w": 1666.997,
-      "drive_efficiency": 0.81934,
+      "drive_efficiency": 0.84185,
       "hover_ct": 0.09,
       "hover_cp": 0.03068,
       "max_rpm": 7089.8,
@@ -3808,7 +4114,7 @@
      },
      "residuals": {
       "shaft_power": -0.31249,
-      "drive_efficiency": 0.02134,
+      "drive_efficiency": 0.0494,
       "hover_ct": 0.23069
      }
     }
@@ -3853,6 +4159,8 @@
     "hover_throttle_pct": 63.0,
     "hover_flight_time_min": 15.3,
     "hover_rpm": 2986.0,
+    "max_current_a": 192.2,
+    "max_voltage_v": 28.68,
     "max_thrust_g": 26600.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.02632,
@@ -3868,37 +4176,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 29.6,
-     "hover_current_a": 53.2207,
-     "hover_power_w": 1575.332,
-     "hover_throttle_pct": 55.964,
-     "hover_flight_time_min": 21.9196,
+     "esc_r_ohm": 0.0035,
+     "hover_current_a": 51.8756,
+     "hover_power_w": 1535.518,
+     "hover_throttle_pct": 56.237,
+     "hover_flight_time_min": 22.4925,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 2757.4,
      "hover_shaft_w": 1339.135,
-     "drive_efficiency": 0.85007,
+     "drive_efficiency": 0.87211,
      "hover_ct": 0.09153,
      "hover_cp": 0.03122,
      "max_rpm": 5468.0,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.0035 ohm: the calculator's controller 'max 80A' (inERi)",
       "the calculator quotes Io 0.6 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 1.86 W per rotor: I^2 R at 23.1 A through the ESC's 0.0035 ohm",
       "no cp0: momentum theory with figure of merit 0.71 (0.71 at 24.5 in x 1.00 at pitch ratio 0.33; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.27205,
-     "hover_power": -0.27206,
-     "hover_throttle": -0.11168,
-     "flight_time": 0.43265,
+     "hover_current": -0.29044,
+     "hover_power": -0.29046,
+     "hover_throttle": -0.10735,
+     "flight_time": 0.4701,
      "hover_rpm": -0.07656
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -3913,7 +4228,7 @@
      },
      "engine": {
       "hover_shaft_w": 1339.135,
-      "drive_efficiency": 0.85007,
+      "drive_efficiency": 0.87211,
       "hover_ct": 0.09153,
       "hover_cp": 0.03122,
       "max_rpm": 5468.0,
@@ -3921,7 +4236,7 @@
      },
      "residuals": {
       "shaft_power": -0.26687,
-      "drive_efficiency": 0.00713,
+      "drive_efficiency": 0.03324,
       "hover_ct": 0.17271
      }
     }
@@ -3966,6 +4281,8 @@
     "hover_throttle_pct": 54.0,
     "hover_flight_time_min": 17.3,
     "hover_rpm": 2707.0,
+    "max_current_a": 252.53,
+    "max_voltage_v": 42.58,
     "max_thrust_g": 43200.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.02083,
@@ -3981,37 +4298,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
-     "hover_current_a": 46.6316,
-     "hover_power_w": 2070.441,
-     "hover_throttle_pct": 47.536,
-     "hover_flight_time_min": 25.0418,
+     "esc_r_ohm": 0.0035,
+     "hover_current_a": 45.411,
+     "hover_power_w": 2016.251,
+     "hover_throttle_pct": 47.723,
+     "hover_flight_time_min": 25.7196,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 2486.4,
      "hover_shaft_w": 1723.07,
-     "drive_efficiency": 0.83222,
+     "drive_efficiency": 0.85459,
      "hover_ct": 0.09118,
      "hover_cp": 0.03075,
      "max_rpm": 5987.9,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.0035 ohm: the calculator's controller 'max 80A' (inERi)",
       "the calculator quotes Io 0.4 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 1.98 W per rotor: I^2 R at 23.8 A through the ESC's 0.0035 ohm",
       "no cp0: momentum theory with figure of merit 0.71 (0.71 at 27.5 in x 1.00 at pitch ratio 0.32; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.2827,
-     "hover_power": -0.28272,
-     "hover_throttle": -0.1197,
-     "flight_time": 0.4475,
+     "hover_current": -0.30148,
+     "hover_power": -0.30149,
+     "hover_throttle": -0.11624,
+     "flight_time": 0.48668,
      "hover_rpm": -0.08149
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -4026,7 +4350,7 @@
      },
      "engine": {
       "hover_shaft_w": 1723.07,
-      "drive_efficiency": 0.83222,
+      "drive_efficiency": 0.85459,
       "hover_ct": 0.09118,
       "hover_cp": 0.03075,
       "max_rpm": 5987.9,
@@ -4034,7 +4358,7 @@
      },
      "residuals": {
       "shaft_power": -0.27373,
-      "drive_efficiency": 0.01252,
+      "drive_efficiency": 0.03974,
       "hover_ct": 0.18523
      }
     }
@@ -4079,6 +4403,8 @@
     "hover_throttle_pct": 62.0,
     "hover_flight_time_min": 15.1,
     "hover_rpm": 3153.0,
+    "max_current_a": 206.43,
+    "max_voltage_v": 42.91,
     "max_thrust_g": 34200.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.02632,
@@ -4094,37 +4420,44 @@
      "path_source": "policy",
      "rho_kg_m3": 0.87262,
      "v_pack_v": 44.4,
-     "hover_current_a": 53.3374,
-     "hover_power_w": 2368.183,
-     "hover_throttle_pct": 54.372,
-     "hover_flight_time_min": 21.8712,
+     "esc_r_ohm": 0.0035,
+     "hover_current_a": 51.9158,
+     "hover_power_w": 2305.06,
+     "hover_throttle_pct": 54.559,
+     "hover_flight_time_min": 22.475,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 2896.1,
      "hover_shaft_w": 2007.023,
-     "drive_efficiency": 0.84749,
+     "drive_efficiency": 0.8707,
      "hover_ct": 0.09118,
      "hover_cp": 0.03075,
      "max_rpm": 5987.9,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.0035 ohm: the calculator's controller 'max 80A' (inERi)",
       "the calculator quotes Io 0.4 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 1.98 W per rotor: I^2 R at 23.8 A through the ESC's 0.0035 ohm",
       "no cp0: momentum theory with figure of merit 0.71 (0.71 at 27.5 in x 1.00 at pitch ratio 0.32; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.28194,
-     "hover_power": -0.28191,
-     "hover_throttle": -0.12303,
-     "flight_time": 0.44842,
+     "hover_current": -0.30108,
+     "hover_power": -0.30105,
+     "hover_throttle": -0.12002,
+     "flight_time": 0.48841,
      "hover_rpm": -0.08148
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 0.87262,
@@ -4139,7 +4472,7 @@
      },
      "engine": {
       "hover_shaft_w": 2007.023,
-      "drive_efficiency": 0.84749,
+      "drive_efficiency": 0.8707,
       "hover_ct": 0.09118,
       "hover_cp": 0.03075,
       "max_rpm": 5987.9,
@@ -4147,7 +4480,7 @@
      },
      "residuals": {
       "shaft_power": -0.27371,
-      "drive_efficiency": 0.01141,
+      "drive_efficiency": 0.03911,
       "hover_ct": 0.18523
      }
     }
@@ -4192,6 +4525,8 @@
     "hover_throttle_pct": 49.0,
     "hover_flight_time_min": 29.2,
     "hover_rpm": 1936.0,
+    "max_current_a": 146.81,
+    "max_voltage_v": 42.99,
     "max_thrust_g": 30000.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01667,
@@ -4207,32 +4542,44 @@
      "path_source": "https://store.tmotor.com/goods.php?id=1197 (T-Motor, parsed_html, 2026-10-10)",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
-     "hover_current_a": 19.7234,
-     "hover_power_w": 875.719,
+     "esc_r_ohm": 0.0045,
+     "hover_current_a": 19.7235,
+     "hover_power_w": 875.724,
      "hover_throttle_pct": null,
-     "hover_flight_time_min": 43.1905,
-     "max_thrust_g": 31470.85,
-     "max_thrust_source": "published",
+     "hover_flight_time_min": 43.1903,
+     "max_thrust_g": 30089.5,
+     "max_thrust_source": "table",
+     "max_current_a": 102.618,
+     "max_voltage_v": 43.415,
      "hover_rpm": null,
      "hover_shaft_w": null,
      "drive_efficiency": null,
      "hover_ct": null,
      "hover_cp": null,
-     "max_rpm": 3673.0,
-     "max_rpm_source": "table",
+     "max_rpm": 3494.6,
+     "max_rpm_source": "upper_estimate",
      "hover_uncertainty": 0.08,
      "notes": [
+      "ESC resistance 0.0045 ohm: the calculator's controller 'max 60A' (inERi)",
       "the calculator quotes Io 1 A at 24 V; the engine's DC model takes Io as one figure",
-      "thrust table at 47 V, 28 in"
+      "thrust table at 47 V, 28 in",
+      "full throttle at the loaded pack: 43.415 V, 44.40 V less 102.62 A (4 rotors) through the pack's 9.60 mOhm",
+      "thrust table top point 9122 g, measured at 47 V, scaled to the 43.41 V loaded pack by (V/V_ref)^2 = 0.853 (thrust and current ~ V^2 at a fixed propeller): that is part throttle there, since the motor's I Rm drop falls with the current, so full duty spins it faster than V/V_ref of the figure's rpm",
+      "thrust table top point 9122 g: scaled by rho/rho0 = 0.966 at its own rpm into air thinner than the bench's (1.1839 against 1.2250 kg/m3), where the propeller needs less torque at that rpm: that is part throttle there, and full duty spins the propeller faster",
+      "thrust table top point 9122 g: its thrust is a lower bound of the full-throttle thrust here and its current a lower bound of the current; 43.41 V, the pack under that current, is an upper bound of the loaded voltage",
+      "thrust table top point 9122 g: its own 3673 rpm, scaled by V/V_ref = 0.924 to 3393 rpm with its thrust (thrust ~ rpm^2 at a fixed propeller); that is a part-throttle rpm at the loaded pack, so full throttle here turns at least 3393 rpm",
+      "thrust table top point 9122 g: 3495 rpm, an upper bound: the 3495 rpm the rotor turns at most at 43.41 V while drawing at least the figure's 25.65 A, KV (V - I R) with the figure's own 0.3301 ohm at the ESC input, (V_ref - n_ref/KV) / I_ref at 47 V"
      ],
-     "table_rpm_at_hover": 2023.2960251898198,
+     "table_rpm_at_hover": 2023.3057991939472,
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.29307,
+     "hover_current": -0.29306,
      "hover_power": -0.29303,
-     "flight_time": 0.47913,
-     "max_thrust": 0.04903
+     "flight_time": 0.47912,
+     "max_thrust": 0.00298,
+     "max_current": -0.30101,
+     "max_voltage": 0.00989
     },
     "absent": {
      "hover_throttle": "the engine gives none on the table path",
@@ -4254,8 +4601,8 @@
       "drive_efficiency": null,
       "hover_ct": null,
       "hover_cp": null,
-      "max_rpm": 3673.0,
-      "max_rpm_source": "table"
+      "max_rpm": 3494.6,
+      "max_rpm_source": "upper_estimate"
      },
      "residuals": {}
     }
@@ -4269,37 +4616,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
-     "hover_current_a": 19.3982,
-     "hover_power_w": 861.281,
-     "hover_throttle_pct": 43.564,
-     "hover_flight_time_min": 43.9174,
+     "esc_r_ohm": 0.0045,
+     "hover_current_a": 18.8635,
+     "hover_power_w": 837.541,
+     "hover_throttle_pct": 43.674,
+     "hover_flight_time_min": 45.167,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 1785.2,
      "hover_shaft_w": 699.671,
-     "drive_efficiency": 0.81236,
+     "drive_efficiency": 0.83539,
      "hover_ct": 0.09143,
      "hover_cp": 0.03083,
      "max_rpm": 4426.2,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.0045 ohm: the calculator's controller 'max 60A' (inERi)",
       "the calculator quotes Io 1 A at 24 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.52 W per rotor: I^2 R at 10.8 A through the ESC's 0.0045 ohm",
       "no cp0: momentum theory with figure of merit 0.72 (0.72 at 28 in x 1.00 at pitch ratio 0.33; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.30472,
-     "hover_power": -0.30469,
-     "hover_throttle": -0.11094,
-     "flight_time": 0.50402,
+     "hover_current": -0.32389,
+     "hover_power": -0.32385,
+     "hover_throttle": -0.10869,
+     "flight_time": 0.54682,
      "hover_rpm": -0.07789
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -4314,7 +4668,7 @@
      },
      "engine": {
       "hover_shaft_w": 699.671,
-      "drive_efficiency": 0.81236,
+      "drive_efficiency": 0.83539,
       "hover_ct": 0.09143,
       "hover_cp": 0.03083,
       "max_rpm": 4426.2,
@@ -4322,7 +4676,7 @@
      },
      "residuals": {
       "shaft_power": -0.32529,
-      "drive_efficiency": -0.02964,
+      "drive_efficiency": -0.00213,
       "hover_ct": 0.1761
      }
     }
@@ -4331,17 +4685,17 @@
     "source": "https://store.tmotor.com/goods.php?id=1197 (T-Motor, parsed_html, 2026-10-10)",
     "table": "published thrust table 28x9.2 at 47 V",
     "hover_power": {
-     "table": 875.719,
+     "table": 875.724,
      "calculator": 0.41449,
-     "fallback": -0.01649
+     "fallback": -0.0436
     },
     "hover_current": {
-     "table": 19.723,
+     "table": 19.724,
      "calculator": 0.41456,
-     "fallback": -0.01649
+     "fallback": -0.0436
     },
     "hover_rpm": {
-     "table": 2023.296,
+     "table": 2023.306,
      "calculator": -0.04315,
      "fallback": -0.11768
     }
@@ -4382,6 +4736,8 @@
     "hover_throttle_pct": 54.0,
     "hover_flight_time_min": 30.6,
     "hover_rpm": 2121.0,
+    "max_current_a": 148.81,
+    "max_voltage_v": 43.33,
     "max_thrust_g": 30000.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.02,
@@ -4397,32 +4753,44 @@
      "path_source": "https://store.tmotor.com/goods.php?id=1197 (T-Motor, parsed_html, 2026-10-10)",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
-     "hover_current_a": 25.4118,
-     "hover_power_w": 1128.284,
+     "esc_r_ohm": 0.0045,
+     "hover_current_a": 25.4119,
+     "hover_power_w": 1128.29,
      "hover_throttle_pct": null,
-     "hover_flight_time_min": 46.0994,
-     "max_thrust_g": 31470.85,
-     "max_thrust_source": "published",
+     "hover_flight_time_min": 46.0991,
+     "max_thrust_g": 30420.53,
+     "max_thrust_source": "table",
+     "max_current_a": 103.747,
+     "max_voltage_v": 43.653,
      "hover_rpm": null,
      "hover_shaft_w": null,
      "drive_efficiency": null,
      "hover_ct": null,
      "hover_cp": null,
-     "max_rpm": 3673.0,
-     "max_rpm_source": "table",
+     "max_rpm": 3509.1,
+     "max_rpm_source": "upper_estimate",
      "hover_uncertainty": 0.08,
      "notes": [
+      "ESC resistance 0.0045 ohm: the calculator's controller 'max 60A' (inERi)",
       "the calculator quotes Io 1 A at 24 V; the engine's DC model takes Io as one figure",
-      "thrust table at 47 V, 28 in"
+      "thrust table at 47 V, 28 in",
+      "full throttle at the loaded pack: 43.653 V, 44.40 V less 103.75 A (4 rotors) through the pack's 7.20 mOhm",
+      "thrust table top point 9122 g, measured at 47 V, scaled to the 43.65 V loaded pack by (V/V_ref)^2 = 0.863 (thrust and current ~ V^2 at a fixed propeller): that is part throttle there, since the motor's I Rm drop falls with the current, so full duty spins it faster than V/V_ref of the figure's rpm",
+      "thrust table top point 9122 g: scaled by rho/rho0 = 0.966 at its own rpm into air thinner than the bench's (1.1839 against 1.2250 kg/m3), where the propeller needs less torque at that rpm: that is part throttle there, and full duty spins the propeller faster",
+      "thrust table top point 9122 g: its thrust is a lower bound of the full-throttle thrust here and its current a lower bound of the current; 43.65 V, the pack under that current, is an upper bound of the loaded voltage",
+      "thrust table top point 9122 g: its own 3673 rpm, scaled by V/V_ref = 0.929 to 3411 rpm with its thrust (thrust ~ rpm^2 at a fixed propeller); that is a part-throttle rpm at the loaded pack, so full throttle here turns at least 3411 rpm",
+      "thrust table top point 9122 g: 3509 rpm, an upper bound: the 3509 rpm the rotor turns at most at 43.65 V while drawing at least the figure's 25.94 A, KV (V - I R) with the figure's own 0.3301 ohm at the ESC input, (V_ref - n_ref/KV) / I_ref at 47 V"
      ],
-     "table_rpm_at_hover": 2208.340029172995,
+     "table_rpm_at_hover": 2208.350545917177,
      "reserve_pct": 15.0
     },
     "residuals": {
      "hover_current": -0.30701,
      "hover_power": -0.30699,
-     "flight_time": 0.50652,
-     "max_thrust": 0.04903
+     "flight_time": 0.50651,
+     "max_thrust": 0.01402,
+     "max_current": -0.30282,
+     "max_voltage": 0.00745
     },
     "absent": {
      "hover_throttle": "the engine gives none on the table path",
@@ -4444,8 +4812,8 @@
       "drive_efficiency": null,
       "hover_ct": null,
       "hover_cp": null,
-      "max_rpm": 3673.0,
-      "max_rpm_source": "table"
+      "max_rpm": 3509.1,
+      "max_rpm_source": "upper_estimate"
      },
      "residuals": {}
     }
@@ -4459,37 +4827,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
-     "hover_current_a": 25.2579,
-     "hover_power_w": 1121.452,
-     "hover_throttle_pct": 48.011,
-     "hover_flight_time_min": 46.3813,
+     "esc_r_ohm": 0.0045,
+     "hover_current_a": 24.5662,
+     "hover_power_w": 1090.738,
+     "hover_throttle_pct": 48.14,
+     "hover_flight_time_min": 47.6923,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 1955.6,
      "hover_shaft_w": 919.741,
-     "drive_efficiency": 0.82013,
+     "drive_efficiency": 0.84323,
      "hover_ct": 0.09143,
      "hover_cp": 0.03083,
      "max_rpm": 4426.2,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.0045 ohm: the calculator's controller 'max 60A' (inERi)",
       "the calculator quotes Io 1 A at 24 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.73 W per rotor: I^2 R at 12.8 A through the ESC's 0.0045 ohm",
       "no cp0: momentum theory with figure of merit 0.72 (0.72 at 28 in x 1.00 at pitch ratio 0.33; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.31121,
-     "hover_power": -0.31119,
-     "hover_throttle": -0.11091,
-     "flight_time": 0.51573,
+     "hover_current": -0.33007,
+     "hover_power": -0.33005,
+     "hover_throttle": -0.10852,
+     "flight_time": 0.55857,
      "hover_rpm": -0.07798
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -4504,7 +4879,7 @@
      },
      "engine": {
       "hover_shaft_w": 919.741,
-      "drive_efficiency": 0.82013,
+      "drive_efficiency": 0.84323,
       "hover_ct": 0.09143,
       "hover_cp": 0.03083,
       "max_rpm": 4426.2,
@@ -4512,7 +4887,7 @@
      },
      "residuals": {
       "shaft_power": -0.32531,
-      "drive_efficiency": -0.02051,
+      "drive_efficiency": 0.00708,
       "hover_ct": 0.17625
      }
     }
@@ -4521,17 +4896,17 @@
     "source": "https://store.tmotor.com/goods.php?id=1197 (T-Motor, parsed_html, 2026-10-10)",
     "table": "published thrust table 28x9.2 at 47 V",
     "hover_power": {
-     "table": 1128.284,
-     "calculator": 0.44299,
-     "fallback": -0.00606
+     "table": 1128.29,
+     "calculator": 0.44298,
+     "fallback": -0.03328
     },
     "hover_current": {
      "table": 25.412,
-     "calculator": 0.44303,
-     "fallback": -0.00606
+     "calculator": 0.44302,
+     "fallback": -0.03328
     },
     "hover_rpm": {
-     "table": 2208.34,
+     "table": 2208.351,
      "calculator": -0.03955,
      "fallback": -0.11445
     }
@@ -4572,6 +4947,8 @@
     "hover_throttle_pct": 66.0,
     "hover_flight_time_min": 26.9,
     "hover_rpm": 2208.0,
+    "max_current_a": 98.14,
+    "max_voltage_v": 43.69,
     "max_thrust_g": 23400.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.02778,
@@ -4587,37 +4964,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
-     "hover_current_a": 28.0394,
-     "hover_power_w": 1244.951,
-     "hover_throttle_pct": 58.458,
-     "hover_flight_time_min": 41.7629,
+     "esc_r_ohm": 0.0045,
+     "hover_current_a": 27.2531,
+     "hover_power_w": 1210.037,
+     "hover_throttle_pct": 58.576,
+     "hover_flight_time_min": 42.9729,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 2035.5,
      "hover_shaft_w": 1037.072,
-     "drive_efficiency": 0.83302,
+     "drive_efficiency": 0.85706,
      "hover_ct": 0.09143,
      "hover_cp": 0.03083,
      "max_rpm": 3852.3,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.0045 ohm: the calculator's controller 'max 60A' (inERi)",
       "the calculator quotes Io 0.55 A at 20 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 0.61 W per rotor: I^2 R at 11.6 A through the ESC's 0.0045 ohm",
       "no cp0: momentum theory with figure of merit 0.72 (0.72 at 28 in x 1.00 at pitch ratio 0.33; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.32711,
-     "hover_power": -0.3272,
-     "hover_throttle": -0.11427,
-     "flight_time": 0.55252,
+     "hover_current": -0.34598,
+     "hover_power": -0.34607,
+     "hover_throttle": -0.11248,
+     "flight_time": 0.59751,
      "hover_rpm": -0.07812
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -4632,7 +5016,7 @@
      },
      "engine": {
       "hover_shaft_w": 1037.072,
-      "drive_efficiency": 0.83302,
+      "drive_efficiency": 0.85706,
       "hover_ct": 0.09143,
       "hover_cp": 0.03083,
       "max_rpm": 3852.3,
@@ -4640,7 +5024,7 @@
      },
      "residuals": {
       "shaft_power": -0.32531,
-      "drive_efficiency": 0.0028,
+      "drive_efficiency": 0.03174,
       "hover_ct": 0.17671
      }
     }
@@ -4685,6 +5069,8 @@
     "hover_throttle_pct": 52.0,
     "hover_flight_time_min": 22.9,
     "hover_rpm": 2660.0,
+    "max_current_a": 440.97,
+    "max_voltage_v": 42.81,
     "max_thrust_g": 67600.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.01923,
@@ -4700,37 +5086,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
-     "hover_current_a": 70.4701,
-     "hover_power_w": 3128.871,
-     "hover_throttle_pct": 45.422,
-     "hover_flight_time_min": 33.1983,
+     "esc_r_ohm": 0.0025,
+     "hover_current_a": 68.6748,
+     "hover_power_w": 3049.16,
+     "hover_throttle_pct": 45.633,
+     "hover_flight_time_min": 34.0708,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 2433.1,
      "hover_shaft_w": 2676.227,
-     "drive_efficiency": 0.85533,
+     "drive_efficiency": 0.87769,
      "hover_ct": 0.0909,
      "hover_cp": 0.03037,
      "max_rpm": 5990.2,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.0025 ohm: the calculator's controller 'max 100A' (inERi)",
       "the calculator quotes Io 0.5 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 3.54 W per rotor: I^2 R at 37.6 A through the ESC's 0.0025 ohm",
       "no cp0: momentum theory with figure of merit 0.72 (0.72 at 30.5 in x 1.00 at pitch ratio 0.32; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.28224,
-     "hover_power": -0.28227,
-     "hover_throttle": -0.1265,
-     "flight_time": 0.44971,
+     "hover_current": -0.30052,
+     "hover_power": -0.30056,
+     "hover_throttle": -0.12244,
+     "flight_time": 0.48781,
      "hover_rpm": -0.0853
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -4745,7 +5138,7 @@
      },
      "engine": {
       "hover_shaft_w": 2676.227,
-      "drive_efficiency": 0.85533,
+      "drive_efficiency": 0.87769,
       "hover_ct": 0.0909,
       "hover_cp": 0.03037,
       "max_rpm": 5990.2,
@@ -4753,7 +5146,7 @@
      },
      "residuals": {
       "shaft_power": -0.27932,
-      "drive_efficiency": 0.0041,
+      "drive_efficiency": 0.03035,
       "hover_ct": 0.19527
      }
     }
@@ -4798,6 +5191,8 @@
     "hover_throttle_pct": 56.0,
     "hover_flight_time_min": 17.3,
     "hover_rpm": 2649.0,
+    "max_current_a": 478.04,
+    "max_voltage_v": 42.68,
     "max_thrust_g": 76800.0,
     "max_thrust_derivation": "outTotThrustWeight x outTotAUW as printed",
     "max_thrust_print_rel": 0.02083,
@@ -4813,37 +5208,44 @@
      "path_source": "policy",
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
-     "hover_current_a": 93.9376,
-     "hover_power_w": 4170.829,
-     "hover_throttle_pct": 48.359,
-     "hover_flight_time_min": 24.8607,
+     "esc_r_ohm": 0.002,
+     "hover_current_a": 91.5193,
+     "hover_power_w": 4063.456,
+     "hover_throttle_pct": 48.571,
+     "hover_flight_time_min": 25.5223,
      "max_thrust_g": null,
      "max_thrust_source": null,
+     "max_current_a": null,
+     "max_voltage_v": null,
      "hover_rpm": 2367.4,
      "hover_shaft_w": 3654.163,
-     "drive_efficiency": 0.87612,
+     "drive_efficiency": 0.89927,
      "hover_ct": 0.11817,
      "hover_cp": 0.04502,
      "max_rpm": 5324.4,
      "max_rpm_source": "fallback",
      "hover_uncertainty": 0.2,
      "notes": [
+      "ESC resistance 0.002 ohm: the calculator's controller 'max 120A' (inERi)",
       "the calculator quotes Io 0.8 A at 10 V; the engine's DC model takes Io as one figure",
       "rpm estimated from a typical ct0 (no coefficient in catalogue)",
+      "ESC loss 4.44 W per rotor: I^2 R at 47.1 A through the ESC's 0.0020 ohm",
       "no cp0: momentum theory with figure of merit 0.72 (0.72 at 30.5 in x 1.00 at pitch ratio 0.32; policy figure_of_merit_by_diameter and figure_of_merit_pitch_factor)",
       "no maximum thrust: the engine has no table, no published maximum and no coefficients for this rotor (in a build such a part fails its thrust check)"
      ],
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.27696,
-     "hover_power": -0.27695,
-     "hover_throttle": -0.13645,
-     "flight_time": 0.43703,
+     "hover_current": -0.29557,
+     "hover_power": -0.29557,
+     "hover_throttle": -0.13266,
+     "flight_time": 0.47528,
      "hover_rpm": -0.1063
     },
     "absent": {
-     "max_thrust": "the engine gives none on the fallback path"
+     "max_thrust": "the engine gives none on the fallback path",
+     "max_current": "the engine gives none on the fallback path",
+     "max_voltage": "the engine gives none on the fallback path"
     },
     "diagnosis": {
      "rho_kg_m3": 1.18393,
@@ -4858,7 +5260,7 @@
      },
      "engine": {
       "hover_shaft_w": 3654.163,
-      "drive_efficiency": 0.87612,
+      "drive_efficiency": 0.89927,
       "hover_ct": 0.11817,
       "hover_cp": 0.04502,
       "max_rpm": 5324.4,
@@ -4866,7 +5268,7 @@
      },
      "residuals": {
       "shaft_power": -0.27933,
-      "drive_efficiency": -0.00329,
+      "drive_efficiency": 0.02305,
       "hover_ct": 0.25207
      }
     }
@@ -4902,62 +5304,62 @@
   "overall": {
    "hover_current": {
     "n": 39,
-    "median": -0.2398,
-    "median_abs": 0.2398,
-    "mean": -0.198,
-    "min": -0.3682,
-    "max": 0.1112,
-    "p10": -0.316,
-    "p90": -0.0063,
-    "max_abs": 0.3682,
-    "within_accuracy": 11
+    "median": -0.254,
+    "median_abs": 0.254,
+    "mean": -0.2163,
+    "min": -0.3813,
+    "max": 0.0856,
+    "p10": -0.3322,
+    "p90": -0.0314,
+    "max_abs": 0.3813,
+    "within_accuracy": 9
    },
    "hover_power": {
     "n": 39,
-    "median": -0.2398,
-    "median_abs": 0.2398,
-    "mean": -0.198,
-    "min": -0.3682,
-    "max": 0.1107,
-    "p10": -0.3159,
-    "p90": -0.0069,
-    "max_abs": 0.3682,
-    "within_accuracy": 11
+    "median": -0.2539,
+    "median_abs": 0.2539,
+    "mean": -0.2164,
+    "min": -0.3813,
+    "max": 0.0851,
+    "p10": -0.3321,
+    "p90": -0.0319,
+    "max_abs": 0.3813,
+    "within_accuracy": 9
    },
    "hover_throttle": {
     "n": 37,
-    "median": -0.0916,
-    "median_abs": 0.0916,
-    "mean": -0.0787,
-    "min": -0.148,
-    "max": 0.0254,
-    "p10": -0.1278,
-    "p90": -0.0023,
-    "max_abs": 0.148,
+    "median": -0.0844,
+    "median_abs": 0.0844,
+    "mean": -0.073,
+    "min": -0.1451,
+    "max": 0.0328,
+    "p10": -0.1219,
+    "p90": 0.0029,
+    "max_abs": 0.1451,
     "within_accuracy": 37
    },
    "flight_time": {
     "n": 39,
-    "median": 0.3565,
-    "median_abs": 0.3565,
-    "mean": 0.3183,
-    "min": -0.0792,
-    "max": 0.6475,
-    "p10": 0.0349,
-    "p90": 0.5213,
-    "max_abs": 0.6475,
+    "median": 0.3883,
+    "median_abs": 0.3883,
+    "mean": 0.3492,
+    "min": -0.057,
+    "max": 0.6826,
+    "p10": 0.0623,
+    "p90": 0.5587,
+    "max_abs": 0.6826,
     "within_accuracy": 7
    },
    "max_thrust": {
     "n": 5,
-    "median": 0.3654,
-    "median_abs": 0.3654,
-    "mean": 0.2746,
-    "min": 0.049,
-    "max": 0.4877,
-    "p10": 0.049,
-    "p90": 0.4613,
-    "max_abs": 0.4877,
+    "median": 0.2436,
+    "median_abs": 0.2436,
+    "mean": 0.1609,
+    "min": 0.003,
+    "max": 0.2782,
+    "p10": 0.0074,
+    "p90": 0.2732,
+    "max_abs": 0.2782,
     "within_accuracy": 2
    },
    "hover_rpm": {
@@ -4971,6 +5373,30 @@
     "p90": 0.0326,
     "max_abs": 0.1063,
     "within_accuracy": 37
+   },
+   "max_current": {
+    "n": 5,
+    "median": 0.1674,
+    "median_abs": 0.1898,
+    "mean": -0.0119,
+    "min": -0.3028,
+    "max": 0.1898,
+    "p10": -0.3021,
+    "p90": 0.1888,
+    "max_abs": 0.3028,
+    "within_accuracy": 0
+   },
+   "max_voltage": {
+    "n": 5,
+    "median": -0.0073,
+    "median_abs": 0.0081,
+    "mean": -0.002,
+    "min": -0.0118,
+    "max": 0.0099,
+    "p10": -0.0103,
+    "p90": 0.0089,
+    "max_abs": 0.0118,
+    "within_accuracy": 5
    }
   },
   "by_size_class": {
@@ -4978,50 +5404,50 @@
     "setups": 4,
     "hover_current": {
      "n": 4,
-     "median": -0.0989,
-     "median_abs": 0.0989,
-     "mean": -0.1144,
-     "min": -0.2502,
-     "max": -0.0097,
-     "p10": -0.2304,
-     "p90": -0.0108,
-     "max_abs": 0.2502,
+     "median": -0.1207,
+     "median_abs": 0.1207,
+     "mean": -0.1366,
+     "min": -0.27,
+     "max": -0.0348,
+     "p10": -0.2499,
+     "p90": -0.0359,
+     "max_abs": 0.27,
      "within_accuracy": 2
     },
     "hover_power": {
      "n": 4,
-     "median": -0.0981,
-     "median_abs": 0.0981,
-     "mean": -0.1144,
-     "min": -0.2511,
-     "max": -0.0104,
-     "p10": -0.2306,
-     "p90": -0.0113,
-     "max_abs": 0.2511,
+     "median": -0.12,
+     "median_abs": 0.12,
+     "mean": -0.1366,
+     "min": -0.2709,
+     "max": -0.0355,
+     "p10": -0.2501,
+     "p90": -0.0363,
+     "max_abs": 0.2709,
      "within_accuracy": 2
     },
     "hover_throttle": {
      "n": 4,
-     "median": -0.041,
-     "median_abs": 0.041,
-     "mean": -0.0409,
-     "min": -0.083,
-     "max": 0.0013,
-     "p10": -0.0822,
-     "p90": 0.0005,
-     "max_abs": 0.083,
+     "median": -0.0354,
+     "median_abs": 0.0401,
+     "mean": -0.036,
+     "min": -0.0795,
+     "max": 0.0062,
+     "p10": -0.0779,
+     "p90": 0.0053,
+     "max_abs": 0.0795,
      "within_accuracy": 4
     },
     "flight_time": {
      "n": 4,
-     "median": 0.1524,
-     "median_abs": 0.1524,
-     "mean": 0.182,
-     "min": 0.0373,
-     "max": 0.3858,
-     "p10": 0.0404,
-     "p90": 0.3472,
-     "max_abs": 0.3858,
+     "median": 0.1814,
+     "median_abs": 0.1814,
+     "mean": 0.2129,
+     "min": 0.0649,
+     "max": 0.4239,
+     "p10": 0.0681,
+     "p90": 0.3829,
+     "max_abs": 0.4239,
      "within_accuracy": 2
     },
     "max_thrust": {
@@ -5038,56 +5464,62 @@
      "p90": 0.0453,
      "max_abs": 0.0453,
      "within_accuracy": 4
+    },
+    "max_current": {
+     "n": 0
+    },
+    "max_voltage": {
+     "n": 0
     }
    },
    "5-6 in": {
     "setups": 6,
     "hover_current": {
      "n": 6,
-     "median": 0.0075,
-     "median_abs": 0.0183,
-     "mean": -0.0014,
-     "min": -0.13,
-     "max": 0.1112,
-     "p10": -0.0753,
-     "p90": 0.0635,
-     "max_abs": 0.13,
+     "median": -0.0176,
+     "median_abs": 0.0309,
+     "mean": -0.0253,
+     "min": -0.1489,
+     "max": 0.0856,
+     "p10": -0.0965,
+     "p90": 0.0382,
+     "max_abs": 0.1489,
      "within_accuracy": 6
     },
     "hover_power": {
      "n": 6,
-     "median": 0.0075,
-     "median_abs": 0.0178,
-     "mean": -0.0015,
-     "min": -0.1306,
-     "max": 0.1107,
-     "p10": -0.0752,
-     "p90": 0.0632,
-     "max_abs": 0.1306,
+     "median": -0.0176,
+     "median_abs": 0.0305,
+     "mean": -0.0254,
+     "min": -0.1494,
+     "max": 0.0851,
+     "p10": -0.0964,
+     "p90": 0.0379,
+     "max_abs": 0.1494,
      "within_accuracy": 6
     },
     "hover_throttle": {
      "n": 6,
-     "median": -0.0039,
-     "median_abs": 0.0101,
-     "mean": 0.0006,
-     "min": -0.0191,
-     "max": 0.0254,
-     "p10": -0.0132,
-     "p90": 0.0191,
-     "max_abs": 0.0254,
+     "median": 0.0013,
+     "median_abs": 0.0067,
+     "mean": 0.007,
+     "min": -0.0107,
+     "max": 0.0328,
+     "p10": -0.006,
+     "p90": 0.0255,
+     "max_abs": 0.0328,
      "within_accuracy": 6
     },
     "flight_time": {
      "n": 6,
-     "median": 0.0245,
-     "median_abs": 0.0411,
-     "mean": 0.0366,
-     "min": -0.0792,
-     "max": 0.1843,
-     "p10": -0.0353,
-     "p90": 0.1206,
-     "max_abs": 0.1843,
+     "median": 0.0511,
+     "median_abs": 0.0543,
+     "mean": 0.0623,
+     "min": -0.057,
+     "max": 0.211,
+     "p10": -0.0112,
+     "p90": 0.1471,
+     "max_abs": 0.211,
      "within_accuracy": 5
     },
     "max_thrust": {
@@ -5104,68 +5536,74 @@
      "p90": 0.0341,
      "max_abs": 0.0356,
      "within_accuracy": 6
+    },
+    "max_current": {
+     "n": 0
+    },
+    "max_voltage": {
+     "n": 0
     }
    },
    "7-9 in": {
     "setups": 7,
     "hover_current": {
      "n": 7,
-     "median": -0.2128,
-     "median_abs": 0.2128,
-     "mean": -0.2027,
-     "min": -0.3132,
-     "max": -0.1274,
-     "p10": -0.2759,
-     "p90": -0.1301,
-     "max_abs": 0.3132,
-     "within_accuracy": 3
+     "median": -0.2322,
+     "median_abs": 0.2322,
+     "mean": -0.2222,
+     "min": -0.329,
+     "max": -0.1491,
+     "p10": -0.2931,
+     "p90": -0.1519,
+     "max_abs": 0.329,
+     "within_accuracy": 1
     },
     "hover_power": {
      "n": 7,
-     "median": -0.2127,
-     "median_abs": 0.2127,
-     "mean": -0.2027,
-     "min": -0.3131,
-     "max": -0.128,
-     "p10": -0.2759,
-     "p90": -0.1303,
-     "max_abs": 0.3131,
-     "within_accuracy": 3
+     "median": -0.2321,
+     "median_abs": 0.2321,
+     "mean": -0.2222,
+     "min": -0.3289,
+     "max": -0.1497,
+     "p10": -0.2931,
+     "p90": -0.1521,
+     "max_abs": 0.3289,
+     "within_accuracy": 1
     },
     "hover_throttle": {
      "n": 7,
-     "median": -0.0729,
-     "median_abs": 0.0729,
-     "mean": -0.0684,
-     "min": -0.1021,
-     "max": -0.0419,
-     "p10": -0.0918,
-     "p90": -0.045,
-     "max_abs": 0.1021,
+     "median": -0.0674,
+     "median_abs": 0.0674,
+     "mean": -0.063,
+     "min": -0.0956,
+     "max": -0.0364,
+     "p10": -0.086,
+     "p90": -0.0398,
+     "max_abs": 0.0956,
      "within_accuracy": 7
     },
     "flight_time": {
      "n": 7,
-     "median": 0.3221,
-     "median_abs": 0.3221,
-     "mean": 0.3045,
-     "min": 0.1845,
-     "max": 0.5155,
-     "p10": 0.1904,
-     "p90": 0.429,
-     "max_abs": 0.5155,
+     "median": 0.3558,
+     "median_abs": 0.3558,
+     "mean": 0.3375,
+     "min": 0.2151,
+     "max": 0.5515,
+     "p10": 0.2209,
+     "p90": 0.464,
+     "max_abs": 0.5515,
      "within_accuracy": 0
     },
     "max_thrust": {
      "n": 3,
-     "median": 0.4217,
-     "median_abs": 0.4217,
-     "mean": 0.4249,
-     "min": 0.3654,
-     "max": 0.4877,
-     "p10": 0.3767,
-     "p90": 0.4745,
-     "max_abs": 0.4877,
+     "median": 0.2656,
+     "median_abs": 0.2656,
+     "mean": 0.2625,
+     "min": 0.2436,
+     "max": 0.2782,
+     "p10": 0.248,
+     "p90": 0.2757,
+     "max_abs": 0.2782,
      "within_accuracy": 0
     },
     "hover_rpm": {
@@ -5179,56 +5617,80 @@
      "p90": -0.0178,
      "max_abs": 0.0612,
      "within_accuracy": 7
+    },
+    "max_current": {
+     "n": 3,
+     "median": 0.1872,
+     "median_abs": 0.1872,
+     "mean": 0.1815,
+     "min": 0.1674,
+     "max": 0.1898,
+     "p10": 0.1713,
+     "p90": 0.1893,
+     "max_abs": 0.1898,
+     "within_accuracy": 0
+    },
+    "max_voltage": {
+     "n": 3,
+     "median": -0.0081,
+     "median_abs": 0.0081,
+     "mean": -0.0091,
+     "min": -0.0118,
+     "max": -0.0073,
+     "p10": -0.0111,
+     "p90": -0.0074,
+     "max_abs": 0.0118,
+     "within_accuracy": 3
     }
    },
    "10-14 in": {
     "setups": 4,
     "hover_current": {
      "n": 4,
-     "median": -0.2612,
-     "median_abs": 0.2612,
-     "mean": -0.2623,
-     "min": -0.3682,
-     "max": -0.1587,
-     "p10": -0.3664,
-     "p90": -0.1591,
-     "max_abs": 0.3682,
+     "median": -0.2781,
+     "median_abs": 0.2781,
+     "mean": -0.2778,
+     "min": -0.3813,
+     "max": -0.1737,
+     "p10": -0.3796,
+     "p90": -0.1758,
+     "max_abs": 0.3813,
      "within_accuracy": 0
     },
     "hover_power": {
      "n": 4,
-     "median": -0.2612,
-     "median_abs": 0.2612,
-     "mean": -0.2623,
-     "min": -0.3682,
-     "max": -0.1585,
-     "p10": -0.3664,
-     "p90": -0.159,
-     "max_abs": 0.3682,
+     "median": -0.2782,
+     "median_abs": 0.2782,
+     "mean": -0.2778,
+     "min": -0.3813,
+     "max": -0.1735,
+     "p10": -0.3796,
+     "p90": -0.1757,
+     "max_abs": 0.3813,
      "within_accuracy": 0
     },
     "hover_throttle": {
      "n": 4,
-     "median": -0.1107,
-     "median_abs": 0.1107,
-     "mean": -0.1136,
-     "min": -0.1477,
-     "max": -0.0854,
-     "p10": -0.1423,
-     "p90": -0.0873,
-     "max_abs": 0.1477,
+     "median": -0.1009,
+     "median_abs": 0.1009,
+     "mean": -0.1054,
+     "min": -0.1399,
+     "max": -0.0801,
+     "p10": -0.1344,
+     "p90": -0.0802,
+     "max_abs": 0.1399,
      "within_accuracy": 4
     },
     "flight_time": {
      "n": 4,
-     "median": 0.4363,
-     "median_abs": 0.4363,
-     "mean": 0.4371,
-     "min": 0.2284,
-     "max": 0.6475,
-     "p10": 0.2316,
-     "p90": 0.6434,
-     "max_abs": 0.6475,
+     "median": 0.4698,
+     "median_abs": 0.4698,
+     "mean": 0.4683,
+     "min": 0.251,
+     "max": 0.6826,
+     "p10": 0.2568,
+     "p90": 0.6786,
+     "max_abs": 0.6826,
      "within_accuracy": 0
     },
     "max_thrust": {
@@ -5245,56 +5707,62 @@
      "p90": -0.0677,
      "max_abs": 0.0811,
      "within_accuracy": 4
+    },
+    "max_current": {
+     "n": 0
+    },
+    "max_voltage": {
+     "n": 0
     }
    },
    "15-20 in": {
     "setups": 8,
     "hover_current": {
      "n": 8,
-     "median": -0.236,
-     "median_abs": 0.236,
-     "mean": -0.2338,
-     "min": -0.2922,
-     "max": -0.1993,
-     "p10": -0.2609,
-     "p90": -0.2062,
-     "max_abs": 0.2922,
+     "median": -0.2519,
+     "median_abs": 0.2519,
+     "mean": -0.2512,
+     "min": -0.3118,
+     "max": -0.2184,
+     "p10": -0.2795,
+     "p90": -0.2244,
+     "max_abs": 0.3118,
      "within_accuracy": 0
     },
     "hover_power": {
      "n": 8,
-     "median": -0.236,
-     "median_abs": 0.236,
-     "mean": -0.2337,
-     "min": -0.2922,
-     "max": -0.1993,
-     "p10": -0.2609,
-     "p90": -0.2062,
-     "max_abs": 0.2922,
+     "median": -0.2518,
+     "median_abs": 0.2518,
+     "mean": -0.2511,
+     "min": -0.3117,
+     "max": -0.2185,
+     "p10": -0.2795,
+     "p90": -0.2244,
+     "max_abs": 0.3117,
      "within_accuracy": 0
     },
     "hover_throttle": {
      "n": 8,
-     "median": -0.1034,
-     "median_abs": 0.1034,
-     "mean": -0.1036,
-     "min": -0.1143,
-     "max": -0.0912,
-     "p10": -0.1119,
-     "p90": -0.0948,
-     "max_abs": 0.1143,
+     "median": -0.0972,
+     "median_abs": 0.0972,
+     "mean": -0.0969,
+     "min": -0.1056,
+     "max": -0.0844,
+     "p10": -0.1049,
+     "p90": -0.0888,
+     "max_abs": 0.1056,
      "within_accuracy": 8
     },
     "flight_time": {
      "n": 8,
-     "median": 0.3625,
-     "median_abs": 0.3625,
-     "mean": 0.3592,
-     "min": 0.3018,
-     "max": 0.4719,
-     "p10": 0.3065,
-     "p90": 0.41,
-     "max_abs": 0.4719,
+     "median": 0.3914,
+     "median_abs": 0.3914,
+     "mean": 0.3911,
+     "min": 0.3338,
+     "max": 0.5139,
+     "p10": 0.3379,
+     "p90": 0.4468,
+     "max_abs": 0.5139,
      "within_accuracy": 0
     },
     "max_thrust": {
@@ -5311,68 +5779,74 @@
      "p90": -0.0691,
      "max_abs": 0.0747,
      "within_accuracy": 8
+    },
+    "max_current": {
+     "n": 0
+    },
+    "max_voltage": {
+     "n": 0
     }
    },
    "21 in and up": {
     "setups": 10,
     "hover_current": {
      "n": 10,
-     "median": -0.2825,
-     "median_abs": 0.2825,
-     "mean": -0.2916,
-     "min": -0.3271,
-     "max": -0.2658,
-     "p10": -0.3269,
-     "p90": -0.2714,
-     "max_abs": 0.3271,
+     "median": -0.3008,
+     "median_abs": 0.3008,
+     "mean": -0.3064,
+     "min": -0.346,
+     "max": -0.2837,
+     "p10": -0.345,
+     "p90": -0.2898,
+     "max_abs": 0.346,
      "within_accuracy": 0
     },
     "hover_power": {
      "n": 10,
-     "median": -0.2825,
-     "median_abs": 0.2825,
-     "mean": -0.2916,
-     "min": -0.3272,
-     "max": -0.2658,
-     "p10": -0.3269,
-     "p90": -0.2714,
-     "max_abs": 0.3272,
+     "median": -0.3008,
+     "median_abs": 0.3008,
+     "mean": -0.3064,
+     "min": -0.3461,
+     "max": -0.2837,
+     "p10": -0.345,
+     "p90": -0.2898,
+     "max_abs": 0.3461,
      "within_accuracy": 0
     },
     "hover_throttle": {
      "n": 8,
-     "median": -0.1214,
-     "median_abs": 0.1214,
-     "mean": -0.1236,
-     "min": -0.148,
-     "max": -0.1092,
-     "p10": -0.1399,
-     "p90": -0.1109,
-     "max_abs": 0.148,
+     "median": -0.1181,
+     "median_abs": 0.1181,
+     "mean": -0.12,
+     "min": -0.1451,
+     "max": -0.104,
+     "p10": -0.1364,
+     "p90": -0.1064,
+     "max_abs": 0.1451,
      "within_accuracy": 8
     },
     "flight_time": {
      "n": 10,
-     "median": 0.4491,
-     "median_abs": 0.4491,
-     "mean": 0.4711,
-     "min": 0.4133,
-     "max": 0.5525,
-     "p10": 0.4307,
-     "p90": 0.5454,
-     "max_abs": 0.5525,
+     "median": 0.4872,
+     "median_abs": 0.4872,
+     "mean": 0.5028,
+     "min": 0.4488,
+     "max": 0.5975,
+     "p10": 0.468,
+     "p90": 0.5884,
+     "max_abs": 0.5975,
      "within_accuracy": 0
     },
     "max_thrust": {
      "n": 2,
-     "median": 0.049,
-     "median_abs": 0.049,
-     "mean": 0.049,
-     "min": 0.049,
-     "max": 0.049,
-     "p10": 0.049,
-     "p90": 0.049,
-     "max_abs": 0.049,
+     "median": 0.0085,
+     "median_abs": 0.0085,
+     "mean": 0.0085,
+     "min": 0.003,
+     "max": 0.014,
+     "p10": 0.0041,
+     "p90": 0.0129,
+     "max_abs": 0.014,
      "within_accuracy": 2
     },
     "hover_rpm": {
@@ -5386,6 +5860,30 @@
      "p90": -0.0748,
      "max_abs": 0.1063,
      "within_accuracy": 8
+    },
+    "max_current": {
+     "n": 2,
+     "median": -0.3019,
+     "median_abs": 0.3019,
+     "mean": -0.3019,
+     "min": -0.3028,
+     "max": -0.301,
+     "p10": -0.3026,
+     "p90": -0.3012,
+     "max_abs": 0.3028,
+     "within_accuracy": 0
+    },
+    "max_voltage": {
+     "n": 2,
+     "median": 0.0087,
+     "median_abs": 0.0087,
+     "mean": 0.0087,
+     "min": 0.0075,
+     "max": 0.0099,
+     "p10": 0.0077,
+     "p90": 0.0096,
+     "max_abs": 0.0099,
+     "within_accuracy": 2
     }
    }
   },
@@ -5433,80 +5931,104 @@
     },
     "max_thrust": {
      "n": 2,
-     "median": 0.049,
-     "median_abs": 0.049,
-     "mean": 0.049,
-     "min": 0.049,
-     "max": 0.049,
-     "p10": 0.049,
-     "p90": 0.049,
-     "max_abs": 0.049,
+     "median": 0.0085,
+     "median_abs": 0.0085,
+     "mean": 0.0085,
+     "min": 0.003,
+     "max": 0.014,
+     "p10": 0.0041,
+     "p90": 0.0129,
+     "max_abs": 0.014,
      "within_accuracy": 2
     },
     "hover_rpm": {
      "n": 0
+    },
+    "max_current": {
+     "n": 2,
+     "median": -0.3019,
+     "median_abs": 0.3019,
+     "mean": -0.3019,
+     "min": -0.3028,
+     "max": -0.301,
+     "p10": -0.3026,
+     "p90": -0.3012,
+     "max_abs": 0.3028,
+     "within_accuracy": 0
+    },
+    "max_voltage": {
+     "n": 2,
+     "median": 0.0087,
+     "median_abs": 0.0087,
+     "mean": 0.0087,
+     "min": 0.0075,
+     "max": 0.0099,
+     "p10": 0.0077,
+     "p90": 0.0096,
+     "max_abs": 0.0099,
+     "within_accuracy": 2
     }
    },
    "model": {
     "setups": 3,
     "hover_current": {
      "n": 3,
-     "median": -0.1319,
-     "median_abs": 0.1319,
-     "mean": -0.1324,
-     "min": -0.138,
-     "max": -0.1274,
-     "p10": -0.1367,
-     "p90": -0.1283,
-     "max_abs": 0.138,
-     "within_accuracy": 3
+     "median": -0.1538,
+     "median_abs": 0.1538,
+     "mean": -0.154,
+     "min": -0.1591,
+     "max": -0.1491,
+     "p10": -0.158,
+     "p90": -0.1501,
+     "max_abs": 0.1591,
+     "within_accuracy": 1
     },
     "hover_power": {
      "n": 3,
-     "median": -0.1318,
-     "median_abs": 0.1318,
-     "mean": -0.1325,
-     "min": -0.1378,
-     "max": -0.128,
-     "p10": -0.1366,
-     "p90": -0.1287,
-     "max_abs": 0.1378,
-     "within_accuracy": 3
+     "median": -0.1538,
+     "median_abs": 0.1538,
+     "mean": -0.1541,
+     "min": -0.1589,
+     "max": -0.1497,
+     "p10": -0.1579,
+     "p90": -0.1505,
+     "max_abs": 0.1589,
+     "within_accuracy": 1
     },
     "hover_throttle": {
      "n": 3,
-     "median": -0.047,
-     "median_abs": 0.047,
-     "mean": -0.0465,
-     "min": -0.0507,
-     "max": -0.0419,
-     "p10": -0.0499,
-     "p90": -0.0429,
-     "max_abs": 0.0507,
+     "median": -0.042,
+     "median_abs": 0.042,
+     "mean": -0.0415,
+     "min": -0.0461,
+     "max": -0.0364,
+     "p10": -0.0452,
+     "p90": -0.0375,
+     "max_abs": 0.0461,
      "within_accuracy": 3
     },
     "flight_time": {
      "n": 3,
-     "median": 0.1944,
-     "median_abs": 0.1944,
-     "mean": 0.1914,
-     "min": 0.1845,
-     "max": 0.1954,
-     "p10": 0.1864,
-     "p90": 0.1952,
-     "max_abs": 0.1954,
+     "median": 0.2248,
+     "median_abs": 0.2248,
+     "mean": 0.2223,
+     "min": 0.2151,
+     "max": 0.2269,
+     "p10": 0.217,
+     "p90": 0.2265,
+     "max_abs": 0.2269,
      "within_accuracy": 0
     },
     "max_thrust": {
      "n": 3,
-     "median": 0.4217,
-     "median_abs": 0.4217,
-     "mean": 0.4249,
-     "min": 0.3654,
-     "max": 0.4877,
-     "p10": 0.3767,
-     "p90": 0.4745,
-     "max_abs": 0.4877,
+     "median": 0.2656,
+     "median_abs": 0.2656,
+     "mean": 0.2625,
+     "min": 0.2436,
+     "max": 0.2782,
+     "p10": 0.248,
+     "p90": 0.2757,
+     "max_abs": 0.2782,
      "within_accuracy": 0
     },
     "hover_rpm": {
@@ -5520,56 +6042,80 @@
      "p90": -0.0177,
      "max_abs": 0.0178,
      "within_accuracy": 3
+    },
+    "max_current": {
+     "n": 3,
+     "median": 0.1872,
+     "median_abs": 0.1872,
+     "mean": 0.1815,
+     "min": 0.1674,
+     "max": 0.1898,
+     "p10": 0.1713,
+     "p90": 0.1893,
+     "max_abs": 0.1898,
+     "within_accuracy": 0
+    },
+    "max_voltage": {
+     "n": 3,
+     "median": -0.0081,
+     "median_abs": 0.0081,
+     "mean": -0.0091,
+     "min": -0.0118,
+     "max": -0.0073,
+     "p10": -0.0111,
+     "p90": -0.0074,
+     "max_abs": 0.0118,
+     "within_accuracy": 3
     }
    },
    "fallback": {
     "setups": 34,
     "hover_current": {
      "n": 34,
-     "median": -0.2398,
-     "median_abs": 0.2398,
-     "mean": -0.1977,
-     "min": -0.3682,
-     "max": 0.1112,
-     "p10": -0.3228,
-     "p90": 0.0021,
-     "max_abs": 0.3682,
+     "median": -0.2543,
+     "median_abs": 0.2543,
+     "mean": -0.2169,
+     "min": -0.3813,
+     "max": 0.0856,
+     "p10": -0.3401,
+     "p90": -0.0228,
+     "max_abs": 0.3813,
      "within_accuracy": 8
     },
     "hover_power": {
      "n": 34,
-     "median": -0.2398,
-     "median_abs": 0.2398,
-     "mean": -0.1977,
-     "min": -0.3682,
-     "max": 0.1107,
-     "p10": -0.3227,
-     "p90": 0.0019,
-     "max_abs": 0.3682,
+     "median": -0.2543,
+     "median_abs": 0.2543,
+     "mean": -0.2169,
+     "min": -0.3813,
+     "max": 0.0851,
+     "p10": -0.3401,
+     "p90": -0.023,
+     "max_abs": 0.3813,
      "within_accuracy": 8
     },
     "hover_throttle": {
      "n": 34,
-     "median": -0.0989,
-     "median_abs": 0.0989,
-     "mean": -0.0815,
-     "min": -0.148,
-     "max": 0.0254,
-     "p10": -0.1288,
-     "p90": -0.0019,
-     "max_abs": 0.148,
+     "median": -0.0907,
+     "median_abs": 0.0907,
+     "mean": -0.0758,
+     "min": -0.1451,
+     "max": 0.0328,
+     "p10": -0.1221,
+     "p90": 0.0031,
+     "max_abs": 0.1451,
      "within_accuracy": 34
     },
     "flight_time": {
      "n": 34,
-     "median": 0.3625,
-     "median_abs": 0.3625,
-     "mean": 0.3192,
-     "min": -0.0792,
-     "max": 0.6475,
-     "p10": 0.0289,
-     "p90": 0.5359,
-     "max_abs": 0.6475,
+     "median": 0.3914,
+     "median_abs": 0.3914,
+     "mean": 0.3519,
+     "min": -0.057,
+     "max": 0.6826,
+     "p10": 0.0556,
+     "p90": 0.5766,
+     "max_abs": 0.6826,
      "within_accuracy": 7
     },
     "max_thrust": {
@@ -5586,6 +6132,12 @@
      "p90": 0.0326,
      "max_abs": 0.1063,
      "within_accuracy": 34
+    },
+    "max_current": {
+     "n": 0
+    },
+    "max_voltage": {
+     "n": 0
     }
    }
   }
@@ -5594,51 +6146,51 @@
   "overall": {
    "hover_current": {
     "n": 39,
-    "median": -0.2398,
-    "median_abs": 0.2398,
-    "mean": -0.1954,
-    "min": -0.3682,
-    "max": 0.1112,
-    "p10": -0.316,
-    "p90": -0.0063,
-    "max_abs": 0.3682,
+    "median": -0.254,
+    "median_abs": 0.254,
+    "mean": -0.2148,
+    "min": -0.3813,
+    "max": 0.0856,
+    "p10": -0.333,
+    "p90": -0.0314,
+    "max_abs": 0.3813,
     "within_accuracy": 11
    },
    "hover_power": {
     "n": 39,
-    "median": -0.2398,
-    "median_abs": 0.2398,
-    "mean": -0.1954,
-    "min": -0.3682,
-    "max": 0.1107,
-    "p10": -0.3159,
-    "p90": -0.0069,
-    "max_abs": 0.3682,
+    "median": -0.2539,
+    "median_abs": 0.2539,
+    "mean": -0.2148,
+    "min": -0.3813,
+    "max": 0.0851,
+    "p10": -0.333,
+    "p90": -0.0319,
+    "max_abs": 0.3813,
     "within_accuracy": 11
    },
    "hover_throttle": {
     "n": 39,
-    "median": -0.0964,
-    "median_abs": 0.0964,
-    "mean": -0.0788,
-    "min": -0.148,
-    "max": 0.0254,
-    "p10": -0.1272,
-    "p90": -0.0026,
-    "max_abs": 0.148,
+    "median": -0.0907,
+    "median_abs": 0.0907,
+    "mean": -0.0732,
+    "min": -0.1451,
+    "max": 0.0328,
+    "p10": -0.1217,
+    "p90": 0.0028,
+    "max_abs": 0.1451,
     "within_accuracy": 39
    },
    "flight_time": {
     "n": 39,
-    "median": 0.3565,
-    "median_abs": 0.3565,
-    "mean": 0.3151,
-    "min": -0.0792,
-    "max": 0.6475,
-    "p10": 0.0349,
-    "p90": 0.5215,
-    "max_abs": 0.6475,
-    "within_accuracy": 10
+    "median": 0.3883,
+    "median_abs": 0.3883,
+    "mean": 0.3481,
+    "min": -0.057,
+    "max": 0.6826,
+    "p10": 0.0623,
+    "p90": 0.5643,
+    "max_abs": 0.6826,
+    "within_accuracy": 7
    },
    "max_thrust": {
     "n": 0
@@ -5654,6 +6206,12 @@
     "p90": 0.0326,
     "max_abs": 0.1063,
     "within_accuracy": 39
+   },
+   "max_current": {
+    "n": 0
+   },
+   "max_voltage": {
+    "n": 0
    }
   },
   "by_size_class": {
@@ -5661,50 +6219,50 @@
     "setups": 4,
     "hover_current": {
      "n": 4,
-     "median": -0.0989,
-     "median_abs": 0.0989,
-     "mean": -0.1144,
-     "min": -0.2502,
-     "max": -0.0097,
-     "p10": -0.2304,
-     "p90": -0.0108,
-     "max_abs": 0.2502,
+     "median": -0.1207,
+     "median_abs": 0.1207,
+     "mean": -0.1366,
+     "min": -0.27,
+     "max": -0.0348,
+     "p10": -0.2499,
+     "p90": -0.0359,
+     "max_abs": 0.27,
      "within_accuracy": 2
     },
     "hover_power": {
      "n": 4,
-     "median": -0.0981,
-     "median_abs": 0.0981,
-     "mean": -0.1144,
-     "min": -0.2511,
-     "max": -0.0104,
-     "p10": -0.2306,
-     "p90": -0.0113,
-     "max_abs": 0.2511,
+     "median": -0.12,
+     "median_abs": 0.12,
+     "mean": -0.1366,
+     "min": -0.2709,
+     "max": -0.0355,
+     "p10": -0.2501,
+     "p90": -0.0363,
+     "max_abs": 0.2709,
      "within_accuracy": 2
     },
     "hover_throttle": {
      "n": 4,
-     "median": -0.041,
-     "median_abs": 0.041,
-     "mean": -0.0409,
-     "min": -0.083,
-     "max": 0.0013,
-     "p10": -0.0822,
-     "p90": 0.0005,
-     "max_abs": 0.083,
+     "median": -0.0354,
+     "median_abs": 0.0401,
+     "mean": -0.036,
+     "min": -0.0795,
+     "max": 0.0062,
+     "p10": -0.0779,
+     "p90": 0.0053,
+     "max_abs": 0.0795,
      "within_accuracy": 4
     },
     "flight_time": {
      "n": 4,
-     "median": 0.1524,
-     "median_abs": 0.1524,
-     "mean": 0.182,
-     "min": 0.0373,
-     "max": 0.3858,
-     "p10": 0.0404,
-     "p90": 0.3472,
-     "max_abs": 0.3858,
+     "median": 0.1814,
+     "median_abs": 0.1814,
+     "mean": 0.2129,
+     "min": 0.0649,
+     "max": 0.4239,
+     "p10": 0.0681,
+     "p90": 0.3829,
+     "max_abs": 0.4239,
      "within_accuracy": 2
     },
     "max_thrust": {
@@ -5721,56 +6279,62 @@
      "p90": 0.0453,
      "max_abs": 0.0453,
      "within_accuracy": 4
+    },
+    "max_current": {
+     "n": 0
+    },
+    "max_voltage": {
+     "n": 0
     }
    },
    "5-6 in": {
     "setups": 6,
     "hover_current": {
      "n": 6,
-     "median": 0.0075,
-     "median_abs": 0.0183,
-     "mean": -0.0014,
-     "min": -0.13,
-     "max": 0.1112,
-     "p10": -0.0753,
-     "p90": 0.0635,
-     "max_abs": 0.13,
+     "median": -0.0176,
+     "median_abs": 0.0309,
+     "mean": -0.0253,
+     "min": -0.1489,
+     "max": 0.0856,
+     "p10": -0.0965,
+     "p90": 0.0382,
+     "max_abs": 0.1489,
      "within_accuracy": 6
     },
     "hover_power": {
      "n": 6,
-     "median": 0.0075,
-     "median_abs": 0.0178,
-     "mean": -0.0015,
-     "min": -0.1306,
-     "max": 0.1107,
-     "p10": -0.0752,
-     "p90": 0.0632,
-     "max_abs": 0.1306,
+     "median": -0.0176,
+     "median_abs": 0.0305,
+     "mean": -0.0254,
+     "min": -0.1494,
+     "max": 0.0851,
+     "p10": -0.0964,
+     "p90": 0.0379,
+     "max_abs": 0.1494,
      "within_accuracy": 6
     },
     "hover_throttle": {
      "n": 6,
-     "median": -0.0039,
-     "median_abs": 0.0101,
-     "mean": 0.0006,
-     "min": -0.0191,
-     "max": 0.0254,
-     "p10": -0.0132,
-     "p90": 0.0191,
-     "max_abs": 0.0254,
+     "median": 0.0013,
+     "median_abs": 0.0067,
+     "mean": 0.007,
+     "min": -0.0107,
+     "max": 0.0328,
+     "p10": -0.006,
+     "p90": 0.0255,
+     "max_abs": 0.0328,
      "within_accuracy": 6
     },
     "flight_time": {
      "n": 6,
-     "median": 0.0245,
-     "median_abs": 0.0411,
-     "mean": 0.0366,
-     "min": -0.0792,
-     "max": 0.1843,
-     "p10": -0.0353,
-     "p90": 0.1206,
-     "max_abs": 0.1843,
+     "median": 0.0511,
+     "median_abs": 0.0543,
+     "mean": 0.0623,
+     "min": -0.057,
+     "max": 0.211,
+     "p10": -0.0112,
+     "p90": 0.1471,
+     "max_abs": 0.211,
      "within_accuracy": 5
     },
     "max_thrust": {
@@ -5787,57 +6351,63 @@
      "p90": 0.0341,
      "max_abs": 0.0356,
      "within_accuracy": 6
+    },
+    "max_current": {
+     "n": 0
+    },
+    "max_voltage": {
+     "n": 0
     }
    },
    "7-9 in": {
     "setups": 7,
     "hover_current": {
      "n": 7,
-     "median": -0.2128,
-     "median_abs": 0.2128,
-     "mean": -0.1859,
-     "min": -0.3132,
-     "max": -0.0884,
-     "p10": -0.2759,
-     "p90": -0.0912,
-     "max_abs": 0.3132,
+     "median": -0.2322,
+     "median_abs": 0.2322,
+     "mean": -0.2059,
+     "min": -0.329,
+     "max": -0.1111,
+     "p10": -0.2931,
+     "p90": -0.114,
+     "max_abs": 0.329,
      "within_accuracy": 3
     },
     "hover_power": {
      "n": 7,
-     "median": -0.2127,
-     "median_abs": 0.2127,
-     "mean": -0.186,
-     "min": -0.3131,
-     "max": -0.089,
-     "p10": -0.2759,
-     "p90": -0.0914,
-     "max_abs": 0.3131,
+     "median": -0.2321,
+     "median_abs": 0.2321,
+     "mean": -0.2059,
+     "min": -0.3289,
+     "max": -0.1116,
+     "p10": -0.2931,
+     "p90": -0.1142,
+     "max_abs": 0.3289,
      "within_accuracy": 3
     },
     "hover_throttle": {
      "n": 7,
-     "median": -0.0729,
-     "median_abs": 0.0729,
-     "mean": -0.0597,
-     "min": -0.1021,
-     "max": -0.0213,
-     "p10": -0.0918,
-     "p90": -0.0245,
-     "max_abs": 0.1021,
+     "median": -0.0674,
+     "median_abs": 0.0674,
+     "mean": -0.0543,
+     "min": -0.0956,
+     "max": -0.0158,
+     "p10": -0.086,
+     "p90": -0.0192,
+     "max_abs": 0.0956,
      "within_accuracy": 7
     },
     "flight_time": {
      "n": 7,
-     "median": 0.3221,
-     "median_abs": 0.3221,
-     "mean": 0.2822,
-     "min": 0.1331,
-     "max": 0.5155,
-     "p10": 0.1383,
-     "p90": 0.429,
-     "max_abs": 0.5155,
-     "within_accuracy": 3
+     "median": 0.3558,
+     "median_abs": 0.3558,
+     "mean": 0.3147,
+     "min": 0.1624,
+     "max": 0.5515,
+     "p10": 0.1675,
+     "p90": 0.464,
+     "max_abs": 0.5515,
+     "within_accuracy": 0
     },
     "max_thrust": {
      "n": 0
@@ -5853,56 +6423,62 @@
      "p90": 0.0032,
      "max_abs": 0.0612,
      "within_accuracy": 7
+    },
+    "max_current": {
+     "n": 0
+    },
+    "max_voltage": {
+     "n": 0
     }
    },
    "10-14 in": {
     "setups": 4,
     "hover_current": {
      "n": 4,
-     "median": -0.2612,
-     "median_abs": 0.2612,
-     "mean": -0.2623,
-     "min": -0.3682,
-     "max": -0.1587,
-     "p10": -0.3664,
-     "p90": -0.1591,
-     "max_abs": 0.3682,
+     "median": -0.2781,
+     "median_abs": 0.2781,
+     "mean": -0.2778,
+     "min": -0.3813,
+     "max": -0.1737,
+     "p10": -0.3796,
+     "p90": -0.1758,
+     "max_abs": 0.3813,
      "within_accuracy": 0
     },
     "hover_power": {
      "n": 4,
-     "median": -0.2612,
-     "median_abs": 0.2612,
-     "mean": -0.2623,
-     "min": -0.3682,
-     "max": -0.1585,
-     "p10": -0.3664,
-     "p90": -0.159,
-     "max_abs": 0.3682,
+     "median": -0.2782,
+     "median_abs": 0.2782,
+     "mean": -0.2778,
+     "min": -0.3813,
+     "max": -0.1735,
+     "p10": -0.3796,
+     "p90": -0.1757,
+     "max_abs": 0.3813,
      "within_accuracy": 0
     },
     "hover_throttle": {
      "n": 4,
-     "median": -0.1107,
-     "median_abs": 0.1107,
-     "mean": -0.1136,
-     "min": -0.1477,
-     "max": -0.0854,
-     "p10": -0.1423,
-     "p90": -0.0873,
-     "max_abs": 0.1477,
+     "median": -0.1009,
+     "median_abs": 0.1009,
+     "mean": -0.1054,
+     "min": -0.1399,
+     "max": -0.0801,
+     "p10": -0.1344,
+     "p90": -0.0802,
+     "max_abs": 0.1399,
      "within_accuracy": 4
     },
     "flight_time": {
      "n": 4,
-     "median": 0.4363,
-     "median_abs": 0.4363,
-     "mean": 0.4371,
-     "min": 0.2284,
-     "max": 0.6475,
-     "p10": 0.2316,
-     "p90": 0.6434,
-     "max_abs": 0.6475,
+     "median": 0.4698,
+     "median_abs": 0.4698,
+     "mean": 0.4683,
+     "min": 0.251,
+     "max": 0.6826,
+     "p10": 0.2568,
+     "p90": 0.6786,
+     "max_abs": 0.6826,
      "within_accuracy": 0
     },
     "max_thrust": {
@@ -5919,56 +6495,62 @@
      "p90": -0.0677,
      "max_abs": 0.0811,
      "within_accuracy": 4
+    },
+    "max_current": {
+     "n": 0
+    },
+    "max_voltage": {
+     "n": 0
     }
    },
    "15-20 in": {
     "setups": 8,
     "hover_current": {
      "n": 8,
-     "median": -0.236,
-     "median_abs": 0.236,
-     "mean": -0.2338,
-     "min": -0.2922,
-     "max": -0.1993,
-     "p10": -0.2609,
-     "p90": -0.2062,
-     "max_abs": 0.2922,
+     "median": -0.2519,
+     "median_abs": 0.2519,
+     "mean": -0.2512,
+     "min": -0.3118,
+     "max": -0.2184,
+     "p10": -0.2795,
+     "p90": -0.2244,
+     "max_abs": 0.3118,
      "within_accuracy": 0
     },
     "hover_power": {
      "n": 8,
-     "median": -0.236,
-     "median_abs": 0.236,
-     "mean": -0.2337,
-     "min": -0.2922,
-     "max": -0.1993,
-     "p10": -0.2609,
-     "p90": -0.2062,
-     "max_abs": 0.2922,
+     "median": -0.2518,
+     "median_abs": 0.2518,
+     "mean": -0.2511,
+     "min": -0.3117,
+     "max": -0.2185,
+     "p10": -0.2795,
+     "p90": -0.2244,
+     "max_abs": 0.3117,
      "within_accuracy": 0
     },
     "hover_throttle": {
      "n": 8,
-     "median": -0.1034,
-     "median_abs": 0.1034,
-     "mean": -0.1036,
-     "min": -0.1143,
-     "max": -0.0912,
-     "p10": -0.1119,
-     "p90": -0.0948,
-     "max_abs": 0.1143,
+     "median": -0.0972,
+     "median_abs": 0.0972,
+     "mean": -0.0969,
+     "min": -0.1056,
+     "max": -0.0844,
+     "p10": -0.1049,
+     "p90": -0.0888,
+     "max_abs": 0.1056,
      "within_accuracy": 8
     },
     "flight_time": {
      "n": 8,
-     "median": 0.3625,
-     "median_abs": 0.3625,
-     "mean": 0.3592,
-     "min": 0.3018,
-     "max": 0.4719,
-     "p10": 0.3065,
-     "p90": 0.41,
-     "max_abs": 0.4719,
+     "median": 0.3914,
+     "median_abs": 0.3914,
+     "mean": 0.3911,
+     "min": 0.3338,
+     "max": 0.5139,
+     "p10": 0.3379,
+     "p90": 0.4468,
+     "max_abs": 0.5139,
      "within_accuracy": 0
     },
     "max_thrust": {
@@ -5985,56 +6567,62 @@
      "p90": -0.0691,
      "max_abs": 0.0747,
      "within_accuracy": 8
+    },
+    "max_current": {
+     "n": 0
+    },
+    "max_voltage": {
+     "n": 0
     }
    },
    "21 in and up": {
     "setups": 10,
     "hover_current": {
      "n": 10,
-     "median": -0.2825,
-     "median_abs": 0.2825,
-     "mean": -0.2932,
-     "min": -0.3271,
-     "max": -0.2658,
-     "p10": -0.3269,
-     "p90": -0.2714,
-     "max_abs": 0.3271,
+     "median": -0.3013,
+     "median_abs": 0.3013,
+     "mean": -0.3118,
+     "min": -0.346,
+     "max": -0.2837,
+     "p10": -0.345,
+     "p90": -0.2898,
+     "max_abs": 0.346,
      "within_accuracy": 0
     },
     "hover_power": {
      "n": 10,
-     "median": -0.2825,
-     "median_abs": 0.2825,
-     "mean": -0.2932,
-     "min": -0.3272,
-     "max": -0.2658,
-     "p10": -0.3269,
-     "p90": -0.2714,
-     "max_abs": 0.3272,
+     "median": -0.3013,
+     "median_abs": 0.3013,
+     "mean": -0.3118,
+     "min": -0.3461,
+     "max": -0.2837,
+     "p10": -0.345,
+     "p90": -0.2898,
+     "max_abs": 0.3461,
      "within_accuracy": 0
     },
     "hover_throttle": {
      "n": 10,
-     "median": -0.117,
-     "median_abs": 0.117,
-     "mean": -0.1211,
-     "min": -0.148,
-     "max": -0.1092,
-     "p10": -0.1376,
-     "p90": -0.1107,
-     "max_abs": 0.148,
+     "median": -0.1144,
+     "median_abs": 0.1144,
+     "mean": -0.1178,
+     "min": -0.1451,
+     "max": -0.104,
+     "p10": -0.1339,
+     "p90": -0.107,
+     "max_abs": 0.1451,
      "within_accuracy": 10
     },
     "flight_time": {
      "n": 10,
-     "median": 0.4491,
-     "median_abs": 0.4491,
-     "mean": 0.4746,
-     "min": 0.4133,
-     "max": 0.5525,
-     "p10": 0.4307,
-     "p90": 0.5454,
-     "max_abs": 0.5525,
+     "median": 0.4881,
+     "median_abs": 0.4881,
+     "mean": 0.5147,
+     "min": 0.4488,
+     "max": 0.5975,
+     "p10": 0.468,
+     "p90": 0.5884,
+     "max_abs": 0.5975,
      "within_accuracy": 0
     },
     "max_thrust": {
@@ -6051,6 +6639,12 @@
      "p90": -0.076,
      "max_abs": 0.1063,
      "within_accuracy": 10
+    },
+    "max_current": {
+     "n": 0
+    },
+    "max_voltage": {
+     "n": 0
     }
    }
   },
@@ -6059,51 +6653,51 @@
     "setups": 39,
     "hover_current": {
      "n": 39,
-     "median": -0.2398,
-     "median_abs": 0.2398,
-     "mean": -0.1954,
-     "min": -0.3682,
-     "max": 0.1112,
-     "p10": -0.316,
-     "p90": -0.0063,
-     "max_abs": 0.3682,
+     "median": -0.254,
+     "median_abs": 0.254,
+     "mean": -0.2148,
+     "min": -0.3813,
+     "max": 0.0856,
+     "p10": -0.333,
+     "p90": -0.0314,
+     "max_abs": 0.3813,
      "within_accuracy": 11
     },
     "hover_power": {
      "n": 39,
-     "median": -0.2398,
-     "median_abs": 0.2398,
-     "mean": -0.1954,
-     "min": -0.3682,
-     "max": 0.1107,
-     "p10": -0.3159,
-     "p90": -0.0069,
-     "max_abs": 0.3682,
+     "median": -0.2539,
+     "median_abs": 0.2539,
+     "mean": -0.2148,
+     "min": -0.3813,
+     "max": 0.0851,
+     "p10": -0.333,
+     "p90": -0.0319,
+     "max_abs": 0.3813,
      "within_accuracy": 11
     },
     "hover_throttle": {
      "n": 39,
-     "median": -0.0964,
-     "median_abs": 0.0964,
-     "mean": -0.0788,
-     "min": -0.148,
-     "max": 0.0254,
-     "p10": -0.1272,
-     "p90": -0.0026,
-     "max_abs": 0.148,
+     "median": -0.0907,
+     "median_abs": 0.0907,
+     "mean": -0.0732,
+     "min": -0.1451,
+     "max": 0.0328,
+     "p10": -0.1217,
+     "p90": 0.0028,
+     "max_abs": 0.1451,
      "within_accuracy": 39
     },
     "flight_time": {
      "n": 39,
-     "median": 0.3565,
-     "median_abs": 0.3565,
-     "mean": 0.3151,
-     "min": -0.0792,
-     "max": 0.6475,
-     "p10": 0.0349,
-     "p90": 0.5215,
-     "max_abs": 0.6475,
-     "within_accuracy": 10
+     "median": 0.3883,
+     "median_abs": 0.3883,
+     "mean": 0.3481,
+     "min": -0.057,
+     "max": 0.6826,
+     "p10": 0.0623,
+     "p90": 0.5643,
+     "max_abs": 0.6826,
+     "within_accuracy": 7
     },
     "max_thrust": {
      "n": 0
@@ -6119,6 +6713,12 @@
      "p90": 0.0326,
      "max_abs": 0.1063,
      "within_accuracy": 39
+    },
+    "max_current": {
+     "n": 0
+    },
+    "max_voltage": {
+     "n": 0
     }
    }
   }
@@ -6140,14 +6740,14 @@
     },
     "drive_efficiency": {
      "n": 37,
-     "median": -0.0134,
-     "median_abs": 0.0165,
-     "mean": -0.0276,
-     "min": -0.1125,
-     "max": 0.0213,
-     "p10": -0.0791,
-     "p90": 0.009,
-     "max_abs": 0.1125
+     "median": 0.0046,
+     "median_abs": 0.0276,
+     "mean": -0.0036,
+     "min": -0.0905,
+     "max": 0.0494,
+     "p10": -0.0573,
+     "p90": 0.0362,
+     "max_abs": 0.0905
     },
     "hover_ct": {
      "n": 37,
@@ -6162,14 +6762,14 @@
     },
     "max_rpm": {
      "n": 3,
-     "median": 0.0372,
-     "median_abs": 0.0372,
-     "mean": 0.0439,
-     "min": 0.0328,
-     "max": 0.0616,
-     "p10": 0.0337,
-     "p90": 0.0568,
-     "max_abs": 0.0616
+     "median": -0.0165,
+     "median_abs": 0.0165,
+     "mean": -0.0172,
+     "min": -0.0208,
+     "max": -0.0144,
+     "p10": -0.02,
+     "p90": -0.0148,
+     "max_abs": 0.0208
     },
     "calculator_hover_ct": {
      "n": 39,
@@ -6199,14 +6799,14 @@
      },
      "drive_efficiency": {
       "n": 4,
-      "median": -0.0433,
-      "median_abs": 0.0433,
-      "mean": -0.0377,
-      "min": -0.0713,
-      "max": 0.007,
-      "p10": -0.0634,
-      "p90": -0.0076,
-      "max_abs": 0.0713
+      "median": -0.0185,
+      "median_abs": 0.0271,
+      "mean": -0.013,
+      "min": -0.0494,
+      "max": 0.0343,
+      "p10": -0.0406,
+      "p90": 0.0189,
+      "max_abs": 0.0494
      },
      "hover_ct": {
       "n": 4,
@@ -6249,14 +6849,14 @@
      },
      "drive_efficiency": {
       "n": 6,
-      "median": -0.0757,
-      "median_abs": 0.0757,
-      "mean": -0.0718,
-      "min": -0.0835,
-      "max": -0.0502,
-      "p10": -0.0828,
-      "p90": -0.0569,
-      "max_abs": 0.0835
+      "median": -0.0521,
+      "median_abs": 0.0521,
+      "mean": -0.0491,
+      "min": -0.0605,
+      "max": -0.0268,
+      "p10": -0.0604,
+      "p90": -0.0348,
+      "max_abs": 0.0605
      },
      "hover_ct": {
       "n": 6,
@@ -6299,14 +6899,14 @@
      },
      "drive_efficiency": {
       "n": 7,
-      "median": -0.0454,
-      "median_abs": 0.0454,
-      "mean": -0.0624,
-      "min": -0.1125,
-      "max": -0.0343,
-      "p10": -0.0969,
-      "p90": -0.0377,
-      "max_abs": 0.1125
+      "median": -0.0211,
+      "median_abs": 0.0211,
+      "mean": -0.0389,
+      "min": -0.0905,
+      "max": -0.0101,
+      "p10": -0.0743,
+      "p90": -0.0135,
+      "max_abs": 0.0905
      },
      "hover_ct": {
       "n": 7,
@@ -6321,14 +6921,14 @@
      },
      "max_rpm": {
       "n": 3,
-      "median": 0.0372,
-      "median_abs": 0.0372,
-      "mean": 0.0439,
-      "min": 0.0328,
-      "max": 0.0616,
-      "p10": 0.0337,
-      "p90": 0.0568,
-      "max_abs": 0.0616
+      "median": -0.0165,
+      "median_abs": 0.0165,
+      "mean": -0.0172,
+      "min": -0.0208,
+      "max": -0.0144,
+      "p10": -0.02,
+      "p90": -0.0148,
+      "max_abs": 0.0208
      },
      "calculator_hover_ct": {
       "n": 7,
@@ -6357,14 +6957,14 @@
      },
      "drive_efficiency": {
       "n": 4,
-      "median": -0.0149,
-      "median_abs": 0.0149,
-      "mean": -0.0167,
-      "min": -0.0254,
-      "max": -0.0114,
-      "p10": -0.0227,
-      "p90": -0.012,
-      "max_abs": 0.0254
+      "median": 0.0044,
+      "median_abs": 0.0045,
+      "mean": 0.0045,
+      "min": -0.0044,
+      "max": 0.0134,
+      "p10": -0.0018,
+      "p90": 0.0107,
+      "max_abs": 0.0134
      },
      "hover_ct": {
       "n": 4,
@@ -6407,14 +7007,14 @@
      },
      "drive_efficiency": {
       "n": 8,
-      "median": 0.0036,
-      "median_abs": 0.005,
-      "mean": 0.0001,
-      "min": -0.0128,
-      "max": 0.0105,
-      "p10": -0.0104,
-      "p90": 0.0067,
-      "max_abs": 0.0128
+      "median": 0.0245,
+      "median_abs": 0.0245,
+      "mean": 0.0233,
+      "min": 0.0116,
+      "max": 0.0392,
+      "p10": 0.0139,
+      "p90": 0.031,
+      "max_abs": 0.0392
      },
      "hover_ct": {
       "n": 8,
@@ -6457,14 +7057,14 @@
      },
      "drive_efficiency": {
       "n": 8,
-      "median": 0.0076,
-      "median_abs": 0.0076,
-      "mean": 0.008,
-      "min": -0.0033,
-      "max": 0.0213,
-      "p10": 0.001,
-      "p90": 0.0152,
-      "max_abs": 0.0213
+      "median": 0.0332,
+      "median_abs": 0.0332,
+      "mean": 0.035,
+      "min": 0.0231,
+      "max": 0.0494,
+      "p10": 0.0282,
+      "p90": 0.0426,
+      "max_abs": 0.0494
      },
      "hover_ct": {
       "n": 8,
@@ -6510,14 +7110,14 @@
     },
     "drive_efficiency": {
      "n": 39,
-     "median": -0.0165,
-     "median_abs": 0.0205,
-     "mean": -0.0272,
-     "min": -0.1125,
-     "max": 0.0213,
-     "p10": -0.078,
-     "p90": 0.0085,
-     "max_abs": 0.1125
+     "median": 0.0046,
+     "median_abs": 0.0268,
+     "mean": -0.0031,
+     "min": -0.0905,
+     "max": 0.0494,
+     "p10": -0.0563,
+     "p90": 0.0353,
+     "max_abs": 0.0905
     },
     "hover_ct": {
      "n": 39,
@@ -6561,14 +7161,14 @@
      },
      "drive_efficiency": {
       "n": 4,
-      "median": -0.0433,
-      "median_abs": 0.0433,
-      "mean": -0.0377,
-      "min": -0.0713,
-      "max": 0.007,
-      "p10": -0.0634,
-      "p90": -0.0076,
-      "max_abs": 0.0713
+      "median": -0.0185,
+      "median_abs": 0.0271,
+      "mean": -0.013,
+      "min": -0.0494,
+      "max": 0.0343,
+      "p10": -0.0406,
+      "p90": 0.0189,
+      "max_abs": 0.0494
      },
      "hover_ct": {
       "n": 4,
@@ -6611,14 +7211,14 @@
      },
      "drive_efficiency": {
       "n": 6,
-      "median": -0.0757,
-      "median_abs": 0.0757,
-      "mean": -0.0718,
-      "min": -0.0835,
-      "max": -0.0502,
-      "p10": -0.0828,
-      "p90": -0.0569,
-      "max_abs": 0.0835
+      "median": -0.0521,
+      "median_abs": 0.0521,
+      "mean": -0.0491,
+      "min": -0.0605,
+      "max": -0.0268,
+      "p10": -0.0604,
+      "p90": -0.0348,
+      "max_abs": 0.0605
      },
      "hover_ct": {
       "n": 6,
@@ -6661,14 +7261,14 @@
      },
      "drive_efficiency": {
       "n": 7,
-      "median": -0.042,
-      "median_abs": 0.042,
-      "mean": -0.061,
-      "min": -0.1125,
-      "max": -0.0315,
-      "p10": -0.0969,
-      "p90": -0.035,
-      "max_abs": 0.1125
+      "median": -0.0176,
+      "median_abs": 0.0176,
+      "mean": -0.0375,
+      "min": -0.0905,
+      "max": -0.0072,
+      "p10": -0.0743,
+      "p90": -0.0102,
+      "max_abs": 0.0905
      },
      "hover_ct": {
       "n": 7,
@@ -6711,14 +7311,14 @@
      },
      "drive_efficiency": {
       "n": 4,
-      "median": -0.0149,
-      "median_abs": 0.0149,
-      "mean": -0.0167,
-      "min": -0.0254,
-      "max": -0.0114,
-      "p10": -0.0227,
-      "p90": -0.012,
-      "max_abs": 0.0254
+      "median": 0.0044,
+      "median_abs": 0.0045,
+      "mean": 0.0045,
+      "min": -0.0044,
+      "max": 0.0134,
+      "p10": -0.0018,
+      "p90": 0.0107,
+      "max_abs": 0.0134
      },
      "hover_ct": {
       "n": 4,
@@ -6761,14 +7361,14 @@
      },
      "drive_efficiency": {
       "n": 8,
-      "median": 0.0036,
-      "median_abs": 0.005,
-      "mean": 0.0001,
-      "min": -0.0128,
-      "max": 0.0105,
-      "p10": -0.0104,
-      "p90": 0.0067,
-      "max_abs": 0.0128
+      "median": 0.0245,
+      "median_abs": 0.0245,
+      "mean": 0.0233,
+      "min": 0.0116,
+      "max": 0.0392,
+      "p10": 0.0139,
+      "p90": 0.031,
+      "max_abs": 0.0392
      },
      "hover_ct": {
       "n": 8,
@@ -6811,14 +7411,14 @@
      },
      "drive_efficiency": {
       "n": 10,
-      "median": 0.0056,
-      "median_abs": 0.0097,
-      "mean": 0.0014,
-      "min": -0.0296,
-      "max": 0.0213,
-      "p10": -0.0214,
-      "p90": 0.0134,
-      "max_abs": 0.0296
+      "median": 0.0324,
+      "median_abs": 0.0324,
+      "mean": 0.0285,
+      "min": -0.0021,
+      "max": 0.0494,
+      "p10": 0.0062,
+      "p90": 0.0407,
+      "max_abs": 0.0494
      },
      "hover_ct": {
       "n": 10,
@@ -6855,17 +7455,17 @@
    "source": "https://store.tmotor.com/goods.php?id=1197 (T-Motor, parsed_html, 2026-10-10)",
    "table": "published thrust table 28x9.2 at 47 V",
    "hover_power": {
-    "table": 875.719,
+    "table": 875.724,
     "calculator": 0.41449,
-    "fallback": -0.01649
+    "fallback": -0.0436
    },
    "hover_current": {
-    "table": 19.723,
+    "table": 19.724,
     "calculator": 0.41456,
-    "fallback": -0.01649
+    "fallback": -0.0436
    },
    "hover_rpm": {
-    "table": 2023.296,
+    "table": 2023.306,
     "calculator": -0.04315,
     "fallback": -0.11768
    }
@@ -6875,17 +7475,17 @@
    "source": "https://store.tmotor.com/goods.php?id=1197 (T-Motor, parsed_html, 2026-10-10)",
    "table": "published thrust table 28x9.2 at 47 V",
    "hover_power": {
-    "table": 1128.284,
-    "calculator": 0.44299,
-    "fallback": -0.00606
+    "table": 1128.29,
+    "calculator": 0.44298,
+    "fallback": -0.03328
    },
    "hover_current": {
     "table": 25.412,
-    "calculator": 0.44303,
-    "fallback": -0.00606
+    "calculator": 0.44302,
+    "fallback": -0.03328
    },
    "hover_rpm": {
-    "table": 2208.34,
+    "table": 2208.351,
     "calculator": -0.03955,
     "fallback": -0.11445
    }
@@ -6893,45 +7493,84 @@
  ],
  "acceptance": {
   "measured_propeller": {
-   "statement": "on published propeller coefficients the engine's hover current and power lie within the calculator's stated accuracy of the calculator",
+   "statement": "on published propeller coefficients the engine's drive efficiency at hover (shaft power over the power drawn at the pack) lies within the calculator's stated accuracy of the calculator's",
    "tolerance": 0.15,
    "tolerance_source": "'all data without guarantee - Accuracy: +/-15%' (td.accuracy) on the logged-in calculator page, read from tests_scrape/fixtures/ecalc.ch/xcoptercalc_accuracy_2026-11-07_excerpt.html",
    "rows": [
     {
      "setup": "s08_kde2315xf-965_apcsf-8x3.8_3s-2200",
-     "hover_current": {
-      "residual": -0.12743,
-      "within": true
-     },
-     "hover_power": {
-      "residual": -0.12796,
+     "drive_efficiency": {
+      "residual": -0.02107,
       "within": true
      }
     },
     {
      "setup": "s08_kde2315xf-965_apcsf-8x3.8_4s-2200",
-     "hover_current": {
-      "residual": -0.13797,
-      "within": true
-     },
-     "hover_power": {
-      "residual": -0.13779,
+     "drive_efficiency": {
+      "residual": -0.01008,
       "within": true
      }
     },
     {
      "setup": "s08alt_kde2315xf-965_apcsf-8x3.8_3s-2200_1500m",
-     "hover_current": {
-      "residual": -0.13186,
-      "within": true
-     },
-     "hover_power": {
-      "residual": -0.13181,
+     "drive_efficiency": {
+      "residual": -0.01577,
       "within": true
      }
     }
    ],
    "holds": true
+  },
+  "measured_propeller_hover": {
+   "finding": "whether on published propeller coefficients the engine's hover current, hover power and hover shaft power lie within the calculator's stated accuracy of the calculator's: the two sides read the propeller from different measurements, so this compares their propeller data, not the engine",
+   "tolerance": 0.15,
+   "rows": [
+    {
+     "setup": "s08_kde2315xf-965_apcsf-8x3.8_3s-2200",
+     "hover_current": {
+      "residual": -0.14914,
+      "within": true
+     },
+     "hover_power": {
+      "residual": -0.14966,
+      "within": true
+     },
+     "hover_shaft_power": {
+      "residual": -0.16757,
+      "within": false
+     }
+    },
+    {
+     "setup": "s08_kde2315xf-965_apcsf-8x3.8_4s-2200",
+     "hover_current": {
+      "residual": -0.1591,
+      "within": false
+     },
+     "hover_power": {
+      "residual": -0.15892,
+      "within": false
+     },
+     "hover_shaft_power": {
+      "residual": -0.16741,
+      "within": false
+     }
+    },
+    {
+     "setup": "s08alt_kde2315xf-965_apcsf-8x3.8_3s-2200_1500m",
+     "hover_current": {
+      "residual": -0.15382,
+      "within": false
+     },
+     "hover_power": {
+      "residual": -0.15377,
+      "within": false
+     },
+     "hover_shaft_power": {
+      "residual": -0.16712,
+      "within": false
+     }
+    }
+   ]
   },
   "measured_table": {
    "statement": "against the motor's measured table the engine's fallback lies within its stated fallback uncertainty for hover power, current and rpm",
@@ -6941,11 +7580,11 @@
     {
      "setup": "s28_u8iipro-100_tmotorcf-28x9.2_12s-16000",
      "hover_power": {
-      "residual": -0.01649,
+      "residual": -0.0436,
       "within": true
      },
      "hover_current": {
-      "residual": -0.01649,
+      "residual": -0.0436,
       "within": true
      },
      "hover_rpm": {
@@ -6956,11 +7595,11 @@
     {
      "setup": "s28_u8iipro-100_tmotorcf-28x9.2_12s-22000",
      "hover_power": {
-      "residual": -0.00606,
+      "residual": -0.03328,
       "within": true
      },
      "hover_current": {
-      "residual": -0.00606,
+      "residual": -0.03328,
       "within": true
      },
      "hover_rpm": {
@@ -6993,11 +7632,11 @@
     {
      "setup": "s28_u8iipro-100_tmotorcf-28x9.2_12s-22000",
      "hover_power": {
-      "residual": 0.44299,
+      "residual": 0.44298,
       "within": false
      },
      "hover_current": {
-      "residual": 0.44303,
+      "residual": 0.44302,
       "within": false
      },
      "hover_rpm": {
@@ -7014,40 +7653,40 @@
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-6000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.36823,
-    "engine": 15.2003,
+    "residual": -0.3813,
+    "engine": 14.886,
     "calculator": 24.06
    },
    {
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-4000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.36228,
-    "engine": 12.4546,
+    "residual": -0.37574,
+    "engine": 12.1918,
     "calculator": 19.53
    },
    {
     "setup": "s28_xing-x8108-87_tmotorcf-28x9.2_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.32711,
-    "engine": 28.0394,
+    "residual": -0.34598,
+    "engine": 27.2531,
     "calculator": 41.67
    },
    {
     "setup": "s22_mn6007ii-160_tmotorcf-22x6.6_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.32692,
-    "engine": 45.8235,
+    "residual": -0.34492,
+    "engine": 44.598,
     "calculator": 68.08
    },
    {
     "setup": "s09_eco2-3210-900_hqprop-9x5x3_6s-3300",
     "size_class": "7-9 in",
     "path": "fallback",
-    "residual": -0.31322,
-    "engine": 10.2879,
+    "residual": -0.32901,
+    "engine": 10.0515,
     "calculator": 14.98
    }
   ],
@@ -7056,40 +7695,40 @@
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-6000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.3682,
-    "engine": 337.446,
+    "residual": -0.38126,
+    "engine": 330.468,
     "calculator": 534.1
    },
    {
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-4000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.36233,
-    "engine": 276.492,
+    "residual": -0.37579,
+    "engine": 270.658,
     "calculator": 433.6
    },
    {
     "setup": "s28_xing-x8108-87_tmotorcf-28x9.2_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.3272,
-    "engine": 1244.951,
+    "residual": -0.34607,
+    "engine": 1210.037,
     "calculator": 1850.4
    },
    {
     "setup": "s22_mn6007ii-160_tmotorcf-22x6.6_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.32686,
-    "engine": 2034.565,
+    "residual": -0.34486,
+    "engine": 1980.15,
     "calculator": 3022.5
    },
    {
     "setup": "s09_eco2-3210-900_hqprop-9x5x3_6s-3300",
     "size_class": "7-9 in",
     "path": "fallback",
-    "residual": -0.31311,
-    "engine": 228.392,
+    "residual": -0.32889,
+    "engine": 223.143,
     "calculator": 332.5
    }
   ],
@@ -7098,41 +7737,41 @@
     "setup": "s22_mn6007ii-160_tmotorcf-22x6.6_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.14797,
-    "engine": 57.938,
+    "residual": -0.1451,
+    "engine": 58.133,
     "calculator": 68.0
    },
    {
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-4000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.14771,
-    "engine": 29.83,
+    "residual": -0.13991,
+    "engine": 30.103,
     "calculator": 35.0
    },
    {
     "setup": "s30_kde8218xf-120_kdecf-30.5x9.7x3_12s2p-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.13645,
-    "engine": 48.359,
+    "residual": -0.13266,
+    "engine": 48.571,
     "calculator": 56.0
-   },
-   {
-    "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-6000",
-    "size_class": "10-14 in",
-    "path": "fallback",
-    "residual": -0.12981,
-    "engine": 32.197,
-    "calculator": 37.0
    },
    {
     "setup": "s30_kde7215xf-135_kdecf-30.5x9.7_12s2p-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.1265,
-    "engine": 45.422,
+    "residual": -0.12244,
+    "engine": 45.633,
     "calculator": 52.0
+   },
+   {
+    "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-6000",
+    "size_class": "10-14 in",
+    "path": "fallback",
+    "residual": -0.12146,
+    "engine": 32.506,
+    "calculator": 37.0
    }
   ],
   "flight_time": [
@@ -7140,82 +7779,82 @@
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-6000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": 0.64749,
-    "engine": 20.9231,
+    "residual": 0.68257,
+    "engine": 21.3686,
     "calculator": 12.7
    },
    {
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-4000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": 0.63372,
-    "engine": 16.9907,
+    "residual": 0.66931,
+    "engine": 17.3608,
     "calculator": 10.4
    },
    {
     "setup": "s28_xing-x8108-87_tmotorcf-28x9.2_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": 0.55252,
-    "engine": 41.7629,
+    "residual": 0.59751,
+    "engine": 42.9729,
     "calculator": 26.9
    },
    {
     "setup": "s22_mn6007ii-160_tmotorcf-22x6.6_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": 0.54464,
-    "engine": 25.4865,
+    "residual": 0.58738,
+    "engine": 26.1917,
     "calculator": 16.5
    },
    {
     "setup": "s09_eco2-3210-900_hqprop-9x5x3_6s-3300",
     "size_class": "7-9 in",
     "path": "fallback",
-    "residual": 0.51551,
-    "engine": 16.9737,
+    "residual": 0.55152,
+    "engine": 17.377,
     "calculator": 11.2
    }
   ],
   "max_thrust": [
    {
-    "setup": "s08_kde2315xf-965_apcsf-8x3.8_4s-2200",
-    "size_class": "7-9 in",
-    "path": "model",
-    "residual": 0.4877,
-    "engine": 3927.54,
-    "calculator": 2640.0
-   },
-   {
     "setup": "s08_kde2315xf-965_apcsf-8x3.8_3s-2200",
     "size_class": "7-9 in",
     "path": "model",
-    "residual": 0.42169,
-    "engine": 2303.14,
+    "residual": 0.27821,
+    "engine": 2070.7,
     "calculator": 1620.0
+   },
+   {
+    "setup": "s08_kde2315xf-965_apcsf-8x3.8_4s-2200",
+    "size_class": "7-9 in",
+    "path": "model",
+    "residual": 0.2656,
+    "engine": 3341.19,
+    "calculator": 2640.0
    },
    {
     "setup": "s08alt_kde2315xf-965_apcsf-8x3.8_3s-2200_1500m",
     "size_class": "7-9 in",
     "path": "model",
-    "residual": 0.36545,
-    "engine": 1966.25,
+    "residual": 0.24356,
+    "engine": 1790.73,
     "calculator": 1440.0
-   },
-   {
-    "setup": "s28_u8iipro-100_tmotorcf-28x9.2_12s-16000",
-    "size_class": "21 in and up",
-    "path": "table",
-    "residual": 0.04903,
-    "engine": 31470.85,
-    "calculator": 30000.0
    },
    {
     "setup": "s28_u8iipro-100_tmotorcf-28x9.2_12s-22000",
     "size_class": "21 in and up",
     "path": "table",
-    "residual": 0.04903,
-    "engine": 31470.85,
+    "residual": 0.01402,
+    "engine": 30420.53,
+    "calculator": 30000.0
+   },
+   {
+    "setup": "s28_u8iipro-100_tmotorcf-28x9.2_12s-16000",
+    "size_class": "21 in and up",
+    "path": "table",
+    "residual": 0.00298,
+    "engine": 30089.5,
     "calculator": 30000.0
    }
   ],
@@ -7260,6 +7899,90 @@
     "engine": 2896.1,
     "calculator": 3153.0
    }
+  ],
+  "max_current": [
+   {
+    "setup": "s28_u8iipro-100_tmotorcf-28x9.2_12s-22000",
+    "size_class": "21 in and up",
+    "path": "table",
+    "residual": -0.30282,
+    "engine": 103.747,
+    "calculator": 148.81
+   },
+   {
+    "setup": "s28_u8iipro-100_tmotorcf-28x9.2_12s-16000",
+    "size_class": "21 in and up",
+    "path": "table",
+    "residual": -0.30101,
+    "engine": 102.618,
+    "calculator": 146.81
+   },
+   {
+    "setup": "s08alt_kde2315xf-965_apcsf-8x3.8_3s-2200_1500m",
+    "size_class": "7-9 in",
+    "path": "model",
+    "residual": 0.18979,
+    "engine": 26.461,
+    "calculator": 22.24
+   },
+   {
+    "setup": "s08_kde2315xf-965_apcsf-8x3.8_3s-2200",
+    "size_class": "7-9 in",
+    "path": "model",
+    "residual": 0.18722,
+    "engine": 30.286,
+    "calculator": 25.51
+   },
+   {
+    "setup": "s08_kde2315xf-965_apcsf-8x3.8_4s-2200",
+    "size_class": "7-9 in",
+    "path": "model",
+    "residual": 0.16736,
+    "engine": 47.64,
+    "calculator": 40.81
+   }
+  ],
+  "max_voltage": [
+   {
+    "setup": "s08_kde2315xf-965_apcsf-8x3.8_4s-2200",
+    "size_class": "7-9 in",
+    "path": "model",
+    "residual": -0.01185,
+    "engine": 13.676,
+    "calculator": 13.84
+   },
+   {
+    "setup": "s28_u8iipro-100_tmotorcf-28x9.2_12s-16000",
+    "size_class": "21 in and up",
+    "path": "table",
+    "residual": 0.00989,
+    "engine": 43.415,
+    "calculator": 42.99
+   },
+   {
+    "setup": "s08_kde2315xf-965_apcsf-8x3.8_3s-2200",
+    "size_class": "7-9 in",
+    "path": "model",
+    "residual": -0.00808,
+    "engine": 10.564,
+    "calculator": 10.65
+   },
+   {
+    "setup": "s28_u8iipro-100_tmotorcf-28x9.2_12s-22000",
+    "size_class": "21 in and up",
+    "path": "table",
+    "residual": 0.00745,
+    "engine": 43.653,
+    "calculator": 43.33
+   },
+   {
+    "setup": "s08alt_kde2315xf-965_apcsf-8x3.8_3s-2200_1500m",
+    "size_class": "7-9 in",
+    "path": "model",
+    "residual": -0.00728,
+    "engine": 10.632,
+    "calculator": 10.71
+   }
   ]
  },
  "worst_fallback": {
@@ -7268,41 +7991,41 @@
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-6000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.36823,
-    "engine": 15.2003,
+    "residual": -0.3813,
+    "engine": 14.886,
     "calculator": 24.06
    },
    {
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-4000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.36228,
-    "engine": 12.4546,
+    "residual": -0.37574,
+    "engine": 12.1918,
     "calculator": 19.53
    },
    {
     "setup": "s28_xing-x8108-87_tmotorcf-28x9.2_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.32711,
-    "engine": 28.0394,
+    "residual": -0.34598,
+    "engine": 27.2531,
     "calculator": 41.67
    },
    {
     "setup": "s22_mn6007ii-160_tmotorcf-22x6.6_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.32692,
-    "engine": 45.8235,
+    "residual": -0.34492,
+    "engine": 44.598,
     "calculator": 68.08
    },
    {
-    "setup": "s09_eco2-3210-900_hqprop-9x5x3_6s-3300",
-    "size_class": "7-9 in",
+    "setup": "s28_u8iipro-100_tmotorcf-28x9.2_12s-22000",
+    "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.31322,
-    "engine": 10.2879,
-    "calculator": 14.98
+    "residual": -0.33007,
+    "engine": 24.5662,
+    "calculator": 36.67
    }
   ],
   "hover_power": [
@@ -7310,41 +8033,41 @@
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-6000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.3682,
-    "engine": 337.446,
+    "residual": -0.38126,
+    "engine": 330.468,
     "calculator": 534.1
    },
    {
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-4000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.36233,
-    "engine": 276.492,
+    "residual": -0.37579,
+    "engine": 270.658,
     "calculator": 433.6
    },
    {
     "setup": "s28_xing-x8108-87_tmotorcf-28x9.2_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.3272,
-    "engine": 1244.951,
+    "residual": -0.34607,
+    "engine": 1210.037,
     "calculator": 1850.4
    },
    {
     "setup": "s22_mn6007ii-160_tmotorcf-22x6.6_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.32686,
-    "engine": 2034.565,
+    "residual": -0.34486,
+    "engine": 1980.15,
     "calculator": 3022.5
    },
    {
-    "setup": "s09_eco2-3210-900_hqprop-9x5x3_6s-3300",
-    "size_class": "7-9 in",
+    "setup": "s28_u8iipro-100_tmotorcf-28x9.2_12s-22000",
+    "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.31311,
-    "engine": 228.392,
-    "calculator": 332.5
+    "residual": -0.33005,
+    "engine": 1090.738,
+    "calculator": 1628.1
    }
   ],
   "hover_throttle": [
@@ -7352,41 +8075,41 @@
     "setup": "s22_mn6007ii-160_tmotorcf-22x6.6_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.14797,
-    "engine": 57.938,
+    "residual": -0.1451,
+    "engine": 58.133,
     "calculator": 68.0
    },
    {
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-4000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.14771,
-    "engine": 29.83,
+    "residual": -0.13991,
+    "engine": 30.103,
     "calculator": 35.0
    },
    {
     "setup": "s30_kde8218xf-120_kdecf-30.5x9.7x3_12s2p-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.13645,
-    "engine": 48.359,
+    "residual": -0.13266,
+    "engine": 48.571,
     "calculator": 56.0
-   },
-   {
-    "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-6000",
-    "size_class": "10-14 in",
-    "path": "fallback",
-    "residual": -0.12981,
-    "engine": 32.197,
-    "calculator": 37.0
    },
    {
     "setup": "s30_kde7215xf-135_kdecf-30.5x9.7_12s2p-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.1265,
-    "engine": 45.422,
+    "residual": -0.12244,
+    "engine": 45.633,
     "calculator": 52.0
+   },
+   {
+    "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-6000",
+    "size_class": "10-14 in",
+    "path": "fallback",
+    "residual": -0.12146,
+    "engine": 32.506,
+    "calculator": 37.0
    }
   ],
   "flight_time": [
@@ -7394,40 +8117,40 @@
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-6000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": 0.64749,
-    "engine": 20.9231,
+    "residual": 0.68257,
+    "engine": 21.3686,
     "calculator": 12.7
    },
    {
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-4000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": 0.63372,
-    "engine": 16.9907,
+    "residual": 0.66931,
+    "engine": 17.3608,
     "calculator": 10.4
    },
    {
     "setup": "s28_xing-x8108-87_tmotorcf-28x9.2_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": 0.55252,
-    "engine": 41.7629,
+    "residual": 0.59751,
+    "engine": 42.9729,
     "calculator": 26.9
    },
    {
     "setup": "s22_mn6007ii-160_tmotorcf-22x6.6_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": 0.54464,
-    "engine": 25.4865,
+    "residual": 0.58738,
+    "engine": 26.1917,
     "calculator": 16.5
    },
    {
     "setup": "s28_u8iipro-100_tmotorcf-28x9.2_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": 0.51573,
-    "engine": 46.3813,
+    "residual": 0.55857,
+    "engine": 47.6923,
     "calculator": 30.6
    }
   ],
@@ -7473,7 +8196,9 @@
     "engine": 2896.1,
     "calculator": 3153.0
    }
-  ]
+  ],
+  "max_current": [],
+  "max_voltage": []
  },
  "size_classes": [
   "3-4 in",
@@ -7563,7 +8288,65 @@
   ],
   "electrical_efficiency_fallback": 0.78,
   "twr_at_voltage": "nominal",
-  "fallback_uncertainty": 0.2
+  "fallback_uncertainty": 0.2,
+  "esc_resistance_by_class": [
+   [
+    10.0,
+    0.015
+   ],
+   [
+    20.0,
+    0.01
+   ],
+   [
+    30.0,
+    0.008
+   ],
+   [
+    40.0,
+    0.006
+   ],
+   [
+    50.0,
+    0.005
+   ],
+   [
+    60.0,
+    0.0045
+   ],
+   [
+    70.0,
+    0.004
+   ],
+   [
+    80.0,
+    0.0035
+   ],
+   [
+    90.0,
+    0.003
+   ],
+   [
+    100.0,
+    0.0025
+   ],
+   [
+    120.0,
+    0.002
+   ],
+   [
+    150.0,
+    0.0015
+   ],
+   [
+    200.0,
+    0.0012
+   ],
+   [
+    250.0,
+    0.001
+   ]
+  ]
  },
  "sign": "residual = (engine - calculator) / calculator"
 }

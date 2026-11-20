@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 12,
   "changelog": [
     {
       "version": 2,
@@ -36,6 +36,36 @@
       "date": "2026-11-08",
       "who": "Claude Code (owner-directed round)",
       "change": "PHY-011: figure_of_merit_pitch_factor, the fallback figure of merit's factor by diameter and pitch ratio on figure_of_merit_by_diameter, fitted on the UIUC Propeller Database (UIUC-propDB.zip retrieved 2026-11-07, the 248 static files that state a pitch): rows at 3 and 7 in chosen by leave-one-brand-out cross-validation; 3 in: 1.02, 1.28, 1.26, 1.02 at pitch ratio 0.4, 0.6, 0.8, 1.0; 7 in: 1.00, 1.03, 0.84, 0.54, 0.43 at 0.4, 0.6, 0.8, 1.0, 1.2"
+    },
+    {
+      "version": 8,
+      "date": "2026-11-09",
+      "who": "Claude Code (PHY-012 round)",
+      "change": "PHY-012 full throttle at the loaded pack: esc_resistance_by_class, the ESC's series resistance by current class from eCalc xcopterCalc's generic controller types (read 2026-11-07), in place of the unsourced 0.97 ESC efficiency constant"
+    },
+    {
+      "version": 9,
+      "date": "2026-11-19",
+      "who": "Claude Code (PHY-012 round)",
+      "change": "PHY-012 review fixes, PHY-016: air_density_sea_level is ISA sea level as the atmosphere model computes it, 1.2250122659906946 kg/m3 (101325 Pa over 287.05 J/(kg K) x 288.15 K, physics/atmosphere.py RHO_SEA_LEVEL) in place of 1.225, and the bench's density a published thrust table is taken at (physics/rotor.py TABLE_RHO), so standard air is the bench's; electrical_efficiency_fallback's meaning states one value for motor and ESC together, the fallback path's pack power being the shaft power over it alone, with no separate ESC loss"
+    },
+    {
+      "version": 10,
+      "date": "2026-11-19",
+      "who": "Claude Code (PHY-012 round)",
+      "change": "PHY-012 review round 2: value_sources, where a policy value read from a third party comes from, machine-readable as a catalogue record's provenance: esc_resistance_by_class from eCalc xcopterCalc (ecalc.ch, professional database, private use, membership, derivation read_calculator, read on 2026-11-07), so Policy.licence_audit, Policy.paid_sources and Policy.public_view see it; esc_headroom's meaning reads the motor's full-throttle current on the chosen propeller at the pack's full charge (physics rating_current); workshop_stand_margin's meaning reads the most thrust a motor makes on the stand at its pack's full charge (physics stand_thrust)"
+    },
+    {
+      "version": 11,
+      "date": "2026-11-19",
+      "who": "Claude Code (PHY-012 round)",
+      "change": "ENG-145, PHY-012 review round 3: score_tie_z, the number of standard errors of the confidence term's sampling within which two candidates' scores are a near tie the Monte Carlo sample cannot order, 1.96 (the two-sided 95 % interval of a normal sampling distribution); a near tie is ranked by the requirement margins, then mass, then cost, and the result names it (DECISIONS.md section 5)"
+    },
+    {
+      "version": 12,
+      "date": "2026-11-20",
+      "who": "Claude Code (PHY-012 round)",
+      "change": "ENG-145, PHY-012 review round 4: monte_carlo_seed, the seed every confidence evaluation draws its samples from, 7 (the seed search.evaluate and confidence.evaluate default to): every request and every candidate draws the same samples, so a field no aircraft figure reads never changes the aircraft (DECISIONS.md section 5); score_tie_z's meaning states the variance floor of one sample in n and the capability checks a near tie is ranked by"
     }
   ],
   "thrust_derate": 0.7,
@@ -309,9 +339,92 @@
     ]
   ],
   "electrical_efficiency_fallback": 0.78,
+  "esc_resistance_by_class": [
+    [
+      10.0,
+      0.015
+    ],
+    [
+      20.0,
+      0.01
+    ],
+    [
+      30.0,
+      0.008
+    ],
+    [
+      40.0,
+      0.006
+    ],
+    [
+      50.0,
+      0.005
+    ],
+    [
+      60.0,
+      0.0045
+    ],
+    [
+      70.0,
+      0.004
+    ],
+    [
+      80.0,
+      0.0035
+    ],
+    [
+      90.0,
+      0.003
+    ],
+    [
+      100.0,
+      0.0025
+    ],
+    [
+      120.0,
+      0.002
+    ],
+    [
+      150.0,
+      0.0015
+    ],
+    [
+      200.0,
+      0.0012
+    ],
+    [
+      250.0,
+      0.001
+    ]
+  ],
+  "value_sources": {
+    "esc_resistance_by_class": {
+      "source": {
+        "id": "src-ecalc-xcoptercalc-controller-classes",
+        "url": "https://www.ecalc.ch/xcoptercalc.php",
+        "publisher": "eCalc",
+        "publisher_class": "professional_database",
+        "licence": "private_use",
+        "retrieved_at": "2026-11-07",
+        "title": "xcopterCalc generic controller types 'max N A' and the resistance (inERi) the calculator fills in for each",
+        "note": "Private use granted, no copying to other websites or servers; commercial use needs a contract (ecalc.ch, read 2026-10-08). A public Rotorforge ships Policy.public_view(), which leaves the classes out.",
+        "access": "browser",
+        "cost": "membership",
+        "cost_note": "membership required for the full database; price on ecalc.ch",
+        "terms": "api_only",
+        "robots": null,
+        "robots_override": null
+      },
+      "derivation": "read_calculator",
+      "read_on": "2026-11-07",
+      "note": "The saved calculations tests/fixtures/ecalc/*.json (inputs.esc) and the controller-type read tests/fixtures/ecalc/controllers/ecalc_controller_classes_2026-11-07.json"
+    }
+  },
   "fallback_uncertainty": 0.2,
-  "air_density_sea_level": 1.225,
+  "air_density_sea_level": 1.2250122659906946,
   "monte_carlo_samples": 2000,
+  "monte_carlo_seed": 7,
+  "score_tie_z": 1.96,
   "confidence_flag_below": 0.6,
   "confidence_refuse_below": 0.4,
   "reliability_floor_cheap": 0.5,

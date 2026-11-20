@@ -18,7 +18,7 @@ from ..electrical import (
     rail_assignment,
     uart_check,
 )
-from ..physics import hover_state
+from ..physics import FullThrottle, full_throttle, hover_state, speed_of_sound_ms, twr_voltage
 from ..policy import Policy
 from ..schema import (
     VTX,
@@ -76,9 +76,13 @@ def _systems_shown(g) -> set[str]:
     return systems
 
 
-def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_mach: tuple[float, str] | None = None) -> list[Proof]:
-    """All interface proofs for an assembled candidate. `tip_mach` (mach, source) is passed in when the caller
-    already computed it (ENG-034); otherwise it is computed here from the rotor unit at the request's temperature."""
+def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_mach: tuple[float, str] | None = None,
+           ft: FullThrottle | None = None) -> list[Proof]:
+    """All interface proofs for an assembled candidate. `tip_mach` (mach, source) and `ft`, the candidate's full-throttle point
+    (`physics.full_throttle` at the policy voltage, PHY-012), are passed in when the caller already computed them (ENG-034);
+    otherwise they are computed here from the rotor unit at the request's temperature."""
+    if ft is None:
+        ft = full_throttle(asm.aircraft, rho, twr_voltage(asm.aircraft, policy))
     sel = asm.sel
     motor, prop, bat = sel.motor_spec, sel.prop, sel.battery
     esc, fc = sel.esc_spec, sel.fc_spec
@@ -161,11 +165,25 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
 
     # 7 motor current to ESC
     if asm.motor_max_current_a > 0 and esc is not None:
-        c = esc_check(asm.motor_max_current_a, esc.cont_current_a, policy)
-        out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if c.ok else ProofState.FAIL,
-                      "Headroom kept" if c.ok else "ESC undersized", c.margin))
+        source = asm.rating.source if asm.rating is not None else ""
+        c = esc_check(asm.motor_max_current_a, esc.cont_current_a, policy, source)
+        if source == "part_throttle" and c.ok:  # the headroom over a lower limit proves nothing: the full-throttle current may be larger
+            out.append(_p(c.name, c.requirement, c.chosen, ProofState.UNVERIFIED, "Cannot verify",
+                          f"{c.margin}, a lower limit only: no figure gives an upper estimate of the motor's full-throttle current"))
+        else:  # below the lower limit with the headroom the ESC is short whatever the current is
+            out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if c.ok else ProofState.FAIL,
+                          "Headroom kept" if c.ok else "ESC undersized", c.margin))
     else:
         out.append(_unverified("Motor current to ESC", None, esc and f"{esc.cont_current_a} A"))
+
+    # 7b the full-throttle thrust the thrust-to-weight reads (PHY-012): unverified where it comes from a figure that states no current
+    # and nothing bounds that current (no coefficient model, no rated motor current), so the pack's sag at full throttle is not computed
+    if not ft.verified:
+        what = next((f.what for f in ft.figures if f.source == ft.source), "the full-throttle figure")
+        out.append(_p("Full-throttle thrust", "the pack's sag at full throttle computed under the motor's current",
+                      f"{what}: no current published with it, no coefficient model and no rated motor current", ProofState.UNVERIFIED, "Cannot verify",
+                      f"the thrust-to-weight reads the figure at the unloaded {ft.v_loaded:.2f} V, an estimate, not a lower bound; the figure's current or the "
+                      "motor's rated current proves it"))
 
     # 8 motor outputs and ESC channels vs rotors
     for c in motor_outputs_check(fc.motor_outputs if fc else None, sel.esc_channels_total, sel.rotors):
@@ -178,15 +196,24 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
     t_req_per = policy.min_twr(req.wind.value) * w_n / sel.rotors
     st_req = asm.aircraft.rotor.state_for_thrust(t_req_per, rho, asm.aircraft.pack.v_nom)
     i_required = st_req.pack_current_a * sel.rotors + asm.aircraft.continuous_w / asm.aircraft.pack.v_nom
-    i_full = (asm.motor_max_current_a or st_req.pack_current_a) * sel.rotors + asm.aircraft.continuous_w / asm.aircraft.pack.v_nom
     burst_a = (bat.c_rating_burst * bat.capacity_mah / 1000.0) if bat.c_rating_burst else None
     c = pack_discharge_check(hs.pack_current_a, i_required, asm.aircraft.pack.max_cont_current_a, burst_a, policy)
     out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if (c.ok and "cannot" not in c.margin) else (ProofState.UNVERIFIED if "cannot" in c.margin else ProofState.FAIL),
                   "Pack can deliver it" if c.ok and "cannot" not in c.margin else ("Cannot verify" if "cannot" in c.margin else "Pack cannot deliver the thrust the mission needs"), c.margin))
     pack_burst = burst_a if burst_a is not None else ((asm.aircraft.pack.max_cont_current_a or 0.0) * policy.pack_burst_factor_default)
-    if asm.aircraft.pack.max_cont_current_a and i_full > pack_burst:
-        out.append(_p("Full-throttle current", f"motors can pull {i_full:.0f} A at full throttle", f"pack burst {pack_burst:.0f} A",
-                      ProofState.WARN, "Full throttle is pack-limited", "the pack sags before the motors reach their maximum; the mission's thrust margin is still met"))
+    # the pack's full-throttle current at full charge (assembly.lead_current: every motor at the rating current; where a part-throttle
+    # lower limit holds it, at the larger of it and the ESC's continuous rating per channel; else at that rating; and the continuous
+    # loads), the figure the pack leads are sized for
+    pc = asm.pack_current
+    if pc is None:
+        out.append(_unverified("Full-throttle current", "the motors' full-throttle current against the pack's burst",
+                               "no full-throttle current: no figure, no coefficient model, no motor rating and no ESC rating"))
+    elif asm.aircraft.pack.max_cont_current_a and pc.current_a > pack_burst:
+        basis = {"esc_rating": " (every motor at the ESC's continuous rating per channel: nothing gives the motor's full-throttle current)",
+                 "part_throttle": f" (every motor at {pc.words})"}  # the current rests on no full-throttle figure: the warning says what it rests on
+        out.append(_p("Full-throttle current", f"motors can pull {pc.current_a:.0f} A at full throttle" + basis.get(pc.source, ""),
+                      f"pack burst {pack_burst:.0f} A", ProofState.WARN, "Full throttle is pack-limited",
+                      "the pack sags before the motors reach their maximum; the mission's thrust margin is still met"))
     c = connector_check(bat.connector, hs.pack_current_a, i_required, policy)
     out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if (c.ok and "cannot" not in c.margin) else (ProofState.UNVERIFIED if "cannot" in c.margin else ProofState.FAIL),
                   "Rated for the current" if c.ok and "cannot" not in c.margin else ("Cannot verify" if "cannot" in c.margin else "Connector under-rated"), c.margin))
@@ -423,13 +450,12 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
                           ProofState.WARN, "Frame spec must provide the clearance",
                           f"specify landing gear of at least {cd.h_mm:g} mm and a bay of {cd.l_mm:g} x {cd.w_mm:g} mm"))
 
-    # 21 propeller tip Mach at full throttle (ENG-034)
+    # 21 propeller tip Mach at full throttle (ENG-034), at the full-throttle point's rpm (PHY-012)
     if tip_mach is None:
-        from ..physics import speed_of_sound_ms
-        tip_mach = asm.aircraft.rotor.tip_mach(rho, v_pack, speed_of_sound_ms(req.temperature_c))
-    mach, src = tip_mach
+        tip_mach = asm.aircraft.rotor.tip_mach(rho, ft.v_policy, speed_of_sound_ms(req.temperature_c), (ft.rpm or 0.0, ft.rpm_source))
+    mach, src = tip_mach  # src: the rpm's source, an estimate's named as one ('table estimate', 'upper estimate'; RotorFullThrottle)
     ok = mach <= policy.max_tip_mach
-    out.append(_p("Propeller tip speed", f"tip Mach under {policy.max_tip_mach:g} at full throttle", f"Mach {mach:.2f} ({src} rpm)",
+    out.append(_p("Propeller tip speed", f"tip Mach under {policy.max_tip_mach:g} at full throttle", f"Mach {mach:.2f} ({src.replace('_', ' ')} rpm)",
                   ProofState.OK if ok else ProofState.WARN, "Tips stay subsonic with margin" if ok else "Tips run into compressibility and noise",
                   f"{policy.max_tip_mach - mach:+.2f} Mach to the limit"))
 
