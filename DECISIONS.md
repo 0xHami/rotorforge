@@ -113,12 +113,16 @@ The rules the system is built to. Decided with the owner; change a decision here
   they exist, each with why it was not chosen. Every result carries run metadata (run id, engine
   version, policy hash, catalogue hash, seed) and reproduces exactly; a build carries its requirement
   and selection so a part can be swapped and re-evaluated without a search.
-- No choice rests on the Monte Carlo sample. Candidates whose scores lie within the confidence term's
+- No choice rests on the Monte Carlo sample. Every request and every candidate draws the same confidence
+  samples, from one policy seed (`monte_carlo_seed`, recorded in the run metadata), so a field no aircraft
+  figure reads never changes the aircraft. Candidates whose scores lie within the confidence term's
   sampling error of the top score (`score_tie_z` standard errors of the difference, 1.96 for a two-sided
-  95 % interval) are a near tie, ranked by the requirement margins (the smallest first, the larger
-  leads), then the lighter take-off mass, then the lower aircraft cost. The result names the tie: the
-  build's warning lists the candidates and scores, and each tied alternative's why-not names the
-  deciding value with both figures. The seed comes from the request alone.
+  95 % interval, each pass fraction's variance at least that of one sample in n) are a near tie, ranked
+  by the margins of the checks both carry that measure what the aircraft can do (thrust-to-weight, climb,
+  cruise authority, endurance and range, motor thermal, ESC headroom; never the pack's share of the
+  mass, which dead mass raises), the smallest first and the larger leading, then the lighter take-off
+  mass, then the lower aircraft cost. The result names the tie: the build's warning lists the candidates
+  and scores, and each tied alternative's why-not names the deciding check with both figures.
 
 ## 6. Data and sources
 
