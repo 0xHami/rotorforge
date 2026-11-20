@@ -95,7 +95,7 @@ def fails_once(fail, then):
 class NoNetwork:
     """A session that fails the test on any use: a reparse reads the capture store and nothing else."""
 
-    def get(self, url, headers=None, timeout=None):
+    def get(self, url, headers=None, timeout=None, allow_redirects=True):
         raise AssertionError(f"a reparse must not request anything; it asked for {url}")
 
 

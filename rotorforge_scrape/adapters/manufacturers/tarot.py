@@ -212,14 +212,14 @@ class TarotAdapter(SourceAdapter):
         last = re.split(r"[\s/\\]+", name)[-1] if name else ""
         return last.upper() if _CODE.match(last) and not _QUANTITY.match(last) else None
 
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
         """Every product card of a category listing, under its English page's canonical address, with the card's title, the listing's
-        category as the product type, and the category and MPN the rules make."""
+        category as the product type, and the category and MPN the rules make. Relative links resolve against `base`, the URL that served the page (the seed when None: the page was not redirected); the seed names the page."""
         m = _LISTING_TYPE.search(body)
         product_type = page_text(m.group(1)) if m else None
         seen: dict[str, dict] = {}
         for href, inner in _CARD_TEXT.findall(body):
-            url, title = product_url(href, seed), page_text(inner)
+            url, title = product_url(href, base or seed), page_text(inner)
             if url is None or url in seen or not title:
                 continue
             seen[url] = {"title": title, "product_type": product_type, "category": self.category_of(url, product_type, title), "mpn": self.mpn_of(title)}

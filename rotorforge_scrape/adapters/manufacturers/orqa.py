@@ -234,10 +234,11 @@ class OrqaAdapter(SourceAdapter):
         name = re.sub(r"^orqa(?:\s+|$)", "", name, flags=re.I).strip()
         return name.upper() or None
 
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
-        """The product pages of the home page's product menu, each with Orqa's name for it as `title`, its category and its MPN."""
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
+        """The product pages of the home page's product menu, each with Orqa's name for it as `title`, its category and its MPN.
+        Relative links resolve against `base`, the URL that served the page (the seed when None: the page was not redirected); the seed names the page."""
         return [(url, {"title": name, "category": self.category_of(url, title=name), "mpn": self.mpn_of(name)})
-                for url, name in product_menu(body, seed) if self.is_product_url(url)]
+                for url, name in product_menu(body, base or seed) if self.is_product_url(url)]
 
     def name_from_page(self, html: str, url: str) -> dict:
         """The part a product page names: the category from its URL and the MPN from its own entry in its product menu

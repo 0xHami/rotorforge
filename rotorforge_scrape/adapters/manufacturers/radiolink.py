@@ -262,12 +262,12 @@ def own_fields(category: str) -> frozenset[str]:
 
 
 class RadioLinkAdapter(SourceAdapter):
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
         """The specification pages of the products the home page's menu names under a filed heading, with the menu's name, the menu
         path, the category and the MPN; other menu entries are left out. Assumes each product's Specs tab is its page with
-        '_specifications' appended, as on the saved pages; `parse_specs` checks that tab on the page it reads."""
+        '_specifications' appended, as on the saved pages; `parse_specs` checks that tab on the page it reads. Relative links resolve against `base`, the URL that served the page (the seed when None: the page was not redirected); the seed names the page."""
         found: dict[str, dict] = {}
-        for e in menu_entries(body, seed):
+        for e in menu_entries(body, base or seed):
             if not PRODUCT_PAGE.fullmatch(e.url):
                 continue
             category = self.category_of(e.url, e.product_type, e.name)

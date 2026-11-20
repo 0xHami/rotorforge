@@ -67,10 +67,11 @@ class MQTBAdapter(SourceAdapter):
         name = page_text(title.removeprefix(TITLE_PREFIX).removeprefix(SITE_TITLE)) or ""
         return name.upper() or None
 
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
         """A motors index page -> one record per motor test page it lists (a post's title link), with the title and the post's
-        'KV - Weight - Stator' line as the index prints them. Links resolve against the page's `<base href>`."""
-        root = document_base(body, seed)
+        'KV - Weight - Stator' line as the index prints them. Links resolve against the page's `<base href>`, else against `base`, the
+        URL that served the page (the seed when None); `index_page` is the seed."""
+        root = document_base(body, base or seed)
         out: list[tuple[str, dict]] = []
         for post in _soup(body).select("div.post"):
             a = post.select_one("h2.title a[href]")

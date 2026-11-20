@@ -29,8 +29,9 @@ CATEGORY_KEYWORDS: tuple[tuple[str, str], ...] = (
 
 
 def host_key(host_or_url: str) -> str:
-    h = urlsplit(host_or_url).netloc.lower() if "://" in host_or_url else host_or_url.lower()
-    return h.split(":")[0].removeprefix("www.")
+    """A URL's host name, or a bare host, in lower case without a leading 'www.': never the user info or the port."""
+    h = (urlsplit(host_or_url).hostname or "") if "://" in host_or_url else host_or_url.lower().split(":")[0]
+    return h.removeprefix("www.")
 
 
 def guess_category(*texts: str | None) -> str | None:

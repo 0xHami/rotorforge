@@ -42,9 +42,10 @@ class ArduPilotAdapter(SourceAdapter):
                     return m.group(1).upper()
         return None
 
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
-        """Board pages from the index (engine parser; nav links outside the hardware sections are not boards) plus the index as a list page."""
-        entries = [(urljoin(seed, b["page"]), {"category": "flight_controller", "mpn": self.mpn_of(b["page"]), "title": b["name"], "section": b["section"],
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
+        """Board pages from the index (engine parser; nav links outside the hardware sections are not boards) plus the index as a list page,
+        filed under the seed. Relative links resolve against `base`, the URL that served the page (the seed when None)."""
+        entries = [(urljoin(base or seed, b["page"]), {"category": "flight_controller", "mpn": self.mpn_of(b["page"]), "title": b["name"], "section": b["section"],
                                                "discontinued": b["discontinued"]}) for b in parse_ardupilot_index(body)]
         entries.append((seed, {"category": "flight_controller", "mpn": None, "list": True, "title": page_title(body)}))
         return entries

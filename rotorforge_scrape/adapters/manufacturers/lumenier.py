@@ -288,17 +288,18 @@ class LumenierAdapter(SourceAdapter):
             return {"title": title, "category": None, "mpn": None, "named_by": {}, "held": f"{why}; capture saved, a human names the part"}
         return SourceAdapter.name_from_page(dataclasses.replace(self, brand=None), html, url)
 
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
         """Every product card of a collection page whose title names a part: the product URL with the card's title, the SKU of
         its add-to-cart form, the collection, and the category the title names, else the collection's when the title settles
         nothing. A card whose title names an accessory, a pack or a fibre module sold alone is not filed. The MPN is left to the
-        product page. The 'Load more' cursor link is not a product and is not filed."""
+        product page. The 'Load more' cursor link is not a product and is not filed. Relative links resolve against `base`, the URL
+        that served the page (the seed when None); the collection is the seed's."""
         collection = handle_of(seed) or ""
         fallback = COLLECTION_CATEGORY.get(collection)
         skus = card_skus(body)
         out: dict[str, dict] = {}
         for m in CARD.finditer(body):
-            url = urljoin(seed, m.group(1).strip())
+            url = urljoin(base or seed, m.group(1).strip())
             title = page_text(m.group(2))
             decided, cat = decide(title, url)
             if url in out or not self.is_product_url(url) or (decided and cat is None):

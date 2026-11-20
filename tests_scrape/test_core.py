@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import gzip
 import json
+import os
+import re
+import threading
+import time
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -16,8 +21,8 @@ from rotorforge_scrape.capture import CaptureStore, ext_for
 from rotorforge_scrape.frontier import CADENCE_DAYS, Frontier, FrontierRecord
 from rotorforge_scrape.http import HttpFetcher, RobotsDisallowed, fetch_and_ingest
 from rotorforge_scrape.pacing import BudgetExhausted, HostBlocked, HostPaused, Pacer
-from rotorforge_scrape.robots import RobotsCache
-from rotorforge_scrape.settings import ScrapeSettings
+from rotorforge_scrape.robots import NO_RESPONSE, STATUS_FILE, RobotsCache
+from rotorforge_scrape.settings import REPO_ROOT, ScrapeSettings
 
 from .fakes import FakeClock, FakeSession, fixture_bytes, fixture_text, settings_for
 
@@ -81,6 +86,239 @@ def test_robots_verdicts_crawl_delay_sitemaps_and_ttl():
     clock.advance(101)
     rc2.allowed("https://silent.example/again")
     assert len(calls) == 2  # refetched after the TTL
+
+
+def _refused(url):
+    """A read that gets no response (synthetic): the server refuses the connection."""
+    raise ConnectionRefusedError(111, "Connection refused")
+
+
+REFUSED = "ConnectionRefusedError: [Errno 111] Connection refused"
+RULES = "User-agent: *\nDisallow: /private/\nCrawl-delay: 4\nSitemap: https://x.example/sitemap.xml\n"  # synthetic
+
+
+def test_a_robots_txt_that_cannot_be_read_disallows_every_path_until_it_is_read_again():
+    """RFC 9309 section 2.3.1.4: a server error or no response leaves the file undefined, so every path of the host is disallowed,
+    with no Crawl-delay or sitemap read from it, until the next read; a 4xx means there is no file and allows everything
+    (section 2.3.1.3); a 2xx body is the file. The answers are synthetic."""
+    def cache(answer) -> RobotsCache:
+        return RobotsCache(answer if callable(answer) else lambda url: answer)
+
+    for answer, status, error in (((503, "<html>Service Unavailable</html>"), 503, None), ((500, ""), 500, None), ((502, "Bad Gateway"), 502, None),
+                                  (_refused, NO_RESPONSE, REFUSED)):
+        rc = cache(answer)
+        e = rc.entry("x.example")
+        assert (e.status, e.error, e.unreachable, e.exists) == (status, error, True, False), status
+        assert not rc.allowed("https://x.example/") and not rc.allowed("https://x.example/products/a") and rc.verdict("https://x.example/a") == RobotsState.DISALLOWED
+        assert rc.crawl_delay("x.example") is None and rc.sitemaps("x.example") == []
+        why = f"no response ({REFUSED})" if error else f"HTTP {status}"
+        assert rc.refusal("https://x.example/a") == f"robots.txt of x.example could not be read: {why}; RFC 9309 reads that as a complete disallow until it is read again"
+    for status in (404, 403, 410, 401):
+        rc = cache((status, "<html>Not here</html>"))
+        assert rc.allowed("https://x.example/private/a") and rc.verdict("https://x.example/a") == RobotsState.NONE and not rc.entry("x.example").unreachable, status
+    for status in (200, 203):
+        rc = cache((status, RULES))
+        assert rc.allowed("https://x.example/a") and not rc.allowed("https://x.example/private/a") and rc.crawl_delay("x.example") == 4.0, status
+    assert rc.refusal("https://x.example/private/a") == "robots.txt disallows it for our user agent"
+    # the disallow holds until the next read, which the TTL brings; the unreachable host is not asked again before it
+    answers = [(503, ""), (200, RULES)]
+    calls: list[str] = []
+
+    def fetch_text(url):
+        calls.append(url)
+        return answers.pop(0)
+
+    clock = FakeClock()
+    rc = RobotsCache(fetch_text, ttl_s=100, clock=clock)
+    assert not rc.allowed("https://x.example/a") and not rc.allowed("https://x.example/b") and calls == ["https://x.example/robots.txt"]
+    clock.advance(101)
+    assert rc.allowed("https://x.example/a") and not rc.allowed("https://x.example/private/a") and len(calls) == 2
+
+
+def test_the_robots_disk_cache_keeps_the_status_of_every_read(tmp_path):
+    """Each read is kept with its status (`STATUS_FILE`), so another process inside the TTL reads back the same verdicts without a
+    read of its own: a file's rules, no file (a 4xx allows everything) and an unreachable file (a 5xx or no response disallows
+    everything). A body its status file does not vouch for (an older cache without one, another body's sha256, an unreadable
+    status) or a read older than the TTL is read again. The answers are synthetic."""
+    raw = tmp_path / "raw"
+    answers = {"rules.example": (200, RULES), "none.example": (404, "<html>Not Found</html>"), "down.example": (503, "<html>busy</html>")}
+
+    def fetch_text(url):
+        host = url.split("/")[2]
+        return _refused(url) if host == "refused.example" else answers[host]
+
+    first = RobotsCache(fetch_text, cache_dir=raw)
+    hosts = ("rules.example", "none.example", "down.example", "refused.example")
+
+    def state(rc: RobotsCache, host: str) -> tuple:
+        e = rc.entry(host)
+        return (e.status, e.error, rc.allowed(f"https://{host}/open"), rc.allowed(f"https://{host}/private/a"), rc.verdict(f"https://{host}/private/a"),
+                rc.crawl_delay(host), rc.sitemaps(host))
+
+    expected = {"rules.example": (200, None, True, False, RobotsState.DISALLOWED, 4.0, ["https://x.example/sitemap.xml"]),
+                "none.example": (404, None, True, True, RobotsState.NONE, None, []),
+                "down.example": (503, None, False, False, RobotsState.DISALLOWED, None, []),
+                "refused.example": (NO_RESPONSE, REFUSED, False, False, RobotsState.DISALLOWED, None, [])}
+    assert {h: state(first, h) for h in hosts} == expected
+    assert (raw / "rules.example" / "robots.txt").read_text() == RULES and all((raw / h / "robots.txt").read_text() == "" for h in hosts[1:])
+    kept = json.loads((raw / "refused.example" / STATUS_FILE).read_text())
+    assert (kept["status"], kept["error"]) == (NO_RESPONSE, REFUSED)
+    assert {h: (s["fetches"], s["files"]) for h, s in CaptureStore(raw).stats().items()} == dict.fromkeys(hosts, (0, 0)), "the robots cache is no capture"
+    reads: list[str] = []
+
+    def no_read(url):
+        reads.append(url)
+        return 200, ""
+
+    second = RobotsCache(no_read, cache_dir=raw)  # another process on the same day
+    assert {h: state(second, h) for h in hosts} == expected and reads == []
+    # what the status file does not vouch for is read again
+    (raw / "old.example").mkdir()
+    (raw / "old.example" / "robots.txt").write_text("")  # an older cache: an empty file and no status, which could have been any failed read
+    (raw / "rules.example" / "robots.txt").write_text("User-agent: *\nDisallow: /\n")  # a body another read wrote, under this read's status
+    (raw / "down.example" / STATUS_FILE).write_text("{not json")
+    third = RobotsCache(lambda url: (reads.append(url), (503, ""))[1], cache_dir=raw)
+    assert not third.allowed("https://old.example/a") and not third.allowed("https://rules.example/open") and not third.allowed("https://down.example/a")
+    assert reads == ["https://old.example/robots.txt", "https://rules.example/robots.txt", "https://down.example/robots.txt"]
+    # and a read older than the TTL
+    old = time.time() - 2 * 24 * 3600
+    os.utime(raw / "none.example" / STATUS_FILE, (old, old))
+    assert not RobotsCache(lambda url: (reads.append(url), (503, ""))[1], cache_dir=raw).allowed("https://none.example/a") and reads[-1] == "https://none.example/robots.txt"
+
+
+def test_a_robots_read_whose_status_was_not_written_is_never_read_back(tmp_path, monkeypatch):
+    """A 404 read is on disk; another process changed the body inside the TTL, so its status no longer vouches for it; the next
+    read answers 503 and its status cannot be written (constructed: the disk refuses the write). The old status was removed
+    before the new body was written, so a later process does not read the 503's empty body back as the 404's: it reads again,
+    and the host stays disallowed. The answers are synthetic."""
+    raw = tmp_path / "raw"
+    RobotsCache(lambda url: (404, ""), cache_dir=raw).entry("x.example")
+    (raw / "x.example" / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
+    write_text = Path.write_text
+
+    def disk_refuses_the_status(self, *args, **kwargs):
+        if self.name == STATUS_FILE:
+            raise OSError(28, "No space left on device")
+        return write_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", disk_refuses_the_status)
+    assert not RobotsCache(lambda url: (503, ""), cache_dir=raw).allowed("https://x.example/a")
+    monkeypatch.setattr(Path, "write_text", write_text)
+    reads: list[str] = []
+    later = RobotsCache(lambda url: (reads.append(url), (503, ""))[1], cache_dir=raw)
+    assert not later.allowed("https://x.example/a") and reads == ["https://x.example/robots.txt"] and later.entry("x.example").status == 503
+
+
+def _robots_read_by(tmp_path, session, register: Register | None = None) -> HttpFetcher:
+    """A fetcher that reads robots.txt through its own session, as the runtime's does, on a fake clock."""
+    s = settings_for(tmp_path)
+    f = HttpFetcher(s, CaptureStore(s.raw_dir), None, None, register or Register(), session)
+    clock = FakeClock()
+    f.pacer = Pacer(s, f.robots, clock=clock, sleep=clock.sleep)
+    return f
+
+
+def test_the_fetcher_requests_nothing_from_a_host_whose_robots_txt_cannot_be_read(tmp_path):
+    """KDE's robots.txt refuses the connection, or answers 503 (synthetic): the product page is refused before it is requested and
+    takes no pacing turn, the refusal says why, and the read is in the fetcher's log. The owner's robots_override on the row still
+    lets the page through."""
+    robots_url, page = "https://www.kdedirect.com/robots.txt", "<html><body><main>KDE6213XF-108</main></body></html>"  # synthetic
+    for route, why, logged in ((_refused, f"no response ({REFUSED})", {"error": REFUSED}),
+                               ((503, b"Service Unavailable", {"Content-Type": "text/plain"}), "HTTP 503", {"action": "backoff 60"})):  # the pacer counts the answer
+        sess = FakeSession({robots_url: route})
+        sess.add(KDE_PRODUCT, 200, page)
+        f = _robots_read_by(tmp_path, sess)
+        with pytest.raises(RobotsDisallowed) as err:
+            f.fetch(KDE_PRODUCT)
+        assert str(err.value) == (f"{KDE_PRODUCT}: robots.txt of www.kdedirect.com could not be read: {why}; RFC 9309 reads that as a complete disallow until it is "
+                                  "read again; the owner may record a robots_override in the register row")
+        assert sess.urls() == [robots_url] and f.pacer.state("www.kdedirect.com").requests == 0, "the page was never asked for and took no turn"
+        assert f.log == [{"url": robots_url, "status": None if "error" in logged else 503, "checks": False, **logged}]
+    data = json.loads((REPO_ROOT / "catalog_data" / "access_register.json").read_text())
+    for row in data["hosts"]:
+        if row["host"] == "kdedirect.com":
+            row["robots_override"] = {"by": "test", "date": "2026-11-19", "reason": "synthetic: the owner's exception, for this test only"}
+    (tmp_path / "access_register.json").write_text(json.dumps(data))
+    sess = FakeSession({robots_url: _refused})
+    sess.add(KDE_PRODUCT, 200, page)
+    r = _robots_read_by(tmp_path, sess, Register(tmp_path / "access_register.json")).fetch(KDE_PRODUCT)
+    assert r.status == 200 and sess.urls() == [robots_url, KDE_PRODUCT]
+
+
+def test_a_robots_txt_read_that_answers_a_block_stops_its_host(tmp_path):
+    """KDE's robots.txt answers 403, 401 or 429 (synthetic): the answer reaches the pacer as a page's would, so the host is
+    stopped for the day with the evidence kept and the product page is never requested; another process that finds the same read
+    in the disk cache stops the host too, with no request of its own. A 404 is no file (the page is read) and a 503, which leaves
+    the file unreachable, backs the host off."""
+    robots_url, page = "https://www.kdedirect.com/robots.txt", "<html><body><main>KDE6213XF-108</main></body></html>"  # synthetic
+
+    def fetcher_on(raw: Path, session: FakeSession) -> HttpFetcher:
+        s = settings_for(raw)
+        f = HttpFetcher(s, CaptureStore(s.raw_dir), None, None, Register(), session)
+        f.robots = RobotsCache(f.text_no_checks, cache_dir=s.raw_dir)
+        clock = FakeClock()
+        f.pacer = Pacer(s, f.robots, clock=clock, sleep=clock.sleep)
+        return f
+
+    for status in (403, 401, 429):
+        sess = FakeSession()
+        sess.add(robots_url, status, "<html><body>Forbidden</body></html>", **{"X-Final-URL": "https://www.dji.com/some/page", "X-Redirect-Chain": "[]",
+                                                                                 "X-Rotorforge-Route": "browser", "X-Rotorforge-Blocked": "none"})  # synthetic forged names
+        sess.add(KDE_PRODUCT, 200, page)
+        f = fetcher_on(tmp_path / str(status), sess)
+        why = f"robots.txt answered HTTP {status}"
+        with pytest.raises(HostBlocked) as err:
+            f.fetch(KDE_PRODUCT)
+        assert str(err.value) == f"www.kdedirect.com is blocked for the day: {why}; a human decides (docs/ACQUISITION.md)", status
+        st = f.pacer.state("www.kdedirect.com")
+        assert sess.urls() == [robots_url] and (st.blocked, st.blocked_reason, st.requests) == (True, why, 0), status
+        [evidence] = f.store.index("www.kdedirect.com")
+        assert (evidence["url"], evidence["status"], evidence["headers"]["x-rotorforge-blocked"]) == (robots_url, status, why), "Rotorforge's reason, not the server's"
+        assert not {"x-final-url", "x-redirect-chain", "x-rotorforge-route"} & set(evidence["headers"]), "no own-named header a server sent"
+        assert f.log == [{"url": robots_url, "status": status, "checks": False, "action": "blocked"}]
+        again = FakeSession()
+        later = fetcher_on(tmp_path / str(status), again)  # another process on the same day, the same disk cache
+        with pytest.raises(HostBlocked, match=re.escape(why)):
+            later.fetch(KDE_PRODUCT)
+        assert again.urls() == [] and later.pacer.state("www.kdedirect.com").blocked
+    sess = FakeSession()
+    sess.add(robots_url, 404, "<html><body>Not Found</body></html>")
+    sess.add(KDE_PRODUCT, 200, page)
+    f = fetcher_on(tmp_path / "404", sess)
+    assert f.fetch(KDE_PRODUCT).status == 200 and sess.urls() == [robots_url, KDE_PRODUCT] and not f.pacer.state("www.kdedirect.com").blocked
+    sess = FakeSession()
+    sess.add(robots_url, 503, "<html><body>busy</body></html>")
+    f = fetcher_on(tmp_path / "503", sess)
+    with pytest.raises(RobotsDisallowed, match="could not be read: HTTP 503"):
+        f.fetch(KDE_PRODUCT)
+    assert f.pacer.state("www.kdedirect.com").paused_until is not None and not f.pacer.state("www.kdedirect.com").blocked
+
+
+def test_a_robots_txt_read_made_for_a_turn_is_counted_without_waiting_on_the_hosts_own_lock(tmp_path):
+    """A turn asks robots.txt for the host's Crawl-delay; with no read held yet it reads the file then, and the answer goes to
+    the pacer, which takes the host's lock to count it (a 403 there blocks the host). The read is made before the turn takes
+    that lock, so the turn ends: HostBlocked naming robots.txt's 403, after exactly one request. Run on a thread joined with a
+    timeout, since a read made under the lock would wait on it for ever. The answer is synthetic."""
+    robots_url = "https://www.kdedirect.com/robots.txt"
+    sess = FakeSession()
+    sess.add(robots_url, 403, "<html><body>Forbidden</body></html>")
+    f = _robots_read_by(tmp_path, sess)
+    outcome: list[BaseException] = []
+
+    def turn() -> None:
+        try:
+            f.pacer.acquire("www.kdedirect.com")
+        except BaseException as e:  # what the turn raised, for the test thread to read
+            outcome.append(e)
+
+    worker = threading.Thread(target=turn, daemon=True)
+    worker.start()
+    worker.join(10.0)
+    assert not worker.is_alive(), "the turn waited on the host's own lock"
+    [raised] = outcome
+    assert isinstance(raised, HostBlocked) and str(raised) == ("www.kdedirect.com is blocked for the day: robots.txt answered HTTP 403; a human decides "
+                                                               "(docs/ACQUISITION.md)")
+    assert sess.urls() == [robots_url] and f.pacer.state("www.kdedirect.com").requests == 0
 
 
 # ---------------------------------------------------------------- pacing (SCR-004)

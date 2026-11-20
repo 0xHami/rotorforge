@@ -52,8 +52,10 @@ class PX4Adapter(SourceAdapter):
     def boards(self, html: str) -> list[dict]:
         return [b for b in parse_px4_index(html) if self.mpn_of(b["page"])]
 
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
-        entries = [(urljoin(seed, b["page"]), {"category": "flight_controller", "mpn": self.mpn_of(b["page"]), "title": b["name"]}) for b in self.boards(body)]
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
+        """Board pages from the index plus the index as a list page, filed under the seed. Relative links resolve against `base`, the URL
+        that served the page (the seed when None)."""
+        entries = [(urljoin(base or seed, b["page"]), {"category": "flight_controller", "mpn": self.mpn_of(b["page"]), "title": b["name"]}) for b in self.boards(body)]
         entries.append((seed, {"category": "flight_controller", "mpn": None, "list": True, "title": page_title(body)}))
         return entries
 

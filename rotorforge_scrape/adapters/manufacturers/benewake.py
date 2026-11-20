@@ -259,11 +259,11 @@ class BenewakeAdapter(SourceAdapter):
         text = _clean(title or "")
         return text if text and MODEL_NAME.fullmatch(text) else None
 
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
         """Every product the index page's menu lists: its page, the card's title, family and group, and the category and MPN they
-        name. A card that links off this site is not filed."""
+        name. A card that links off this site is not filed. Relative links resolve against `base`, the URL that served the page (the seed when None: the page was not redirected); the seed names the page."""
         seen: dict[str, dict] = {}
-        for card in menu_cards(body, seed):
+        for card in menu_cards(body, base or seed):
             if card.url in seen or not self.claims(card.url):
                 continue
             seen[card.url] = {"title": card.name, "product_type": card.family, "group": card.group,

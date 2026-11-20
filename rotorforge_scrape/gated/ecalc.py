@@ -4,7 +4,9 @@ Gate: a paid eCalc membership on the owner's account (`require("ecalc")`). eCalc
 database is visible one part at a time inside the calculator, so the reader logs in with the membership credentials from
 the environment, headless, through undetected-chromedriver (the acquisition layer's browser, docs/ACQUISITION.md rule 11)
 and reads the fields the page shows. The loop is written against the `CalculatorPage` and `LoginPage` interfaces, so it
-runs in tests on fake pages with a saved database and on the KRC machine on the real calculator through `UCCalculatorPage`.
+runs in tests on fake pages with a saved database and on the KRC machine on the real calculator through `UCCalculatorPage`,
+which keeps the session on eCalc's own hosts and takes every page and every navigation of it through the acquisition fetcher's
+checks (the ecalc.ch register row, robots.txt or the row's robots_override, the host's pacing; SCR-049).
 
 Licence facts recorded from ecalc.ch on 2026-10-08: private use granted without restriction, copyright applies,
 content may not be copied to other websites or servers, commercial use needs a contract. Every record from here
@@ -27,6 +29,7 @@ from dataclasses import asdict, dataclass, fields
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
+from urllib.parse import urlsplit
 
 from rotorforge_engine.catalog.access import AccessRule, check_access
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, make_source, read_candidates, write_candidates
@@ -34,8 +37,10 @@ from rotorforge_engine.catalog.ingest.calc_match import MotorKey, brand_key, key
 from rotorforge_engine.schema.provenance import Derivation, Licence, PublisherClass, Source
 
 from ..browser import Blocked, detect_block
+from ..http import ForeignBody
 from . import require
 
+ECALC_HOSTS = ("ecalc.ch",)  # the hosts that speak for eCalc, a subdomain included: its register row's and the ecalc adapter's
 ECALC_URL = "https://www.ecalc.ch/xcoptercalc.php"
 ECALC_HOME_URL = "https://www.ecalc.ch/"
 # the member login (Sitelok) takes the page to return to after the query mark; the home page's Login link has the same shape
@@ -229,6 +234,16 @@ def battery_fields(label: str, values: Mapping[str, str | None]) -> dict[str, fl
     return out
 
 
+def _checked_rows(page: object, register: Mapping[str, AccessRule] | None) -> Mapping[str, AccessRule] | None:
+    """The register rows a record's source is read from: `register` when the caller gives one, else the rows of the register the
+    page's own checks pass (`UCCalculatorPage.fetcher`: the acquisition register the session runs behind, `ACCESS_REGISTER`,
+    SCR-049), so a record carries the row its read passed; None for a page without those checks (a fake page), and `_source`
+    reads the register file."""
+    if register is not None:
+        return register
+    return getattr(getattr(getattr(page, "fetcher", None), "register", None), "rules", None)
+
+
 def _source(title: str, register: Mapping[str, AccessRule] | None = None) -> Source:
     """The eCalc source with the ecalc.ch register row on it (SCR-044): cost `membership` with its cost note, terms `api_only`,
     route `browser`, so the paid source is flagged on every record it feeds and `Catalogue.paid_sources()` lists it (DECISIONS.md
@@ -254,9 +269,10 @@ def read_motor_records(page: CalculatorPage, delay_s: float = 1.5, limit: int | 
                        selectors: Mapping[str, str] = ECALC_SELECTORS, per_manufacturer: int | None = None,
                        targets: Iterable[MotorKey] | None = None, register: Mapping[str, AccessRule] | None = None) -> list[CandidateRecord]:
     """Drive the manufacturer and motor dropdowns and read each motor's fields into a CandidateRecord (licence private_use,
-    derivation read_calculator, the ecalc.ch register row's cost and terms on its source: `_source`, `register` defaults to the
-    access register file). Targeted by design: without `manufacturers`, `motors`, `targets` or `limit` it refuses (the
-    membership's 'extensive use' clause, docs/SOURCES.md). `targets` are the keys of the motors the catalogue holds
+    derivation read_calculator, the ecalc.ch register row's cost and terms on its source: `_source`, from `register`, else the
+    register the page's checks pass, else the access register file: `_checked_rows`). Targeted by design: without
+    `manufacturers`, `motors`, `targets` or `limit` it refuses (the membership's 'extensive use' clause, docs/SOURCES.md).
+    `targets` are the keys of the motors the catalogue holds
     (`calc_match.targets_for_calculator`, or `targets_from_candidates`): a manufacturer no target names is never selected, and a
     motor is selected only when its label (`<type> (<kv>)`) parses to a key that agrees with a target (`calc_match.keys_agree`);
     an empty list reads nothing. The filters combine. `per_manufacturer` caps each manufacturer so a total `limit` is shared
@@ -271,7 +287,7 @@ def read_motor_records(page: CalculatorPage, delay_s: float = 1.5, limit: int | 
     if want_k is not None and not want_k:
         return []  # no motor held, nothing to read
     target_brands = {k.brand for k in want_k} if want_k is not None else None
-    source = _source("xcopterCalc motor database, read through the calculator UI", register)
+    source = _source("xcopterCalc motor database, read through the calculator UI", _checked_rows(page, register))
     records: list[CandidateRecord] = []
     shots = Path(screenshot_dir) if screenshot_dir else None
     if shots:
@@ -332,7 +348,7 @@ def read_battery_records(page: CalculatorPage, delay_s: float = 1.5, limit: int 
     want_t = {t.strip().lower() for t in types} if types else None
     if want_b is None and want_t is None and limit is None:
         raise ValueError("eCalc's membership forbids extensive use: pass a targeted list (brands=, types=) or a limit= (docs/SOURCES.md)")
-    source = _source("xcopterCalc battery cell database, read through the calculator UI", register)
+    source = _source("xcopterCalc battery cell database, read through the calculator UI", _checked_rows(page, register))
     records: list[CandidateRecord] = []
     shots = Path(screenshot_dir) if screenshot_dir else None
     if shots:
@@ -407,23 +423,55 @@ def login(page: LoginPage, user: str, password: str, attempts: int = 2, delay_s:
                      "and the login selectors; not retried")
 
 
+def ecalc_only(url: str, how: str) -> None:
+    """Raise `ForeignBody` for a URL whose host is not one of eCalc's (`ECALC_HOSTS`, a subdomain included), with `how` (what
+    became of the request): the membership's session reads eCalc's pages only and types its credentials into nothing else, so
+    nothing another host serves is read as eCalc's (SCR-049). Checked before the fetcher's checks, so such a host takes no turn."""
+    host = (urlsplit(url).hostname or "").lower()
+    if not any(host == h or host.endswith("." + h) for h in ECALC_HOSTS):
+        raise ForeignBody(f"{url}: {host or 'no host'} is not a host of eCalc ({', '.join(ECALC_HOSTS)}) and does not speak for it; {how}")
+
+
 class UCCalculatorPage:
     """The real calculator through an undetected-chromedriver session (`rotorforge_scrape.browser.UCSession`): both the
-    `CalculatorPage` and the `LoginPage` interface on one driver."""
+    `CalculatorPage` and the `LoginPage` interface on one driver, behind the acquisition fetcher's checks (SCR-049). The session
+    stays on eCalc's own hosts (`ecalc_only`), so everything it reads is eCalc's. A page the reader opens (the calculator, the
+    home page, the login link read there) passes `fetcher.gate` before it is requested: the ecalc.ch register row, robots.txt
+    for our user agent or the row's robots_override, the host's pacing turn. Chrome follows redirects, the login form's
+    submission and the page's scripts by itself, so the session's `NavigationGuard` holds every other document request of the
+    page, from before the first page until `close`, until `ecalc_only` and `fetcher.gate_next` pass it, and closes every page
+    it opens before that page loads. A refused navigation is never requested; once one was refused in the main frame, or a page
+    `open` reached ended where the checks refuse, every later call raises that refusal, so nothing the page shows after it is
+    read. `sleep` is the settle wait after each page (injected in tests)."""
 
-    def __init__(self, session) -> None:
-        self.session = session
-        self.driver = session.driver
+    def __init__(self, session, fetcher, sleep: Callable[[float], None] = time.sleep) -> None:
+        self.session, self.driver, self.fetcher, self.sleep = session, session.driver, fetcher, sleep
+        self.refusal: BaseException | None = None  # the checks refused the page where `open` ended
+        self.guard = session.hold(self._next)
+
+    def _next(self, url: str) -> None:
+        """The checks for a document request the page makes by itself (a redirect, the login form's submission, a script, a
+        frame): eCalc's own hosts, then the fetcher's register, robots and pacing."""
+        how = f"the eCalc page was sent on to {url}, which was not requested"
+        ecalc_only(url, how)
+        self.fetcher.gate_next(url, how)
+
+    def _page(self):
+        """The driver, while no navigation of the page has been refused and no page it ended at was."""
+        refusal = self.guard.refusal or self.refusal
+        if refusal is not None:
+            raise refusal
+        return self.driver
 
     def _el(self, selector: str):
         from selenium.webdriver.common.by import By
 
-        return self.driver.find_element(By.CSS_SELECTOR, selector)
+        return self._page().find_element(By.CSS_SELECTOR, selector)
 
     def _els(self, selector: str):
         from selenium.webdriver.common.by import By
 
-        return self.driver.find_elements(By.CSS_SELECTOR, selector)
+        return self._page().find_elements(By.CSS_SELECTOR, selector)
 
     def options(self, selector: str) -> list[str]:
         from selenium.webdriver.support.ui import Select
@@ -439,15 +487,42 @@ class UCCalculatorPage:
         return self._el(selector).get_attribute("value")
 
     def screenshot(self) -> bytes | None:
+        """The page as a PNG, None when the driver cannot take one; a refusal raises, like every other read of the page."""
+        driver = self._page()
         try:
-            return self.driver.get_screenshot_as_png()
+            return driver.get_screenshot_as_png()
         except Exception:
             return None
 
     def open(self, url: str) -> None:
-        self.accept_alert()
-        self.driver.get(url)
-        time.sleep(1.0)
+        """`url` through `ecalc_only` and `fetcher.gate` (a refusal propagates and nothing is requested), then in the browser,
+        whose next navigations the guard holds. The announcement to the guard is withdrawn however `driver.get` ends, so a later
+        request for `url` (a script's, a redirect's) is checked like any other. The page where it ended, when that is another
+        web address, is checked again (eCalc's hosts, register and robots) before anything on it is read; a refusal there is
+        kept, and every later call raises it. An address no request fetched (about:blank) came from no host and is not checked."""
+        self._page()
+        ecalc_only(url, "it was not opened")
+        self.fetcher.gate(url)
+        self.accept_alert()  # an alert that came up during the pacing wait
+        self.guard.expect(url)
+        try:
+            self.driver.get(url)
+        except Exception as e:  # the error page of a refused navigation, or no page at all
+            if self.guard.refusal is not None:
+                raise self.guard.refusal from e
+            raise
+        finally:
+            self.guard.expect(None)
+        self.sleep(1.0)
+        final = self._page().current_url
+        if final != url and urlsplit(final).scheme in ("http", "https"):
+            how = f"the eCalc page ended at {final} from {url}; nothing it shows is read"
+            try:
+                ecalc_only(final, how)
+                self.fetcher.gate_next(final, how, pace=False)
+            except Exception as e:
+                self.refusal = e
+                raise
 
     def exists(self, selector: str) -> bool:
         return bool(self._els(selector))
@@ -462,7 +537,7 @@ class UCCalculatorPage:
         el.send_keys(text)
 
     def click(self, selector: str) -> None:
-        self._el(selector).click()
+        self._el(selector).click()  # a navigation it starts (the login form's submission) waits for the guard
 
     def accept_alert(self) -> str | None:
         try:
@@ -474,16 +549,18 @@ class UCCalculatorPage:
             return None
 
     def title(self) -> str:
-        return self.driver.title or ""
+        return self._page().title or ""
 
     def html(self) -> str:
-        return self.driver.page_source
+        return self._page().page_source
 
     def current_url(self) -> str:
-        return self.driver.current_url
+        return self._page().current_url
 
     def close(self) -> None:
+        """Leave the page for about:blank while the guard still holds it, lift the guard, close the session."""
         self.accept_alert()
+        self.session.release(self.guard)
         self.session.close()
 
 
@@ -613,10 +690,37 @@ class FakeLoginPage(FakeCalculatorPage):
         return self.url
 
 
-def open_calculator(env: Mapping[str, str] | None = None, headed: bool = False, settings=None, page_factory: Callable[[], object] | None = None) -> CalculatorPage:
+def uc_page_factory(settings, headed: bool = False, fetcher=None, sleep: Callable[[float], None] = time.sleep,
+                    page_class: type[UCCalculatorPage] | None = None) -> Callable[[], UCCalculatorPage]:
+    """A maker of the real calculator page (`page_class`, `UCCalculatorPage` when None; the calculator check's `UCXcopterPage`):
+    a UC session on the persistent profile whose every page and navigation passes `fetcher`'s checks (by default the acquisition
+    runtime's fetcher, `jobs.runtime(settings)`: the register, robots.txt read once a day per host, the pacer; SCR-049). When the
+    page's guard cannot be set up nothing has been requested, and Chrome is closed before the error propagates."""
+    from ..browser import UCSession
+    from ..jobs import runtime
+
+    checks = fetcher if fetcher is not None else runtime(settings).fetcher
+    make = page_class or UCCalculatorPage
+
+    def factory() -> UCCalculatorPage:
+        session = UCSession(settings, headed=headed)
+        try:
+            return make(session, checks, sleep)
+        except Exception:  # the guard could not be set up: nothing was requested, Chrome is closed
+            session.close()
+            raise
+
+    return factory
+
+
+def open_calculator(env: Mapping[str, str] | None = None, headed: bool = False, settings=None, page_factory: Callable[[], object] | None = None,
+                    fetcher=None, sleep: Callable[[float], None] = time.sleep) -> CalculatorPage:
     """Open the logged-in calculator. With ECALC_USER and ECALC_PASSWORD set (the gate), the login is automated and headless:
-    a UC session on the persistent profile, `login()`, then xcopterCalc. `page_factory` replaces the UC session (tests). The
-    hand login (headed, the operator signs in and presses Enter) remains only for a run without the credentials."""
+    a UC session on the persistent profile, `login()`, then xcopterCalc, every page and navigation of it through `fetcher`'s
+    checks (`UCCalculatorPage`; by default the acquisition runtime's fetcher, `jobs.runtime(settings)`: the register,
+    robots.txt read once a day per host, the pacer). `page_factory` replaces the UC session (tests). The hand login (headed,
+    the operator signs in and presses Enter) remains only for a run without the credentials, under the same checks. `sleep`
+    is the login's and the page's own waits (injected in tests); the pacer's waits are the fetcher's."""
     require("ecalc", env)
     e = os.environ if env is None else env
     user, password = (e.get("ECALC_USER") or "").strip(), e.get("ECALC_PASSWORD") or ""
@@ -624,15 +728,11 @@ def open_calculator(env: Mapping[str, str] | None = None, headed: bool = False, 
 
     settings = settings or ScrapeSettings.from_env(env)
     if page_factory is None:
-        from ..browser import UCSession
-
-        def page_factory() -> UCCalculatorPage:
-            return UCCalculatorPage(UCSession(settings, headed=headed))
-
+        page_factory = uc_page_factory(settings, headed, fetcher, sleep)
     page = page_factory()
     if user and password:
         try:
-            login(page, user, password, screenshot_dir=Path(settings.raw_dir) / "ecalc")  # type: ignore[arg-type]
+            login(page, user, password, sleep=sleep, screenshot_dir=Path(settings.raw_dir) / "ecalc")  # type: ignore[arg-type]
         except Exception:
             with contextlib.suppress(Exception):
                 page.close()  # type: ignore[attr-defined]
@@ -1002,7 +1102,8 @@ def run_calculation(page: XcopterPage, setup: CalculatorSetup, delay_s: float = 
 
 class UCXcopterPage(UCCalculatorPage):
     """The real calculator through the UC session, with what a calculation needs beyond the reader: typing that fires the page's
-    change handler (select the field, type, Tab), the selected label of a dropdown and every result span in one script."""
+    change handler (select the field, type, Tab), the selected label of a dropdown and every result span in one script. It reads
+    the page as the reader does, behind the same checks (SCR-049): after a refusal nothing more is read."""
 
     RESULTS_JS = ("return Array.from(document.querySelectorAll(\"span[id^='out']\")).map(function (el) {"
                   " var k = el.id.slice(3), l = document.getElementById('lbl' + k), u = document.getElementById('u' + k);"
@@ -1012,7 +1113,7 @@ class UCXcopterPage(UCCalculatorPage):
         from selenium.webdriver.common.keys import Keys
 
         el = self._el(selector)
-        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", el)
+        self._page().execute_script("arguments[0].scrollIntoView({block: 'center'});", el)
         el.click()
         el.send_keys(Keys.CONTROL, "a")
         el.send_keys(text)
@@ -1028,11 +1129,11 @@ class UCXcopterPage(UCCalculatorPage):
 
     def click(self, selector: str) -> None:
         el = self._el(selector)
-        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", el)
-        el.click()
+        self._page().execute_script("arguments[0].scrollIntoView({block: 'center'});", el)
+        el.click()  # a navigation it starts waits for the guard
 
     def results(self) -> list[dict]:
-        return list(self.driver.execute_script(self.RESULTS_JS) or [])
+        return list(self._page().execute_script(self.RESULTS_JS) or [])
 
 
 class FakeXcopterPage:

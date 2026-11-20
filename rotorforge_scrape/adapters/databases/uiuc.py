@@ -84,19 +84,20 @@ class UIUCAdapter(SourceAdapter):
                 return info["key"].upper()
         return None
 
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
         """A volume page → one record per static and sweep data file it links, filed under the propeller the page lists it for, with
         the page's own lines for the file: brand heading, series line, the size line above the link (`size_line`, None when the
         page states none), the reference it names, the blade count the introduction states (`volume_blades`) and the page itself
         (`volume_page`), so that `parse_specs` takes the size from the page. Geometry files are left out (no schema field); the page
-        itself is not filed, it holds no data of its own and discovery re-reads the seeds."""
+        itself is not filed, it holds no data of its own and discovery re-reads the seeds. The links resolve against `base`, the URL
+        that served the page (the seed when None); the volume and `volume_page` are the seed's."""
         intro = page_blades(body)
         out: list[tuple[str, dict]] = []
         for href, e in page_links(body).items():
             info = data_file_name(href)
             if info is None or info["kind"] not in ("static", "sweep"):
                 continue
-            url = urljoin(seed, href)
+            url = urljoin(base or seed, href)
             if not self.is_product_url(url):
                 continue
             out.append((url, {"category": "propeller", "mpn": info["key"].upper(), "title": page_title(e["brand"], e["series"], e["size"], info), "brand": e["brand"],

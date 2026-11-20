@@ -8,8 +8,9 @@ tables are pictures, UIUC's volume pages with their data files, and Holybro's ll
 (the Markdown route, one record per case). The KDE record of a second page, the T-Motor U8II Pro record and the eCalc motor
 reads are the verbatim excerpts of real candidates files under tests/fixtures/ingest/calc_match/. A changed page is a saved page
 with one printed value replaced or one row or table cut inside the test, a changed record one value or provenance edited inside
-the test, a refusal a register row, robots.txt or server answer written inside the test, and a browser failure an exception of
-selenium's shape raised inside the test; each is marked constructed where it is made."""
+the test, a refusal a register row, robots.txt or server answer written inside the test, a redirect a server answer or a fake
+browser's next address written inside the test, and a browser failure an exception of selenium's shape raised inside the test;
+each is marked constructed where it is made."""
 from __future__ import annotations
 
 import hashlib
@@ -30,8 +31,10 @@ from rotorforge_scrape.adapters import REGISTRY, adapters_for_host
 from rotorforge_scrape.adapters.databases.uiuc import VOLUME_PAGES
 from rotorforge_scrape.adapters.manufacturers import runcam
 from rotorforge_scrape.browser import FakeBrowser
-from rotorforge_scrape.capture import CaptureStore
+from rotorforge_scrape.capture import CaptureStore, redirect_note
 from rotorforge_scrape.frontier import Frontier
+from rotorforge_scrape.http import RedirectError
+from rotorforge_scrape.robots import RobotsCache
 from rotorforge_scrape.settings import REPO_ROOT
 
 from .fakes import FIXTURES, FakeResponse, FakeSession, fixture_bytes, fixture_text, make_runtime
@@ -84,18 +87,18 @@ def runtime_at(tmp_path: Path, session, at: datetime, **over):
 class NoNetwork:
     """A session that fails the test on any use: an offline verification reads the capture store and nothing else."""
 
-    def get(self, url, headers=None, timeout=None):
+    def get(self, url, headers=None, timeout=None, allow_redirects=True):
         raise AssertionError(f"an offline verification must not request anything; it asked for {url}")
 
 
 class Conditional(FakeSession):
     """KDE's server as a conditional GET meets it: the product page answers 304 to the ETag it gave."""
 
-    def get(self, url, headers=None, timeout=None):
+    def get(self, url, headers=None, timeout=None, allow_redirects=True):
         if url == KDE_PRODUCT and (headers or {}).get("If-None-Match") == '"v1"':
             self.calls.append((url, dict(headers or {})))
             return FakeResponse(304, b"", {"ETag": '"v1"'})
-        return super().get(url, headers, timeout)
+        return super().get(url, headers, timeout, allow_redirects)
 
 
 class WebDriverException(Exception):
@@ -121,11 +124,11 @@ class FailingBrowser(FakeBrowser):
         super().__init__(pages)
         self.failing = failing
 
-    def get(self, url, wait_for=None, scroll=True, timeout_s=45.0):
+    def get(self, url, wait_for=None, scroll=True, timeout_s=45.0, gate=None):
         if url in self.failing:
             self.visited.append(url)
             raise self.failing[url]
-        return super().get(url, wait_for, scroll, timeout_s)
+        return super().get(url, wait_for, scroll, timeout_s, gate)
 
 
 def redirect_loop(url: str):
@@ -1397,6 +1400,363 @@ def test_online_a_browser_that_cannot_start_is_tried_once_and_named_in_the_repor
     assert notes["RF-MOT-934037FA"] == {f"RuntimeError: {no_chrome}: no browser session could be started, so the browser route is not read in this run"}
     [second] = notes["RF-MOT-19BB52C3"]
     assert second.endswith(f"; no browser session could be started earlier in this run (RuntimeError: {no_chrome}), so the browser route is not read")
+
+
+# ================================================================= every request and every redirect through the checks (SCR-049)
+CHECKOUT = "https://www.kdedirect.com/checkout"  # the saved KDE robots.txt bars /checkout
+KDE_MOVED = "https://www.kdedirect.com/collections/uas-motors/products/kde6213xf-108"  # constructed: the page's address under a collection, which robots.txt allows
+STORE_PAGE = "https://readymaderc.com/products/kde6213xf-108"  # constructed: a store's page for the motor; readymaderc.com has a store row with silent terms
+NOWHERE_PJ = "https://kde.example/products.json?limit=250&page=1"  # constructed: a host without a register row
+LISTED = "products.json lists kde6213xf-108 (updated_at 2026-10-10T00:45:51-07:00); "
+FOREIGN = (f"{KDE_PRODUCT}: the request ended at {STORE_PAGE}, a host under the register row of readymaderc.com (ReadyMadeRC, store), which does not speak "
+           f"for the publisher of {KDE_HOST}; nothing it served is attributed to that publisher (the capture is kept)")
+
+
+class Told(FakeSession):
+    """FakeSession that keeps what each request told it about redirects; like FakeSession it never follows one itself."""
+
+    def __init__(self, *a, **k) -> None:
+        super().__init__(*a, **k)
+        self.flags: list[bool] = []
+
+    def get(self, url, headers=None, timeout=None, allow_redirects=True):
+        self.flags.append(allow_redirects)
+        return super().get(url, headers, timeout, allow_redirects)
+
+
+def moved_to(to: str, status: int = 302) -> tuple[int, bytes, dict[str, str]]:
+    """A redirect as the server answers it (constructed)."""
+    return status, b"<html><body>Moved</body></html>", {"Content-Type": "text/html", "Location": to}
+
+
+def kde_robots() -> dict[str, str]:
+    return {KDE_HOST: fixture_text("kdedirect.com", "robots.txt")}
+
+
+def test_online_every_redirect_passes_the_register_robots_and_pacing(tmp_path):
+    """The online run reads through `HttpFetcher`, which follows each redirect itself and checks its target before requesting it:
+    the session is told never to follow one. A product page sent on to /checkout, which robots.txt bars, and a products.json sent
+    on to a host without a register row are never requested; a page moved within KDE is read at its new address on its own pacing
+    turn, with the same conditional headers, and verifies; a page sent on to a store is kept as the store served it and never
+    compared; a redirect loop stops at requests' own limit; a request that raises at a redirect target is logged there. None of
+    them charges the host with a missing response. Every redirect is constructed."""
+    cands = crawl_kde(tmp_path)
+
+    def online(sess: Told) -> tuple[jobs.Runtime, verify.Run]:
+        rt = runtime_at(tmp_path, sess, LATER, robots_texts=kde_robots())
+        return rt, verify.run_checks(cands, online=True, rt=rt)
+
+    def logged(rt: jobs.Runtime) -> list[tuple]:
+        return [(e["url"], e["status"], e.get("redirect") or e.get("error")) for e in rt.fetcher.log]
+
+    # robots.txt bars the target: refused before it is requested
+    sess = kde_session(session=Told())
+    sess.routes[KDE_PRODUCT] = moved_to("/checkout")
+    rt, run = online(sess)
+    assert sess.urls() == [KDE_PJ1, KDE_PRODUCT] and sess.flags == [False, False], "the session was told never to follow, and /checkout was never asked for"
+    assert {c.status for c in run.checks} == {"not_reread"} and {c.note for c in run.checks} == {
+        LISTED + f"RobotsDisallowed: {CHECKOUT}: robots.txt disallows it for our user agent; the owner may record a robots_override in the register row; "
+                 f"{CHECKOUT} was reached by a redirect from {KDE_PRODUCT} (HTTP 302) and was not requested"}
+    assert logged(rt) == [(KDE_PJ1, 200, None), (KDE_PRODUCT, 302, CHECKOUT)] and rt.fetcher.pacer.state(KDE_HOST).requests == 2
+    # products.json sent on to a host without a register row: refused before it is requested, and the product page is still read
+    sess = kde_session(session=Told())
+    sess.routes[KDE_PJ1] = moved_to(NOWHERE_PJ, 301)
+    rt, run = online(sess)
+    assert sess.urls() == [KDE_PJ1, KDE_PRODUCT] and {c.status for c in run.checks} == {"verified"} and "kde.example" not in rt.fetcher.pacer.hosts
+    note = checks_of(run)["kv"].note
+    assert note.startswith("products.json was not read (AccessDenied: kde.example: no row in the access register")
+    assert note.endswith(f"; {NOWHERE_PJ} was reached by a redirect from {KDE_PJ1} (HTTP 301) and was not requested); unchanged since the capture of {READ_ON} (same sha256)")
+    # moved within KDE: the new address on its own turn, with the stored capture's ETag, verifies; the capture names where it ended
+    sess = kde_session(session=Told())
+    sess.routes[KDE_PRODUCT] = moved_to(KDE_MOVED, 301)
+    sess.add(KDE_MOVED, 200, fixture_text(*KDE_PAGE), ETag='"v1"')
+    rt, run = online(sess)
+    assert sess.urls() == [KDE_PJ1, KDE_PRODUCT, KDE_MOVED] and sess.flags == [False] * 3 and sess.calls[2][1].get("If-None-Match") == '"v1"'
+    assert {c.status for c in run.checks} == {"verified"} and checks_of(run)["kv"].capture["how"] == "re-read, unchanged" and rt.fetcher.pacer.state(KDE_HOST).requests == 3
+    row = rt.store.index(KDE_HOST)[-1]  # this run's capture of the page
+    assert (row["url"], row["fetched_at"][:10], row["headers"]["x-final-url"]) == (KDE_PRODUCT, TODAY, KDE_MOVED) and json.loads(row["headers"]["x-redirect-chain"]) == [[KDE_PRODUCT, 301], [KDE_MOVED, 200]]
+    # moved within KDE to a page that names another part (constructed: the page's MPN replaced): read as that page, so it is held
+    # with both MPNs and never verified
+    sess = kde_session(session=Told())
+    sess.routes[KDE_PRODUCT] = moved_to(KDE_MOVED, 301)
+    sess.add(KDE_MOVED, 200, fixture_text(*KDE_PAGE).replace("KDE6213XF-108", "KDE6215XF-135"))
+    rt, run = online(sess)
+    assert {c.status for c in run.checks} == {"not_reparsed"} and checks_of(run)["kv"].note.endswith(
+        f"held: the request ended at {KDE_MOVED}, whose page names KDE6215XF-135, not the KDE6213XF-108 its frontier entry names; capture saved, a human names the part")
+    # sent on to a store: the store's turn, its body kept as it came, and nothing of it compared as KDE's
+    sess = kde_session(session=Told())
+    sess.routes[KDE_PRODUCT] = moved_to(STORE_PAGE)
+    sess.add(STORE_PAGE, 200, fixture_text(*KDE_PAGE))
+    rt, run = online(sess)
+    assert sess.urls() == [KDE_PJ1, KDE_PRODUCT, STORE_PAGE] and rt.fetcher.pacer.state("readymaderc.com").requests == 1
+    assert {c.status for c in run.checks} == {"not_reread"} and {c.note for c in run.checks} == {LISTED + FOREIGN}
+    assert run.online is not None and run.online.captures_saved == 2 and [r["headers"].get("x-final-url") for r in rt.store.index(KDE_HOST)][-1] == STORE_PAGE
+    # products.json sent on to the store's own catalogue (constructed, listing the product): another publisher's catalogue says
+    # nothing of KDE's products, and the product page is still read
+    store_pj = "https://readymaderc.com/products.json?limit=250&page=1"  # constructed
+    sess = kde_session(session=Told())
+    sess.routes[KDE_PJ1] = moved_to(store_pj)
+    sess.add(store_pj, 200, fixture_bytes("kdedirect.com", "products_limit3.json"), "application/json")
+    rt, run = online(sess)
+    assert sess.urls() == [KDE_PJ1, store_pj, KDE_PRODUCT] and {c.status for c in run.checks} == {"verified"}
+    assert checks_of(run)["kv"].note == (f"products.json was not read ({KDE_PJ1}: the request ended at {store_pj}, a host under the register row of readymaderc.com "
+                                         f"(ReadyMadeRC, store), which does not speak for the publisher of {KDE_HOST}; nothing it served is attributed to that publisher "
+                                         f"(the capture is kept)); unchanged since the capture of {READ_ON} (same sha256)")
+    # a redirect loop: requests' own limit, then nothing more; every hop is logged, none is charged as a missing response
+    sess = kde_session(session=Told())
+    sess.routes[KDE_PRODUCT] = moved_to(KDE_PRODUCT)
+    rt, run = online(sess)
+    assert sess.urls() == [KDE_PJ1] + [KDE_PRODUCT] * 31 and {c.status for c in run.checks} == {"not_reread"} and run.requests == 32
+    assert checks_of(run)["kv"].note.startswith(LISTED + f"RedirectError: {KDE_PRODUCT}: more than 30 redirects (requests' own limit); {KDE_PRODUCT} was not requested")
+    assert "request failed" not in {e.get("action") for e in rt.fetcher.log} and rt.fetcher.pacer.state(KDE_HOST).network_failures == 0
+    # a request that raises past any response at the redirect target: logged under the target, counted once, the host not charged
+    sess = kde_session(session=Told())
+    sess.routes[KDE_PRODUCT] = moved_to(KDE_MOVED, 301)
+
+    def undecodable(url):
+        raise requests.exceptions.ContentDecodingError("Received response with content-encoding: gzip, but failed to decode it.")
+
+    sess.routes[KDE_MOVED] = undecodable
+    rt, run = online(sess)
+    error = "ContentDecodingError: Received response with content-encoding: gzip, but failed to decode it."
+    assert {c.note for c in run.checks} == {LISTED + error} and run.requests == 3 and rt.fetcher.pacer.state(KDE_HOST).network_failures == 0
+    assert logged(rt) == [(KDE_PJ1, 200, None), (KDE_PRODUCT, 301, KDE_MOVED), (KDE_MOVED, None, error)] and rt.fetcher.log[-1]["action"] == "request failed"
+    # the same at a target on another host, whose robots.txt the checks read on the way, as the runtime reads it (constructed: KDE's
+    # file host): the robots.txt read is logged and is not the request that failed, which is logged under the target
+    sheet = "https://cdn.shopify.com/s/files/1/0496/8205/files/kde6213xf-108.html"  # constructed
+    sess = kde_session(session=Told())
+    sess.routes[KDE_PRODUCT] = moved_to(sheet, 301)
+    sess.routes[sheet] = undecodable
+    sess.add("https://cdn.shopify.com/robots.txt", 200, "User-agent: *\nAllow: /\n", "text/plain")  # constructed
+    rt = runtime_at(tmp_path, sess, LATER)
+    rt.fetcher.robots = rt.fetcher.pacer.robots = RobotsCache(rt.fetcher.text_no_checks)
+    run = verify.run_checks(cands, online=True, rt=rt)
+    assert {c.note for c in run.checks} == {LISTED + error} and rt.fetcher.pacer.state("cdn.shopify.com").requests == 1
+    assert logged(rt) == [("https://www.kdedirect.com/robots.txt", 404, None), (KDE_PJ1, 200, None), (KDE_PRODUCT, 301, sheet), ("https://cdn.shopify.com/robots.txt", 200, None),
+                          (sheet, None, error)] and run.requests == 5
+
+
+class Unheld(FakeBrowser):
+    """A browser whose page's navigations cannot be held for the checks (constructed: UCSession's refusal when the page's DevTools
+    cannot be reached): nothing is requested."""
+
+    def get(self, url, wait_for=None, scroll=True, timeout_s=45.0, gate=None):
+        raise RedirectError(f"{url}: not requested: the browser follows redirects by itself, and without its page's DevTools Fetch domain they cannot "
+                            "be held for the register and robots checks (ConnectionRefusedError: [Errno 111] Connection refused)")
+
+
+def test_online_the_browser_route_takes_every_navigation_through_the_checks(tmp_path, monkeypatch):
+    """On the browser route every navigation after the URL asked passes the same checks before the browser makes it: the page sent
+    on to /checkout is never visited, a page that ended on a store's host is kept as it came and never compared, and a page whose
+    navigations cannot be held is never requested. None of them is a page the browser gave nothing for, so the host is never
+    charged with one. The navigations are constructed."""
+    cands = crawl_kde(tmp_path)
+    monkeypatch.setattr(REGISTRY["kde"], "route", AccessRoute.BROWSER)
+    page = (fixture_text(*KDE_PAGE), KDE_TITLE, 200)
+
+    def online(browser: FakeBrowser) -> tuple[jobs.Runtime, verify.Run]:
+        rt = runtime_at(tmp_path, FakeSession(), LATER, robots_texts=kde_robots())
+        rt.browser = browser
+        return rt, verify.run_checks(cands, online=True, rt=rt)
+
+    def charged(rt: jobs.Runtime) -> tuple:
+        return rt.fetcher.pacer.state(KDE_HOST).network_failures, [e["action"] for e in rt.fetcher.log if e.get("action") in ("network error", "paused")]
+
+    rt, run = online(FakeBrowser({CHECKOUT: page}, {KDE_PRODUCT: CHECKOUT}))
+    assert rt.browser.visited == [KDE_PRODUCT] and {c.status for c in run.checks} == {"not_reread"} and charged(rt) == (0, [])
+    assert {c.note for c in run.checks} == {(f"RobotsDisallowed: {CHECKOUT}: robots.txt disallows it for our user agent; the owner may record a robots_override in the "
+                                             f"register row; the browser was sent on from {KDE_PRODUCT} to {CHECKOUT}, which was not requested")}
+    rt, run = online(FakeBrowser({STORE_PAGE: page}, {KDE_PRODUCT: STORE_PAGE}))
+    assert rt.browser.visited == [KDE_PRODUCT, STORE_PAGE] and {c.status for c in run.checks} == {"not_reread"} and {c.note for c in run.checks} == {FOREIGN}
+    assert [r["headers"].get("x-final-url") for r in rt.store.index(KDE_HOST)][-1] == STORE_PAGE and charged(rt) == (0, [])
+    rt, run = online(Unheld({}))
+    assert {c.status for c in run.checks} == {"not_reread"} and charged(rt) == (0, []) and run.online is not None and run.online.no_browser is None
+    assert {c.note for c in run.checks} == {(f"RedirectError: {KDE_PRODUCT}: not requested: the browser follows redirects by itself, and without its page's DevTools "
+                                             "Fetch domain they cannot be held for the register and robots checks (ConnectionRefusedError: [Errno 111] Connection refused)")}
+
+
+def test_online_a_block_after_a_redirect_stops_the_host_that_served_it(tmp_path):
+    """KDE2315XF-885's page is sent on to a store page that answers 403 (constructed): the store is the host stopped for the run and
+    the report names it, and KDE is not, so its next page (the crawl's KDE6213XF-108) is read and verifies."""
+    both = with_second_kde_part(crawl_kde(tmp_path), tmp_path / "both.json", first=True)
+    store = "https://readymaderc.com/products/kde2315xf-885"  # constructed
+    sess = kde_session()
+    sess.routes[KDE_SECOND] = moved_to(store)
+    sess.add(store, 403, "<html><head><title>Forbidden</title></head><body>Forbidden</body></html>")
+    rt = runtime_at(tmp_path, sess, LATER)
+    rep = verify.verify(both, online=True, rt=rt)
+    assert sess.urls() == [KDE_PJ1, KDE_SECOND, store, KDE_PRODUCT], "KDE is asked for its next page after the store's block"
+    assert list(rep["blocked_hosts"]) == ["readymaderc.com"] and rep["counts"] == {"blocked": 14, "verified": KDE_FIELDS}
+    assert rt.fetcher.pacer.state("readymaderc.com").blocked and not rt.fetcher.pacer.state(KDE_HOST).blocked
+    [note] = {d["note"] for d in rep["not_verified"]}
+    assert note.endswith(": readymaderc.com is stopped for the rest of the run; a human decides (docs/ACQUISITION.md)") and f"at {store}" in note
+
+
+def test_online_products_json_its_adapters_file_host_served_is_read(tmp_path):
+    """KDE's products.json answers 301 to a copy on cdn.shopify.com (constructed), the kde adapter's file host under a register row
+    of its own: that host speaks for KDE (`redirect_refusal` with the adapter's hosts and file hosts), so the catalogue it served is
+    read and lists the product, and the page verifies."""
+    cands = crawl_kde(tmp_path)
+    cdn_pj = "https://cdn.shopify.com/s/files/1/0496/8205/products.json?limit=250&page=1"  # constructed
+    sess = kde_session(session=Told())
+    sess.routes[KDE_PJ1] = moved_to(cdn_pj, 301)
+    sess.add(cdn_pj, 200, fixture_bytes("kdedirect.com", "products_limit3.json"), "application/json")
+    run = verify.run_checks(cands, online=True, rt=runtime_at(tmp_path, sess, LATER, robots_texts=kde_robots()))
+    assert sess.urls() == [KDE_PJ1, cdn_pj, KDE_PRODUCT] and {c.status for c in run.checks} == {"verified"}
+    assert checks_of(run)["kv"].note == LISTED + f"unchanged since the capture of {READ_ON} (same sha256)"
+
+
+def test_online_a_redirect_to_a_host_the_pacer_holds_blocked_stops_that_host_only(tmp_path):
+    """cdn.shopify.com is blocked for the day (constructed: an earlier 403) when KDE2315XF-885's page sends the request there: the
+    refusal names cdn.shopify.com, the host it stops and the report names, never KDE, whose next page (the crawl's KDE6213XF-108)
+    is read and verifies."""
+    both = with_second_kde_part(crawl_kde(tmp_path), tmp_path / "both.json", first=True)
+    cdn = "https://cdn.shopify.com/s/files/1/0496/8205/kde2315xf-885.html"  # constructed
+    sess = kde_session()
+    sess.routes[KDE_SECOND] = moved_to(cdn)
+    rt = runtime_at(tmp_path, sess, LATER)
+    rt.fetcher.pacer.block("cdn.shopify.com", "HTTP 403")
+    rep = verify.verify(both, online=True, rt=rt)
+    assert sess.urls() == [KDE_PJ1, KDE_SECOND, KDE_PRODUCT] and list(rep["blocked_hosts"]) == ["cdn.shopify.com"]
+    assert rep["counts"] == {"blocked": 14, "verified": KDE_FIELDS} and not rt.fetcher.pacer.state(KDE_HOST).blocked
+    [note] = {d["note"] for d in rep["not_verified"]}
+    assert note.endswith(": cdn.shopify.com is stopped for the rest of the run; a human decides (docs/ACQUISITION.md)") and f"{cdn} was reached by a redirect" in note
+
+
+def test_offline_a_redirected_record_is_checked_against_the_capture_that_served_it(tmp_path):
+    """The spec run read KDE6213XF-108 at an old address that answered 301 to the product page (constructed): the record names the
+    product page, where its body came from, while its capture is filed under the old address with the product page as its
+    x-final-url. Offline, every field verifies against that capture as `jobs.reparse` reads it (the old address's frontier entry,
+    the body served by the product page): through the record's own capture, through the candidates ledger for a promoted record
+    that keeps none, and through the store's index when no candidates file names it. The entry read is the old address's as it
+    stands: once it holds the page (constructed), no field verifies."""
+    old = "https://www.kdedirect.com/pages/old/kde6213xf-108"  # constructed
+    sess = kde_session()
+    sess.add(old, 301, "<html><body>Moved</body></html>", Location=KDE_PRODUCT)
+    rt = runtime_at(tmp_path, sess, NOW)
+    fr = Frontier(rt.settings.frontier_dir, "kde")
+    fr.add(old, "product", meta={"category": "motor", "mpn": "KDE6213XF-108", "title": KDE_TITLE})
+    fr.save()
+    rep = jobs.refresh_specs("kde", rt=rt)
+    cands = Path(rep["candidates_file"])
+    data = json.loads(cands.read_text())
+    assert sess.urls() == [old, KDE_PRODUCT] and [s["url"] for s in data["sources"]] == [KDE_PRODUCT] and data["components"][0]["capture"]["url"] == old
+    alone = tmp_path / "no-candidates"  # a run whose candidates directory names nothing: each route below stands alone
+    run = verify.run_checks(cands, rt=runtime_at(tmp_path, NoNetwork(), LATER, candidates_dir=alone))
+    assert len(run.checks) == KDE_FIELDS and {c.status for c in run.checks} == {"verified"} and {c.capture["how"] for c in run.checks} == {"sha256"}, "its own capture"
+    sourced = promoted(cands, tmp_path / "sourced")  # its records keep no capture: the candidates file names it
+    run = verify.run_checks(sourced, rt=runtime_at(tmp_path, NoNetwork(), LATER))
+    assert len(run.checks) == KDE_FIELDS and {c.status for c in run.checks} == {"verified"} and {c.capture["how"] for c in run.checks} == {"sha256"}, "the ledger"
+    run = verify.run_checks(sourced, rt=runtime_at(tmp_path, NoNetwork(), LATER, candidates_dir=alone))
+    assert len(run.checks) == KDE_FIELDS and {c.status for c in run.checks} == {"verified"} and {c.capture["how"] for c in run.checks} == {"read date"}, "the index line that ended there"
+    # without the record's own note of the redirect (constructed: the note removed), the store's index line, which ended at the
+    # product page, vouches for the capture: through the record's own capture, and through the ledger
+    unnoted = tmp_path / "unnoted" / cands.name
+    unnoted.parent.mkdir()
+    edited = json.loads(cands.read_text())
+    note = f"Requested as {old}; the request ended at {KDE_PRODUCT}, which served this content"
+    assert note in edited["components"][0]["notes"]
+    edited["components"][0]["notes"] = edited["components"][0]["notes"].replace(note, "").strip("; ")
+    unnoted.write_text(json.dumps(edited))
+    run = verify.run_checks(unnoted, rt=runtime_at(tmp_path, NoNetwork(), LATER, candidates_dir=alone))
+    assert {c.status for c in run.checks} == {"verified"} and {c.capture["how"] for c in run.checks} == {"sha256"}, "its own capture, by the index"
+    run = verify.run_checks(sourced, rt=runtime_at(tmp_path, NoNetwork(), LATER, candidates_dir=unnoted.parent))
+    assert {c.status for c in run.checks} == {"verified"} and {c.capture["how"] for c in run.checks} == {"sha256"}, "the ledger, by the index"
+    fr = Frontier(rt.settings.frontier_dir, "kde")
+    fr.records[old].meta["held"] = "the old address is held for a human (constructed)"
+    fr.save()
+    run = verify.run_checks(cands, rt=runtime_at(tmp_path, NoNetwork(), LATER))
+    assert {c.status for c in run.checks} == {"not_reparsed"} and {c.note for c in run.checks} == {"held: the old address is held for a human (constructed)"}
+
+
+def test_offline_a_record_redirected_to_another_host_of_its_row_is_checked_against_its_capture(tmp_path):
+    """The spec run read KDE6213XF-108 at the bare host, which answered 301 to www (constructed): the capture is filed under
+    kdedirect.com while the record names the page on www.kdedirect.com, a host of the same register row. Offline every field
+    verifies by URL alone (a promoted record, no candidates file naming it), the line read from the directory it is filed in;
+    and so it does once the store's index has lost the line: the capture file is found by the sha256 and the URL the record's
+    capture names, which the record's own note of the redirect vouches for."""
+    bare = "https://kdedirect.com/products/kde6213xf-108"  # constructed
+    sess = kde_session()
+    sess.add(bare, 301, "<html><body>Moved</body></html>", Location=KDE_PRODUCT)
+    rt = runtime_at(tmp_path, sess, NOW)
+    fr = Frontier(rt.settings.frontier_dir, "kde")
+    fr.add(bare, "product", meta={"category": "motor", "mpn": "KDE6213XF-108", "title": KDE_TITLE})
+    fr.save()
+    cands = Path(jobs.refresh_specs("kde", rt=rt)["candidates_file"])
+    data = json.loads(cands.read_text())
+    assert [s["url"] for s in data["sources"]] == [KDE_PRODUCT] and data["components"][0]["capture"]["url"] == bare
+    assert sorted(p.name for p in rt.store.raw_dir.iterdir() if p.is_dir()) == ["kdedirect.com"], "filed under the host asked"
+    alone = tmp_path / "no-candidates"
+    sourced = promoted(cands, tmp_path / "sourced")
+    run = verify.run_checks(sourced, rt=runtime_at(tmp_path, NoNetwork(), LATER, candidates_dir=alone))
+    assert len(run.checks) == KDE_FIELDS and {c.status for c in run.checks} == {"verified"} and {c.capture["how"] for c in run.checks} == {"read date"}
+    (rt.store.raw_dir / "kdedirect.com" / "index.jsonl").unlink()  # constructed: the index is lost, the capture file is not
+    run = verify.run_checks(cands, rt=runtime_at(tmp_path, NoNetwork(), LATER, candidates_dir=alone))
+    name = Path(data["components"][0]["capture"]["path"]).name
+    assert len(run.checks) == KDE_FIELDS and {c.status for c in run.checks} == {"verified"} and {c.capture["how"] for c in run.checks} == {"sha256"}
+    assert {c.note for c in run.checks} == {f"the capture file {name} is in no index of the store; the candidates file names it by its sha256"}
+
+
+def test_offline_a_redirect_note_vouches_only_for_the_capture_it_names(tmp_path):
+    """With the store's index lost (constructed), only a record's own note of the redirect says which capture served its source:
+    (a) a promoted record verifies through the ledger's reading of the note, and has no capture once the note is gone; (b) a
+    note that names another pair, another URL asked or another URL that served it, vouches for nothing, through the record's
+    own capture or the ledger; (c) the capture found so is filed under the URL asked, with the source's URL as where its request
+    ended, while a capture of the source's own URL names no such address."""
+    bare, other = "https://kdedirect.com/products/kde6213xf-108", "https://kdedirect.com/products/kde2315xf-885"  # constructed
+    sess = kde_session()
+    sess.add(bare, 301, "<html><body>Moved</body></html>", Location=KDE_PRODUCT)
+    rt = runtime_at(tmp_path, sess, NOW)
+    fr = Frontier(rt.settings.frontier_dir, "kde")
+    fr.add(bare, "product", meta={"category": "motor", "mpn": "KDE6213XF-108", "title": KDE_TITLE})
+    fr.save()
+    cands = Path(jobs.refresh_specs("kde", rt=rt)["candidates_file"])
+    (rt.store.raw_dir / "kdedirect.com" / "index.jsonl").unlink()
+    sourced = promoted(cands, tmp_path / "sourced")
+    note = redirect_note(bare, KDE_PRODUCT)
+
+    def noted(label: str, written: str) -> Path:
+        """The candidates file again with the record's redirect note replaced by `written` (constructed), in a directory of its own."""
+        data = json.loads(cands.read_text())
+        assert note in data["components"][0]["notes"]
+        data["components"][0]["notes"] = data["components"][0]["notes"].replace(note, written)
+        out = tmp_path / label / cands.name
+        out.parent.mkdir()
+        out.write_text(json.dumps(data))
+        return out
+
+    def statuses(catalogue: Path, candidates: Path) -> set[str]:
+        return {c.status for c in verify.run_checks(catalogue, rt=runtime_at(tmp_path, NoNetwork(), LATER, candidates_dir=candidates)).checks}
+
+    alone = tmp_path / "no-candidates"
+    assert statuses(sourced, cands.parent) == {"verified"}, "(a) the ledger reads the note"
+    assert statuses(sourced, noted("unnoted", "").parent) == {"no_capture"}, "(a) and without it there is nothing to go by"
+    for label, written in (("other-asked", redirect_note(other, KDE_PRODUCT)), ("other-served", redirect_note(bare, "https://www.kdedirect.com/products/kde2315xf-885"))):
+        file = noted(label, written)
+        assert statuses(file, alone) == {"no_capture"}, f"(b) {label}: the record's own capture"
+        assert statuses(sourced, file.parent) == {"no_capture"}, f"(b) {label}: the ledger"
+    capture = json.loads(cands.read_text())["components"][0]["capture"]
+    finder = verify.CaptureFinder(CaptureStore(rt.settings.raw_dir))
+    found = finder.find(KDE_PRODUCT, READ_ON, capture).capture
+    assert found is not None and (found.url, found.host, found.headers) == (bare, "kdedirect.com", {"x-final-url": KDE_PRODUCT}), "(c) filed under the URL asked"
+    own = finder.find(bare, READ_ON, capture).capture
+    assert own is not None and (own.url, own.headers) == (bare, {}), "(c) a capture of the source's own URL"
+
+
+def test_offline_a_body_only_another_publishers_host_served_is_held(tmp_path):
+    """The store a run is given holds the record's body (by its sha256) only as a request of the source's URL that ended on a store
+    page (constructed: the crawl's body filed in a store of its own with that x-final-url): it is re-parsed as `jobs.reparse` reads
+    it, held with the reason, never verified. Where the store also holds the line the source's URL served, that one is read."""
+    cands = crawl_kde(tmp_path / "crawl")
+    [crawled] = [r for r in runtime_at(tmp_path / "crawl", NoNetwork(), LATER).store.index(KDE_HOST) if r["url"] == KDE_PRODUCT and r["status"] == 200]
+    body = Path(crawled["path"]).read_bytes()
+    rt = runtime_at(tmp_path / "other", NoNetwork(), LATER)
+    rt.store.save(KDE_PRODUCT, body, crawled["content_type"], 200, {"x-final-url": STORE_PAGE}, fetched_at=NOW + timedelta(minutes=30))
+    run = verify.run_checks(cands, rt=rt)
+    assert {c.status for c in run.checks} == {"not_reparsed"} and {c.note for c in run.checks} == {"held: " + FOREIGN}
+    rt.store.save(KDE_PRODUCT, body, crawled["content_type"], 200, {}, fetched_at=NOW)
+    run = verify.run_checks(cands, rt=runtime_at(tmp_path / "other", NoNetwork(), LATER))
+    assert {c.status for c in run.checks} == {"verified"} and {c.capture["fetched_at"] for c in run.checks} == {"2026-11-07T23:00:00+00:00"}, "the line KDE served"
 
 
 # ================================================================= the command line

@@ -52,7 +52,8 @@ class AccessRule:
 
 
 def _host(url: str) -> str:
-    h = urlparse(url).netloc.lower().split(":")[0]
+    """The register's key for a URL: its host name in lower case without a leading 'www.', never the user info or the port."""
+    h = urlparse(url).hostname or ""
     return h.removeprefix("www.")
 
 

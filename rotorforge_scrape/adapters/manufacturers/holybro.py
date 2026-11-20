@@ -114,7 +114,7 @@ class HolybroDocsAdapter(SourceAdapter):
             raise ValueError(f"{cap.url}: no MPN; the spec refresh holds such a page before parsing it")
         return ingest_variants(cap, content, category, self.brand or self.publisher, mpn, self.publisher, self.publisher_class, self.licence, name)
 
-    def index_entries(self, text: str, url: str) -> list[tuple[str, dict]]:
+    def index_entries(self, text: str, url: str, base: str | None = None) -> list[tuple[str, dict]]:
         """llms.txt → [(page .md URL, meta)] for the pages that state a part's specification, in llms.txt order. llms.txt lists every page
         as '- [title](https://docs.holybro.com/<path>.md)' with a family page before its sub-pages, so the paths are the documentation
         tree. A part's own page sits directly under a section heading or at the root, or, nested deeper, has a specification page
@@ -128,7 +128,8 @@ class HolybroDocsAdapter(SourceAdapter):
         its capture: a section that names no category (category None), and a part that documents several products
         (`several_products`; MPN None, because there is no single one). Each reading states the holds afresh: one llms.txt no longer
         gives is lifted at the next discovery (`jobs.discover`), and the page is read at the next refresh. Entries off this host,
-        comparison and how-to pages (`is_product_url`) and GitBook's appended 'Agent Instructions' are not read."""
+        comparison and how-to pages (`is_product_url`) and GitBook's appended 'Agent Instructions' are not read. `base` is not read:
+        llms.txt gives every page's URL in full."""
         pages: dict[tuple[str, ...], tuple[str, str]] = {}
         for m in _ENTRY.finditer(page_body(text)):
             u = m.group("url").strip()

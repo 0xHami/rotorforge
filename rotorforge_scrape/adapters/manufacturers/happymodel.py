@@ -704,12 +704,12 @@ class HappymodelAdapter(SourceAdapter):
     def mpn_of(self, title, sku=None, handle=None):
         return happymodel_mpn(title or slug_text(handle)) or (sku or None)
 
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
         """The product posts of the New Arrival grid: (post URL, {title, category, mpn, categories, date}) per <article> that carries a
         title (`data-name`), named by post_naming from the title and the article's excerpt; an entry whose excerpt changed the naming
         also carries `excerpt_says`, the excerpt's words behind each change. Two posts that print the same excerpt describe one product:
         when one of them names several versions, the other keeps no MPN either. The sidebar's and footer's mini posts carry no title. A
-        page without such articles files every post link it holds, named from the URL."""
+        page without such articles files every post link it holds, named from the URL. Relative links resolve against `base`, the URL that served the page (the seed when None: the page was not redirected); the seed names the page."""
         found: dict[str, dict] = {}
         twins: dict[str, list[tuple[str, bool]]] = {}  # excerpt -> [(url, the post names several versions)]
         tags = list(_ARTICLE.finditer(body))
@@ -720,7 +720,7 @@ class HappymodelAdapter(SourceAdapter):
             block = body[m.end(): tags[i + 1].start() if i + 1 < len(tags) else len(body)]
             link = _ENTRY_LINK.search(block)
             hrefs = [link.group(1)] if link else _HREF.findall(block)
-            url = next((u for u in (urljoin(seed, html_lib.unescape(h)) for h in hrefs) if self.is_product_url(u)), None)
+            url = next((u for u in (urljoin(base or seed, html_lib.unescape(h)) for h in hrefs) if self.is_product_url(u)), None)
             if url is None or url in found:
                 continue
             title = clean(name)
@@ -741,7 +741,7 @@ class HappymodelAdapter(SourceAdapter):
         if not found:
             from ...discovery import links
 
-            for u in links(body, seed):
+            for u in links(body, base or seed):
                 if self.is_product_url(u) and u not in found:
                     found[u] = {"category": self.category_of(u), "mpn": self.mpn_of(None, None, u)}
         return list(found.items())

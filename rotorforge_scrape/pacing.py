@@ -17,7 +17,12 @@ from .settings import ScrapeSettings
 
 
 class PacingError(RuntimeError):
-    """The host must not be fetched now; the message says why and until when."""
+    """The host must not be fetched now; the message says why and until when, and `host` names the host (None when the raiser
+    did not say). A run tells a refused redirect target from the record's own host by it."""
+
+    def __init__(self, message: str = "", host: str | None = None) -> None:
+        super().__init__(message)
+        self.host = host
 
 
 class HostPaused(PacingError):
@@ -64,6 +69,8 @@ class Pacer:
         self.clock, self.sleep, self.today = clock, sleep, today
         self.rng = rng or random.Random()
         self.hosts: dict[str, HostState] = {}
+        self.waited_s = 0.0  # every wait for a turn so far, summed: the browser route tells its own waits from a page that did not answer
+        self._waited_lock = threading.Lock()
 
     def state(self, host: str) -> HostState:
         st = self.hosts.get(host)
@@ -72,41 +79,45 @@ class Pacer:
             self.hosts[host] = st
         return st
 
-    def delay_for(self, st: HostState) -> float:
+    def delay_for(self, st: HostState, crawl_delay: float | None = None) -> float:
+        """The host class's jittered delay, or robots.txt's `crawl_delay` for the host when that is longer."""
         lo, hi = self.settings.delay_range(st.host_class)
         d = self.rng.uniform(lo, hi)
-        if self.robots is not None:
-            cd = self.robots.crawl_delay(st.host)
-            if cd is not None and cd > d:
-                d = cd  # robots' Crawl-delay overrides when longer
+        if crawl_delay is not None and crawl_delay > d:
+            d = crawl_delay  # robots' Crawl-delay overrides when longer
         return d
 
     def acquire(self, host: str, full_delay: bool = False) -> float:
-        """Wait for the host's turn; raises when it is blocked, paused or over budget. Returns the delay waited. `full_delay`
-        waits the whole delay from now instead of what is left of it since the last request: the retry after a request that
-        got no response is paced from the failure, not from the request that failed."""
+        """Wait for the host's turn; raises when it is blocked, paused or over budget (the error names the host). Returns the
+        delay waited, which `waited_s` adds up. `full_delay` waits the whole delay from now instead of what is left of it since
+        the last request: the retry after a request that got no response is paced from the failure, not from the request that
+        failed. The host's Crawl-delay is read before its lock is taken: a robots.txt read is an answer this pacer counts (a
+        block stops the host), so one made here is counted before the host's state is checked."""
         st = self.state(host)
+        crawl_delay = self.robots.crawl_delay(host) if self.robots is not None else None
         with st.lock:
             now = self.clock()
             if st.blocked:
-                raise HostBlocked(f"{host} is blocked for the day: {st.blocked_reason}; a human decides (docs/ACQUISITION.md)")
+                raise HostBlocked(f"{host} is blocked for the day: {st.blocked_reason}; a human decides (docs/ACQUISITION.md)", host)
             if st.run_paused:
-                raise HostPaused(f"{host} sits out the rest of this run: {st.run_paused}")
+                raise HostPaused(f"{host} sits out the rest of this run: {st.run_paused}", host)
             if st.paused_until is not None and now < st.paused_until:
-                raise HostPaused(f"{host} is paused for {st.paused_until - now:.0f} s after repeated 429/503")
+                raise HostPaused(f"{host} is paused for {st.paused_until - now:.0f} s after repeated 429/503", host)
             today = self.today()
             if st.budget_day != today:
                 st.budget_day, st.budget_used = today, 0
             budget = self.settings.budget(st.host_class)
             if st.budget_used >= budget:
-                raise BudgetExhausted(f"{host}: daily page budget of {budget} reached; the rest waits for the next window")
+                raise BudgetExhausted(f"{host}: daily page budget of {budget} reached; the rest waits for the next window", host)
             waited = 0.0
             if st.last_request_at is not None:
-                d = self.delay_for(st)
+                d = self.delay_for(st, crawl_delay)
                 elapsed = 0.0 if full_delay else now - st.last_request_at
                 if elapsed < d:
                     waited = d - elapsed
                     self.sleep(waited)
+                    with self._waited_lock:
+                        self.waited_s += waited
             st.last_request_at = self.clock()
             st.budget_used += 1
             st.requests += 1

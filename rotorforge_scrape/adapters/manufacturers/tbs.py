@@ -672,13 +672,14 @@ class TBSAdapter(SourceAdapter):
         title there is no MPN and the record is held."""
         return tbs_name(title)
 
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
-        """Every card of a listing page whose title is one TBS part, with the listing's category, the title and the MPN."""
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
+        """Every card of a listing page whose title is one TBS part, with the listing's category, the title and the MPN.
+        Relative links resolve against `base`, the URL that served the page (the seed when None); the listing is the seed's."""
         slug = listing_slug(seed)
         start = body.find('id="product_listing"')
         out: dict[str, dict] = {}
         for m in CARD.finditer(body, start if start >= 0 else 0):
-            url, title = urljoin(seed, m.group(1).strip()), clean(m.group(2))
+            url, title = urljoin(base or seed, m.group(1).strip()), clean(m.group(2))
             if url in out or not self.is_product_url(url):
                 continue
             category = self.category_of(url, product_type=slug, title=title)

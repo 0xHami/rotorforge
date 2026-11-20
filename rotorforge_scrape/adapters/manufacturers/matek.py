@@ -278,16 +278,17 @@ def _num(text: str) -> float:
 
 class MatekAdapter(SourceAdapter):
     # ------------------------------------------------------------ discovery
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
         """Every product of the Products page that Matek still offers, once, with its title, its Matek categories (the union of
-        the sort classes wherever it appears), the engine category and the MPN. Discontinued products are not filed."""
+        the sort classes wherever it appears), the engine category and the MPN. Discontinued products are not filed.
+        Relative links resolve against `base`, the URL that served the page (the seed when None: the page was not redirected); the seed names the page."""
         seen: dict[str, dict] = {}
         for m in _GRID_ENTRY.finditer(body):
             classes, inner = m.groups()
             a = _ENTRY_TITLE.search(inner)
             if a is None:
                 continue
-            url = urljoin(seed, htmllib.unescape(a.group(1)))
+            url = urljoin(base or seed, htmllib.unescape(a.group(1)))
             if not self.is_product_url(url):
                 continue
             entry = seen.setdefault(url, {"title": None, "tags": set()})

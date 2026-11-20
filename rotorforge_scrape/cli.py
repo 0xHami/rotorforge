@@ -19,8 +19,8 @@ from rotorforge_engine.schema.provenance import Licence, PublisherClass
 from . import jobs, verify
 from .access import AccessDenied
 from .adapters import REGISTRY, adapter_for_url
-from .browser import Blocked
-from .http import NetworkError, RobotsDisallowed, fetch_and_ingest_variants
+from .browser import Blocked, describe_driver_error
+from .http import NetworkError, RedirectError, RobotsDisallowed, fetch_and_ingest_variants
 from .listings.extract import ListingCandidate
 from .listings.match import match
 from .pacing import PacingError
@@ -57,8 +57,9 @@ def cmd_fetch(a) -> int:
     adapter = adapter_for_url(a.url)
     url = adapter.spec_url(a.url) if adapter is not None else a.url  # where the adapter says the page's specification is served (GitBook: <path>.md)
     try:  # one candidate per variant when the page states fields per variant, else one
-        recs = fetch_and_ingest_variants(rt.fetcher, url, a.category, a.brand, a.mpn, a.publisher, PublisherClass(a.publisher_class), Licence(a.licence), a.name)
-    except (AccessDenied, RobotsDisallowed, PacingError, Blocked) as e:
+        recs = fetch_and_ingest_variants(rt.fetcher, url, a.category, a.brand, a.mpn, a.publisher, PublisherClass(a.publisher_class), Licence(a.licence), a.name,
+                                         own_hosts=adapter.hosts + adapter.file_hosts if adapter is not None else ())  # the hosts that speak for the page's publisher
+    except (AccessDenied, RobotsDisallowed, RedirectError, PacingError, Blocked) as e:
         print(f"refused: {e}")
         return 2
     except NetworkError as e:
@@ -107,8 +108,8 @@ def cmd_robots(a) -> int:
         rt = jobs.runtime()
         rc = rt.fetcher.robots
     e = rc.entry(a.host)
-    out = {"host": a.host, "status": e.status, "exists": e.exists, "crawl_delay": rc.crawl_delay(a.host), "sitemaps": e.sitemaps,
-           "verdicts": {u: rc.verdict(u).value for u in (a.url or [f"https://{a.host}/"])}}
+    out = {"host": a.host, "status": e.status, "exists": e.exists, "unreachable": e.why_unreachable() if e.unreachable else None,  # RFC 9309: every path disallowed
+           "crawl_delay": rc.crawl_delay(a.host), "sitemaps": e.sitemaps, "verdicts": {u: rc.verdict(u).value for u in (a.url or [f"https://{a.host}/"])}}
     _print(out, True)
     return 0
 
@@ -119,16 +120,49 @@ def cmd_sources(a) -> int:
 
 
 def cmd_browser(a) -> int:
-    """Open the persistent profile headed so the operator logs in once (docs/ACQUISITION.md); the night runs reuse the session."""
+    """Open the persistent profile headed so the operator logs in once (docs/ACQUISITION.md); the night runs reuse the session.
+    The window is behind the acquisition checks as every page a session loads is (SCR-049): `--url` passes the register,
+    robots.txt and pacing before Chrome starts, and every navigation the page makes or the operator starts waits for the same
+    checks (`UCSession.hold`), a refused one never requested; a window or tab opened in it is closed before it loads. 2 when a
+    page was refused (the refusal is printed, a refused redirect of the first page included) or the first page did not load
+    (the browser's error is printed), 3 when no browser could start; never a traceback for either."""
     from .browser import UCSession
 
-    s = ScrapeSettings.from_env()
-    sess = UCSession(s, headed=True)
+    rt = jobs.runtime()
     try:
-        sess.driver.get(a.url)
-        input(f"Chrome is open on the profile {s.uc_profile_dir}. Log in where needed, then press Enter here to close it: ")
-    finally:
+        rt.fetcher.gate(a.url)
+    except (AccessDenied, RobotsDisallowed, RedirectError, PacingError) as e:
+        print(f"refused: {e}")
+        return 2
+    try:
+        sess = UCSession(rt.settings, headed=True)
+    except RuntimeError as e:
+        print(f"no browser: {e}")
+        return 3
+    try:
+        guard = sess.hold(lambda u: rt.fetcher.gate_next(u, f"the login window was sent on to {u}, which was not requested"), a.url)
+    except RedirectError as e:
         sess.close()
+        print(f"refused: {e}")
+        return 2
+    failed: BaseException | None = None
+    try:
+        try:
+            sess.driver.get(a.url)
+        except Exception as e:  # the first page did not load: a navigation the guard refused shows as Chrome's blocked-by-client error
+            failed = e
+        else:
+            input(f"Chrome is open on the profile {rt.settings.uc_profile_dir}, behind the register, robots.txt and pacing: each page waits for its "
+                  "host's turn and a refused one is not loaded. Log in where needed, then press Enter here to close it: ")
+    finally:
+        refusal = sess.release(guard)
+        sess.close()
+    if refusal is not None:
+        print(f"refused: {refusal}")
+        return 2
+    if failed is not None:
+        print(f"the page did not load: {describe_driver_error(failed)}")
+        return 2
     return 0
 
 
@@ -198,7 +232,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--url", action="append")
     p.add_argument("--file", help="a saved robots.txt instead of fetching")
     sub.add_parser("sources", help="list the adapters")
-    p = sub.add_parser("browser", help="open the persistent browser profile headed for a one-time login (KRC machine)")
+    p = sub.add_parser("browser", help="open the persistent browser profile headed for a one-time login (KRC machine), every page behind the register, robots.txt and pacing")
     p.add_argument("--url", default="https://www.ecalc.ch/")
     p = sub.add_parser("verify", help="check every field of a catalogue against its source: the saved capture re-parsed, or with --online the source read again")
     p.add_argument("--catalogue", default=None, help="a catalogue directory or a candidates file (default: CATALOG_DIR, catalog_data/sourced)")

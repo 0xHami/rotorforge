@@ -16,17 +16,20 @@ through their inputs, and the result says which inputs and how they fared.
 
 Online (`online=True`): each source is read again on its own route through the register, robots and pacing: a Shopify product
 through its store's `products.json` (the structured route) before its page, a page of a browser-route source through
-`jobs.browser_fetch`, everything else through `HttpFetcher` with a conditional GET from the stored capture's headers. The new
-body is saved as every fetch saves it; the same sha256 (or a 304) is unchanged, a new body is re-parsed, and either way every
-field is compared with today's date; a 404 or 410 is gone (on the HTTP routes: `jobs.browser_fetch` records 200 for every page
-the browser renders, so on the browser route a page that is gone reads as absent or not re-parsed); a block stops that host for
-the rest of the run and is reported, never fought. A page the browser gives nothing for (a reset connection, a page-load
-timeout) is a request that got no response, as on HTTP: not read again, and counted by the pacer, so at `max_network_failures`
-in a row the host sits out the rest of the run; a browser that cannot start leaves the browser route unread for the run, is
-tried once, and the report says why. A request that fails otherwise (a redirect loop) leaves its source not read again with
-the reason, and is logged and counted among the run's requests (never retried, never charged to the host); on `products.json`
-such a request, a JavaScript-only shell or a body that is not a products.json page leaves the product page to be read. Nothing
-a source answers stops the run. Online runs are acquisition (the orchestrator's, on a KRC machine); the frontier is not changed.
+`jobs.browser_fetch`, everything else through `HttpFetcher` with a conditional GET from the stored capture's headers. Every
+redirect and every navigation of a browser page passes the same checks before it is requested (SCR-049); one they refuse, or a
+redirect they cannot follow, leaves the source not read again with the reason, and a body a redirect found on a host that does
+not speak for the source's publisher is kept as it came and never compared. The new body is saved as every fetch saves it; the
+same sha256 (or a 304) is unchanged, a new body is re-parsed, and either way every field is compared with today's date; a 404
+or 410 is gone (on the HTTP routes: `jobs.browser_fetch` records 200 for every page the browser renders, so on the browser
+route a page that is gone reads as absent or not re-parsed); a block stops the host that served it for the rest of the run and
+is reported, never fought. A page the browser gives nothing for (a reset connection, a page-load timeout) is a request that got
+no response, as on HTTP: not read again, and counted by the pacer, so at `max_network_failures` in a row the host sits out the
+rest of the run; a browser that cannot start leaves the browser route unread for the run, is tried once, and the report says
+why. A request that fails otherwise (requests raising past a response) leaves its source not read again with the reason, and
+is logged and counted among the run's requests (never retried, never charged to the host); on `products.json` such a request,
+a JavaScript-only shell or a body that is not a products.json page leaves the product page to be read. Nothing a source
+answers stops the run. Online runs are acquisition (the orchestrator's, on a KRC machine); the frontier is not changed.
 
 One JSON report per run over a catalogue: `<reports>/provenance_<date>_<catalogue>_<digest>.json`, the catalogue's file or
 directory name and the first eight hex digits of the SHA-1 of its resolved path (`_<source>` added under a source filter,
@@ -37,7 +40,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -52,14 +55,14 @@ from .access import AccessDenied
 from .adapters import REGISTRY, adapters_for_host
 from .adapters.base import SourceAdapter, same_brand, url_handle
 from .browser import Blocked, EmptyShell
-from .capture import EXT, Capture, CaptureStore
+from .capture import EXT, Capture, CaptureStore, capture_host, redirect_note
 from .discovery import kind_for_url
 from .frontier import Frontier, FrontierRecord, frontier_sources
-from .http import FetchResult, NetworkError, RobotsDisallowed, describe
+from .http import FetchResult, NetworkError, RedirectError, RobotsDisallowed, describe
 
-# `_parse_capture` is the parser step `refresh_specs` and `reparse` share, and `_spec_url` the URL they read a frontier entry at; the
-# verifier re-parses through them so it gives what they give
-from .jobs import CAPTURE_FIELDS, PICTURES_HELD, SHOPIFY_PAGE_SIZE, Runtime, _parse_capture, _spec_url, browser_fetch, name_record, runtime, table_picture_urls
+# `_parse_capture` is the parser step `refresh_specs` and `reparse` share, `_spec_url` the URL they read a frontier entry at and
+# `served_capture` the register rows and the host a saved body is read under; the verifier re-parses through them so it gives what they give
+from .jobs import CAPTURE_FIELDS, PICTURES_HELD, SHOPIFY_PAGE_SIZE, Runtime, _own_hosts, _parse_capture, _spec_url, browser_fetch, name_record, runtime, served_capture, table_picture_urls
 from .pacing import HostBlocked, PacingError
 from .platforms import shopify_products, shopify_products_url
 from .robots import host_of
@@ -91,7 +94,7 @@ HELD_BY_PARSER = "held by the parser: "  # then each candidate the parser held o
 
 def _host(url: str) -> str:
     """The capture store's directory name for a URL's host (as `CaptureStore.save` names it)."""
-    return urlsplit(url).netloc.lower().split(":")[0] or "unknown"
+    return capture_host(url)
 
 
 def _day(stamp: object) -> str:
@@ -154,12 +157,14 @@ def _table_source(t: Mapping, comp: Mapping) -> str | None:
 
 
 # ----------------------------------------------------------------------------- finding the capture
-def capture_ledger(candidates_dir: str | Path) -> dict[tuple[str, str], list[dict]]:
+def capture_ledger(candidates_dir: str | Path, served: Callable[[Mapping], Iterable[str]] | None = None) -> dict[tuple[str, str], list[dict]]:
     """(source id, read date) -> the captures the candidates files in `candidates_dir` name for that source and date: each
-    record's `capture` (url, sha256, path, fetched_at) under every source id of its provenance whose URL is the capture's. A
-    promoted record keeps no capture of its own; the candidates file it was promoted from names it. Files are read in name
-    order (the job files carry their timestamp), so a later file's entry comes later. A file that is not a candidates file is
-    skipped."""
+    record's `capture` (url, sha256, path, fetched_at) under every source id of its provenance whose URL is the capture's, or
+    one of the URLs that served the capture's body (`served`, `CaptureFinder.served_urls`), or the URL the record's own note of
+    the redirect names (`capture.redirect_note`): a redirected request's record names the URL that served it, its capture the
+    URL asked (SCR-049). A promoted record keeps no capture of its own; the candidates
+    file it was promoted from names it. Files are read in name order (the job files carry their timestamp), so a later file's
+    entry comes later. A file that is not a candidates file is skipped."""
     out: dict[tuple[str, str], list[dict]] = {}
     d = Path(candidates_dir)
     if not d.is_dir():
@@ -173,12 +178,23 @@ def capture_ledger(candidates_dir: str | Path) -> dict[tuple[str, str], list[dic
             cap = comp.get("capture")
             if not isinstance(cap, Mapping) or not cap.get("sha256") or not cap.get("url"):
                 continue
+            urls = {cap["url"], *(served(cap) if served is not None else ())}
             for _field, p in _claims(comp):
                 src = recs.sources.get(str(p.get("source_id")))
                 key = (str(p.get("source_id")), _day(cap.get("fetched_at")))
-                if src is not None and src.get("url") == cap["url"] and not any(e.get("sha256") == cap["sha256"] and e.get("component") == comp.get("id") for e in out.get(key, [])):
+                if src is not None and (src.get("url") in urls or _notes_redirect(comp, cap["url"], src.get("url"))) and not any(e.get("sha256") == cap["sha256"] and e.get("component") == comp.get("id") for e in out.get(key, [])):
                     out.setdefault(key, []).append({**cap, "component": comp.get("id")})
     return out
+
+
+def _notes_redirect(comp: Mapping, asked: object, final: object) -> bool:
+    """Whether a candidates record notes that its body came from a request of `asked` that ended at `final` (`redirect_note`)."""
+    return bool(asked) and bool(final) and redirect_note(str(asked), str(final)) in str(comp.get("notes") or "")
+
+
+def _served_url(row: Mapping) -> str:
+    """The URL whose response an index line's body is: where its redirected request ended (`x-final-url`), else its URL."""
+    return str((row.get("headers") or {}).get("x-final-url") or row.get("url") or "")
 
 
 @dataclass
@@ -201,13 +217,16 @@ def _usable(row: Mapping) -> bool:
 
 
 class CaptureFinder:
-    """The saved capture a field's provenance names, from the capture store's per-host indexes and the candidates files' ledger."""
+    """The saved capture a field's provenance names, from the capture store's per-host indexes and the candidates files' ledger.
+    A redirected request's capture is filed under the URL asked and names the URL that served it (`x-final-url`), which is the
+    URL its record's source names (SCR-049), so a capture is found by the URL that served it as well as by the URL asked."""
 
     def __init__(self, store: CaptureStore, ledger: Mapping[tuple[str, str], list[dict]] | None = None) -> None:
         self.store = store
         self.ledger = ledger or {}
         self._rows: dict[str, list[dict]] = {}
         self._by_sha: dict[str, list[dict]] | None = None
+        self._by_served: dict[str, list[dict]] = {}
         self._hashes: dict[Path, str] = {}
 
     def rows(self, host: str) -> list[dict]:
@@ -215,14 +234,30 @@ class CaptureFinder:
             self._rows[host] = self.store.index(host)
         return self._rows[host]
 
-    def by_sha(self, sha: str) -> list[dict]:
+    def _index_all(self) -> dict[str, list[dict]]:
+        """Every index line of the store by sha256, and every redirected one by the URL that served it."""
         if self._by_sha is None:
             self._by_sha = {}
             if self.store.raw_dir.is_dir():
                 for d in sorted(p for p in self.store.raw_dir.iterdir() if p.is_dir()):
                     for row in self.rows(d.name):
                         self._by_sha.setdefault(str(row.get("sha256")), []).append(row)
-        return self._by_sha.get(sha, [])
+                        if _served_url(row) != row.get("url"):
+                            self._by_served.setdefault(_served_url(row), []).append(row)
+        return self._by_sha
+
+    def by_sha(self, sha: str) -> list[dict]:
+        return self._index_all().get(sha, [])
+
+    def by_served(self, url: str) -> list[dict]:
+        """The index lines of redirected requests that ended at `url`, on whatever host the URL asked was filed under."""
+        self._index_all()
+        return list(self._by_served.get(url, []))
+
+    def served_urls(self, cap: Mapping) -> set[str]:
+        """The URLs that served a candidates record's capture (url, sha256): its index lines of that body under that URL, each
+        read for where its request ended."""
+        return {_served_url(r) for r in self.by_sha(str(cap.get("sha256") or "")) if r.get("url") == cap.get("url")}
 
     def resolve(self, path: object, host: str) -> Path | None:
         """The file the index or a candidates file names, looked up by its name in this store only: under the host's directory,
@@ -246,20 +281,25 @@ class CaptureFinder:
         return Capture(**{**{k: v for k, v in row.items() if k in CAPTURE_FIELDS}, "path": str(path)})
 
     def named(self, comp: Mapping, source_id: str, url: str, read_on: str) -> dict | None:
-        """The capture a candidates record names for this source: the record's own `capture` when it is of the source's URL, else
-        the ledger's entry for the source and the read date (an entry of the same component id first, else the newest file's)."""
+        """The capture a candidates record names for this source: the record's own `capture` when it is of the source's URL, of
+        a request that ended there by the store's index (`served_urls`) or by the record's own note of the redirect
+        (`capture.redirect_note`, which stands when the index line is gone), else the ledger's entry for the source and the read
+        date (an entry of the same component id first, else the newest file's)."""
         own = comp.get("capture")
-        if isinstance(own, Mapping) and own.get("url") == url and own.get("sha256"):
+        if isinstance(own, Mapping) and own.get("sha256") and (own.get("url") == url or url in self.served_urls(own) or _notes_redirect(comp, own.get("url"), url)):
             return dict(own)
         entries = self.ledger.get((source_id, read_on)) or []
         pick = [e for e in entries if e.get("component") == comp.get("id")] or entries
         return dict(pick[-1]) if pick else None
 
     def find(self, url: str, read_on: str | None, named: Mapping | None = None) -> Found:
-        """The capture by the sha256 a record names (an index line of that body: the same URL's first, then the line of the read
-        date, then the newest on or before it, then any; else the file the record names when its bytes hash to it); else the
-        index's capture of the URL fetched on the read date (the newest of that day), else the newest before it (the note says
-        so); else none, with the reason."""
+        """The capture by the sha256 a record names (an index line of that body: one the source's URL served first, the URL asked
+        or the end of a redirect, then one asked at the URL, then the line of the read date, then the newest on or before it, then
+        any; else the file the record names when its bytes hash to it); else the index's capture of the URL fetched on the read
+        date (the newest of that day), else the newest before it (the note says so), a line filed under the URL or a redirected
+        request's that ended there; else none, with the reason. A redirected request's line is kept as it is filed, under the
+        URL asked with the URL that served it, so it is re-parsed as `jobs.reparse` parses it; another URL's line of the same
+        body is read as the source's URL."""
         host = _host(url)
         notes: list[str] = []
         sha = str((named or {}).get("sha256") or "")
@@ -267,33 +307,40 @@ class CaptureFinder:
 
             def rank(r: Mapping) -> tuple:
                 day = _day(r.get("fetched_at"))
-                return r.get("url") == url, day == read_on, not read_on or day <= read_on, str(r.get("fetched_at") or "")
+                return _served_url(r) == url, r.get("url") == url, day == read_on, not read_on or day <= read_on, str(r.get("fetched_at") or "")
 
             rows = sorted((r for r in self.by_sha(sha) if _usable(r)), key=rank, reverse=True)
             for r in rows:
                 p = self.resolve(r.get("path"), str(r.get("host") or host))
                 if p is not None:
-                    return Found(self._capture({**r, "url": url}, p), "sha256")
-            p = self.resolve((named or {}).get("path"), host)
+                    as_filed = r.get("url") == url or _served_url(r) == url
+                    return Found(self._capture(r if as_filed else {**r, "url": url}, p), "sha256")
+            filed = str((named or {}).get("url") or url)
+            p = self.resolve((named or {}).get("path"), _host(filed))
             if p is not None and self.sha256_of(p) == sha:
                 ct = CONTENT_TYPE_OF_EXT.get(p.suffix.lstrip(".").lower(), "application/octet-stream")
-                cap = Capture(sha, str(p), url, host, str((named or {}).get("fetched_at") or read_on or ""), None, ct, {}, size=p.stat().st_size)
+                served = {"x-final-url": url} if filed != url else {}  # the record names `url` as where its request ended
+                cap = Capture(sha, str(p), filed, _host(filed), str((named or {}).get("fetched_at") or read_on or ""), None, ct, served, size=p.stat().st_size)
                 return Found(cap, "sha256", f"the capture file {p.name} is in no index of the store; the candidates file names it by its sha256")
             notes.append(f"the capture the record names (sha256 {sha[:12]}) is not in the store")
-        rows = sorted((r for r in self.rows(host) if r.get("url") == url and _usable(r)), key=lambda r: str(r.get("fetched_at") or ""))
+        lines = [r for r in self.rows(host) if r.get("url") == url] + [r for r in self.by_served(url) if r.get("url") != url]
+        rows = sorted((r for r in lines if _usable(r)), key=lambda r: str(r.get("fetched_at") or ""))
         if not rows:
             notes.append(f"the store holds no capture of {url}")
             return Found(None, note="; ".join(notes))
+        def best(group: list[dict]) -> dict:  # of the newest day, the newest line the URL itself served, else the newest line
+            return max(group, key=lambda r: (_day(r.get("fetched_at")), _served_url(r) == url, str(r.get("fetched_at") or "")))
+
         if read_on:
             same = [r for r in rows if _day(r.get("fetched_at")) == read_on]
             before = [r for r in rows if _day(r.get("fetched_at")) < read_on]
-            pick, how = (same[-1], "read date") if same else (before[-1], "before the read date") if before else (None, None)
+            pick, how = (best(same), "read date") if same else (best(before), "before the read date") if before else (None, None)
         else:
-            pick, how = rows[-1], "newest"
+            pick, how = best(rows), "newest"
         if pick is None:
             notes.append(f"no capture of {url} on or before the read date {read_on}; the store's first is of {_day(rows[0].get('fetched_at'))}")
             return Found(None, note="; ".join(notes))
-        p = self.resolve(pick.get("path"), host)
+        p = self.resolve(pick.get("path"), str(pick.get("host") or host))
         if p is None:
             notes.append(f"the capture of {_day(pick.get('fetched_at'))} (sha256 {str(pick.get('sha256'))[:12]}) is indexed but its file is missing")
             return Found(None, note="; ".join(notes))
@@ -394,30 +441,34 @@ class Reparsed:
 
 
 def reparse_capture(rt: Runtime, a: SourceAdapter, rec: FrontierRecord, cap: Capture, content: bytes) -> Reparsed:
-    """One capture through the adapter exactly as `jobs.reparse` parses it: the register row as it stands (a host refused since
-    gives nothing), the part named by the frontier entry, a page whose tables are pictures held (each picture is a paid
-    transcription request, which only `specs` makes), then `parse_many` or `parse_specs` through `jobs._parse_capture` (the
-    candidates it keeps). A candidate the engine cannot file (a category without a component id) is left out and named with the
-    reason; the run goes on. The parser's holds and errors are kept beside the records, so a part the capture gives no record of
-    is told every one of them (`Reparsed.why_not`), never one reason in place of another. No request."""
+    """One capture through the adapter exactly as `jobs.reparse` parses it: the register rows as they stand, of the URL asked and
+    of the host that served the body (`jobs.served_capture`: a host refused since gives nothing, and a body a redirect found on a
+    host that does not speak for the adapter's publisher is held, SCR-049), the part named by the frontier entry (a redirected
+    page read as the page that served it), a page whose tables are pictures held (each picture is a paid transcription request,
+    which only `specs` makes), then `parse_many` or `parse_specs` through `jobs._parse_capture` (the candidates it keeps, under
+    the row of the host that served the body). A candidate the engine cannot file (a category without a component id) is left
+    out and named with the reason; the run goes on. The parser's holds and errors are kept beside the records, so a part the
+    capture gives no record of is told every one of them (`Reparsed.why_not`), never one reason in place of another. No request."""
     out: dict = {"held": [], "errors": [], "named_from_page": 0}
     one_part = getattr(a, "parse_many", None) is None
     try:
-        rule = rt.register.check(rec.url)
+        seen = served_capture(rt, a, cap)
     except AccessDenied as e:
         return Reparsed({}, f"refused by the register: {describe(e)}", one_part)
-    naming = name_record(a, rec, cap.content_type, content)
+    if seen.foreign:
+        return Reparsed({}, f"held: {seen.foreign}", one_part)
+    naming = name_record(a, rec, cap.content_type, content, seen.url if seen.url != cap.url else None)
     if naming.held:
         return Reparsed({}, f"held: {naming.held}", one_part)
     try:
-        pictures = table_picture_urls(a, rec, cap.content_type, content.decode("utf-8", "replace"))
+        pictures = table_picture_urls(a, rec, cap.content_type, content.decode("utf-8", "replace"), seen.url)
     except Exception as e:
         return Reparsed({}, f"listing the table pictures failed: {describe(e)}", one_part)
     if pictures:
         return Reparsed({}, "held: " + PICTURES_HELD.format(n=len(pictures)), one_part)
     records: dict[str, dict] = {}
     unfiled: list[str] = []
-    for c in _parse_capture(a, rec, naming, cap, content, rule, pictures, out).kept:
+    for c in _parse_capture(a, rec, naming, cap, content, seen.served_rule, pictures, out).kept:
         try:
             records[c.component_id()] = json.loads(json.dumps(c.to_component_dict(), default=str))
         except Exception as e:  # a candidate the engine cannot file (a category without a component id): left out with the reason, the run goes on
@@ -666,12 +717,13 @@ def route_of(a: SourceAdapter, url: str) -> str:
     return "http"
 
 
-def _shopify_listed(rt: Runtime, url: str, st: Online) -> str:
+def _shopify_listed(rt: Runtime, url: str, st: Online, own_hosts: tuple[str, ...] = ()) -> str:
     """The store's `products.json` pages (the structured route), read through the fetcher until they list the product's handle
     (`url_handle`, the URL's last path segment without its query, SCR-047) or end; once per store per run. Returns what they say
-    about the product. A block raises (the host stops); a page that could not be read (refused, no response, an error status, a
-    JavaScript-only shell, a request that failed otherwise, a body that is not a products.json page) leaves the product page to
-    say."""
+    about the product. A block raises (the host that served it stops); a page that could not be read (refused, a redirect the
+    checks refuse or cannot follow, no response, an error status, a JavaScript-only shell, a request that failed otherwise, a
+    body that is not a products.json page, or one a redirect found on a host that does not speak for the publisher: `own_hosts`,
+    the adapter's hosts and file hosts, SCR-049) leaves the product page to say."""
     parts = urlsplit(url)
     base = f"{parts.scheme}://{parts.netloc}/"
     handle = url_handle(url) or ""
@@ -686,16 +738,20 @@ def _shopify_listed(rt: Runtime, url: str, st: Online) -> str:
             break
         except (Blocked, HostBlocked):
             raise
-        except (AccessDenied, RobotsDisallowed, NetworkError, PacingError) as e:
+        except (AccessDenied, RobotsDisallowed, RedirectError, NetworkError, PacingError) as e:  # every request it made is in the fetcher's log
             sr.unavailable = describe(e)
             break
-        except Exception as e:  # the request failed otherwise (a redirect loop): logged, and the product page is asked for next
+        except Exception as e:  # the request failed otherwise: logged, and the product page is asked for next
             sr.unavailable = _request_failed(rt, page_url, mark, e)
             break
         if res.capture is not None:
             st.captures_saved += 1
         if res.status >= 400 or not res.content:
             sr.unavailable = f"HTTP {res.status}"
+            break
+        foreign = res.refusal(own_hosts)
+        if foreign:  # another publisher's catalogue says nothing of this one's products
+            sr.unavailable = foreign
             break
         try:
             products = shopify_products(res.content, base)
@@ -718,12 +774,16 @@ def _shopify_listed(rt: Runtime, url: str, st: Online) -> str:
 
 def reread(rt: Runtime, a: SourceAdapter, url: str, stored: Capture | None, st: Online) -> Reread:
     """The source read again on its own route (`route_of`), once per URL per run, through the register, robots and pacing; the
-    body saved as every fetch saves it. The stored capture's ETag and Last-Modified make the GET conditional. A 404 or 410 is gone
-    (the browser route gives no status to tell); a 403, CAPTCHA or challenge stops the host for the rest of the run (never
-    retried, never routed around); a JavaScript shell needs the browser route and stops nothing; a refusal, a missing response
-    (the browser's own failures included, `_browser_failed`), a request that failed otherwise (a redirect loop, logged by
-    `_request_failed`), another error status or an adapter not built leaves the source not read again. Once no browser session
-    could be started, no page of the browser route is tried again in the run. Nothing a source answers stops the run."""
+    body saved as every fetch saves it. Every redirect of an HTTP request and every navigation of a browser page passes the same
+    checks before it is requested (SCR-049: `HttpFetcher.fetch`, `jobs.browser_fetch`). The stored capture's ETag and
+    Last-Modified make the GET conditional. A 404 or 410 is gone (the browser route gives no status to tell); a 403, CAPTCHA or
+    challenge stops the host that served it for the rest of the run (never retried, never routed around); a JavaScript shell
+    needs the browser route and stops nothing; a refusal (of the URL or of a redirect or navigation from it), a redirect that
+    cannot be followed through the checks, a body a redirect found on a host that does not speak for the adapter's publisher
+    (kept as it came, never compared), a missing response (the browser's own failures included, `_browser_failed`), a request
+    that failed otherwise (logged by `_request_failed`), another error status or an adapter not built leaves the source not
+    read again. Once no browser session could be started, no page of the browser route is tried again in the run. Nothing a
+    source answers stops the run."""
     if url in st.rereads:
         return st.rereads[url]
     host = host_of(url)
@@ -741,12 +801,11 @@ def reread(rt: Runtime, a: SourceAdapter, url: str, stored: Capture | None, st: 
 
 
 def _reread_once(rt: Runtime, a: SourceAdapter, url: str, stored: Capture | None, st: Online, route: str) -> Reread:
-    host = host_of(url)
     notes: list[str] = []
     mark: _Mark | None = None  # set just before the page is asked of the fetcher, after products.json: the requests of this page alone
     try:
         if route == "structured, then http":
-            notes.append(_shopify_listed(rt, url, st))
+            notes.append(_shopify_listed(rt, url, st, _own_hosts(a)))
         if route == "browser":
             res = browser_fetch(rt, url, wait_for=a.wait_for)
         else:
@@ -756,11 +815,12 @@ def _reread_once(rt: Runtime, a: SourceAdapter, url: str, stored: Capture | None
     except EmptyShell as e:
         return Reread("failed", note="; ".join([*notes, f"{e}: this page needs the browser route; the host is not stopped"]), route=route)
     except (Blocked, HostBlocked) as e:
-        st.blocked[host] = str(e)
-        return Reread("blocked", note="; ".join([*notes, f"{describe(e)}: {host} is stopped for the rest of the run; a human decides (docs/ACQUISITION.md)"]), route=route)
-    except (AccessDenied, RobotsDisallowed, NetworkError, PacingError) as e:
+        stopped = _stopped_host(e, url)
+        st.blocked[stopped] = str(e)
+        return Reread("blocked", note="; ".join([*notes, f"{describe(e)}: {stopped} is stopped for the rest of the run; a human decides (docs/ACQUISITION.md)"]), route=route)
+    except (AccessDenied, RobotsDisallowed, RedirectError, NetworkError, PacingError) as e:  # every request made is logged; nothing more to charge
         return Reread("failed", note="; ".join([*notes, describe(e)]), route=route)
-    except Exception as e:  # past every gate's answer: the browser's own failure, or a request that failed otherwise (a redirect loop)
+    except Exception as e:  # past every gate's answer: the browser's own failure, or a request that failed otherwise
         if route == "browser":
             return _browser_failed(rt, url, e, st)
         return Reread("failed", note="; ".join([*notes, _request_failed(rt, url, mark, e) if mark is not None else _first_line(e)]), route=route)
@@ -772,7 +832,19 @@ def _reread_once(rt: Runtime, a: SourceAdapter, url: str, stored: Capture | None
         return Reread("gone", res, "; ".join([*notes, f"HTTP {res.status}"]), route)
     if res.status >= 400 or res.capture is None:
         return Reread("failed", res, "; ".join([*notes, f"HTTP {res.status}"]), route)
+    foreign = res.refusal(_own_hosts(a))
+    if foreign:  # another publisher's host served it: kept as it came, and nothing of it is read as this source (SCR-049)
+        return Reread("failed", res, "; ".join([*notes, foreign]), route)
     return Reread("read", res, "; ".join(notes) or None, route)
+
+
+def _stopped_host(e: BaseException, url: str) -> str:
+    """The host a block stopped: the one that served the block page (`Blocked.url`, where a redirect or the browser ended), else
+    the one the pacer holds blocked (`HostBlocked.host`, a redirect target's included), else the host of the URL asked."""
+    where = e.url if isinstance(e, Blocked) else None
+    if where:
+        return host_of(where)
+    return (e.host if isinstance(e, PacingError) else None) or host_of(url)
 
 
 def _first_line(e: BaseException) -> str:
@@ -784,47 +856,49 @@ def _first_line(e: BaseException) -> str:
 
 @dataclass(frozen=True)
 class _Mark:
-    """Where the run stood before one URL was asked of the fetcher: the requests the pacer had let out to its host, and the length
-    of the fetcher's log."""
+    """Where the run stood before one URL was asked of the fetcher: the requests the pacer had let out to every host, and the
+    length of the fetcher's log."""
 
-    host: str
     requests: int
     logged: int
 
 
-def _let_out(rt: Runtime, host: str) -> int:
-    """The requests the pacer has let out to a host in this run (none before its first)."""
-    st = rt.fetcher.pacer.hosts.get(host)
-    return st.requests if st is not None else 0
+def _let_out(rt: Runtime) -> int:
+    """The requests the pacer has let out in this run, to every host: a fetch's redirects are requests of their own, each on the
+    turn of the host it went to (SCR-049)."""
+    return sum(st.requests for st in rt.fetcher.pacer.hosts.values())
 
 
 def _request_mark(rt: Runtime, url: str) -> _Mark:
-    host = host_of(url)
-    return _Mark(host, _let_out(rt, host), len(rt.fetcher.log))
+    return _Mark(_let_out(rt), len(rt.fetcher.log))
 
 
 def _request_failed(rt: Runtime, url: str, mark: _Mark, e: BaseException) -> str:
-    """A fetch of `url` that raised past every gate's answer (requests' TooManyRedirects on a redirect loop, which `HttpFetcher`
-    neither retries nor logs): the error's first line. Each request the pacer let out for the URL since `mark` has a line in the
-    fetcher's log (its answer, or its retry and its missing response) except the one that raised; that one is logged here as the
-    fetcher logs a request without a response, so the report's `requests` counts it, with no pacer charge and no retry. A fetch
-    that raised before its request went out (the pacer let none out) or after its answer was logged (saving the body failed) adds
-    no line."""
+    """A fetch of `url` that raised past every gate's answer (an error requests raises for a request that is neither answered nor
+    missing a response, which `HttpFetcher` neither retries nor logs): the error's first line. Each request the pacer let out since
+    `mark` (the URL's, its retry's and each redirect's, on whatever host) has a line in the fetcher's log (its answer, or its retry
+    and its missing response) except the one that raised; that one is logged here as the fetcher logs a request without a
+    response, under the URL it went to (the last redirect target logged, else `url`), so the report's `requests` counts it, with
+    no pacer charge and no retry. The robots.txt reads the checks made on the way are logged and never paced, so they are not
+    counted. A fetch that raised before its request went out (the pacer let none out) or after its answer was logged (saving the
+    body failed) adds no line."""
     error = _first_line(e)
-    went_out = _let_out(rt, mark.host) - mark.requests
-    logged = sum(1 for entry in rt.fetcher.log[mark.logged:] if entry.get("url") == url)
-    if went_out > logged:
-        rt.fetcher.log.append({"url": url, "status": None, "action": "request failed", "error": error})
+    paced = [entry for entry in rt.fetcher.log[mark.logged:] if entry.get("checks") is not False]
+    if _let_out(rt) - mark.requests > len(paced):
+        hop = next((entry["redirect"] for entry in reversed(paced) if entry.get("redirect")), url)
+        rt.fetcher.log.append({"url": hop, "status": None, "action": "request failed", "error": error})
     return error
 
 
 def _browser_failed(rt: Runtime, url: str, e: Exception, st: Online) -> Reread:
     """The browser's own failure on a page of the browser route: what `jobs.browser_fetch` raises past the register, robots,
-    pacing and block checks. No session started (`make_browser` found no Chrome it could drive): the browser route is not tried
-    again in this run (`Online.no_browser`, named in the report) and no host is charged with it. A session that gave no page
-    (selenium's WebDriverException on a reset connection, a page-load timeout): a request that got no response, logged and
-    counted by the pacer as the HTTP route counts one, so at `max_network_failures` in a row the host sits out the rest of the
-    run. Never a block: the host is not stopped."""
+    pacing, block and navigation checks (their refusals, and a page whose navigations cannot be held, are the checks' answers:
+    `_reread_once`). No session started (`make_browser` found no Chrome it could drive): the browser route is not tried again in
+    this run (`Online.no_browser`, named in the report) and no host is charged with it. A session that gave no page in an error
+    `browser_fetch` does not read as the driver's (selenium's WebDriverException on a reset connection or a page-load timeout
+    comes back from it as a `NetworkError`, counted there): a request that got no response, logged and counted by the pacer as
+    the HTTP route counts one, so at `max_network_failures` in a row the host sits out the rest of the run. Never a block: the
+    host is not stopped."""
     error = _first_line(e)
     if rt.browser is None:  # `browser_fetch` keeps the session `make_browser` gives; none kept means none started
         st.no_browser = error
@@ -924,7 +998,8 @@ def _check_body(rt: Runtime, g: _Group, todo: list[FieldCheck], cap: Capture, in
         except OSError as e:
             parsed = Reparsed({}, f"the saved capture is not readable: {describe(e)}")
         else:
-            parsed = reparse_capture(rt, g.adapter, index.record(g.adapter, str(g.url), g.comp), cap, content)
+            # the frontier entry read at the capture's URL: the URL asked, which a redirected request's capture is filed under (SCR-049)
+            parsed = reparse_capture(rt, g.adapter, index.record(g.adapter, cap.url, g.comp), cap, content)
         cache[key] = parsed
         if not parsed.one_part:
             cache[body] = parsed
@@ -1010,7 +1085,8 @@ def run_checks(catalogue: str | Path | None = None, source: str | None = None, o
                 route = "through its inputs" if g.calculator_only else route_of(g.adapter, g.url) if g.adapter else None
                 plan[g.url] = {"url": g.url, "source": g.adapter.name if g.adapter else None, "route": route, **({"why": g.no_adapter} if g.no_adapter else {})}
         return Run(head, [], plan=list(plan.values()))
-    finder = CaptureFinder(rt.store, capture_ledger(rt.settings.candidates_dir))
+    finder = CaptureFinder(rt.store)
+    finder.ledger = capture_ledger(rt.settings.candidates_dir, finder.served_urls)  # a redirected record's capture is the one that served its source
     st = Online(max_json_pages=max_json_pages) if online else None
     log_start = len(rt.fetcher.log)
     cache: dict = {}

@@ -191,11 +191,12 @@ class ISDTAdapter(SourceAdapter):
             return None
         return model.upper().replace(" ", "-")
 
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
         """The Hobby group's cards of the home page's menu, each an English product page with its title (model and description),
-        model, product type, category and MPN; the first card of a URL wins. The other groups are not filed (module docstring)."""
+        model, product type, category and MPN; the first card of a URL wins. The other groups are not filed (module docstring).
+        Relative links resolve against `base`, the URL that served the page (the seed when None: the page was not redirected); the seed names the page."""
         seen: dict[str, dict] = {}
-        for card in menu_cards(body, seed):
+        for card in menu_cards(body, base or seed):
             if card.group != HOBBY or card.url in seen or not self.is_product_url(card.url):
                 continue
             seen[card.url] = {"title": card.title, "model": card.model, "product_type": card.product_type,

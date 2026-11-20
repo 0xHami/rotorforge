@@ -20,7 +20,8 @@ class FakeResponse:
 
 
 class FakeSession:
-    """`routes` maps a URL (exact) or a prefix ending in '*' to (status, body, headers); a callable route receives the URL."""
+    """`routes` maps a URL (exact) or a prefix ending in '*' to (status, body, headers); a callable route receives the URL. A route
+    answers what it is given: the fake never follows a redirect itself, whatever `allow_redirects` says."""
 
     def __init__(self, routes: dict[str, Route | Callable[[str], Route]] | None = None, default: Route = (404, b"not found", {"Content-Type": "text/plain"})) -> None:
         self.routes = dict(routes or {})
@@ -31,7 +32,7 @@ class FakeSession:
         body = content.encode() if isinstance(content, str) else content
         self.routes[url] = (status, body, {"Content-Type": content_type, **headers})
 
-    def get(self, url: str, headers=None, timeout=None) -> FakeResponse:
+    def get(self, url: str, headers=None, timeout=None, allow_redirects=True) -> FakeResponse:
         self.calls.append((url, dict(headers or {})))
         route = self.routes.get(url)
         if route is None:

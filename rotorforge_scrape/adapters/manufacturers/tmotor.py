@@ -123,7 +123,9 @@ class TMotorUavAdapter(SourceAdapter):
         """The listing's product name ('MN601-S', 'U8II PRO') is T-Motor's own part family name; the numeric URL names nothing."""
         return uav_title(title) if title and title.strip() else (sku or None)
 
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
+        """Every UAV product of a category listing with its title, MPN and category. `base` is not read: the listing's anchors are
+        matched as full URLs (`UAV_LIST_ANCHOR`), so no link of the page is relative."""
         seen: dict[str, dict] = {}
         for m in UAV_LIST_ANCHOR.finditer(body):
             url, title = urljoin(seed, m.group(1)), uav_title(m.group(2))

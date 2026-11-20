@@ -82,7 +82,7 @@ class ConditionalSession(FakeSession):
     """A FakeSession that answers a conditional GET as a server keeping validators does: 304 with no body when the request's
     If-None-Match is the ETag the route serves; any other request gets the route as it is."""
 
-    def get(self, url, headers=None, timeout=None):
+    def get(self, url, headers=None, timeout=None, allow_redirects=True):
         r = super().get(url, headers, timeout)
         etag = r.headers.get("ETag")
         if etag and (headers or {}).get("If-None-Match") == etag:
@@ -525,7 +525,7 @@ def test_a_page_url_in_the_frontier_or_the_fetch_command_is_read_at_its_markdown
 class NoRequest:
     """A session that fails the test on any request: a reparse reads the capture store and nothing else."""
 
-    def get(self, url, headers=None, timeout=None):
+    def get(self, url, headers=None, timeout=None, allow_redirects=True):
         raise AssertionError(f"a reparse must not request anything; it asked for {url}")
 
 

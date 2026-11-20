@@ -65,7 +65,7 @@ class BetaflightAdapter(SourceAdapter):
                 return t[1]
         return None
 
-    def index_entries(self, body: str, seed: str) -> list[tuple[str, dict]]:
+    def index_entries(self, body: str, seed: str, base: str | None = None) -> list[tuple[str, dict]]:
         """A GitHub listing → one record per target file at its raw URL, named by `target_of`.
 
         A contents listing (a JSON array) files each file entry at its `download_url`: a `<MFR>-<BOARD>.config` by its name, a `config.h`
@@ -74,7 +74,8 @@ class BetaflightAdapter(SourceAdapter):
         with owner, repository and branch from the trees URL in `seed`; a tree listing read for a seed that is not a trees URL files nothing.
         Anything else is left out: a directory (a manufacturer or board folder, any tree entry), another file (a stray `.txt`, a file
         without extension, a README, a board folder's config.c, config.mk or linker script), a header outside that layout, an API error
-        object. Assumes the trees seed names a branch, which raw URLs take (a tree id would not serve), and that a listing GitHub marks
+        object. `base` is not read: every URL a listing gives is absolute, and the raw URLs come from the seed. Assumes the trees seed
+        names a branch, which raw URLs take (a tree id would not serve), and that a listing GitHub marks
         `truncated` lists only part of the tree, so it files the headers it holds."""
         try:
             data = json.loads(body)

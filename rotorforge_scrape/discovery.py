@@ -11,7 +11,7 @@ from html import unescape
 from urllib.parse import urldefrag, urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
-from .browser import BrowserSession
+from .browser import BrowserSession, FakeBrowser, Gate
 from .frontier import Frontier
 
 SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
@@ -117,16 +117,24 @@ def links(html: str, base: str) -> list[str]:
     return list(dict.fromkeys(urldefrag(urljoin(root, h)).url for h in hrefs if h and not h.startswith("#")))
 
 
-def paginate(seed: str, browser: BrowserSession, is_product_url: Callable[[str], bool], next_page: Callable[[str, str, int], str | None], max_pages: int = 50) -> list[str]:
+def paginate(seed: str, browser: BrowserSession, is_product_url: Callable[[str], bool], next_page: Callable[[str, str, int], str | None], max_pages: int = 50,
+             gate: Gate | None = None) -> list[str]:
     """Category pagination through the browser (SCR-011): `next_page(html, current_url, page_index) -> next url or None` is the adapter's
-    pager rule; stops at the last page, on a repeated URL, or at `max_pages`."""
+    pager rule; stops at the last page, on a repeated URL, or at `max_pages`. `gate(url)`, the fetcher's checks (register, robots or
+    the row's override, pacing; `HttpFetcher.gate`), runs before each page is requested and goes to the browser for every navigation
+    after it (SCR-049); a refusal propagates. A session that reaches the network is driven only with a gate: without one, only a
+    FakeBrowser of saved pages."""
+    if gate is None and not isinstance(browser, FakeBrowser):
+        raise ValueError(f"paginate drives {getattr(browser, 'name', type(browser).__name__)} only through the fetcher's checks: pass gate=")
     found: list[str] = []
     seen_pages: set[str] = set()
     url: str | None = seed
     i = 0
     while url and url not in seen_pages and i < max_pages:
         seen_pages.add(url)
-        page = browser.get(url)
+        if gate is not None:
+            gate(url)
+        page = browser.get(url, gate=gate)
         for u in links(page.html, page.final_url):
             if is_product_url(u) and u not in found:
                 found.append(u)

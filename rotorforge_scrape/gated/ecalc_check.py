@@ -203,15 +203,11 @@ def cmd_run(a) -> int:
     return 0
 
 
-def _uc_factory(a) -> Callable[[], ecalc.UCXcopterPage]:
-    from ..browser import UCSession
-
-    settings = ScrapeSettings.from_env()
-
-    def factory() -> ecalc.UCXcopterPage:
-        return ecalc.UCXcopterPage(UCSession(settings, headed=False))
-
-    return factory
+def _uc_factory(a, fetcher=None) -> Callable[[], ecalc.UCCalculatorPage]:
+    """The calculator check's page maker: `ecalc.uc_page_factory` with `UCXcopterPage`, headless, so the session's every page and
+    navigation passes the acquisition fetcher's checks (`fetcher`, by default the runtime's: the ecalc.ch register row, robots.txt,
+    the pacer; SCR-049) and Chrome is closed when its guard cannot be set up."""
+    return ecalc.uc_page_factory(ScrapeSettings.from_env(), fetcher=fetcher, page_class=ecalc.UCXcopterPage)
 
 
 def cmd_report(a) -> int:
