@@ -41,7 +41,7 @@ SYNONYMS: dict[str, list[str]] = {
     "c_rating_burst": ["burst discharge", "burst rate", "max burst discharge", "peak discharge", "burst (c)"],
     "connector": ["connector", "plug", "discharge plug", "discharge connector", "connector type", "main connector", "output connector"],
     "dims": ["size", "dimensions", "dimension", "size (mm)", "dimensions (mm)", "size(mm)"],
-    "wheelbase_mm": ["wheelbase", "wheel base", "motor to motor", "wheelbase (mm)", "wheelbase(mm)"],
+    "wheelbase_mm": ["wheelbase", "wheel base", "motor to motor", "wheelbase (mm)", "wheelbase(mm)", "frame wheelbase"],
     "max_prop_in": ["max prop", "max propeller", "prop size", "max prop size", "propeller size", "supports prop"],
     "cont_current_a": ["continuous current", "constant current", "cont. current", "continuous current (a)", "current rating", "rated current"],
     "burst_current_a": ["burst current", "peak current", "burst", "burst current (10s)", "burst (10s)"],
@@ -98,6 +98,15 @@ AMBIGUOUS: dict[str, dict[str, str | None]] = {  # (synonym -> field) by categor
     "input voltage": {"charger": None},
     # a motor's supported cell range under the two spellings Happymodel's motor posts print, 'No.of Cells(Lipo)' and 'No. of Cells(Lipo)' (2026-11-07)
     "no.of cells": {"motor": "cells"}, "no. of cells": {"motor": "cells"},
+    # an ESC's current keys as its maker prints them, the ESC's own ratings, never a motor's: T-Motor's ALPHA and THUNDER and Happymodel's
+    # BS415 'Con. Current', iFlight's 'Max. Continuous Current' and 'Max. Burst Current', KDE's 'Maximum Continuous Current*' and 'Maximum
+    # Peak Current' (2026-11-07); on a motor the continuous keys stay its rated maximum, and each key's window still names its field
+    "con. current": {"esc": "cont_current_a"}, "con.current": {"esc": "cont_current_a"},
+    "max. continuous current": {"motor": "max_current_a", "esc": "cont_current_a"},
+    "max continuous current": {"motor": "max_current_a", "esc": "cont_current_a"},
+    "maximum continuous current": {"motor": "max_current_a", "esc": "cont_current_a"},
+    "max. burst current": {"esc": "burst_current_a"}, "max burst current": {"esc": "burst_current_a"},
+    "maximum burst current": {"esc": "burst_current_a"}, "maximum peak current": {"esc": "burst_current_a"},
 }
 
 
@@ -111,6 +120,8 @@ CATEGORY_SYNONYMS: dict[str, dict[str, str]] = {
     "battery": {"chemistry": "chemistry", "battery chemistry": "chemistry", "cell chemistry": "chemistry", "battery type": "chemistry",
                 "configuration": "cells"},
     "frame": {"material": "material"},
+    # an ESC page's own weight key (KDE's 'ESC Weight: 54 g (84 g with Wires/Bullets)'); on a stack page it weighs one of the two boards
+    "esc": {"esc weight": "mass_g"},
 }
 CATEGORY_FIELDS = {"propeller": {"mass_g": "mass_g_each", "shaft_mm": "bore_mm"}}  # a shared field read on one part: a propeller's weight is one propeller's
 _NOT_THIS_ON = {"bore_mm": ("length",), "pitch_in": ("angle",)}  # "Shaft Length" on a propeller page is not its bore
@@ -1532,7 +1543,8 @@ def kv_variants(raw: dict[str, str]) -> list[tuple[str | None, dict[str, str]]]:
     return [(label, {**split.shared, **own}) for label, own in zip(split.labels, split.own)]
 
 
-_NUMERIC = ("kv", "shaft_mm", "wheelbase_mm", "uarts", "motor_outputs")
+_NUMERIC = ("kv", "shaft_mm", "uarts", "motor_outputs")
+_MM_PER = {"": 1.0, "mm": 1.0, "cm": 10.0}  # a length in millimetres, printed bare or in mm or cm (a frame's wheelbase)
 _MOTOR_SPLIT = re.compile(r"(?<![\d.])(\d+)\s*(?:x\s*)?motors?\b", re.I)  # the outputs a split names for motors: '(8 motor, 1 LED)'
 # a total that counts an output for no motor inside it: 'PWM Outputs: 13 channels, including a dedicated "LED" pad.' (TBS's LUCID H7)
 _COUNTS_OTHER_OUTPUT = re.compile(r"\b(?:including|incl\.|of\s+which|among\s+them)\b[^.;]*\b(?:LED|servos?|buzzer)\b"
@@ -1581,10 +1593,16 @@ def _read_field(f: str, key: str, v: str, category: str | None, fields: dict) ->
     """Type one value as printed into `fields`, a figure the value prints bare in the unit its key prints (`key_unit`); False when the
     value yields nothing as printed (it stays raw), None when `f` is not a field read here (`normalise_record` reads the rest)."""
     unit = key_unit(key)
+    if f == "wheelbase_mm":
+        mm = one_quantity(v, _MM_PER, unit)
+        if mm is None:
+            return False  # one wheelbase per configuration ('236mm (DeadCat-default) / 239mm (True X-switchable)'), a range, alternatives, inches: raw
+        fields[f] = mm
+        return True
     if f in _NUMERIC:
         if f == "kv" and (len(kv_figures(v)) > 1 or len(_kv_list(v)[0]) > 1):
             return False  # 'KV: 900KV or 1050KV' names several KVs and no one KV: it stays raw (`split_kv_variants` tells a motor page's apart)
-        if f in ("shaft_mm", "wheelbase_mm") and _OR_FIGURES.search(v):
+        if f == "shaft_mm" and _OR_FIGURES.search(v):
             return False  # 'Shaft Diameter: 0.8mm or 1mm' offers two shafts and states no one: it stays raw
         out_shaft = _OUT_SHAFT.search(v) if f == "shaft_mm" else None
         if out_shaft:  # 'Shaft Diameter: IN:6 OUT:4' (T-Motor): the propeller sits on the output shaft
@@ -2053,6 +2071,121 @@ def _derive_battery(out: Derived, fields: dict, name: str | None) -> None:
             out.add({"chemistry": chem}, Derivation.STATED, f"chemistry {chem} as named in the manufacturer's title '{name}'")
 
 
+# the count an ESC's current line prints beside its per-channel figure, after it ('60A * 4' on SpeedyBee's boards, '100A x4 ch' on
+# Lumenier's, '60A x 4, 300 seconds' on TBS's, '15A*4' on Happymodel's) or before it ('4x 60A', '4×60A'), the figure in amps
+_COUNT_AFTER_AMPS = re.compile(r"(?<![\d.])(?<!\d,)\d+(?:[.,]\d+)?\s*A(?:mps?)?\s*[x×*]\s*(\d+)(?![\d.]|,\d)", re.I)
+_COUNT_BEFORE_AMPS = re.compile(r"(?<![\d.])(?<!\d,)(\d+)\s*[x×*]\s*\d+(?:[.,]\d+)?\s*A(?:mps?)?\b", re.I)
+_ESC_CURRENT_KEYS = ("cont_current_a", "burst_current_a", "max_current_a")
+
+
+def esc_channel_counts(key: str, value: str) -> list[int]:
+    """The channel counts an ESC current line prints beside its per-channel figure: 'Continuous Current: 60A * 4' gives [4], 'Peak
+    Current: 120A x4 ch' [4], 'Rated current: 60A x 4, 300 seconds' [4] (whatever window the line rates its figure over); [] for a line
+    whose key names no current of the ESC ('Motor Output Wires: 3 × 18AWG × 100mm') and for a line that prints no count ('55A (per
+    channel) / 220A (4-in-1)': a product word counts nothing here)."""
+    if _canonical(key, "esc") not in _ESC_CURRENT_KEYS:
+        return []
+    found = [int(m.group(1)) for rx in (_COUNT_AFTER_AMPS, _COUNT_BEFORE_AMPS) for m in rx.finditer(value)]
+    return [n for n in found if n > 0]
+
+
+# the board count an ESC's own name gives (DECISIONS.md section 6): 'N-in-1' in any spelling ('4-in-1', '4in1', '4 in 1') is N
+# channels, a 'Single ESC' one; the words the maker names the product by, read only when no current line prints a count
+_N_IN_ONE = re.compile(r"(?<![\d.])(\d+)\s*-?\s*in\s*-?\s*(?:1|one)\b", re.I)
+_SINGLE_ESC = re.compile(r"\bsingle(?:[\s-]+channel)?[\s-]+(?:[\w.]+[\s-]+){0,3}?escs?\b", re.I)
+
+
+def esc_name_count(name: str | None) -> int | None:
+    """The channel count an ESC's name states in words: 'TBS Lucid 6S 4in1 ESC' gives 4, 'BLITZ E80 Single ESC' 1; None for a name
+    that states none or two that disagree ('4-in-1 and 2-in-1 ESC')."""
+    counts = {int(m.group(1)) for m in _N_IN_ONE.finditer(name or "")} | ({1} if _SINGLE_ESC.search(name or "") else set())
+    return counts.pop() if len(counts) == 1 else None
+
+
+def _derive_esc_channels(out: Derived, fields: dict, unmapped: dict[str, str], name: str | None,
+                         typed_from: Mapping[str, str] | None) -> None:
+    """An ESC's channel count, stated: as its current lines print it beside the per-channel figure (`esc_channel_counts`), with the
+    lines it was read from in the note, one count every line that prints one agrees on; else as the maker's name states it
+    (`esc_name_count`: '4-in-1' is 4, 'Single ESC' 1, DECISIONS.md section 6), the name quoted. Lines that print different counts, or a
+    printed count the name contradicts, file none, named in a note. A typed count stands."""
+    if "channels" in fields:
+        return
+    lines = dict(typed_from) if typed_from is not None else dict(unmapped)
+    said = [(k, v, c) for k, v in lines.items() for c in esc_channel_counts(k, v)]
+    counts = sorted({c for _, _, c in said})
+    named = esc_name_count(name)
+    quoted = " and ".join(dict.fromkeys(f"'{k.strip().rstrip(':')}: {v}'" for k, v, _ in said))
+    if len(counts) > 1:
+        out.left_out["channels"] = f"channels left out: the current lines print different counts ({', '.join(map(str, counts))}): {quoted}"
+        return
+    if counts and named is not None and named != counts[0]:
+        out.left_out["channels"] = f"channels left out: {quoted} prints {counts[0]}, the name '{name}' states {named}"
+        return
+    if counts:
+        out.add({"channels": counts[0]}, Derivation.STATED, f"channels {counts[0]} as printed in {quoted}, the count beside the per-channel current")
+    elif named is not None:
+        out.add({"channels": named}, Derivation.STATED, f"channels {named} as named in the manufacturer's title '{name}'")
+
+
+# a frame's arm count as its page prints it ('4x Arms', '4 pcs arms', 'Arm x 4', 'Arms: 4') or as its name states it in words
+# (DECISIONS.md section 6): a quad or quadcopter frame has 4 arms, a hexa or hexacopter 6; an X8, octo or coaxial frame is neither
+_ARMS_BEFORE = re.compile(r"(?<![\d.])(\d+)\s*(?:x|×|pcs|pieces)\s*arms?\b", re.I)
+_ARMS_AFTER = re.compile(r"\barms?\s*[x×*]\s*(\d+)(?![\d.])", re.I)
+_ARMS_KEY = re.compile(r"^\s*(?:number\s+of\s+)?arms?(?:\s+(?:count|quantity|qty|number))?\s*:?\s*$", re.I)
+_ARMS_BARE = re.compile(r"^\s*(\d+)\s*(?:pcs|pieces)?\s*$", re.I)
+_QUAD_WORD = re.compile(r"\b(?:quad(?:copter|rotor)?|4[\s-]?axis)\b", re.I)
+_HEXA_WORD = re.compile(r"\b(?:hexa(?:copter|rotor)?|6[\s-]?axis)\b", re.I)
+_NOT_QUAD_OR_HEXA = re.compile(r"\b(?:x8|octo\w*|coax\w*)\b", re.I)
+
+
+def frame_arm_counts(key: str, value: str) -> list[int]:
+    """The arm counts one frame line prints: 'Package: 4x Arms, 1x top plate' gives [4], 'Arm x 4' [4], 'Arms: 4' [4]; [] for a line
+    that counts no arms ('Arm thickness: 5mm')."""
+    text = f"{key} {value}"
+    found = [int(m.group(1)) for rx in (_ARMS_BEFORE, _ARMS_AFTER) for m in rx.finditer(text)]
+    if _ARMS_KEY.match(key) and (bare := _ARMS_BARE.match(value)):
+        found.append(int(bare.group(1)))
+    return [n for n in found if n > 0]
+
+
+def frame_name_arms(name: str | None) -> int | None:
+    """The arms a frame's name states in words: 'Tarot T810 hexacopter frame' gives 6, 'GEPRC quad frame' 4; None for a name that
+    names none, names both, or names an X8, octo or coaxial frame (no quad or hexa)."""
+    words = name or ""
+    if _NOT_QUAD_OR_HEXA.search(words):
+        return None
+    counts = ({4} if _QUAD_WORD.search(words) else set()) | ({6} if _HEXA_WORD.search(words) else set())
+    return counts.pop() if len(counts) == 1 else None
+
+
+def _derive_frame_arms(out: Derived, fields: dict, unmapped: dict[str, str], name: str | None,
+                       typed_from: Mapping[str, str] | None) -> None:
+    """A frame's arm count, stated: as its lines print it (`frame_arm_counts`), one count every line that prints one agrees on, with
+    the lines in the note; else as the maker's name states it (`frame_name_arms`: quad 4, hexa 6, DECISIONS.md section 6), the name
+    quoted. Lines that disagree, a printed count the name contradicts, or an X8, octo or coaxial name file none, named in a note. A
+    typed count stands."""
+    if "arms" in fields:
+        return
+    lines = dict(typed_from) if typed_from is not None else dict(unmapped)
+    said = [(k, v, c) for k, v in lines.items() for c in frame_arm_counts(k, v)]
+    counts = sorted({c for _, _, c in said})
+    named = frame_name_arms(name)
+    quoted = " and ".join(dict.fromkeys(f"'{k.strip().rstrip(':')}: {v}'" for k, v, _ in said))
+    if _NOT_QUAD_OR_HEXA.search(name or ""):
+        out.left_out["arms"] = f"arms left out: the name '{name}' names an X8, octo or coaxial frame, no quad or hexa"
+        return
+    if len(counts) > 1:
+        out.left_out["arms"] = f"arms left out: the lines print different counts ({', '.join(map(str, counts))}): {quoted}"
+        return
+    if counts and named is not None and named != counts[0]:
+        out.left_out["arms"] = f"arms left out: {quoted} prints {counts[0]}, the name '{name}' states {named}"
+        return
+    if counts:
+        out.add({"arms": counts[0]}, Derivation.STATED, f"arms {counts[0]} as printed in {quoted}")
+    elif named is not None:
+        out.add({"arms": named}, Derivation.STATED, f"arms {named} as named in the manufacturer's title '{name}'")
+
+
 def derive_fields(category: str, fields: dict, unmapped: dict[str, str], name: str | None,
                   typed_from: Mapping[str, str] | None = None) -> Derived:
     """The fields a record's typed values do not state but its raw pairs or the manufacturer's title (`name`) do, each filed with how it
@@ -2071,7 +2204,9 @@ def derive_fields(category: str, fields: dict, unmapped: dict[str, str], name: s
     (computed), never from a blade's weight (`component_weight`); its pack count from the title ('(2CW+2CCW)' is 4, the counts added:
     computed; '(2CCW)', '1CW or 1CCW' and '4PCS' are stated), unless a raw line gives a figure for one blade ('Weight(Single Blade):
     27.5g' beside T-Motor's 'FA15.2*5 Prop-2PCS/PAIR'): then the title's pieces may be blades and no pack count is read. A battery: its
-    chemistry as named in the title (stated). Any part: a note on its weight lines (`_derive_mass_notes`): the line its mass was read
+    chemistry as named in the title (stated). An ESC: its channel count as its current lines print it beside the per-channel figure
+    ('Continuous Current: 60A * 4', stated; `_derive_esc_channels`), else as its name states it ('4-in-1' is 4, 'Single ESC' 1). A frame: its
+    arm count as its lines print it ('4x Arms'), else as its name states it (quad 4, hexa 6; `_derive_frame_arms`). Any part: a note on its weight lines (`_derive_mass_notes`): the line its mass was read
     from and the lines that stay raw beside it ('Weight Excluding Cables: 97g' beside 'Weight Including Cables: 128g'), or why no mass
     is filed (statements that disagree, a weight without the cables only). Nothing else is worked out: a voltage gives no cell count on
     any part (`cells_range`)."""
@@ -2080,6 +2215,10 @@ def derive_fields(category: str, fields: dict, unmapped: dict[str, str], name: s
         _derive_propeller(out, fields, unmapped, name, typed_from)
     elif category == "battery":
         _derive_battery(out, fields, name)
+    elif category == "esc":
+        _derive_esc_channels(out, fields, unmapped, name, typed_from)
+    elif category == "frame":
+        _derive_frame_arms(out, fields, unmapped, name, typed_from)
     _derive_mass_notes(out, category, fields, typed_from)
     _derive_line_notes(out, category, fields, typed_from)
     return out

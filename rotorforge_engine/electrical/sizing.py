@@ -296,15 +296,20 @@ def uart_check(uarts_available: int | None, uarts_needed: int, what: list[str]) 
                            f"{uarts_available - uarts_needed} spare" if ok else "not enough serial ports")
 
 
-def motor_outputs_check(outputs_fc: int | None, esc_channels_total: int, rotors: int) -> list[ElectricalCheck]:
+def motor_outputs_check(outputs_fc: int | None, esc_channels_total: int | None, rotors: int) -> list[ElectricalCheck]:
+    """The flight controller's motor outputs and the ESC channels against the rotors; a count the catalogue does not hold (None) gives a
+    check that cannot verify (the caller's UNVERIFIED), never a pass on an assumed count."""
     out = []
     if outputs_fc is None:
         out.append(ElectricalCheck("Flight controller motor outputs", True, f"{rotors} rotors", "output count not in catalogue", "cannot verify"))
     else:
         out.append(ElectricalCheck("Flight controller motor outputs", outputs_fc >= rotors, f"{rotors} rotors", f"{outputs_fc} motor outputs",
                                    "" if outputs_fc >= rotors else "the board cannot drive this many motors"))
-    out.append(ElectricalCheck("ESC channels", esc_channels_total >= rotors, f"{rotors} rotors", f"{esc_channels_total} ESC channels",
-                               "" if esc_channels_total >= rotors else "a 4-in-1 drives four motors; use one ESC per arm or a 6-channel board"))
+    if esc_channels_total is None:
+        out.append(ElectricalCheck("ESC channels", True, f"{rotors} rotors", "ESC channel count not in catalogue", "cannot verify"))
+    else:
+        out.append(ElectricalCheck("ESC channels", esc_channels_total >= rotors, f"{rotors} rotors", f"{esc_channels_total} ESC channels",
+                                   "" if esc_channels_total >= rotors else "a 4-in-1 drives four motors; use one ESC per arm or a 6-channel board"))
     return out
 
 

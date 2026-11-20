@@ -218,9 +218,11 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
                       "motor's rated current proves it"))
 
     # 8 motor outputs and ESC channels vs rotors
+    # a count the catalogue does not hold (an output count, a stack ESC's channel count) is UNVERIFIED, never a pass on an assumed one
     for c in motor_outputs_check(fc.motor_outputs if fc else None, sel.esc_channels_total, sel.rotors):
-        out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if c.ok else (ProofState.UNVERIFIED if "cannot" in c.margin else ProofState.FAIL),
-                      "Enough outputs" if c.ok else ("Cannot verify" if "cannot" in c.margin else "Not enough"), c.margin or None))
+        unknown = "cannot" in c.margin
+        out.append(_p(c.name, c.requirement, c.chosen, ProofState.UNVERIFIED if unknown else (ProofState.OK if c.ok else ProofState.FAIL),
+                      "Cannot verify" if unknown else ("Enough outputs" if c.ok else "Not enough"), c.margin or None))
 
     # 9 pack discharge and connector: continuous against hover, burst against the thrust the mission demands
     hs = hover_state(asm.aircraft, rho)

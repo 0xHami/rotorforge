@@ -150,17 +150,27 @@ class Selection:
         return self.stack.fc if self.stack else self.fc  # type: ignore[return-value]
 
     @property
-    def esc_channels_total(self) -> int:
+    def esc_channels_total(self) -> int | None:
+        """The motor channels the selection's ESCs give: one per rotor on a powertrain, the stack's ESC's count, a standalone ESC's
+        count times its units, 0 without an ESC; None when the ESC states no channel count, so the channel proof is UNVERIFIED and
+        never passes on an assumed one (CLAUDE.md section 2, rule 5)."""
         if self.powertrain:
             return self.rotors
         if self.stack:
             return self.stack.esc.channels
-        return self.esc.channels * self.esc_units if self.esc else 0
+        if self.esc is None:
+            return 0
+        return None if self.esc.channels is None else self.esc.channels * self.esc_units
 
     @property
     def esc_units(self) -> int:
+        """Standalone ESC boards the rotors take: the rotors over the board's stated channels, rounded up; 0 on a powertrain or a
+        stack. Assumes the ESC states its channel count (the search plans no ESC without one); raises ValueError otherwise, since the
+        board count is then unknown and no count is assumed."""
         if self.powertrain or self.stack or self.esc is None:
             return 0
+        if self.esc.channels is None:
+            raise ValueError(f"ESC {self.esc.id} states no channel count: the boards {self.rotors} rotors take are unknown")
         return int(np.ceil(self.rotors / max(self.esc.channels, 1)))
 
 

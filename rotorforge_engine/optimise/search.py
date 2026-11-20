@@ -422,10 +422,15 @@ def _cells_range(motor: Motor, req: RequirementSet) -> list[int]:
 def _escs_for(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int, motor: Motor, prop: Propeller, v_nom: float, cells: int) -> list[tuple[ESC | None, Stack | None]]:
     """Standalone ESC (one per arm, or a multi-channel board: 4-in-1 for a quad, dual-channel units for any layout, ENG-064)
     or a stack (FC+ESC) that the cell count and the layout allow. Returns options as (esc, stack); the current each must carry is
-    the battery's (`_esc_need_a`), applied per battery."""
+    the battery's (`_esc_need_a`), applied per battery. A standalone ESC that states no channel count is never planned (the boards
+    the rotors take are unknown); a sourced one always states it (REQUIRED_FIELDS)."""
     opts: list[tuple[ESC | None, Stack | None]] = []
     for e in cat.of(Category.ESC):
+        if not isinstance(e, ESC):
+            continue
         if (e.cells_min and cells < e.cells_min) or (e.cells_max and cells > e.cells_max):
+            continue
+        if e.channels is None:
             continue
         if e.channels == 4 and rotors != 4:
             continue  # a 4-in-1 cannot drive a hexa

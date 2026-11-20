@@ -793,11 +793,15 @@ def test_vtx_page_gives_mass_and_never_prints_its_video_system():
     assert "system" not in rec.fields and is_held(rec) is None
 
 
-def test_motor_page_gives_mass_cells_and_shaft_and_prints_kv_only_in_the_model_line():
+def test_motor_page_gives_mass_cells_and_shaft_and_its_kv_from_the_model_line():
+    """The KV is printed only in the model line ('Mode: EX1103 KV11000') and measured (11005) in the bench table: the model line's KV,
+    the one KV the title names, is read with the line in its note (`model_line_fields`); the measured figure is not the rated KV."""
     rec = parse(EX1103)
-    assert rec.fields == {"mass_g": 3.8, "cells_min": 1, "cells_max": 2, "shaft_mm": 1.5}  # 'Weight(g):3.8g', 'No.of Cells(Lipo):1-2S', 'Shaft Diameter:Φ1.5mm'
-    assert rec.unmapped["Mode"] == "EX1103 KV11000"  # the KV is printed in the model line, and measured (11005) in the bench table
-    assert "kv" not in rec.fields, "the engine now reads this page's KV: update the Happymodel note and this test"
+    assert rec.fields == {"mass_g": 3.8, "cells_min": 1, "cells_max": 2, "shaft_mm": 1.5, "kv": 11000.0}  # 'Weight(g):3.8g', 'No.of Cells(Lipo):1-2S', 'Shaft Diameter:Φ1.5mm'
+    assert rec.unmapped["Mode"] == "EX1103 KV11000"  # the line also names the model: it stays raw beside the field
+    assert rec.field_note["kv"] == ("kv 11000 as printed in the model line 'Mode: EX1103 KV11000', the one KV the title "
+                                    "'Happymodel EX1103 KV11000 brushless motor for Mobula8/Bassline' names")
+    assert "motor's KV and cells from its model line" in A.note
     page = fixture_text(FX, "product_ex1103-kv11000_excerpt.html")
     assert "Happymodel EX1103 KV11000 Brushless motor Bench data" in page and "<td rowspan=\"9\" width=\"68\">11005</td>" in page
     assert is_held(rec) is None and rec.mpn == "EX1103 11000KV"
@@ -882,7 +886,7 @@ def test_a_stack_files_the_receiver_its_post_describes_with_provenance_field_by_
 def test_required_fields_read_and_not_printed_per_category():
     """The evidence table: what each saved page gives against REQUIRED_FIELDS, and why the rest is absent."""
     expected = {EP1_DUAL: ({"mass_g"}, {"protocol", "band_mhz"}), OVX306: ({"mass_g"}, {"system"}),
-                EX1103: ({"mass_g", "cells_min", "cells_max"}, {"kv"}), PANCAKE: ({"mass_g"}, set())}
+                EX1103: ({"mass_g", "cells_min", "cells_max", "kv"}, set()), PANCAKE: ({"mass_g"}, set())}
     for url, (read, absent) in expected.items():
         rec = parse(url)
         required = set(REQUIRED_FIELDS[Category(rec.category)])

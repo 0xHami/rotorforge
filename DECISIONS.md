@@ -141,6 +141,12 @@ The rules the system is built to. Decided with the owner; change a decision here
   outputs the page names for motors (its '8 motor outputs' beside '9x PWM outputs (8 motor, 1 LED)'), never
   an LED or servo output beside them; a total the page does not split is read as stated; two different
   totals with no split between them file none, with both statements kept.
+- A count the maker states in words is a stated figure, read only when the page prints no number for it:
+  an ESC named 'N-in-1' (any spelling) has N channels and a 'Single ESC' one; a frame its maker calls a
+  quad or quadcopter has 4 arms, a hexa or hexacopter 6; an X8, octo or coaxial frame is neither. A
+  printed count wins; a printed count the name contradicts files none. The field quotes the words.
+- A maker's page of another maker's part is a reseller copy (a CNHL page of a Hobbywing ESC), and a
+  firmware project is no board's maker: either part is held at promote with the reason.
 - Extraction is automated from any format (HTML, PDF, image, `.dat`, calculator UI). Every field
   records source, derivation and date; every source carries a licence flag (`private_use` /
   `commercial_ok`) so a public Rotorforge can exclude what it must.

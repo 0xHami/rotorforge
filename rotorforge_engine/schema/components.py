@@ -264,7 +264,9 @@ class BECOutput(BaseModel):
 
 class ESC(ComponentBase):
     category: Literal[Category.ESC] = Category.ESC
-    channels: int = 1
+    channels: int | None = Field(None, description="The motors the ESC drives, as its page counts them ('Continuous Current: 60A * 4' on a 4-in-1 "
+                                                    "board); None when the page states no count, never assumed. REQUIRED_FIELDS asks it, so an ESC "
+                                                    "without a stated count is held, and a stack's ESC without one makes the channel proof UNVERIFIED.")
     cont_current_a: float  # per channel
     burst_current_a: float | None = None
     cells_min: int | None = None

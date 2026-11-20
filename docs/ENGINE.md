@@ -242,7 +242,7 @@ A build stored without these figures is read with the ones its stored selection 
   in the motor's range, up to a maximum the page states alone (the smallest size then UNVERIFIED, 'Propeller size to
   motor, smallest', never FAIL), or in a table; prop to frame max and tip clearance; FC mount to frame; cells to motor,
   ESC and FC; the rating current to ESC headroom; the full-throttle thrust (UNVERIFIED where nothing bounds the figure's
-  current); motor outputs and ESC channels ≥ rotors; pack discharge, the pack's full-throttle current against its burst
+  current); motor outputs and ESC channels ≥ rotors (a count the catalogue does not hold, an output count or a stack ESC's channels, is UNVERIFIED, never a pass; the search plans no standalone ESC that states no channel count); pack discharge, the pack's full-throttle current against its burst
   (WARN) and connector; hover current to the motor's derived thermal fraction; control system to firmware; camera to
   VTX, antenna to VTX, VTX to pack, camera to fibre kit input, fibre kit to FC, fibre length to mission,
   release rating to cargo, cameras to compute CSI ports; regulated rails; UART budget (a GPS counts by its interface; a part on the board, or a GPS whose interface or CAN port is unsettled, counts only as far as the ports allow, else UNVERIFIED with the reason); GPS to flight controller by its interface (a UART by the controller's count, a CAN port by its count and a firmware that drives a CAN GPS, ArduPilot or PX4, never Betaflight; an absent interface, count or listed firmware is UNVERIFIED); a part the build takes from its stack that a swapped stack lacks (FAIL); the board's supply for its own receiver and VTX (UNVERIFIED with their draw); battery to frame bay;

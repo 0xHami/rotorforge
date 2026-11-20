@@ -103,9 +103,10 @@ A field the engine's reader cuts to one of several printed values is named in a 
 Pancake post prints 'Mount hole type: 20×20 or 35.5×35.5', so the record keeps 20x20 and says 35.5x35.5 is not carried.
 What the parser reads on the saved pages: the EP1 Dual receiver gives mass_g (protocol and band printed as 'Receiver protocol:
 CRSF', 'RF Frequency: 2.4GHz (2400~2480MHz)', which the normaliser has no field reader for); the OVX306 VTX gives mass_g (the page
-never prints its video system); the EX1103 KV11000 motor gives mass_g, shaft_mm and cells (KV printed only as 'Mode: EX1103
-KV11000' and as the measured 11005 in the bench table, which the parser does not read); the Pancake flight controller gives
-mass_g, mcu and mount_mm and is held for its built-in receiver and VTX.
+never prints its video system); the EX1103 KV11000 motor gives mass_g, shaft_mm, cells and its KV, printed in the model line
+'Mode: EX1103 KV11000' (the title's one KV; the bench table's measured 11005 is not read), and the EX1105 KV5200 motor its KV and
+cells from 'Item Name: 1105 KV5200 3-4S Brushless Motor' (`model_line_fields`); the Pancake flight controller gives mass_g, mcu and
+mount_mm and is held for its built-in receiver and VTX.
 
 Terms: none published (the only legal text is the footer's copyright line), robots.txt is an Apache .htaccess fragment with no
 RFC 9309 group, so nothing applies to our user agent (register row read 2026-11-07). The row's licence, unknown because no grant
@@ -119,7 +120,7 @@ from urllib.parse import urljoin
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
 from rotorforge_engine.catalog.ingest.fetch import HELD_PREFIX, ingest_capture
 from rotorforge_engine.catalog.ingest.html_tables import spec_pairs
-from rotorforge_engine.catalog.ingest.normalise import canonical_key, mount_pattern
+from rotorforge_engine.catalog.ingest.normalise import canonical_key, cells_range, mount_pattern
 from rotorforge_engine.schema.components import CATEGORY_MODEL, Category, ComponentBase
 from rotorforge_engine.schema.provenance import AccessRoute, Derivation, Licence, PublisherClass
 
@@ -781,6 +782,40 @@ def file_carried(rec: CandidateRecord, lines: list[str], title: str | None) -> l
     return notes
 
 
+# the lines a motor post names the motor in, where its KV and cell count can stand alone: 'Mode: EX1103 KV11000' (the EX1103 KV11000 post),
+# 'Item Name: 1105 KV5200 3-4S Brushless Motor' (the EX1105 KV5200 post); a KV there is a figure marked KV, never the stator code beside it
+MODEL_LINE_KEYS = frozenset({"mode", "model", "item name"})
+_MARKED_KV = re.compile(r"\bkv\s*(\d+)(?![\d.])|(?<![\d.])(\d+)\s*kv\b", re.I)
+
+
+def model_line_fields(rec: CandidateRecord, title: str | None) -> list[str]:
+    """The KV and the cell range a motor post prints only in its model line (`MODEL_LINE_KEYS`), filed as printed with the line named in
+    each field's note; the notes. The KV when every model line that names a KV names one, the same, and it is the one KV the title names
+    ('Mode: EX1103 KV11000' beside the title 'Happymodel EX1103 KV11000 brushless motor ...'); the cells when the model lines print one
+    cell range and no line of the post gave the record its cells ('Item Name: 1105 KV5200 3-4S Brushless Motor'). A line that names
+    several KVs or another KV than the title, and a title with several KVs or none, give no KV. A typed value stands."""
+    lines = [(k, v) for k, v in rec.unmapped.items() if re.sub(r"\s+", " ", k.strip().lower().rstrip(":")) in MODEL_LINE_KEYS]
+    notes: list[str] = []
+    named = title_kvs(title)
+    if "kv" not in rec.fields and len(named) == 1:
+        said = [(k, v, {int(a or b) for a, b in _MARKED_KV.findall(v)}) for k, v in lines]
+        said = [(k, v, kvs) for k, v, kvs in said if kvs]
+        if said and all(kvs == {named[0]} for _, _, kvs in said):
+            quoted = " and ".join(f"'{k}: {v}'" for k, v, _ in said)
+            rec.fields["kv"] = float(named[0])
+            rec.field_note["kv"] = f"kv {named[0]} as printed in the model line {quoted}, the one KV the title '{title}' names"
+            notes.append(rec.field_note["kv"])
+    if "cells_min" not in rec.fields and "cells_max" not in rec.fields:
+        ranges = {(k, v): r for k, v in lines if (r := cells_range(v)) is not None}
+        if len(set(ranges.values())) == 1:
+            (lo, hi), quoted = next(iter(ranges.values())), " and ".join(f"'{k}: {v}'" for k, v in ranges)
+            rec.fields["cells_min"], rec.fields["cells_max"] = lo, hi
+            note = f"cells {lo} to {hi} as printed in the model line {quoted}; the post prints no cells line"
+            rec.field_note["cells_min"] = rec.field_note["cells_max"] = note
+            notes.append(note)
+    return notes
+
+
 class HappymodelAdapter(SourceAdapter):
     def category_of(self, url=None, product_type=None, title=None, tags=()):
         text = title or slug_text(url)
@@ -838,7 +873,8 @@ class HappymodelAdapter(SourceAdapter):
         """One product page -> one candidate: the engine's HTML parser on the post body (module docstring). Held, with every reason in one
         note (hold_reasons), when the record cannot stand as filed: a stack (the schema nests its FC and ESC), a flight controller with a
         built-in ESC, a board with a built-in receiver or VTX, a post that names several versions, a motor title with several KVs or none.
-        A value the engine's reader cut is named in a note."""
+        A value the engine's reader cut is named in a note; a motor's KV and cells printed only in its model line are read there
+        (`model_line_fields`)."""
         page = content.decode("utf-8", "replace")
         body, scoped = post_body(page)
         title = name or page_title(page)
@@ -851,6 +887,8 @@ class HappymodelAdapter(SourceAdapter):
             for k in stray:
                 del rec.fields[k]
             rec.notes.append(f"left out: {', '.join(stray)}, which a {category} does not carry")
+        if category == "motor":
+            rec.notes += model_line_fields(rec, title)
         rec.notes += cut_values(body, category, rec)
         if category == "stack":
             rec.notes += file_carried(rec, post_lines(body), title)
@@ -872,8 +910,9 @@ HAPPYMODEL = HappymodelAdapter(
          "(ENG-140: ELRS and one band with its unit, a video system and one band; a receiver whose statement gives them is filed in the stack's record), "
          "a post that names several versions, a motor titled with several KVs or none; fields found on the saved pages: "
          "mass_g on the receiver, VTX, motor and flight controller, cells_min/cells_max and "
-         "shaft_mm on the motor, mcu and mount_mm on the flight controller (one of its two printed patterns, the other named in a note); not read: receiver "
-         "protocol and band (no normaliser field), VTX system (not printed), motor KV where printed only in the model line ('Mode: EX1103 KV11000')")
+         "shaft_mm on the motor, mcu and mount_mm on the flight controller (one of its two printed patterns, the other named in a note), a motor's KV "
+         "and cells from its model line ('Mode: EX1103 KV11000', the title's one KV); not read: receiver protocol and band (no normaliser field), VTX "
+         "system (not printed)")
 register(HAPPYMODEL)
 
 ADAPTERS = (HAPPYMODEL,)
