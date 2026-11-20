@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
-from rotorforge_engine.catalog.ingest.fetch import HELD_PREFIX
+from rotorforge_engine.catalog.ingest.fetch import HELD_PREFIX, capture_format
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
@@ -60,7 +60,7 @@ class HQPropAdapter(SourceAdapter):
         sitemap discovery HQProp uses files only the category and the MPN. A product name that names no aircraft part (a `NOT_PARTS`
         word: 'Drone Race Gate 5X5') holds the record whatever category it was filed under: a frontier entry filed before the name was
         checked would make the gate's 'Size: 5x5 Opening' a propeller size. A PDF or .dat capture goes through as it is."""
-        if name is None and not (cap.content_type.split(";")[0] == "application/pdf" or cap.path.endswith((".pdf", ".dat"))):
+        if name is None and capture_format(cap) == "html":
             name = product_name(content.decode("utf-8", "replace"), cap.url)
         rec = super().parse_specs(cap, content, category, mpn, name)
         word = next((k for k in NOT_PARTS if name and re.search(rf"(?<![a-z]){re.escape(k)}s?(?![a-z])", name.lower())), None)

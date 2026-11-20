@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
-from rotorforge_engine.catalog.ingest.fetch import HELD_PREFIX, ingest_capture
+from rotorforge_engine.catalog.ingest.fetch import HELD_PREFIX, capture_format, ingest_capture
 from rotorforge_engine.catalog.ingest.html_tables import spec_pairs
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
@@ -100,7 +100,7 @@ class CNHLAdapter(SourceAdapter):
         """A product page without its column tables through the engine's parsers (the saved capture stays verbatim); other captures as they
         are. A page of another maker's part (`resold_maker`: its maker line, else its title) is held: CNHL resells it, and the record
         would file another maker's part under CNHL's name from a reseller's copy."""
-        if cap.content_type.split(";")[0] == "application/pdf" or cap.path.endswith((".pdf", ".dat")):
+        if capture_format(cap) in ("pdf", "dat"):
             return super().parse_specs(cap, content, category, mpn, name)
         page = content.decode("utf-8", "replace")
         html, dropped = without_column_tables(page)

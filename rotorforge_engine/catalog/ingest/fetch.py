@@ -21,15 +21,20 @@ provenance and the record's notes. A propeller's diameter, pitch or blade count 
 the pairs they were typed from), the size lines and the title disagree beyond the rounding of their printed figures is left out: a
 typed value is withdrawn, its raw pairs go back among the unmapped pairs, and the record's notes name every statement.
 KV variants (CAT-033): `ingest_capture_variants` gives one record per KV for a motor page that lists several.
+
+APC route (CAT-052): a capture whose URL ends in '.dat' goes to `apc_dat.read_per3`, whatever name the capture store gave the saved file
+(a .dat served as text/plain is saved as .txt): the diameter and pitch as the file's header prints them, checked against the URL's file
+name, which drops the decimal points; a header and a name that disagree hold the record; a blade count only where a header line states one.
 """
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from ...schema.provenance import Derivation, Licence, PublisherClass
-from .apc_dat import parse_per3, prop_from_filename
+from .apc_dat import read_per3
 from .base import CandidateRecord, RawCapture, make_source
 from .html_tables import parse_component_page
 from .image_table import specs_to_raw, to_schema_tables
@@ -41,10 +46,24 @@ Transcriber = Callable[[str | Path], dict]
 HELD_PREFIX = "held: "
 
 
+def capture_format(cap: RawCapture) -> str:
+    """The parser a capture goes to: 'pdf' (its content type, or a file saved as .pdf), 'markdown' (`markdown_specs.is_markdown`), 'dat'
+    (an APC performance file: a body that is not HTML at a URL, or saved under a path, ending in '.dat'), else 'html'. The URL decides
+    a .dat file: the capture store names a saved file by its content type, so a .dat served as text/plain is saved as .txt."""
+    ct = cap.content_type.split(";")[0].strip().lower()
+    if ct == "application/pdf" or cap.path.endswith(".pdf"):
+        return "pdf"
+    if is_markdown(cap.content_type, cap.url, cap.path):
+        return "markdown"
+    if "html" not in ct and any(urlsplit(loc).path.lower().endswith(".dat") for loc in (cap.url, cap.path) if loc):
+        return "dat"
+    return "html"
+
+
 def ingest_capture(cap: RawCapture, content: bytes, category: str, brand: str, mpn: str, publisher: str,
                    publisher_class: PublisherClass, licence: Licence = Licence.UNKNOWN, name: str | None = None,
                    table_images: Sequence[str | Path] = (), transcriber: Transcriber | None = None) -> CandidateRecord:
-    """One capture -> one candidate through the parser its content type names (PDF, Markdown, APC .dat, else HTML).
+    """One capture -> one candidate through the parser `capture_format` names (PDF, Markdown, APC .dat by the URL's suffix, else HTML).
 
     `table_images` are the saved pictures of the page's tables and spec blocks (the adapter found them, the fetcher saved
     them); they are read only when the HTML carried no thrust table, through `transcriber(path) -> dict` in the shape
@@ -122,14 +141,14 @@ def _ingest(cap: RawCapture, content: bytes, category: str, brand: str, mpn: str
     """`ingest_capture`'s record, with what the Markdown parser read when the capture is Markdown (None otherwise)."""
     src = make_source(cap.url, publisher, publisher_class, licence, retrieved_at=cap.fetched_at)
     rec = CandidateRecord(category=category, brand=brand, mpn=mpn, name=name or f"{brand} {mpn}", source=src, capture=cap)
-    ct = cap.content_type.split(";")[0]
+    fmt = capture_format(cap)
     page: MarkdownPage | None = None
     typed_from: dict[str, str] | None = None  # the pairs the fields are typed from, where the parser keeps them (HTML)
-    if ct == "application/pdf" or cap.path.endswith(".pdf"):
+    if fmt == "pdf":
         fields, unmapped, tables, pdf_notes = parse_pdf(cap.path, category)
         rec.notes += pdf_notes
         rec.derivation = Derivation.PARSED_PDF
-    elif is_markdown(cap.content_type, cap.url, cap.path):
+    elif fmt == "markdown":
         page = parse_markdown_page(content.decode("utf-8", "replace"), category, brand, mpn, name)
         fields, unmapped, tables = page.fields, page.unmapped, page.tables
         rec.notes += page.notes
@@ -140,15 +159,13 @@ def _ingest(cap: RawCapture, content: bytes, category: str, brand: str, mpn: str
             rec.field_derivation[f] = Derivation.COMPUTED
             rec.field_derived_from[f] = derived_from
             rec.field_note[f] = how
-    elif cap.path.endswith(".dat"):
-        d = parse_per3(content.decode("utf-8", "replace"))
-        fields, unmapped, tables = {}, {}, []
-        pf = prop_from_filename(cap.url)
-        if pf:
-            fields["diameter_in"], fields["pitch_in"] = pf[0], pf[1]
-        if d["ct0"] and d["cp0"]:
-            fields["ct0"], fields["cp0"] = d["ct0"], d["cp0"]
-            rec.notes.append(f"APC static coefficients from {d['blocks']} RPM blocks, spread ct {d['ct_spread']:.2f} cp {d['cp_spread']:.2f}")
+    elif fmt == "dat":  # an APC PER3 file: the size as its header prints it, checked against the URL's file name (CAT-052)
+        reading = read_per3(content.decode("utf-8", "replace"), cap.url)
+        fields, unmapped, tables = dict(reading.fields), {}, []
+        rec.field_note.update(reading.field_note)
+        rec.notes += reading.notes
+        if reading.held:
+            rec.notes.append(HELD_PREFIX + reading.held)
         rec.derivation = Derivation.PARSED_DAT
     else:
         from .html_tables import spec_pairs  # kept out of the import block, which other packages edit

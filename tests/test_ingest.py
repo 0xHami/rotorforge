@@ -1,7 +1,7 @@
 from datetime import date
 from pathlib import Path
 
-from rotorforge_engine.catalog.ingest.apc_dat import parse_per3, prop_from_filename
+from rotorforge_engine.catalog.ingest.apc_dat import NO_BLADES, name_size, parse_per3, per3_header, read_per3
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, make_source
 from rotorforge_engine.catalog.ingest.html_tables import parse_component_page, spec_pairs
 from rotorforge_engine.catalog.ingest.normalise import cells_range, mount_pattern, normalise_record, prop_size, stator_from_code
@@ -81,8 +81,30 @@ def test_apc_dat_static_coefficients():
     d = parse_per3(text)
     assert d["blocks"] == 2
     assert abs(d["ct0"] - 0.10565) < 1e-3 and abs(d["cp0"] - 0.0415) < 1e-3
-    assert prop_from_filename("PER3_18x6E.dat") == (18.0, 6.0, "E")
-    assert prop_from_filename("PER3_10x45MR.dat") == (10.0, 4.5, "MR")
+    head = per3_header(text)
+    assert head is not None and (head.label, head.file, head.d, head.p) == ("18x6E", "18x6E.dat", "18", "6")
+    reading = read_per3(text, "https://www.apcprop.com/files/PER3_18x6E.dat")
+    assert reading.held is None and (reading.fields["diameter_in"], reading.fields["pitch_in"]) == (18.0, 6.0) and "blades" not in reading.fields
+    assert NO_BLADES in reading.notes
+
+
+def test_apc_sizes_come_from_the_header_and_a_disagreeing_name_holds():
+    """CAT-052: APC's file names drop the decimal points ('PER3_105x45.dat', '1225x375.dat'), so a name gives digits to check the header
+    against, never a size; a header that prints its size with the point is read as printed, each figure whole. A name whose digits or
+    file disagree with the header holds the record; a header line that states a blade count gives it, and no other line does."""
+    assert name_size("PER3_105x45.dat") == ("105", "45") and name_size("PER3_1225x375.dat") == ("1225", "375") and name_size("PER2_MAXPE.DAT") is None
+    body = "\n".join(["", "   PROP RPM =   1000", "   V   J   Pe   Ct   Cp", "   0.00   0.0000   0.0000   0.0740   0.0388"])
+    big = read_per3("     12.25x3.75        (1225x375.dat)" + body, "https://www.apcprop.com/files/PER3_1225x375.dat")
+    assert big.held is None and (big.fields["diameter_in"], big.fields["pitch_in"]) == (12.25, 3.75)
+    wrong_digits = read_per3("     10.5x4.5        (10x45.dat)" + body, "https://www.apcprop.com/files/PER3_10x45.dat")
+    assert wrong_digits.fields == {} and wrong_digits.held is not None and "10.5x4.5" in wrong_digits.held and "10x45" in wrong_digits.held
+    wrong_file = read_per3("     10x4P-LH        (10x4P-LH.dat)" + body, "https://www.apcprop.com/files/PER3_10x4P.dat")
+    assert wrong_file.fields == {} and "10x4P-LH.dat" in (wrong_file.held or "") and "PER3_10x4P.dat" in (wrong_file.held or "")
+    assert read_per3("no header here" + body, "https://www.apcprop.com/files/PER3_10x45.dat").held is not None
+    stated = read_per3("     11x7E-3        (11x7E-3.dat)\n     3 blades" + body, "https://www.apcprop.com/files/PER3_11x7E-3.dat")
+    assert stated.fields["blades"] == 3 and stated.field_note["blades"].startswith("blades 3 as printed")
+    named_only = read_per3("     11x7E-3        (11x7E-3.dat)" + body, "https://www.apcprop.com/files/PER3_11x7E-3.dat")
+    assert "blades" not in named_only.fields and NO_BLADES in named_only.notes  # the '-3' of APC's name states no count
 
 
 def test_pdf_layout_text_parsing():
