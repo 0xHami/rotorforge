@@ -21,7 +21,7 @@ listings attached by component id. Pydantic models in `rotorforge_engine/schema/
 `ComponentBase`: id `RF-<CAT>-<hash8>`, category, brand, mpn, name, mass_g, dims, provenance {field: FieldProvenance},
 datasheet_url, warranty_months, independent_tests, source_conflict, notes, gtin (a spec field with provenance),
 sku_aliases (store part numbers learned by the matcher). `REQUIRED_FIELDS[category]` must be present and sourced
-before a part may take part in a build; `spec_fields`, `unsourced_fields`, `is_sourced`; `parse_component()`.
+before a part may take part in a build; a record's `required_fields()` says which (a receiver or handset of a closed link names `closed_link` in place of protocol and band), and the promote gate reads it; `spec_fields`, `unsourced_fields`, `is_sourced`; `parse_component()`.
 
 | Category | Key fields |
 |---|---|
@@ -30,10 +30,10 @@ before a part may take part in a build; `spec_fields`, `unsourced_fields`, `is_s
 | powertrain | motor, esc, prop (optional), tube_diameter_mm, cells_min/max |
 | esc | channels, cont_current_a, burst_current_a, resistance_ohm (one channel's series resistance), cells_min/max, protocols[], firmware, bec[], mount_mm, telemetry, input_connector |
 | flight_controller | mount_mm, mcu, imus[], uarts, motor_outputs, motor_pins, firmware_support[], offboard_capable, cells_min/max, bec[], has_baro/osd/blackbox, can_ports, power_w |
-| stack | fc, esc |
+| stack | fc, esc, receiver, vtx (the receiver or VTX the maker's page states on the board, each a record of its schema with its own field provenance, `receiver.protocol`) |
 | frame | arms, wheelbase_mm, max_prop_in, material, arm_thickness_mm, arm_tube_diameter_mm, motor_mount_patterns[], stack_mounts[], camera_width_mm, battery_bay, payload_bay, landing_gear_height_mm, max_takeoff_mass_g, payload_rails, folding, folded_dims |
 | battery | chemistry, cells, capacity_mah, c_rating_cont/burst, ir_mohm_per_cell, v_nom/max/min_per_cell, connector, cycle_life, hazmat_class, max_altitude_m |
-| receiver | protocol, band_mhz, output_protocol, antenna, power_w |
+| receiver | protocol, band_mhz, output_protocol, antenna, power_w, sensitivity_dbm, sensitivity_mode, antenna_gain_dbi, max_range_km; a receiver that names `closed_link` is that link's air unit (`AirUnit`): closed_link in place of protocol and band, video_in[] (the camera inputs it takes) |
 | vtx | system, band_mhz, power_mw_max, antenna_connector, cells_max, input_v_min/max, power_w, camera_interface |
 | camera | system, body_width_mm, shutter, resolution, power_w, interface |
 | antenna | connector, band_mhz, polarisation |
@@ -44,7 +44,7 @@ before a part may take part in a build; `spec_fields`, `unsourced_fields`, `is_s
 | release | rated_load_kg, stall_current_a, voltage_v |
 | pdb | cont_current_a, cells_max, bec[] |
 | regulator | input_v_min/max, output_v, cont_current_a, adjustable_output |
-| radio, goggles, ground_computer, charger, misc (`GroundItem`) | protocol, cells_max, power_w, channels, kind, bands_mhz[], video_systems[], connectors[] |
+| radio, goggles, ground_computer, charger, misc (`GroundItem`) | protocol, cells_max, power_w, channels, kind, bands_mhz[], video_systems[], connectors[], power_mw_max, sensitivity_dbm, sensitivity_mode, antenna_gain_dbi, max_range_km, closed_link (a handset of a closed link), screen_in (a handset's own screen, inches) |
 | tool | subtype, per, priority, rules, unit and the specs the workshop rules read (docs/ENGINE.md) |
 
 A part's `mass_g` is its weight as delivered (DECISIONS.md section 6). A burst current (`burst_current_a`) is a current

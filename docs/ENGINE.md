@@ -121,7 +121,7 @@ such a value as the catalogue treats a component, and the public view empties it
 - Cruise speed: when blank and `optimise_cruise_speed` is on, each candidate flies the speed with the least
   energy per metre (scan `cruise_speed_search_kmh`); the result names user, range-optimal or class default.
 
-Radio links: FSPL(dB) = 20 log10(d / m) + 20 log10(f / Hz) − 147.55; received power = transmit power (dBm) + transmit gain + receive gain − FSPL, free space between the antennas with no cable loss; the reach is the distance where it equals the receiver's sensitivity plus the fade margin; a maker's stated maximum range bounds it, the lower governs and the result names which. The farthest point is `range_km` (the distance reached, round trip and one way alike). The fade margin (20, 20 and 10 dB by profile, a 0 dB floor and no ceiling) covers multipath, body and airframe shadowing, polarisation and antenna-pattern loss; source: Campbell Scientific application note 3RF-F, section 8 (20 to 30 dB for a mission-critical link), saved as an excerpt under `tests_scrape/fixtures/s.campbellsci.com/`.
+Radio links: FSPL(dB) = 20 log10(d / m) + 20 log10(f / Hz) − 147.55; received power = transmit power (dBm) + transmit gain + receive gain − FSPL, free space between the antennas with no cable loss; the reach is the distance where it equals the receiver's sensitivity plus the fade margin; a maker's stated maximum range bounds it, the lower governs and the result names which. A closed link whose parts print no budget figures reaches its maker's stated maximum range less the fade margin, stated x 10^(-margin / 20) (`faded_stated_range_m`): the maker states the range unobstructed and free of interference, which is read as the zero-margin reach (SIYI's 15 km gives 1.50 km at 20 dB). A stated range never verifies a link without the fade margin, and the proof names it. The farthest point is `range_km` (the distance reached, round trip and one way alike). The fade margin (20, 20 and 10 dB by profile, a 0 dB floor and no ceiling) covers multipath, body and airframe shadowing, polarisation and antenna-pattern loss; source: Campbell Scientific application note 3RF-F, section 8 (20 to 30 dB for a mission-critical link), saved as an excerpt under `tests_scrape/fixtures/s.campbellsci.com/`.
 
 ## Margins and checks
 
@@ -237,7 +237,7 @@ A build stored without these figures is read with the ones its stored selection 
   calibrated coefficients and the ESC channel's series resistance, the rating current and the pack's full-throttle
   current, the pack model, drag area and CG; a frame spec (mass from policy, reliability 0) when no frame fits; an
   integrated powertrain without a prop is paired with every catalogue prop in range; dual-channel ESCs count
-  ceil(rotors / channels) units; a 4-in-1 is refused for six rotors.
+  ceil(rotors / channels) units; a 4-in-1 is refused for six rotors. A stack's own receiver and VTX (`Stack.receiver`, `Stack.vtx`) weigh in the stack and draw from the pack; the build lists them as no parts of their own (`selection['integrated']`, written only when there is one). The build's firmware (`firmware_for`): ArduPilot for an onboard autonomous mission, a hexa or motor-out tolerance (else PX4, else the first listed), otherwise Betaflight (else the first listed), the mission's own when the controller lists none; the proofs, the GPS pick, the wiring and `Build.firmware` read this one rule.
 - Proofs (`OK` / `FAIL` / `WARN` / `UNVERIFIED`): motor bolt pattern to arms; prop mount to motor; prop size
   in the motor's range, up to a maximum the page states alone (the smallest size then UNVERIFIED, 'Propeller size to
   motor, smallest', never FAIL), or in a table; prop to frame max and tip clearance; FC mount to frame; cells to motor,
@@ -245,12 +245,11 @@ A build stored without these figures is read with the ones its stored selection 
   current); motor outputs and ESC channels ≥ rotors; pack discharge, the pack's full-throttle current against its burst
   (WARN) and connector; hover current to the motor's derived thermal fraction; control system to firmware; camera to
   VTX, antenna to VTX, VTX to pack, camera to fibre kit input, fibre kit to FC, fibre length to mission,
-  release rating to cargo, cameras to compute CSI ports; regulated rails; UART budget; battery to frame bay;
-  frame take-off rating; receiver to handset protocol and band; goggles or monitor to video system or fibre
+  release rating to cargo, cameras to compute CSI ports; regulated rails; UART budget (a GPS counts by its interface; a part on the board, or a GPS whose interface or CAN port is unsettled, counts only as far as the ports allow, else UNVERIFIED with the reason); GPS to flight controller by its interface (a UART by the controller's count, a CAN port by its count and a firmware that drives a CAN GPS, ArduPilot or PX4, never Betaflight; an absent interface, count or listed firmware is UNVERIFIED); a part the build takes from its stack that a swapped stack lacks (FAIL); the board's supply for its own receiver and VTX (UNVERIFIED with their draw); battery to frame bay;
+  frame take-off rating; receiver to handset protocol and band, or one closed link by its name (case and spacing aside); camera to a closed link's air unit by its video input; the handset's own screen when a closed link carries the video (OK with the stated screen, UNVERIFIED without); goggles or monitor to video system or fibre
   ground unit; cargo to bay and gear; regulator to load and pack; tip Mach at the full-throttle rpm, its source named
   (WARN); CG (WARN); charger to pack cells and connector; GPS and compass placement (WARN); camera body to the frame cage (WARN with the
-  millimetres over and the printed-mount remedy); each RF link the mission flies on, at its farthest point (control radio to receiver and VTX through its
-  antenna to goggles on `radio_fpv`, the RF backup on fibre): OK with the reach and the need, FAIL with both, UNVERIFIED naming each
+  millimetres over and the printed-mount remedy); each RF link the mission flies on, at its farthest point (control radio to receiver and VTX through its antenna to goggles on `radio_fpv`, one link for control and video when a closed link carries the video, the RF backup on fibre): OK with the reach and the need, FAIL with both, UNVERIFIED naming each
   absent field.
 - Avionics by control system: `radio_fpv` receiver, VTX, camera, antenna, goggles and a handset on the
   receiver's band; `fibre_*` the shortest sufficient fibre kit, a camera matching its video input, a
@@ -261,7 +260,7 @@ A build stored without these figures is read with the ones its stored selection 
   best reliable when a complete digital set exists, analog for cheap. A charger per candidate in the fleet
   bucket; regulators added for loads without a supply. Links rank the candidates: verified before unverified; a refuted pairing only when every pairing is refuted
   (the farthest-reaching, whose FAIL proof refuses the build); an analog VTX takes the antenna whose link reaches; the objective's video
-  system yields to a verified link with a note.
+  system yields to a verified link with a note. A stack's own receiver serves when a handset of the catalogue fits it, its own VTX when the catalogue holds a camera of its video system and goggles that show it; either fills its role with no separate part, else a separate one is fitted and a note says why. A closed link's air unit pairs only with a handset of the same link and carries the camera's video when its video input takes the camera (no VTX, antenna or goggles then); when the catalogue's receivers and handsets pair with nothing, the refusal names each side's links and the part that would pair with each. The GPS is picked per candidate by the GPS proof's rule.
 - Reliability index per component: data completeness, independent tests, store rating, review volume,
   sourcing depth (US bonus), support, price stability from the listing history, weighted by
   `reliability_weights`; halved on a source conflict; minus the capped failure-report penalty.
@@ -279,7 +278,7 @@ A build stored without these figures is read with the ones its stored selection 
 - `evaluate`: assembly, cruise speed, derived margins at that speed, simulation, checks with a margin to
   the limit each, cost in three buckets, reliability, proofs, confidence, warnings. Feasible = every check
   OK, no FAIL proof, confidence not refused.
-- A short link refuses as `link_range` (after range, before endurance) with, per short link, the distance needed, the reach of the best pairing the catalogue offers with its parts and limit, the shortfall and what to relax (range, the fade margin when the budget governs, parts to add); `reevaluate` refuses a swap that leaves a link short the same way.
+- A short link refuses as `link_range` (after range, before endurance) with, per short link, the distance needed, the reach of the best pairing the catalogue offers with its parts and limit, the shortfall and what to relax (range, the fade margin when the budget or a closed link's stated range governs, parts to add; for a closed link also the stated range that would reach and the budget figures that would let the stated range only bound the reach); `reevaluate` refuses a swap that leaves a link short the same way.
 - `rank`: objective (reliable or cheap), requirement-margin term, hover band term (the hover fraction from the
   candidate's own full-throttle point); score terms kept on every candidate so each alternative says why it was not
   chosen. Candidates within `score_tie_z` (1.96) standard errors of the top score are a near tie the Monte Carlo
@@ -308,7 +307,7 @@ A build stored without these figures is read with the ones its stored selection 
   and diverse alternatives. `_refuse`: the nearest candidate (fewest failures, then the best ratio among its failing
   checks; a short link and a confidence below the floor, the sample's consequence of the checks that fail, order none
   while another check fails), the constraint by priority, `passes_under_profile` from a re-run under the less
-  conservative profiles, pins in `what_to_relax`. `feasibility`: max payload, max range and endurance among lifters,
+  conservative profiles, pins in `what_to_relax`. A compatibility refusal carries the failing proof's figures (asked: the interface and its requirement; possible: the parts, the result and the margin); a CAN GPS refused because the build's firmware has no CAN driver adds a GPS on a UART and `needs_gps` to what to relax. `feasibility`: max payload, max range and endurance among lifters,
   min cost, feasible layouts and prop sizes, missing fields. `reevaluate`: the stored selection with parts swapped by
   role, evaluated without a search; a swap that breaks a check is a refusal. `run_meta`: run id = sha256(request,
   policy hash, catalogue hash, engine version); the Monte Carlo seed is the policy's `monte_carlo_seed`, the same for
@@ -321,8 +320,8 @@ A build stored without these figures is read with the ones its stored selection 
 | Module | Produces |
 |---|---|
 | `bom.py` | `bom(build, quantity, SparesPolicy)`: three buckets, per-aircraft and total units, batteries from the sortie schedule (`packs_needed`), props as consumables, unpriced parts listed |
-| `firmware.py` | ArduPilot parameters (frame, battery from cells and reserve, motor seeds, failsafe = land, EK3 sources for GPS-denied autonomy, `WPNAV_SPEED`, `ANGLE_MAX` from the derated margin, `RNGFND1_MAX/MIN` from the rangefinder, `FS_GCS_ENABLE 5` with a companion); PX4 parameters when the controller runs only PX4; Betaflight CLI (voltages, DShot, failsafe, HEXX or QUADX mixer, `resource MOTOR n` from the target's pins); bench steps by class |
-| `wiring.py` | wiring rows with gauge from each run's current (`pack_lead_current` for the pack leads) and the connector; `live_build` gives a stored build the full-throttle figures it lacks from its stored selection; `wiring_svg` |
+| `firmware.py` | ArduPilot parameters (frame, battery from cells and reserve, motor seeds, failsafe = land, EK3 sources for GPS-denied autonomy, `WPNAV_SPEED`, `ANGLE_MAX` from the derated margin, `RNGFND1_MAX/MIN` from the rangefinder, `FS_GCS_ENABLE 5` with a companion); PX4 parameters when the controller runs only PX4; Betaflight CLI (voltages, DShot, failsafe, `serialrx_provider` from the receiver's printed output protocol (a comment when none is printed or Betaflight has no such provider), HEXX or QUADX mixer, `resource MOTOR n` from the target's pins); bench steps by class |
+| `wiring.py` | wiring rows with gauge from each run's current (`pack_lead_current` for the pack leads) and the connector; the receiver row in its printed output protocol; a closed link's camera to its air unit; the GPS on the port its interface takes on this controller and firmware (UART, with I2C for a compass; CAN with the firmware's driver), with the reason when the port is not proved; `live_build` gives a stored build the full-throttle figures it lacks from its stored selection; `wiring_svg` |
 | `placement.py` | `placement()`: every item's size, position, role and component id from the policy fractions, the geometry and the catalogue dimensions; the engine's own CG; top and side SVG with dimensions |
 | `visual.py`, `models.py`, `glb.py` | the scene JSON from `placement()`, the self-contained three.js page with two-column callouts and a legend; the manufacturer model store `catalog_data/models/index.json` (glTF, licence per file); GLB export through trimesh |
 | `cad.py`, `materials.py` | `planned_parts()`: spool mount, release bracket, camera mount, computer tray, landing-gear extension, frame-spec plates, each dimension with its source; STEP and STL through CadQuery (optional `cad` extra); print settings per material (PETG, ASA, PA-CF) |
@@ -341,7 +340,7 @@ Carlo's thermal check, ENG-146). A bundle with any such entry is never called fu
 | Parts | every spec field with value, unit, source URL, publisher and class, licence, derivation and read date; a field without reliable provenance flagged `unsourced`; an absent field with what the computation uses in its place |
 | Mass | each line with the field or policy values behind it and its formula checked; the hardware line's three policy values, the masses its fraction multiplies and the rating current with its candidates |
 | Performance | each figure with its formula, the rotor path (table with the density counted once; model with coefficients from the record or calibrated from a named table; fallback with `fallback_fm`'s pieces), and the part fields, policy values and derived margins it read; the full-throttle point (every figure measured on the propeller and the model's own point, the rule that chose the thrust, the floor and the rpm by its source), the ESC's series resistance with its source, the rating current, the pack's full-throttle current, the stand figure and the hover duty |
-| Checks and proofs | each margin formula and the figure its value states (`value_from`); each proof with the fields it compares, a radio link with its reach, the limit that sets it and its budget |
+| Checks and proofs | each margin formula and the figure its value states (`value_from`); each proof with the fields it compares, a radio link with its reach, the limit that sets it and its budget; a closed link's stated range less the fade margin with the formula's own value; a receiver or VTX the build takes from its stack read under the stack (`stack.receiver.sensitivity_dbm`) |
 | Policy values | each value the build read with its meaning and origin (override, profile or table); a value read from a third party with its source, licence and cost (`value_source`) |
 | Re-evaluation | the stored selection evaluated again with the run's seed; every figure carries `recomputed_equal` |
 | Cross-checks | the UIUC sweep, the eCalc calculator check and the propulsion residuals of the build's size class; a saved eCalc result of the same motor, propeller and pack; a simulator report whose layout and frame equal the build's |
