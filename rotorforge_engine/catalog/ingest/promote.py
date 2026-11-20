@@ -559,16 +559,66 @@ def gate(record: Mapping[str, Any], publisher_of: Mapping[str, PublisherClass]) 
     return comp, reasons, warnings
 
 
+@dataclass(frozen=True)
+class Makers:
+    """The makers and firmware projects the access register names: its rows of publisher class `manufacturer` and
+    `firmware_project`, each by its publisher name before any bracket ('Team BlackSheep (TBS)' is 'Team BlackSheep')."""
+
+    manufacturers: frozenset[str] = frozenset()
+    firmware_projects: frozenset[str] = frozenset()
+
+
+def makers_from_register(register: Mapping[str, Any]) -> Makers:
+    """`Makers` from a loaded access register (`access.load_register`); assumes each row has `publisher` and `publisher_class`."""
+    def names(cls: str) -> frozenset[str]:
+        return frozenset(r.publisher.split(" (")[0].strip() for r in register.values() if r.publisher_class == cls and r.publisher)
+    return Makers(manufacturers=names("manufacturer"), firmware_projects=names("firmware_project"))
+
+
+@cache
+def repository_makers() -> Makers:
+    """`Makers` of the repository's access register (catalog_data/access_register.json); empty when the file is absent."""
+    from ..access import load_register
+    return makers_from_register(load_register(None))
+
+
+_FOR_ANOTHER = re.compile(r"\b(?:for|fits?|compatible\s+with|replacement\s+for|upgrade\s+for)\s+(?:the\s+|an?\s+)?$", re.I)
+
+
+def maker_reasons(component: ComponentBase, makers: Makers) -> list[str]:
+    """Why a part's brand is not its maker, as hold reasons (CLAUDE.md section 2 rule 3, DECISIONS.md section 6: one record per
+    part). A brand that is a firmware project names the documentation, not the board's maker, and gives the board one id per
+    project. A name that names another maker of the register as a whole word ('2 Pairs Gemfan 6040' on EMAX's store) is that
+    maker's part on another maker's page, which is no source for it; a maker named after 'for', 'fits' or 'compatible with'
+    ('antenna for DJI goggles') names what the part fits, not who made it. Assumes `makers` comes from the access register."""
+    brand = (component.brand or "").strip()
+    low = brand.lower()
+    if any(low == f.lower() for f in makers.firmware_projects):
+        return [f"brand '{brand}' is a firmware project, not the part's maker: the board's maker is not read from its page"]
+    name = component.name or ""
+    for maker in sorted(makers.manufacturers, key=str.lower):
+        m = maker.lower()
+        if not low or not m or m == low or m in low or low in m:
+            continue
+        for hit in re.finditer(rf"(?<![A-Za-z0-9]){re.escape(maker)}(?![A-Za-z0-9])", name, re.I):
+            if _FOR_ANOTHER.search(name[:hit.start()]):
+                continue
+            return [f"its name names another maker, '{maker}': a page selling another maker's part is no source for it"]
+    return []
+
+
 def plan_promotion(records: Sequence[Any], publisher_of: Mapping[str, PublisherClass], tolerance: float = 0.08,
-                   origins: Sequence[Origin] | None = None) -> PromotionPlan:
+                   origins: Sequence[Origin] | None = None, makers: Makers | None = None) -> PromotionPlan:
     """The promote plan over `records` (component dicts as candidates files and candidate rows hold them, with their `capture`,
     in arrival order: file name order for the file promote, row order for the database).
 
     `origins[i]` is the candidates file record `i` came from (`Origin`); without it every record counts as one undated file, so
     only a newer capture supersedes. Assumes `publisher_of` names the publisher class of every source the records cite (a record
     citing an unknown source is unsourced by definition). The records are not changed. `tolerance` is the cross-source
-    disagreement that sets `source_conflict` (8 %, `validate.cross_source_conflicts`)."""
+    disagreement that sets `source_conflict` (8 %, `validate.cross_source_conflicts`). `makers` are the access register's makers
+    and firmware projects (`maker_reasons`); by default those of the repository's register."""
     pub = dict(publisher_of)
+    known = makers if makers is not None else repository_makers()
     if origins is None:
         origins = [Origin("the input")] * len(records)
     elif len(origins) != len(records):
@@ -606,6 +656,8 @@ def plan_promotion(records: Sequence[Any], publisher_of: Mapping[str, PublisherC
     for rec in joined:
         key = part_key(rec)
         comp, reasons, warnings = gate(rec, pub)
+        if comp is not None:
+            reasons = reasons + maker_reasons(comp, known)
         outcomes.append(Outcome(record=strip_ingest_keys(rec), inputs=sorted(documents.get(key, []) + joined_to.get(key, [])),
                                 component=comp, reasons=reasons, warnings=warnings))
     return PromotionPlan(outcomes=outcomes, skipped=skipped, not_promoted=not_promoted, calculator=report,

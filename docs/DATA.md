@@ -145,6 +145,10 @@ left stale values is withdrawn; either leaves the output, and the live catalogue
 carries a stale value. The run report names each match with the fields it added, held back and found in conflict.
 Promote gives every source of the output catalogue the licence of its register row (`--register`, default the repository's
 register) and reports how many licences changed.
+Promote holds a part whose brand is not its maker (`maker_reasons`): a brand that is a firmware project of the register
+(ArduPilot, PX4) names the documentation, not the board's maker; a name that names another manufacturer of the register as a
+whole word, not after 'for', 'fits' or 'compatible with', is that maker's part on another maker's page (CNHL's Hobbywing ESCs,
+EMAX's and iFlight's Gemfan and HQProp propellers), which is no source for it.
 CLI commands: `file`, `validate`, `promote`, `audit` (licence), `nightly`, `listings`, `measured`; `url` checks the
 register and points to the scrape CLI.
 
