@@ -563,13 +563,13 @@ async def test_a_held_part_whose_superseded_row_was_read_again_unchanged_keeps_i
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(("edit", "page"), [
+@pytest.mark.parametrize(("edit", "page_read"), [
     pytest.param("lost", PAGE_NEW, id="withdrawn-newer-page"),
     pytest.param("lost", PAGE_OLD, id="withdrawn-older-page"),
     pytest.param("renamed", PAGE_NEW, id="retired-newer-page"),
     pytest.param("renamed", PAGE_OLD, id="retired-older-page"),
 ])
-async def test_a_stored_component_that_holds_a_stale_value_changes_status(session: AsyncSession, tmp_path: Path, edit: str, page: Path) -> None:
+async def test_a_stored_component_that_holds_a_stale_value_changes_status(session: AsyncSession, tmp_path: Path, edit: str, page_read: Path) -> None:
     """The database stores the KDE6213XF-108 as imported from the sourced directory the file promote wrote over its sheet and one
     read of its page (of 2026-11-07 or of 2026-10-10). The page read of 2026-10-10 and the page read again from its capture of
     2026-11-07 then arrive, by a parse that lost the weight (`lost`: the part is held and withdrawn, and the weight alone is
@@ -577,7 +577,7 @@ async def test_a_stored_component_that_holds_a_stale_value_changes_status(sessio
     document of the part is left, so it is retired and every value of the older read is stale; both constructed). The stored
     component holds those values from the same source by the same derivation whichever day its page was read, and is set held
     or retired."""
-    await _import_directory(session, tmp_path, {(RUN if page == PAGE_NEW else page.name): page, SHEET.name: SHEET})
+    await _import_directory(session, tmp_path, {(RUN if page_read == PAGE_NEW else page_read.name): page_read, SHEET.name: SHEET})
     repo, comps = CandidateRepo(session), ComponentRepo(session)
     await repo.add_many(await _load(session, PAGE_OLD), file_name=PAGE_OLD.name)
     await repo.add_many(_dropped(PAGE_NEW, "mass_g") if edit == "lost" else _renamed(PAGE_NEW, "KDE6213XF"), file_name=RUN)

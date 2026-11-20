@@ -409,13 +409,13 @@ def test_a_served_component_that_holds_a_stale_value_is_replaced_though_it_holds
     assert live == _components(_file_promote_over(tmp_path, {PAGE_OLD.name: PAGE_OLD, RUN: newer}))
 
 
-@pytest.mark.parametrize(("edit", "page"), [
+@pytest.mark.parametrize(("edit", "page_read"), [
     pytest.param("lost", PAGE_NEW, id="withdrawn-newer-page"),
     pytest.param("lost", PAGE_OLD, id="withdrawn-older-page"),
     pytest.param("renamed", PAGE_NEW, id="retired-newer-page"),
     pytest.param("renamed", PAGE_OLD, id="retired-older-page"),
 ])
-def test_a_served_component_that_holds_a_stale_value_leaves_the_live_catalogue(tmp_path, edit, page):
+def test_a_served_component_that_holds_a_stale_value_leaves_the_live_catalogue(tmp_path, edit, page_read):
     """The service serves the KDE6213XF-108 from the sourced directory the file promote wrote over its sheet and one read of its
     page (of 2026-11-07 or of 2026-10-10); the database stores none of it. The database then receives the page read of 2026-10-10
     and the page read again from its capture of 2026-11-07 by a parse that lost the weight (`lost`: the part is held and
@@ -423,7 +423,7 @@ def test_a_served_component_that_holds_a_stale_value_leaves_the_live_catalogue(t
     left, so it is retired and every value of the older read is stale; both constructed). The served component holds those values
     from the same source by the same derivation, whichever day its page was read, and leaves; the live catalogue holds what the
     file promote writes over the same two files into the directory the service loaded."""
-    served = _file_promote(tmp_path, {(RUN if page == PAGE_NEW else page.name): page, SHEET.name: SHEET})
+    served = _file_promote(tmp_path, {(RUN if page_read == PAGE_NEW else page_read.name): page_read, SHEET.name: SHEET})
     newer = _dropped(PAGE_NEW, "mass_g") if edit == "lost" else _renamed(PAGE_NEW, "KDE6213XF")
     with TestClient(create_app(make_settings(tmp_path), catalogue=served, policy=Policy())) as client:
         client.post(f"/api/ingest/candidates?file={PAGE_OLD.name}", json=json.loads(PAGE_OLD.read_text()))

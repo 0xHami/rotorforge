@@ -23,3 +23,19 @@ def test_the_web_suite_is_collected_after_every_other_test() -> None:
         pytest.skip("no Playwright test collected here")
     assert web == list(range(len(ids) - len(web), len(ids))), "a test of another suite is collected after a Playwright test"
     assert any(line.startswith("tests_db/") for line in ids)
+
+
+def test_no_test_outside_the_web_suite_takes_an_argument_named_page() -> None:
+    """pytest-playwright defines a `page` fixture for the session; a parametrized argument of that name in another suite shadows
+    it and makes pytest regroup the session's tests around it, so the other suites name the argument otherwise."""
+    import ast
+
+    named = []
+    for path in sorted(ROOT.glob("tests*/**/test_*.py")):
+        if path.relative_to(ROOT).parts[0] == "tests_web":
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            test = isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test")
+            if test and any(a.arg == "page" for a in node.args.args + node.args.kwonlyargs):
+                named.append(f"{path.relative_to(ROOT)}::{node.name}")
+    assert named == []
