@@ -35,8 +35,9 @@ class GatedSource:
     manual_steps: tuple[str, ...]  # what only the owner can do, in order
     blocked_items: tuple[str, ...]  # checklist ids that cannot close until the gate opens
     module: str  # the placeholder module under rotorforge_scrape.gated
-    licence: str = "unknown"  # the Licence value records from it carry
+    licence: str = "unknown"  # the Licence value records from it carry: its register row's, else unknown (SCR-048)
     notes: str = ""
+    register_host: str | None = None  # the access-register row that grants `licence`; None: no row of its own, the records take their page's row
 
     def missing(self, env: Mapping[str, str] | None = None) -> list[str]:
         e = os.environ if env is None else env
@@ -60,7 +61,7 @@ REGISTRY: tuple[GatedSource, ...] = (
         key="ecalc", name="eCalc xcopterCalc database", module="ecalc",
         gives="motor KV, no-load current, winding resistance, mass and limits for 'over 15,000 predefined components'; battery data; an independent "
               "prediction of hover current and flight time to cross-check the fallback model",
-        gate="membership", cost_class="membership", licence="private_use",
+        gate="membership", cost_class="membership", licence="private_use", register_host="ecalc.ch",
         plan="the 'xcopterCalc for multicopters' membership, 12 months, on the owner's own account (the sign-up page prices it in USD without VAT; "
              "the 'eCalc RC Bundle' is not needed); 'for personal use only', does not renew automatically, and 'any misuse or extensive use' "
              "ends it without refund, so the reader is paced and targeted, never a sweep of the whole database",
@@ -80,7 +81,7 @@ REGISTRY: tuple[GatedSource, ...] = (
         key="anthropic_api", name="Anthropic API (Claude reading image-only tables)", module="anthropic_api",
         gives="thrust tables and spec blocks that manufacturers publish only as images (T-Motor uav-en pages, many FPV motor pages) "
               "transcribed to numbers with derivation extracted_image, then validated against PDF-parsed tables of the same parts",
-        gate="api_key", cost_class="paid_api", licence="commercial_ok",
+        gate="api_key", cost_class="paid_api", licence="unknown",  # a transcribed table carries the licence of the page it came from (the T-Motor rows: unknown)
         plan="an API key from a console.anthropic.com organisation with billing or prepaid credit (pay as you go, no subscription tier); "
              "nothing named vision exists in the console to pick or enable: every current Claude model reads images and the harness "
              "names the model itself (ROTORFORGE_IMAGE_TABLE_MODEL, default claude-sonnet-5-5)",
@@ -98,7 +99,7 @@ REGISTRY: tuple[GatedSource, ...] = (
     GatedSource(
         key="keepa", name="Keepa product data API (the Amazon listing route; Amazon retired its own PA-API 5 in 2026)", module="amazon",
         gives="current and historical Amazon prices and availability by ASIN for the listing layer (never specs; never a browser at amazon.com)",
-        gate="api_key", cost_class="paid_api", licence="commercial_ok",
+        gate="api_key", cost_class="paid_api", licence="unknown", register_host="amazon.com",  # the amazon.com row's: no grant is quoted for the listing data
         plan="a Keepa API subscription (sold as tokens per minute; the smallest plan covers a nightly refresh of a few thousand ASINs)",
         env_vars=("KEEPA_API_KEY",),
         manual_steps=("Create a Keepa account, subscribe to the API plan on keepa.com (the prices are on their API page).",
@@ -109,7 +110,7 @@ REGISTRY: tuple[GatedSource, ...] = (
     GatedSource(
         key="aliexpress", name="AliExpress Affiliate API (open platform)", module="aliexpress",
         gives="prices, shipping-to-US flags and ratings of AliExpress listings (listing layer only)",
-        gate="affiliate_api", cost_class="account_required", licence="commercial_ok",
+        gate="affiliate_api", cost_class="account_required", licence="unknown",  # no register row and no quoted grant for the listing data
         plan="an AliExpress Affiliate (Portals) account and an app on the AliExpress open platform, which gives an app key and secret "
              "plus a tracking id; free, but the application is reviewed by hand",
         env_vars=("ALIEXPRESS_APP_KEY", "ALIEXPRESS_APP_SECRET", "ALIEXPRESS_TRACKING_ID"),

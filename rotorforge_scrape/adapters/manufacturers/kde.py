@@ -1,6 +1,7 @@
 """KDE Direct (SCR-013, reference adapter): a Shopify site, so discovery is `products.json` (structured, complete), product pages
 carry the specification tables the engine's HTML parser reads, and datasheet PDFs live on cdn.shopify.com (linked files,
-SCR-018). Terms silent, robots allowed, confirmation e-mail pending (docs/SOURCES.md).
+SCR-018). Terms silent and robots allowed, so the pages are read at the robots pacing; licence unknown (the register row: the
+copyright clause permits copying for ordering or promoting KDE Direct products alone).
 
 The category comes from KDE's own words: the title first where it names an accessory or a part other than the product type
 says (KDE files its programming adapter and its UBECs under 'Electronic Speed Controllers'), then the store's product type,
@@ -44,4 +45,4 @@ KDE = register(KDEAdapter(
     licence=Licence.UNKNOWN, route=AccessRoute.STRUCTURED, seeds=("https://www.kdedirect.com/products.json",), file_hosts=("cdn.shopify.com",),
     product_url_patterns=(r"kdedirect\.com/products/[a-z0-9-]+",), brand="KDE Direct",
     mpn_pattern=r"\b(KDE\d{3,4}[A-Z]{0,3}-\d{2,4}[A-Z]{0,2}(?:-[A-Z0-9]+)?|KDE-?[A-Z]{2,4}\d{2,3}[A-Z-]*\d*[A-Z]*)\b",
-    status="built", note="terms silent, robots allowed; confirmation e-mail pending (GAT-013)"))
+    status="built", note="terms silent, robots allowed; licence unknown (the copyright clause permits copying for one purpose)"))

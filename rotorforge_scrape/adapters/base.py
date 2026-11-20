@@ -52,7 +52,7 @@ def url_path(text: str) -> str:
 
 def url_handle(url_or_handle: str | None) -> str | None:
     """The handle a URL names its page by (SCR-047): the last segment of its path without the query, the fragment or a trailing
-    slash ('https://www.caddxfpv.com/products/walksnail-moonlight-vtx?variant=1' gives 'walksnail-moonlight-vtx',
+    slash ('https://shop.example/products/a-product?variant=1' gives 'a-product',
     '/speedybee-f7-v3/?setCurrencyId=1' gives 'speedybee-f7-v3'); a bare handle is itself without its query and fragment; None when
     nothing is left (a site root, '//store.tmotor.com/' among them, or '?portfolio=h743-slim', whose path is empty). Never the host."""
     if not url_or_handle:

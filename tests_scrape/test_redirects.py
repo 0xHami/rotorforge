@@ -2728,7 +2728,7 @@ def test_a_redirected_record_takes_the_row_of_the_host_that_served_it_or_none_at
     assert "https://readymaderc.com/files/kde6213xf-108.pdf" not in linked
     data = json.loads(Path(rep["candidates_file"]).read_text())
     (src,) = data["sources"]
-    assert (src["url"], src["publisher"], src["publisher_class"], src["access"], src["licence"], src["terms"]) == (CDN_PAGE, "KDE Direct", "manufacturer", "http", "commercial_ok", "silent")
+    assert (src["url"], src["publisher"], src["publisher_class"], src["access"], src["licence"], src["terms"]) == (CDN_PAGE, "KDE Direct", "manufacturer", "http", "unknown", "silent")  # the CDN row's licence (SCR-048)
     assert Register().check(KDE_CAN).access.value == "structured", "the row of the URL asked would have said structured"
     rec = http.fetch_and_ingest(rt.fetcher, KDE_CAN, "motor", "KDE Direct", "KDE6213XF-108", "KDE Direct", own_hosts=REGISTRY["kde"].hosts + REGISTRY["kde"].file_hosts)
     assert rec.source is not None and (rec.source.url, rec.source.access.value) == (CDN_PAGE, "http") and rec.notes[-1].startswith(f"Requested as {KDE_CAN}")

@@ -4,9 +4,9 @@ the query or the fragment); an adapter whose pages name the product in the query
 portfolio pages). Links and sitemap entries are filed without their fragment; a link that is only a fragment is not followed.
 
 The listing page and the sitemap of the discovery tests are synthetic, on the reserved host shop.example (RFC 2606) with a register
-row of its own, for an adapter whose MPN is the handle upper-cased; their handles are real ones the publisher tests name (Caddx's
-menu, SpeedyBee's sitemap, RunCam's products.json). The adapter checks use the handles and MPNs of the publisher tests and the saved
-EMAX sitemap."""
+row of its own, for an adapter whose MPN is the handle upper-cased; their handles are real ones the publisher tests name (SpeedyBee's
+sitemap, RunCam's products.json) and a placeholder, `a-product`, where CaddxFPV's terms forbid copying its product text (SCR-046). The
+adapter checks use the handles and MPNs of the publisher tests and the saved EMAX sitemap; the `caddx` placeholder names no part."""
 from __future__ import annotations
 
 import json
@@ -32,7 +32,7 @@ EMAX_DETAIL = "https://emaxmodel.com/motor-detail-dark.html?motor=eco-ii-2207"  
 
 
 class HandleShop(SourceAdapter):
-    """An adapter whose MPN is the URL's handle upper-cased: the shape of Caddx's and SpeedyBee's slug rules, without their prefixes."""
+    """An adapter whose MPN is the URL's handle upper-cased: the shape of SpeedyBee's and RunCam's slug rules, without their prefixes."""
 
     def mpn_of(self, title, sku=None, handle=None):
         return handle.upper() if handle else None
@@ -61,7 +61,7 @@ def discover_once(tmp_path, seed: str, body: str, content_type: str) -> tuple[di
 # ---------------------------------------------------------------- the two URL routes of jobs.discover
 
 LISTING = """<html><body>
-<a href="/products/walksnail-moonlight-vtx?variant=1">Walksnail Moonlight VTX</a>
+<a href="/products/a-product?variant=1">A Product</a>
 <a href="/products/speedybee-f7-v3-flight-controller#reviews">SpeedyBee F7 V3</a>
 <a href="/products/runcam-phoenix-2-sp?variant=2#specs">RunCam Phoenix 2 SP</a>
 <a href="#top">Top</a><a href="/pages/about">About</a>
@@ -72,7 +72,7 @@ def test_link_discovery_files_the_handle_without_the_query_or_the_fragment_as_th
     rep, fr, sess = discover_once(tmp_path, LISTING_SEED, LISTING, "text/html; charset=utf-8")
     assert rep["errors"] == [] and rep["added"] == 3 and sess.urls() == [LISTING_SEED]
     assert {u: r.meta["mpn"] for u, r in fr.records.items()} == {
-        f"{SHOP}/products/walksnail-moonlight-vtx?variant=1": "WALKSNAIL-MOONLIGHT-VTX",  # the query stays in the URL, never in the MPN
+        f"{SHOP}/products/a-product?variant=1": "A-PRODUCT",  # the query stays in the URL, never in the MPN
         f"{SHOP}/products/speedybee-f7-v3-flight-controller": "SPEEDYBEE-F7-V3-FLIGHT-CONTROLLER",  # a fragment is in neither
         f"{SHOP}/products/runcam-phoenix-2-sp?variant=2": "RUNCAM-PHOENIX-2-SP",
     }
@@ -81,7 +81,7 @@ def test_link_discovery_files_the_handle_without_the_query_or_the_fragment_as_th
 
 SITEMAP = ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
            + "".join(f"<url><loc>{SHOP}{path}</loc></url>" for path in (
-               "/products/walksnail-moonlight-vtx?variant=1", "/products/speedybee-f7-v3-bl32-50a-30x30-stack?variant=1&amp;currency=USD",
+               "/products/a-product?variant=1", "/products/speedybee-f7-v3-bl32-50a-30x30-stack?variant=1&amp;currency=USD",
                "/products/speedybee-f7-v3-flight-controller#specs", "/products/runcam-phoenix-2-sp/?ref=sitemap", "/pages/about"))
            + "</urlset>")
 
@@ -90,7 +90,7 @@ def test_sitemap_discovery_files_the_handle_without_the_query_or_the_fragment_as
     rep, fr, sess = discover_once(tmp_path, SITEMAP_SEED, SITEMAP, "application/xml")
     assert rep["errors"] == [] and rep["added"] == 4 and sess.urls() == [SITEMAP_SEED]
     assert {u: r.meta["mpn"] for u, r in fr.records.items()} == {
-        f"{SHOP}/products/walksnail-moonlight-vtx?variant=1": "WALKSNAIL-MOONLIGHT-VTX",
+        f"{SHOP}/products/a-product?variant=1": "A-PRODUCT",
         f"{SHOP}/products/speedybee-f7-v3-bl32-50a-30x30-stack?variant=1&currency=USD": "SPEEDYBEE-F7-V3-BL32-50A-30X30-STACK",  # '&amp;' is XML for '&'
         f"{SHOP}/products/speedybee-f7-v3-flight-controller": "SPEEDYBEE-F7-V3-FLIGHT-CONTROLLER",  # filed without its fragment
         f"{SHOP}/products/runcam-phoenix-2-sp/?ref=sitemap": "RUNCAM-PHOENIX-2-SP",  # a trailing slash before the query
@@ -98,9 +98,9 @@ def test_sitemap_discovery_files_the_handle_without_the_query_or_the_fragment_as
 
 
 def test_name_from_page_reads_the_handle_without_the_query_or_the_fragment():
-    page = "<html><head><title>Walksnail Moonlight VTX</title></head><body></body></html>"
-    named = handle_shop(LISTING_SEED).name_from_page(page, f"{SHOP}/products/walksnail-moonlight-vtx?variant=1#specs")
-    assert named["mpn"] == "WALKSNAIL-MOONLIGHT-VTX" and named["named_by"]["mpn"] == "URL" and named["held"] is None
+    page = "<html><head><title>A Product</title></head><body></body></html>"
+    named = handle_shop(LISTING_SEED).name_from_page(page, f"{SHOP}/products/a-product?variant=1#specs")
+    assert named["mpn"] == "A-PRODUCT" and named["named_by"]["mpn"] == "URL" and named["held"] is None
 
 
 def test_links_and_sitemap_entries_are_filed_without_their_fragment():
@@ -114,7 +114,7 @@ def test_links_and_sitemap_entries_are_filed_without_their_fragment():
 
 
 def test_url_handle_is_the_last_path_segment_without_the_query_or_the_fragment():
-    assert url_handle("https://www.caddxfpv.com/products/walksnail-moonlight-vtx?variant=1") == "walksnail-moonlight-vtx"
+    assert url_handle(f"{SHOP}/products/a-product?variant=1") == "a-product"
     assert url_handle("https://www.speedybee.com/speedybee-f7-v3-flight-controller/?setCurrencyId=1#specs") == "speedybee-f7-v3-flight-controller"
     assert url_handle("/products/runcam-phoenix-2-sp#specs") == url_handle("runcam-phoenix-2-sp?variant=1") == "runcam-phoenix-2-sp"
     assert url_handle("https://www.mateksys.com/?portfolio=h743-slim") is None and url_handle("https://shop.example/") is None and url_handle(None) is None
@@ -126,7 +126,6 @@ def test_url_handle_is_the_last_path_segment_without_the_query_or_the_fragment()
 # (adapter, a handle the publisher tests name, the MPN they give it); each handle is also tried with a query, a fragment and both,
 # as a path with and without a trailing slash before the query, and as a URL through `handle_from_url`
 HANDLES = [
-    ("caddx", "walksnail-moonlight-vtx", "MOONLIGHT-VTX"),
     ("speedybee", "speedybee-f7-v3-flight-controller", "F7-V3-FLIGHT-CONTROLLER"),
     ("runcam", "runcam-phoenix-2-sp", "PHOENIX-2-SP"),
     ("emax", "emax-eco-ii-3214-brushless-motor", "ECOII-3214"),
@@ -160,7 +159,7 @@ def test_a_query_never_supplies_the_code_or_the_category():
     tm = REGISTRY["tmotor"]
     assert tm.category_of("https://store.tmotor.com/product/P60-pin-kv170-p-type.html?from=prop-page") == tm.category_of("https://store.tmotor.com/product/P60-pin-kv170-p-type.html") == "motor"
     assert REGISTRY["holybro"].mpn_of(None, None, "/autopilot/pixhawk-6c/technical-specification?q=1#overview") == "PIXHAWK-6C"
-    assert REGISTRY["caddx"].category_of("https://www.caddxfpv.com/products/walksnail-moonlight-vtx?variant=1#specs") == "vtx"
+    assert REGISTRY["caddx"].category_of("https://www.caddxfpv.com/products/a-product?type=vtx#specs") is None  # the placeholder names no part (SCR-046)
 
 
 def test_emax_and_matek_read_the_product_name_in_the_query():

@@ -5,7 +5,8 @@ discontinued list, the PAB carrier page, the two PilotPi set-up pages) and are l
 "Specification" list in prose: `board_page_facts` reads the MCU, the IMUs, the PWM output count and the serial port count, the
 key/value parser the weight and dimensions (the live Pixhawk 6C page, 2026-10-10: STM32H743, ICM-42688-P + BMI055, "16- PWM servo
 outputs", "3 general purpose serial ports", 59.3 g, 84.8 × 44 × 12.4 mm; the phrase behind each count travels in the candidate's
-unmapped block, CAT-028). Terms permit (CC BY 4.0 documentation), robots.txt has no rules (register row read 2026-10-10)."""
+unmapped block, CAT-028). Terms permit, robots.txt has no rules (register row read 2026-10-10). The board pages print no licence
+(the sidebar's 'Licenses' page is not read), so the register row says licence unknown and so do the records (SCR-048)."""
 from __future__ import annotations
 
 import re
@@ -73,5 +74,6 @@ class PX4Adapter(SourceAdapter):
 
 PX4 = register(PX4Adapter(
     name="px4_hw", hosts=("docs.px4.io",), publisher="PX4", kind="database", publisher_class=PublisherClass.FIRMWARE_PROJECT, platform="docs",
-    licence=Licence.COMMERCIAL_OK, route=AccessRoute.HTTP, seeds=(INDEX,), product_url_patterns=(r"(?i)docs\.px4\.io/main/en/flight_controller/[a-z0-9_-]+\.html$",),
-    status="built", note="CC BY 4.0 docs, terms permit, robots.txt without rules (register 2026-10-10); 62 boards on the index at the live pass"))
+    licence=Licence.UNKNOWN, route=AccessRoute.HTTP, seeds=(INDEX,), product_url_patterns=(r"(?i)docs\.px4\.io/main/en/flight_controller/[a-z0-9_-]+\.html$",),
+    status="built", note="terms permit, robots.txt without rules (register 2026-10-10); the board pages print no licence (register row: licence unknown); "
+                         "62 boards on the index at the live pass"))

@@ -64,7 +64,7 @@ def test_first_real_motor_promotes_through_the_pipeline(tmp_path):
     rec = ingest_capture(cap, html, "motor", "T-Motor", "U8II Pro KV100", "T-Motor", PublisherClass.MANUFACTURER, Licence.UNKNOWN, "T-Motor U8II Pro KV100")
     _apply_rule(rec.source, check_access(cap.url))
     assert rec.fields["kv"] == 100 and rec.fields["cells_min"] == 12 and rec.fields["cells_max"] == 12 and rec.fields["mass_g"] == 287
-    assert len(rec.thrust_tables) == 3 and rec.source.terms.value == "silent" and rec.source.licence.value == "commercial_ok"
+    assert len(rec.thrust_tables) == 3 and rec.source.terms.value == "silent" and rec.source.licence.value == "unknown"  # the row quotes no grant (SCR-048)
     cand = tmp_path / "cand"
     cand.mkdir()
     write_candidates([rec], cand / "tmotor.json")

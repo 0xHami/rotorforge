@@ -165,9 +165,10 @@ class BetaflightAdapter(SourceAdapter):
 
 BETAFLIGHT = register(BetaflightAdapter(
     name="betaflight_targets", hosts=("raw.githubusercontent.com", "api.github.com"), publisher="Betaflight", kind="database",
-    publisher_class=PublisherClass.FIRMWARE_PROJECT, platform="custom", licence=Licence.COMMERCIAL_OK, route=AccessRoute.API, seeds=(LISTING, CONFIG_TREE),
+    publisher_class=PublisherClass.FIRMWARE_PROJECT, platform="custom", licence=Licence.UNKNOWN, route=AccessRoute.API, seeds=(LISTING, CONFIG_TREE),
     product_url_patterns=(r"raw\.githubusercontent\.com/betaflight/unified-targets/[^?#]+/configs/default/[A-Za-z0-9_-]+\.config$",
                           r"raw\.githubusercontent\.com/betaflight/config/[^?#]+/configs/[A-Za-z0-9]{2,4}/[A-Za-z0-9_-]+/config\.h$"),
-    status="built", note="GPL-3.0 target files, listed through the GitHub API (api_only, 60 req/h unauthenticated) and read raw, from two seeds: the unified-targets "
+    status="built", note="target files (licence unknown, the raw.githubusercontent.com row's: a unified-targets file prints no licence line, SCR-048), "
+                         "listed through the GitHub API (api_only, 60 req/h unauthenticated) and read raw, from two seeds: the unified-targets "
                          "directory (433 targets at the live pass 2026-10-10) and betaflight/config's recursive tree listing, every path in one request (1,437 entries "
                          "on 2026-11-07: 638 configs/<MFR>/<BOARD>/config.h headers under 145 manufacturer folders): " + CONFIG_TREE))

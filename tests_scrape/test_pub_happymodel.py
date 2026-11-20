@@ -264,20 +264,21 @@ def test_adapter_is_registered_built_and_permitted_by_its_register_row():
     reg = Register()
     rule = reg.check(LISTING)  # the registry consistency rule: a built adapter with seeds is one the register permits
     assert reg.rule_for_host("www.happymodel.cn") is rule and rule.publisher.startswith("Happymodel")
-    assert (rule.terms.value, rule.robots.value, rule.cost.value, rule.access.value, rule.licence.value, rule.read_on) == ("silent", "allowed", "free", "http", "commercial_ok", "2026-11-07")
+    assert (rule.terms.value, rule.robots.value, rule.cost.value, rule.access.value, rule.licence.value, rule.read_on) == ("silent", "allowed", "free", "http", "unknown", "2026-11-07")
     assert reg.cost_flag(LISTING) is None
     assert "All rights reserved" in rule.note and "WTVCPBlocker" in rule.note and "news-2" in rule.note
 
 
 def test_the_register_row_decides_the_licence():
     """The adapter declares licence unknown, as the T-Motor, APC and KDE adapters do, and apply_rule gives each record the row's licence:
-    commercial_ok for the published facts a record carries, with that basis stated on the row beside the copyright line it rests on."""
+    unknown, since the site publishes no grant (SCR-048: a row reads commercial_ok only when its note quotes one), with that basis
+    stated on the row beside the copyright line, the only rights statement."""
     rec = parse(EP1_DUAL)
     assert A.licence.value == "unknown" and rec.source.licence.value == "unknown"
     rule = Register().check(EP1_DUAL)
     apply_rule(rec, rule)
-    assert (rec.source.licence.value, rec.source.terms.value, rec.source.cost.value, rec.source.robots.value) == ("commercial_ok", "silent", "free", "allowed")
-    assert "Licence commercial_ok for the published facts the records carry" in rule.note and "which no record copies" in rule.note
+    assert (rec.source.licence.value, rec.source.terms.value, rec.source.cost.value, rec.source.robots.value) == ("unknown", "silent", "free", "allowed")
+    assert "No licence is published" in rule.note and "which no record copies" in rule.note
 
 
 def test_saved_robots_and_page_list_agree_with_the_register_row():
@@ -890,7 +891,7 @@ def test_refresh_writes_sourced_candidates_and_lists_the_held_ones(tmp_path):
     src = {s.id: s for s in sources}
     for c in comps:
         s = src[c["provenance"]["mass_g"]["source_id"]]
-        assert s.url == c["datasheet_url"] and s.publisher == "Happymodel" and s.licence.value == "commercial_ok" and s.terms.value == "silent" and s.cost.value == "free"
+        assert s.url == c["datasheet_url"] and s.publisher == "Happymodel" and s.licence.value == "unknown" and s.terms.value == "silent" and s.cost.value == "free"
         assert c["capture"]["path"].startswith(str(tmp_path)) and len(c["capture"]["sha256"]) == 64  # the page saved verbatim before it was parsed
     assert all(u.startswith("https://www.happymodel.cn/index.php/") for u in sess.urls())
 

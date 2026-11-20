@@ -52,7 +52,8 @@ def robots() -> dict[str, str]:
 def test_registry_lists_the_free_database_adapters_and_keeps_the_gated_placeholders():
     assert {"ardupilot_hw", "px4_hw", "betaflight_targets", "uiuc", "ecalc", "mqtb"} <= set(REGISTRY) and "tyto" not in REGISTRY  # Tyto dropped 2026-11-06
     for a in (ARDUPILOT, PX4, BETAFLIGHT):
-        assert a.kind == "database" and a.status == "built" and a.publisher_class is PublisherClass.FIRMWARE_PROJECT and a.licence is Licence.COMMERCIAL_OK
+        assert a.kind == "database" and a.status == "built" and a.publisher_class is PublisherClass.FIRMWARE_PROJECT
+    assert ARDUPILOT.licence is Licence.COMMERCIAL_OK and PX4.licence is BETAFLIGHT.licence is Licence.UNKNOWN  # each its register row's (SCR-048)
     assert ARDUPILOT.route is AccessRoute.HTTP and PX4.route is AccessRoute.HTTP and BETAFLIGHT.route is AccessRoute.API and BETAFLIGHT.seeds == (LISTING, CONFIG_TREE)
     assert ARDUPILOT.seeds == (AP_INDEX,) and PX4.seeds == (PX_INDEX,) and ARDUPILOT.platform == PX4.platform == "docs"
     assert UIUC.kind == "database" and UIUC.publisher_class is PublisherClass.PRO_DATABASE and UIUC.status == "built" and UIUC.seeds == VOLUME_PAGES
@@ -172,7 +173,7 @@ def test_betaflight_listing_through_the_api_and_a_target_file(tmp_path, monkeypa
     assert c["mcu"] == "STM32H743" and c["motor_outputs"] == 8 and c["uarts"] == 6 and c["motor_pins"][:2] == ["B00", "B01"] and len(c["motor_pins"]) == 8
     assert "has_baro" not in c and c["has_osd"] is True and c["has_blackbox"] is True and c["firmware_support"] == ["betaflight"]  # its declared I2C baro wires no chip select
     assert c["provenance"]["motor_outputs"]["derivation"] == "stated" and "manufacturer_id" in c["notes"] and "gyro_count" in c["notes"]
-    assert sources[0].publisher == "Betaflight" and sources[0].terms.value == "permits" and sources[0].licence is Licence.COMMERCIAL_OK and sources[0].title == "HBRO-KAKUTEH7.config"
+    assert sources[0].publisher == "Betaflight" and sources[0].terms.value == "permits" and sources[0].licence is Licence.UNKNOWN and sources[0].title == "HBRO-KAKUTEH7.config"  # the register row's (SCR-048)
     assert parse_component({k: v for k, v in c.items() if k != "capture"}).motor_pins[-1] == "C09"
     # the parser on the file directly, and the hygiene of the JSON hook
     rec2 = BETAFLIGHT.parse_specs(capture(BF_CONFIG, "text/plain"), fixture_bytes("raw.githubusercontent.com", "HBRO-KAKUTEH7.config"), "flight_controller", "KAKUTEH7")

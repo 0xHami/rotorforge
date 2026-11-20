@@ -98,8 +98,8 @@ KV11000' and as the measured 11005 in the bench table, which the parser does not
 mass_g, mcu and mount_mm and is held for its built-in receiver and VTX.
 
 Terms: none published (the only legal text is the footer's copyright line), robots.txt is an Apache .htaccess fragment with no
-RFC 9309 group, so nothing applies to our user agent (register row read 2026-11-07). The row's licence, commercial_ok for the
-published facts the records carry, reaches each record through `apply_rule`; the adapter declares unknown so the row decides."""
+RFC 9309 group, so nothing applies to our user agent (register row read 2026-11-07). The row's licence, unknown because no grant
+is published (SCR-048), reaches each record through `apply_rule`; the adapter declares unknown so the row decides."""
 from __future__ import annotations
 
 import html as html_lib

@@ -19,12 +19,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
 from ...policy import Policy
 from ...schema.provenance import Licence, PublisherClass, Source
-from ..access import AccessDenied, check_access, load_register
+from ..access import AccessDenied, AccessRule, check_access, load_register, with_register_licence
 from ..jobs import nightly_validation
 from ..listings_io import apply_listings, load_listing_lines
 from ..store import Catalogue
@@ -109,6 +110,18 @@ def _record_label(record: dict) -> str:
     return f"{record['id']} ({name})" if record.get("id") else name
 
 
+def _licences_from_register(cat: Catalogue, register: dict[str, AccessRule]) -> list[tuple[str, str, str]]:
+    """Give every source the catalogue holds, those it stored before and those the candidates brought, the licence of its register
+    row (`licence_from_register`, SCR-048); the changes as (source id, licence before, licence now)."""
+    changed: list[tuple[str, str, str]] = []
+    for sid, src in list(cat.sources.items()):
+        now = with_register_licence(src, register)
+        if now is not src:
+            changed.append((sid, src.licence.value, now.licence.value))
+            cat.add_source(now)
+    return changed
+
+
 def cmd_promote(a) -> int:
     """The promote plan (`promote.plan_promotion`) over every candidates file, read in name order: each document's newest parse
     stands (CAT-041: the newer capture, a read of a saved capture before one filed without it, then the newer file by its
@@ -123,10 +136,17 @@ def cmd_promote(a) -> int:
     a record the schema refuses is held with the parse error, and records without brand or MPN are skipped with one line per
     file. A calculator record that matches no manufacturer record is not promoted alone; the report names it with the reason,
     and each match with the fields it added, held back and found in conflict. Any other held part an earlier run wrote stays in
-    the output as it was."""
+    the output as it was. Every source the sourced catalogue holds, those it stored before and those the candidates bring, carries
+    the licence of its access-register row (`--register`), not the one a candidates file was written with: a licence filed under
+    an older row does not outlive the row (SCR-048); the report counts the sources whose licence changed."""
     cand_dir = Path(a.candidates)
     out = Catalogue.load_dir(a.out, allow_unsourced=False) if Path(a.out).exists() else Catalogue()
     recs, origins, notes = _load_candidates(cand_dir, out)
+    relicensed = _licences_from_register(out, load_register(a.register))
+    if relicensed:
+        moves = Counter((before, now) for _, before, now in relicensed)
+        print(f"licences from the access register: {len(relicensed)} changed ("
+              + ", ".join(f"{before} -> {now} {n}" for (before, now), n in sorted(moves.items())) + ")")
     for line in notes:
         print(line)
     plan = plan_promotion(recs, out.publisher_of, origins=origins)
@@ -254,6 +274,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("promote")
     p.add_argument("--candidates", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--register", default=None, help="access register JSON whose rows give each source its licence (default catalog_data/access_register.json)")
     p = sub.add_parser("audit")
     p.add_argument("--catalogue", required=True)
     p.add_argument("--policy", default="catalog_data/policy/default.json", help="the policy in force, audited beside the catalogue")

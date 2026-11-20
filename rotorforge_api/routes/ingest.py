@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from rotorforge_db.models import utcnow
 from rotorforge_db.repo import CandidateRepo, ComponentRepo, SourceRepo
+from rotorforge_engine.catalog.access import load_register, with_register_licence
 from rotorforge_engine.catalog.ingest.base import parse_written_at, utc_iso
 from rotorforge_engine.catalog.ingest.promote import describe_parse_error, identity_gap, strip_ingest_keys
 from rotorforge_engine.catalog.validate import validate_all
@@ -27,7 +28,8 @@ async def upload_candidates(request: Request, payload: Any = Body(...), file: st
     """A list of candidate component dicts, or a candidates file as the ingest CLI writes it ({"written_at": ..., "sources": [...],
     "components": [...]}; an older file has "source" or no `written_at`). Each record is validated and queued with its capture,
     and the upload is one candidates file to promote (CAT-041): `written_at` dates it, else the timestamp in the file name given
-    as `?file=` (`<source>_<YYYYMMDDTHHMMSS>[_reparse].json`), else it is undated."""
+    as `?file=` (`<source>_<YYYYMMDDTHHMMSS>[_reparse].json`), else it is undated. Each source is stored with the licence of its
+    access-register row, not the one the upload carries (SCR-048), as promote does."""
     cat = request.app.state.cat
     items = payload
     sources: list[dict] = []
@@ -45,9 +47,10 @@ async def upload_candidates(request: Request, payload: Any = Body(...), file: st
     if not isinstance(items, list):
         raise HTTPException(422, "expected a list of components or {source, components}")
     srepo = SourceRepo(session)
+    register = load_register() if sources else {}
     for s in sources:
         try:
-            src = Source.model_validate(s)
+            src = with_register_licence(Source.model_validate(s), register)
         except ValidationError as e:
             raise HTTPException(422, e.errors()) from e
         await srepo.upsert(src)

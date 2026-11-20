@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlparse
 
-from ..schema.provenance import AccessRoute, CostClass, Licence, RobotsState, Terms
+from ..schema.provenance import AccessRoute, CostClass, Licence, PublisherClass, RobotsState, Source, Terms
 
 DEFAULT_REGISTER = Path(__file__).resolve().parents[2] / "catalog_data" / "access_register.json"
 
@@ -77,17 +77,50 @@ def load_register(path: str | Path | None = None) -> dict[str, AccessRule]:
     return out
 
 
+def rule_for_url(url: str, register: dict[str, AccessRule]) -> AccessRule | None:
+    """The register row that covers `url`'s host: its own row, else the nearest parent domain's (a subdomain inherits its parent's
+    row; cdn.shopify.com has one of its own, a CDN is not a publisher); None when no row covers it. No access verdict is given."""
+    host = _host(url)
+    rule = register.get(host)
+    if rule is None:
+        parts = host.split(".")
+        for i in range(1, len(parts) - 1):
+            rule = register.get(".".join(parts[i:]))
+            if rule is not None:
+                break
+    return rule
+
+
+def licence_from_register(src: Source, register: dict[str, AccessRule]) -> Licence:
+    """The licence a source carries once a catalogue registers it (SCR-048): the licence of the register row that covers its URL, read
+    at registration (promote, the ingest upload, the service's merge of its database sources at startup), so a licence a candidates file
+    or the database kept from an older row never outlives that row. A row that reads unknown, or no row at all, gives unknown, with one
+    exception: a source filed as private_use stays private_use, because unknown would let it ship in a public Rotorforge (the licence
+    audit flags private use only) and only a row that grants may lift a restriction. KRC's own measurement keeps the licence it was filed
+    with, KRC's own to give: publisher class measured_inhouse and a file URL that names no host at all, as `ingest measured` files a
+    thrust-stand run (file:///<path>). A source of that class on a web host, or at a file URL that names any host (a publisher's, one
+    no row covers, localhost, a user name), is not shown to be KRC's own file and takes its row's licence like any other: unknown
+    where no row covers it. Assumes the register is the one in force."""
+    rule = rule_for_url(src.url, register)
+    parts = urlparse(src.url)
+    if src.publisher_class is PublisherClass.MEASURED_INHOUSE and parts.scheme == "file" and parts.netloc == "":
+        return src.licence
+    if rule is not None and rule.licence is not Licence.UNKNOWN:
+        return rule.licence
+    return Licence.PRIVATE_USE if src.licence is Licence.PRIVATE_USE else Licence.UNKNOWN
+
+
+def with_register_licence(src: Source, register: dict[str, AccessRule]) -> Source:
+    """`src` itself when it already carries its register licence (`licence_from_register`), else a copy that carries it."""
+    licence = licence_from_register(src, register)
+    return src if licence is src.licence else src.model_copy(update={"licence": licence})
+
+
 def check_access(url: str, register: dict[str, AccessRule] | None = None) -> AccessRule:
     """The rule that allows fetching `url`, or AccessDenied with the exact thing to do."""
     reg = register if register is not None else load_register()
     host = _host(url)
-    rule = reg.get(host)
-    if rule is None:  # a subdomain inherits its parent's row (cdn.shopify.com does not: a CDN is not a publisher)
-        parts = host.split(".")
-        for i in range(1, len(parts) - 1):
-            rule = reg.get(".".join(parts[i:]))
-            if rule is not None:
-                break
+    rule = rule_for_url(url, reg)
     if rule is None:
         raise AccessDenied(f"{host}: no row in the access register ({DEFAULT_REGISTER.name}); read the publisher's terms and robots.txt, then add the row (docs/SOURCES.md)")
     if not rule.allowed:

@@ -25,6 +25,7 @@ from rotorforge_db.repo import (
     ProfileRepo,
 )
 from rotorforge_engine import Catalogue, Engine, Policy, __version__
+from rotorforge_engine.catalog.access import load_register, with_register_licence
 from rotorforge_llm import make_client
 
 from .routes import build as build_routes
@@ -94,9 +95,10 @@ async def startup(app: FastAPI) -> None:
                 for l in db_cat.listings.get(c.id, []):
                     cat.add_listing(l)
                 added += 1
+        register = load_register()  # a source from the database takes its row's licence, as at its upload (SCR-048)
         for src in db_cat.sources.values():
             if src.id not in cat.sources:
-                cat.add_source(src)
+                cat.add_source(with_register_licence(src, register))
         if added:
             cat.rebuild_summaries()
             notes.append(f"catalogue: {added} components merged from the database")
