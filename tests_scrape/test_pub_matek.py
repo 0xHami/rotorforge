@@ -346,10 +346,13 @@ def test_the_h7a3_slim_page_reads_as_a_sourced_flight_controller():
                          "bec 5 V 2 A, 9 V 2 A from 'BEC: 5V 2A cont. (Max.3A)', 'BEC: 9V 2A cont. (Max.3A)'",
                          "firmware_support ardupilot from 'ArduPilot: MATEKH7A3 (4.6 or newer)'"]
     assert rec.unmapped == {"ArduPlane": "https://firmware.ardupilot.org/Plane/beta/MatekH7A3/", "ArduCopter": "https://firmware.ardupilot.org/Copter/beta/MatekH7A3/"}
-    # counts come from the specification lines only: read over the whole page, the ArduPilot mapping table's cell '8' beside its 'UART' row label
-    # reads as 8 UARTs; the '8x PWM outputs on 2x JST-SH1.0_8pin connector' line is the ESC connectors, not the board's count
+    # counts come from the specification lines only; the '8x PWM outputs on 2x JST-SH1.0_8pin connector' line is the ESC connectors, not the
+    # board's count. The engine's prose reader, over the whole page, reads each count within one statement (CAT-048): the ArduPilot mapping
+    # table's last parameter cell '8' and the next row's label 'UART' stand in different cells, so they form no '8 UART', and the page's own
+    # '6x UARTs' gives the count the specification lines give
+    assert '<td width="78">9<br />\n0<br />\n8</td>\n</tr>\n<tr>\n<td rowspan="7">UART</td>' in html
     facts = board_page_facts(product_main(html) or "")
-    assert (facts["uarts"], facts["uarts_from"]) == (8, "8 UART") and "8x PWM outputs on 2x JST-SH1.0_8pin connector for 2x 4in1 ESC" in spec_lines(product_main(html) or "")
+    assert (facts["uarts"], facts["uarts_from"]) == (6, "6x UARTs") and "8x PWM outputs on 2x JST-SH1.0_8pin connector for 2x 4in1 ESC" in spec_lines(product_main(html) or "")
     fc = sourced(rec)
     assert isinstance(fc, FlightController) and fc.firmware_support == ["ardupilot"] and fc.motor_outputs == 11 and fc.uarts == 6 and fc.can_ports == 1
 

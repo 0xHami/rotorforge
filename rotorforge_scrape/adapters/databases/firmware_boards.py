@@ -11,7 +11,10 @@ the merge's job (CAT-018, SCR-026 aliases), never a guess here.
 Counts from prose (CAT-028). The phrasings read include "16- PWM servo outputs", "3 general purpose serial ports", an ArduPilot
 SERIALn -> UARTx list counted by its UART targets, and "STM32H743" or the family "STM32H7" when that is all the page names. The
 phrase each count came from travels in `unmapped` (`uarts_from`, `motor_outputs_from`, `mcu_from`) ahead of everything else, so
-it lands in the record's notes.
+it lands in the record's notes. A page that names its sensors as alternatives, per version or per product files no IMU list; the
+reason and the sentence or the labels (`imus_unread`) travel in `unmapped` and the notes the same way (CAT-048). A count worked out
+from stated figures (a total less the outputs its remark names for an LED or a servo, DECISIONS 6) carries derivation `computed`,
+the statements it comes from (`derived_from`) and a note that those outputs were left out.
 
 Field policy. `board_page_facts` reads MCU, IMUs, UART and PWM counts from the usual phrasings. The generic key/value parser
 is trusted on these prose pages for mass and dimensions only ("Weight: 59.3g", "Dimensions: 84.8 * 44 * 12.4 mm"): on the
@@ -59,8 +62,10 @@ def board_page_candidate(cap: RawCapture, html: str, *, firmware: str, publisher
     mass and dimensions from the generic key/value parser, plus the two facts the listing itself proves (firmware support, offboard capable)."""
     body, scoped = article(html, article_pattern)
     facts = board_page_facts(body)
+    computed = facts.pop("computed", {})  # a count worked out from stated figures: derivation computed, with what and how (DECISIONS 6)
     fields = {k: v for k, v in facts.items() if k in FC_FIELDS}
     derived = {k: v for k, v in facts.items() if k.endswith("_from")}  # the phrase each count was read from (CAT-028)
+    unread = {k: v for k, v in facts.items() if k.endswith("_unread")}  # why a list the page gives stays unread, with its sentence (CAT-048: imus)
     generic, unmapped, _tables = parse_component_page(body, "flight_controller", brand, mpn, name)
     for k in sorted(PROSE_PAGE_FIELDS):
         if k in generic and k not in fields:
@@ -74,11 +79,17 @@ def board_page_candidate(cap: RawCapture, html: str, *, firmware: str, publisher
     title = page_title(html)
     src = make_source(cap.url, publisher, PublisherClass.FIRMWARE_PROJECT, licence, title=title, retrieved_at=cap.fetched_at)
     rec = CandidateRecord(category="flight_controller", brand=brand, mpn=mpn, name=name or title or f"{brand} {mpn}", fields=fields, derivation=Derivation.PARSED_HTML,
-                          unmapped={**derived, **{k: v[:120] for k, v in unmapped.items()}}, source=src, capture=cap)
-    read = ", ".join(sorted(k for k in facts if not k.endswith("_from"))) or "nothing"
+                          unmapped={**derived, **unread, **{k: v[:120] for k, v in unmapped.items()}}, source=src, capture=cap)
+    read = ", ".join(sorted(k for k in facts if not k.endswith(("_from", "_unread")))) or "nothing"
     how = f" ({'; '.join(f'{k[:-5]} from {v!r}' for k, v in derived.items())})" if derived else ""
     rec.notes.append(f"{publisher} board page, {'article body' if scoped else 'whole page (article marker not found)'}: board_page_facts read {read}{how}; "
                      f"key/value parser gave {', '.join(k for k in sorted(PROSE_PAGE_FIELDS) if k in generic) or 'no mass or dimensions'}")
+    rec.notes.extend(f"{k.removesuffix('_unread')} not read: {v}" for k, v in unread.items())
+    for k, (derived_from, how) in computed.items():
+        if k in rec.fields:
+            rec.field_derivation[k] = Derivation.COMPUTED
+            rec.field_derived_from[k], rec.field_note[k] = list(derived_from), how
+            rec.notes.append(f"{k} {how}")
     if dropped:
         rec.notes.append(f"key/value parser also read {', '.join(dropped)} from prose: not trusted on a firmware project's page, left out (the maker's table decides); "
                          "the statements stay in unmapped")

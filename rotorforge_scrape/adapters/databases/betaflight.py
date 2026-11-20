@@ -3,12 +3,14 @@
 * unified targets, github.com/betaflight/unified-targets, `configs/default/<MFR>-<BOARD>.config` (Betaflight 4.0 to 4.4): resource lines
   → motor outputs and pins, UARTs; the `# Betaflight / <MCU>` header; the baro, OSD chip and blackbox device the target wires (chip-select
   or card-detect resources) or names as the blackbox device, never from a driver declaration (`#define USE_*`) or a bus setting alone; a
-  baro the target turns off (`baro_hardware = NONE`) is not stated. The directory is listed once through the GitHub contents API
+  baro the target turns off (`baro_hardware = NONE`) is not stated, and no IMU is (below). The directory is listed once through the GitHub contents API
   (api.github.com, register terms `api_only`, 60 requests per hour unauthenticated; 433 entries on 2026-10-10) and each target file is
   read from raw.githubusercontent.com. This is the first seed.
 * config headers, github.com/betaflight/config (repository record of 2026-11-07: default branch master, GPL-3.0),
-  `configs/<MFR>/<BOARD>/config.h` (Betaflight 4.5+): `#define MOTORn_PIN`, `UARTn_TX/RX_PIN`, `FC_TARGET_MCU`, `USE_GYRO_SPI_*` and the
-  devices' chip-select pins. The second seed is GitHub's recursive tree listing of the default branch (`CONFIG_TREE`, SCR-045): every
+  `configs/<MFR>/<BOARD>/config.h` (Betaflight 4.5+): `#define MOTORn_PIN`, `UARTn_TX/RX_PIN`, `FC_TARGET_MCU` and the devices'
+  chip-select pins. In either layout a `USE_GYRO_*`, `USE_ACC_*` or `USE_ACCGYRO_*` define is a driver the build supports, never the IMU
+  the board carries, one as much as several (the NERO header declares the MPU6500 driver, the board's unified target the ICM20602), so no
+  IMU is filed: the drivers and the wired gyros are the reason, in the notes and unmapped (CAT-048). The second seed is GitHub's recursive tree listing of the default branch (`CONFIG_TREE`, SCR-045): every
   path of the repository in one request, where the contents API lists one folder per request (1 + 145 listings and one more per board,
   over the 60 unauthenticated requests an hour). The listing of 2026-11-07 (one request, not truncated) holds 1,437 entries: 145 folders
   under `configs` named by manufacturer id (SPBE, HBRO, MTKS ...), 638 board folders, each with its `config.h`, and four other files in
@@ -138,17 +140,21 @@ class BetaflightAdapter(SourceAdapter):
                               unmapped=unmapped, source=src, capture=cap)
         if fmt == "config.h":
             rec.notes.append(f"Betaflight config.h header {brand}/{board} (betaflight/config layout): motor_outputs and motor_pins count the MOTORn_PIN defines, pins written in the CLI "
-                             f"resource form (PB6 → B06); uarts the distinct UARTn with a TX or RX pin (a define naming a port pin; NONE is no pin); mcu from FC_TARGET_MCU; imus "
-                             f"from the USE_GYRO / USE_ACC defines; has_baro / has_osd / has_blackbox are the devices the header wires a chip-select or card-detect pin for "
+                             f"resource form (PB6 → B06); uarts the distinct UARTn with a TX or RX pin (a define naming a port pin; NONE is no pin); mcu from FC_TARGET_MCU; no "
+                             f"imus: a USE_GYRO_*, USE_ACC_* or USE_ACCGYRO_* define is a driver the build supports, not the sensor the board carries, one as much as several; "
+                             f"has_baro / has_osd / has_blackbox are the devices the header wires a chip-select or card-detect pin for "
                              f"(BARO_CS_PIN, MAX7456_SPI_CS_PIN, FLASH_CS_PIN, SDCARD_SPI_CS_PIN, SDCARD_DETECT_PIN) or names as DEFAULT_BLACKBOX_DEVICE; a driver declaration "
                              f"(USE_BARO*, USE_MAX7456, USE_FLASH*, USE_SDCARD*) or a bus assignment (BARO_I2C_INSTANCE) alone is no fitted device")
         elif fmt == "unified":
             rec.notes.append(f"Betaflight unified target {brand}-{board}: motor_outputs and motor_pins count the MOTOR resources, uarts the SERIAL_TX/RX indices, mcu from the "
                              f"'# Betaflight / <MCU>' header; has_baro / has_osd / has_blackbox are the devices the target wires a chip-select or card-detect resource for "
                              f"(BARO_CS, OSD_CS, FLASH_CS, SDCARD_CS, SDCARD_DETECT) or sets as blackbox_device; a baro turned off by baro_hardware = NONE is not stated; a "
-                             f"driver declaration (#define USE_BARO*, USE_MAX7456) or a bus setting (baro_bustype, baro_i2c_device) alone is no fitted device")
+                             f"driver declaration (#define USE_BARO*, USE_MAX7456; USE_GYRO_*, USE_ACC_*, USE_ACCGYRO_*, so no imus) or a bus setting (baro_bustype, "
+                             f"baro_i2c_device) alone is no fitted device")
         else:
             rec.notes.append("target layout not recognised (neither a unified-target .config nor a betaflight/config config.h): nothing beyond the firmware is stated")
+        if "imus_unread" in parsed:  # the drivers and the wired gyros, also in unmapped (CAT-048)
+            rec.notes.append(f"imus not read: {parsed['imus_unread']}")
         dropped = sorted(k for k, v in parsed.items() if k in FC_FIELDS and v in _UNVERIFIED)
         if dropped:
             rec.notes.append(f"left out as unverified (no resource lines or pin defines of that kind, no device of that kind wired or named; a driver declaration or a bus "

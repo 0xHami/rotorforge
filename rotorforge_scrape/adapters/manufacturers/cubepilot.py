@@ -490,14 +490,22 @@ class CubePilotDocsAdapter(SourceAdapter):
 
     def _prose_counts(self, rec: CandidateRecord, html: str) -> None:
         """A flight controller's counts from the page's prose through the engine's `board_page_facts` ('14 PWM servo outputs'),
-        for the fields the tables did not give; the phrase each count came from goes to the notes."""
+        for the fields the tables did not give; the phrase each count came from goes to the notes, and so does the reason a sensor list
+        or a count the prose gives stays unread."""
         main = _main(html)
         facts = board_page_facts(str(main) if main is not None else html)
+        computed = facts.get("computed", {})  # a count worked out from stated figures: derivation computed, with what and how (DECISIONS 6)
         for k in ("motor_outputs", "uarts", "mcu", "imus"):
             if k in facts and k not in rec.fields:
                 rec.fields[k] = facts[k]
                 rec.field_derivation[k] = Derivation.PARSED_HTML
                 rec.notes.append(f"{k} {facts[k]!r} from the page's prose" + (f" ('{facts[k + '_from']}')" if k + "_from" in facts else ""))
+                if k in computed:
+                    rec.field_derivation[k] = Derivation.COMPUTED
+                    rec.field_derived_from[k], rec.field_note[k] = list(computed[k][0]), computed[k][1]
+                    rec.notes.append(f"{k} {computed[k][1]}")
+            elif k + "_unread" in facts and k not in rec.fields:  # alternatives, versions, products, a sum: the reason stays with the record (CAT-048)
+                rec.notes.append(f"{k} not read from the page's prose: {facts[k + '_unread']}")
 
     def _hold_if_refused(self, rec: CandidateRecord, category: str) -> None:
         missing = [f for f in model_required(category) if f not in rec.fields]

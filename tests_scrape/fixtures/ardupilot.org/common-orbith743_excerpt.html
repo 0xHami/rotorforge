@@ -1,0 +1,187 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>ORBITH743 &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="orbith743">
+<span id="common-orbith743"></span><h1>ORBITH743<a class="headerlink" href="#orbith743" title="Link to this heading">¶</a></h1>
+<a class="reference external image-reference" href="../_images/orbith743.jpg"><img alt="../_images/orbith743.jpg" src="../_images/orbith743.jpg" /></a>
+<p>The above image and some content courtesy of <a class="reference external" href="https://orbitteknoloji.com.tr/">Orbit Technology</a>-.</p>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<p><strong>Processor</strong></p>
+<ul class="simple">
+<li><p>STM32H743VIH6 (480MHz)</p></li>
+<li><p>256MB Flash for data logging</p></li>
+</ul>
+<p><strong>Sensors</strong></p>
+<ul class="simple">
+<li><p>InvenSense 2x ICM42688 IMU (accel, gyro)</p></li>
+<li><p>DPS368 barometer</p></li>
+<li><p>Voltage &amp; Current sensor</p></li>
+</ul>
+<p><strong>Power</strong></p>
+<ul class="simple">
+<li><p>2–6S LiPo input power</p></li>
+<li><p>5V 3A BEC for peripherals</p></li>
+<li><p>10V 3A BEC for video, GPIO controlled</p></li>
+</ul>
+<p><strong>Interfaces</strong></p>
+<ul class="simple">
+<li><p>USB Type-C port</p></li>
+<li><p>8x UARTs</p></li>
+<li><p>13x PWM outputs(one for serial LED by default) via two 8-pin ESC connectors and/or solder pads</p></li>
+<li><p>1x RC input (PWM/SBUS)</p></li>
+<li><p>I2C port for external compass, airspeed sensor, etc.</p></li>
+<li><p>HD VTX support</p></li>
+<li><p>Dual switchable analog Camera inputs</p></li>
+<li><p>2x Power Monitor</p></li>
+<li><p>Buzzer and LED strip</p></li>
+<li><p>Built-in OSD</p></li>
+</ul>
+<p><strong>Size and Dimensions</strong></p>
+<ul class="simple">
+<li><p>38.3 mm x 39.8 mm</p></li>
+<li><p>8.4 g</p></li>
+<li><p>30.5 mm x 30.5 mm mounting holes</p></li>
+</ul>
+</section>
+<section id="wiring-diagram">
+<h2>Wiring Diagram<a class="headerlink" href="#wiring-diagram" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/orbith743-wiring.jpg"><img alt="../_images/orbith743-wiring.jpg" src="../_images/orbith743-wiring.jpg" /></a>
+</section>
+<section id="uart-mapping">
+<h2>UART Mapping<a class="headerlink" href="#uart-mapping" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SERIAL0</span></code> = USB (MAVLink2)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SERIAL1</span></code> = UART1 (ESC Telemetry)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SERIAL2</span></code> = UART2 (USER)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SERIAL3</span></code> = UART3 (DJI HD Air Unit)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SERIAL4</span></code> = UART4 (VTX)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SERIAL5</span></code> = UART5 (RC Input)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SERIAL6</span></code> = UART6 (GPS)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SERIAL7</span></code> = UART7 (USER)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SERIAL8</span></code> = UART8 (USER)</p></li>
+</ul>
+<p>All UARTs have DMA capability except UART 1</p>
+</section>
+<section id="id1">
+<h2>Wiring Diagram<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/orbith743-wiring.jpg"><img alt="../_images/orbith743-wiring.jpg" src="../_images/orbith743-wiring.jpg" /></a>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>RC input is configured by default on <code class="docutils literal notranslate"><span class="pre">SERIAL5</span></code> (UART5). The 4V5 pin is powered by both USB and the onboard 5V BEC from the battery.</p>
+<ul class="simple">
+<li><p>PPM is not supported. (PPM pin is not functional)</p></li>
+<li><p>SBUS/DSM/SRXL connects to the RX5 pin.</p></li>
+<li><p>FPort requires connection to TX5. Set <a class="reference internal" href="parameters.html#serial5-options"><span class="std std-ref">SERIAL5_OPTIONS</span></a> = 7</p></li>
+<li><p>CRSF also requires both TX5 and RX5 connections and provides telemetry automatically.</p></li>
+</ul>
+<p>Any UART can be used for RC system connections in ArduPilot. See the <a class="reference external" href="https://ardupilot.org">common RC systems</a> documentation for details.</p>
+</section>
+<section id="rssi">
+<h2>RSSI<a class="headerlink" href="#rssi" title="Link to this heading">¶</a></h2>
+<p>Analog RSSI input is supported.</p>
+<ul class="simple">
+<li><p>RSSI pin number: <strong>8</strong></p></li>
+<li><p>Set <a class="reference internal" href="parameters.html#rssi-type"><span class="std std-ref">RSSI_TYPE</span></a> = 1 for analog RSSI, or = 3 for RSSI provided by RC protocols like CRSF.</p></li>
+</ul>
+</section>
+<section id="osd-support">
+<h2>OSD Support<a class="headerlink" href="#osd-support" title="Link to this heading">¶</a></h2>
+<p>The ORBITH743 has an onboard OSD using a MAX7456 chip and is enabled by default. The CAM1/2 and VTX pins provide connections for using the internal OSD. Simultaneous DisplayPort OSD is also possible and is configured by default.</p>
+</section>
+<section id="dji-video-and-osd">
+<h2>DJI Video and OSD<a class="headerlink" href="#dji-video-and-osd" title="Link to this heading">¶</a></h2>
+<p>An <strong>SH1.0 6P</strong> connector supports a standard HD VTX. <code class="docutils literal notranslate"><span class="pre">SERIAL3</span></code> is configured by default for DisplayPort. Pin 1 provides 10V which is controlled by GPIO81 which is assigned to RELAY 2 by default. <strong>do not</strong> connect peripherals that cannot accept 10V to this pin.</p>
+</section>
+<section id="dshot-capability">
+<h2>DShot Capability<a class="headerlink" href="#dshot-capability" title="Link to this heading">¶</a></h2>
+<p>All motor outputs (M1–M8) support:</p>
+<ul class="simple">
+<li><p>DShot</p></li>
+<li><p>Bi-directional DShot (for BIDIR motors)</p></li>
+<li><p>PWM</p></li>
+<li><dl class="simple">
+<dt>Mixing DShot and PWM within the same timer group is <strong>not allowed</strong>. Groups must be uniformly configured. Output timer groups are:</dt><dd><p>1/2, 3/4, 5/6, 7/8.</p>
+</dd>
+</dl>
+</li>
+<li><p>Servo outputs (Outputs 9-12, marked S1–S4) on PA15, PB3, PD12, and PD13 (TIM2 and TIM4 timers) are PWM only. Output 13 (marked LED) is in a separate group and supports PWM/DShot or serial LED operation and is configured for serail LED operation by default.</p></li>
+</ul>
+</section>
+<section id="gpios">
+<h2>GPIOs<a class="headerlink" href="#gpios" title="Link to this heading">¶</a></h2>
+<p>ORBITH743 outputs can be used as GPIOs (relays, buttons, RPM, etc.). Set the <code class="docutils literal notranslate"><span class="pre">SERVOx_FUNCTION</span></code> = -1 to enable GPIO functionality.</p>
+<section id="gpio-pin-mapping">
+<h3>GPIO Pin Mapping<a class="headerlink" href="#gpio-pin-mapping" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>PWM1 → 50</p></li>
+<li><p>PWM2 → 51</p></li>
+<li><p>PWM3 → 52</p></li>
+<li><p>PWM4 → 53</p></li>
+<li><p>PWM5 → 54</p></li>
+<li><p>PWM6 → 55</p></li>
+<li><p>PWM7 → 56</p></li>
+<li><p>PWM8 → 57</p></li>
+<li><p>PWM9 → 58</p></li>
+<li><p>PWM10 → 59</p></li>
+<li><p>PWM11 → 60</p></li>
+<li><p>PWM12 → 61</p></li>
+<li><p>LED → 62</p></li>
+<li><p>BUZZER → 80</p></li>
+<li><p>VTX PWR → 81 (internal)</p></li>
+<li><p>CAM SW→ 82 (internal)</p></li>
+</ul>
+</section>
+</section>
+<section id="camera-switch-control">
+<h2>Camera Switch Control<a class="headerlink" href="#camera-switch-control" title="Link to this heading">¶</a></h2>
+<p>GPIO 82 controls camera switching between the CAM and CAM2 inputs. Set high or low to toggle between analog camera inputs. RELAY3 is configured by default to control this GPO.</p>
+<p>The “CC” pin is not functional.</p>
+</section>
+<section id="compass">
+<h2>Compass<a class="headerlink" href="#compass" title="Link to this heading">¶</a></h2>
+<p>This board does <strong>not</strong> include a compass. An external compass may be connected  via the SCL/SA pins for autonomous features.</p>
+</section>
+<section id="battery-monitor">
+<h2>Battery Monitor<a class="headerlink" href="#battery-monitor" title="Link to this heading">¶</a></h2>
+<p>The autopilot can support up to two external analog battery monitors. The first monitor is enabled by default with these parameters:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> = 4</p></li>
+</ul>
+<p>Then reboot.</p>
+<p><strong>First battery monitor is enabled by default:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> = 10</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> = 11</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a> = 10.1</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> = 80.0 <em>(Calibrate as needed, depending on current sensor.)</em></p></li>
+</ul>
+<p><strong>The second battery monitor is not enabled by default, but its parameter defaults have been set:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#batt2-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT2_VOLT_PIN</span></a> = 4</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt2-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT2_CURR_PIN</span></a> = 18</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt2-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT2_VOLT_MULT</span></a> = 10.1</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt2-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT2_AMP_PERVLT</span></a> = 80.0 <em>(Calibrate as needed, depending on current sensor)</em></p></li>
+</ul>
+</section>
+<section id="where-to-buy">
+<h2>Where to Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://orbitteknoloji.com.tr">orbitteknoloji.com.tr</a></p></li>
+</ul>
+</section>
+<section id="firmware">
+<h2>Firmware<a class="headerlink" href="#firmware" title="Link to this heading">¶</a></h2>
+<p>This board does <strong>not</strong> ship with ArduPilot pre-installed.</p>
+<p>Follow <a class="reference external" href="https://ardupilot.org/copter/docs/common-loading-firmware-onto-chibios-only-boards.html">this guide</a> to load it for the first time.</p>
+<p>Firmware can be found in <a class="reference external" href="https://firmware.ardupilot.org">ArduPilot firmware repo</a> under the <code class="docutils literal notranslate"><span class="pre">ORBITH743</span></code> sub-folder.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

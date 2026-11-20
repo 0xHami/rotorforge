@@ -1,0 +1,161 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>Foxeer Reaper F745 AIO &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="foxeer-reaper-f745-aio">
+<span id="common-foxeerf745aio"></span><h1>Foxeer Reaper F745 AIO<a class="headerlink" href="#foxeer-reaper-f745-aio" title="Link to this heading">¶</a></h1>
+<p>The Foxeer Reaper F745 AIO V2/V3/V4 features an F7 autopilot and an integrated 45A 2-6S BLHeli_S 4-in-1 Bluejay ESC.</p>
+<a class="reference external image-reference" href="../_images/foxeerf745aio.png"><img alt="../_images/foxeerf745aio.png" src="../_images/foxeerf745aio.png" /></a>
+<section id="where-to-buy">
+<h2>Where To Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<p><a class="reference external" href="https://www.foxeer.com">Foxeer</a></p>
+</section>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Processor</strong></p>
+<ul>
+<li><p>STM32F745VG  ARM (216MHz), 1MB Flash</p></li>
+<li><p>AT7456E OSD</p></li>
+<li><p>16Mbit Flash for datalogging</p></li>
+</ul>
+</li>
+<li><p><strong>Sensors</strong></p>
+<ul>
+<li><p>(Accelerometer/Gyro) BMI-270 IMU on V2, ICM-42688 on V3, MPU6000 on V4</p></li>
+<li><p>Voltage &amp; 130A Current sensor</p></li>
+</ul>
+</li>
+<li><p><strong>Power</strong></p>
+<ul>
+<li><p>7.4V ~ 25V DC input power (2-6S)</p></li>
+<li><p>5V 2.5A BEC for peripheral</p></li>
+</ul>
+</li>
+<li><p><strong>Interfaces</strong></p>
+<ul>
+<li><p>5x UARTS</p></li>
+<li><p>5x PWM outputs, first 4 are internally connected to 4in1 40A BLHeli32 ESC. 5th used for LED PWM output</p></li>
+<li><p>I2C port for external compass, airspeed sensor, etc.</p></li>
+<li><p>Micro USB port</p></li>
+<li><p>Camera input/ VTX output</p></li>
+<li><p>DJI Goggle connector</p></li>
+</ul>
+</li>
+<li><p><strong>Integrated ESCs</strong></p>
+<ul>
+<li><p>4 integrated BLHeli_S ESCs</p></li>
+<li><p>Firmware - BlueJay</p></li>
+<li><p>2S-6S input voltage, 45A burst current</p></li>
+<li><p>DShot 300/600 capable</p></li>
+</ul>
+</li>
+<li><p><strong>Size and Dimensions</strong></p>
+<ul>
+<li><p>32.5mm x 32.5mm (25.5 x 25.5mm mount pattern)</p></li>
+<li><p>8.6g</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="pinouts">
+<h2>Pinouts<a class="headerlink" href="#pinouts" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/foxeerF745aio-pinout.png"><img alt="../_images/foxeerF745aio-pinout.png" src="../_images/foxeerF745aio-pinout.png" /></a>
+</section>
+<section id="default-uart-order">
+<h2>Default UART order<a class="headerlink" href="#default-uart-order" title="Link to this heading">¶</a></h2>
+<p>default protocols shown</p>
+<ul class="simple">
+<li><p>SERIAL0 = console = USB</p></li>
+<li><p>SERIAL1 = Telemetry 1 = USART1 (RX1 used to for SBUS in DJI connector, protocol parameter must be changed)</p></li>
+<li><p>SERIAL2 = RC Input = USART2 (Defaults to RC input protocol) DMA-eanbled</p></li>
+<li><p>SERIAL3 = Telemetry 1/USER = UART3</p></li>
+<li><p>SERIAL4 = Telemetry 2/USER = UART4</p></li>
+<li><p>SERIAL5 and SERIAL 6 are not available</p></li>
+<li><p>SERIAL7 = GPS = USART7 (DMA-enabled)</p></li>
+</ul>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>RC input is configured on the RX2 (UART2_RX) pin. It supports all RC protocols except PPM. See <a class="reference internal" href="common-rc-systems.html#common-rc-systems"><span class="std std-ref">Radio Control Systems</span></a> for details for a specific RC system. <a class="reference internal" href="parameters.html#serial2-protocol"><span class="std std-ref">SERIAL 2_PROTOCOL</span></a> is set to “23”, by default, to enable this.</p>
+<ul class="simple">
+<li><p>SBUS/DSM/SRXL connects to the RX2 pin but SBUS requires that the <a class="reference internal" href="parameters.html#serial2-options"><span class="std std-ref">SERIAL2_OPTIONS</span></a> be set to “3”.</p></li>
+<li><p>FPort requires connection to TX2 and <a class="reference internal" href="parameters.html#serial2-options"><span class="std std-ref">SERIAL2_OPTIONS</span></a> be set to “7”.</p></li>
+<li><p>CRSF also requires a TX2 connection, in addition to RX2, and automatically provides telemetry. Set <a class="reference internal" href="parameters.html#serial2-options"><span class="std std-ref">SERIAL2_OPTIONS</span></a> to “0”.</p></li>
+<li><p>SRXL2 requires a connection to TX2 and automatically provides telemetry.  Set <a class="reference internal" href="parameters.html#serial2-options"><span class="std std-ref">SERIAL2_OPTIONS</span></a> to “4”.</p></li>
+</ul>
+<p>Any UART can be used for RC system connections in ArduPilot also, and is compatible with all protocols except PPM. See <a class="reference internal" href="common-rc-systems.html#common-rc-systems"><span class="std std-ref">Radio Control Systems</span></a> for details.</p>
+</section>
+<section id="pwm-output">
+<h2>PWM Output<a class="headerlink" href="#pwm-output" title="Link to this heading">¶</a></h2>
+<p>The autopilot supports 5 PWM outputs. The first four outputs are directly connected to the integrated ESC. The 5th is defaulted for NeoPixel LED use.</p>
+<p>The PWM are in 2 groups: 1-4, and 5</p>
+<p>Channels within the same group need to use the same output rate and protocol. If
+any channel in a group uses DShot then all channels in the group need
+to use DShot. Outputs 1-4 support bidirectional DShot.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>for users migrating from BetaflightX quads, the first four outputs M1-M4 have been configured for use with existing motor wiring using these default parameters:</p>
+</div>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#frame-class"><span class="std std-ref">FRAME_CLASS</span></a> = 1 (Quad)</p></li>
+<li><p><a class="reference internal" href="parameters.html#frame-type"><span class="std std-ref">FRAME_TYPE</span></a> = 12 (BetaFlightX)</p></li>
+</ul>
+</section>
+<section id="integrated-esc-setup">
+<h2>Integrated ESC Setup<a class="headerlink" href="#integrated-esc-setup" title="Link to this heading">¶</a></h2>
+<p>By default the following parameters are setup for a Copter vehicle to give Bi-Directional DShot600 protocol and BLHeli Passthrough capability to the first four outputs which drive the ESC:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#servo-blh-bdmask"><span class="std std-ref">SERVO_BLH_BDMASK</span></a> =  15 (outputs 1-4 are bi-directional BLHeli)</p></li>
+<li><p><a class="reference internal" href="parameters.html#servo-blh-auto"><span class="std std-ref">SERVO_BLH_AUTO</span></a> =  1 (enable automatically enabling BLHeli passthrough on outputs 1 -4)</p></li>
+<li><p><a class="reference internal" href="parameters.html#mot-pwm-type"><span class="std std-ref">MOT_PWM_TYPE</span></a> = 6 (set DShot 600 protocol)</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>for QuadPlane Copter Tailsitters, set <a class="reference external" href="https://ardupilot.org/plane/docs/parameters.html#q-m-pwm-type" title="(in Plane)"><span class="xref std std-ref">Q_M_PWM_TYPE</span></a> = 6, since <a class="reference internal" href="parameters.html#mot-pwm-type"><span class="std std-ref">MOT_PWM_TYPE</span></a> only applies to Copters.</p>
+</div>
+</section>
+<section id="neopixel-output">
+<h2>Neopixel Output<a class="headerlink" href="#neopixel-output" title="Link to this heading">¶</a></h2>
+<p>The LED pin is PWM output 5 on pad and is default setup for use with a NeoPixel 4 led string for notifications.</p>
+</section>
+<section id="battery-monitor">
+<h2>Battery Monitor<a class="headerlink" href="#battery-monitor" title="Link to this heading">¶</a></h2>
+<p>The board has a built-in voltage and current sensors.</p>
+<p>The correct battery monitor parameters are:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> =  4</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> = 13</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a> ~ 10.9</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> = 12</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> = 100</p></li>
+</ul>
+<p>These are set by default in the firmware and shouldn’t need to be adjusted.</p>
+</section>
+<section id="compass">
+<h2>Compass<a class="headerlink" href="#compass" title="Link to this heading">¶</a></h2>
+<p>The ReaperF745v2 does not have a builtin compass, but you can attach an external compass using I2C on the SDA and SCL pads.</p>
+</section>
+<section id="barometer">
+<h2>Barometer<a class="headerlink" href="#barometer" title="Link to this heading">¶</a></h2>
+<p>The ReaperF745v2 does not have a builtin barometer, but you can attach an external barometer using I2C on the SDA and SCL pads or use GPS as the EKF3 Z source. The board will boot without either, but only non altitude information requiring modes can be used.</p>
+</section>
+<section id="loading-ardupilot-onto-the-board">
+<h2>Loading ArduPilot onto the board<a class="headerlink" href="#loading-ardupilot-onto-the-board" title="Link to this heading">¶</a></h2>
+<p>Initial firmware load can be done with DFU by plugging in USB with the
+bootloader button pressed. Then you should load the “with_bl.hex”
+firmware, using your favourite DFU loading tool.</p>
+<p>Once the initial firmware is loaded you can update the firmware using
+any ArduPilot ground station software. Updates should be done with the xxxxxxxxxx.apj firmware files.</p>
+</section>
+<section id="firmware">
+<h2>Firmware<a class="headerlink" href="#firmware" title="Link to this heading">¶</a></h2>
+<p>Firmware for this board can be found <a class="reference external" href="https://firmware.ardupilot.org">here</a> in  sub-folders labeled “ReaperF745”.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

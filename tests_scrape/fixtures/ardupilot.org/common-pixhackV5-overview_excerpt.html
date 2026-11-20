@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>CUAV v5 Overview &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="cuav-v5-overview">
+<span id="common-pixhackv5-overview"></span><h1>CUAV v5 Overview<a class="headerlink" href="#cuav-v5-overview" title="Link to this heading">¶</a></h1>
+<a class="reference external image-reference" href="../_images/v5-autopilot.jpg"><img alt="../_images/v5-autopilot.jpg" src="../_images/v5-autopilot.jpg" style="width: 360px;" /></a>
+<p>The CUAV v5 is an advanced autopilot designed and made by CUAV.
+The board is based on the FMUv5 open hardware design, with further attribution <a class="reference external" href="https://github.com/cuav/hardware/blob/master/PixHack_v5/README.md">here</a>.
+It is intended primarily for academic and commercial users.</p>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Processor</strong></p>
+<ul>
+<li><p>32-bit ARM Cortex M7 core with DPFPU</p></li>
+<li><p>216 Mhz/512 KB RAM/2 MB Flash</p></li>
+<li><p>32-bit co-processor</p></li>
+</ul>
+</li>
+<li><p><strong>Sensors</strong></p>
+<ul>
+<li><p>InvenSense ICM20689 accelerometer / gyroscope</p></li>
+<li><p>Bosch BMI055 accelerometer / gyroscope</p></li>
+<li><p>MS5611 barometer</p></li>
+<li><p>IST8310 magnetometer</p></li>
+</ul>
+</li>
+<li><p><strong>Power</strong></p>
+<ul>
+<li><p>Operating power: 4.3~5.4V</p></li>
+<li><p>USB Input: 4.75~5.25V</p></li>
+<li><p>High-power servo rail, up to 36V
+(servo rail does not power the autopilot)</p></li>
+<li><p>Dual voltage and current monitor inputs</p></li>
+<li><p>CUAV v5 can be triple redundant if power is provided
+to both battery monitor inputs and the USB port</p></li>
+</ul>
+</li>
+<li><p><strong>Interfaces</strong></p>
+<ul>
+<li><p>8 IOMCU PWM servo outputs</p></li>
+<li><p>6 FMU PWM outputs (D-Shot capable)</p></li>
+<li><p>3 dedicated PWM/Capture inputs on FMU</p></li>
+<li><p>S.Bus servo output</p></li>
+<li><p>R/C inputs for CPPM and S.Bus</p></li>
+<li><p>Analogue / PWM RSSI input</p></li>
+<li><p>5x general purpose serial ports</p></li>
+<li><p>4x I2C ports</p></li>
+<li><p>4x SPI buses enabled</p></li>
+<li><p>2x CAN Bus ports</p></li>
+</ul>
+</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>DShot on the 8 IOMCU outputs requires <a class="reference internal" href="parameters.html#brd-io-dshot"><span class="std std-ref">BRD_IO_DSHOT</span></a> to be set to 1, followed by a reboot, which loads the DShot firmware onto the IO controller. Doing so disables PPM, iBus, SUMD, SRXL and ST24 input on the IO controller’s RC input pin. SBUS and FPort on that pin, and DSM receivers on the DSM port, continue to work.</p>
+</div>
+<ul class="simple">
+<li><p><strong>Other</strong></p></li>
+</ul>
+<blockquote>
+<div><ul class="simple">
+<li><p>Weight: 90g</p></li>
+<li><p>Dimensions: 44mm x 84mm x 12mm</p></li>
+<li><p>Operating temperature: -20 ~ 80°c（Measured value）</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="where-to-buy">
+<h2>Where to Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<p>Order from <a class="reference external" href="https://store.cuav.net/index.php">here</a>.
+Official retailers are listed <a class="reference external" href="https://leixun.aliexpress.com/">here</a>.</p>
+</section>
+<section id="quick-start">
+<h2>Quick Start<a class="headerlink" href="#quick-start" title="Link to this heading">¶</a></h2>
+<p>Use the <a class="reference internal" href="common-pixhawk-wiring-and-quick-start.html#common-pixhawk-wiring-and-quick-start"><span class="std std-ref">Pixhawk Wiring QuickStart</span></a> as a general guide.</p>
+<a class="reference external image-reference" href="../_images/v5-pinouts_release.jpg"><img alt="../_images/v5-pinouts_release.jpg" src="../_images/v5-pinouts_release.jpg" /></a>
+</section>
+<section id="more-information">
+<h2>More Information<a class="headerlink" href="#more-information" title="Link to this heading">¶</a></h2>
+<p>see more documentation <a class="reference external" href="http://doc.cuav.net/flight-controller/v5-autopilot/en/">here</a></p>
+</section>
+<section id="more-images">
+<h2>More Images<a class="headerlink" href="#more-images" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/pixhackv5_2.jpg"><img alt="../_images/pixhackv5_2.jpg" src="../_images/pixhackv5_2.jpg" style="width: 360px;" /></a>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

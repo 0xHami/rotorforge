@@ -1,0 +1,176 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>AET-H743-Basic Flight Controller &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="aet-h743-basic-flight-controller">
+<span id="common-aet-h743-basic"></span><h1>AET-H743-Basic Flight Controller<a class="headerlink" href="#aet-h743-basic-flight-controller" title="Link to this heading">¶</a></h1>
+<p>The AET-H743-Basic is a flight controller designed and produced by <a class="reference external" href="https://www.aeroeggtech.com/">AeroEggTech</a></p>
+<a class="reference external image-reference" href="../_images/AET-H743-Basic_overview.jpg"><img alt="../_images/AET-H743-Basic_overview.jpg" src="../_images/AET-H743-Basic_overview.jpg" /></a>
+<section id="features">
+<h2>Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>STM32H743 microcontroller</p></li>
+<li><p>Dual ICM42688P IMUs</p></li>
+<li><p>13s PWM / Dshot outputs (13th is setup for serial LED)</p></li>
+<li><p>8s UARTs, one with CTS/RTS flow control pins</p></li>
+<li><p>1s CAN</p></li>
+<li><p>Dedicated USB board</p></li>
+<li><p>DPS310 or SPL06 barometer</p></li>
+<li><p>5V/6V/7V 10A Servo rail BEC</p></li>
+<li><p>9V 2A BEC for VTX, GPIO controlled</p></li>
+<li><p>5V 4A BEC</p></li>
+<li><p>MicroSD Card Slot</p></li>
+<li><p>Selectable dual camera input</p></li>
+<li><p>AT7456E OSD</p></li>
+<li><p>2x I2Cs</p></li>
+<li><p>Integrated power monitor</p></li>
+</ul>
+</section>
+<section id="mechanical">
+<h2>Mechanical<a class="headerlink" href="#mechanical" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Dimensions: 36 x 47 x 17 mm</p></li>
+<li><p>Weight: 45g</p></li>
+</ul>
+</section>
+<section id="pinouts">
+<h2>Pinouts<a class="headerlink" href="#pinouts" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/AET-H743-Basic_core_board.png"><img alt="../_images/AET-H743-Basic_core_board.png" src="../_images/AET-H743-Basic_core_board.png" /></a>
+<a class="reference external image-reference" href="../_images/AET-H743-Basic_power_board.png"><img alt="../_images/AET-H743-Basic_power_board.png" src="../_images/AET-H743-Basic_power_board.png" /></a>
+</section>
+<section id="power">
+<h2>Power<a class="headerlink" href="#power" title="Link to this heading">¶</a></h2>
+<p>The AET-H743-Basic supports 2-6s Li battery input. It has 3 BECs, which result in power outputs:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Power symbol</p></th>
+<th class="head"><p>Power source</p></th>
+<th class="head"><p>Max power (current)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>5V</p></td>
+<td><p>from 5V BEC</p></td>
+<td><p>20W (4A)</p></td>
+</tr>
+<tr class="row-odd"><td><p>9V</p></td>
+<td><p>from 9V BEC</p></td>
+<td><p>18W (2A)</p></td>
+</tr>
+<tr class="row-even"><td><p>9Vsw</p></td>
+<td><p>from 9V BEC, controlled by MCU with an NPN MOS</p></td>
+<td><p>10W (1A)</p></td>
+</tr>
+<tr class="row-odd"><td><p>4V5</p></td>
+<td><p>from USB or 5V BEC, with a diode</p></td>
+<td><p>5W (1A)</p></td>
+</tr>
+<tr class="row-even"><td><p>VX</p></td>
+<td><p>from Servo rail VX BEC, default 5V, can be changed to 6V or 7V</p></td>
+<td><p>50W (10A)</p></td>
+</tr>
+<tr class="row-odd"><td><p>BAT</p></td>
+<td><p>directly from battery</p></td>
+<td><p>(5A)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="uart-mapping">
+<h2>UART Mapping<a class="headerlink" href="#uart-mapping" title="Link to this heading">¶</a></h2>
+<p>All UARTs are DMA capable. The UARTs are marked Rn and Tn in the above pinouts. The Rn pin is the receive pin for UARTn. The Tn pin is the transmit pin for UARTn.</p>
+<ul class="simple">
+<li><p>SERIAL0 -&gt; USB</p></li>
+<li><p>SERIAL1 -&gt; UART1 (MAVLink2)</p></li>
+<li><p>SERIAL2 -&gt; UART2 (GPS)</p></li>
+<li><p>SERIAL3 -&gt; UART3 (MAVLink2)</p></li>
+<li><p>SERIAL4 -&gt; UART4 (GPS2, RX4 is also available as ESC telem if protocol is changed for this UART)</p></li>
+<li><p>SERIAL5 -&gt; USB (SLCAN)</p></li>
+<li><p>SERIAL6 -&gt; UART6 (RCIN)</p></li>
+<li><p>SERIAL7 -&gt; UART7 (MAVLink2, Integrated Bluetooth module)</p></li>
+<li><p>SERIAL8 -&gt; UART8 (User)</p></li>
+</ul>
+<p>Serial protocols shown are defaults, but can be adjusted to personal preferences.</p>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>The default RC input is configured on the UART6 and supports all RC protocols except PPM. The SBUS pin is inverted and connected to RX6.</p>
+<p>RC can be attached to any UART port as long as the serial port protocol is set to <code class="docutils literal notranslate"><span class="pre">SERIALn_PROTOCOL=23</span></code> and SERIAL6_Protocol is changed to something other than ‘23’.</p>
+<ul class="simple">
+<li><p>FPort requires connection to TX6. See <a class="reference internal" href="common-FPort-receivers.html#common-fport-receivers"><span class="std std-ref">FPort Receivers</span></a>.</p></li>
+<li><p>SRXL2 requires a connection to TX6 and automatically provides telemetry. Set SERIAL6_OPTIONS to “4”.</p></li>
+</ul>
+</section>
+<section id="osd-support">
+<h2>OSD Support<a class="headerlink" href="#osd-support" title="Link to this heading">¶</a></h2>
+<p>The AET-H743-Basic supports onboard analog SD OSD using a AT7456 chip. The analog VTX should connect to the VTX pin.</p>
+</section>
+<section id="pwm-output">
+<h2>PWM Output<a class="headerlink" href="#pwm-output" title="Link to this heading">¶</a></h2>
+<p>The AET-H743-Basic supports up to 13 PWM outputs.</p>
+<p>All the channels support DShot.</p>
+<p>Outputs are grouped and every output within a group must use the same output protocol:</p>
+<ul class="simple">
+<li><p>1, 2 are Group 1;</p></li>
+<li><p>3, 4, 5, 6 are Group 2;</p></li>
+<li><p>7, 8, 9, 10 are Group 3;</p></li>
+<li><p>11, 12 are Group 4;</p></li>
+<li><p>13(LED) is Group 5;</p></li>
+</ul>
+<p>Output 13 is configured by default parameters to be used as LED neopixel output, but can be changed.</p>
+</section>
+<section id="battery-monitoring">
+<h2>Battery Monitoring<a class="headerlink" href="#battery-monitoring" title="Link to this heading">¶</a></h2>
+<p>The board has two internal voltage sensors and one integrated current sensor, and a second external current sensor input.</p>
+<p>The voltage sensors can handle up to 6S LiPo batteries.</p>
+<p>The first voltage/current sensor is enabled by default and the pin inputs and voltage scale for the second, un-enabled sensor are also set by default:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> = 4</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> = 10</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> = 11</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a> = 11</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> = 40</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt2-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT2_VOLT_PIN</span></a> = 18</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt2-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT2_CURR_PIN</span></a> = 7</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt2-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT2_VOLT_MULT</span></a> = 11</p></li>
+</ul>
+</section>
+<section id="compass">
+<h2>Compass<a class="headerlink" href="#compass" title="Link to this heading">¶</a></h2>
+<p>The AET-H743-Basic has no built-in compass, so if needed, you should use an external compass.</p>
+</section>
+<section id="analog-cameras">
+<h2>Analog cameras<a class="headerlink" href="#analog-cameras" title="Link to this heading">¶</a></h2>
+<p>The AET-H743-Basic supports up to 2 cameras, connected to pin CAM1 and CAM2. You can select the video signal to VTX from camera by an RC channel. Set the parameters below:</p>
+<ul class="simple">
+<li><p>RELAY2_FUNCTION = 1</p></li>
+<li><p>RELAY_PIN2 = 82</p></li>
+<li><p>RC8_OPTION = 34</p></li>
+</ul>
+</section>
+<section id="v-video-power-switch">
+<h2>9V video power switch<a class="headerlink" href="#v-video-power-switch" title="Link to this heading">¶</a></h2>
+<p>The 9Vsw power supply can be controlled by an RC channel. Set the parameters below:</p>
+<ul class="simple">
+<li><p>RELAY1_FUNCTION = 1</p></li>
+<li><p>RELAY_PIN = 81</p></li>
+<li><p>RC7_OPTION = 28</p></li>
+</ul>
+</section>
+<section id="bluetooth">
+<h2>Bluetooth<a class="headerlink" href="#bluetooth" title="Link to this heading">¶</a></h2>
+<p>The AET-H743-Basic support both legacy bluetooth SPP and BLE serial. The bluetooth uses UART7 as serial port. Search for <code class="docutils literal notranslate"><span class="pre">AET-H743-SPP</span></code> or <code class="docutils literal notranslate"><span class="pre">AET-H743-BLE</span></code> to connect.</p>
+<p>Note: you need to connect a battery to the board to power the bluetooth module.</p>
+</section>
+<section id="loading-firmware">
+<h2>Loading Firmware<a class="headerlink" href="#loading-firmware" title="Link to this heading">¶</a></h2>
+<p>Initial firmware load can be done with DFU by plugging in USB with the bootloader button pressed. Then you should load the “with_bl.hex” firmware, using your favorite DFU loading tool, such as Mission Planner.</p>
+<p>Once the initial firmware is loaded you can update the firmware using any ArduPilot ground station software. Updates should be done with the “*.apj” firmware files.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

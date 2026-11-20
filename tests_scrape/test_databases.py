@@ -136,7 +136,7 @@ def test_px4_index_discovery_and_board_page_fields(tmp_path):
     assert fr.records[PX_INDEX].meta["list"] is True
     cands = PX4.parse_specs(capture(PX_BOARD), fixture_bytes("docs.px4.io", "pixhawk6c_excerpt.html"), "flight_controller", "PIXHAWK6C", "Holybro Pixhawk 6C (FMUv6C)")
     f = cands.fields
-    assert f["mcu"] == "STM32H743" and "ICM-42688" in f["imus"] and "BMI055" in f["imus"] and f["mass_g"] == 59.3 and f["dims"] == {"l_mm": 84.8, "w_mm": 44.0, "h_mm": 12.4}
+    assert f["mcu"] == "STM32H743" and "ICM-42688-P" in f["imus"] and "BMI055" in f["imus"] and f["mass_g"] == 59.3 and f["dims"] == {"l_mm": 84.8, "w_mm": 44.0, "h_mm": 12.4}
     assert f["firmware_support"] == ["px4"] and f["offboard_capable"] is True
     assert "cells_min" not in f and "cells_max" not in f and "io_a" not in f  # no cell count from a voltage, no current from 'STM32F103 32 Bit': none read
     # what the key/value parser reads from the prose (CAT-031's Barometer, FMU Processor and Accel/Gyro keys) is left out and named; no cells, no io_a

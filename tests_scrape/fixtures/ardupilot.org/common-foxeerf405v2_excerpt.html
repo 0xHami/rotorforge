@@ -1,0 +1,370 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>FoxeerF405V2 &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="foxeerf405v2">
+<span id="common-foxeerf405v2"></span><h1>FoxeerF405V2<a class="headerlink" href="#foxeerf405v2" title="Link to this heading">¶</a></h1>
+<a class="reference external image-reference" href="../FoxeerF405v2_image.jpg"><img alt="../_images/FoxeerF405v2_image.jpg" src="../_images/FoxeerF405v2_image.jpg" style="width: 50%;" /></a>
+<p><em>above image and some content courtesy of</em> <a class="reference external" href="http://www.foxeer.com">Foxeer</a></p>
+<section id="where-to-buy">
+<h2>Where to Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Available from many retailers including <a class="reference external" href="https://www.foxeer.com/foxeer-f405-v2-fc-reaper-55a-esc-8s-stack-video-switcher-servo-barometer-g-578">Foxeer</a></p></li>
+</ul>
+</section>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Processor</strong></p>
+<ul>
+<li><p>STM32F405 32-bit processor</p></li>
+<li><p>AT7456E OSD</p></li>
+<li><p>128 MBit flash for logging</p></li>
+</ul>
+</li>
+<li><p><strong>Sensors</strong></p>
+<ul>
+<li><p>ICM42688 IMU (accel and gyro only, no compass)</p></li>
+<li><p>DPS310 barometer</p></li>
+</ul>
+</li>
+<li><p><strong>Power</strong></p>
+<ul>
+<li><p>2S  - 8S Lipo input voltage with voltage monitoring</p></li>
+<li><p>5V, 2A BEC for perpherals</p></li>
+<li><p>10V, 2A BEC for powering Video Transmitter</p></li>
+</ul>
+</li>
+<li><p><strong>Interfaces</strong></p>
+<ul>
+<li><p>10x PWM outputs (9th pwm output is for NeoPixel LED string via the LED pad, 10th is labeled SER)</p></li>
+<li><p>1x RC input</p></li>
+<li><p>6x UARTs/serial for GPS and other peripherals</p></li>
+<li><p>1x I2C port for external compass</p></li>
+<li><p>USB-C port</p></li>
+<li><p>Switchable Camera Input</p></li>
+<li><p>Camera control GPIO</p></li>
+<li><p>External current monitor input</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="pinout">
+<h2>Pinout<a class="headerlink" href="#pinout" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/FoxeerF405v2.jpg"><img alt="../_images/FoxeerF405v2.jpg" src="../_images/FoxeerF405v2.jpg" /></a>
+<section id="solder-pads-not-on-connectors-below">
+<h3>Solder Pads (not on Connectors below)<a class="headerlink" href="#solder-pads-not-on-connectors-below" title="Link to this heading">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pin</p></th>
+<th class="head"><p>Function</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>RSI</p></td>
+<td><p>Analog RSSI (0-3.3v) input from receiver</p></td>
+</tr>
+<tr class="row-odd"><td><p>R2, T2</p></td>
+<td><p>UART2 RX and TX, RC Input(SBUS in on SBUS pin)</p></td>
+</tr>
+<tr class="row-even"><td><p>5v</p></td>
+<td><p>5v output (1.5A max)</p></td>
+</tr>
+<tr class="row-odd"><td><p>GND</p></td>
+<td><p>Ground</p></td>
+</tr>
+<tr class="row-even"><td><p>5v</p></td>
+<td><p>5v output (1.5A max)</p></td>
+</tr>
+<tr class="row-odd"><td><p>B-</p></td>
+<td><p>Piezo buzzer negative leg</p></td>
+</tr>
+<tr class="row-even"><td><p>LED</p></td>
+<td><p>WS2182 addressable LED signal wire</p></td>
+</tr>
+<tr class="row-odd"><td><p>SBUS</p></td>
+<td><p>SBUS input (inverted and applied to R2)</p></td>
+</tr>
+<tr class="row-even"><td><p>CA2</p></td>
+<td><p>Camera2 input</p></td>
+</tr>
+<tr class="row-odd"><td><p>T1</p></td>
+<td><p>UART1 TX</p></td>
+</tr>
+<tr class="row-even"><td><p>R3</p></td>
+<td><p>UART3 RX</p></td>
+</tr>
+<tr class="row-odd"><td><p>T6</p></td>
+<td><p>UART6 TX</p></td>
+</tr>
+<tr class="row-even"><td><p>M5</p></td>
+<td><p>Motor/Servo signal output 5</p></td>
+</tr>
+<tr class="row-odd"><td><p>M6</p></td>
+<td><p>Motor/Servo signal output 6</p></td>
+</tr>
+<tr class="row-even"><td><p>M7</p></td>
+<td><p>Motor/Servo signal output 7</p></td>
+</tr>
+<tr class="row-odd"><td><p>M8</p></td>
+<td><p>Motor/Servo signal output 8</p></td>
+</tr>
+<tr class="row-even"><td><p>SER</p></td>
+<td><p>Motor/Servo signal output 10</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="gps-connector">
+<h3>GPS Connector<a class="headerlink" href="#gps-connector" title="Link to this heading">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pin</p></th>
+<th class="head"><p>Function</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>R5</p></td>
+<td><p>UART5 RX, GPS</p></td>
+</tr>
+<tr class="row-odd"><td><p>T5</p></td>
+<td><p>UART5 TX, GPS</p></td>
+</tr>
+<tr class="row-even"><td><p>GND</p></td>
+<td><p>Ground</p></td>
+</tr>
+<tr class="row-odd"><td><p>5V</p></td>
+<td><p>5V</p></td>
+</tr>
+<tr class="row-even"><td><p>SCL</p></td>
+<td><p>I2C Clock</p></td>
+</tr>
+<tr class="row-odd"><td><p>SDA</p></td>
+<td><p>I2C Data</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="esc-connector">
+<h3>ESC Connector<a class="headerlink" href="#esc-connector" title="Link to this heading">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pin</p></th>
+<th class="head"><p>Function</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>RX1</p></td>
+<td><p>UART1 RX, ESC Telemetry</p></td>
+</tr>
+<tr class="row-odd"><td><p>CUR</p></td>
+<td><p>External Current Sensor Input</p></td>
+</tr>
+<tr class="row-even"><td><p>M4</p></td>
+<td><p>Motor/Servo signal output 4</p></td>
+</tr>
+<tr class="row-odd"><td><p>M3</p></td>
+<td><p>Motor/Servo signal output 3</p></td>
+</tr>
+<tr class="row-even"><td><p>M2</p></td>
+<td><p>Motor/Servo signal output 2</p></td>
+</tr>
+<tr class="row-odd"><td><p>M1</p></td>
+<td><p>Motor/Servo signal output 1</p></td>
+</tr>
+<tr class="row-even"><td><p>GND</p></td>
+<td><p>Ground</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="camera-connector">
+<h3>Camera Connector<a class="headerlink" href="#camera-connector" title="Link to this heading">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pin</p></th>
+<th class="head"><p>Function</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>5V</p></td>
+<td><p>5V</p></td>
+</tr>
+<tr class="row-odd"><td><p>GND</p></td>
+<td><p>Ground</p></td>
+</tr>
+<tr class="row-even"><td><p>CAM1</p></td>
+<td><p>Video input from FPV camera</p></td>
+</tr>
+<tr class="row-odd"><td><p>CC</p></td>
+<td><p>Camera Control GPIO</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="vtx-port">
+<h3>VTX Port<a class="headerlink" href="#vtx-port" title="Link to this heading">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pin</p></th>
+<th class="head"><p>Function</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>10V</p></td>
+<td><p>10V for VTX</p></td>
+</tr>
+<tr class="row-odd"><td><p>G</p></td>
+<td><p>Ground</p></td>
+</tr>
+<tr class="row-even"><td><p>T3</p></td>
+<td><p>UART3 TX, VTX Control(Tramp default)</p></td>
+</tr>
+<tr class="row-odd"><td><p>G</p></td>
+<td><p>Ground</p></td>
+</tr>
+<tr class="row-even"><td><p>VTX</p></td>
+<td><p>Video output to video transmitter</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="hd-vtx-connector-dji">
+<h3>HD VTX Connector (DJI)<a class="headerlink" href="#hd-vtx-connector-dji" title="Link to this heading">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pin</p></th>
+<th class="head"><p>Function</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>10V</p></td>
+<td><p>10V for VTX</p></td>
+</tr>
+<tr class="row-odd"><td><p>G</p></td>
+<td><p>Ground</p></td>
+</tr>
+<tr class="row-even"><td><p>T4</p></td>
+<td><p>UART4 TX, DisplayPort</p></td>
+</tr>
+<tr class="row-odd"><td><p>R4</p></td>
+<td><p>UART4 RX, DisplayPort</p></td>
+</tr>
+<tr class="row-even"><td><p>G</p></td>
+<td><p>Ground</p></td>
+</tr>
+<tr class="row-odd"><td><p>R6</p></td>
+<td><p>UART66 RX</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="uart-mapping">
+<h2>UART Mapping<a class="headerlink" href="#uart-mapping" title="Link to this heading">¶</a></h2>
+<p>The UARTs are marked Rn and Tn in the above pinouts. The Rn pin is the
+receive pin for UARTn. The Tn pin is the transmit pin for UARTn. Default protocols are shown below but may be changed by the user.</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>SERIAL0 -&gt; USB</p></li>
+<li><p>SERIAL1 -&gt; UART1 (ESC telemetry)</p></li>
+<li><p>SERIAL2 -&gt; UART2 (RC) DMA-enabled</p></li>
+<li><p>SERIAL3 -&gt; UART3 (VTX Tramp)</p></li>
+<li><p>SERIAL4 -&gt; UART4 (DisplayPort) DMA-enabled</p></li>
+<li><p>SERIAL5 -&gt; UART5 (GPS) DMA-enabled</p></li>
+<li><p>SERIAL6 -&gt; UART6 (User)</p></li>
+</ul>
+</div></blockquote>
+<p>Any UART may be re-tasked by changing its protocol parameter.</p>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>RC input is configured on the R2 (UART2_RX) pin. It supports all RC protocols except PPM and SBUS. See <a class="reference internal" href="common-rc-systems.html#common-rc-systems"><span class="std std-ref">Radio Control Systems</span></a> for details for a specific RC system. <a class="reference internal" href="parameters.html#serial2-protocol"><span class="std std-ref">SERIAL2_PROTOCOL</span></a> is set to “23”, by default, to enable this.</p>
+<ul class="simple">
+<li><p>SBUS connects to the SBUS pad which inverts the input and applies it to to R2 input.</p></li>
+<li><p>FPort requires connection to T2 and <a class="reference internal" href="parameters.html#serial2-options"><span class="std std-ref">SERIAL2_OPTIONS</span></a> be set to “7”.</p></li>
+<li><p>CRSF also requires a T2 connection, in addition to R2, and automatically provides telemetry. Set <a class="reference internal" href="parameters.html#serial2-options"><span class="std std-ref">SERIAL2_OPTIONS</span></a> to “0”.</p></li>
+<li><p>SRXL2 requires a connection to T2 and automatically provides telemetry.  Set <a class="reference internal" href="parameters.html#serial2-options"><span class="std std-ref">SERIAL2_OPTIONS</span></a> to “4”.</p></li>
+</ul>
+<p>Any UART can be used for RC system connections in ArduPilot also, and is compatible with all protocols except PPM. See <a class="reference internal" href="common-rc-systems.html#common-rc-systems"><span class="std std-ref">Radio Control Systems</span></a> for details.</p>
+</section>
+<section id="osd-support">
+<h2>OSD Support<a class="headerlink" href="#osd-support" title="Link to this heading">¶</a></h2>
+<p>The FoxeerF405v2  supports OSD using <a class="reference internal" href="parameters.html#osd-type"><span class="std std-ref">OSD_TYPE</span></a> 1 (MAX7456 driver). The defaults are also setup to allow DJI Goggle OSD support on UART4. Both the internal analog OSD and the DisplayPort OSD can be used simultaneously by setting <a class="reference internal" href="parameters.html#osd-type2"><span class="std std-ref">OSD_TYPE2</span></a> = 5</p>
+</section>
+<section id="pwm-output">
+<h2>PWM Output<a class="headerlink" href="#pwm-output" title="Link to this heading">¶</a></h2>
+<p>The FoxeerF405v2 supports up to 10 PWM outputs (PWM 9  is defaulted to serial LED support). Outputs are available via two JST-SH connectors. All outputs support DShot,as well as all PWM types.</p>
+<p>The PWM is in 3 groups:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>PWM 1, 4 in group1</p></li>
+<li><p>PWM 2, 3 in group2</p></li>
+<li><p>PWM 6-8  in group3</p></li>
+<li><p>PWM 5, 9 (LED) in group4</p></li>
+<li><p>PWM 10 in group5</p></li>
+</ul>
+</div></blockquote>
+<p>Channels within the same group need to use the same output rate, whether PWM or Dshot. If
+any channel in a group uses DShot then all channels in the group need
+to use DShot.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>by default PWM9 is configured as an LED output, making PWM5 only usable as a serial LED also. You can re-assign PWM9’s function to something else if you wish to use PWM5 normally.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>for users migrating from BetaflightX quads, the first four outputs M1-M4 have been configured for use with existing motor wiring using these default parameters:</p>
+</div>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#frame-class"><span class="std std-ref">FRAME_CLASS</span></a> = 1 (Quad)</p></li>
+<li><p><a class="reference internal" href="parameters.html#frame-type"><span class="std std-ref">FRAME_TYPE</span></a> = 12 (BetaFlightX)</p></li>
+</ul>
+</section>
+<section id="gpio-and-camera-switch">
+<h2>GPIO and Camera Switch<a class="headerlink" href="#gpio-and-camera-switch" title="Link to this heading">¶</a></h2>
+<p>GPIO pin 70 is the SER pad and is assigned by default to RELAY2 functionality. This pin can be controlled via GCS or by RC transmitter using the <a class="reference internal" href="common-auxiliary-functions.html#common-auxiliary-functions"><span class="std std-ref">Auxiliary Functions</span></a> feature.</p>
+<p>Camera input can be switched between CAM1 input and CA2 input using GPIO 71 which is assigned by default to the RELAY3 functionality. It can be controlled like the GPIO above.</p>
+</section>
+<section id="led-output">
+<h2>LED Output<a class="headerlink" href="#led-output" title="Link to this heading">¶</a></h2>
+<p>The LED output is configured by default to support <a class="reference internal" href="common-serial-led-neopixel.html#common-serial-led-neopixel"><span class="std std-ref">NeoPixel LED strings</span></a>.</p>
+</section>
+<section id="battery-monitoring">
+<h2>Battery Monitoring<a class="headerlink" href="#battery-monitoring" title="Link to this heading">¶</a></h2>
+<p>The board has a built-in voltage sensor via the B+ pin, but no internal current sensor. An external current sensor can be connected to the CUR pin. Default parameters for both internal voltage and external current monitoring are set by default to the below for use with any Holybro Tekko32 F4 4in1 ESC.</p>
+<p>The correct battery setting parameters are:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> 4</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> 10</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> 11</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a> 11</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> 142 but varies depending on external current sensor</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="compass">
+<h2>Compass<a class="headerlink" href="#compass" title="Link to this heading">¶</a></h2>
+<p>The FoxeerF405v2 does not have a built-in compass, however you can attach an external compass using I2C on the SDA and SCL pads.</p>
+</section>
+<section id="firmware">
+<h2>Firmware<a class="headerlink" href="#firmware" title="Link to this heading">¶</a></h2>
+<p>Firmware for this board can be found <a class="reference external" href="https://firmware.ardupilot.org">here</a> in  sub-folders labeled “FoxeerF405v2”.</p>
+</section>
+<section id="loading-firmware">
+<h2>Loading Firmware<a class="headerlink" href="#loading-firmware" title="Link to this heading">¶</a></h2>
+<p>Initial firmware load can be done with DFU by plugging in USB with the
+bootloader button pressed. Then you should load the “with_bl.hex”
+firmware, using your favourite DFU loading tool.</p>
+<p>Once the initial firmware is loaded you can update the firmware using
+any ArduPilot ground station software. Later updates should be done with the
+*.apj firmware files.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

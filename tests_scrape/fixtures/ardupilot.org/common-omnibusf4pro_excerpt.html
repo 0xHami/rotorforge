@@ -1,0 +1,185 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>Omnibus F4 Pro (on-board current sensor) and Omnibus F4 AIO (no sensor onboard) &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="omnibus-f4-pro-on-board-current-sensor-and-omnibus-f4-aio-no-sensor-onboard">
+<span id="common-omnibusf4pro"></span><h1>Omnibus F4 Pro (on-board current sensor) and Omnibus F4 AIO (no sensor onboard)<a class="headerlink" href="#omnibus-f4-pro-on-board-current-sensor-and-omnibus-f4-aio-no-sensor-onboard" title="Link to this heading">¶</a></h1>
+<figure class="align-default" id="id1">
+<a class="reference external image-reference" href="../_images/omnibusf4pro.png"><img alt="../_images/omnibusf4pro.png" src="../_images/omnibusf4pro.png" style="width: 450px;" /></a>
+<figcaption>
+<p><span class="caption-text">Above image and some content courtesy of <a class="reference external" href="https://store.myairbot.com/flight-controller/omnibus-f3-f4/omnibusf4prov3.html">myairbot.com</a></span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<dl class="simple">
+<dt>Due to flash memory limitations, this board does not include all ArduPilot features.</dt><dd><p>See <a class="reference internal" href="common-limited-firmware.html#common-limited-firmware"><span class="std std-ref">Firmware Limitations</span></a> for details.</p>
+</dd>
+</dl>
+</div>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Processor</strong></p>
+<ul>
+<li><p>STM32F405 ARM</p></li>
+</ul>
+</li>
+<li><p><strong>Sensors</strong></p>
+<ul>
+<li><p>InvenSense MPU6000 IMU (accel, gyro)</p></li>
+<li><p>BMP280 barometer</p></li>
+<li><p>Voltage and current (only Pro version) sensors</p></li>
+</ul>
+</li>
+<li><p><strong>Interfaces</strong></p>
+<ul>
+<li><p>UARTS</p></li>
+<li><p>6 or 8 PWM (Pro only) outputs</p></li>
+<li><p>RC input PWM/PPM, SBUS</p></li>
+<li><p>I2C port for external compass</p></li>
+<li><p>USB port</p></li>
+<li><p>Built-in OSD</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="where-to-buy">
+<h2>Where to Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>available from multiple retailers including <a class="reference external" href="https://store.myairbot.com/flight-controller/omnibus-f3-f4/omnibusf4prov3.html">myairbot.com</a></p></li>
+</ul>
+</section>
+<section id="versions">
+<h2>Versions<a class="headerlink" href="#versions" title="Link to this heading">¶</a></h2>
+<p>There have been many versions of this board and many clones. Best results, with no feature/performance impacts will be obtained boards which have solder jumpers for selecting “SBUS” or “PPM” RX input. This should be soldered to the “PPM” selection for ALL receiver types. ArduPilot will automatically detect and accept any supported format (SBUS/PPM/DSM/etc.) on the RX input with this jumper selection. In addition, be sure the board has a barometer, SD Card slot, and Current sense circuit.</p>
+</section>
+<section id="board-connections">
+<h2>Board Connections<a class="headerlink" href="#board-connections" title="Link to this heading">¶</a></h2>
+<p>GPS is attached to UART6 (SERIAL3)</p>
+<p>Telem is available at UART 1 (SERIAL1)</p>
+<p>The shared USART3/I2C pins are ,by default, enabled only for I2C operation to allow external compass or digital airspeed sensor attachment.If at least one device attached externally, does not have pull-up resistors, then 2K ohm pull-up resistors will need to be added externally.</p>
+<p>However, by setting <a class="reference internal" href="parameters.html#brd-alt-config"><span class="std std-ref">BRD_ALT_CONFIG</span></a> to 1, the external I2C connection is disabled, so that USART3 may be used as a normal UART. It is SERIAL2 in the parameters listings.</p>
+<p>The board’s RSSI pad can be used as an analog RSSI input. Use pin “0” as the RSSI input pin in Mission Planner. Mission planner default values for battery voltage and current scales are provided, however since many variations of this board are available, these may needed to be manually calibrated.</p>
+<p>The RSSI pad can be re-purposed to be the TX output of UART4 instead of analog RSSI input, if the <a class="reference internal" href="parameters.html#brd-alt-config"><span class="std std-ref">BRD_ALT_CONFIG</span></a> param is set to 2 or 3. And if <a class="reference internal" href="parameters.html#brd-alt-config"><span class="std std-ref">BRD_ALT_CONFIG</span></a> param is set to 3, then PWM output pin 5 becomes instead, the RX pin of UART4 to provide a full addition UART. Also, if <a class="reference internal" href="parameters.html#brd-alt-config"><span class="std std-ref">BRD_ALT_CONFIG</span></a> param is set to 4, then both UART3 and UART4 are active and available.</p>
+<p>If you want to power the servos from the ESC BEC via the board’s center rail for the servo outputs, then you should remove the diode as per here: <a class="reference external" href="https://www.rcgroups.com/forums/showthread.php?2874687">https://www.rcgroups.com/forums/showthread.php?2874687</a>, otherwise, independently power the servos directly from the ESC or independent BEC with no connection to the board’s servo output center rail. The VCC pin next to the RX in pin is a 5V output only and not affected by this modification.</p>
+<figure class="align-default">
+<a class="reference external image-reference" href="../_images/OMNIBUSF4Pro_remove_diode.jpg"><img alt="../_images/OMNIBUSF4Pro_remove_diode.jpg" src="../_images/OMNIBUSF4Pro_remove_diode.jpg" style="width: 450px;" /></a>
+</figure>
+<p>Video power provided on the video input and output center rail, is provide through an on-board noise filter. Either ~4.5V (labeled 5V) or VBAT-0.5V (VBAT) can be selected by solder pads on the back of the board.</p>
+<p>PPM solder pad/resistor should be soldered and “S-BUS” resistor/solder pad removed
+Otherwise, UART1 or UART6 or RCIN will not work.</p>
+<figure class="align-default">
+<a class="reference external image-reference" href="../_images/omnibusf4pro_ardupilot_wiring.jpg"><img alt="../_images/omnibusf4pro_ardupilot_wiring.jpg" src="../_images/omnibusf4pro_ardupilot_wiring.jpg" style="width: 450px;" /></a>
+</figure>
+</section>
+<section id="pwm-outputs">
+<h2>PWM Outputs<a class="headerlink" href="#pwm-outputs" title="Link to this heading">¶</a></h2>
+<p>The Pro version has 6 PWM outputs available on thru-hole pads, and two additional (PWM7 &amp; PWM8) on the rear, via solder pads above the “MOTO” silk screen printing. The AIO version only provides 6 PWM outputs via thru-hole pads.</p>
+<figure class="align-default">
+<a class="reference external image-reference" href="../_images/PWM7-8.jpg"><img alt="../_images/PWM7-8.jpg" src="../_images/PWM7-8.jpg" style="width: 450px;" /></a>
+</figure>
+</section>
+<section id="default-uart-order">
+<h2>Default UART order<a class="headerlink" href="#default-uart-order" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>SERIAL0 = console = USB</p></li>
+<li><p>SERIAL1 = Telemetry1 = USART1</p></li>
+<li><p>SERIAL2 = not assigned (Telemetry2 = USART3 if <a class="reference internal" href="parameters.html#brd-alt-config"><span class="std std-ref">BRD_ALT_CONFIG</span></a> =1)</p></li>
+<li><p>SERIAL3 = GPS1 = USART6</p></li>
+<li><p>SERIAL4 = GPS2 = UART4 (if <a class="reference internal" href="parameters.html#brd-alt-config"><span class="std std-ref">BRD_ALT_CONFIG</span></a> = 2 or 3)</p></li>
+<li><p>SERIAL5 = not assigned</p></li>
+<li><p>SERIAL6 = not assigned</p></li>
+</ul>
+<p>Serial protocols can be adjusted to personal preferences.</p>
+</section>
+<section id="dshot-capability">
+<h2>Dshot capability<a class="headerlink" href="#dshot-capability" title="Link to this heading">¶</a></h2>
+<p>All motor/servo outputs are Dshot and PWM capable. However, mixing Dshot and normal PWM operation for outputs is restricted into groups, ie. enabling Dshot for an output in a group requires that ALL outputs in that group be configured and used as Dshot, rather than PWM outputs. The output groups that must be the same (PWM rate or Dshot, when configured as a normal servo/motor output) are: 1/2/6, 3/4/5, 7/8(Pro only).</p>
+</section>
+<section id="flashing-firmware">
+<h2>Flashing Firmware<a class="headerlink" href="#flashing-firmware" title="Link to this heading">¶</a></h2>
+<p>Usually these boards are sold pre-flashed with betaflight / INav firwares and require both firmware and bootloader to be updated if you want to use ArduPilot, as an ArduPilot-compatible bootloader is required for subsequent ArduPilot firmware-upgrade handling.</p>
+<p>Firmware files can be found <a class="reference external" href="https://firmware.ardupilot.org/">here</a>.
+Use omnibusf4pro firmware for the OmnibusF4Pro boards and omnibusf4 firmware for the AIO versions. The pro version will be used in the following examples.
+Besides the .apj files for firmware flashing via MissionPlanner, there’s also .hex files for use with various utilities like dfu-util or betaflight / iNav GUIs. You will also find a _bl.hex that contains the firmware plus the ArduPilot compatible bootloader in case it is not already present on your board.</p>
+<p>The provided _bl.hex file can be flashed using BF or iNav GUI, likely the most convenient way to get ArduPilot on your board the first time.</p>
+<p>Alternatively, the bootloader can be flashed separately. This requires the board to be put into DFU mode. Tools like dfu-util can be used to flash the bootlader. Once the bootlader is present, all subsequent firmware updates can be done using MissionPlanner’s firmware functions.</p>
+<section id="enter-dfu-mode">
+<h3>Enter DFU Mode<a class="headerlink" href="#enter-dfu-mode" title="Link to this heading">¶</a></h3>
+<p>To do this, you’ll need to locate the DFU jumper on your board. On most board flavours this is a little push button thas needs to be
+pressed while connecting your board to your PC via USB:</p>
+<a class="reference external image-reference" href="../_images/omnibusf4_dfu_button.png"><img alt="../_images/omnibusf4_dfu_button.png" src="../_images/omnibusf4_dfu_button.png" /></a>
+</section>
+<section id="install-dfu-util">
+<h3>Install dfu-util<a class="headerlink" href="#install-dfu-util" title="Link to this heading">¶</a></h3>
+<ul>
+<li><p>Linux (Ubuntu)</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sudo</span> <span class="n">apt</span><span class="o">-</span><span class="n">get</span> <span class="n">install</span> <span class="n">dfu</span><span class="o">-</span><span class="n">util</span>
+</pre></div>
+</div>
+</li>
+<li><p>OS X</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">brew</span> <span class="n">install</span> <span class="n">dfu</span><span class="o">-</span><span class="n">util</span>
+</pre></div>
+</div>
+</li>
+<li><p>Windows</p>
+<p>Download the <a class="reference external" href="http://dfu-util.sourceforge.net/releases/dfu-util-0.8-binaries/win32-mingw32/dfu-util-static.exe">dfu-util</a> to your local system, e.g., under <cite>D:dfu-util</cite>.</p>
+<p>Rename it to <cite>dfu-util.exe</cite></p>
+<p>Append the path of the <cite>dfu-util.exe</cite> to the system environment variable <cite>Path</cite>: “My Computer” &gt; “Properties” &gt; “Advanced” &gt; “Environment Variables” &gt; “Path”. Please note that paths in the variable <cite>Path</cite> are separated by semicolon <cite>;</cite>. This will allow dfu-util to be executed globally in command prompt.</p>
+<p>Instead of using dfu-util, you could flash bootloader with betaflight. Instructions are detailed here : <a class="reference external" href="https://github.com/betaflight/betaflight/wiki/Installing-Betaflight">https://github.com/betaflight/betaflight/wiki/Installing-Betaflight</a>
+If you board is not recognize as a com port under windows, you have to download and install zadig : <a class="reference external" href="http://zadig.akeo.ie/">http://zadig.akeo.ie/</a></p>
+</li>
+</ul>
+</section>
+<section id="flash-bootloader">
+<h3>Flash Bootloader<a class="headerlink" href="#flash-bootloader" title="Link to this heading">¶</a></h3>
+<p>Bootloader binaries for the current targets can be found <a class="reference external" href="https://firmware.ardupilot.org/Tools/Bootloaders">here</a>.</p>
+<p>Download omnibusf4pro_bl.bin for this board type. With your board connected via USB and put into DFU mode, open a terminal and flash the new bootloader with the following command line:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sudo</span> <span class="n">dfu</span><span class="o">-</span><span class="n">util</span> <span class="o">-</span><span class="n">d</span> <span class="mi">0483</span><span class="p">:</span><span class="n">df11</span> <span class="o">-</span><span class="n">c</span> <span class="mi">1</span> <span class="o">-</span><span class="n">i</span> <span class="mi">0</span>  <span class="o">-</span><span class="n">a</span> <span class="mi">0</span>  <span class="o">-</span><span class="n">D</span> <span class="n">omnibusf4pro_bl</span><span class="o">.</span><span class="n">bin</span>  <span class="o">-</span><span class="n">s</span> <span class="mh">0x08000000</span>
+</pre></div>
+</div>
+<p>Once the flashing is complete, power cycle the board and you should see a solid power LED and a rapidly blinking blue LED.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Alternatively, board-specific bootloaders can be built from source with ./waf using the –bootloader option.</p>
+</div>
+</section>
+<section id="flash-ardupilot">
+<h3>Flash ArduPilot<a class="headerlink" href="#flash-ardupilot" title="Link to this heading">¶</a></h3>
+<p>Open Mission Planner and go to the Initial Setup tab. Verify that the COM port in the top right is the same as in Device Manager.</p>
+<a class="reference external image-reference" href="../_images/openpilot-revo-mini-com-ports.png"><img alt="../_images/openpilot-revo-mini-com-ports.png" src="../_images/openpilot-revo-mini-com-ports.png" /></a>
+<p>Choose “Load Custom Firmware” and browse to the respective .apj file. After the flash is complete, power cycle the device.</p>
+<a class="reference external image-reference" href="../_images/openpilot-revo-mini-load-firmware.png"><img alt="../_images/openpilot-revo-mini-load-firmware.png" src="../_images/openpilot-revo-mini-load-firmware.png" /></a>
+<p>Congratulations! You’re now running ArduPilot on your omnibusF4. You can use this same process to upgrade to newer versions of ArduPilot. Either use MP’s firmware update functionality or compile your own desired vehicle firmware from source and upload the .apj file to the board.</p>
+</section>
+<section id="compile-ardupilot">
+<h3>Compile ArduPilot<a class="headerlink" href="#compile-ardupilot" title="Link to this heading">¶</a></h3>
+<p>To build your own firmware, see the instructions on setting up a build environment and compiling the source code:
+<a class="reference external" href="https://ardupilot.org/dev/docs/building-the-code.html">Building the Code</a></p>
+</section>
+<section id="configuration">
+<h3>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h3>
+<p>Enable Battery monitor with these settings :</p>
+<p>BATT_MONITOR=4</p>
+<p>Then reboot.</p>
+<p><a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> 12</p>
+<p><a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> 11</p>
+<p><a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a> 11.0</p>
+<p><a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> 38.0 (note, this value may vary from 18 to 38, depending on specific board manufacturer…will need to be calibrated to match actual current)</p>
+</section>
+</section>
+<section id="how-to-trigger-a-camera-with-relay-pin">
+<h2>How to trigger a camera with relay pin<a class="headerlink" href="#how-to-trigger-a-camera-with-relay-pin" title="Link to this heading">¶</a></h2>
+<p>Any PWM output can be used as a relay pin. See <a class="reference internal" href="common-gpios.html#common-gpios"><span class="std std-ref">GPIOs</span></a></p>
+<p><a class="reference internal" href="parameters.html#relay2-pin"><span class="std std-ref">RELAY2_PIN</span></a> = 54 for output PWM 5 to be assigned to RELAY2</p>
+<p>Hardware definition is available <a class="reference external" href="https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_HAL_ChibiOS/hwdef/omnibusf4pro/hwdef.dat">here</a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

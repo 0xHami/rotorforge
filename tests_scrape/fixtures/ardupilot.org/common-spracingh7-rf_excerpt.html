@@ -1,0 +1,166 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>SPRacing H7 RF &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="spracing-h7-rf">
+<span id="common-spracingh7-rf"></span><h1>SPRacing H7 RF<a class="headerlink" href="#spracing-h7-rf" title="Link to this heading">¶</a></h1>
+<p>The SPRacingH7 RF is an autopilot produced by <a class="reference external" href="http://www.seriouslypro.com/">Seriously Pro Racing</a> .</p>
+<a class="reference external image-reference" href="../_images/spracingh7rf.jpg"><img alt="../_images/spracingh7rf.jpg" src="../_images/spracingh7rf.jpg" style="width: 240px;" /></a>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>this autopilot does not come preloaded with ArduPilot and installing the ArduPilot bootloader requires soldering and is recommended only for advanced users,</p>
+</div>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Processor</strong></p></li>
+</ul>
+<blockquote>
+<div><ul class="simple">
+<li><p>MCU - STM32H730 32-bit processor running at 520 MHz</p></li>
+<li><p>2MByte Serial NOR flash via QuadSPI for firmware</p></li>
+<li><p>Onboard Flash: 128Kbytes</p></li>
+<li><p>OSD - Pixel, not supported currently by ArduPilot</p></li>
+</ul>
+</div></blockquote>
+<ul class="simple">
+<li><p><strong>Sensors</strong></p></li>
+</ul>
+<blockquote>
+<div><ul class="simple">
+<li><p>IMUs - ICM42688</p></li>
+<li><p>Barometer - BMP388</p></li>
+</ul>
+</div></blockquote>
+<ul class="simple">
+<li><p><strong>Peripheral Connections</strong></p></li>
+</ul>
+<blockquote>
+<div><ul class="simple">
+<li><p>6x UARTs (USB,2,3,4,5,8)</p></li>
+<li><p>9x PWM Outputs (8 Motor Output, 1 LED)</p></li>
+<li><p>Micro SD Card</p></li>
+<li><p>Micro USB</p></li>
+<li><p>I2C</p></li>
+<li><p>Active Buzzer</p></li>
+</ul>
+</div></blockquote>
+<ul class="simple">
+<li><p><strong>Power</strong></p>
+<ul>
+<li><p>2-8S DC input power</p></li>
+<li><p>5V, 1A BEC for peripherals</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="pinout">
+<h2>Pinout<a class="headerlink" href="#pinout" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/SPracing-H7-extreme-pinout.jpg"><img alt="../_images/spracingh7rf_top.jpg" src="../_images/spracingh7rf_top.jpg" /></a>
+<a class="reference external image-reference" href="../_images/spracingh7rf_bottom.jpg"><img alt="../_images/spracingh7rf_bottom.jpg" src="../_images/spracingh7rf_bottom.jpg" /></a>
+<a class="reference external image-reference" href="../_images/spracingh7rf_connectors.jpg"><img alt="../_images/spracingh7rf_connectors.jpg" src="../_images/spracingh7rf_connectors.jpg" /></a>
+</section>
+<section id="default-uart-order">
+<h2>Default UART order<a class="headerlink" href="#default-uart-order" title="Link to this heading">¶</a></h2>
+<p>The UARTs are marked Rn and Tn in the above pinouts. The Rn pin is the
+receive pin for UARTn. The Tn pin is the transmit pin for UARTn.</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>SERIAL0 -&gt; USB</p></li>
+<li><p>SERIAL2 -&gt; UART2 (RC input)</p></li>
+<li><p>SERIAL3 -&gt; UART3 (DJI)</p></li>
+<li><p>SERIAL4 -&gt; UART4 (GPS)</p></li>
+<li><p>SERIAL5 -&gt; UART5 (ESC Telemetry, RX only)</p></li>
+<li><p>SERIAL8 -&gt; UART8 (USER)</p></li>
+</ul>
+</div></blockquote>
+<p>All UARTS are DMA capable</p>
+<p>Serial port protocols (Telem, GPS, etc.) can be adjusted to personal preferences.</p>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>Ardupilot does not currently support the integrated ELRS chip.</p>
+<p>RC input is configured on the R2 pin. It supports all serial RC
+protocols. PPM is not supported. For protocols requiring half-duplex serial to transmit
+telemetry (such as FPort) you should setup SERIAL2 as an RC input serial port,
+with half-duplex, pin-swap and inversion enabled. For duplex protocols, like CRSF/ELRS, T2 must also be connected to the receiver.</p>
+<p>Any UART can be used for RC system connections in ArduPilot also, and is compatible with all protocols except PPM. See <a class="reference internal" href="common-rc-systems.html#common-rc-systems"><span class="std std-ref">Radio Control Systems</span></a> for details.</p>
+</section>
+<section id="osd-support">
+<h2>OSD Support<a class="headerlink" href="#osd-support" title="Link to this heading">¶</a></h2>
+<p>Ardupilot does not currently support the integrated OSD chip. UART3 is setup for use with DisplayPort goggles with OSD.</p>
+</section>
+<section id="pwm-output">
+<h2>PWM Output<a class="headerlink" href="#pwm-output" title="Link to this heading">¶</a></h2>
+<p>The SPRacingH7 RF supports up to 9 PWM outputs. PWM 1-8 support DShot and Bi-Directional DShot. The pads for motor output
+M1 to M4 on ESC connector 1, and M5 to M8 on ESC connector 2, plus
+M9 for LED strip or another PWM output.</p>
+<p>The PWM is in 5 groups:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>PWM 1-4   in group1</p></li>
+<li><p>PWM 5-8  in group2</p></li>
+<li><p>PWM 9 (LED)  in group3</p></li>
+</ul>
+</div></blockquote>
+<p>Channels within the same group need to use the same output rate. If
+any channel in a group uses DShot then all channels in the group need
+to use DShot.</p>
+</section>
+<section id="battery-monitor-settings">
+<h2>Battery Monitor Settings<a class="headerlink" href="#battery-monitor-settings" title="Link to this heading">¶</a></h2>
+<p>The board has a built-in voltage sensor and current sensor input from the ESC connectors. The voltage sensor can handle up to 8S LiPo batteries.</p>
+<p>The correct battery setting parameters are (these aew already set by default):</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>BATT_MONITOR 4 (reboot after setting)</p></li>
+<li><p>BATT_VOLT_PIN 13</p></li>
+<li><p>BATT_CURR_PIN 11</p></li>
+<li><p>BATT_VOLT_MULT 10.9</p></li>
+<li><p>BATT_AMP_PERVLT 28.5 (will need adjustment for the current sensor range of the ESC)</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="vtx-supply-switch">
+<h2>VTX Supply Switch<a class="headerlink" href="#vtx-supply-switch" title="Link to this heading">¶</a></h2>
+<p>Set the <code class="docutils literal notranslate"><span class="pre">RELAYx_PIN</span></code> to “81” for on/off of VTX power pad.</p>
+<p>Then select an RC channel for control (Chx) and set its <code class="docutils literal notranslate"><span class="pre">RCx_OPTION</span></code> to the appropriate Relay (1-4) that you had set its pin parameter above.</p>
+<p>For example, use Channel 10 to control the power using Relay 2:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#relay2-pin"><span class="std std-ref">RELAY2_PIN</span></a> = “81” (Relay 2 is set by default, but can be changed)</p></li>
+<li><p><a class="reference internal" href="parameters.html#rc10-option"><span class="std std-ref">RC10_OPTION</span></a> = “34” (Relay2 Control)</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>setting the above Relay low will turn off that supply. If nothing is assigned, default is powered on.</p>
+</div>
+</section>
+<section id="neopixel-led">
+<h2>NeoPixel LED<a class="headerlink" href="#neopixel-led" title="Link to this heading">¶</a></h2>
+<p>The LED output is setup for use with NeoPixel LEDs by default.</p>
+</section>
+<section id="user-manual">
+<h2>User Manual<a class="headerlink" href="#user-manual" title="Link to this heading">¶</a></h2>
+<p><a class="reference external" href="http://seriouslypro.com/files/SPRacingH7RF-Manual-latest.pdf">http://seriouslypro.com/files/SPRacingH7RF-Manual-latest.pdf</a></p>
+</section>
+<section id="firmware">
+<h2>Firmware<a class="headerlink" href="#firmware" title="Link to this heading">¶</a></h2>
+<p>Firmware for these boards can be found <a class="reference external" href="https://firmware.ardupilot.org">here</a> in  sub-folders labeled “SPracingH7RF”.</p>
+<section id="loading-firmware">
+<h3>Loading Firmware<a class="headerlink" href="#loading-firmware" title="Link to this heading">¶</a></h3>
+<p>This board stores the flight control software on external flash and requires installing an ArduPilot bootloader while in DFU mode. It is recommended only for advance users. The steps are:</p>
+<ul class="simple">
+<li><p>boot the autopilot in DFU mode by connecting the boot0 test pad on the board to 3.3v test pad</p></li>
+<li><p>download the bootloader .bin file from ArduPilot’s <a class="reference external" href="https://github.com/ArduPilot/ardupilot/tree/master/Tools/bootloaders">bootloader section</a></p></li>
+<li><p>flash the file using a tool like <a class="reference external" href="https://www.st.com/en/development-tools/stm32cubeprog.html">https://www.st.com/en/development-tools/stm32cubeprog.html</a></p></li>
+</ul>
+<p>Now it should be possible to load the ArduPilot firmware via the normal <a class="reference internal" href="common-loading-firmware-onto-pixhawk.html#common-loading-firmware-onto-pixhawk"><span class="std std-ref">firmware update procedure</span></a></p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

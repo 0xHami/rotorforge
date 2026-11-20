@@ -1,0 +1,147 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>SpeedyBeeF405-Mini &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="speedybeef405-mini">
+<span id="common-speedybeef405-mini"></span><h1>SpeedyBeeF405-Mini<a class="headerlink" href="#speedybeef405-mini" title="Link to this heading">¶</a></h1>
+<a class="reference external image-reference" href="../_images/speedybeef405-mini.jpg"><img alt="../_images/speedybeef405-mini.jpg" src="../_images/speedybeef405-mini.jpg" style="width: 450px;" /></a>
+<p>the above image and some content courtesy of <a class="reference external" href="http://speedybee.com/">SpeedyBee</a> and the autopilot is shown with a companion 4in1 ESC as a stack.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<dl class="simple">
+<dt>Due to flash memory limitations, this board does not include all ArduPilot features.</dt><dd><p>See <a class="reference internal" href="common-limited-firmware.html#common-limited-firmware"><span class="std std-ref">Firmware Limitations</span></a> for details.</p>
+</dd>
+</dl>
+</div>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Processor</strong></p>
+<ul>
+<li><p>STM32F405RGT6 ARM (168MHz)</p></li>
+<li><p>AT7456E OSD</p></li>
+<li><p>8MByte flash for logging</p></li>
+</ul>
+</li>
+<li><p><strong>Sensors</strong></p>
+<ul>
+<li><p>ICM-42688P IMU (accel, gyro)</p></li>
+<li><p>DSP-310 barometer</p></li>
+<li><p>Voltage Sensor, Input for external current sensor</p></li>
+</ul>
+</li>
+<li><p><strong>Power</strong></p>
+<ul>
+<li><p>4.75-5.25V input</p></li>
+<li><p>9V 3A BEC for powering Video Transmitter</p></li>
+<li><p>5V, 2A BEC for internal and peripherals</p></li>
+</ul>
+</li>
+<li><p><strong>Interfaces</strong></p>
+<ul>
+<li><p>4x PWM outputs DShot capable (Serial LED output is 5th output)</p></li>
+<li><p>1x RC input</p></li>
+<li><p>5x UARTs/serial for GPS and other peripherals, 6th UART internally tied to Wireless board)</p></li>
+<li><p>I2C port for external compass, airspeed, etc.</p></li>
+<li><p>USB-C port</p></li>
+</ul>
+</li>
+<li><p><strong>Size and Dimensions</strong></p>
+<ul>
+<li><p>30mm x 32mm x 7.8mm</p></li>
+<li><p>9.6g</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="where-to-buy">
+<h2>Where to Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<p><a class="reference external" href="https://www.speedybee.com/speedybee-f405-mini-bls-35a-20x20-stack/">SpeedyBee</a></p>
+</section>
+<section id="user-manual">
+<h2>User Manual<a class="headerlink" href="#user-manual" title="Link to this heading">¶</a></h2>
+<p><a class="reference external" href="https://store-fhxxhuiq8q.mybigcommerce.com/product_images/img_SpeedyBee_F405_Mini_BLS_35A/SpeedyBee%20F405%20Mini%20BLS%2035A%20Stack%20-%20User%20Manual%20-%20EN.pdf">SpeedyBeeF405-Mini Stack User Manual</a></p>
+</section>
+<section id="pinout">
+<h2>Pinout<a class="headerlink" href="#pinout" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/speedybeef405-mini-top.jpg"><img alt="../_images/speedybeef405-mini-top.jpg" src="../_images/speedybeef405-mini-top.jpg" /></a>
+<a class="reference external image-reference" href="../_images/speedybeef405-mini-bottom.jpg"><img alt="../_images/speedybeef405-mini-bottom.jpg" src="../_images/speedybeef405-mini-bottom.jpg" /></a>
+</section>
+<section id="wiring-diagram">
+<h2>Wiring Diagram<a class="headerlink" href="#wiring-diagram" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/speedybeef405-mini-wiring.jpg"><img alt="../_images/speedybeef405-mini-wiring.jpg" src="../_images/speedybeef405-mini-wiring.jpg" /></a>
+</section>
+<section id="default-uart-order">
+<h2>Default UART order<a class="headerlink" href="#default-uart-order" title="Link to this heading">¶</a></h2>
+<p>The UARTs are marked Rn and Tn in the above pinouts. The Rn pin is the
+receive pin for UARTn. The Tn pin is the transmit pin for UARTn.</p>
+<ul class="simple">
+<li><p>SERIAL0 -&gt; USB</p></li>
+<li><p>SERIAL1 -&gt; UART1 (DJI-VTX, DMA-enabled)</p></li>
+<li><p>SERIAL2 -&gt; UART2 (RX, DMA-enabled)</p></li>
+<li><p>SERIAL3 -&gt; UART3</p></li>
+<li><p>SERIAL4 -&gt; UART4 (connected to internal BT module, not currently usable by ArduPilot)</p></li>
+<li><p>SERIAL5 -&gt; UART5 (ESC Telemetry, RX only on ESC connector)</p></li>
+<li><p>SERIAL6 -&gt; UART6 (GPS, DMA-enabled)</p></li>
+</ul>
+<p>Serial protocols shown are defaults, but can be adjusted to personal preferences.</p>
+</section>
+<section id="servo-motor-outputs">
+<h2>Servo/Motor Outputs<a class="headerlink" href="#servo-motor-outputs" title="Link to this heading">¶</a></h2>
+<p>The SpeedyBeeF405 Mini supports up to 5 PWM outputs. The pads for motor output M1 to M4 on the ESC connector, plus M5(LED) for LED strip or another PWM output.</p>
+<p>The PWM is in 3 groups:</p>
+<ul class="simple">
+<li><p>PWM 1-2 in group1</p></li>
+<li><p>PWM 3-4 in group2</p></li>
+<li><p>PWM 5 in group3</p></li>
+</ul>
+<p>Channels within the same group need to use the same output rate. If any channel in a group uses DShot then all channels in the group need to use DShot. Channels 1-4 support bi-directional DShot.</p>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>The SBUS pin, is passed by an inverter to RX2 (UART2 RX), which can be used for all ArduPilot supported receiver protocols, except PPM/CRSF/ELRS and SRXL2. CRSF/ELRS and SRXL2 require the RX2 and TX2 pin be connected instead of the SBUS pin.</p>
+<ul class="simple">
+<li><p>SRXL2 requires <a class="reference internal" href="parameters.html#serial2-options"><span class="std std-ref">SERIAL2_OPTIONS</span></a> be set to “4”.</p></li>
+<li><p>Fport should be connected to TX2 via a bi-directional inverter and <a class="reference internal" href="parameters.html#serial2-options"><span class="std std-ref">SERIAL2_OPTIONS</span></a> be set to “4”.</p></li>
+</ul>
+<p>Any UART can be used for RC system connections in ArduPilot also, and is compatible with all protocols except PPM (SBUS requires external inversion on other UARTs). See <a class="reference internal" href="common-rc-systems.html#common-rc-systems"><span class="std std-ref">Radio Control Systems</span></a> for details.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>the “4V5” pins are powered when USB is connected. Be careful not to present too much load to the USB source or voltage droop may occur. All other 5V pins are only powered when battery is present.</p>
+</div>
+</section>
+<section id="bluetooth">
+<h2>Bluetooth<a class="headerlink" href="#bluetooth" title="Link to this heading">¶</a></h2>
+<p>The SpeedyBeeF405-Mini has an integrated wireless module connected to UART4 but its BLE Bluetooth is not compatible with existing ArduPilot ground stations for Windows or Android.</p>
+</section>
+<section id="osd-support">
+<h2>OSD Support<a class="headerlink" href="#osd-support" title="Link to this heading">¶</a></h2>
+<p>The SpeedyBeeF405-Mini supports using its internal OSD using OSD_TYPE 1 (MAX7456 driver). External OSD support such as DJI or DisplayPort is supported using UART1 or any other free UART. See <a class="reference internal" href="common-msp-osd-overview-4.2.html#common-msp-osd-overview-4-2"><span class="std std-ref">MSP OSD</span></a> for more info.</p>
+</section>
+<section id="battery-monitor-configuration">
+<h2>Battery Monitor Configuration<a class="headerlink" href="#battery-monitor-configuration" title="Link to this heading">¶</a></h2>
+<p>These settings are set as defaults when the firmware is loaded and are appropriate for the usual ESC included with the stack version. However, if they are ever lost, you can manually set the parameters:</p>
+<p>Enable Battery monitor.</p>
+<p><a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> =4</p>
+<p>Then reboot.</p>
+<p><a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> 10</p>
+<p><a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> 11</p>
+<p><a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a> 11.0</p>
+<p><a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> 40</p>
+</section>
+<section id="connecting-a-gps-compass-module">
+<h2>Connecting a GPS/Compass module<a class="headerlink" href="#connecting-a-gps-compass-module" title="Link to this heading">¶</a></h2>
+<p>This board does not include a GPS or compass so an <a class="reference internal" href="common-positioning-landing-page.html#common-positioning-landing-page"><span class="std std-ref">external GPS/compass</span></a> should be connected as shown below in order for autonomous modes to function.</p>
+</section>
+<section id="firmware">
+<h2>Firmware<a class="headerlink" href="#firmware" title="Link to this heading">¶</a></h2>
+<p>This board does not come with ArduPilot firmware pre-installed. Use instructions here to load ArduPilot the first time <a class="reference internal" href="common-loading-firmware-onto-chibios-only-boards.html#common-loading-firmware-onto-chibios-only-boards"><span class="std std-ref">Loading Firmware to Boards without an ArduPilot Compatible Bootloader</span></a>.</p>
+<p>Firmware for this board can be found <a class="reference external" href="https://firmware.ardupilot.org">here</a> in  sub-folders labeled “SpeedyBeeF405Mini”. Only Copter firmware is pre-built since this autopilot is very targeted for that application.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

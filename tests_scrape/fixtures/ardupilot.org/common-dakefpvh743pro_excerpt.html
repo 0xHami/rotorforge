@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>DAKEFPV H743/ H743 Pro &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="dakefpv-h743-h743-pro">
+<span id="dakefpvh743pro"></span><h1>DAKEFPV H743/ H743 Pro<a class="headerlink" href="#dakefpv-h743-h743-pro" title="Link to this heading">¶</a></h1>
+<p>The DAKEFPV H743/H743 Pro are flight controllers produced by <a class="reference external" href="https://www.dakefpv.com/">DAKEFPV</a>.</p>
+<section id="features">
+<h2>Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>MCU - STM32H743 32-bit processor running at 480 MHz</p></li>
+<li><p>IMU - Dual ICM42688/LSM6DSV/BMI270</p></li>
+<li><p>Barometer - SPL06</p></li>
+<li><p>OSD - AT7456E</p></li>
+<li><p>Onboard Flash: 16MByte</p></li>
+<li><p>8x UARTs</p></li>
+<li><p>1x CAN port</p></li>
+<li><p>13x PWM Outputs (12 Motor Output, 1 LED)</p></li>
+<li><p>Battery input voltage: 4S-12S</p></li>
+<li><p>BEC 3.3V 0.5A</p></li>
+<li><p>BEC 5V 3A</p></li>
+<li><p>BEC 12V 3A for video, gpio controlled</p></li>
+<li><p>Dual switchable camera inputs</p></li>
+</ul>
+</section>
+<section id="pinout">
+<h2>Pinout<a class="headerlink" href="#pinout" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/DAKEFPVH743Pro_Top.png"><img alt="../_images/DAKEFPVH743Pro_Top.png" src="../_images/DAKEFPVH743Pro_Top.png" /></a>
+<a class="reference external image-reference" href="../_images/DAKEFPVH743Pro_Bottom.png"><img alt="../_images/DAKEFPVH743Pro_Bottom.png" src="../_images/DAKEFPVH743Pro_Bottom.png" /></a>
+</section>
+<section id="dakefpv-h743-pro-wiring-diagram">
+<h2>DAKEFPV H743 Pro Wiring Diagram<a class="headerlink" href="#dakefpv-h743-pro-wiring-diagram" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/DAKEFPVH743Pro_WiringDiagramTop.png"><img alt="../_images/DAKEFPVH743Pro_WiringDiagramTop.png" src="../_images/DAKEFPVH743Pro_WiringDiagramTop.png" /></a>
+<a class="reference external image-reference" href="../_images/DAKEFPVH743Pro_WiringDiagramBottom.png"><img alt="../_images/DAKEFPVH743Pro_WiringDiagramBottom.png" src="../_images/DAKEFPVH743Pro_WiringDiagramBottom.png" /></a>
+</section>
+<section id="uart-mapping">
+<h2>UART Mapping<a class="headerlink" href="#uart-mapping" title="Link to this heading">¶</a></h2>
+<p>The UARTs are marked Rn and Tn in the above pinouts. The Rn pin is the
+receive pin for UARTn. The Tn pin is the transmit pin for UARTn.</p>
+<ul class="simple">
+<li><p>SERIAL0 -&gt; USB</p></li>
+<li><p>SERIAL1 -&gt; UART1 (GPS) DMA capable</p></li>
+<li><p>SERIAL2 -&gt; UART2 (MAVLink2)</p></li>
+<li><p>SERIAL3 -&gt; UART3 (ESC Telemetry)</p></li>
+<li><p>SERIAL4 -&gt; UART4 (DisplayPort) DMA capable</p></li>
+<li><p>SERIAL5 -&gt; UART5 (RCin) RX DMA capable</p></li>
+<li><p>SERIAL6 -&gt; UART6 (User) DMA capable</p></li>
+<li><p>SERIAL7 -&gt; UART7 (User) DMA Capable</p></li>
+<li><p>SERIAL8 -&gt; UART8 (User)</p></li>
+</ul>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>RC input is configured by default via the USART5 RX input. It supports all unidirectional serial RC protocols except PPM . The SBUS pin is inverted and tied to R5 for SBUS support.</p>
+<ul class="simple">
+<li><p>FPort <a class="reference internal" href="parameters.html#serial5-options"><span class="std std-ref">SERIAL5_OPTIONS</span></a> set to 4 (half-duplex).  See <a class="reference internal" href="common-FPort-receivers.html#common-fport-receivers"><span class="std std-ref">FPort Receivers</span></a>.</p></li>
+<li><p>CRSF/ELRS uses RX5/TX5.</p></li>
+<li><p>SRXL2 requires a connection to T5 and automatically provides telemetry.  Set <a class="reference internal" href="parameters.html#serial5-options"><span class="std std-ref">SERIAL5_OPTIONS</span></a> to “4”.</p></li>
+</ul>
+</section>
+<section id="pwm-output">
+<h2>PWM Output<a class="headerlink" href="#pwm-output" title="Link to this heading">¶</a></h2>
+<p>The DAKEFPV H743/Pro supports up to 14 outputs. The pads for motor output
+M1 to M8 are provided on both the motor connectors and on separate pads, plus
+S1-4, LED on  separate pads for LED strip and other PWM outputs. M1-8, S1, and S2 support B-Directional DShot. OSD, S3-4 support only PWM. The LED output supports serial LED or DShot.</p>
+<p>For the H743 Pro the outputs are in 7 groups:
+* M 1-4     in group1
+* M 5,6     in group2
+* M 7,8    in group3
+* S 1,2    in group4
+* S 3,4    in group5
+* OSD    in group 6
+* LED    in group 7</p>
+<p>For the H743 the outputs are in 6 groups:
+* M 1-4     in group1
+* M 5-8     in group2
+* S 1,2    in group3
+* S 3,4    in group4
+* OSD    in group 5
+* LED    in group 6</p>
+<p>Channels within the same group need to use the same output rate. If
+any channel in a group uses DShot then all channels in the group need
+to use DShot.</p>
+</section>
+<section id="battery-monitoring">
+<h2>Battery Monitoring<a class="headerlink" href="#battery-monitoring" title="Link to this heading">¶</a></h2>
+<p>The board has a built-in voltage sensor and external current sensor input. The current
+sensor can read up to 130 Amps. The voltage sensor can handle up to 12S LiPo batteries.</p>
+<p>The correct battery setting parameters are:
+* <a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> 4
+* <a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> 11
+* <a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> 10
+* <a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a> 16.0
+* <a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> 83.3</p>
+</section>
+<section id="rssi">
+<h2>RSSI<a class="headerlink" href="#rssi" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>ADC Pin 8 -&gt; Analog RSSI voltage monitoring. Set <a class="reference internal" href="parameters.html#rssi-type"><span class="std std-ref">RSSI_TYPE</span></a> = 1 and <a class="reference internal" href="parameters.html#rssi-ana-pin"><span class="std std-ref">RSSI_ANA_PIN</span></a> = 8. For RSSI embedded in digital RC protocols like CRSF, set <a class="reference internal" href="parameters.html#rssi-type"><span class="std std-ref">RSSI_TYPE</span></a> = 3</p></li>
+</ul>
+</section>
+<section id="compass">
+<h2>Compass<a class="headerlink" href="#compass" title="Link to this heading">¶</a></h2>
+<p>The DAKEFPV H743/Pro does not have a built-in compass, but you can attach an external compass using I2C on the SDA and SCL pads.</p>
+</section>
+<section id="camera-control">
+<h2>Camera control<a class="headerlink" href="#camera-control" title="Link to this heading">¶</a></h2>
+<p>GPIO 81 controls the camera output to the connectors marked “CAM1” and “CAM2”. Setting this GPIO low switches the video output from CAM1 to CAM2. By default RELAY1 is configured to control this pin and sets the GPIO high.</p>
+</section>
+<section id="vtx-power-control">
+<h2>VTX Power Control<a class="headerlink" href="#vtx-power-control" title="Link to this heading">¶</a></h2>
+<p>GPIO 82 controls the VTX power output to the connectors marked “12V”. Setting this GPIO low switches the video power off. By default RELAY2 is configured to control this pin and sets the GPIO high.</p>
+</section>
+<section id="osd-support">
+<h2>OSD Support<a class="headerlink" href="#osd-support" title="Link to this heading">¶</a></h2>
+<p>The DAKEFPVH743/Pro has an onboard OSD using a MAX7456 chip and is enabled by default. The CAM1/2 and VTX pins provide connections for using the internal OSD. Simultaneous DisplayPort OSD is also possible and is configured by default.</p>
+<p>The HD VTX connector can have RX4 replaced by the analog VTX signal if that connector is used for analog VTX connection by using the DJI/VTX jumper pads.</p>
+</section>
+<section id="lua-support">
+<h2>LUA Support<a class="headerlink" href="#lua-support" title="Link to this heading">¶</a></h2>
+<p>The DAKEFPVH743/Pro does not include an onboard microSD card, so Lua scripts cannot be loaded from removable storage in the normal way. Advanced users may still use Lua by building a custom ArduPilot firmware with the required scripts embedded in the firmware image.</p>
+</section>
+<section id="loading-firmware">
+<h2>Loading Firmware<a class="headerlink" href="#loading-firmware" title="Link to this heading">¶</a></h2>
+<p>Firmware for the H743 PRO version can be found <a class="reference external" href="https://firmware.ardupilot.org">here</a> in sub-folders labeled “DAKEFPVH743Pro”.</p>
+<p>Firmware for the H743 version can be found <a class="reference external" href="https://firmware.ardupilot.org">here</a> in sub-folders labeled “DAKEFPVH743”.</p>
+<p>Initial firmware load can be done with DFU by plugging in USB with the
+bootloader button pressed. Then you should load the “with_bl.hex”
+firmware, using your favourite DFU loading tool.</p>
+<p>Once the initial firmware is loaded you can update the firmware using
+any ArduPilot ground station software. Updates should be done with the
+*.apj firmware files.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

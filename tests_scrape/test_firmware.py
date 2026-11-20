@@ -159,13 +159,14 @@ def test_a_driver_declaration_or_bus_assignment_is_no_fitted_device():
 
 def test_betaflight_adapter_reads_the_real_config_h():
     """CAT-029: the real header through the adapter. The brand is the manufacturer id, the pins come out in the CLI resource form the generated
-    CLI uses (OUT-022), and the same board through either repository layout lands on one component id."""
+    CLI uses (OUT-022), and the same board through either repository layout lands on one component id. The header's one IMU driver, the
+    ICM42688P, is a sensor the build supports, not a fitted IMU: no imus, the reason in unmapped (CAT-048)."""
     rec = BETAFLIGHT.parse_specs(capture(BF_HEADER, "text/plain"), header(), "flight_controller", "SPEEDYBEEF405V4")
     assert rec.brand == "SPBE" and rec.mpn == "SPEEDYBEEF405V4" and rec.name == "SPBE-SPEEDYBEEF405V4" and rec.source.publisher == "Betaflight"
     assert rec.source.title == "SPBE/SPEEDYBEEF405V4/config.h" and rec.source.url == BF_HEADER
     f = rec.fields
-    assert f == {"firmware_support": ["betaflight"], "mcu": "STM32F405", "motor_outputs": 8, "motor_pins": PINS, "uarts": 6, "imus": ["ICM42688P"], "has_osd": True,
-                 "has_blackbox": True}
+    assert f == {"firmware_support": ["betaflight"], "mcu": "STM32F405", "motor_outputs": 8, "motor_pins": PINS, "uarts": 6, "has_osd": True, "has_blackbox": True}
+    assert rec.unmapped["imus_unread"].startswith("the header declares 1 IMU driver (ICM42688P) and wires 1 gyro (GYRO_1)")
     assert rec.unmapped["target_format"] == "config.h" and rec.unmapped["target"] == "SPBE-SPEEDYBEEF405V4" and rec.unmapped["board_name"] == "SPEEDYBEEF405V4"
     assert rec.unmapped["manufacturer_id"] == "SPBE" and rec.unmapped["gyro_count"] == "1"
     assert any("config.h" in n and "MOTORn_PIN" in n and "PB6 → B06" in n and "MAX7456_SPI_CS_PIN" in n for n in rec.notes) and unverified(rec.notes) == ["has_baro"]
@@ -196,7 +197,8 @@ def test_betaflight_config_h_record_goes_through_refresh_specs(tmp_path):
     sources, comps = read_candidates(rep["candidates_file"])
     c = comps[0]
     assert c["brand"] == "SPBE" and c["mpn"] == "SPEEDYBEEF405V4" and c["motor_pins"] == PINS and c["uarts"] == 6 and c["mcu"] == "STM32F405" and c["datasheet_url"] == BF_HEADER
-    assert c["imus"] == ["ICM42688P"] and c["has_blackbox"] is True and c["has_osd"] is True and "has_baro" not in c and c["firmware_support"] == ["betaflight"]
+    assert "imus" not in c and c["has_blackbox"] is True and c["has_osd"] is True and "has_baro" not in c and c["firmware_support"] == ["betaflight"]
+    assert "the header declares 1 IMU driver (ICM42688P)" in c["notes"]  # the reason no IMU is filed travels with the record (CAT-048)
     assert c["provenance"]["motor_pins"]["derivation"] == "stated" and '"target_format": "config.h"' in c["notes"] and sources[0].title == "SPBE/SPEEDYBEEF405V4/config.h"
     assert sources[0].publisher == "Betaflight" and sources[0].terms.value == "permits"
 

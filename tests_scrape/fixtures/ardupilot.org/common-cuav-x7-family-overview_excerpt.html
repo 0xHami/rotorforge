@@ -1,0 +1,215 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>CUAV X7 Family Overview &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="cuav-x7-family-overview">
+<span id="common-cuav-x7-family-overview"></span><h1>CUAV X7 Family Overview<a class="headerlink" href="#cuav-x7-family-overview" title="Link to this heading">¶</a></h1>
+<a class="reference external image-reference" href="../_images/cuav_autopilot/x7plus/x7_plus.png"><img alt="../_images/x7_plus.png" src="../_images/x7_plus.png" style="width: 360px;" /></a>
+<p><strong>X7/X7 Pro/X7+/X7+ Pro®</strong> is an advanced autopilot family designed in-house by CUAV®. It uses a higher-performance STM32H7 processor and integrates industrial-grade sensors. Compared with previous autopilots, it has better performance and higher reliability.</p>
+<p>The first generation autopilots (X7/X7 Pro) have been updated with new sensors, providing the same high performance, but with more reliable source of supply, and some improvements to allow Bi-dir DShot and servo rail voltage monitoring.</p>
+<p>The modular design allows users to customize the baseboard and is fully compatible with the CUAV V5+ carrier board. The X7+/X7+ Pro are ideal for academic research and commercial systems integration.</p>
+<section id="where-to-buy">
+<h2>Where to Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<p>Order from <a class="reference external" href="https://store.cuav.net/index.php">here</a>.
+Official retailers are listed <a class="reference external" href="https://www.cuav.net/en/resellers/">here</a>.</p>
+</section>
+<section id="features-of-cuav-x7-series">
+<h2>Features of CUAV X7 Series<a class="headerlink" href="#features-of-cuav-x7-series" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>CUAV X7</p></th>
+<th class="head"><p>CUAV X7 Plus</p></th>
+<th class="head"><p>CUAV X7 Pro</p></th>
+<th class="head"><p>CUAV X7 Plus Pro</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Processor</p></td>
+<td colspan="4"><p>STM32H743</p></td>
+</tr>
+<tr class="row-odd"><td rowspan="5"><p>Sensors</p></td>
+<td><p>BMI088</p></td>
+<td><p>ICM42688-P</p></td>
+<td><p>ADIS16470</p></td>
+<td><p>ADIS16470</p></td>
+</tr>
+<tr class="row-even"><td><p>ICM20689</p></td>
+<td><p>ICM20689</p></td>
+<td><p>BMI088</p></td>
+<td><p>ICM42688-P</p></td>
+</tr>
+<tr class="row-odd"><td><p>ICM20649</p></td>
+<td><p>ICM20689</p></td>
+<td><p>ICM20649</p></td>
+<td><p>ICM20689</p></td>
+</tr>
+<tr class="row-even"><td colspan="4"><p>MS5611*2 BAROs</p></td>
+</tr>
+<tr class="row-odd"><td colspan="4"><p>RM3100  Compass</p></td>
+</tr>
+<tr class="row-even"><td><p>PWM  outputs</p></td>
+<td><p>14</p></td>
+<td><p>14</p></td>
+<td><p>14</p></td>
+<td><p>14</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bidi DShot outputs</p></td>
+<td><p>6(M9~M14)</p></td>
+<td><p>12(M1~M12 )</p></td>
+<td><p>6(M9~M14)</p></td>
+<td><p>12(M1~M12 )</p></td>
+</tr>
+<tr class="row-even"><td><p>Servo voltage monitor</p></td>
+<td><p>NO</p></td>
+<td><p>YES(9.9V max)</p></td>
+<td><p>NO</p></td>
+<td><p>YES(9.9V max)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Operating Voltage</p></td>
+<td colspan="4"><p>4.3~5.4V （USB:4.75~5.25V)</p></td>
+</tr>
+<tr class="row-even"><td><p>Power monitor</p></td>
+<td colspan="4"><p>2(1 analog power monitor, 1 DroneCan power monitor)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="interfaces">
+<h2>Interfaces<a class="headerlink" href="#interfaces" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><ul class="simple">
+<li><p>14 PWM servo outputs（12 support DShot）</p></li>
+<li><p>Analog/ PWM RSSI input</p></li>
+<li><p>2 GPS ports(GPS and UART4 ports)</p></li>
+<li><p>4 I2C buses(Two external I2C ports)</p></li>
+<li><p>2 CAN bus ports</p></li>
+<li><p>2 Power ports(Power A is an analog PMU interface, Power C is a DroneCAN PMU interface)</p></li>
+<li><p>2 ADC inputs</p></li>
+<li><p>1 USB-C port</p></li>
+</ul>
+</div></blockquote>
+<ul class="simple">
+<li><p><strong>Other</strong></p>
+<ul>
+<li><p>Weight: 101g（X7+ Pro：105g）</p></li>
+<li><p>Operating temperature: -20 ~ 80°c（Measured value）</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="size-and-pinouts">
+<h2>Size and Pinouts<a class="headerlink" href="#size-and-pinouts" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/cuav_autopilot/x7plus/x7_plus_size.png"><img alt="../_images/x7_plus_size.png" src="../_images/x7_plus_size.png" /></a>
+<a class="reference external image-reference" href="../_images/cuav_autopilot/x7plus/pinouts_01.png"><img alt="../_images/pinouts_01.png" src="../_images/pinouts_01.png" /></a>
+<a class="reference external image-reference" href="../_images/cuav_autopilot/x7plus/pinouts_02.png"><img alt="../_images/pinouts_02.png" src="../_images/pinouts_02.png" /></a>
+</section>
+<section id="default-uart-order">
+<h2>Default UART Order<a class="headerlink" href="#default-uart-order" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>SERIAL0 = console = USB (MAVLink2)</p></li>
+<li><p>SERIAL1 = Telemetry1 (MAVlink2 default)= USART2 DMA-enabled</p></li>
+<li><p>SERIAL2 = Telemetry2 (MAVlink2 default)= USART6 DMA-enabled</p></li>
+<li><p>SERIAL3 = GPS1 = USART1</p></li>
+<li><p>SERIAL4 = GPS2 = UART4</p></li>
+<li><p>SERIAL5 = USER = UART8 (not available except on custom carrier boards) DMA-enabled</p></li>
+<li><p>SERIAL6 = USER = UART7</p></li>
+<li><p>SERIAL7 = USB2 (Default protocol is MAVLink2)</p></li>
+</ul>
+<p>Serial protocols can be adjusted to personal preferences.</p>
+</section>
+<section id="pwm-output">
+<h2>PWM Output<a class="headerlink" href="#pwm-output" title="Link to this heading">¶</a></h2>
+<p>The CUAV X7+/X7+ Pro supports up to 14 PWM outputs. All 14 outputs support all normal PWM output formats.All outputs, except 13 and 14, also support DShot.</p>
+<p>The 14 PWM outputs are in 4 groups:</p>
+<ul class="simple">
+<li><p>Outputs 1, 2, 3 and 4 in group1 (these also support Bi-dir DShot if the Bi-Dir firmware version is used)</p></li>
+<li><p>Outputs 5, 6, 7 and 8 in group2</p></li>
+<li><p>Outputs 9, 10, 11 and 12 in group3</p></li>
+<li><p>Outputs 13 and 14 in group4（NO DMA)</p></li>
+</ul>
+<p>ALL outputs within the same group need to use the same output rate and protocol. If any output in a group uses DShot then all channels in that group must use DShot.</p>
+</section>
+<section id="gpios">
+<h2>GPIOs<a class="headerlink" href="#gpios" title="Link to this heading">¶</a></h2>
+<p>The 14 outputs can be used as GPIOs (relays, buttons, RPM etc). To use them you need to set the output’s SERVOx_FUNCTION to -1. See <a class="reference internal" href="common-gpios.html#common-gpios"><span class="std std-ref">GPIOs</span></a> page for more information.</p>
+<p>The numbering of the GPIOs for use in the PIN parametersin ArduPilot is:</p>
+<p>pins:</p>
+<ul class="simple">
+<li><p>PWM1(M1) 50</p></li>
+<li><p>PWM2(M2) 51</p></li>
+<li><p>PWM3(M3) 52</p></li>
+<li><p>PWM4(M4) 53</p></li>
+<li><p>PWM5(M5) 54</p></li>
+<li><p>PWM6(M6) 55</p></li>
+<li><p>PWM7(M7) 56</p></li>
+<li><p>PWM8(M8) 57</p></li>
+<li><p>PWM9(M9) 58</p></li>
+<li><p>PWM10(M10) 59</p></li>
+<li><p>PWM11(M11) 60</p></li>
+<li><p>PWM12(M12) 61</p></li>
+<li><p>PWM13(M13) 62</p></li>
+<li><p>PWM14(M14) 63</p></li>
+</ul>
+</section>
+<section id="analog-inputs">
+<h2>Analog inputs<a class="headerlink" href="#analog-inputs" title="Link to this heading">¶</a></h2>
+<p>The CUAV X7+/X7+ Pro has 2 analog inputs, one 6V tolerant and one 3.3V tolerant</p>
+<ul class="simple">
+<li><p>ADC Pin18 -&gt; ADC 6.6V Sense</p></li>
+<li><p>ADC Pin4 -&gt; ADC 3.3V Sense</p></li>
+<li><p>Analog 3.3V RSSI input pin = 6</p></li>
+</ul>
+</section>
+<section id="battery-monitor">
+<h2>Battery Monitor<a class="headerlink" href="#battery-monitor" title="Link to this heading">¶</a></h2>
+<p>The autopilot includes a DroneCAN power module and battery monitor, <a class="reference internal" href="common-can-pmu.html#common-can-pmu"><span class="std std-ref">CUAV CAN/DroneCAN Power Module</span></a>. Connect to the Power C port and its already pre-configured for use.
+If you are using an analog battery monitor instead, connect to the Power A connector and set the following parameters (if used as second monitor use the BATT2 parameters instead):</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> = 4</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> = 17</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> = 16</p></li>
+<li><p>Set the <a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> and <a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a> as required for the analog PMU used.</p></li>
+</ul>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>The RCIN pin, which by default is mapped to a timer input, can be used for all ArduPilot supported receiver protocols, except CRSF/ELRS and SRXL2 which require a true UART connection. However, FPort, when connected in this manner, will only provide RC without telemetry.</p>
+<p>To allow CRSF and embedded telemetry available in Fport, CRSF, and SRXL2 receivers, a full UART, such as SERIAL6 (UART7) would need to be used for receiver connections. Below are setups using Serial6.</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#serial6-protocol"><span class="std std-ref">SERIAL6_PROTOCOL</span></a> should be set to “23”.</p></li>
+<li><p>FPort would require <a class="reference internal" href="parameters.html#serial6-options"><span class="std std-ref">SERIAL6_OPTIONS</span></a> be set to “15”.</p></li>
+<li><p>CRSF would require <a class="reference internal" href="parameters.html#serial6-options"><span class="std std-ref">SERIAL6_OPTIONS</span></a> be set to “0”.</p></li>
+<li><p>SRXL2 would require <a class="reference internal" href="parameters.html#serial6-options"><span class="std std-ref">SERIAL6_OPTIONS</span></a> be set to “4” and connects only the TX pin.</p></li>
+</ul>
+<p>Any UART can be used for RC system connections in ArduPilot also, and is compatible with all protocols except PPM. See <a class="reference internal" href="common-rc-systems.html#common-rc-systems"><span class="std std-ref">Radio Control Systems</span></a> for details.</p>
+<p>The power rail associated with this connector position is powered via USB or PMU.</p>
+</section>
+<section id="typical-wiring-diagram">
+<h2>Typical Wiring Diagram<a class="headerlink" href="#typical-wiring-diagram" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/cuav_autopilot/x7plus/quickstart_en_01.png"><img alt="../_images/quickstart_en_01.png" src="../_images/quickstart_en_01.png" /></a>
+</section>
+<section id="loading-firmware">
+<h2>Loading Firmware<a class="headerlink" href="#loading-firmware" title="Link to this heading">¶</a></h2>
+<p>The board comes pre-installed with an ArduPilot compatible bootloader, allowing the loading of xxxxxx.apj firmware files with any ArduPilot compatible ground station.</p>
+<p>Firmware for these boards can be found here in sub-folders labeled starting with “CUAV-X7”. For the Bi-directional DSHot capable firmware (Outputs 1-4), the sub-folder is labeled starting with “CUAV-X7-bdshot”</p>
+</section>
+<section id="flight-video">
+<h2>Flight video<a class="headerlink" href="#flight-video" title="Link to this heading">¶</a></h2>
+<div class="video_wrapper" style="padding-bottom: 56.250000%; padding-top: 30px; position: relative; width: 100%">
+<iframe loading="lazy" allowfullscreen="true" src="https://www.youtube.com/embed/jiAjyL_ruec" style="border: 0; height: 100%; left: 0; position: absolute; top: 0; width: 100%">
+</iframe></div></section>
+<section id="more-information">
+<h2>More Information<a class="headerlink" href="#more-information" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://doc.cuav.net/controller/x7/en/">CUAV docs</a></p></li>
+<li><p><a class="reference external" href="https://github.com/cuav/hardware/tree/master/X7_Autopilot">x7 schematic</a></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

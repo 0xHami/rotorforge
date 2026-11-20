@@ -1,0 +1,151 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>ThePeach FCC-K1 &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="thepeach-fcc-k1">
+<span id="common-thepeach-k1"></span><h1>ThePeach FCC-K1<a class="headerlink" href="#thepeach-fcc-k1" title="Link to this heading">¶</a></h1>
+<figure class="align-default">
+<a class="reference external image-reference" href="../_images/ThePeach-K1-main.png"><img alt="../_images/ThePeach-K1-main.png" src="../_images/ThePeach-K1-main.png" /></a>
+</figure>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><dl class="simple">
+<dt><strong>Processor</strong></dt><dd><ul>
+<li><p>STM32F427VIT6: 32bit ARM Cortex-M4, 168 MHz 256 KB RAM 2 MB Flash memory</p></li>
+<li><p>IO Processor: STM32F100C8T6: ARM Cortex-M3, 32bit ARM Cortex-M3, 24 MHz, 8KB SRAM</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>On-board Sensors</strong></dt><dd><ul>
+<li><p>Accel/Gyro: ICM-20602</p></li>
+<li><p>Accel/Gyro/Mag: MPU-9250</p></li>
+<li><p>Barometer: MS5611</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Interfaces</strong></dt><dd><ul>
+<li><p>8+5 PWM output (8 from IO, 5 from FMU)</p></li>
+<li><p>Spektrum DSM / DSM2 / DSM-X Satellite compatible input</p></li>
+<li><p>Futaba S.BUS compatible input and output</p></li>
+<li><p>PPM sum signal input</p></li>
+<li><p>Analogue / PWM RSSI input</p></li>
+<li><p>S.Bus servo output</p></li>
+<li><p>Safety switch/LED</p></li>
+<li><p>4x UART Ports: TELEM1, TELEM2, GPS, SERIAL4</p></li>
+<li><p>2x I2C Ports: I2C2, GPS</p></li>
+<li><p>1x CAN bus</p></li>
+<li><p>1x ADC</p></li>
+<li><p>Analog inputs for voltage / Current of 1 battery</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Mechanical</strong></dt><dd><ul>
+<li><p>Dimensions: 40.2 x 61.1 x 24.8mm</p></li>
+<li><p>Weight: 65g</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Voltage Ratings</strong></dt><dd><ul>
+<li><p>POWER input (5V to 5.5V)</p></li>
+<li><p>USB Input (4.75V to 5.25V)</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+<p><strong>note:</strong></p>
+<p>The output power rails <strong>FMU PWM OUT</strong> and <strong>I/O PWM OUT</strong> do not power the autopilot board (and are not powered by it). You must supply power to one of <strong>POWER</strong> or <strong>USB</strong> or the board will be unpowered.</p>
+</section>
+<section id="uart-mapping">
+<h2>UART Mapping<a class="headerlink" href="#uart-mapping" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><ul class="simple">
+<li><p>SERIAL0 -&gt; USB</p></li>
+<li><p>SERIAL1 -&gt; USART2     (TELEM1, RTS/CTS pins) DMA-enabled</p></li>
+<li><p>SERIAL2 -&gt; USART3     (TELEM2, RTS/CTS pins) DMA-enabled</p></li>
+<li><p>SERIAL3 -&gt; UART4      (GPS1) DMA-enabled</p></li>
+<li><p>SERIAL4 -&gt; UART8      (GPS2) TX only DMA-enabled</p></li>
+<li><p>SERIAL5 -&gt; UART7      (Debug)</p></li>
+</ul>
+</div></blockquote>
+<p>Serial port protocols (Telem, GPS, etc.) can be adjusted to personal preferences using the <code class="docutils literal notranslate"><span class="pre">SERIALx_PROTOCOL</span></code> parameter.</p>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>The RCIN pin, which by default is mapped to timer input, can be used for all ArduPilot supported receiver protocols, except CRSF/ELRS and SRXL2 which require a true UART connection. However, Fport, when connected in this manner, will only provide RC without telemetry</p>
+<p>To allow CRSF and embedded telemetry available in Fport, CRSF, and SRXL2 receivers, a full UART, such as SERIAL4(UART8) would need to be used for receiver connections. Below are setups using UART8. <a class="reference internal" href="parameters.html#serial4-protocol"><span class="std std-ref">SERIAL4_PROTOCOL</span></a> should be set to “23”.</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Fport would require <a class="reference internal" href="parameters.html#serial4-options"><span class="std std-ref">SERIAL4_OPTIONS</span></a> be set to”15”</p></li>
+<li><p>CRSF would require <a class="reference internal" href="parameters.html#serial4-options"><span class="std std-ref">SERIAL4_OPTIONS</span></a> be set to “0”</p></li>
+<li><p>SRXL2 would require <a class="reference internal" href="parameters.html#serial4-options"><span class="std std-ref">SERIAL4_OPTIONS</span></a> be set to “4” and connects only the UART8 TX pin.</p></li>
+</ul>
+</div></blockquote>
+<p>Any UART can be used for RC system connections in ArduPilot also, and is compatible with all protocols except PPM. See <a class="reference internal" href="common-rc-systems.html#common-rc-systems"><span class="std std-ref">Radio Control Systems</span></a> for details.</p>
+</section>
+<section id="pwm-output">
+<h2>PWM Output<a class="headerlink" href="#pwm-output" title="Link to this heading">¶</a></h2>
+<p>The ThePeach FCC-K1 supports up to 13 PWM outputs. All outputs support all normal PWM output formats.</p>
+<p>The 5 AUX outputs are in 2 groups and also support DShot:</p>
+<ul class="simple">
+<li><p>AUX 1, 2, 3 and 4 in group1</p></li>
+<li><p>AUX 5 in group2</p></li>
+</ul>
+<p>FMU outputs within the same group need to use the same output rate and protocol. If
+any output in a group uses DShot then all channels in that group need
+to use DShot.</p>
+</section>
+<section id="battery-monitoring">
+<h2>Battery Monitoring<a class="headerlink" href="#battery-monitoring" title="Link to this heading">¶</a></h2>
+<p>The board has 1 dedicated power monitor port with a pin connector. It is intended for use with the Analog power monitor supplied with the autopilot.</p>
+</section>
+<section id="compass">
+<h2>Compass<a class="headerlink" href="#compass" title="Link to this heading">¶</a></h2>
+<p>The ThePeach FCC-K1 has a built-in MPU9250 compass. Due to potential interference the autopilot is usually used with an external I2C compass as part of a GPS/Compass combination.</p>
+</section>
+<section id="gpios">
+<h2>GPIOs<a class="headerlink" href="#gpios" title="Link to this heading">¶</a></h2>
+<p>The 5 AUX outputs can be used as GPIOs (relays, buttons, RPM etc). To use them you need to set the output’s SERVOx_FUNTION to -1. See <a class="reference external" href="https://ardupilot.org/copter/docs/common-gpios.html#common-gpios">GPIOs</a> page for more information</p>
+<p>The numburing of the GPIOs for PIN variables in Ardupilot is:</p>
+<ul class="simple">
+<li><p>AUX1 50</p></li>
+<li><p>AUX2 51</p></li>
+<li><p>AUX3 52</p></li>
+<li><p>AUX4 53</p></li>
+<li><p>AUX5 54</p></li>
+</ul>
+</section>
+<section id="connectors">
+<h2>Connectors<a class="headerlink" href="#connectors" title="Link to this heading">¶</a></h2>
+<figure class="align-default">
+<a class="reference external image-reference" href="../_images/ThePeach-K1-pinmap-top.png"><img alt="../_images/ThePeach-K1-pinmap-top.png" src="../_images/ThePeach-K1-pinmap-top.png" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference external image-reference" href="../_images/ThePeach-K1-pinmap-bottom.png"><img alt="../_images/ThePeach-K1-pinmap-bottom.png" src="../_images/ThePeach-K1-pinmap-bottom.png" /></a>
+</figure>
+</section>
+<section id="loading-firmware">
+<h2>Loading Firmware<a class="headerlink" href="#loading-firmware" title="Link to this heading">¶</a></h2>
+<p>The board comes pre-installed with an ArduPilot compatible bootloader, allowing the loading of xxxxxx.apj firmware files with any ArduPilot compatible ground station.</p>
+<p>Firmware for this board can be found <a class="reference external" href="https://firmware.ardupilot.org/">here</a> in sub-folders labeled “thepeach-k1”.</p>
+</section>
+<section id="where-to-buy">
+<h2>Where to Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<p>Order from <a class="reference external" href="https://thepeach.shop">ThePeach</a></p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

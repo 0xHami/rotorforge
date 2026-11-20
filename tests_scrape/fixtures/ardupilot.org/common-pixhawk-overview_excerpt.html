@@ -1,0 +1,654 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>Pixhawk Overview &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="pixhawk-overview">
+<span id="common-pixhawk-overview"></span><h1>Pixhawk Overview<a class="headerlink" href="#pixhawk-overview" title="Link to this heading">¶</a></h1>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<dl class="simple">
+<dt>Older versions of Pixhawk use an early version of the STM32F427 chip (RevA, RevY and Rev1).</dt><dd><p>A hardware bug is present in these chips that limit the flash memory to 1 MB. Any boards
+containing this chip cannot include all ArduPilot features due to this limitation. See
+<a class="reference internal" href="common-limited-firmware.html#common-limited-firmware"><span class="std std-ref">Firmware Limitations</span></a> for details.</p>
+</dd>
+</dl>
+</div>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Processor</strong></p>
+<ul>
+<li><p>32-bit ARM Cortex M4 core with FPU</p></li>
+<li><p>168 Mhz/256 KB RAM/2 MB Flash</p></li>
+<li><p>32-bit failsafe co-processor</p></li>
+</ul>
+</li>
+<li><p><strong>Sensors</strong></p>
+<ul>
+<li><p>MPU6000 as main accel and gyro</p></li>
+<li><p>ST Micro 16-bit gyroscope</p></li>
+<li><p>ST Micro 14-bit accelerometer/compass (magnetometer)</p></li>
+<li><p>MEAS barometer</p></li>
+</ul>
+</li>
+<li><p><strong>Power</strong></p>
+<ul>
+<li><p>Ideal diode controller with automatic failover</p></li>
+<li><p>Servo rail high-power (7 V) and high-current ready</p></li>
+<li><p>All peripheral outputs over-current protected, all inputs ESD
+protected</p></li>
+</ul>
+</li>
+<li><p><strong>Interfaces</strong></p>
+<ul>
+<li><p>5x UART serial ports, 1 high-power capable, 2 with HW flow
+control</p></li>
+<li><p>Spektrum DSM/DSM2/DSM-X Satellite input</p></li>
+<li><p>Futaba S.BUS input (output not yet implemented)</p></li>
+<li><p>PPM sum signal</p></li>
+<li><p>RSSI (PWM or voltage) input</p></li>
+<li><p>I2C, SPI, 2x CAN, USB</p></li>
+<li><p>3.3V and 6.6V ADC inputs</p></li>
+</ul>
+</li>
+<li><p><strong>Dimensions</strong></p>
+<ul>
+<li><p>Weight 38 g (1.3 oz)</p></li>
+<li><p>Width 50 mm (2.0”)</p></li>
+<li><p>Height 15.5 mm (.6”)</p></li>
+<li><p>Length 81.5 mm (3.2”)</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="purchase">
+<h2>Purchase<a class="headerlink" href="#purchase" title="Link to this heading">¶</a></h2>
+<p>The Pixhawk 1 was originally manufactured and sold by 3DR.</p>
+<p>A slightly improved but fully compatible variant can now be obtained from mRo:
+<a class="reference external" href="https://store.mrobotics.io/Genuine-PixHawk-Flight-Controller-p/mro-pixhawk1-minkit-mr.htm">mRo Pixhawk 2.4.6 Essential Kit!</a></p>
+</section>
+<section id="pixhawk-connector-assignments">
+<h2>Pixhawk connector assignments<a class="headerlink" href="#pixhawk-connector-assignments" title="Link to this heading">¶</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Many Pixhawk clones use Molex picoblade connectors instead of DF13 connectors.
+They have rectangular pins, rather than square ones, and cannot be assumed compatible.</p>
+</div>
+<a class="reference external image-reference" href="../_images/Pixhawk_with_legend.jpg"><img alt="../_images/Pixhawk_with_legend.jpg" src="../_images/Pixhawk_with_legend.jpg" /></a>
+<a class="reference external image-reference" href="../_images/pixhawk-status-LEDs-definition.jpg"><img alt="../_images/pixhawk-status-LEDs-definition.jpg" src="../_images/pixhawk-status-LEDs-definition.jpg" /></a>
+</section>
+<section id="pixhawk-top-connectors">
+<h2>Pixhawk top connectors<a class="headerlink" href="#pixhawk-top-connectors" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/PixhawkLabled.jpg"><img alt="../_images/PixhawkLabled.jpg" src="../_images/PixhawkLabled.jpg" /></a>
+</section>
+<section id="pixhawk-pwm-connectors-for-servos-and-escs-and-ppm-sum-in-and-sbus-out">
+<h2>Pixhawk PWM connectors for servos and ESCs and PPM-SUM in and SBUS out<a class="headerlink" href="#pixhawk-pwm-connectors-for-servos-and-escs-and-ppm-sum-in-and-sbus-out" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/pixhawkPWM.jpg"><img alt="../_images/pixhawkPWM.jpg" src="../_images/pixhawkPWM.jpg" /></a>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>DShot on the 8 MAIN outputs (IO controller) requires <a class="reference internal" href="parameters.html#brd-io-dshot"><span class="std std-ref">BRD_IO_DSHOT</span></a> to be set to 1, followed by a reboot, which loads the DShot firmware onto the IO controller. Doing so disables PPM, iBus, SUMD, SRXL and ST24 input on the IO controller’s RC input pin. SBUS and FPort on that pin, and DSM receivers on the DSM port, continue to work.</p>
+</div>
+</section>
+<section id="pixhawk-connector-diagram">
+<h2>Pixhawk connector diagram<a class="headerlink" href="#pixhawk-connector-diagram" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/PixHawk_labelled.png"><img alt="../_images/PixHawk_labelled.png" src="../_images/PixHawk_labelled.png" /></a>
+<p><strong>For all connectors pin 1 is on the right in the above image</strong></p>
+<p><strong>Serial 1 (Telem 1) and Serial 2 (Telem 2) Pins: 6 = GND, 5 =
+RTS, 4 = CTS, 3 = RX, 2 = TX, 1 = 5V.</strong></p>
+</section>
+<section id="pixhawk-connector-pin-assignments">
+<span id="common-pixhawk-overview-pixhawk-connector-pin-assignments"></span><h2>Pixhawk connector pin assignments<a class="headerlink" href="#pixhawk-connector-pin-assignments" title="Link to this heading">¶</a></h2>
+<section id="telem1-telem2-ports">
+<h3>TELEM1, TELEM2 ports<a class="headerlink" href="#telem1-telem2-ports" title="Link to this heading">¶</a></h3>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin </th>
+<th>Signal </th>
+<th>Volt </th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>TX (OUT)</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>RX (IN)</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>CTS</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>5 (blk)</td>
+<td>RTS</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>6 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table></section>
+<section id="gps-port">
+<h3>GPS port<a class="headerlink" href="#gps-port" title="Link to this heading">¶</a></h3>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>TX (OUT)</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>RX (IN)</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>CAN2 TX</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>5 (blk)</td>
+<td>CAN2 RX</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>6 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table></section>
+<section id="serial-4-5-port-due-to-space-constraints-two-ports-are-on-one-connector">
+<h3>SERIAL 4/5 port - due to space constraints two ports are on one connector.<a class="headerlink" href="#serial-4-5-port-due-to-space-constraints-two-ports-are-on-one-connector" title="Link to this heading">¶</a></h3>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>TX (#4)</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>RX (#4)</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>TX (#5)</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>5 (blk)</td>
+<td>RX (#5)</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>6 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table></section>
+<section id="adc-6-6v">
+<h3>ADC 6.6V<a class="headerlink" href="#adc-6-6v" title="Link to this heading">¶</a></h3>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>ADC IN</td>
+<td>up to +6.6V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table></section>
+<section id="adc-3-3v">
+<h3>ADC 3.3V<a class="headerlink" href="#adc-3-3v" title="Link to this heading">¶</a></h3>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>ADC IN</td>
+<td>up to +3.3V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>ADC IN</td>
+<td>up to +3.3V</td>
+</tr>
+<tr>
+<td>5 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table></section>
+<section id="i2c">
+<h3>I2C<a class="headerlink" href="#i2c" title="Link to this heading">¶</a></h3>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>SCL</td>
+<td>+3.3 (pullups)</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>SDA</td>
+<td>+3.3 (pullups)</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table></section>
+<section id="can">
+<h3>CAN<a class="headerlink" href="#can" title="Link to this heading">¶</a></h3>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>CAN_H</td>
+<td>+12V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>CAN_L</td>
+<td>+12V</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table></section>
+<section id="spi">
+<h3>SPI<a class="headerlink" href="#spi" title="Link to this heading">¶</a></h3>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>SPI_SCK</td>
+<td>3.3V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>SPI_MISO</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>SPI_MOSI</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>5 (blk)</td>
+<td>!SPI_NSS</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>6 (blk)</td>
+<td>!GPIO</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>7 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table></section>
+<section id="power">
+<h3>POWER<a class="headerlink" href="#power" title="Link to this heading">¶</a></h3>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>CURRENT</td>
+<td>up to +3.3V</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>VOLTAGE</td>
+<td>up to +3.3V</td>
+</tr>
+<tr>
+<td>5 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>6 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table></section>
+<section id="switch">
+<h3>SWITCH<a class="headerlink" href="#switch" title="Link to this heading">¶</a></h3>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>!IO_LED_SAFETY</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>SAFETY</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table></section>
+<section id="console-port">
+<h3>Console Port<a class="headerlink" href="#console-port" title="Link to this heading">¶</a></h3>
+<p>The system’s serial console runs on the port labeled SERIAL4/5. The
+pinout is standard serial pinout, to connect to a standard FTDI cable
+(3.3V, but it’s 5V tolerant).</p>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pixhawk</th>
+<th></th>
+<th>FTDI</th>
+<th>
+</th>
+</tr>
+<tr>
+<td>1</td>
+<td>+5V (red)</td>
+<td>
+</td>
+<td>N/C</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Tx</td>
+<td></td>
+<td>N/C</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Rx</td>
+<td>
+</td>
+<td>N/C</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Tx</td>
+<td>5</td>
+<td>Rx (yellow)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Rx</td>
+<td>4</td>
+<td>Tx (orange)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>GND</td>
+<td>1</td>
+<td>GND (black)</td>
+</tr>
+</tbody>
+</table></section>
+<section id="spektrum-dsm-port">
+<h3>Spektrum/DSM Port<a class="headerlink" href="#spektrum-dsm-port" title="Link to this heading">¶</a></h3>
+<p>The Spektrum/DSM port is for connecting Spektrum DSM-2/DSMX receiver
+modules.</p>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (white)</td>
+<td>Signal</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>2 (black)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>3 (red)</td>
+<td>VCC</td>
+<td>+3.3V</td>
+</tr>
+</tbody>
+</table></section>
+</section>
+<section id="connecting-and-disconnecting-df13-connectors">
+<h2>Connecting and disconnecting DF13 connectors<a class="headerlink" href="#connecting-and-disconnecting-df13-connectors" title="Link to this heading">¶</a></h2>
+<div class="video_wrapper" style="padding-bottom: 56.250000%; padding-top: 30px; position: relative; width: 100%">
+<iframe loading="lazy" allowfullscreen="true" src="https://www.youtube.com/embed/Kfu8M8t2fWY" style="border: 0; height: 100%; left: 0; position: absolute; top: 0; width: 100%">
+</iframe></div></section>
+<section id="pixhawk-analog-input-pins">
+<span id="common-pixhawk-overview-pixhawk-analog-input-pins"></span><h2>Pixhawk analog input pins<a class="headerlink" href="#pixhawk-analog-input-pins" title="Link to this heading">¶</a></h2>
+<p>This section lists the analog pins available on the Pixhawk. These are
+virtual pins, defined in the firmware.</p>
+<p><strong>Virtual Pin 2 and Power connector Pin 4</strong>: power
+management connector voltage pin, accepts up to 3.3V, usually attached
+to a power module with 10.1:1 scaling</p>
+<p><strong>Virtual Pin 3 and Power connector Pin 3</strong>: power management connector
+current pin, accepts up to 3.3V, usually attached to a power module
+with 17:1 scaling</p>
+<p><strong>Virtual Pin 4 and (No connector Pin)</strong>: VCC 5V rail sensing. This
+virtual pin reads the voltage on the 5V supply rail. It is used to
+provide the HWSTATUS.Vcc reading that ground stations use to display 5V
+status</p>
+<p><strong>Virtual Pin 13 and ADC 3.3V connector Pin 4</strong>: This takes a max of
+3.3V. May be used for sonar or other analog sensors.</p>
+<p><strong>Virtual Pin 14 and ADC 3.3V connector Pin 2</strong>: This takes a max of
+3.3V. May be used for second sonar or other analog sensor.</p>
+<p><strong>Virtual Pin 15 and ADC 6.6V connector Pin 2</strong>: analog airspeed sensor
+port. This has 2:1 scaling builtin, so can take up to 6.6v analog
+inputs. Usually used for analog airspeed, but may be used for analog
+sonar or other analog sensors.</p>
+<a class="reference external image-reference" href="../_images/pixhawk_analog_input_pins.jpg"><img alt="../_images/pixhawk_analog_input_pins.jpg" src="../_images/pixhawk_analog_input_pins.jpg" /></a>
+<p><strong>Virtual Pin 102</strong>: Servo power rail voltage. This is an internal
+measurement of the servo rail voltage made by the IO board within the
+Pixhawk. It has 3:1 scaling, allowing it to measure up to 9.9V.</p>
+<p><strong>Virtual Pin 103</strong>: RSSI (Received Signal Strength Input) input pin
+voltage (SBus connector output pin). This is the voltage measured by the
+RSSI input pin on the SBUS-out connector (the bottom pin of the 2nd last
+servo connector on the 14 connector servo rail).</p>
+<p>This can alternatively serve as SBus out by setting the
+<code class="docutils literal notranslate"><span class="pre">BRD_SBUS_OUT</span></code> parameter ( <a class="reference external" href="https://ardupilot.org/copter/docs/parameters.html#brd-sbus-out" title="(in Copter)"><span class="xref std std-ref">Copter</span></a>,
+<a class="reference external" href="https://ardupilot.org/plane/docs/parameters.html#brd-sbus-out" title="(in Plane)"><span class="xref std std-ref">Plane</span></a>, <a class="reference external" href="https://ardupilot.org/rover/docs/parameters.html#brd-sbus-out" title="(in Rover)"><span class="xref std std-ref">Rover</span></a>).</p>
+<a class="reference external image-reference" href="../_images/pixhawk2.jpg"><img alt="../_images/pixhawk2.jpg" src="../_images/pixhawk2.jpg" /></a>
+</section>
+<section id="pixhawk-digital-outputs-and-inputs-virtual-pins-50-55">
+<span id="common-pixhawk-overview-pixhawk-digital-outputs-and-inputs-virtual-pins-50-55"></span><h2>Pixhawk digital outputs and inputs (Virtual Pins 50-55)<a class="headerlink" href="#pixhawk-digital-outputs-and-inputs-virtual-pins-50-55" title="Link to this heading">¶</a></h2>
+<p>The Pixhawk has no dedicated digital output or input pins on its DF13
+connectors, but you can assign up to 6 of the “AUX SERVO” connectors to
+be digital GPIO outputs/inputs. These are the first 6 of the 14 three-pin
+servo connectors on the end of the board. They are marked as AUX servo
+pins 1 - 6 on the silkscreen as seen above.</p>
+<p>To set the number of these pins that are available as digital
+inputs/outputs, set the <code class="docutils literal notranslate"><span class="pre">BRD_PWM_COUNT</span></code> parameter. On Pixhawk this
+defaults to 4, which means the first 4 AUX connectors are for servos
+(PWM) and the last 2 are for digital inputs/outputs. If you set
+<code class="docutils literal notranslate"><span class="pre">BRD_PWM_COUNT</span></code> to 0 then you would have 6 virtual digital pins and
+still have 8 PWM outputs on the rest of the connector.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>To set a PWM/SERVO/MOTOR output to be a GPIO, set its <code class="docutils literal notranslate"><span class="pre">SERVOx_FUNCTION</span></code> parameter to “-1”. If set to “0”, it remains a PWM output, unassigned to a function, and outputs that output’s trim value when board safety is not active. If the servo function is being “mirrored” to a remote device, as in the case of a DroneCAN or KDECAN ESC, then in order to change the autopilot board’s corresponding output pin to be a GPIO, but allow the <code class="docutils literal notranslate"><span class="pre">SERVOx_FUNCTION</span></code> to still be assigned to the remote device, the <a class="reference internal" href="parameters.html#servo-gpio-mask"><span class="std std-ref">SERVO_GPIO_MASK</span></a> parameter can be used to assign the board pin to be a GPIO without affecting the <code class="docutils literal notranslate"><span class="pre">SERVOx_FUNCTION</span></code> assignment for the remote device.</p>
+</div>
+<p>The 6 possible pins are available for PIN variables as pin numbers 50 to
+55 inclusive.</p>
+<p>In summary:</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">BRD_PWM_CNT</span></code> = 2 then</p>
+<p>50 = RC9</p>
+<p>51 = RC10</p>
+<p>52 = Aux 3</p>
+<p>53 = Aux 4</p>
+<p>54 = Aux 5</p>
+<p>55 = Aux 6</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">BRD_PWM_CNT</span></code> = 4 then</p>
+<p>50 = RC9</p>
+<p>51 = RC10</p>
+<p>52 = RC11</p>
+<p>53 = RC12</p>
+<p>54 = Aux 5</p>
+<p>55 = Aux 6</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">BRD_PWM_CNT</span></code> = 6 then</p>
+<p>50 = RC9</p>
+<p>51 = RC10</p>
+<p>52 = RC11</p>
+<p>53 = RC12</p>
+<p>54 = RC13</p>
+<p>55 = RC14</p>
+<p>By default, the pins are digital outputs as outlined above. A digital
+pin will instead be a digital input if it is assigned to a parameter
+that represents a digital input. For example, setting <a class="reference internal" href="parameters.html#cam1-feedbak-pin"><span class="std std-ref">CAM1_FEEDBAK_PIN</span></a>
+to 50 will make pin 50 the digital input that receives a signal from the
+camera when a picture has been taken.</p>
+</section>
+<section id="powering">
+<span id="common-pixhawk-overview-powering"></span><h2>Powering<a class="headerlink" href="#powering" title="Link to this heading">¶</a></h2>
+<p>The topic <a class="reference internal" href="common-powering-the-pixhawk.html#common-powering-the-pixhawk"><span class="std std-ref">Powering the Pixhawk</span></a>
+explains both simple and advanced power-supply options for the Pixhawk.</p>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<p><a class="reference external" href="https://github.com/ArduPilot/Schematics/tree/master/3DR">Schematics</a></p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="common-leds-pixhawk.html">LEDs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="common-safety-switch-pixhawk.html">Safety Switch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="common-sounds-pixhawkpx4.html">Sounds</a></li>
+<li class="toctree-l1"><a class="reference internal" href="common-pixhawk-serial-names.html">Pixhawk Serial Names</a></li>
+</ul>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

@@ -1,0 +1,428 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>The Cube Black &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="the-cube-black">
+<span id="common-thecube-overview"></span><h1>The Cube Black<a class="headerlink" href="#the-cube-black" title="Link to this heading">¶</a></h1>
+<a class="reference external image-reference" href="../_images/connect-to-com-port.jpg"><img alt="../_images/connect-to-com-port.jpg" src="../_images/connect-to-com-port.jpg" style="width: 360px;" /></a>
+<section id="system-features">
+<h2>System Features<a class="headerlink" href="#system-features" title="Link to this heading">¶</a></h2>
+<p>The Cube Black autopilot is a further evolution of the Pixhawk autopilot. It is designed for commercial systems and manufacturers who wish to fully integrate an autopilot into their system. On top of the existing features of Pixhawk, it has the following enhancements:</p>
+<ul class="simple">
+<li><p>3 sets of IMU sensors for extra redundancy</p></li>
+<li><p>2 sets of IMU are vibration-isolated mechanically, reducing the effect of frame vibration to state estimation</p></li>
+<li><p>IMUs are temperature-controlled by onboard heating resistors, allowing optimum working temperature of IMUs</p></li>
+<li><p>The entire flight management unit(FMU) and inertial management unit(IMU) are housed in a relatively small form factor (a cube). All inputs and outputs go through a 80-pin DF17 connector, allowing a plug-in solution for manufacturers of commercial systems. Manufacturers can design their own carrier boards to suite their specific needs.</p></li>
+</ul>
+</section>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Processor</strong></p>
+<ul>
+<li><p>32-bit ARM Cortex M4 core with FPU</p></li>
+<li><p>168 Mhz/256 KB RAM/2 MB Flash</p></li>
+<li><p>32-bit failsafe co-processor</p></li>
+</ul>
+</li>
+<li><p><strong>Sensors</strong></p>
+<ul>
+<li><p>Three redundant IMUs (accels, gyros and compass)</p></li>
+<li><p>InvenSense MPU9250, ICM20948 and/or ICM20648 as first and third IMU (accel and gyro)</p></li>
+<li><p>ST Micro L3GD20+LSM303D or InvenSense ICM2076xx as backup IMU (accel and gyro)</p></li>
+<li><p>Two redundant MS5611 barometers</p></li>
+</ul>
+</li>
+<li><p><strong>Power</strong></p>
+<ul>
+<li><p>Redundant power supply with automatic failover</p></li>
+<li><p>Servo rail high-power (7 V) and high-current ready</p></li>
+<li><p>All peripheral outputs over-current protected, all inputs ESD
+protected</p></li>
+</ul>
+</li>
+<li><p><strong>Interfaces</strong></p>
+<ul>
+<li><p>14x PWM servo outputs (8 from IO, 6 from FMU)</p></li>
+<li><p>S.Bus servo output</p></li>
+<li><p>R/C inputs for CPPM, Spektrum / DSM and S.Bus</p></li>
+<li><p>Analogue / PWM RSSI input</p></li>
+<li><p>5x general purpose serial ports, 2 with full flow control</p></li>
+<li><p>2x I2C ports</p></li>
+<li><p>SPI port (un-buffered, for short cables only not recommended for use)</p></li>
+<li><p>2x CAN Bus interface</p></li>
+<li><p>3x Analogue inputs (3.3V and 6.6V)</p></li>
+<li><p>High-powered piezo buzzer driver (on expansion board)</p></li>
+<li><p>High-power RGB LED (I2C driver compatible connected externally only)</p></li>
+<li><p>Safety switch / LED</p></li>
+<li><p>Optional carrier board for Intel Edison</p></li>
+</ul>
+</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>DShot on the 8 IO (MAIN) outputs requires <a class="reference internal" href="parameters.html#brd-io-dshot"><span class="std std-ref">BRD_IO_DSHOT</span></a> to be set to 1, followed by a reboot, which loads the DShot firmware onto the IO controller. Doing so disables PPM, iBus, SUMD, SRXL and ST24 input on the IO controller’s RC input pin. SBUS and FPort on that pin, and DSM receivers on the DSM port, continue to work.</p>
+</div>
+</section>
+<section id="the-cube-connector-pin-assignments">
+<h2>The Cube connector pin assignments<a class="headerlink" href="#the-cube-connector-pin-assignments" title="Link to this heading">¶</a></h2>
+<p>This section details the pin assignments of the standard carrier board of The Cube. There are other types of carrier boards available, please refer to the manufacturer pages for pinouts of specific carrier board.</p>
+<a class="reference external image-reference" href="../_images/pixhawk2-pinout.png"><img alt="../_images/pixhawk2-pinout.png" src="../_images/pixhawk2-pinout.png" style="width: 240px;" /></a>
+<p><strong>TELEM1, TELEM2 ports</strong></p>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin </th>
+<th>Signal </th>
+<th>Volt </th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>TX (OUT)</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>RX (IN)</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>CTS</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>5 (blk)</td>
+<td>RTS</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>6 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table><p><strong>GPS1 port</strong></p>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>TX (OUT)</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>RX (IN)</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>SCL I2C1</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>5 (blk)</td>
+<td>SDA I2C1</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>6 (blk)</td>
+<td>Button</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>7 (blk)</td>
+<td>button LED</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>8 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table><p><strong>GPS2 port</strong></p>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>TX (OUT)</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>RX (IN)</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>SCL I2C2</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>5 (blk)</td>
+<td>SDA I2C2</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>6 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table><p><strong>ADC</strong></p>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>ADC IN</td>
+<td></td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table><p><strong>I2C2</strong></p>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>SCL</td>
+<td>+3.3 (pullups)</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>SDA</td>
+<td>+3.3 (pullups)</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table><p><strong>CAN1&amp;2</strong></p>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>CAN_H</td>
+<td>+12V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>CAN_L</td>
+<td>+12V</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table><p><strong>POWER1</strong></p>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>CURRENT</td>
+<td>up to +3.3V,pin 3</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>VOLTAGE</td>
+<td>up to +3.3V,pin 2</td>
+</tr>
+<tr>
+<td>5 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>6 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table><p><strong>POWER2</strong></p>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>Volt</th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>CURRENT</td>
+<td>up to +3.3V,pin 14</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>VOLTAGE</td>
+<td>up to +3.3V,pin 13</td>
+</tr>
+<tr>
+<td>5 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>6 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table><p><strong>USB</strong></p>
+<table border="1" class="docutils">
+<tbody>
+<tr>
+<th>Pin </th>
+<th>Signal </th>
+<th>Volt </th>
+</tr>
+<tr>
+<td>1 (red)</td>
+<td>VCC</td>
+<td>+5V</td>
+</tr>
+<tr>
+<td>2 (blk)</td>
+<td>D_plus</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>3 (blk)</td>
+<td>D_minus</td>
+<td>+3.3V</td>
+</tr>
+<tr>
+<td>4 (blk)</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>5 (blk)</td>
+<td>BUZZER</td>
+<td>battery voltage</td>
+</tr>
+<tr>
+<td>6 (blk)</td>
+<td>Boot/Error LED</td>
+<td></td>
+</tr>
+</tbody>
+</table><p><strong>RSSI Input</strong></p>
+<p>Analog/PWM RSSI Input is pin 103</p>
+</section>
+<section id="cubepilot-ecosystem">
+<h2>CubePilot Ecosystem<a class="headerlink" href="#cubepilot-ecosystem" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/Cubepilot_ecosystem.jpg"><img alt="../_images/Cubepilot_ecosystem.jpg" src="../_images/Cubepilot_ecosystem.jpg" /></a>
+</section>
+<section id="more-information">
+<h2>More Information<a class="headerlink" href="#more-information" title="Link to this heading">¶</a></h2>
+<p>For more information and instructions on setting up and using the CubePilot system see  <a class="reference external" href="https://docs.cubepilot.org/user-guides/">CubePilot Docs</a></p>
+<p>For technical help and support on the CubePilot system see  <a class="reference external" href="https://discuss.cubepilot.org/">CubePilot Forum</a></p>
+<p>Company information on CubePilot can be found at  <a class="reference external" href="https://www.cubepilot.com">www.cubepilot.com</a></p>
+</section>
+<section id="carrier-board-design">
+<h2>Carrier Board Design<a class="headerlink" href="#carrier-board-design" title="Link to this heading">¶</a></h2>
+<p>The reference design files of the standard carrier board are available in <a class="reference external" href="https://github.com/proficnc/The-Cube">github</a>, or <a class="reference external" href="https://github.com/ArduPilot/Schematics/tree/master/ProfiCNC">here</a> ,this serve as a starting point for designers to design their own system based on The Cube autopilot.</p>
+</section>
+<section id="where-to-buy">
+<h2>Where to Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<p>Official retailers are listed <a class="reference external" href="https://www.cubepilot.org/#/reseller/list">here</a>.</p>
+</section>
+<section id="more-images">
+<h2>More Images<a class="headerlink" href="#more-images" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/pixhawk2-overhead.jpg"><img alt="../_images/pixhawk2-overhead.jpg" src="../_images/pixhawk2-overhead.jpg" style="width: 360px;" /></a>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

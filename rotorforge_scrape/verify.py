@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict, dataclass, field
@@ -605,8 +606,9 @@ def _resolve_inputs(checks: list[FieldCheck]) -> None:
     calculator readout without any, the join key's KV when the record holds it from a document). A computed field the re-parse
     gives is compared as any other field and its inputs must verify too; one the re-parse does not give verifies when every input
     does (its computation is not run again here). A calculator readout, a calculator's thrust tables included, verifies when every
-    input does; with none it is `no_inputs`. The thrust tables as an input verify when every source's tables do. Each says so in
-    its note."""
+    input does; with none it is `no_inputs`. The thrust tables as an input verify when every source's tables do. A computed field whose
+    `derived_from` quotes the page's statements, not field names (a board page's motor outputs less the outputs its remark gives an
+    LED, CAT-048), is checked by its own re-parse, which reads them again. Each says so in its note."""
     plain = {c.field: c for c in checks if c.field != "thrust_tables" and c.derivation not in (COMPUTED, READ_CALCULATOR)}
     derived = {c.field: c for c in checks if c.field != "thrust_tables" and c.derivation in (COMPUTED, READ_CALCULATOR)}
     tables = [c for c in checks if c.field == "thrust_tables"]
@@ -626,10 +628,12 @@ def _resolve_inputs(checks: list[FieldCheck]) -> None:
         return "no provenance"
 
     def settle(c: FieldCheck, seen: frozenset[str]) -> None:
+        statements: list[str] = []  # what a computed field derives from that is no field of the record: the page's own statements
         if c.derivation == READ_CALCULATOR:
             inputs = c.derived_from or [k for k in CALCULATOR_KEY_FIELDS if k in plain]
         else:
-            inputs = list(c.derived_from)
+            inputs = [i for i in c.derived_from if re.fullmatch(r"[a-z][a-z0-9_]*", i)]  # a field's name; anything else is a statement it quotes
+            statements = [i for i in c.derived_from if i not in inputs]
         statuses = {i: status_of(i, seen) for i in inputs}
         bad = {i: s for i, s in statuses.items() if s != VERIFIED}
         done.add(c.field)
@@ -650,6 +654,10 @@ def _resolve_inputs(checks: list[FieldCheck]) -> None:
                        + ", ".join(f"{i} {s}" for i, s in statuses.items()))
             return
         own = c.status  # computed: the re-parse's verdict on the field itself
+        if not inputs and statements:  # worked out from the page's statements, which the re-parse reads and works out again
+            c.add_note(f"computed from the page's statements {', '.join(repr(s) for s in statements)} (derivation computed): checked by its own "
+                       f"re-parse, which reads them again: {own}")
+            return
         if not inputs:
             c.add_note("computed by the adapter from the page's printed values (derivation computed): checked through those inputs, which the re-parse reads "
                        "and computes again")

@@ -1,0 +1,152 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>Mateksys F405-SE/WSE &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="mateksys-f405-se-wse">
+<span id="common-matekf405-se"></span><h1>Mateksys F405-SE/WSE<a class="headerlink" href="#mateksys-f405-se-wse" title="Link to this heading">¶</a></h1>
+<a class="reference external image-reference" href="../_images/matekf405-se.jpg"><img alt="../_images/matekf405-se.jpg" src="../_images/matekf405-se.jpg" style="width: 450px;" /></a>
+<a class="reference external image-reference" href="../_images/matekf405-wse.jpg"><img alt="../_images/matekf405-wse.jpg" src="../_images/matekf405-wse.jpg" style="width: 450px;" /></a>
+<p>the above images and some content courtesy of <a class="reference external" href="http://www.mateksys.com/">mateksys.com</a></p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<dl class="simple">
+<dt>Due to flash memory limitations, this board does not include all ArduPilot features.</dt><dd><p>See <a class="reference internal" href="common-limited-firmware.html#common-limited-firmware"><span class="std std-ref">Firmware Limitations</span></a> for details.</p>
+</dd>
+</dl>
+</div>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Processor</strong></p>
+<ul>
+<li><p>STM32F405RGT6 ARM (168MHz)</p></li>
+</ul>
+</li>
+<li><p><strong>Sensors</strong></p>
+<ul>
+<li><p>InvenSense MPU6000 IMU (accel, gyro)</p></li>
+<li><p>DPS310 Barometer</p></li>
+<li><p>Voltage &amp; 184A current sensor</p></li>
+</ul>
+</li>
+<li><p><strong>Power</strong></p>
+<ul>
+<li><p>6V ~ 36V DC input power</p></li>
+<li><p>5V, 2A BEC for FC &amp; Peripherals (GPS/Compass/etc.)</p></li>
+<li><p>BEC Vx 5A for servos, 5V/ 6V option (WSE 0nly)</p></li>
+<li><p>BEC 8V 1.5A for VTX and camera (WSE 0nly)</p></li>
+</ul>
+</li>
+<li><p><strong>Interfaces</strong></p>
+<ul>
+<li><p>VCP &amp; 6x UARTS</p></li>
+<li><p>10x PWM outputs, (LED output used as PWM10)</p></li>
+<li><p>1x RC input PWM/PPM, SBUS</p></li>
+<li><p>2x I2C port for external compass and airspeed sensor</p></li>
+<li><p>USB port</p></li>
+<li><p>Built-in OSD</p></li>
+<li><p>3x ADC (Vbat, Current, RSSI)</p></li>
+<li><p>Micro SD slot</p></li>
+</ul>
+</li>
+<li><p><strong>Size and Dimensions</strong></p>
+<ul>
+<li><dl class="simple">
+<dt>SE:</dt><dd><ul>
+<li><p>46mm x 36mm (30.5mm spaced square mounting holes)</p></li>
+<li><p>10g</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>WSE:</dt><dd><ul>
+<li><p>44mm x 29mm x 10mm (25mm x25mm mounting, 2mm holes)</p></li>
+<li><p>20g with bottom plate and remoter USB/buzzer board</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</li>
+</ul>
+<p>These boards use the MatekF405-Wing firmware <a class="reference external" href="https://firmware.ardupilot.org">here</a>.</p>
+<p>See mateksys.com for SE <a class="reference external" href="http://www.mateksys.com/?portfolio=f405-se#tab-id-2">detailed specifications</a> and <a class="reference external" href="http://www.mateksys.com/?portfolio=f405-se#tab-id-4">wiring diagrams</a> and WSE <a class="reference external" href="http://www.mateksys.com/?portfolio=f405-wse#tab-id-2">detailed specifications</a> and <a class="reference external" href="http://www.mateksys.com/?portfolio=f405-wse#tab-id-4">wiring diagrams</a></p>
+</section>
+<section id="default-uart-order">
+<h2>Default UART order<a class="headerlink" href="#default-uart-order" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>SERIAL0 = console = USB</p></li>
+<li><p>SERIAL1 = Telemetry1 = USART1</p></li>
+<li><p>SERIAL2 = empty</p></li>
+<li><p>SERIAL3 = GPS1 = USART3</p></li>
+<li><p>SERIAL4 = GPS2 = UART4</p></li>
+<li><p>SERIAL5 = USER = UART5</p></li>
+<li><p>SERIAL6 = USER = USART6 (RX only; for ESC telemetry, use SERIAL6_PROTOCOL=16)</p></li>
+<li><p>SERIAL7 = USER = USART2 (only if BRD_ALT_CONFIG =1)</p></li>
+</ul>
+<p>Serial protocols can be adjusted to personal preferences.</p>
+</section>
+<section id="dshot-capability">
+<h2>Dshot capability<a class="headerlink" href="#dshot-capability" title="Link to this heading">¶</a></h2>
+<p>All motor/servo outputs are Dshot and PWM capable. However, mixing Dshot and normal PWM operation for outputs is restricted into groups, ie. enabling Dshot for an output in a group requires that ALL outputs in that group be configured and used as Dshot, rather than PWM outputs. The output groups that must be the same (PWM rate or Dshot, when configured as a normal servo/motor output) are: 1/2, 3/4, 5/6, 7/8, 9 , and 10.</p>
+</section>
+<section id="outputs">
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">¶</a></h2>
+<p>The first 8 servo/motor outputs are marked on the board: M1,M2,S3-S8 . S9 is a solder pad on the board, and S10 is connected to the pin marked LED in ArduPilot’s definition. Using S10 allows the easy grouping for odd numbers of motors with a common DShot or PWM frequency without sacrificing the use of an output for servo use due to rate issues (see above Dshot discussion).</p>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>The SBUS pin, is passed by an inverter to R2 (UART2 RX), which by default is mapped to a timer input instead of the UART, and can be used for all ArduPilot supported receiver protocols, except CRSF/ELRS and SRXL2 which require a true UART connection. However, FPort, when connected in this manner, will only provide RC without telemetry.</p>
+<p>To allow CRSF and embedded telemetry available in Fport, CRSF, and SRXL2 receivers, the R2 pin can also be configured to be used as true UART2 RX pin for use with bi-directional systems by setting the <a class="reference internal" href="parameters.html#brd-alt-config"><span class="std std-ref">BRD_ALT_CONFIG</span></a> to “1” so it becomes the SERIAL7 port’s RX input pin.</p>
+<p>With this option, <a class="reference internal" href="parameters.html#serial7-protocol"><span class="std std-ref">SERIAL7_PROTOCOL</span></a> must be set to “23”, and:</p>
+<ul class="simple">
+<li><p>PPM is not supported.</p></li>
+<li><p>DSM/SRXL connects to the R2  pin, but SBUS would still be connected to SBUS.</p></li>
+<li><p>FPort requires connection to T2 and R2 via a bi-directional inverter. See <a class="reference internal" href="common-FPort-receivers.html#common-fport-receivers"><span class="std std-ref">FPort Receivers</span></a>.</p></li>
+<li><p>CRSF also requires a T2 connection, in addition to R2, and automatically provides telemetry.</p></li>
+<li><p>SRXL2 requires a connection to T2 and automatically provides telemetry.  Set <a class="reference internal" href="parameters.html#serial6-options"><span class="std std-ref">SERIAL6_OPTIONS</span></a> to “4”.</p></li>
+</ul>
+<p>Any UART can be used for RC system connections in ArduPilot also, and is compatible with all protocols except PPM (SBUS requires external inversion on other UARTs). See <a class="reference internal" href="common-rc-systems.html#common-rc-systems"><span class="std std-ref">Radio Control Systems</span></a> for details.</p>
+</section>
+<section id="battery-monitor-configuration">
+<h2>Battery Monitor Configuration<a class="headerlink" href="#battery-monitor-configuration" title="Link to this heading">¶</a></h2>
+<p>These settings are set as defaults when the firmware is loaded, except  <a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> which needs to be changed from 31.7 to 55.9 . However, if they are ever lost, you can manually set the parameters:</p>
+<p>Enable Battery monitor.</p>
+<p><a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> =4</p>
+<p>Then reboot.</p>
+<p><a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> 10</p>
+<p><a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> 11</p>
+<p><a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a> 11.0</p>
+<p><a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> 55.9</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>this autopilot uses a high precision current sensor which is sensitive to ESC switching noise. Be sure to use the bypass capacitor provided. In some cases, the ESCs themselves will need additional 200-330uF low ESR capacitors on their power inputs, if they do not incorporate them already. See <a class="reference external" href="http://www.mateksys.com/?p=5712#tab-id-12">Matek FAQs</a> for more information.</p>
+</div>
+</section>
+<section id="where-to-buy">
+<h2>Where to Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>see this list of <a class="reference external" href="http://www.mateksys.com/?page_id=1212">Mateksys Distributors</a></p></li>
+</ul>
+</section>
+<section id="connecting-a-gps-compass-module">
+<h2>Connecting a GPS/Compass module<a class="headerlink" href="#connecting-a-gps-compass-module" title="Link to this heading">¶</a></h2>
+<p>This board does not include a GPS or compass so an <a class="reference internal" href="common-positioning-landing-page.html#common-positioning-landing-page"><span class="std std-ref">external GPS/compass</span></a> should be connected for autonomous modes to function. Compass is not required for normal Plane mode operation, but is for typical Copter, QuadPlane, and Rover operation.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A battery must be plugged in for power to be provided to the 5V pins supplying the GPS/compass modules.</p>
+</div>
+</section>
+<section id="firmware">
+<h2>Firmware<a class="headerlink" href="#firmware" title="Link to this heading">¶</a></h2>
+<p>Firmware for this board can be found <a class="reference external" href="https://firmware.ardupilot.org">here</a> in  sub-folders labeled
+“MatekF405-Wing”.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

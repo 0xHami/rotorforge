@@ -1,0 +1,216 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>Accton Godwit G-A1 &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="accton-godwit-g-a1">
+<span id="common-acctongodwit-ga1"></span><h1>Accton Godwit G-A1<a class="headerlink" href="#accton-godwit-g-a1" title="Link to this heading">¶</a></h1>
+<p>The G-A1 is a state-of-the-art autopilot (flight controller) developed based on the <a class="reference external" href="https://github.com/pixhawk/Pixhawk-Standards/blob/master/DS-012%20Pixhawk%20Autopilot%20v6X%20Standard.pdf">Pixhawk Autopilot v6X Standard</a>. It adopts an STM32H753 double-precision floating-point FMU processor and an STM32F103 IO coprocessor. There are also independent buses and power supplies. Multiple IMUs with its 6-axis inertial sensors, two pressure/temperature sensors, and a geomagnetic sensor are designed for safety and rich expansion capabilities. With an integrated 10/100M Ethernet Physical Layer (PHY), the G-A1 can also communicate with the mission computer (airborne computer), high-end surveying and mapping cameras, and other UxV-mounted equipment for high-speed communications, meeting the needs of advanced UxV systems.</p>
+<p>Visit <a class="reference external" href="https://www.accton-iot.com/godwit/">Accton-IoT Godwit</a> for more information.</p>
+<a class="reference external image-reference" href="../_images/acctongodwitga1-outlook.png"><img alt="../_images/acctongodwitga1-outlook.png" src="../_images/acctongodwitga1-outlook.png" /></a>
+<a class="reference external image-reference" href="../_images/acctongodwitga1-orientation.png"><img alt="AccGodwitGA1 Top View" src="../_images/acctongodwitga1-orientation.png" /></a>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<section id="processor">
+<h3><strong>Processor</strong><a class="headerlink" href="#processor" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>STM32H753IIK (Arm Cortex-M7 480MHz)</p></li>
+<li><p>STM32F103 (Arm Cortex-M3, 72MHz)</p></li>
+</ul>
+</section>
+<section id="sensors">
+<h3><strong>Sensors</strong><a class="headerlink" href="#sensors" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Bosch BMI088 (vibration isolated)</p></li>
+<li><p>Two of either ICM-42688-P / ICM-45686 / ICM-56686 / LSM6DSK320X in any combination (one vibration isolated)</p></li>
+<li><p>Two barometers of either TDK CP-20100 / Infineon DPS368 in any combination (one vibration isolated)</p></li>
+<li><p>PNI RM3100 Geomagnetic Sensor (vibration isolated)</p></li>
+</ul>
+</section>
+<section id="power">
+<h3><strong>Power</strong><a class="headerlink" href="#power" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>4.6V to 5.7V, 0.58A max (autopilot alone)</p></li>
+</ul>
+</section>
+<section id="external-ports">
+<h3><strong>External ports</strong><a class="headerlink" href="#external-ports" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>2 CAN Buses (CAN1 and CAN2)</p></li>
+<li><p>3 TELEM Ports (TELEM1, TELEM2 and TELEM3)</p></li>
+<li><p>2 GPS Ports (GPS1 with safety switch, LED, buzzer, and GPS2)</p></li>
+<li><p>1 PPM IN</p></li>
+<li><p>1 SBUS OUT</p></li>
+<li><p>2 USB Ports (1 TYPE-C and 1 JST GH1.25)</p></li>
+<li><p>1 10/100Base-T Ethernet Port</p></li>
+<li><p>1 DSM/SBUS RC</p></li>
+<li><p>1 UART 4</p></li>
+<li><p>1 AD&amp;IO Port</p></li>
+<li><p>2 Debug Ports (1 IO Debug and 1 FMU Debug)</p></li>
+<li><p>1 SPI6 Bus</p></li>
+<li><p>4 Power Inputs (Power 1, Power 2, Power C1 and Power C2)</p></li>
+<li><p>16 PWM Servo Outputs (A1-A8 from FMU and M1-M8 from IO)</p></li>
+<li><p>Micro SD Socket (supports SD 4.1 &amp; SDIO 4.0 in two databus modes: 1 bit (default) and 4 bits)</p></li>
+</ul>
+</section>
+<section id="size-and-dimensions">
+<h3><strong>Size and Dimensions</strong><a class="headerlink" href="#size-and-dimensions" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>92.2 (L) x 51.2 (W) x 28.3 (H) mm</p></li>
+<li><p>77.6g (carrier board with IMU)</p></li>
+</ul>
+</section>
+</section>
+<section id="where-to-buy">
+<h2>Where to Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://www.accton-iot.com/godwit/">Accton-IoT Godwit</a></p></li>
+<li><p><a class="reference external" href="mailto:sales&#37;&#52;&#48;accton-iot&#46;com">sales<span>&#64;</span>accton-iot<span>&#46;</span>com</a></p></li>
+</ul>
+</section>
+<section id="pinout">
+<h2>Pinout<a class="headerlink" href="#pinout" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/acctongodwitga1-pin_definition.png"><img alt="../_images/acctongodwitga1-pin_definition.png" src="../_images/acctongodwitga1-pin_definition.png" /></a>
+</section>
+<section id="uart-mapping">
+<h2>UART Mapping<a class="headerlink" href="#uart-mapping" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Serial#</p></th>
+<th class="head"><p>Protocol</p></th>
+<th class="head"><p>Port</p></th>
+<th class="head"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>SERIAL1</p></td>
+<td><p>Telem1</p></td>
+<td><p>UART7</p></td>
+<td><p>CTS/RTS, DMA</p></td>
+</tr>
+<tr class="row-odd"><td><p>SERIAL2</p></td>
+<td><p>Telem2</p></td>
+<td><p>UART5</p></td>
+<td><p>CTS/RTS, DMA</p></td>
+</tr>
+<tr class="row-even"><td><p>SERIAL3</p></td>
+<td><p>GPS1</p></td>
+<td><p>USART1</p></td>
+<td><p>DMA</p></td>
+</tr>
+<tr class="row-odd"><td><p>SERIAL4</p></td>
+<td><p>GPS2</p></td>
+<td><p>UART8</p></td>
+<td><p>DMA</p></td>
+</tr>
+<tr class="row-even"><td><p>SERIAL5</p></td>
+<td><p>Telem3</p></td>
+<td><p>USART2</p></td>
+<td><p>CTS/RTS, DMA</p></td>
+</tr>
+<tr class="row-odd"><td><p>SERIAL6</p></td>
+<td><p>UART4</p></td>
+<td><p>UART4</p></td>
+<td><p>No DMA</p></td>
+</tr>
+<tr class="row-even"><td><p>SERIAL7</p></td>
+<td><p>FMU Debug</p></td>
+<td><p>USART3</p></td>
+<td><p>No DMA</p></td>
+</tr>
+<tr class="row-odd"><td><p>SERIAL8</p></td>
+<td><p>OTG2</p></td>
+<td><p>USB</p></td>
+<td><p>DMA</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="wiring-diagram">
+<h2>Wiring Diagram<a class="headerlink" href="#wiring-diagram" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/acctongodwitga1-wiring.png"><img alt="../_images/acctongodwitga1-wiring.png" src="../_images/acctongodwitga1-wiring.png" /></a>
+</section>
+<section id="pwm-output">
+<h2>PWM Output<a class="headerlink" href="#pwm-output" title="Link to this heading">¶</a></h2>
+<p>PWM M1-M8 (IO Main PWM), A1-A8(FMU PWM). All these 16 support normal PWM output formats. FMU PWM A1-A6 can support DShot and B-Directional DShot. DShot on M1-M8 (IO Main PWM) requires <a class="reference internal" href="parameters.html#brd-io-dshot"><span class="std std-ref">BRD_IO_DSHOT</span></a> to be set to 1, followed by a reboot, which loads the DShot firmware onto the IO controller. With the DShot firmware loaded, M1-M4 also support Bi-Directional DShot. A1-A8(FMU PWM) are grouped as:</p>
+<ul class="simple">
+<li><p>Group 1: A1, A2, A3, A4</p></li>
+<li><p>Group 2: A5, A6</p></li>
+<li><p>Group 3: A7, A8</p></li>
+</ul>
+<p>The motor and servo system should be connected to these ports according to the order outlined in the fuselage reference for your carrier.</p>
+<a class="reference external image-reference" href="../_images/acctongodwitga1-motor_servo.png"><img alt="../_images/acctongodwitga1-motor_servo.png" src="../_images/acctongodwitga1-motor_servo.png" /></a>
+</section>
+<section id="gpios">
+<h2>GPIOs<a class="headerlink" href="#gpios" title="Link to this heading">¶</a></h2>
+<p>All 8 IO and 8 FMU PWM outputs can be used as GPIOs (relays, buttons, RPM etc). To use them you need to set the servo output function to “GPIO”. The mapping of PIN numbers are:</p>
+<ul class="simple">
+<li><p>M1 101</p></li>
+<li><p>M2 102</p></li>
+<li><p>M3 103</p></li>
+<li><p>M4 104</p></li>
+<li><p>M5 105</p></li>
+<li><p>M6 106</p></li>
+<li><p>M7 107</p></li>
+<li><p>M8 108</p></li>
+<li><p>A1 50</p></li>
+<li><p>A2 51</p></li>
+<li><p>A3 52</p></li>
+<li><p>A4 53</p></li>
+<li><p>A5 54</p></li>
+<li><p>A6 55</p></li>
+<li><p>A7 56</p></li>
+<li><p>A8 57</p></li>
+<li><p>FMU_CAP1 58</p></li>
+<li><p>NFC_GPIO       60</p></li>
+</ul>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>RC can be connected to the PPM input. All unidirectional RC protocols are supported.</p>
+<p>For DSM/SBUS receivers, connect them to the DSM/SBUS interface which provides dedicated 3.3V and 5V power pins respectively, and check above “Pinout” for detailed pin definition.</p>
+<p>For bi-directional protocols a UART whose <code class="docutils literal notranslate"><span class="pre">SERIALx_PROTOCOL</span></code> is set to “23” is required to be used and connection to the UART’s TX pin, refer to the <a class="reference internal" href="common-rc-systems.html#common-rc-systems"><span class="std std-ref">ArduPilot Radio Control System documentation</span></a> for details.</p>
+<a class="reference external image-reference" href="../_images/acctongodwitga1-radio.png"><img alt="../_images/acctongodwitga1-radio.png" src="../_images/acctongodwitga1-radio.png" /></a>
+</section>
+<section id="gps-compass">
+<h2>GPS/Compass<a class="headerlink" href="#gps-compass" title="Link to this heading">¶</a></h2>
+<p>The Godwit G-A1 has a built-in compass. Due to potential interference, the autopilot is usually used with an external I2C compass as part of a GPS/Compass combination.</p>
+<a class="reference external image-reference" href="../_images/acctongodwitga1-gps.png"><img alt="../_images/acctongodwitga1-gps.png" src="../_images/acctongodwitga1-gps.png" /></a>
+</section>
+<section id="power-connection-and-battery-monitor">
+<h2>Power Connection and Battery Monitor<a class="headerlink" href="#power-connection-and-battery-monitor" title="Link to this heading">¶</a></h2>
+<p>This autopilot features a CAN PMU module that supports 3 to 14s lithium batteries. To ensure proper connection, attach the module’s 6-pin connector to the flight control Power C1 or Power C2 interface. Two additional power module connectors are also supplied if connection to an I2C based module is desired.</p>
+<p>This autopilot does not provide power to the servos. To power them, an external BEC must be connected to the positive and negative terminals of any A1-A8 or M1-M8 port.</p>
+<a class="reference external image-reference" href="../_images/acctongodwitga1-power.png"><img alt="../_images/acctongodwitga1-power.png" src="../_images/acctongodwitga1-power.png" /></a>
+<p>The autopilot defaults are setup to DroneCAN BatteryInfo:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> = 8</p></li>
+<li><p><a class="reference internal" href="parameters.html#can-p1-driver"><span class="std std-ref">CAN_P1_DRIVER</span></a> = 1</p></li>
+<li><p><a class="reference internal" href="parameters.html#can-p2-driver"><span class="std std-ref">CAN_P2_DRIVER</span></a> = 1</p></li>
+<li><p><a class="reference internal" href="parameters.html#can-d1-protocol"><span class="std std-ref">CAN_D1_PROTOCOL</span></a> = 1</p></li>
+<li><p><a class="reference internal" href="parameters.html#can-d2-protocol"><span class="std std-ref">CAN_D2_PROTOCOL</span></a> = 1</p></li>
+</ul>
+</section>
+<section id="sd-card">
+<h2>SD Card<a class="headerlink" href="#sd-card" title="Link to this heading">¶</a></h2>
+<p>The SD card is NOT included in the package, you need to prepare the SD card and insert it into the slot.</p>
+<a class="reference external image-reference" href="../_images/acctongodwitga1-sdcard.png"><img alt="../_images/acctongodwitga1-sdcard.png" src="../_images/acctongodwitga1-sdcard.png" /></a>
+</section>
+<section id="firmware">
+<h2>Firmware<a class="headerlink" href="#firmware" title="Link to this heading">¶</a></h2>
+<p>The autopilot is shipped with ArduPilot firmware. To upgrade firmware use any ArduPilot GCS.  Firmware for the Godwit G-A1 is located in folders labeled “AcctonGodwit_GA1” on the <a class="reference external" href="https://firmware.ardupilot.org/">ArduPilot firmware server</a></p>
+</section>
+<section id="more-information-and-support">
+<h2>More Information and Support<a class="headerlink" href="#more-information-and-support" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://www.accton-iot.com/godwit/">Accton-IoT Godwit</a></p></li>
+<li><p><a class="reference external" href="mailto:sales&#37;&#52;&#48;accton-iot&#46;com">sales<span>&#64;</span>accton-iot<span>&#46;</span>com</a></p></li>
+<li><p><a class="reference external" href="mailto:support&#37;&#52;&#48;accton-iot&#46;com">support<span>&#64;</span>accton-iot<span>&#46;</span>com</a></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

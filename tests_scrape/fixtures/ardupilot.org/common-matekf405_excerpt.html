@@ -1,0 +1,118 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>Mateksys F405-STD and variants &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="mateksys-f405-std-and-variants">
+<span id="common-matekf405"></span><h1>Mateksys F405-STD and variants<a class="headerlink" href="#mateksys-f405-std-and-variants" title="Link to this heading">¶</a></h1>
+<a class="reference external image-reference" href="../_images/matekf405-std.png"><img alt="../_images/matekf405-std.png" src="../_images/matekf405-std.png" style="width: 450px;" /></a>
+<a class="reference external image-reference" href="../_images/matekf405-ctr.png"><img alt="../_images/matekf405-ctr.png" src="../_images/matekf405-ctr.png" style="width: 450px;" /></a>
+<p>the above images and some content courtesy of <a class="reference external" href="http://www.mateksys.com/?portfolio=f405-std">mateksys.com</a></p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<dl class="simple">
+<dt>Due to flash memory limitations, this board does not include all ArduPilot features.</dt><dd><p>See <a class="reference internal" href="common-limited-firmware.html#common-limited-firmware"><span class="std std-ref">Firmware Limitations</span></a> for details.</p>
+</dd>
+</dl>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>some variants of these autopilots do not have a barometer. An external barometer can be added, or operation with an alternate altitude sensor, such as GPS for outdoor use or rangefinder for indoor applications is supported (see <a class="reference internal" href="parameters.html#ek3-src1-posz"><span class="std std-ref">EK3_SRC1_POSZ</span></a>), with the following caveats. In Plane, if GPS is lost, then the user should switch to MANUAL mode immediately to avoid a crash. In Copter, operation is allowed using GPS, but not recommended, due to the imprecision in altitude hold modes. Bear in mind if GPS fails and the vehicle is using it for altitude information, a crash can eventually result due to lack of accurate altitude information.See <a class="reference internal" href="common-gps-for-alt.html#common-gps-for-alt"><span class="std std-ref">Using GPS for Altitude Sensing</span></a> for more information.</p>
+</div>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Processor</strong></p>
+<ul>
+<li><p>STM32F405RGT6 ARM (168MHz)</p></li>
+</ul>
+</li>
+<li><p><strong>Sensors</strong></p>
+<ul>
+<li><p>ICM20602 IMU on STD version, MPU6000 on CTR version</p></li>
+<li><p>BMP280 barometer (STD and CTR only)</p></li>
+<li><p>184A Voltage &amp; current sensor on CTR version</p></li>
+</ul>
+</li>
+<li><p><strong>Interfaces</strong></p>
+<ul>
+<li><p>5x UARTS</p></li>
+<li><p>6x PWM outputs (7 on -STD)</p></li>
+<li><p>1x RC input PWM/PPM, SBUS</p></li>
+<li><p>I2C port for external compass and airspeed sensor (STD, CTR and AIO)</p></li>
+<li><p>USB port</p></li>
+<li><p>Built-in OSD</p></li>
+<li><p>MicroSD slot</p></li>
+</ul>
+</li>
+<li><p><strong>Size and Dimensions</strong></p>
+<ul>
+<li><p>36x36mm PCB with 30.5mm mounting holes</p></li>
+<li><p>STD: 7g</p></li>
+<li><p>CTR: 10g</p></li>
+</ul>
+</li>
+</ul>
+<p>See mateksys.com for more <a class="reference external" href="http://www.mateksys.com/?portfolio=f405-std#tab-id-2">detailed specifications</a> and <a class="reference external" href="http://www.mateksys.com/?portfolio=f405-std#tab-id-3">wiring diagrams</a>.</p>
+</section>
+<section id="variants">
+<h2>Variants<a class="headerlink" href="#variants" title="Link to this heading">¶</a></h2>
+<p>In addition to STD and CTR versions, there are older variants called -AIO and -OSD that have been declared end-of-life by Mateksys.  Both use the ICM20602 IMU, like the STD version. Neither have an onboard barometer. While the -AIO has I2C pads exposed, the -OSD version does not.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For the -STD version please use the MatekF405-STD type firmware. For the -CTR version with MPU6000 please use the MatekF405 type firmware. For the <a class="reference internal" href="common-matekf405-wing.html#common-matekf405-wing"><span class="std std-ref">MatekF405-Wing</span></a> which has an essentially different board layout please use the dedicated firmware. Please note that ArduPilot does not support -AIO and -OSD versions per default as additional hardware and / or software adjustments are required.</p>
+</div>
+<p>The MatekF405-CTR has a firmware version supporting <a class="reference internal" href="common-esc-telemetry.html#bidir-dshot"><span class="std std-ref">bi-directional Dshot</span></a> labeled “MatekF405-bdshot”. Note this is only supported for outputs 1-4 in this version.</p>
+</section>
+<section id="default-uart-order">
+<h2>Default UART order<a class="headerlink" href="#default-uart-order" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>SERIAL0 = console = USB</p></li>
+<li><p>SERIAL1 = Telemetry1 = USART3</p></li>
+<li><p>SERIAL2 = Telemetry2 = UART4</p></li>
+<li><p>SERIAL3 = GPS1 = USART1</p></li>
+<li><p>SERIAL4 = GPS2 = UART5</p></li>
+<li><p>SERIAL5 = User = USART2 (TX only unless <a class="reference internal" href="parameters.html#brd-alt-config"><span class="std std-ref">BRD_ALT_CONFIG</span></a> = 1, then RX is available)</p></li>
+</ul>
+<p>Serial protocols can be adjusted to personal preferences.</p>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>The SBUS pin, is passed by an inverter to R2 (UART2 RX), which by default is mapped to a timer input instead of the UART, and can be used for all ArduPilot supported receiver protocols, except CRSF/ELRS and SRXL2 which require a true UART connection. However, FPort, when connected in this manner, will only provide RC without telemetry.</p>
+<p>To allow CRSF and embedded telemetry available in Fport, CRSF, and SRXL2 receivers, the R2 pin can also be configured to be used as true UART2 RX pin for use with bi-directional systems by setting the <a class="reference internal" href="parameters.html#brd-alt-config"><span class="std std-ref">BRD_ALT_CONFIG</span></a> to “1” so it becomes the SERIAL5 port’s RX input pin.</p>
+<p>With this option, <a class="reference internal" href="parameters.html#serial5-protocol"><span class="std std-ref">SERIAL5_PROTOCOL</span></a> must be set to “23”, and:</p>
+<ul class="simple">
+<li><p>PPM is not supported.</p></li>
+<li><p>DSM/SRXL connects to the R2  pin, but SBUS would still be connected to SBUS.</p></li>
+<li><p>FPort requires connection to T2 and R2 via a bi-directional inverter. See <a class="reference internal" href="common-FPort-receivers.html#common-fport-receivers"><span class="std std-ref">FPort Receivers</span></a>.</p></li>
+<li><p>CRSF also requires a T2 connection, in addition to R2, and automatically provides telemetry.</p></li>
+<li><p>SRXL2 requires a connection to T2 and automatically provides telemetry.  Set <a class="reference internal" href="parameters.html#serial6-options"><span class="std std-ref">SERIAL6_OPTIONS</span></a> to “4”.</p></li>
+</ul>
+<p>Any UART can be used for RC system connections in ArduPilot also, and is compatible with all protocols except PPM (SBUS requires external inversion on other UARTs). See <a class="reference internal" href="common-rc-systems.html#common-rc-systems"><span class="std std-ref">Radio Control Systems</span></a> for details..</p>
+</section>
+<section id="dshot-capability">
+<h2>Dshot capability<a class="headerlink" href="#dshot-capability" title="Link to this heading">¶</a></h2>
+<p>All motor/servo outputs are Dshot and PWM capable. However, mixing Dshot and normal PWM operation for outputs is restricted into groups, ie. enabling Dshot for an output in a group requires that ALL outputs in that group be configured and used as Dshot, rather than PWM outputs. The output groups that must be the same (PWM rate or Dshot, when configured as a normal servo/motor output) are: 1, 2/3/4, 5, 6, and 7 (-STD only).</p>
+</section>
+<section id="where-to-buy">
+<h2>Where to Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>see this list of <a class="reference external" href="http://www.mateksys.com/?page_id=1212">Mateksys Distributors</a></p></li>
+</ul>
+</section>
+<section id="connecting-a-gps-compass-module">
+<h2>Connecting a GPS/Compass module<a class="headerlink" href="#connecting-a-gps-compass-module" title="Link to this heading">¶</a></h2>
+<p>This board does not include a GPS or compass so an <a class="reference internal" href="common-positioning-landing-page.html#common-positioning-landing-page"><span class="std std-ref">external GPS/compass</span></a> should be connected as shown below in order for autonomous modes to function.</p>
+<a class="reference external image-reference" href="../_images/matekf405-std-wiring.png"><img alt="../_images/matekf405-std-wiring.png" src="../_images/matekf405-std-wiring.png" style="width: 450px;" /></a>
+<p>A battery must be plugged in for power to be provided to the 5V pins supplying the GPS/compass modules. USB power is not provided to peripherals.</p>
+</section>
+<section id="wiring-diagram">
+<h2>Wiring Diagram<a class="headerlink" href="#wiring-diagram" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/MatekF405-STD.jpg"><img alt="../_images/MatekF405-STD.jpg" src="../_images/MatekF405-STD.jpg" /></a>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

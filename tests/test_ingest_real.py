@@ -92,4 +92,4 @@ def test_ardupilot_and_px4_indexes_list_boards_with_offboard_capability():
     px = parse_px4_index((FW / "px4_flight_controller_index_excerpt.html").read_text())
     assert len(px) > 40 and any("pixhawk6c" in b["page"] for b in px) and all(b["firmware"] == "px4" for b in px)
     facts = board_page_facts((FW / "px4_pixhawk6c_excerpt.txt").read_text())
-    assert facts.get("mcu") == "STM32H743" and "ICM-42688" in facts.get("imus", [])
+    assert facts.get("mcu") == "STM32H743" and "ICM-42688-P" in facts.get("imus", [])

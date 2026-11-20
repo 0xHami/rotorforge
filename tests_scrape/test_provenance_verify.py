@@ -947,6 +947,32 @@ def test_a_computed_field_is_checked_through_its_inputs_and_says_so(tmp_path):
     assert width.note == "computed from dims (derivation computed): dims different; its own re-parse: verified"
 
 
+def test_a_count_computed_from_the_pages_statements_verifies_through_its_own_reparse(tmp_path):
+    """ArduPilot's SDMODELH7V2 page (saved 2026-11-07) gives '9x PWM outputs (9th pwm output is for NeoPixel LED string via the LED pad)':
+    the board adapter files motor_outputs 8, computed, its `derived_from` the two statements, which are the page's words and no field of
+    the record. Read offline, the field verifies through its own re-parse, which reads those statements again, and says so; the
+    statements are never looked up as fields."""
+    page_url = "https://ardupilot.org/copter/docs/common-SDMODELH7V2.html"
+    page = fixture_bytes("ardupilot.org", "common-SDMODELH7V2_excerpt.html")
+    rt = runtime_at(tmp_path, NoNetwork(), LATER)
+    cap = rt.store.save(page_url, page, "text/html; charset=utf-8", 200, {}, fetched_at=NOW)
+    path = tmp_path / "sdmodel.json"
+    write_candidates([REGISTRY["ardupilot_hw"].parse_specs(CaptureStore.as_raw_capture(cap), page, "flight_controller", "SDMODELH7V2", None)], path)
+    statements = ["9x PWM outputs", "(9th pwm output is for NeoPixel LED string via the LED pad)"]
+    assert json.loads(path.read_text())["components"][0]["provenance"]["motor_outputs"]["derived_from"] == statements
+    checks = checks_of(verify.run_checks(path, rt=rt))
+    motors = checks["motor_outputs"]
+    assert (motors.status, motors.derivation, motors.via, motors.inputs) == ("verified", "computed", "reparse", None)
+    assert motors.note == ("computed from the page's statements '9x PWM outputs', '(9th pwm output is for NeoPixel LED string via the LED pad)' "
+                           "(derivation computed): checked by its own re-parse, which reads them again: verified")
+    assert {f: c.status for f, c in checks.items()} == dict.fromkeys(checks, "verified")
+    # an entry that is no field's name is a statement, a bare number too (constructed): never looked up as a field
+    bare = verify.FieldCheck(component="RF-FC-X", brand="ArduPilot", mpn="X", field="motor_outputs", source_id="s", url=page_url, source="ardupilot_hw",
+                             derivation="computed", read_on="2026-11-07", status="verified", derived_from=["12", "(PWM12 for LED)"])
+    verify._resolve_inputs([bare])
+    assert (bare.status, bare.inputs) == ("verified", None) and bare.note.startswith("computed from the page's statements '12', '(PWM12 for LED)'")
+
+
 def test_a_computed_field_passes_through_its_inputs_only_when_its_own_reparse_gives_nothing(tmp_path, monkeypatch):
     """With its inputs named (constructed: `derived_from` dims) and verifying, a computed width that the re-parse computes to another value
     (constructed: a stored 20 mm where the page's 19×19×21 mm gives 19) stays `different` with both values, never a pass through its

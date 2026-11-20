@@ -1,0 +1,605 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>JAE JFB-110 &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="jae-jfb-110">
+<span id="common-jae-jfb110"></span><h1>JAE JFB-110<a class="headerlink" href="#jae-jfb-110" title="Link to this heading">¶</a></h1>
+<p>The JAE (Japan Aviation Electronics Industry) JFB-110 autopilot is made in Japan with a focus on robustness and reliability.  Instead of the more common JST connectors, this autopilot uses automotive grade water proof connectors for most peripherals.  It also includes an automotive grade IMU and high speed TypeC USB.</p>
+<a class="reference external image-reference" href="../_images/jae-jfb110.jpg"><img alt="../_images/jae-jfb110.jpg" src="../_images/jae-jfb110.jpg" /></a>
+<section id="where-to-buy">
+<h2>Where To Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<p>The JFB-110 can be purchased directly from <a class="reference external" href="https://www.jae.com/en/">JAE</a></p>
+</section>
+<section id="features">
+<h2>Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>High speed STM32H755 microcontroller</p></li>
+<li><p>1x SCHA63T and 2x TDK InvenSense IIM-42652 IMUs</p></li>
+<li><p>2x MS5611 barometers</p></li>
+<li><p>Built-in iSentek IST8310 magnetometer</p></li>
+<li><p>MicroSD card slot</p></li>
+<li><p>5 UARTs plus USB, RCIN, SBUS_OUT</p></li>
+<li><p>16 PWM outputs</p></li>
+<li><p>Four I2C and two CAN ports</p></li>
+<li><p>External buzzer (Open/Drain and 33V Out)</p></li>
+<li><p>External safety switch</p></li>
+<li><p>Voltage monitoring for servo rail and Vcc</p></li>
+<li><p>2x power input ports for external power bricks</p></li>
+</ul>
+</section>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Size: 67mm x 88mm x 17mm</p></li>
+<li><p>Weight: 60g</p></li>
+<li><p>Power consumption: under 3W</p></li>
+<li><p>Input voltage: 4.9V ~ 5.5V</p></li>
+<li><p>Temp Min/Max: -40C ~ +85C</p></li>
+</ul>
+<a class="reference external image-reference" href="../_images/jae-jfb110-specs.png"><img alt="../_images/jae-jfb110-specs.png" src="../_images/jae-jfb110-specs.png" style="width: 450px;" /></a>
+</section>
+<section id="connectors">
+<h2>Connectors<a class="headerlink" href="#connectors" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Port Name</p></th>
+<th class="head"><p>Board side connector</p></th>
+<th class="head"><p>Socket Housing</p></th>
+<th class="head"><p>Socket contact</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>PWR1, PWR2</p></td>
+<td><p>MX77A008HF1</p></td>
+<td><p>MX77A008SF1</p></td>
+<td><p>MX77S13K5F1</p></td>
+</tr>
+<tr class="row-odd"><td><p>101</p></td>
+<td><p>MX77A040HF1</p></td>
+<td><p>MX77A040SF1</p></td>
+<td><p>MX77S13K5F1</p></td>
+</tr>
+<tr class="row-even"><td><p>102</p></td>
+<td><p>MX77A032HF1</p></td>
+<td><p>MX77A032SF1</p></td>
+<td><p>MX77S13K5F1</p></td>
+</tr>
+<tr class="row-odd"><td><p>103</p></td>
+<td><p>MX77A012HF1</p></td>
+<td><p>MX77A012SF1</p></td>
+<td><p>MX77S13K5F1</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="pwr1-pwr2-port-pin-assignments">
+<h2>PWR1, PWR2 port pin assignments<a class="headerlink" href="#pwr1-pwr2-port-pin-assignments" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/jae-jfb110-pwr-pins.png"><img alt="../_images/jae-jfb110-pwr-pins.png" src="../_images/jae-jfb110-pwr-pins.png" style="width: 450px;" /></a>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pin No</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Details</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>Current</p></td>
+<td><p>0V~3.3V input</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Voltage</p></td>
+<td><p>0V~3.3V input</p></td>
+</tr>
+<tr class="row-even"><td><p>3 ~ 5</p></td>
+<td><p>VCC</p></td>
+<td><p>4.9V ~ 5.5V input</p></td>
+</tr>
+<tr class="row-odd"><td><p>6 ~ 8</p></td>
+<td><p>GND</p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="port-pin-assignments">
+<h2>101 port pin assignments<a class="headerlink" href="#port-pin-assignments" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/jae-jfb110-101-pins.png"><img alt="../_images/jae-jfb110-101-pins.png" src="../_images/jae-jfb110-101-pins.png" style="width: 450px;" /></a>
+<table class="docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p>Pin No</p></td>
+<td><p>Name</p></td>
+<td><p>Details</p></td>
+</tr>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>Serial1 TX</p></td>
+<td><p>Telem1</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Serial1 RX</p></td>
+<td><p>Telem1</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>VCC Periph 5V</p></td>
+<td><p>5V</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>VCC Periph 5V</p></td>
+<td><p>5V</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>CAN H1</p></td>
+<td><p>CAN1 port</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p>VCC Periph 5V</p></td>
+<td><p>5V</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p>Serial3 TX</p></td>
+<td><p>GPS</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>I2C1 SCL</p></td>
+<td><p>I2C1 port</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p>Safety Switch</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>VCC 5V High Power</p></td>
+<td><p>5V 1.5A max</p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p>VCC 3.3V High Power</p></td>
+<td><p>3.3V 1A max</p></td>
+</tr>
+<tr class="row-odd"><td><p>12</p></td>
+<td><p>SPI5 SCK</p></td>
+<td><p>SPI5 port</p></td>
+</tr>
+<tr class="row-even"><td><p>13</p></td>
+<td><p>SPI5 MISO</p></td>
+<td><p>SPI5 port</p></td>
+</tr>
+<tr class="row-odd"><td><p>14</p></td>
+<td><p>SPI5 MOSI</p></td>
+<td><p>SPI5 port</p></td>
+</tr>
+<tr class="row-even"><td><p>15</p></td>
+<td><p>VCC Periph 5V</p></td>
+<td><p>5V</p></td>
+</tr>
+<tr class="row-odd"><td><p>16</p></td>
+<td><p>VCC Periph 5V</p></td>
+<td><p>5V</p></td>
+</tr>
+<tr class="row-even"><td><p>17</p></td>
+<td><p>Serial4 TX</p></td>
+<td><p>GPS2</p></td>
+</tr>
+<tr class="row-odd"><td><p>18</p></td>
+<td><p>I2C2 SCL</p></td>
+<td><p>I2C2 port</p></td>
+</tr>
+<tr class="row-even"><td><p>19</p></td>
+<td><p>Serial1 CTS</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>20</p></td>
+<td><p>Serial1 RTS</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>21</p></td>
+<td><p>GND</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>22</p></td>
+<td><p>GND</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>23</p></td>
+<td><p>CANL1</p></td>
+<td><p>CAN1 port</p></td>
+</tr>
+<tr class="row-odd"><td><p>24</p></td>
+<td><p>GND</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>25</p></td>
+<td><p>Serial3 RX</p></td>
+<td><p>GPS</p></td>
+</tr>
+<tr class="row-odd"><td><p>26</p></td>
+<td><p>I2C1 SDA</p></td>
+<td><p>I2C1 port</p></td>
+</tr>
+<tr class="row-even"><td><p>27</p></td>
+<td><p>Safety Switch LED</p></td>
+<td><p>Open 3.3V / Drain</p></td>
+</tr>
+<tr class="row-odd"><td><p>28</p></td>
+<td><p>Buzzer</p></td>
+<td><p>Open/Drain</p></td>
+</tr>
+<tr class="row-even"><td><p>29</p></td>
+<td><p>VCC 3.3V High Power</p></td>
+<td><p>3.3V 1A max</p></td>
+</tr>
+<tr class="row-odd"><td><p>30</p></td>
+<td><p>Serial5 RX</p></td>
+<td><p>RC input2</p></td>
+</tr>
+<tr class="row-even"><td><p>31</p></td>
+<td><p>RSSI</p></td>
+<td><p>Pin 10</p></td>
+</tr>
+<tr class="row-odd"><td><p>32</p></td>
+<td><p>GND</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>33</p></td>
+<td><p>Serial6</p></td>
+<td><p>SBUS Out</p></td>
+</tr>
+<tr class="row-odd"><td><p>34</p></td>
+<td><p>RC In</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>35</p></td>
+<td><p>Buzzer</p></td>
+<td><p>Open , 5KOhm pull down</p></td>
+</tr>
+<tr class="row-odd"><td><p>36</p></td>
+<td><p>SPI5 CS1</p></td>
+<td><p>SPI5 port</p></td>
+</tr>
+<tr class="row-even"><td><p>37</p></td>
+<td><p>GND</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>38</p></td>
+<td><p>GND</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>39</p></td>
+<td><p>Serial4 RX</p></td>
+<td><p>GPS2</p></td>
+</tr>
+<tr class="row-odd"><td><p>40</p></td>
+<td><p>I2C2 SDA</p></td>
+<td><p>I2C2 port</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id1">
+<h2>102 port pin assignments<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/jae-jfb110-102-pins.png"><img alt="../_images/jae-jfb110-102-pins.png" src="../_images/jae-jfb110-102-pins.png" style="width: 450px;" /></a>
+<table class="docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p>Pin No</p></td>
+<td><p>Name</p></td>
+<td><p>Details</p></td>
+</tr>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>VCC Periph 5V</p></td>
+<td><p>5V</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Serial2 TX</p></td>
+<td><p>Telem2</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>Serial2 RX</p></td>
+<td><p>Telem2</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>VCC Periph 5V</p></td>
+<td><p>5V</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>CAN H2</p></td>
+<td><p>CAN2 port</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p>Chassis GND</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p>FMU CAP1</p></td>
+<td><p>GPIO 66</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>VCC Periph 5V</p></td>
+<td><p>5V</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p>I2C4 SCL</p></td>
+<td><p>I2C4 port</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>PWM OUT 1</p></td>
+<td><p>GPIO 50</p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p>PWM OUT 2</p></td>
+<td><p>GPIO 51</p></td>
+</tr>
+<tr class="row-odd"><td><p>12</p></td>
+<td><p>PWM OUT 3</p></td>
+<td><p>GPIO 52</p></td>
+</tr>
+<tr class="row-even"><td><p>13</p></td>
+<td><p>PWM OUT 4</p></td>
+<td><p>GPIO 53</p></td>
+</tr>
+<tr class="row-odd"><td><p>14</p></td>
+<td><p>VCC Servo</p></td>
+<td><p>5V 1.5A max</p></td>
+</tr>
+<tr class="row-even"><td><p>15</p></td>
+<td><p>GND</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>16</p></td>
+<td><p>Serial2 CTS</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>17</p></td>
+<td><p>Serial2 RTS</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>18</p></td>
+<td><p>GND</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>19</p></td>
+<td><p>CAN L2</p></td>
+<td><p>CAN2 port</p></td>
+</tr>
+<tr class="row-odd"><td><p>20</p></td>
+<td><p>GND</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>21</p></td>
+<td><p>FMU CAP2</p></td>
+<td><p>GPIO 67</p></td>
+</tr>
+<tr class="row-odd"><td><p>22</p></td>
+<td><p>WDT FAIL</p></td>
+<td><p>TTL</p></td>
+</tr>
+<tr class="row-even"><td><p>23</p></td>
+<td><p>External Reset</p></td>
+<td><p>TTL</p></td>
+</tr>
+<tr class="row-odd"><td><p>24</p></td>
+<td><p>ADC 3.3V</p></td>
+<td><p>Pin 13</p></td>
+</tr>
+<tr class="row-even"><td><p>25</p></td>
+<td><p>ADC 3.3V</p></td>
+<td><p>Pin 12</p></td>
+</tr>
+<tr class="row-odd"><td><p>26</p></td>
+<td><p>GND</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>27</p></td>
+<td><p>I2C4 SDA</p></td>
+<td><p>I2C4 port</p></td>
+</tr>
+<tr class="row-odd"><td><p>28</p></td>
+<td><p>PWM OUT 5</p></td>
+<td><p>GPIO 54</p></td>
+</tr>
+<tr class="row-even"><td><p>29</p></td>
+<td><p>PWM OUT 6</p></td>
+<td><p>GPIO 55</p></td>
+</tr>
+<tr class="row-odd"><td><p>30</p></td>
+<td><p>PWM OUT 7</p></td>
+<td><p>GPIO 56</p></td>
+</tr>
+<tr class="row-even"><td><p>31</p></td>
+<td><p>PWM OUT 8</p></td>
+<td><p>GPIO 57</p></td>
+</tr>
+<tr class="row-odd"><td><p>32</p></td>
+<td><p>GND</p></td>
+<td><p>for PWM OUT</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id2">
+<h2>103 port pin assignments<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/jae-jfb110-103-pins.png"><img alt="../_images/jae-jfb110-103-pins.png" src="../_images/jae-jfb110-103-pins.png" style="width: 450px;" /></a>
+<table class="docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p>Pin No</p></td>
+<td><p>Name</p></td>
+<td><p>Details</p></td>
+</tr>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>GND</p></td>
+<td><p>For PWM OUT</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>GND</p></td>
+<td><p>For USB</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>USB OTG FS DM</p></td>
+<td><p>USB port</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>USB OTG FS DP</p></td>
+<td><p>USB port</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>PWM OUT 9</p></td>
+<td><p>GPIO 58</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p>PWM OUT 10</p></td>
+<td><p>GPIO 59</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p>PWM OUT 11</p></td>
+<td><p>GPIO 60</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>PWM OUT 12</p></td>
+<td><p>GPIO 61</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p>PWM OUT 13</p></td>
+<td><p>GPIO 62</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>PWM OUT 14</p></td>
+<td><p>GPIO 63</p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p>PWM OUT 15</p></td>
+<td><p>GPIO 64</p></td>
+</tr>
+<tr class="row-odd"><td><p>12</p></td>
+<td><p>PWM OUT 16</p></td>
+<td><p>GPIO 64</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="uart-serial">
+<h2>UART / Serial<a class="headerlink" href="#uart-serial" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Port</p></th>
+<th class="head"><p>Default Use</p></th>
+<th class="head"><p>CTS/RTS</p></th>
+<th class="head"><p>DMA</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Serial0</p></td>
+<td><p>USB</p></td>
+<td><p>N/A</p></td>
+<td><p>No</p></td>
+</tr>
+<tr class="row-odd"><td><p>Serial1</p></td>
+<td><p>Telem1</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-even"><td><p>Serial2</p></td>
+<td><p>Telem2</p></td>
+<td><p>Yes</p></td>
+<td><p>No</p></td>
+</tr>
+<tr class="row-odd"><td><p>Serial3</p></td>
+<td><p>GPS</p></td>
+<td><p>No</p></td>
+<td><p>No</p></td>
+</tr>
+<tr class="row-even"><td><p>Serial4</p></td>
+<td><p>GPS2</p></td>
+<td><p>No</p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-odd"><td><p>Serial5</p></td>
+<td><p>RCin2</p></td>
+<td><p>No</p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-even"><td><p>Serial6</p></td>
+<td><p>SBUS Out</p></td>
+<td><p>No</p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-odd"><td><p>Serial7</p></td>
+<td><p>Unused</p></td>
+<td><p>No</p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-even"><td><p>Serial8</p></td>
+<td><p>USB SLCAN</p></td>
+<td><p>N/A</p></td>
+<td><p>Yes</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>The RC In pin, is mapped to a timer input  and can be used for all ArduPilot supported receiver protocols, except CRSF/ELRS, FPort, and SRXL2 which require a true UART connection. However, FPort, when connected in this manner, can provide RC without telemetry.</p>
+<p>An alternate RC input is setup on SERIAL5 RX input and provides the same capabilities as above except it does not support PPM.</p>
+<p>To allow CRSF and embedded telemetry available in FPort, CRSF, and SRXL2 receivers, any full UART with DMA can be assigned to be used as the RC connection instead of the PPM pin. For example SERIAL4 could be re-assigned as RC input.</p>
+<p>With this option, <a class="reference internal" href="parameters.html#serial4-protocol"><span class="std std-ref">SERIAL4_PROTOCOL</span></a> must be set to “23”, <a class="reference internal" href="parameters.html#serial5-protocol"><span class="std std-ref">SERIAL5_PROTOCOL</span></a> must be changed to some other protocol than its default of “23” (only one UART is allowed to have that protocol in a system), and:</p>
+<ul class="simple">
+<li><p>PPM is not supported.</p></li>
+<li><p>SBUS/DSM/SRXL connects to the RX  pin.</p></li>
+<li><p>FPort requires connection to TX. and setting <a class="reference internal" href="parameters.html#serial4-options"><span class="std std-ref">SERIAL4_OPTIONS</span></a> = 7 (invert TX/RX, Half Duplex)</p></li>
+<li><p>CRSF also requires a TX connection, in addition to RX, and automatically provides telemetry.</p></li>
+<li><p>SRXL2 requires a connection to TX and automatically provides telemetry.  Set <a class="reference internal" href="parameters.html#serial4-options"><span class="std std-ref">SERIAL4_OPTIONS</span></a> to “4”.</p></li>
+</ul>
+</section>
+<section id="pwm-output">
+<h2>PWM Output<a class="headerlink" href="#pwm-output" title="Link to this heading">¶</a></h2>
+<p>The JFB-110 supports up to 16 PWM outputs and are PWM or DShot capable</p>
+<ul class="simple">
+<li><p>PWM 1 and 2 in group1 (TIM15)</p></li>
+<li><p>PWM 3 and 4 in group2 (TIM3)</p></li>
+<li><p>PWM 5, 11 ,12 and 13 in group3 (TIM4)</p></li>
+<li><p>PWM 6 ,9 and 10 in group4 (TIM1)</p></li>
+<li><p>PWM 7 ,8 and 15 in group5 (TIM5)</p></li>
+<li><p>PWM 14 and 16 in group6 (TIM12)</p></li>
+</ul>
+</section>
+<section id="battery-monitors">
+<h2>Battery Monitors<a class="headerlink" href="#battery-monitors" title="Link to this heading">¶</a></h2>
+<p>The board has 2 dedicated power monitor ports with an 8 pin
+connector and several associated parameters. These should already be set by default to match the supplied power module. However, if lost or changed:</p>
+<p>Enable Battery monitor with these parameter settings :</p>
+<p><a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> = 4
+<a class="reference internal" href="parameters.html#batt2-monitor"><span class="std std-ref">BATT2_MONITOR</span></a> = 4</p>
+<p>Then reboot.</p>
+<p><a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> = 16</p>
+<p><a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> = 6</p>
+<p><a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a> = 18.182</p>
+<p><a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> = 36.364</p>
+<p><a class="reference internal" href="parameters.html#batt2-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT2_VOLT_PIN</span></a> = 9</p>
+<p><a class="reference internal" href="parameters.html#batt2-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT2_CURR_PIN</span></a> = 18</p>
+<p><a class="reference internal" href="parameters.html#batt2-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT2_VOLT_MULT</span></a> = 18.182</p>
+<p><a class="reference internal" href="parameters.html#batt2-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT2_AMP_PERVLT</span></a> = 36.364</p>
+</section>
+<section id="compass">
+<h2>Compass<a class="headerlink" href="#compass" title="Link to this heading">¶</a></h2>
+<p>The JFB-110 has a builtin IST8310 compass. Due to potential interference the board is usually used with an external I2C compass as part of a GPS/Compass unit.</p>
+</section>
+<section id="hardware-debugging">
+<h2>Hardware Debugging<a class="headerlink" href="#hardware-debugging" title="Link to this heading">¶</a></h2>
+<p>The JFB-110 supports SWD debugging on the debug port</p>
+</section>
+<section id="loading-firmware">
+<h2>Loading Firmware<a class="headerlink" href="#loading-firmware" title="Link to this heading">¶</a></h2>
+<p>The board comes pre-installed with an ArduPilot compatible bootloader,
+allowing the loading of xxxxxx.apj firmware files with any ArduPilot
+compatible ground station.</p>
+<p>Firmware for these boards can be found <a class="reference external" href="https://firmware.ardupilot.org">here</a> in  sub-folders labeled “JFB110”.</p>
+<section id="video">
+<h3>Video<a class="headerlink" href="#video" title="Link to this heading">¶</a></h3>
+<div class="video_wrapper" style="padding-bottom: 56.250000%; padding-top: 30px; position: relative; width: 100%">
+<iframe loading="lazy" allowfullscreen="true" src="https://www.youtube.com/embed/qA1bgznHKpY" style="border: 0; height: 100%; left: 0; position: absolute; top: 0; width: 100%">
+</iframe></div></section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

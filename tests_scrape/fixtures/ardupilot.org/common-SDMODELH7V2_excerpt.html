@@ -1,0 +1,167 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>SDMODELH7V2 &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="sdmodelh7v2">
+<span id="common-sdmodelh7v2"></span><h1>SDMODELH7V2<a class="headerlink" href="#sdmodelh7v2" title="Link to this heading">¶</a></h1>
+<a class="reference external image-reference" href="../_images/SDMODELH7V2.png"><img alt="../_images/SDMODELH7V2.png" src="../_images/SDMODELH7V2.png" style="width: 50%;" /></a>
+<section id="where-to-buy">
+<h2>Where to Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Available from <a class="reference external" href="https://www.sdmodel.com.tw">SDMODEL</a></p></li>
+</ul>
+</section>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Processor</strong></p>
+<ul>
+<li><p>STM32H743 32-bit processor</p></li>
+<li><p>AT7456E OSD</p></li>
+</ul>
+</li>
+<li><p><strong>Sensors</strong></p>
+<ul>
+<li><p>InvenSense MPU6000 IMU (accel and gyro only, no compass)</p></li>
+<li><p>IST8310 Compass</p></li>
+<li><p>BMP280 barometer</p></li>
+</ul>
+</li>
+<li><p><strong>Power</strong></p>
+<ul>
+<li><p>2S  - 6S Lipo input voltage with voltage monitoring</p></li>
+<li><p>9V, 1.5A BEC for powering Video Transmitter</p></li>
+</ul>
+</li>
+<li><p><strong>Interfaces</strong></p>
+<ul>
+<li><p>9x PWM outputs (9th pwm output is for NeoPixel LED string via the LED pad)</p></li>
+<li><p>1x RC input</p></li>
+<li><p>6x UARTs/serial for GPS and other peripherals</p></li>
+<li><p>1x I2C port for external compass</p></li>
+<li><p>Micro-C USB port</p></li>
+<li><p>All UARTS support hardware inversion. SBUS, SmartPort, and other inverted protocols work on any UART without “uninvert hack”</p></li>
+<li><p>MicroSD Card Slot for logging</p></li>
+<li><p>External current monitor input</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="pinout">
+<h2>Pinout<a class="headerlink" href="#pinout" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/SDMODELH7V2_pinout.jpg"><img alt="../_images/SDMODELH7V2_pinout.jpg" src="../_images/SDMODELH7V2_pinout.jpg" /></a>
+</section>
+<section id="typical-wiring">
+<h2>Typical Wiring<a class="headerlink" href="#typical-wiring" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/SDMODELH7V2_wiring.jpg"><img alt="../_images/SDMODELH7V2_wiring.jpg" src="../_images/SDMODELH7V2_wiring.jpg" /></a>
+</section>
+<section id="uart-mapping">
+<h2>UART Mapping<a class="headerlink" href="#uart-mapping" title="Link to this heading">¶</a></h2>
+<p>The UARTs are marked Rn and Tn in the above pinouts. The Rn pin is the
+receive pin for UARTn. The Tn pin is the transmit pin for UARTn.</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>SERIAL0 -&gt; USB</p></li>
+<li><p>SERIAL1 -&gt; UART1 (MSP DisplayPort)(DMA Capable)</p></li>
+<li><p>SERIAL2 -&gt; UART2 (TMAVLink) (connected to internal BT module, not usable by ArduPilot)</p></li>
+<li><p>SERIAL3 -&gt; UART3 (RCinput)(DMA Capable)</p></li>
+<li><p>SERIAL4 -&gt; UART4 (GPS)</p></li>
+<li><p>SERIAL5 -&gt; not available</p></li>
+<li><p>SERIAL6 -&gt; UART6 (MAVLink2)</p></li>
+<li><p>SERIAL7 -&gt; UART7 (RX7 only available, ESC telemetry)(DMA Capable)</p></li>
+</ul>
+</div></blockquote>
+<p>The SERIAL7 port (UART7) is normally for ESC telemetry, and has an R7 pin on
+both of the ESC connectors.</p>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>RC input is configured on the R3 (UART3_RX) pin for unidirectional protocols. The T3 pin must also be used for bi-directional protocols, such as CRSF/ELRS.</p>
+<ul class="simple">
+<li><p>PPM is not supported.</p></li>
+<li><p>SBUS/DSM/SRXL connects to the R3 pin</p></li>
+<li><p>FPort requires connection to T3 and <a class="reference internal" href="parameters.html#serial6-options"><span class="std std-ref">SERIAL6_OPTIONS</span></a> be set to “7”.</p></li>
+<li><p>CRSF also requires a T3 connection, in addition to R6, and automatically provides telemetry. Set <a class="reference internal" href="parameters.html#serial3-options"><span class="std std-ref">SERIAL3_OPTIONS</span></a> to “0”.</p></li>
+<li><p>SRXL2 requires a connection to T6 and automatically provides telemetry.  Set <a class="reference internal" href="parameters.html#serial6-options"><span class="std std-ref">SERIAL6_OPTIONS</span></a> to “4”.</p></li>
+</ul>
+<p>Any UART can be used for RC system connections in ArduPilot also, and is compatible with all protocols except PPM. See <a class="reference internal" href="common-rc-systems.html#common-rc-systems"><span class="std std-ref">Radio Control Systems</span></a> for details. CRSF/ELRS requires full DMA for maximum reliability.</p>
+</section>
+<section id="osd-support">
+<h2>OSD Support<a class="headerlink" href="#osd-support" title="Link to this heading">¶</a></h2>
+<p>The SDMODELH7V2  supports OSD using <a class="reference internal" href="parameters.html#osd-type"><span class="std std-ref">OSD_TYPE</span></a> 1 (MAX7456 driver). Simultaneous DisplayPort OSD option is also available and SERIAL1 defaults to DisplayPort protocol.</p>
+</section>
+<section id="vtx-power-switch">
+<h2>VTX Power Switch<a class="headerlink" href="#vtx-power-switch" title="Link to this heading">¶</a></h2>
+<p>The JST-GH-6P connector supports a standard DJI HD VTX connection. Pin 1 of the connector is 9v so be careful not to connect this to a peripheral requiring 5v. The 9v supply is controlled by RELAY_PIN2 set to GPIO 81 and is on by default. It can be configured to be operated by an RC switch by selecting the function RELAY2.</p>
+</section>
+<section id="camera-control-pin">
+<h2>Camera Control Pin<a class="headerlink" href="#camera-control-pin" title="Link to this heading">¶</a></h2>
+<p>The Cam pin is GPIO 84 and is set to be controlled by RELAY4 by default. Relay pins can be controlled either by an RC switch or GCS command. See <a class="reference internal" href="common-relay.html#common-relay"><span class="std std-ref">Relay Switch</span></a> for more information.</p>
+</section>
+<section id="pwm-output">
+<h2>PWM Output<a class="headerlink" href="#pwm-output" title="Link to this heading">¶</a></h2>
+<p>The SDMODELH7V2 supports up to 8 PWM outputs. Outputs are available via two JST-SH connectors. All 8 outputs support DShot as well as all PWM types. Outputs 1-4 also support Bi-Directional DSHOT.</p>
+<p>The PWM is in 3 groups:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>PWM 1, 2 in group1</p></li>
+<li><p>PWM 3, 4 in group2</p></li>
+<li><p>PWM 5, 6 in group3</p></li>
+<li><p>PWM 7, 8 in group4</p></li>
+<li><p>PWM 9(LED) in group5</p></li>
+</ul>
+</div></blockquote>
+<p>Channels within the same group need to use the same output rate, whether PWM or Dshot. If
+any channel in a group uses DShot then all channels in the group need
+to use DShot.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>for users migrating from BetaflightX quads, the first four outputs M1-M4 have been configured for use with existing motor wiring using these default parameters:</p>
+</div>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#frame-class"><span class="std std-ref">FRAME_CLASS</span></a> = 1 (Quad)</p></li>
+<li><p><a class="reference internal" href="parameters.html#frame-type"><span class="std std-ref">FRAME_TYPE</span></a> = 12 (BetaFlightX)</p></li>
+</ul>
+</section>
+<section id="led-output">
+<h2>LED Output<a class="headerlink" href="#led-output" title="Link to this heading">¶</a></h2>
+<p>The LED output (PWM9) is configured by default to support <a class="reference internal" href="common-serial-led-neopixel.html#common-serial-led-neopixel"><span class="std std-ref">NeoPixel LED strings</span></a>.</p>
+</section>
+<section id="battery-monitoring">
+<h2>Battery Monitoring<a class="headerlink" href="#battery-monitoring" title="Link to this heading">¶</a></h2>
+<p>The board has a built-in voltage sensor via the B+ pin, but no internal current sensor. An external current sensor can be connected to the CUR pin. Default parameters for both internal voltage and external current monitoring are set by default to the below for use with any Holybro Tekko32 F4 4in1 ESC.</p>
+<p>The correct battery setting parameters are:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> 4</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> 10</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> 11</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a> 11</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> 59.5</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="compass">
+<h2>Compass<a class="headerlink" href="#compass" title="Link to this heading">¶</a></h2>
+<p>The SDMODELH7V2 has a built-in compass. However, often motor/battery current interference can be too high on small vehicles to adequately calibrate the compass and it may be disabled using <a class="reference internal" href="parameters.html#compass-use"><span class="std std-ref">COMPASS_USE</span></a> = 0, an you can attach an external compass using I2C on the SDA and SCL pads.</p>
+</section>
+<section id="firmware">
+<h2>Firmware<a class="headerlink" href="#firmware" title="Link to this heading">¶</a></h2>
+<p>Firmware for this board can be found <a class="reference external" href="https://firmware.ardupilot.org">here</a> in  sub-folders labeled “SDMODELH7V2”.</p>
+</section>
+<section id="loading-firmware">
+<h2>Loading Firmware<a class="headerlink" href="#loading-firmware" title="Link to this heading">¶</a></h2>
+<p>Initial firmware load can be done with DFU by plugging in USB with the
+bootloader button pressed. Then you should load the “with_bl.hex”
+firmware, using your favourite DFU loading tool.</p>
+<p>Once the initial firmware is loaded you can update the firmware using
+any ArduPilot ground station software. Later updates should be done with the
+*.apj firmware files.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

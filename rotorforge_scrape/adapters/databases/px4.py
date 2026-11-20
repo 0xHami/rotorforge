@@ -3,7 +3,7 @@ whose board list is the sidebar navigation (the article is a short introduction)
 links the engine's `parse_px4_index` reads; a few of those links are not boards (series overview, silicon errata, the
 discontinued list, the PAB carrier page, the two PilotPi set-up pages) and are left out here by slug. Board pages carry a
 "Specification" list in prose: `board_page_facts` reads the MCU, the IMUs, the PWM output count and the serial port count, the
-key/value parser the weight and dimensions (the live Pixhawk 6C page, 2026-10-10: STM32H743, ICM-42688 + BMI055, "16- PWM servo
+key/value parser the weight and dimensions (the live Pixhawk 6C page, 2026-10-10: STM32H743, ICM-42688-P + BMI055, "16- PWM servo
 outputs", "3 general purpose serial ports", 59.3 g, 84.8 × 44 × 12.4 mm; the phrase behind each count travels in the candidate's
 unmapped block, CAT-028). Terms permit (CC BY 4.0 documentation), robots.txt has no rules (register row read 2026-10-10)."""
 from __future__ import annotations
