@@ -36,6 +36,19 @@ def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line("markers", "web: Playwright tests of the Rotorforge pages (headless Chromium, live API on the fixture)")
 
 
+@pytest.hookimpl(trylast=True)
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Run the Playwright tests after every other test of the session. Once a browser starts, Playwright's sync API keeps an
+    event loop running in the main thread for the rest of the session, and pytest groups tests by their parametrized fixtures,
+    which put this suite between tests_db's SQLite legs: every pytest-asyncio test after it then fails with 'Runner.run() cannot
+    be called from a running event loop'."""
+    here = Path(__file__).resolve().parent
+    web = [item for item in items if Path(str(item.path)).resolve().is_relative_to(here)]
+    if web:
+        chosen = {id(item) for item in web}
+        items[:] = [item for item in items if id(item) not in chosen] + web
+
+
 # ----------------------------------------------------------------------------- assets
 def _node_env() -> dict[str, str]:
     env = dict(os.environ)

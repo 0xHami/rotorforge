@@ -26,7 +26,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = sys.executable
-COMPOSE_PROJECT = "rotorforge-deploytest"
+COMPOSE_PROJECT = f"rotorforge-deploytest-{os.getpid()}"  # one project per test process: concurrent runs never share a network
 TEST_IMAGE = "rotorforge-api:deploytest"
 
 

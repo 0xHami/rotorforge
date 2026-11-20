@@ -1,7 +1,7 @@
 """DEP-002: docker-compose.yml with the sqlite, postgres, web and sitl profiles.
 
 The docker-marked tests validate the file with the real `docker compose config` and bring the sqlite profile up on a
-free port under the project name rotorforge-deploytest (then `down -v`). The structural test reads the YAML.
+free port under the project name rotorforge-deploytest-<pid> (then `down -v`). The structural test reads the YAML.
 """
 from __future__ import annotations
 
