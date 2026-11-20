@@ -127,6 +127,10 @@ The rules the system is built to. Decided with the owner; change a decision here
   weight the page states for the part. A weight without its cables or with its packing is no part's
   mass; it stays beside the record, named. The policy's hardware mass covers wiring added to the parts,
   never a part's own leads. A calculator mass equal to any weight the page states is no conflict.
+- A field holds the page's statement of what the field means: a controller's `motor_outputs` counts the
+  outputs the page names for motors (its '8 motor outputs' beside '9x PWM outputs (8 motor, 1 LED)'), never
+  an LED or servo output beside them; a total the page does not split is read as stated; two different
+  totals with no split between them file none, with both statements kept.
 - Extraction is automated from any format (HTML, PDF, image, `.dat`, calculator UI). Every field
   records source, derivation and date; every source carries a licence flag (`private_use` /
   `commercial_ok`) so a public Rotorforge can exclude what it must.
