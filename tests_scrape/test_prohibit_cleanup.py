@@ -667,9 +667,9 @@ def test_adapters_and_records_follow_the_rows():
 
 
 def test_promote_gives_every_stored_source_its_rows_licence(tmp_path, capsys):
-    """The stored candidates keep the licence each source was filed with: sources on hosts whose rows now read unknown still read
-    commercial_ok there, Happymodel's 25 (filed while its row read commercial_ok) among them, with Betaflight's, KDE Direct's, T-Motor's,
-    APC's and PX4's. Promote registers each with its row's licence: in the catalogue it writes no source carries commercial_ok but
+    """The stored candidates keep the licence each source was filed with: files written while their rows read commercial_ok still read
+    it, Happymodel's 25 among them, with Betaflight's, KDE Direct's, T-Motor's, APC's and PX4's, whatever a later re-read of the same
+    pages filed. Promote registers each with its row's licence: in the catalogue it writes no source carries commercial_ok but
     ArduPilot's, whose row quotes its licence, eCalc's sources keep their row's private use, the run reports how many licences changed,
     and the stored files are left as they were. Promote reads the stored directory itself: it holds a record the schema refuses and skips
     one that names no brand or MPN (CAT-038), and every source of every file reaches the catalogue it writes."""
@@ -681,9 +681,10 @@ def test_promote_gives_every_stored_source_its_rows_licence(tmp_path, capsys):
         filed.update((s.id, s) for s in read_candidates(path)[0])
     happy, _ = read_candidates(CANDIDATES / HAPPYMODEL_FILED)
     assert len(happy) == 25 and {s.licence for s in happy} == {Licence.COMMERCIAL_OK} and reg.rule_for_host("www.happymodel.cn").licence is Licence.UNKNOWN
-    stale = {sid for sid, s in filed.items()  # filed as commercial_ok where no row grants it now
-             if s.licence is Licence.COMMERCIAL_OK and getattr(rule_for_url(s.url, reg.rules), "licence", Licence.UNKNOWN) is Licence.UNKNOWN}
-    hosts = {(urlsplit(filed[sid].url).hostname or "").removeprefix("www.") for sid in stale}
+    def granted_then(s: Source) -> bool:  # filed as commercial_ok where no row grants it now
+        return s.licence is Licence.COMMERCIAL_OK and getattr(rule_for_url(s.url, reg.rules), "licence", Licence.UNKNOWN) is Licence.UNKNOWN
+    stale = {sid for sid, s in filed.items() if granted_then(s)}  # each source's newest filing
+    hosts = {(urlsplit(s.url).hostname or "").removeprefix("www.") for path in files for s in read_candidates(path)[0] if granted_then(s)}
     assert {"happymodel.cn", "raw.githubusercontent.com", "kdedirect.com", "cdn.shopify.com", "store.tmotor.com", "apcprop.com", "docs.px4.io"} <= hosts
     assert ingest_main(["promote", "--candidates", str(CANDIDATES), "--out", str(tmp_path / "sourced")]) == 0
     report = capsys.readouterr().out

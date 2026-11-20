@@ -663,7 +663,7 @@ def _kde_units(d_in: float, pitch_in: float, pol: Policy, blades: tuple[int, ...
     setup (its pack, controller and density). Returns ({blades: rotor unit}, eCalc's 12S aircraft, rho, nominal pack voltage, build notes
     by blades, the motor record)."""
     src = Catalogue.load_dir(ROOT / "catalog_data" / "sourced")
-    kde = next(c for c in src.of(Category.MOTOR) if c.name == "KDE6213XF-108")
+    kde = next(c for c in src.of(Category.MOTOR) if c.mpn == "KDE6213XF-108")
     s28, rho, v = _ecalc_aircraft(S28, pol)
     units, notes = {}, {}
     for b in blades:
@@ -1372,7 +1372,7 @@ def test_the_largest_measured_bound_is_the_full_throttle_thrust():
     loaded pack, proves 4880.1 g, a weaker lower bound, which the notes name and the thrust never takes."""
     pol = Policy()
     src = Catalogue.load_dir(ROOT / "catalog_data" / "sourced")
-    kde = next(c for c in src.of(Category.MOTOR) if c.name == "KDE6213XF-108")
+    kde = next(c for c in src.of(Category.MOTOR) if c.mpn == "KDE6213XF-108")
     rho = air_density(0.0, 25.0)
     pack = PackModel("lipo", 12, 16000.0, pol.ocv_per_cell["lipo"], ir_mohm_per_cell=2.0)
     rec = Propeller(id="RF-PRP-T245-2", brand="Test", mpn="T245-2", name="Test-only 24.5x8.1 2-blade", diameter_in=24.5, pitch_in=8.1, blades=2)

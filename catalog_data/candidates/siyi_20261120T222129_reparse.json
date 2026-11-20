@@ -1,0 +1,550 @@
+{
+ "written_at": "2026-11-20T22:21:30+00:00",
+ "sources": [
+  {
+   "id": "src-302d9e1a14",
+   "url": "https://siyi.biz/en/product/hand-gcs/mk32/spec/",
+   "publisher": "SIYI",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-3976f5c25d",
+   "url": "https://siyi.biz/en/product/hand-gcs/mk15-industry/spec/",
+   "publisher": "SIYI",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-3df34ce9df",
+   "url": "https://siyi.biz/en/product/hand-gcs/mk15-plant-protection/spec/",
+   "publisher": "SIYI",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-09341f3d53",
+   "url": "https://siyi.biz/en/product/tri-axis-single-camera-gimbal/zr10/spec/",
+   "publisher": "SIYI",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-b2881a1b06",
+   "url": "https://siyi.biz/en/product/single-axis-agri-camera/a2-mini/spec/",
+   "publisher": "SIYI",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-648b38ade8",
+   "url": "https://siyi.biz/en/product/accessories/industrial-hd-fpv-camera/spec/",
+   "publisher": "SIYI",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-616480bbae",
+   "url": "https://siyi.biz/en/product/accessories/r1m-fpv-hd-camera/spec/",
+   "publisher": "SIYI",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-0490ab79a5",
+   "url": "https://siyi.biz/en/product/flight-control/unifc-6-pico/spec/",
+   "publisher": "SIYI",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-ae140f478e",
+   "url": "https://siyi.biz/en/product/flight-control/n7/spec/",
+   "publisher": "SIYI",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-RAD-6B3D921F",
+   "category": "radio",
+   "brand": "SIYI",
+   "mpn": "MK32",
+   "name": "SIYI MK32",
+   "dims": {
+    "l_mm": 308.0,
+    "w_mm": 148.0,
+    "h_mm": 72.0
+   },
+   "mass_g": 1440.0,
+   "closed_link": "SIYI HM30",
+   "max_range_km": 15.0,
+   "screen_in": 7.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-302d9e1a14",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-302d9e1a14",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "closed_link": {
+     "source_id": "src-302d9e1a14",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_range_km": {
+     "source_id": "src-302d9e1a14",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "screen_in": {
+     "source_id": "src-302d9e1a14",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://siyi.biz/en/product/hand-gcs/mk32/spec/",
+   "notes": "Named from the page: MPN MK32 from the page title; read the groups 'Overall', 'Ground Station - Basic Spes', 'Ground Station - Transmission & Interfaces'; not read: 'Air Unit' (the air end of the link), 'Air Unit HDMI Input Converter (Optional, packed with MK32 / MK15 HDMI combo)' (an optional accessory), 'R1M Recording FPV Camera (Optional, packed with both HM30 combos)' (an optional accessory); closed_link 'SIYI HM30' from 'HM30 Air Unit:' in 'Power Supply', 'Weight (Without Antennas)', 'Average Power Consumption' of 'Air Unit', the air end of the handset's link: SIYI pairs and packs the handset with the 'HM30 Air Unit'; max_range_km 15 from 'Transmission: 15 km / (Unobstructed, free of interference)' in 'Overall': the range SIYI states for the link, under its printed condition; screen_in 7 from 'Monitor Size: 7-inch' in 'Ground Station - Basic Spes': the handset's own screen; unmapped fields: {\"Physical Channels\": \"16 physical channels\", \"Communication Channels\": \"16 communication channels\", \"Datalink Compatible Flight Controllers\": \"PX4 / Ardupilot Open-source Flight Controllers: / SIYI N7, etc. / Agriculture Flight Controllers: / BOYING Paladin V2 / JIYI K++ V2 / K3A Pro / VK V7AG / V9AG\", \"Video Stream Compatible Android App\": \"SIYI Original App: / SIYI FPV / Open-source GCS: / QGroundControl / Mission Planner / Agriculture GCS: / BOYING Agriculture / JIYI Agri-Assistant / IFLY / ",
+   "capture": {
+    "url": "https://siyi.biz/en/product/hand-gcs/mk32/spec/",
+    "sha256": "fc2a09fa8251dd260b924f53abadeb573d374b433adfd18e64192c8bb6ec9a36",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/siyi.biz/fc2a09fa8251dd260b924f53abadeb573d374b433adfd18e64192c8bb6ec9a36.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RAD-438BF1B8",
+   "category": "radio",
+   "brand": "SIYI",
+   "mpn": "MK15 ENTERPRISE",
+   "name": "SIYI MK15 Enterprise",
+   "dims": {
+    "l_mm": 189.0,
+    "w_mm": 138.0,
+    "h_mm": 41.0
+   },
+   "mass_g": 850.0,
+   "closed_link": "SIYI HM30",
+   "max_range_km": 15.0,
+   "screen_in": 5.5,
+   "provenance": {
+    "dims": {
+     "source_id": "src-3976f5c25d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-3976f5c25d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "closed_link": {
+     "source_id": "src-3976f5c25d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_range_km": {
+     "source_id": "src-3976f5c25d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "screen_in": {
+     "source_id": "src-3976f5c25d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://siyi.biz/en/product/hand-gcs/mk15-industry/spec/",
+   "notes": "Named from the page: MPN MK15 ENTERPRISE from the page title; read the groups 'Overall', 'Ground Station - Basic Spes', 'Ground Station - Transmission & Interfaces'; not read: 'Air Unit' (the air end of the link), 'Air Unit HDMI Input Converter (Optional, packed with MK32 / MK15 HDMI combo)' (an optional accessory), 'R1M Recording FPV Camera (Optional, packed with both HM30 combos)' (an optional accessory); closed_link 'SIYI HM30' from 'HM30 Air Unit:' in 'Weight (Without Antennas)', 'Average Power Consumption' of 'Air Unit', the air end of the handset's link: SIYI pairs and packs the handset with the 'HM30 Air Unit'; max_range_km 15 from 'Transmission: 15 km / (Unobstructed, free of interference)' in 'Overall': the range SIYI states for the link, under its printed condition; screen_in 5.5 from 'Monitor Size: 5.5-inch' in 'Ground Station - Basic Spes': the handset's own screen; unmapped fields: {\"Physical Channels\": \"13 physical channels\", \"Communication Channels\": \"16 communication channels\", \"Datalink Compatible Flight Controllers\": \"PX4 / Ardupilot Open-source Flight Controllers: / SIYI N7, etc.\", \"Video Stream Compatible Android App\": \"SIYI Original App: / SIYI FPV / Open-source GCS: / QGroundControl / Mission Planner\", \"Operating Temperature\": \"-10\\u2103 ~ 50\\u2103\", \"Video Stream Compatible Windows GCS\": \"Open-source GCS: / QGroundControl / Mission Planner (H264 only)\", \"Battery ",
+   "capture": {
+    "url": "https://siyi.biz/en/product/hand-gcs/mk15-industry/spec/",
+    "sha256": "fd0765e72aac06717131f277adda52cccbbfd186c91619ad05d047a3ee87cc3b",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/siyi.biz/fd0765e72aac06717131f277adda52cccbbfd186c91619ad05d047a3ee87cc3b.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RAD-DD271F2E",
+   "category": "radio",
+   "brand": "SIYI",
+   "mpn": "MK15 AGRICULTURE",
+   "name": "SIYI MK15 Agriculture",
+   "dims": {
+    "l_mm": 189.0,
+    "w_mm": 138.0,
+    "h_mm": 41.0
+   },
+   "mass_g": 850.0,
+   "closed_link": "SIYI HM30",
+   "max_range_km": 3.5,
+   "screen_in": 5.5,
+   "provenance": {
+    "dims": {
+     "source_id": "src-3df34ce9df",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-3df34ce9df",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "closed_link": {
+     "source_id": "src-3df34ce9df",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_range_km": {
+     "source_id": "src-3df34ce9df",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "screen_in": {
+     "source_id": "src-3df34ce9df",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://siyi.biz/en/product/hand-gcs/mk15-plant-protection/spec/",
+   "notes": "Named from the page: MPN MK15 AGRICULTURE from the page title; read the groups 'Overall', 'Ground Station - Basic Spes', 'Ground Station - Transmission & Interfaces'; not read: 'Air Unit' (the air end of the link), 'R1M Recording FPV Camera (Optional, packed with both HM30 combos)' (an optional accessory), 'IP67 FPV Camera (Optional, packed with MK15 Agriculture FPV Combo)' (an optional accessory); closed_link 'SIYI HM30' from 'HM30 Air Unit:' in 'Weight (Without Antennas)', 'Average Power Consumption' of 'Air Unit', the air end of the handset's link: SIYI pairs and packs the handset with the 'HM30 Air Unit'; max_range_km 3.5 from 'Transmission: 3.5 km / (Agriculture spraying altitude: 3 to 6 m) / (Unobstructed, free of interference)' in 'Overall': the range SIYI states for the link, under its printed condition; screen_in 5.5 from 'Monitor Size: 5.5-inch' in 'Ground Station - Basic Spes': the handset's own screen; unmapped fields: {\"Physical Channels\": \"13 physical channels\", \"Communication Channels\": \"16 communication channels\", \"Datalink Compatible Flight Controllers\": \"PX4 / Ardupilot Open-source Flight Controllers: / - SIYI N7 / Agriculture Flight Controllers: / - BOYING Paladin V2 / - JIYI K++ V2 / K3A Pro / - VK V7AG / V9AG\", \"Video Stream Compatible Android App\": \"SIYI Original App: / - SIYI FPV / Open-source GCS: / - QGroundControl / - Mission Planner / Agriculture GCS: / - BOYING Agriculture / - JIYI Agri-Assista",
+   "capture": {
+    "url": "https://siyi.biz/en/product/hand-gcs/mk15-plant-protection/spec/",
+    "sha256": "573a01cd19bfb9214996a62d727450348e89ca4f970cadb7dcdcafd72b897972",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/siyi.biz/573a01cd19bfb9214996a62d727450348e89ca4f970cadb7dcdcafd72b897972.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CAM-F5598E08",
+   "category": "camera",
+   "brand": "SIYI",
+   "mpn": "ZR10",
+   "name": "SIYI ZR10",
+   "dims": {
+    "l_mm": 121.0,
+    "w_mm": 101.0,
+    "h_mm": 78.0
+   },
+   "mass_g": 381.0,
+   "system": "ethernet",
+   "interface": "Ethernet",
+   "provenance": {
+    "dims": {
+     "source_id": "src-09341f3d53",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-09341f3d53",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-09341f3d53",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "interface": {
+     "source_id": "src-09341f3d53",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://siyi.biz/en/product/tri-axis-single-camera-gimbal/zr10/spec/",
+   "notes": "Named from the page: MPN ZR10 from the page title; read the groups 'General Specification', 'Gimbal Specification', 'Camera Specification'; system 'ethernet' and interface 'Ethernet' from 'Video Output Port: Ethernet'; unmapped fields: {\"Control Signal Input Port\": \"S.Bus / UART / Ethernet UDP / TCP\", \"High-Accuracy 3-Axis Stabilization\": \"Yaw, Pitch, Roll\", \"Working Voltage\": \"11 ~ 25.2 V (3S to 6S) / *Early manufacturing lots before June 2023 were 11 ~ 16.5 V, please carefully confirm\", \"Power Consumption\": \"Average: 4 W / Summit: 12 W\", \"Working Temperature\": \"-10 ~ 50\\u2103\", \"Angular Vibration Range\": \"\\u00b1 0.01\\u00b0\", \"Controllable Pitch Angle\": \"-135\\u00b0 ~ +45\\u00b0\", \"Controllable Yaw Angle\": \"-160\\u00b0 ~ +160\\u0",
+   "capture": {
+    "url": "https://siyi.biz/en/product/tri-axis-single-camera-gimbal/zr10/spec/",
+    "sha256": "d9c265f1719cde8f84a131152efa2cf66879f423a8f45696d3d09feda3bad5f1",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/siyi.biz/d9c265f1719cde8f84a131152efa2cf66879f423a8f45696d3d09feda3bad5f1.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CAM-731FDF56",
+   "category": "camera",
+   "brand": "SIYI",
+   "mpn": "A2 MINI",
+   "name": "SIYI A2 mini",
+   "dims": {
+    "l_mm": 65.0,
+    "w_mm": 43.0,
+    "h_mm": 50.0
+   },
+   "mass_g": 85.0,
+   "system": "ethernet",
+   "interface": "Ethernet",
+   "provenance": {
+    "dims": {
+     "source_id": "src-b2881a1b06",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-b2881a1b06",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-b2881a1b06",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "interface": {
+     "source_id": "src-b2881a1b06",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://siyi.biz/en/product/single-axis-agri-camera/a2-mini/spec/",
+   "notes": "Named from the page: MPN A2 MINI from the page title; read the groups 'General Specifications', 'Gimbal Specification', 'Camera Specification'; system 'ethernet' and interface 'Ethernet' from 'Video Output Port: Ethernet'; unmapped fields: {\"Control Signal Input Port\": \"S.Bus, PWM / Ethernet UDP\", \"Working Voltage\": \"12V\", \"Power Consumption\": \"Average: 2 W / Summit: 12 W\", \"Working Temperature\": \"-10\\u00b0C ~ 50\\u00b0C\", \"Controllable Pitch Angle\": \"-90\\u00b0 ~ 25\\u00b0\", \"FOV\": \"Horizontal 160\\u00b0\", \"Image Sensor\": \"1/2.7 Inch, 2 MP effective resoultion\"}",
+   "capture": {
+    "url": "https://siyi.biz/en/product/single-axis-agri-camera/a2-mini/spec/",
+    "sha256": "b8ccd093d20d8936be7c68369484404e4d904021eb0b81ae4a6a293fc4d093c9",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/siyi.biz/b8ccd093d20d8936be7c68369484404e4d904021eb0b81ae4a6a293fc4d093c9.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CAM-A2E21743",
+   "category": "camera",
+   "brand": "SIYI",
+   "mpn": "HD FPV CAMERA - IP67 WATERPROOF & DUSTPROOF | SIYI",
+   "name": "SIYI HD FPV Camera - IP67 Waterproof & Dustproof | SIYI",
+   "dims": {
+    "l_mm": 106.0,
+    "w_mm": 25.0,
+    "h_mm": 41.0
+   },
+   "mass_g": 108.0,
+   "system": "ethernet",
+   "interface": "Ethernet",
+   "provenance": {
+    "dims": {
+     "source_id": "src-648b38ade8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-648b38ade8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-648b38ade8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "interface": {
+     "source_id": "src-648b38ade8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://siyi.biz/en/product/accessories/industrial-hd-fpv-camera/spec/",
+   "notes": "Named from the page: MPN HD FPV CAMERA - IP67 WATERPROOF & DUSTPROOF | SIYI from the page title; read the groups 'General Specifications', 'Camera Specifications', 'Imaging & Storage Specifications'; system 'ethernet' and interface 'Ethernet' from 'Video Output Interface: Ethernet'; unmapped fields: {\"Operating Voltage\": \"12V\", \"Operating Temperature\": \"-10 \\uff5e 50 \\u2103\", \"IP Rate\": \"IP67\", \"Power Consumption\": \"8W\", \"Lights Type\": \"Transparent Encapsulation\", \"Beam Angle\": \"120\\u00b0\", \"Luminous Flux\": \"1 W / 120\\u2013140 lm\", \"Image Sensor\": \"1/2.9 inch\", \"FOV\": \"120\\u00b0\", \"Resolution\": \"1080p@30fps / 720p@30fps\", \"Network Stream Protocol\": \"RTSP\", \"Streaming Resolution\": \"1080p\"}",
+   "capture": {
+    "url": "https://siyi.biz/en/product/accessories/industrial-hd-fpv-camera/spec/",
+    "sha256": "cdf3c948dee09f7b8950a7a1f5222b2e83c1e2f2f31f5839fa02941dbec2440d",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/siyi.biz/cdf3c948dee09f7b8950a7a1f5222b2e83c1e2f2f31f5839fa02941dbec2440d.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CAM-5594F5CD",
+   "category": "camera",
+   "brand": "SIYI",
+   "mpn": "R1M FPV HD CAMERA",
+   "name": "SIYI R1M FPV HD Camera",
+   "dims": {
+    "l_mm": 42.0,
+    "w_mm": 42.0,
+    "h_mm": 25.0
+   },
+   "mass_g": 39.0,
+   "system": "ethernet",
+   "interface": "Ethernet",
+   "provenance": {
+    "dims": {
+     "source_id": "src-616480bbae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-616480bbae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-616480bbae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "interface": {
+     "source_id": "src-616480bbae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://siyi.biz/en/product/accessories/r1m-fpv-hd-camera/spec/",
+   "notes": "Named from the page: MPN R1M FPV HD CAMERA from the page title; read the groups 'General Specifications', 'Camera Specifications', 'Imaging & Storage Specifications'; system 'ethernet' and interface 'Ethernet' from 'Video Output Interface: Ethernet Port'; unmapped fields: {\"Operating Voltage\": \"12V\", \"Operating Temperature\": \"-10 to 50 \\u00b0C\", \"IP Rate\": \"IP4X\", \"Power Consumption\": \"3W\", \"Cable Length\": \"60 cm\", \"Image Sensor\": \"1/2.9 CMOS inch\", \"FOV\": \"Diagonal 90\\u00b0 Horizontal 80\\u00b0\", \"TF Card Recording Video Resolution\": \"1080p (1920 x 1080) @ 30 fps\", \"Supported File System\": \"FAT32\", \"Video Recording Bitrate\": \"12 Mbps\", \"Supported Memory Card\": \"MicroSD Class10, supports up to 32 GB\", \"Network Stream Protocol\": \"RTSP\", \"Network Stream Encoding For",
+   "capture": {
+    "url": "https://siyi.biz/en/product/accessories/r1m-fpv-hd-camera/spec/",
+    "sha256": "16bee09723abe9ca86129717615fe57c3edf5c48468139ae6c9da6ad6ad30e37",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/siyi.biz/16bee09723abe9ca86129717615fe57c3edf5c48468139ae6c9da6ad6ad30e37.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-6D62030B",
+   "category": "flight_controller",
+   "brand": "SIYI",
+   "mpn": "UNIFC 6 PICO | TECHNICAL SPECIFICATIONS",
+   "name": "SIYI UniFC 6 PICO | Technical Specifications",
+   "dims": {
+    "l_mm": 49.0,
+    "w_mm": 42.6,
+    "h_mm": 16.2
+   },
+   "mass_g": 40.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-0490ab79a5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-0490ab79a5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://siyi.biz/en/product/flight-control/unifc-6-pico/spec/",
+   "notes": "Named from the page: MPN UNIFC 6 PICO | TECHNICAL SPECIFICATIONS from the page title; read the groups 'Hardware', 'Sensors', 'External Interface', 'Overall'; unmapped fields: {\"Main Processor\": \"STM32H743IIK6 / (32 Bit Arm \\u00ae Cortex\\u00ae-M7, 480MHz, 2MB memory, 1MB RAM)\", \"Accelerometer / Gyro\": \"ICM45686 / BMI088\", \"Electronic Compass\": \"IST8310\", \"Barometer\": \"ICP20100 x2\", \"UART Serial Port\": \"5\", \"I2C\": \"3\", \"CAN\": \"2\", \"PWM Output\": \"14\", \"RC Input\": \"SBUS, PPM\", \"Power Module Input\": \"1\", \"GPS & Safety\": \"1\", \"USB (Type-C)\": \"1\", \"TF Card Slot\": \"1\", \"Compatible Model\": \"PX4 / ArduPilot Firmware / (Ugvs, usvs, fixed-wing, 3\\u20138 axis multi-rotor, helicop",
+   "capture": {
+    "url": "https://siyi.biz/en/product/flight-control/unifc-6-pico/spec/",
+    "sha256": "e7da298e45812212e841836e81bab5acfabe513334ec1cdb6dd096f639c2c16e",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/siyi.biz/e7da298e45812212e841836e81bab5acfabe513334ec1cdb6dd096f639c2c16e.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-FBEAAC61",
+   "category": "flight_controller",
+   "brand": "SIYI",
+   "mpn": "N7 AUTOPILOT",
+   "name": "SIYI N7 Autopilot",
+   "dims": {
+    "l_mm": 47.0,
+    "w_mm": 68.0,
+    "h_mm": 19.0
+   },
+   "mass_g": 57.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-ae140f478e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-ae140f478e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://siyi.biz/en/product/flight-control/n7/spec/",
+   "notes": "Named from the page: MPN N7 AUTOPILOT from the page title; read the groups 'Hardware', 'Sensors', 'External Interface', 'Overall'; unmapped fields: {\"Main Processor\": \"STM32H743IIK6 / (32 Bit Arm\\u00ae Cortex\\u00ae-M7, 480 MHz, 2 MB memory, 1 MB RAM)\", \"Co-processor\": \"STM32F103 / (32 Bit Arm\\u00ae Cortex\\u00ae-M3, 72 MHz, 20 KB SRAM)\", \"Accelerometer / Gyro\": \"BMI088 / ICM20689\", \"Electronic Compass\": \"IST8310\", \"Barometer\": \"MS5611\", \"UART Serial Port\": \"4\", \"I2C\": \"3\", \"CAN\": \"1\", \"PWM Output\": \"8 x Standard PWM IO / 5 x Programmable IO\", \"RC Input\": \"SBUS, PPM\", \"Power Module Input\": \"1\", \"GPS & Safety\": \"1\", \"USB (Type-C)\": \"1\", \"TF Ca",
+   "capture": {
+    "url": "https://siyi.biz/en/product/flight-control/n7/spec/",
+    "sha256": "7149afe8a663856c5524b850d716b4913906560288c25df196414d0fc7c4b538",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/siyi.biz/7149afe8a663856c5524b850d716b4913906560288c25df196414d0fc7c4b538.html",
+    "fetched_at": "2026-11-09"
+   }
+  }
+ ]
+}
