@@ -52565,6 +52565,72 @@
   "thrust_tables": []
  },
  {
+  "id": "RF-PRP-63678700",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "AWJ01010006",
+  "name": "G27*8.8 UAV Propellers 4PCS/Pair \u2013 Carbon Fiber Glossy",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-f5fcdcfaf1",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-f5fcdcfaf1",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 27, pitch_in 8.8 as printed in the manufacturer's title 'G27*8.8 UAV Propellers 4PCS/Pair \u2013 Carbon Fiber Glossy'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-f5fcdcfaf1",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 27, pitch_in 8.8 as printed in the manufacturer's title 'G27*8.8 UAV Propellers 4PCS/Pair \u2013 Carbon Fiber Glossy'",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-f5fcdcfaf1",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-separated'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-f5fcdcfaf1",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the title 'G27*8.8 UAV Propellers 4PCS/Pair \u2013 Carbon Fiber Glossy' sells one pair, 4 pieces of 2-blade propellers",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/g27-8_8-prop-4pcs-1pair-glossy-carbon-fiber.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "Named from the page: MPN AWJ01010006 from the JSON-LD Product sku; diameter_in 27, pitch_in 8.8 as printed in the manufacturer's title 'G27*8.8 UAV Propellers 4PCS/Pair \u2013 Carbon Fiber Glossy'; unmapped fields: {\"Model No.\": \"27*8.8(685.8*223.5mm)\", \"T-MOTOR Series\": \"2blades-separated\", \"Thrust Limitation\": \"23kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Available points\": \"12000 Points Points reward: 247 Points\", \"Mob\": \"+86-18679051337\", \"E-mail\": \"onlinesales@tmotor.com\", \"Working Time\": \"Mon - Fri 9:00-18:00 UTC+8\", \"Weight(Single Blade)\": \"47g\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 27.0,
+  "pitch_in": 8.8,
+  "blades": 2,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
   "id": "RF-MOT-874FDA3D",
   "category": "motor",
   "brand": "T-Motor",
@@ -61352,6 +61418,996 @@
     }
    }
   ]
+ },
+ {
+  "id": "RF-PRP-283EADF8",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF125-DP",
+  "name": "KDE-CF125-DP Propeller Blades, 12.5\" x 4.3, Dual-Edition Series (CW/CCW Pair)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-34e0783e0b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-34e0783e0b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 12.5\" x 4.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 12.5\" x 4.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-34e0783e0b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 12.5\" x 4.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 12.5\" x 4.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-34e0783e0b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 12.5 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 12.5\" x 4.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 12.5\" x 4.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-34e0783e0b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 4.3 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 12.5\" x 4.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 12.5\" x 4.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf125-dp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"KDE-DPA-ML Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Weight\": \"10.1 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 12.5,
+  "pitch_in": 4.3,
+  "blades": 2,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
+  "id": "RF-PRP-C319457F",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF125-TP",
+  "name": "KDE-CF125-TP Propeller Blades, 12.5\" x 4.3, Triple-Edition Series (CW/CCW Set)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-f4168ffc58",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-f4168ffc58",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 3 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 12.5\" x 4.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 12.5\" x 4.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-f4168ffc58",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 12.5\" x 4.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 12.5\" x 4.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-f4168ffc58",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 12.5 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 12.5\" x 4.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 12.5\" x 4.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-f4168ffc58",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 4.3 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 12.5\" x 4.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 12.5\" x 4.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf125-tp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 2 documents: https://www.kdedirect.com/products/kde-cf125-tp; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_CF125_Propeller_Blades_-_PRS-2.pdf?v=1641499764; unmapped fields: {\"KDE-TPA-ML Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Weight\": \"10.1 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 12.5,
+  "pitch_in": 4.3,
+  "blades": 3,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
+  "id": "RF-PRP-668EE64F",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF155-DP-M4",
+  "name": "KDE-CF155-DP-M4 Propeller Blades, 15.5\" x 5.3, Dual-Edition Series (CW/CCW Pair)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-82e1e98634",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-82e1e98634",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 15.5\" x 5.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 15.5\" x 5.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-82e1e98634",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 15.5\" x 5.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 15.5\" x 5.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-82e1e98634",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 15.5 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 15.5\" x 5.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 15.5\" x 5.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-82e1e98634",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 5.3 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 15.5\" x 5.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 15.5\" x 5.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf155-dp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 3 documents: https://www.kdedirect.com/products/kde-cf155-dp; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-CF155-DP_Performance_Curve.pdf?v=1745530276; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-DPA-TPA-ML_REVD_Installation_Diagram.pdf?12851734702956416266; unmapped fields: {\"Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Weight\": \"14.7 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}; unmapped fields: {\"Testing Elevation\": \"3500ft\"}; unmapped fields: {\"NOTE\": \"THE KDE DIRECT MULTI-ROTOR SERIES PROPELLER BLADE ADAPTERS (ML) PROVIDE A\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 15.5,
+  "pitch_in": 5.3,
+  "blades": 2,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
+  "id": "RF-PRP-04FDFBDB",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF155-TP-M4",
+  "name": "KDE-CF155-TP-M4 Propeller Blades, 15.5\" x 5.3, Triple-Edition Series (CW/CCW Set)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-ac59a2c167",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-ac59a2c167",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 3 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 15.5\" x 5.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 15.5\" x 5.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-ac59a2c167",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 15.5\" x 5.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 15.5\" x 5.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-ac59a2c167",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 15.5 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 15.5\" x 5.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 15.5\" x 5.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-ac59a2c167",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 5.3 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 15.5\" x 5.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 15.5\" x 5.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf155-tp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 3 documents: https://www.kdedirect.com/products/kde-cf155-tp; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-CF155-TP_Performance_Curve.pdf?v=1745530183; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_XF_CF155_Specifications_-_PRS-3.pdf?v=1760483308; unmapped fields: {\"Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Weight\": \"14.7 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}; unmapped fields: {\"Testing Elevation\": \"3500ft\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 15.5,
+  "pitch_in": 5.3,
+  "blades": 3,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
+  "id": "RF-PRP-A534F066",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF185-DP-M4",
+  "name": "KDE-CF185-DP-M4 Propeller Blades, 18.5\" x 6.3, Dual-Edition Series (CW/CCW Pair)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-ddce829c2b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-ddce829c2b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 18.5\" x 6.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 18.5\" x 6.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-ddce829c2b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 18.5\" x 6.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 18.5\" x 6.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-ddce829c2b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 18.5 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 18.5\" x 6.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 18.5\" x 6.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-ddce829c2b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 6.3 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 18.5\" x 6.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 18.5\" x 6.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf185-dp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 2 documents: https://www.kdedirect.com/products/kde-cf185-dp; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-CF185-DP_Performance_Curve.pdf?v=1745530075; unmapped fields: {\"Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Compatible Brushless Motors\": \"\\u200b \\u200b\", \"Weight\": \"18.8 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}; unmapped fields: {\"Testing Elevation\": \"3500ft\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 18.5,
+  "pitch_in": 6.3,
+  "blades": 2,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
+  "id": "RF-PRP-3E9B50D7",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF185-TP-M4",
+  "name": "KDE-CF185-TP-M4 Propeller Blades, 18.5\" x 6.3, Triple-Edition Series (CW/CCW Set)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-f2aa92c57b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-f2aa92c57b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 3 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 18.5\" x 6.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 18.5\" x 6.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-f2aa92c57b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 18.5\" x 6.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 18.5\" x 6.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-f2aa92c57b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 18.5 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 18.5\" x 6.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 18.5\" x 6.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-f2aa92c57b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 6.3 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 18.5\" x 6.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 18.5\" x 6.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf185-tp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 3 documents: https://www.kdedirect.com/products/kde-cf185-tp; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-CF185-TP_Performance_Curve.pdf?v=1745529977; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_XF_CF185_Specifications_-_PRS-3.pdf?v=1760482361; unmapped fields: {\"Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Compatible Brushless Motors\": \"\\u200b\", \"Weight\": \"18.8 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}; unmapped fields: {\"Testing Elevation\": \"3500ft\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 18.5,
+  "pitch_in": 6.3,
+  "blades": 3,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
+  "id": "RF-PRP-8B2DBBA2",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF215-DP-M4",
+  "name": "KDE-CF215-DP-M4 Propeller Blades, 21.5\" x 7.3, Dual-Edition Series (CW/CCW Pair)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-60babbe95c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-60babbe95c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 21.5\" x 7.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 21.5\" x 7.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-60babbe95c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 21.5\" x 7.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 21.5\" x 7.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-60babbe95c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 21.5 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 21.5\" x 7.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 21.5\" x 7.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-60babbe95c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 7.3 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 21.5\" x 7.3, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 21.5\" x 7.3, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf215-dp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 2 documents: https://www.kdedirect.com/products/kde-cf215-dp; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-CF215-DP_Performance_Curve.pdf?v=1745529861; unmapped fields: {\"Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Compatible Brushless Motors\": \"\\u200b \\u200b\", \"Weight\": \"25.8 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}; unmapped fields: {\"Testing Elevation\": \"3500ft\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 21.5,
+  "pitch_in": 7.3,
+  "blades": 2,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
+  "id": "RF-PRP-5910449F",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF215-TP-M4",
+  "name": "KDE-CF215-TP-M4 Propeller Blades, 21.5\" x 7.3, Triple-Edition Series (CW/CCW Set)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-bcdf4e9c3c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-bcdf4e9c3c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 3 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 21.5\" x 7.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 21.5\" x 7.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-bcdf4e9c3c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 21.5\" x 7.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 21.5\" x 7.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-bcdf4e9c3c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 21.5 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 21.5\" x 7.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 21.5\" x 7.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-bcdf4e9c3c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 7.3 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 21.5\" x 7.3, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 21.5\" x 7.3, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf215-tp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 3 documents: https://www.kdedirect.com/products/kde-cf215-tp; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-CF215-TP_Performance_Curve.pdf?v=1745529752; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_CF215_Propeller_Blades_-_PRS-2.pdf?v=1641499764; unmapped fields: {\"Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Compatible Brushless Motors\": \"\\u200b \\u200b \\u200b\", \"Weight\": \"25.8 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}; unmapped fields: {\"Testing Elevation\": \"3500ft\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 21.5,
+  "pitch_in": 7.3,
+  "blades": 3,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
+  "id": "RF-PRP-EB8CCD29",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF245-DP",
+  "name": "KDE-CF245-DP Propeller Blades, 24.5\" x 8.1, Dual-Edition Series (CW/CCW Pair)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-7bf3fde238",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-7bf3fde238",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 24.5\" x 8.1, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 24.5\" x 8.1, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-7bf3fde238",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 24.5\" x 8.1, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 24.5\" x 8.1, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-7bf3fde238",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 24.5 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 24.5\" x 8.1, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 24.5\" x 8.1, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-7bf3fde238",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 8.1 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 24.5\" x 8.1, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 24.5\" x 8.1, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf245-dp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 2 documents: https://www.kdedirect.com/products/kde-cf245-dp; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-CF245-DP_Performance_Curve.pdf?v=1745529634; unmapped fields: {\"KDE-DPAHL-ML Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Weight\": \"34.9 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}; unmapped fields: {\"Testing Elevation\": \"3500ft\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 24.5,
+  "pitch_in": 8.1,
+  "blades": 2,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
+  "id": "RF-PRP-4065802B",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF245-TP",
+  "name": "KDE-CF245-TP Propeller Blades, 24.5\" x 8.1, Triple-Edition Series (CW/CCW Set)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-2de302c4d6",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-2de302c4d6",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 3 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 24.5\" x 8.1, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 24.5\" x 8.1, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-2de302c4d6",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 24.5\" x 8.1, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 24.5\" x 8.1, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-2de302c4d6",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 24.5 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 24.5\" x 8.1, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 24.5\" x 8.1, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-2de302c4d6",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 8.1 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 24.5\" x 8.1, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 24.5\" x 8.1, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf245-tp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 3 documents: https://www.kdedirect.com/products/kde-cf245-tp; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-CF245-TP_Performance_Curve.pdf?v=1745529474; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_CF245_Propeller_Blades_-_PRS-2.pdf?v=1641499764; unmapped fields: {\"KDE-HPAHL Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Weight\": \"34.9 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}; unmapped fields: {\"Testing Elevation\": \"3500ft\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 24.5,
+  "pitch_in": 8.1,
+  "blades": 3,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
+  "id": "RF-PRP-B346540D",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF275-DP",
+  "name": "KDE-CF275-DP Propeller Blades, 27.5\" x 8.9, Dual-Edition Series (CW/CCW Pair)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-8206288a1c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-8206288a1c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 27.5\" x 8.9, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 27.5\" x 8.9, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-8206288a1c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 27.5\" x 8.9, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 27.5\" x 8.9, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-8206288a1c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 27.5 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 27.5\" x 8.9, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 27.5\" x 8.9, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-8206288a1c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 8.9 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 27.5\" x 8.9, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 27.5\" x 8.9, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf275-dp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 2 documents: https://www.kdedirect.com/products/kde-cf275-dp; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-CF275-DP_Performance_Curve.pdf?v=1745529374; unmapped fields: {\"KDE-DPAHL-ML Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Weight\": \"43.2 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}; unmapped fields: {\"Testing Elevation\": \"3500ft\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 27.5,
+  "pitch_in": 8.9,
+  "blades": 2,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
+  "id": "RF-PRP-5B1648C7",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF275-TP",
+  "name": "KDE-CF275-TP Propeller Blades, 27.5\" x 8.9, Triple-Edition Series (CW/CCW Set)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-7e6f23b57e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-7e6f23b57e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 3 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 27.5\" x 8.9, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 27.5\" x 8.9, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-7e6f23b57e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 27.5\" x 8.9, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 27.5\" x 8.9, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-7e6f23b57e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 27.5 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 27.5\" x 8.9, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 27.5\" x 8.9, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-7e6f23b57e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 8.9 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 27.5\" x 8.9, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 27.5\" x 8.9, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf275-tp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 2 documents: https://www.kdedirect.com/products/kde-cf275-tp; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_CF275_Propeller_Blades_-_PRS-2.pdf?v=1641499764; unmapped fields: {\"Weight\": \"43.2 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 27.5,
+  "pitch_in": 8.9,
+  "blades": 3,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
+  "id": "RF-PRP-B9A5A474",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF305-DP",
+  "name": "KDE-CF305-DP Propeller Blades, 30.5\" x 9.7, Dual-Edition Series (CW/CCW Pair)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-2fc43cb4fe",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-2fc43cb4fe",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 30.5\" x 9.7, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 30.5\" x 9.7, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-2fc43cb4fe",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 30.5\" x 9.7, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 30.5\" x 9.7, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-2fc43cb4fe",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 30.5 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 30.5\" x 9.7, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 30.5\" x 9.7, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-2fc43cb4fe",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 9.7 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 30.5\" x 9.7, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 30.5\" x 9.7, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf305-dp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 2 documents: https://www.kdedirect.com/products/kde-cf305-dp; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-CF305-DP_Performance_Curve.pdf?v=1745529028; unmapped fields: {\"KDE-DPAHL-ML Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Weight\": \"52.9 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}; unmapped fields: {\"Testing Elevation\": \"3500ft\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 30.5,
+  "pitch_in": 9.7,
+  "blades": 2,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
+  "id": "RF-PRP-EEC11373",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF305-TP",
+  "name": "KDE-CF305-TP Propeller Blades, 30.5\" x 9.7, Triple-Edition Series (CW/CCW Set)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-9fac4fdb81",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-9fac4fdb81",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 3 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 30.5\" x 9.7, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 30.5\" x 9.7, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-9fac4fdb81",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 30.5\" x 9.7, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 30.5\" x 9.7, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-9fac4fdb81",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 30.5 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 30.5\" x 9.7, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 30.5\" x 9.7, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-9fac4fdb81",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 9.7 as printed in the page's statement 'Includes: Three (3) KDE Direct Propeller Blades, 30.5\" x 9.7, Triple-Edition (CW Matched Set); Three (3) KDE Direct Propeller Blades, 30.5\" x 9.7, Triple-Edition (CCW Matched Set)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf305-tp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 3 documents: https://www.kdedirect.com/products/kde-cf305-tp; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-CF305-TP_Performance_Curve.pdf?v=1745528669; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_CF305_Propeller_Blades_-_PRS-2.pdf?v=1641499764; unmapped fields: {\"KDE-HPAHL Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Weight\": \"52.9 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}; unmapped fields: {\"Testing Elevation\": \"3500ft\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 30.5,
+  "pitch_in": 9.7,
+  "blades": 3,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
+ },
+ {
+  "id": "RF-PRP-6591F161",
+  "category": "propeller",
+  "brand": "KDE Direct",
+  "mpn": "KDE-CF355-DP",
+  "name": "KDE-CF355-DP Propeller Blades, 35.5\" x 12.1, Dual-Edition Series (CW/CCW Set)",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-77d6a54951",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-77d6a54951",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 35.5\" x 12.1, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 35.5\" x 12.1, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-77d6a54951",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 35.5\" x 12.1, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 35.5\" x 12.1, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-77d6a54951",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 35.5 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 35.5\" x 12.1, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 35.5\" x 12.1, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-77d6a54951",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "pitch_in 12.1 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades, 35.5\" x 12.1, Dual-Edition (CW Matched Pair); Two (2) KDE Direct Propeller Blades, 35.5\" x 12.1, Dual-Edition (CCW Matched Pair)'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-cf355-dp",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 3 documents: https://www.kdedirect.com/products/kde-cf355-dp; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-CF355-DP_Performance_Curve.pdf?v=1748548289; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_CF355_Propeller_Blades_-_PRS-2.pdf?v=1641499764; unmapped fields: {\"KDE-DPAHL-SP Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Note\": \"two adapters required for each set of propeller blades (CW and CCW)\", \"Weight\": \"70.0 g/blade (design is FEA optimized for maximum strength and minimum weight)\"}; unmapped fields: {\"Testing Elevation\": \"3500ft\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 35.5,
+  "pitch_in": 12.1,
+  "blades": 2,
+  "mass_g_each": null,
+  "mount": null,
+  "bore_mm": null,
+  "material": "Carbon-Fiber, 3K Matrix",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": 2
  },
  {
   "id": "RF-MOT-33D156C8",
