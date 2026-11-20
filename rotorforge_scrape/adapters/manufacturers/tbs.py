@@ -626,9 +626,9 @@ def mass_bound(rec: CandidateRecord, pairs: dict[str, str], category: str) -> li
 
 def mass_from_range(rec: CandidateRecord, pairs: dict[str, str], category: str) -> list[str]:
     """Notes for a weight the page prints as a range, which the engine's normaliser files no figure of and keeps raw: the record takes
-    the upper figure when the range is in grams ('Weight: 2-3g' -> 3: a part's mass is never understated) and leaves the mass out
-    when the range names no unit or another one. Reads the last weight key whose value holds a number, when the record holds no
-    mass."""
+    the upper figure when the range is in grams ('Weight: 2-3g' -> 3: a part's mass is never understated), the line leaves the raw
+    pairs and the engine's note that left the mass out goes, and leaves the mass out when the range names no unit or another one.
+    Reads the last weight key whose value holds a number, when the record holds no mass."""
     weights = [(k, v) for k, v in pairs.items() if canonical_key(k, category) == "mass_g" and number(v) is not None]
     if "mass_g" in rec.fields or not weights:
         return []
@@ -642,6 +642,8 @@ def mass_from_range(rec: CandidateRecord, pairs: dict[str, str], category: str) 
     top = max(float(m.group(1)), float(m.group(2)))
     rec.fields["mass_g"] = top
     rec.unmapped.pop(key, None)
+    line = f"'{key}: {raw}'"
+    rec.notes = [n for n in rec.notes if not (n.startswith("mass_g left out:") and line in n)]  # the engine's note on the line it read
     note = (f"mass_g {top:g}: the upper figure of the printed range '{key}: {raw}' (the engine's normaliser files no figure of a range; "
             "the light end would understate the aircraft's mass)")
     return [note]

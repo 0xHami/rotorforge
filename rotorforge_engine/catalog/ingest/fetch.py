@@ -162,12 +162,11 @@ def _ingest(cap: RawCapture, content: bytes, category: str, brand: str, mpn: str
     rec.thrust_tables = tables
     if table_images:
         _read_images(rec, table_images, transcriber)
-    from .normalise import KV_VARIANT_CATEGORIES, split_kv_variants  # kept out of the import block, which other packages edit
+    from .normalise import split_kv_variants  # kept out of the import block, which other packages edit
 
     labels = split_kv_variants(rec.unmapped).labels
     if len(labels) > 1:
-        rec.notes.append(f"the page lists {len(labels)} KV variants ({', '.join(labels)}): their KV and per-KV values stay raw on this one record"
-                         + (", ingest_capture_variants gives one record per KV" if category in KV_VARIANT_CATEGORIES else ""))
+        rec.notes.append(f"the page lists {len(labels)} KV variants ({', '.join(labels)}): their KV and per-KV values stay raw on this one record")
     _derive(rec, name, typed_from)
     return rec, page
 
@@ -177,7 +176,8 @@ def _derive(rec: CandidateRecord, name: str | None, typed_from: dict[str, str] |
     which the record's statements disagree leaves the record, with its derivation, inputs and note, and the raw pairs it was typed from
     go back among the unmapped pairs; the fields worked out join with their derivation and the note on each field's provenance; every
     note goes once into the record's notes; the raw pairs a worked-out field used leave `unmapped`; a record whose statements name two
-    motors (a KV the name it is filed under names beside another the page states, `kv_name_conflict`) is held with the reason."""
+    motors (a KV its own name names beside another the page states, `kv_name_conflict`) is held with the reason. A KV variant's own
+    name ('iFlight XING2 2207 1855KV FPV Motor 2755KV') is the name checked, never the page's title it was cut from."""
     from .normalise import derive_fields, kv_name_conflict
 
     d = derive_fields(rec.category, rec.fields, rec.unmapped, name, typed_from)
@@ -191,7 +191,7 @@ def _derive(rec: CandidateRecord, name: str | None, typed_from: dict[str, str] |
     rec.field_derivation.update(d.derivation)
     rec.field_note.update(d.notes)
     rec.notes += [n for n in dict.fromkeys([*d.left_out.values(), *d.notes.values()]) if n not in rec.notes]
-    clash = kv_name_conflict(rec.fields.get("kv"), name or rec.name) if rec.category == "motor" else None
+    clash = kv_name_conflict(rec.fields.get("kv"), rec.name) if rec.category == "motor" else None
     if clash and HELD_PREFIX + clash not in rec.notes:
         rec.notes.append(HELD_PREFIX + clash)
     for k in d.used:

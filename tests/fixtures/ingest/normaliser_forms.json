@@ -1,11 +1,16 @@
 {
- "about": "Synthetic lines for the shared normaliser (tests/test_normalise.py): forms no saved capture prints, written to prove each reader's rule. KV lists joined by the marks the saved pages do not use; weight lines whose piece count or per-piece wording sits in the key or beside a second figure; weight pages that state the part's weight beside its weight with its wires, or both in one value; two charges in one capacity line; a size code beside or against a turning direction; a thread under a propeller key; a frame's propeller line in mm as a range, as dimensions and with its unit in the key; a length whose unit only the key prints; a connector line that says none is fitted; the figures CAT-047 names, read whole, and the same in the adapters' and the sheet readers' own forms; a current rated over a burst's window on a part whose record holds no burst, and labels printed before the figures they name; a controller's outputs split between motors and an LED, and two totals that disagree; a weight printed to a tenth of a gram, in kilograms, or in pounds first; a tolerance spelled '+-'; a charge, a current and a box printed as a range or across a diameter, and a range after a weight; a burst beside a continuous figure and a window in minutes; UART ranges spelled with the second name or a tilde; a cell count in a current key's bracket; a propeller's piece weight in ounces and a weight without the cables in kilograms; a resistance whose tolerance prints its own unit. No maker publishes these, and nothing here is copied into catalog_data.",
+ "about": "Synthetic lines for the shared normaliser (tests/test_normalise.py): forms no saved capture prints, written to prove each reader's rule. KV lists joined by the marks the saved pages do not use; weight lines whose piece count or per-piece wording sits in the key or beside a second figure; weight pages that state the part's weight beside its weight with its wires, or both in one value; two charges in one capacity line; a size code beside or against a turning direction; a thread under a propeller key; a frame's propeller line in mm as a range, as dimensions and with its unit in the key; a length whose unit only the key prints; a connector line that says none is fitted; the figures CAT-047 names, read whole, and the same in the adapters' and the sheet readers' own forms; a current rated over a burst's window on a part whose record holds no burst, and labels printed before the figures they name; a controller's outputs split between motors and an LED, and two totals that disagree; a weight printed to a tenth of a gram, in kilograms, or in pounds first; a tolerance spelled '+-'; a charge, a current and a box printed as a range or across a diameter, and a range after a weight; a burst beside a continuous figure and a window in minutes; UART ranges spelled with the second name or a tilde; a cell count in a current key's bracket; a propeller's piece weight in ounces and a weight without the cables in kilograms; a resistance whose tolerance prints its own unit. A C rating printed as two figures, as a range or beside a figure in amps; KV figures set apart by a space; a connector key's bare count; a cell range before a weight or a current; a count of pieces after a dash; a tolerance spelled '+-' or '+/-' after a box; a propeller bound per pack, a propeller line under a key in mm, a shaft key in mm beside a propeller range; a title that names one of a page's two KVs. No maker publishes these, and nothing here is copied into catalog_data.",
  "kv_lists": {
   "ampersand": "1700KV & 2300KV",
   "semicolon": "1700KV; 2300KV",
   "and": "1700KV and 2300KV",
   "choose_comma_or": "Choose 1700KV, 2300KV or 2600KV",
   "two_kv_not_a_list": "1700KV (4S) 2300KV (6S)"
+ },
+ "kv_figures_apart": {
+  "bare_after_marked": "KV16000 19000",
+  "two_bare": "2300 2750",
+  "bare_before_marked": "1404 KV4600"
  },
  "kv_page_naming_another_kv": {"Battery cells - 2600KV": "4S"},
  "weight_lines": {
@@ -31,7 +36,10 @@
   "code_against_one_of_two_directions": "SAMPLE 1047CW, CCW Propeller"
  },
  "propeller_lines": {
-  "thread": "M5x0.8"
+  "thread": "M5x0.8",
+  "bound_per_pack": ["Propeller Size", "Up to 6\" on 4S, 5\" on 6S"],
+  "metric_key": ["Recommended Prop (mm)", "127"],
+  "shaft_key_beside_a_range": {"Recommended Prop": "5-6 inch", "Prop Shaft (mm)": "5"}
  },
  "frame_propeller_lines": {
   "metric_range": "31-40mm",
@@ -70,19 +78,22 @@
   "burst_beside_continuous": "35A continuous / 45A peak (10s)",
   "window_in_minutes": "70A, 1 min",
   "range_to_a_decimal": "30-30.4A",
-  "cells_in_the_key": ["Max Current (6S)", "35A"]
+  "cells_in_the_key": ["Max Current (6S)", "35A"],
+  "cells_range_before_a_current": ["Max Current", "3-6S 45A"]
  },
  "range_lines": {
   "tolerance_plus_minus": ["Weight", "52+-2g"],
   "charge_range": ["Capacity", "2200mAh-2600mAh"],
   "box_on_a_diameter": "φ31*31.9*5mm",
-  "later_range": ["Weight", "29g (29-31g with cables)"]
+  "later_range": ["Weight", "29g (29-31g with cables)"],
+  "cells_range_before_a_weight": ["Weight", "2-6S 25g"]
  },
  "uart_ranges": ["UART1-UART6", "UART1~6"],
  "kilogram_weight_page": {"Weight": "1.35kg (1.50kg with cables)"},
  "motor_output_lines": {
   "split": ["Outputs", "9x PWM outputs (8 motor, 1 LED)"],
-  "two_totals": {"Motor Outputs": "8", "PWM Outputs": "9"}
+  "two_totals": {"Motor Outputs": "8", "PWM Outputs": "9"},
+  "connector_count": ["Motor Output Connectors", "4"]
  },
  "weight_precision_page": {"Motor Weight": "29.0 g (42 g with Wires/Bullets)"},
  "pound_first": ["Approx. Weight", "0.69lb / 315g"],
@@ -91,5 +102,16 @@
   "pieces_that_disagree": {"Weight per prop": "0.13oz", "Weight": "3.9g/pc (2 pcs)"},
   "without_cables_in_kilograms": {"Weight": "1.52kg", "Weight Excluding Cables": "1.45kg"}
  },
- "resistance_tolerances": ["140mΩ±10mΩ", "45mΩ ± 3mΩ"]
+ "resistance_tolerances": ["140mΩ±10mΩ", "45mΩ ± 3mΩ"],
+ "c_rating_lines": {
+  "ranges": ["25-50C", "25 to 50C", "75C (100-150C Burst)"],
+  "burst_beside": {"75C (150C Burst)": [75.0, 150.0], "45C (90C burst)": [45.0, 90.0]},
+  "beside_amps": "60/150A"
+ },
+ "pieces_after_a_dash": {
+  "weight": ["Weight", "32g - 4pcs"],
+  "charge": ["Capacity", "1300 mAh - 4 pcs"]
+ },
+ "tolerance_spellings": ["45*44*83+-1.5mm", "45*44*83+/-1.5mm", "52*45.5+-1mm", "3.6x3.6x0.8+-0.1cm"],
+ "kv_variant_title": "iFlight XING2 2207 1855KV FPV Motor"
 }

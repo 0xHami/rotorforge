@@ -376,6 +376,9 @@ def test_the_unify_vtx_page_yields_system_connector_mass_and_a_computed_band_and
 
 
 def test_the_triumph_antenna_page_yields_connector_printed_band_polarisation_and_the_upper_weight():
+    """The saved Triumph Pro (U.FL) page prints 'Weight: 2-3g', a range the engine's normaliser files no figure of: the adapter files
+    its upper figure, 3 g, and the engine's note that left the mass out goes with the raw line (review 5, P2: six saved Triumph Pro
+    records carried it beside the mass they file)."""
     rec = parse("antenna")
     assert rec.mpn == "TRIUMPH PRO (U.FL)" and not is_held(rec)
     assert rec.fields == {"mass_g": 3.0, "connector": "U.FL", "polarisation": "RHCP", "band_mhz": 5800.0, "gtin": "0741587433422"}
@@ -383,6 +386,7 @@ def test_the_triumph_antenna_page_yields_connector_printed_band_polarisation_and
     assert rec.unmapped["Dimensions"] == "PDF"  # a link's label, no figures: kept raw, never dropped
     assert any("band_mhz 5800 (printed: the product name 'TBS Triumph Pro (U.FL) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz')" in n for n in rec.notes)
     assert any(n.startswith("mass_g 3: the upper figure of the printed range 'Weight: 2-3g'") for n in rec.notes)
+    assert not any("mass_g left out" in n for n in rec.notes) and "mass_g left out" not in rec.to_component_dict()["notes"]
     assert rec.field_derivation == {} and gate(rec)[1]  # every field read off the page
 
 

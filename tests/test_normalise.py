@@ -17,6 +17,7 @@ from rotorforge_engine.catalog.ingest.cli import main as ingest_main
 from rotorforge_engine.catalog.ingest.fetch import ingest_capture, ingest_capture_variants
 from rotorforge_engine.catalog.ingest.normalise import (
     KV_VARIANT_CATEGORIES,
+    c_ratings,
     canonical_key,
     capacity_mah,
     cells_range,
@@ -31,10 +32,12 @@ from rotorforge_engine.catalog.ingest.normalise import (
     inches_span,
     key_unit,
     kv_figures,
+    kv_statements,
     kv_variants,
     largest_propeller,
     mount_pattern,
     normalise_record,
+    number,
     pack_count,
     pack_units,
     page_weights,
@@ -42,6 +45,7 @@ from rotorforge_engine.catalog.ingest.normalise import (
     printed_figures,
     printed_size,
     printed_span,
+    prints_range,
     prop_inches,
     prop_size,
     propeller_range,
@@ -971,6 +975,125 @@ def test_an_output_total_that_counts_an_led_names_no_motor_outputs():
     assert normalise_record({"Outputs": "12x Motor/Servo Outputs LED Strip Control Buzzer Output"}, "flight_controller")[0] == {"motor_outputs": 12}
     for key, value in (("Motor Output", "8.0mm female gold connectors"), ("Motor Output Connectors", "6.5mm Gold Female")):
         assert normalise_record({key: value}, "esc") == ({}, {key: value}), value
+    connectors = dict([FORMS["motor_output_lines"]["connector_count"]])  # synthetic: a connector key names no outputs, whatever it prints
+    assert canonical_key("Motor Output Connectors", "esc") is None and normalise_record(connectors, "esc") == ({}, connectors)
+
+
+def test_a_c_rating_files_the_figure_its_statement_names_never_one_picked_by_place():
+    """Review 5, P1: a C-rating line is read statement by statement (`c_ratings`): a bare figure takes the C its sibling prints
+    ('80/160C' is 80C and 160C), a figure its statement calls burst or peak is the burst, and the one figure no statement names is the
+    continuous rating ('75C (150C Burst)' is 75 beside a burst of 150). Two figures nothing on the line tells apart file no continuous
+    rating, never the second: EMAX's 850mAh 4S page prints 'Continuous Discharge Rate: 80/160C' (filed 160C as continuous) and titles
+    the pack '80-160C'. A range files none, a burst's beside a figure included ('25-50C', '25 to 50C', '75C (100-150C Burst)'), and a
+    bare figure beside one in amps is a current ('60/150A'); each
+    line stays raw with a note. The EMAX strings are the saved page's; the others are synthetic
+    (tests/fixtures/ingest/normaliser_forms.json); the saved CNHL and iFlight forms read as before."""
+    emax = {"Continuous Discharge Rate": "80/160C"}
+    assert c_ratings("80/160C") == ([(80.0, None), (160.0, None)], False) and normalise_record(emax, "battery") == ({}, emax)
+    assert derive_fields("battery", {}, emax, None, emax).left_out["c_rating_cont"] == (
+        "c_rating_cont left out: the page's line 'Continuous Discharge Rate: 80/160C' prints 80C and 160C and says of none which rating it is; "
+        "none is picked")
+    forms = FORMS["c_rating_lines"]
+    for value in ("80-160C", *forms["ranges"]):
+        line = {"Discharge Rate": value}
+        assert c_ratings(value)[1] and normalise_record(line, "battery") == ({}, line), value
+        assert derive_fields("battery", {}, line, None, line).left_out["c_rating_cont"] == (
+            f"c_rating_cont left out: the page's line 'Discharge Rate: {value}' prints a range, no one value"), value
+    for value, (cont, burst) in forms["burst_beside"].items():
+        assert normalise_record({"Discharge Rate": value}, "battery") == ({"c_rating_cont": cont, "c_rating_burst": burst}, {}), value
+    amps = {"Discharge Rate": forms["beside_amps"]}
+    assert c_ratings(forms["beside_amps"]) == ([], False) and normalise_record(amps, "battery") == ({}, amps)
+    for key, value, typed in (("Discharge Rate (Continuous/Burst)", "130C / 260C", {"c_rating_cont": 130.0, "c_rating_burst": 260.0}),
+                              ("Discharge Rate", "90C Continual / 180C Burst", {"c_rating_cont": 90.0, "c_rating_burst": 180.0}),
+                              ("Discharge rate", "150C", {"c_rating_cont": 150.0}), ("Discharge Rating", "60A - Burst 150A", {})):
+        assert normalise_record({key: value}, "battery")[0] == typed, value
+
+
+def test_a_title_names_a_packs_chemistry_only_on_a_record_that_is_a_pack():
+    """Review 5, P3: the title's chemistry is filed only where the record is a pack: it states a capacity or a cell count, or the title
+    names a charge. CNHL files ISDT's chargers as batteries and EMAX its straps and plugs; their titles name the pack the part is made
+    for ('ISDT P30 8S LiPo Smart Dual DC Charger ...', 'EMAX LiPo Battery Strap', '... Plugs For RC Lipo Battery'), each filed chemistry
+    lipo: no chemistry, a note why. A pack's title stands ('CNHL Racing Series 6200mAh 11.1V 3S 90C Lipo Battery ...'), and so does a
+    title beside a record that states its capacity (constructed: the charger's title on a record with a capacity). The titles are the
+    saved pages'."""
+    for title in ("ISDT P30 8S LiPo Smart Dual DC Charger – 1000W Per Channel, 1500W Max, 30A ×2",
+                  "2pcs EMAX LiPo Battery Strap with Buckle 250mm for RC FPV Racing Drone Fixed 12x250MM",
+                  "★ Amass XT90 Male-Female Bullet Connector Plugs For RC Lipo Battery 140300490"):
+        d = derive_fields("battery", {}, {}, title)
+        assert d.fields == {} and d.left_out["chemistry"] == (
+            f"chemistry left out: the title '{title}' names lipo, and neither the title nor the record states a pack (a capacity, a cell "
+            "count or a charge in mAh): the part may be made for such a pack, not be one"), title
+    pack = "CNHL Racing Series 6200mAh 11.1V 3S 90C Lipo Battery with 8.0mm Bullet Plug"
+    assert derive_fields("battery", {}, {}, pack).fields == {"chemistry": "lipo"} and derive_fields("battery", {}, {}, pack).left_out == {}
+    stated = derive_fields("battery", {"capacity_mah": 2200.0}, {}, "ISDT P30 8S LiPo Smart Dual DC Charger – 1000W Per Channel, 1500W Max, 30A ×2")
+    assert stated.fields == {"chemistry": "lipo"}
+
+
+def test_a_range_is_named_only_when_it_is_of_the_fields_quantity():
+    """A line whose first figure opens a range of another quantity names no range of its own (`prints_range`): 'Weight: 2-6S 25g' and
+    'Max Current: 3-6S 45A' print a range of cells, so neither reads (the first figure is no weight or current) and no note says the
+    line prints a range of weights or currents; a range of the field's own unit is one ('1g to 2.5g', '12A - 15A'). Synthetic forms
+    (tests/fixtures/ingest/normaliser_forms.json)."""
+    for (key, value), category, field in ((FORMS["range_lines"]["cells_range_before_a_weight"], "motor", "mass_g"),
+                                          (FORMS["current_lines"]["cells_range_before_a_current"], "motor", "max_current_a")):
+        line = {key: value}
+        assert normalise_record(line, category) == ({}, line) and field not in derive_fields(category, {}, line, None, line).left_out, value
+    assert prints_range("1g to 2.5g depending on configuration", {"": 1.0, "g": 1.0}) and not prints_range("2-6S 25g", {"": 1.0, "g": 1.0})
+
+
+def test_a_count_of_pieces_after_a_dash_is_no_end_of_a_range():
+    """A figure after a dash that counts pieces ('32g - 4pcs', '1300 mAh - 4 pcs') is no other end of a range of the quantity: the
+    weight is that of the pieces counted, so a propeller's one piece weighs 8 g (computed), and the charge is each pack's. Synthetic
+    forms (tests/fixtures/ingest/normaliser_forms.json)."""
+    weight, charge = FORMS["pieces_after_a_dash"]["weight"], FORMS["pieces_after_a_dash"]["charge"]
+    assert grams(weight[1]) == 32.0 and weight_pieces(*weight) == 4 and capacity_mah(charge[1]) == 1300.0
+    line = dict([weight])
+    d = derive_fields("propeller", {}, line, None, line)
+    assert d.fields == {"mass_g_each": 8.0} and d.notes["mass_g_each"] == "mass_g_each 8: 'Weight: 32g - 4pcs' divided by its 4 pieces"
+    assert normalise_record(dict([charge]), "battery")[0] == {"capacity_mah": 1300.0}
+
+
+def test_figures_set_apart_by_a_space_are_two_figures_and_a_kv_line_of_two_names_no_kv():
+    """Figures set apart by a space are two figures, never one ('KV16000 19000' read 1600019000 and '2300 2750' 23002750): a space
+    groups thousands only between a leading group of one to three digits and groups of three ('1 350' is 1350). A KV line that prints
+    two KV figures names no KV, marked or bare ('KV16000 19000', how Happymodel's SE0603 title names its two KVs; '2300 2750'; '1404
+    KV4600', a stator code beside the KV), and a run whose first figure is marked lists its variants ('KV16000 19000' is 16000KV and
+    19000KV); a figure in brackets, another unit or a tolerance is none ('KV4600 (1404)' is 4600, '920KV ±5%' is 920). Synthetic forms
+    (tests/fixtures/ingest/normaliser_forms.json)."""
+    kv = FORMS["kv_figures_apart"]
+    assert number("KV16000 19000") == 16000.0 and number("2300 2750") == 2300.0 and number("1 350") == 1350.0 and grams("1 350 g") == 1350.0
+    for value, statements in ((kv["bare_after_marked"], [16000.0, 19000.0]), (kv["two_bare"], [2300.0, 2750.0]), (kv["bare_before_marked"], [1404.0, 4600.0])):
+        assert kv_statements(value) == statements and normalise_record({"KV": value}, "motor") == ({}, {"KV": value}), value
+    assert split_kv_variants({"KV": kv["bare_after_marked"], "Weight": "1.7g"}).labels == ["16000KV", "19000KV"]
+    assert normalise_record({"KV": "KV4600 (1404)"}, "motor")[0] == {"kv": 4600.0} and normalise_record({"KV": "920KV ±5%"}, "motor")[0] == {"kv": 920.0}
+
+
+def test_a_tolerance_spelled_plus_minus_after_a_box_is_read_as_a_tolerance():
+    """A box followed by its tolerance is dimensions however the tolerance is spelled: '45*44*83+-1.5mm', '45*44*83+/-1.5mm' and
+    '52*45.5+-1mm' are no propeller size (they read 45 x 44 x 83 and 52 x 45.5), as '45*44*83±1.5mm' is none, and the box is the same box
+    in the unit printed after its tolerance (`dims_mm`: '3.6x3.6x0.8+-0.1cm' is 36 x 36 x 8 mm, as '3.6x3.6x0.8±0.1cm' is). Synthetic
+    forms (tests/fixtures/ingest/normaliser_forms.json)."""
+    spelled = FORMS["tolerance_spellings"]
+    assert [printed_size(v) for v in spelled] == [None, None, None, None] and printed_size("45*44*83±1.5mm") is None
+    boxes = [(45.0, 44.0, 83.0), (45.0, 44.0, 83.0), None, (36.0, 36.0, 8.0)]
+    assert [dims_mm(v) for v in spelled] == boxes == [dims_mm(v.replace("+-", "±").replace("+/-", "±")) for v in spelled]
+
+
+def test_a_propeller_bound_per_pack_a_line_in_mm_and_a_shaft_key_read_as_stated():
+    """A bound stated for one pack holds for the figures stated for the others: 'Up to 6" on 4S, 5" on 6S' is up to 6 in, no smallest
+    (it read 5 to 6). A figure under a key that prints mm is read in mm ('Recommended Prop (mm): 127' is 5 in; it read nothing and
+    left the group no range). A key that names a shaft, its thread or a propeller adapter is no propeller line: 'Prop Shaft (mm): 5'
+    beside 'Recommended Prop: 5-6 inch' stays raw and the range stands (it read the shaft as a 0.2 in propeller and wiped the range).
+    Synthetic forms (tests/fixtures/ingest/normaliser_forms.json)."""
+    lines = FORMS["propeller_lines"]
+    bound = dict([lines["bound_per_pack"]])
+    assert propeller_range(lines["bound_per_pack"][1]) == (None, 6.0) and normalise_record(bound, "motor") == ({"prop_max_in": 6.0}, {})
+    assert normalise_record(dict([lines["metric_key"]]), "motor") == ({"prop_min_in": 5.0, "prop_max_in": 5.0}, {})
+    shaft = lines["shaft_key_beside_a_range"]
+    assert canonical_key("Prop Shaft (mm)", "motor") is None and canonical_key("Propeller Adapter (Right-hand)", "motor") is None
+    assert normalise_record(shaft, "motor") == ({"prop_min_in": 5.0, "prop_max_in": 6.0}, {"Prop Shaft (mm)": "5"})
+    assert derive_fields("motor", {"prop_min_in": 5.0, "prop_max_in": 6.0}, {"Prop Shaft (mm)": "5"}, None, shaft).left_out == {}
+    assert propeller_range('Up to 8" ( 5" Maximum on 6S )') == (None, 8.0) and propeller_range('5"-6" (5" on 6S, 6" on 4S)') == (5.0, 6.0)
 
 
 def test_a_propeller_is_sourced_with_its_size_blades_and_pack_count_sourced():
@@ -1058,6 +1181,7 @@ def test_ingest_capture_variants_gives_one_motor_candidate_per_kv():
     assert all(parse_component(r.to_component_dict()).is_sourced({r.source.id: PublisherClass.MANUFACTURER}) for r in counted)
     one = ingest_capture(cap, html, "motor", "iFlight", "XING2 2207", "iFlight", PublisherClass.MANUFACTURER, Licence.UNKNOWN, XING_TITLE)
     assert "kv" not in one.fields and "cells_min" not in one.fields and one.unmapped["Input Volts"] == "24V / 16V" and any("2 KV variants" in n for n in one.notes)
+    assert not any("ingest_capture_variants" in n for n in one.notes)  # the one record cannot tell whether its adapter splits the page
     single = ingest_capture_variants(cap, b"<html><body><p>KV: 1700KV</p><p>Weight: 30g</p></body></html>", "motor", "iFlight", "XING2 2306", "iFlight", PublisherClass.MANUFACTURER)
     assert len(single) == 1 and single[0].mpn == "XING2 2306" and single[0].fields == {"kv": 1700.0, "mass_g": 30.0} and single[0].notes == []
     other = ingest_capture_variants(cap, html, "powertrain", "iFlight", "XING2 2207", "iFlight", PublisherClass.MANUFACTURER)

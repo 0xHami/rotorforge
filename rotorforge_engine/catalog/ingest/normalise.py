@@ -140,6 +140,9 @@ _NOT_THIS = {
     # (CubePilot, Lumenier) and 'UART-USB Converter for Upgrading Rover: x1' a converter
     "uarts": ("baud", "interface", "converter"),
     "max_prop_in": ("width", "shaft", "hole", "thread"),  # "Max Prop Width: 15mm" (Lumenier, TBS) is a blade's width, no propeller
+    # a motor's 'Prop Shaft (mm): 5', 'Prop adapter shaft: 1.5 mm', 'Prop Adapter Shaft Thread: M5' and KDE's 'Propeller Adapter
+    # (Right-hand): KDEXF-PA823-RH' name the shaft, its thread or the adapter a propeller sits on, never a propeller size
+    "prop_range": ("shaft", "adapter", "thread"),
     # a key that names the processor's supply or another thing of it is never the processor: SpeedyBee's 'MCU & Gyro Power: Independent
     # LDO' beside 'MCU: STM32F405', and an ArduPilot board's 'MCU PINS', a PX4 board's 'MCUboot', a TBS module's 'MCU header'
     "mcu": ("power", "ldo", "voltage", "supply", "pin", "header", "boot"),
@@ -189,7 +192,10 @@ def _shared_key(k: str, category: str | None) -> str | None:
     if category:
         for amb, by_cat in AMBIGUOUS.items():
             if (k == amb or k.startswith(amb)) and category in by_cat:  # "Peak Current(180s)" on a motor page
-                return by_cat[category]
+                part_field = by_cat[category]  # None: the key names no field on this part
+                if part_field is None or (k != amb and any(bad in k for bad in _NOT_THIS.get(part_field, ()))):
+                    return None
+                return part_field
     if k in _REVERSE:
         return _REVERSE[k] if _holds(k, _REVERSE[k], category) else None
     for syn, field in sorted(_REVERSE.items(), key=lambda kv: -len(kv[0])):  # longest synonym first
@@ -242,8 +248,9 @@ def prop_inches(s: str) -> list[float]:
 # a range of propeller diameters that ends in an inch mark ('5 - 5.1 inch', '13-17 inch', '5"-6"'): both ends, each figure whole
 _INCH_RANGE = re.compile(r'(?<![\d.])(\d+(?:\.\d+)?)\s*(?:' + _INCH_MARK + r'|-?inch(?:es)?\b|in\b)?\s*(?:-|–|~|to)\s*(\d+(?:\.\d+)?)\s*(?:'
                          + _INCH_MARK + r'|-?inch(?:es)?\b|in\b)', re.I)
-# after a figure: mm or cm, a tolerance before them included, make a 'DxP' form dimensions ('40*17mm', '45*44*83±1.5mm')
-_DIMENSIONED = r"(?!\s*(?:±\s*\d+(?:\.\d+)?\s*)?(?:mm|cm)\b)"
+_TOLERANCE = r"(?:±|\+\s*/?\s*-)"  # a tolerance's mark, however spelled: '±', '+/-', '+-'
+# after a figure: mm or cm, a tolerance before them included, make a 'DxP' form dimensions ('40*17mm', '45*44*83±1.5mm', '45*44*83+-1.5mm')
+_DIMENSIONED = r"(?!\s*(?:" + _TOLERANCE + r"\s*\d+(?:\.\d+)?\s*)?(?:mm|cm)\b)"
 # '21x6.3', '5.1x4.6x3', 'P12X4', '120x40': the diameter before the x; a metric thread ('M5x0.8') and dimensions ('45x45mm') are no propeller
 _DIAMETER_X = re.compile(r"(?<![\d.Mm])(\d+(?:\.\d+)?)\s*[xX×*]\s*\d+(?:\.\d+)?(?![\d.])" + _DIMENSIONED)
 _BARE_RANGE = re.compile(r"\s*(\d+(?:\.\d+)?)(?:\s*(?:-|–|~|to)\s*(\d+(?:\.\d+)?))?\s*")
@@ -276,30 +283,40 @@ _NO_SIZE = re.compile(r"(?<![\d.])\d+(?:\.\d+)?\s*(?:-\s*\d+\s*)?S(?![A-Za-z])|\
                       r"|\bM\d+(?:\.\d+)?(?:\s*[x×]\s*\d+(?:\.\d+)?)?|[\d\"”″’']\s*[xX×*]\s*\d+(?:\.\d+)?|\bset\s+of\s+\d+", re.I)
 _A_FIGURE = re.compile(r"\d+(?:\.\d+)?")
 _UPPER_BOUND = re.compile(r"\bup\s*to\b|\bmax(?:imum|\.)?\b|≤|<", re.I)  # 'Up to 8"', '5" Maximum on 6S'
+_ON_CELLS = re.compile(r"(?:\bon|@)\s*\d+\s*S\b", re.I)  # a figure stated for one pack: 'on 6S', '@4S'
 _CONDITION = re.compile(r"\bover\b|\babove\b|\bmore\s+than\b|>", re.I)  # 'over 7" requires good airflow' bounds no range
 
 
 def propeller_range(s: str, unit: str = "") -> tuple[float | None, float] | None:
     """(smallest, largest) propeller diameters in inches a motor's propeller line states (`propeller_sizes`): a figure the line marks
     as a bound sets the largest only ('Up to 8" ( 5" Maximum on 6S )', KDE's, -> (None, 8.0): the 5 in is a maximum on 6S, no smallest
-    propeller), one it states as a condition sets neither ('Up to 11"; over 7" requires good airflow' -> (None, 11.0)). A line that
-    prints a figure it does not read, other than one it reads, reads nothing: T-Motor's '14-15 / 20-22"' (no mark on 14-15) and 'P15
-    17"/T16*8"' (the P15 unread); a model's figure that repeats a size it reads is no other size ('4" - HQ Durable Prop T4' -> 4 in)."""
+    propeller), one it states as a condition sets neither ('Up to 11"; over 7" requires good airflow' -> (None, 11.0)), and a bound
+    stated for one pack holds for the figures the line states for the others ('Up to 6" on 4S, 5" on 6S' -> (None, 6.0)). A figure
+    or a range alone under a key that prints a length unit is read in that unit ('127' under 'Recommended Prop (mm)' -> (5.0, 5.0)).
+    A line that prints a figure it does not read, other than one it reads, reads nothing: T-Motor's '14-15 / 20-22"' (no mark on
+    14-15) and 'P15 17"/T16*8"' (the P15 unread); a model's figure that repeats a size it reads is no other size ('4" - HQ Durable Prop
+    T4' -> 4 in)."""
     sizes = propeller_sizes(s, unit)
     if not sizes:
         return None
     spans = [m.span() for rx in (_INCH, _INCH_RANGE, _DXP_FORM, _NO_SIZE) for m in rx.finditer(s)]
+    if unit in _LENGTH_UNITS and _BARE_RANGE.fullmatch(s):
+        spans.append((0, len(s)))  # the figures `propeller_sizes` read in the key's unit
     unread = {float(m.group()) for m in _A_FIGURE.finditer(s) if not any(a <= m.start() and m.end() <= b for a, b in spans)}
     if unread - set(sizes):
         return None
     lows: list[float] = []
     highs: list[float] = []
+    bound_per_pack = False  # a clause bounds its figure for one pack ('Up to 6" on 4S'): a figure for another pack is a bound too
     for clause in re.split(r"[;,()（）]", s):  # a bound or a condition holds for the clause it is printed in
         found = propeller_sizes(clause, unit)
         if not found or _CONDITION.search(clause):
             continue
         highs += found
-        if not _UPPER_BOUND.search(clause):
+        on_cells = bool(_ON_CELLS.search(clause))
+        if _UPPER_BOUND.search(clause):
+            bound_per_pack = bound_per_pack or on_cells
+        elif not (bound_per_pack and on_cells):
             lows += found
     return (min(lows) if lows else None, max(highs)) if highs else None
 
@@ -341,9 +358,10 @@ def _figure(text: str) -> float:
 
 
 def number(s: str) -> float | None:
-    """The first figure in `s`, spaces removed first ('1 350' reads 1350) once each comma followed by a space is set apart as a
-    list separator ('540, 555 and other' reads 540); None when there is none."""
-    m = re.search(_NUM, _LIST_COMMA.sub(";", s).replace("\u2009", "").replace(" ", ""))
+    """The first figure in `s`, a figure grouped by thousands read whole ('1 350' reads 1350, `_join_thousands`), once each comma
+    followed by a space is set apart as a list separator ('540, 555 and other' reads 540); None when there is none. Figures set apart
+    by a space are two figures ('2300 2750' reads 2300), never one."""
+    m = re.search(_NUM, _join_thousands(_LIST_COMMA.sub(";", s)))
     if not m:
         return None
     return _figure(m.group(1))
@@ -563,7 +581,7 @@ _SIDE_END = r"\s*(?:mm|cm)?\s*(?:\([^()]{0,40}\)\s*)?(?:mm|cm)?"
 _SIDE_NEXT = r"\s*[x×*]\s*(?:[LWHD]\s*)?"
 _DIMS = re.compile(r"(?<![\d.φΦøØ])(?:(?<![A-Za-z])[LWHD]\s*)?(\d+(?:\.\d+)?)" + _SIDE_END + _SIDE_NEXT + r"(\d+(?:\.\d+)?)" + _SIDE_END
                    + _SIDE_NEXT + r"(\d+(?:\.\d+)?)(?![\d.]|\s*[x×*]\s*\d)(?:\s*\([^()]{0,40}\))?"
-                   r"(?:\s*±\s*\d+(?:\.\d+)?)?\s*(mm|cm|in(?:ch(?:es)?)?\b|\"|”|″)?", re.I)
+                   r"(?:\s*" + _TOLERANCE + r"\s*\d+(?:\.\d+)?)?\s*(mm|cm|in(?:ch(?:es)?)?\b|\"|”|″)?", re.I)
 
 
 def dims_mm(s: str) -> tuple[float, float, float] | None:
@@ -766,7 +784,14 @@ _FIGURE = rf"(?:{_GROUPED.removeprefix('-?')}|\d+(?:[.,]\d+)?)"
 _NO_UNIT = r"(?:with|without|incl|including|included|excl|excluding|approx|approximately|and|or|when|plus|not)\b"
 _FIGURE_UNIT = re.compile(rf"(?<!\d)(?<!\d[.,])(?>({_FIGURE}))\s*(?!{_NO_UNIT})([^\W\d_]*)", re.I)
 _TIMES = re.compile(r"\s*[x×*]\s*\d", re.I)  # after a figure: it counts what follows ('4×60A', '2 * 15g', '4x 60A')
-_DIGIT_GAP = re.compile(r"(?<=\d)[  ](?=\d)")  # '1 350', as `number` reads it
+# figures grouped by thousands with spaces ('1 350', '12 000', '1 000 000'): a leading group of one to three digits, then groups of
+# three; figures set apart by a space are two figures ('KV16000 19000', '2300 2750'), never one
+_THOUSANDS = re.compile(r"(?<![\d.,])\d{1,3}(?:[ \u00a0\u2009]\d{3})+(?!\d)")
+
+
+def _join_thousands(s: str) -> str:
+    """`s` with the spaces inside each figure grouped by thousands taken out ('1 350g' -> '1350g'); every other space stays."""
+    return _THOUSANDS.sub(lambda m: re.sub(r"[ \u00a0\u2009]", "", m.group()), s)
 _GRAMS_PER = {"": 1.0, "kilogram": 1000.0, "kilograms": 1000.0, "kg": 1000.0, "gram": 1.0, "grams": 1.0, "gr": 1.0, "g": 1.0,
               "pound": 453.592, "pounds": 453.592, "lb": 453.592, "lbs": 453.592, "ounce": 28.3495, "ounces": 28.3495, "oz": 28.3495}
 # each weight unit's name in a mass's note ('' is a bare figure in grams, the field's own unit)
@@ -797,7 +822,6 @@ def key_unit(key: str) -> str:
     return m.group(1).lower() if m else ""
 
 
-_TOLERANCE = r"(?:±|\+\s*/?\s*-)"  # a tolerance's mark: '±', '+/-', '+-'
 _TOLERANCE_BEFORE = re.compile(_TOLERANCE + r"\s*$")  # before a figure: the figure is a tolerance ('52±2g', '120 g ± 1 g')
 # after a figure: its tolerance and the unit printed after the tolerance, which is the figure's ('242±5g')
 _TOLERANCE_UNIT = re.compile(r"\s*" + _TOLERANCE + r"\s*\d+(?:[.,]\d+)?\s*([^\W\d_]+)")
@@ -833,12 +857,15 @@ def _statement_matches(t: str, units: dict[str, float], unit: str = "", why: lis
             printed = tolerance.group(1).lower()  # '242±5g': the unit printed after the tolerance is the figure's
         if _TOLERANCE_BEFORE.search(t, 0, m.start()):
             continue  # the tolerance itself
-        far = _RANGE_AFTER.match(t, m.end(1)) or (_RANGE_AFTER.match(t, m.end()) if printed else None)
+        after_unit = _RANGE_AFTER.match(t, m.end()) if printed else None
+        if after_unit and after_unit.group(1) and after_unit.group(1).lower() not in units:
+            after_unit = None  # '32g - 4pcs', '1300 mAh - 4 pcs': the figure after the dash counts pieces, no other end of the range
+        far = _RANGE_AFTER.match(t, m.end(1)) or after_unit
         if not out:
             u = unit if not printed and unit in units else printed
             if u not in units or _TIMES.match(t, m.end(1)) or far:
-                if far and (u in units or far.group(1).lower() in units) and why is not None:
-                    why.append("range")
+                if far and (far.group(1).lower() in units if far.group(1) else u in units) and why is not None:
+                    why.append("range")  # a range of the quantity: its other end's unit, else the first figure's, is one of its units
                 return []  # another unit, a count times a figure, or a range ('12A - 15A', '1g to 2.5g'): no one value
         elif far and ((printed and printed in units) or (far.group(1) and far.group(1).lower() in units)):
             if why is not None:
@@ -868,14 +895,14 @@ def _statements(s: str, units: dict[str, float], unit: str = "") -> list[Stateme
     242±5g', two weights). A tolerance ('52±2g', '52+-2g') and a bare later figure state nothing of their own. A value that prints the
     quantity as a range ('12A - 15A', '1g to 2.5g depending on configuration', 'Approx. 23.5–24g', '3g, 42-44 g') or offers figures as
     alternatives ('0.8mm or 1mm') states none: no figure is picked."""
-    return [x[:3] for x in _statement_matches(_DIGIT_GAP.sub("", s), units, unit)]
+    return [x[:3] for x in _statement_matches(_join_thousands(s), units, unit)]
 
 
 def prints_range(s: str, units: dict[str, float], unit: str = "") -> bool:
     """Whether a value prints its quantity as a range, so it states no one value ('1g to 2.5g depending on configuration', '12A -
     15A')."""
     why: list[str] = []
-    _statement_matches(_DIGIT_GAP.sub("", s), units, unit, why)
+    _statement_matches(_join_thousands(s), units, unit, why)
     return bool(why)
 
 
@@ -948,7 +975,7 @@ def current_a(value: str, field: str, unit: str = "", window: float | None = Non
     per-channel statement stands beside a total ('55A (per channel) / 220A (4-in-1)' is 55 A, `ESC.cont_current_a` being each
     channel's). The statements left must agree (`one_quantity`): two that disagree, two variants' ('140A version: 140A 80A version:
     80A') or a range ('12A - 15A') state none."""
-    t = _DIGIT_GAP.sub("", value)
+    t = _join_thousands(value)
     st = _statement_matches(t, _AMPS, unit)
     if not st:
         return None
@@ -1016,7 +1043,7 @@ def _mass_groups(s: str, unit: str = "", key_with: bool = False) -> list[MassGro
     those words say weighs the part with its cables, wires, leads or connectors is 'with' ('175 g with Wires/Bullets'; every group under
     a key that says so, 'Weight (Incl. Cable)'), without them 'without' ('72 g without silicone wire', '(W/O Silicone Wire)'), with its
     packing 'packed' ('41g(G.W)')."""
-    t = _DIGIT_GAP.sub("", s)
+    t = _join_thousands(s)
     runs: list[list] = []  # [statements, start, end, printed in grams, statements as printed]
     for x in _statement_matches(t, _GRAMS_PER, unit):
         grams_first = _WEIGHT_UNIT_NAMES.get(x.unit) == "g"  # '0.69lb / 315g' files 315, as printed
@@ -1150,7 +1177,7 @@ def _piece_matches(key: str, value: str) -> list[_Match] | None:
     """One piece's weight as a line states it, as `_statement_matches` reads it: the masses the value states under a key that weighs one
     piece ('Weight per prop: 3.8g'), else the mass the value's per-piece words follow ('4.5g/pc (2 pcs)'). None when the line states no
     piece's weight, or states it in a unit that is no mass."""
-    t = _DIGIT_GAP.sub("", value)
+    t = _join_thousands(value)
     if _PER_PIECE.search(key):
         return _statement_matches(t, _GRAMS_PER, key_unit(key))
     m = _MASS_PER_PIECE.search(t)
@@ -1329,9 +1356,13 @@ _VARIANT_UNITS = {"rm_ohm": {"mω", "ω", "mohm", "ohm", "ohms"}, "io_a": set(_A
                   "max_power_w": set(_WATTS) - {""}, "cells": {"v", "s"}, "mass_g": set(_GRAMS_PER) - {""}}  # each reader reads
 # one KV figure as a list part prints it, its unit after it or before it ('1855KV', '1855', 'KV5500', Happymodel's)
 _KV_FIGURE = re.compile(r"^\s*(?:(\d+(?:\.\d+)?)\s*(?:kv|rpmv)?|kv\s*(\d+(?:\.\d+)?))\s*$", re.I)
-# a run of KV figures each marked with its unit and set apart by spaces alone ('KV23000 KV26000 KV28000', '6000KV 7000KV 8000KV')
-_KV_ITEM = re.compile(r"kv\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*kv", re.I)
-_KV_RUN = re.compile(r"^\s*(?:kv\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*kv)(?:\s+(?:kv\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*kv))+\s*$", re.I)
+# a run of KV figures set apart by spaces alone, the first marked with its unit and the others marked or bare ('KV23000 KV26000
+# KV28000', '6000KV 7000KV 8000KV', 'KV16000 19000', the figures of Happymodel's SE0603)
+_KV_MARKED = r"kv\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*kv"
+_KV_ITEM = re.compile(_KV_MARKED + r"|\d+(?:\.\d+)?", re.I)
+_KV_RUN = re.compile(rf"^\s*(?:{_KV_MARKED})(?:\s+(?:{_KV_MARKED}|\d+(?:\.\d+)?(?![\d.])))+\s*$", re.I)
+# a figure a KV value prints and the word after it ('16000' and '', '2300KV' and 'KV', '6S' and 'S', '10%' and '%')
+_KV_VALUE_FIGURE = re.compile(r"(?<![\d.,])(\d+(?:[.,]\d+)*)\s*([^\W\d_]*|%)")
 _KV_TAG = re.compile(r"\(([^()]*\d\s*kv[^()]*)\)", re.I)
 _KV_IN_TAG = re.compile(r"(\d+(?:\.\d+)?)\s*kv", re.I)
 # a KV figure with its unit, after it or before it: '5000KV', '2,050 RPM/V', 'KV5500' (Happymodel's 'KV5500 or KV6200')
@@ -1355,6 +1386,23 @@ def kv_figures(text: str) -> set[str]:
     """The KV variants a text names by figure and unit ('Battery cells - 5000KV' -> {'5000KV'}, '900KV or 1050KV' -> {'900KV',
     '1050KV'}, '105RPM/V' -> {'105KV'}, '2,050 RPM/V' -> {'2050KV'}), as labels (`_kv_label`)."""
     return {_kv_label(_plain(a or b)) for a, b in _KV_NAMED.findall(text)}
+
+
+def kv_statements(value: str) -> list[float]:
+    """The figures a KV value prints in KV outside brackets, marked with the unit before or after them ('2300KV', 'KV5500', '2,050
+    RPM/V') or bare ('16000'), each once in order: 'KV16000 19000', 'KV5500 or KV6200' and '1404 KV4600' print two, 'KV4600 (1404)'
+    one; a figure in another unit ('6S', '16.8V'), a tolerance ('±5%') or a bare figure a word follows ('2750 at 16.8V' prints none)
+    is none."""
+    t = _join_thousands(re.sub(r"\([^()]*\)", " ", value))
+    out: list[float] = []
+    for m in _KV_VALUE_FIGURE.finditer(t):
+        marked_before = bool(re.search(r"kv\s*$", t[:m.start()], re.I))
+        if _TOLERANCE_BEFORE.search(t, 0, m.start()) or not (marked_before or m.group(2).lower() in ("", "kv", "rpm")):
+            continue
+        x = _figure(m.group(1))
+        if x not in out:
+            out.append(x)
+    return out
 
 
 def _kv_figure(text: str) -> str | None:
@@ -1554,39 +1602,82 @@ _OUT_SHAFT = re.compile(r"\bOUT\s*[:：]?\s*(\d+(?:[.,]\d+)?)", re.I)  # the out
 _OR_FIGURES = re.compile(r"\d\s*[^\W\d_]*\s*\bor\b\s*[^\W\d_]*\s*\d", re.I)  # '0.8mm or 1mm': two values offered, no one value
 _C_RATE = {"": 1.0, "c": 1.0}  # a C rating is printed bare or with its C; a figure in amps ('35A') is a current, no C rating
 _IN_UNITS = {"max_current_a": _AMPS, "io_a": _AMPS, "cont_current_a": _AMPS, "burst_current_a": _AMPS, "max_power_w": _WATTS, "c_rating_burst": _C_RATE}
-_RANGE_UNITS = {**_IN_UNITS, "capacity_mah": _MAH_PER, "rm_ohm": _OHMS}  # the fields a range note names (`_derive_line_notes`)
-_C_FIGURE = re.compile(r"(\d+(?:\.\d+)?)\s*C\b", re.I)
+# the fields a range note names (`_derive_line_notes`)
+_RANGE_UNITS = {**_IN_UNITS, "capacity_mah": _MAH_PER, "rm_ohm": _OHMS, "c_rating_cont": _C_RATE}
+_C_ONLY = {"c": 1.0}  # a C figure printed with its C
+_C_PART = re.compile(r"[/,;(（]")  # where one statement of a C rating ends: '80/160C', '75C (150C Burst)', '75C Continual / 150C Burst'
+_C_ORDERED_KEY = re.compile(r"\bcont\w*\.?\s*/\s*(?:burst|peak|max)\b", re.I)  # a key that orders its figures: '(Continuous/Burst)'
+_BARE_FIGURE = re.compile(r"\s*(\d+(?:\.\d+)?)\s*[)）]?\s*")
+
+
+def c_ratings(value: str) -> tuple[list[tuple[float, str | None]], bool]:
+    """(figures, ranged): each C rating a C-rating value prints, statement by statement (the value split at '/', ',', ';' and '('),
+    with the kind its own statement names: 'burst' ('150C Burst', a peak), 'cont' ('75C Continual', 'continuous'), else None. A bare
+    figure takes the unit its sibling prints: '80/160C' is 80C and 160C, and beside a figure in amps ('60/150A') it is a current, no C
+    rating; a value that prints no unit at all is in C ('120'). `ranged` when a statement prints a C rating as a range ('25-50C',
+    '80-160C', '25 to 50C')."""
+    parts = _C_PART.split(_join_thousands(value))
+    printed = []  # each statement's first figure's printed unit; None for a statement with no figure
+    for part in parts:
+        m = _FIGURE_UNIT.search(part)
+        printed.append(m.group(2).lower() if m else None)
+    out: list[tuple[float, str | None]] = []
+    ranged = False
+    for i, part in enumerate(parts):
+        if printed[i] is None:
+            continue
+        why: list[str] = []
+        st = _statement_matches(part, _C_ONLY, "", why)
+        if why:
+            ranged = True
+            continue
+        bare = _BARE_FIGURE.fullmatch(part) if not st else None
+        if bare:
+            sibling = next((u for u in printed[i + 1:] + printed[:i][::-1] if u), "c")
+            if sibling == "c":
+                out.append((_figure(bare.group(1)), None))
+            continue
+        kind = "burst" if _PEAK.search(part) else "cont" if _CONTINUOUS.search(part) else None
+        out += [(x.value, kind) for x in st]
+    return out, ranged
 
 
 def _read_c_rating(key: str, value: str, fields: dict) -> bool:
-    """Continuous C from the first C figure; burst from a figure the page calls burst or peak ('75C Continual / 150C Burst'), or the
-    second figure when the key orders them ('Discharge Rate (Continuous/Burst): 130C / 260C'). A value with no C figure is read only
-    as a bare figure ('120'): a current is no C rating ('Discharge Rating: 60A - Burst 150A' on Lumenier's 6S4P pack, 'Continuous
-    Discharge Rating (max): 35A' on an iFlight pack) and stays raw."""
-    parts = [p for p in re.split(r"[/,;]", value) if _C_FIGURE.search(p)]
-    if not parts:
-        n = one_quantity(value, _C_RATE)
-        if n is None:
-            return False
-        fields["c_rating_cont"] = n
-        return True
-    cont = burst = None
-    for p in parts:
-        m = _C_FIGURE.search(p)
-        x = float(m.group(1)) if m else None
-        if re.search(r"burst|peak", p, re.I):
-            burst = burst if burst is not None else x
-        elif cont is None:
-            cont = x
-    if burst is None and len(parts) == 2 and re.search(r"burst|peak", key, re.I):
-        m2 = _C_FIGURE.search(parts[1])
-        burst = float(m2.group(1)) if m2 else None
-    if cont is None:
+    """The continuous C rating, and a burst beside it, a C-rating line states (`c_ratings`): a figure its statement calls continuous
+    or the one figure no statement names ('150C'; '75C (150C Burst)' is 75 beside a burst of 150), a burst its statement calls burst
+    or peak ('75C Continual / 150C Burst'), and the two figures in the order a key names them ('Discharge Rate (Continuous/Burst):
+    130C / 260C'). None is filed from two figures nothing on the line tells apart ('Continuous Discharge Rate: 80/160C', EMAX's 850mAh
+    4S pack), from a range ('25-50C', '80-160C'), from two continuous or burst figures that disagree, or from a current ('Discharge
+    Rating: 60A - Burst 150A' on Lumenier's 6S4P pack, 'Continuous Discharge Rating (max): 35A' on an iFlight pack): the line stays
+    raw with a note."""
+    figs, ranged = c_ratings(value)
+    if ranged:
         return False
-    fields["c_rating_cont"] = cont
-    if burst is not None:
-        fields.setdefault("c_rating_burst", burst)
+    cont = [x for x, k in figs if k == "cont"]
+    burst = [x for x, k in figs if k == "burst"]
+    plain = [x for x, k in figs if k is None]
+    if len(plain) == 2 and not cont and not burst and _C_ORDERED_KEY.search(key):
+        cont, burst, plain = plain[:1], plain[1:], []
+    if len(plain) == 1 and not cont:
+        cont, plain = plain, []
+    if plain or len(set(cont)) != 1 or len(set(burst)) > 1:
+        return False
+    fields["c_rating_cont"] = cont[0]
+    if burst:
+        fields.setdefault("c_rating_burst", burst[0])
     return True
+
+
+def _c_rating_note(f: str | None, key: str, value: str) -> str | None:
+    """Why a C-rating line files no continuous rating when it prints two figures nothing on it tells apart (`_read_c_rating`)."""
+    if f != "c_rating_cont":
+        return None
+    figs, ranged = c_ratings(value)
+    plain = [x for x, k in figs if k is None]
+    if ranged or len(plain) < 2 or _C_ORDERED_KEY.search(key):
+        return None
+    return (f"c_rating_cont left out: the page's line '{key}: {value}' prints {' and '.join(f'{x:g}C' for x in plain)} and says of "
+            "none which rating it is; none is picked")
 
 
 def _read_field(f: str, key: str, v: str, category: str | None, fields: dict) -> bool | None:
@@ -1600,8 +1691,8 @@ def _read_field(f: str, key: str, v: str, category: str | None, fields: dict) ->
         fields[f] = mm
         return True
     if f in _NUMERIC:
-        if f == "kv" and (len(kv_figures(v)) > 1 or len(_kv_list(v)[0]) > 1):
-            return False  # 'KV: 900KV or 1050KV' names several KVs and no one KV: it stays raw (`split_kv_variants` tells a motor page's apart)
+        if f == "kv" and (len(kv_figures(v)) > 1 or len(_kv_list(v)[0]) > 1 or len(kv_statements(v)) > 1):
+            return False  # 'KV: 900KV or 1050KV', 'KV16000 19000' name several KVs and no one KV: raw (`split_kv_variants` tells a motor page's apart)
         if f == "shaft_mm" and _OR_FIGURES.search(v):
             return False  # 'Shaft Diameter: 0.8mm or 1mm' offers two shafts and states no one: it stays raw
         out_shaft = _OUT_SHAFT.search(v) if f == "shaft_mm" else None
@@ -2031,6 +2122,9 @@ def _derive_line_notes(out: Derived, category: str, fields: dict, typed_from: Ma
         outputs = _outputs_note(f, k, v)
         if outputs and "motor_outputs" not in fields:
             out.left_out.setdefault("motor_outputs", outputs)
+        c_note = _c_rating_note(f, k, v)
+        if c_note and "c_rating_cont" not in fields and "c_rating_cont" not in out.fields:
+            out.left_out.setdefault("c_rating_cont", c_note)
         units = _RANGE_UNITS.get(f) if f else None
         if f and units is not None and f not in fields and f not in out.fields and prints_range(v, units, key_unit(k)):
             out.left_out.setdefault(f, f"{f} left out: the page's line '{k}: {v}' prints a range, no one value")
@@ -2064,11 +2158,25 @@ def kv_name_conflict(kv: float | None, name: str | None) -> str | None:
             "figures describe is not told")
 
 
+# a charge a title names, which makes it a pack's title: 'CNHL Racing Series 6200mAh 11.1V 3S 90C Lipo Battery', '1.3Ah'
+_TITLE_CHARGE = re.compile(r"(?<![\d.])\d+(?:[.,]\d+)?\s*m?Ah\b", re.I)
+
+
 def _derive_battery(out: Derived, fields: dict, name: str | None) -> None:
-    if "chemistry" not in fields and name:
-        chem = chemistry_from_text(name)
-        if chem:
-            out.add({"chemistry": chem}, Derivation.STATED, f"chemistry {chem} as named in the manufacturer's title '{name}'")
+    """A battery's chemistry as named in its title (stated), only where the record is a pack: it states a capacity or a cell count,
+    or the title names a charge ('6200mAh'). A title that names a chemistry beside no pack names the pack a part is made for, not the
+    part's own (ISDT's 'P30 8S LiPo Smart Dual DC Charger', EMAX's 'LiPo Battery Strap', a plug 'For RC Lipo Battery'): no
+    chemistry, and a note says why."""
+    if "chemistry" in fields or not name:
+        return
+    chem = chemistry_from_text(name)
+    if not chem:
+        return
+    if "capacity_mah" in fields or "cells" in fields or _TITLE_CHARGE.search(name):
+        out.add({"chemistry": chem}, Derivation.STATED, f"chemistry {chem} as named in the manufacturer's title '{name}'")
+    else:
+        out.left_out["chemistry"] = (f"chemistry left out: the title '{name}' names {chem}, and neither the title nor the record states a "
+                                     "pack (a capacity, a cell count or a charge in mAh): the part may be made for such a pack, not be one")
 
 
 # the count an ESC's current line prints beside its per-channel figure, after it ('60A * 4' on SpeedyBee's boards, '100A x4 ch' on
@@ -2204,7 +2312,7 @@ def derive_fields(category: str, fields: dict, unmapped: dict[str, str], name: s
     (computed), never from a blade's weight (`component_weight`); its pack count from the title ('(2CW+2CCW)' is 4, the counts added:
     computed; '(2CCW)', '1CW or 1CCW' and '4PCS' are stated), unless a raw line gives a figure for one blade ('Weight(Single Blade):
     27.5g' beside T-Motor's 'FA15.2*5 Prop-2PCS/PAIR'): then the title's pieces may be blades and no pack count is read. A battery: its
-    chemistry as named in the title (stated). An ESC: its channel count as its current lines print it beside the per-channel figure
+    chemistry as named in the title (stated), only where the record is a pack (`_derive_battery`). An ESC: its channel count as its current lines print it beside the per-channel figure
     ('Continuous Current: 60A * 4', stated; `_derive_esc_channels`), else as its name states it ('4-in-1' is 4, 'Single ESC' 1). A frame: its
     arm count as its lines print it ('4x Arms'), else as its name states it (quad 4, hexa 6; `_derive_frame_arms`). Any part: a note on its weight lines (`_derive_mass_notes`): the line its mass was read
     from and the lines that stay raw beside it ('Weight Excluding Cables: 97g' beside 'Weight Including Cables: 128g'), or why no mass

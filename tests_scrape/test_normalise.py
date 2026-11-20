@@ -24,7 +24,7 @@ from rotorforge_engine.catalog.ingest.fetch import ingest_capture_variants, is_h
 from rotorforge_engine.catalog.ingest.html_tables import spec_pairs
 from rotorforge_engine.catalog.ingest.kde_pdf import CELLS, VOLT, parse_kde_performance
 from rotorforge_engine.catalog.ingest.mqtb_html import motor_identity
-from rotorforge_engine.catalog.ingest.normalise import normalise_record
+from rotorforge_engine.catalog.ingest.normalise import kv_name_conflict, normalise_record
 from rotorforge_engine.catalog.validate import validate_all
 from rotorforge_engine.schema import Derivation, PublisherClass, parse_component
 from rotorforge_engine.schema.components import REQUIRED_FIELDS
@@ -97,6 +97,7 @@ SB_F405_STACK_NAME = "SpeedyBee F405 V5 OX32 55A 30x30 Model Aircraft FC&ESC Sta
 TM_MN4112 = "https://store.tmotor.com/product/mn4112-motor-navigator-type.html"
 TM_MN4112_NAME = "MN4112 UAV / Drone Motor for Multirotor & Fixed Wing"  # the page's <title>
 TM_U8LITE_L = "https://store.tmotor.com/product/u8lite-l-kv110-u-efficiency.html"
+TM_U7 = "https://store.tmotor.com/product/tmotor-u7-v2-motor-u-power.html"
 
 
 def capture(url: str) -> RawCapture:
@@ -603,3 +604,26 @@ def test_a_name_that_names_another_kv_than_the_page_holds_the_record_on_the_save
         "describe is not told")
     agreed = TMOTOR.parse_specs(capture(TM_U8LITE_L), page, "motor", "U8LITE L KV95", None)  # constructed: a name that names the page's KV
     assert not is_held(agreed)
+
+
+def test_a_name_that_names_several_kvs_holds_no_record_on_the_saved_u7_page():
+    """Review 5, P4: the saved T-Motor U7 page's title names two KVs, 'U7  High-Thrust Industrial UAV / Drone Motor | KV280-KV490', and
+    its table prints 'KV: 280'. A name that names several KVs names no one motor to set against the page's, so the record files KV 280
+    and is not held (`kv_name_conflict`; the U8 Lite L name names one KV and holds its record)."""
+    page = fixture_bytes("store.tmotor.com", "product_tmotor-u7-v2-motor-u-power_excerpt.html")
+    named = TMOTOR.name_from_page(page.decode("utf-8"), TM_U7)
+    assert (named["mpn"], named["title"]) == ("U7 High-Thrust Industrial UAV / Drone Motor | KV280", "U7 High-Thrust Industrial UAV / Drone Motor | KV280-KV490")
+    rec = TMOTOR.parse_specs(capture(TM_U7), page, "motor", named["mpn"], named["title"])
+    assert rec.fields["kv"] == 280.0 and is_held(rec) is None
+    assert kv_name_conflict(280.0, named["title"]) is None and kv_name_conflict(280.0, "U7   Power Type UAV Motor KV490") is not None  # its heading names one
+
+
+def test_a_kv_variant_is_checked_by_its_own_name_never_the_title_it_was_cut_from():
+    """Review 5 (latent): on the saved XING2 2207 page under a title that names one of its two KVs ('iFlight XING2 2207 1855KV FPV
+    Motor', synthetic: the page's own title names none), the 2755KV variant was held as naming another motor, its name check read the
+    page's title. Each variant is checked by its own name, which names its own KV, and neither is held."""
+    page = fixture_bytes("shop.iflight.com", "product_xing2-2207_excerpt.html")
+    title = FORMS["kv_variant_title"]
+    recs = IFLIGHT.parse_many(capture(XING), page, "motor", "XING2 2207", title)
+    assert [(r.mpn, r.fields["kv"]) for r in recs] == [("XING2 2207 1855KV", 1855.0), ("XING2 2207 2755KV", 2755.0)]
+    assert [r.name for r in recs] == [f"{title} 1855KV", f"{title} 2755KV"] and [is_held(r) for r in recs] == [None, None]

@@ -436,6 +436,7 @@ def test_a_weight_the_card_prints_as_a_span_is_filed_at_its_upper_end_and_leaves
                           "power_w": 2.0, "mass_g": 92.0} and is_held(rec) is None
     assert set(rec.unmapped) == {"Protection Level", "Frame Rate"}
     assert rec.notes[-1] == "mass_g 92 from 'Weight: 90 ~ 92 g' (the upper end of the printed span)"
+    assert "mass_g left out" not in rec.to_component_dict()["notes"]
 
 
 def test_what_a_card_does_not_print_stays_absent():
