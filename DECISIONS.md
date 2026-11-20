@@ -119,8 +119,8 @@ The rules the system is built to. Decided with the owner; change a decision here
   sampling error of the top score (`score_tie_z` standard errors of the difference, 1.96 for a two-sided
   95 % interval, each pass fraction's variance at least that of one sample in n) are a near tie, ranked
   by the margins of the checks both carry that measure what the aircraft can do (thrust-to-weight, climb,
-  cruise authority, endurance and range, motor thermal, ESC headroom; never the pack's share of the
-  mass, which dead mass raises), the smallest first and the larger leading, then the lighter take-off
+  cruise authority, endurance and range, motor thermal, throttle headroom at hover; never the pack's
+  share of the mass, which dead mass raises, nor a compatibility proof's rating margin), the smallest first and the larger leading, then the lighter take-off
   mass, then the lower aircraft cost. The result names the tie: the build's warning lists the candidates
   and scores, and each tied alternative's why-not names the deciding check with both figures.
 
