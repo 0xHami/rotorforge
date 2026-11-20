@@ -149,6 +149,8 @@ Promote holds a part whose brand is not its maker (`maker_reasons`): a brand tha
 (ArduPilot, PX4) names the documentation, not the board's maker; a name that names another manufacturer of the register as a
 whole word, not after 'for', 'fits' or 'compatible with', is that maker's part on another maker's page (CNHL's Hobbywing ESCs,
 EMAX's and iFlight's Gemfan and HQProp propellers), which is no source for it.
+An ESC or flight controller whose name names a combo or a stack (`bundle_reasons`: 'BLITZ H7 Pro Combo Set (E80 Pro 4-IN-1
+ESC)') is held: its page prints several boards' weights and sizes, which the reader does not tell apart.
 CLI commands: `file`, `validate`, `promote`, `audit` (licence), `nightly`, `listings`, `measured`; `url` checks the
 register and points to the scrape CLI.
 

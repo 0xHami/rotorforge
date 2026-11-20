@@ -8,8 +8,9 @@ import pytest
 from synthetic_catalogue import synthetic_catalogue
 
 from rotorforge_engine.catalog.access import load_register
-from rotorforge_engine.catalog.ingest.promote import Makers, maker_reasons, makers_from_register, plan_promotion
-from rotorforge_engine.schema.components import Antenna, FlightController, Propeller
+from rotorforge_engine.catalog.ingest.promote import Makers, bundle_reasons, maker_reasons, makers_from_register, plan_promotion
+from rotorforge_engine.schema import Category
+from rotorforge_engine.schema.components import ESC, Antenna, FlightController, Propeller
 
 MAKERS = Makers(manufacturers=frozenset({"Gemfan", "EMAX", "DJI", "Holybro", "Lumenier", "Matek Systems", "Rush"}),
                 firmware_projects=frozenset({"ArduPilot", "PX4"}))
@@ -57,3 +58,15 @@ def test_the_plan_adds_the_maker_reason_to_a_part_it_would_otherwise_judge() -> 
     assert not by_brand["ArduPilot"].promoted
     assert any("is a firmware project" in r for r in by_brand["ArduPilot"].reasons)
     assert not any("firmware project" in r or "another maker" in r for r in by_brand["Holybro"].reasons)
+
+
+@pytest.mark.parametrize(("model", "name", "held"), [
+    (ESC, "BLITZ H7 Pro Combo Set (E80 Pro 4-IN-1 ESC)", True), (ESC, "Borg Mini F7 Stack (60R 4-IN-1 ESC) - w/Rx", True),
+    (FlightController, "SpeedyBee F405 V4 FC&ESC Stack", True), (FlightController, "Foxeer F722 FC/ESC bundle", True),
+    (ESC, "SpeedyBee BLS-60A-30X30-4-IN-1-ESC", False), (FlightController, "Matek H743-WING", False),
+    (Propeller, "Gemfan 5 inch propeller combo pack", False),  # a pack of one part: no board's figures to mix up
+])
+def test_a_board_read_from_a_combo_or_stack_page_is_held(model, name: str, held: bool) -> None:
+    category = {ESC: Category.ESC, FlightController: Category.FLIGHT_CONTROLLER, Propeller: Category.PROPELLER}[model]
+    reasons = bundle_reasons(model.model_construct(category=category, name=name))
+    assert reasons == (["its page sells a combo or stack of several boards, whose weights and sizes are not read apart"] if held else [])

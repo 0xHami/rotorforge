@@ -607,6 +607,19 @@ def maker_reasons(component: ComponentBase, makers: Makers) -> list[str]:
     return []
 
 
+_SEVERAL_BOARDS = re.compile(r"\b(?:combo|stack)\b|\bfc\s*[&/+]\s*esc\b|\besc\s*[&/+]\s*fc\b", re.I)
+
+
+def bundle_reasons(component: ComponentBase) -> list[str]:
+    """Why one board's record cannot rest on its page, as hold reasons: an ESC or flight controller whose name names a combo or a
+    stack ('BLITZ H7 Pro Combo Set (E80 Pro 4-IN-1 ESC)', 'Borg Mini F7 Stack (60R 4-IN-1 ESC)') was read from a page of several
+    boards, whose weights and sizes the reader does not tell apart (iFlight's combo page prints the flight controller's 'Weight: 20g'
+    before the ESC's 'Weight: 65g(±10)'). Assumes the record's category is the one board it was filed as."""
+    if component.category.value in ("esc", "flight_controller") and _SEVERAL_BOARDS.search(component.name or ""):
+        return ["its page sells a combo or stack of several boards, whose weights and sizes are not read apart"]
+    return []
+
+
 def plan_promotion(records: Sequence[Any], publisher_of: Mapping[str, PublisherClass], tolerance: float = 0.08,
                    origins: Sequence[Origin] | None = None, makers: Makers | None = None) -> PromotionPlan:
     """The promote plan over `records` (component dicts as candidates files and candidate rows hold them, with their `capture`,
@@ -657,7 +670,7 @@ def plan_promotion(records: Sequence[Any], publisher_of: Mapping[str, PublisherC
         key = part_key(rec)
         comp, reasons, warnings = gate(rec, pub)
         if comp is not None:
-            reasons = reasons + maker_reasons(comp, known)
+            reasons = reasons + maker_reasons(comp, known) + bundle_reasons(comp)
         outcomes.append(Outcome(record=strip_ingest_keys(rec), inputs=sorted(documents.get(key, []) + joined_to.get(key, [])),
                                 component=comp, reasons=reasons, warnings=warnings))
     return PromotionPlan(outcomes=outcomes, skipped=skipped, not_promoted=not_promoted, calculator=report,
