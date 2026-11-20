@@ -1,1764 +1,5 @@
 [
  {
-  "id": "RF-MOT-934037FA",
-  "category": "motor",
-  "brand": "KDE Direct",
-  "mpn": "KDE6213XF-108",
-  "name": "KDE6213XF-108 Brushless Motor for Heavy-Lift Electric Multi-Rotor (UAS) Series",
-  "mass_g": 415.0,
-  "dims": null,
-  "provenance": {
-   "kv": {
-    "source_id": "src-1e5df81d0d",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
-   "max_current_a": {
-    "source_id": "src-1e5df81d0d",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
-   "max_power_w": {
-    "source_id": "src-1e5df81d0d",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
-   "cells_min": {
-    "source_id": "src-1e5df81d0d",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
-   "cells_max": {
-    "source_id": "src-1e5df81d0d",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
-   "io_a": {
-    "source_id": "src-1e5df81d0d",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
-   "rm_ohm": {
-    "source_id": "src-1e5df81d0d",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
-   "mount_screw": {
-    "source_id": "src-1e5df81d0d",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
-   "stator_dia_mm": {
-    "source_id": "src-1e5df81d0d",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
-   "stator_len_mm": {
-    "source_id": "src-1e5df81d0d",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
-   "shaft_mm": {
-    "source_id": "src-1e5df81d0d",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
-   "prop_max_in": {
-    "source_id": "src-1e5df81d0d",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
-   "mass_g": {
-    "source_id": "src-1e5df81d0d",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": "mass_g 415 as printed in 'Motor Weight: 360 g (415 g with Wires/Bullets)', the part's weight with its cables; the line's 360 g weighs it without them; weights the page states: 360 g, 415 g",
-    "derived_from": []
-   },
-   "io_at_v": {
-    "source_id": "src-1e5df81d0d",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
-   "thrust_tables": {
-    "source_id": "src-baa796bc07",
-    "derivation": "parsed_pdf",
-    "retrieved_at": "2026-11-09",
-    "note": null,
-    "derived_from": []
-   }
-  },
-  "datasheet_url": "https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf?v=1751908581",
-  "warranty_months": null,
-  "independent_tests": 0,
-  "source_conflict": false,
-  "notes": "merged from 6 documents: https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf?v=1751908581; https://www.kdedirect.com/products/kde6213xf-108; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_6213XF-28P-108Kv_07022025.pdf?v=1751908883; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_62XX_COMPONENTS_REV_B.PDF?v=1751909135; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_62XX_MOUNT_SCHEMATIC_06012016.pdf?v=1751909038; KDE sheet: a block without a propeller label was skipped; KDE sheet: thrust_g is KDE's estimated thrust at sea level; the measured value is kept as thrust_measured_g; parsed as a KDE Direct performance data sheet; unmapped fields: {\"Temperature\": \"77 deg F | Elevation: 3500' | Relative Humidity: 35% | Pressure: 1010 hPA\"}; mass_g 415 as printed in 'Motor Weight: 360 g (415 g with Wires/Bullets)', the part's weight with its cables; the line's 360 g weighs it without them; weights the page states: 360 g, 415 g; unmapped fields: {\"Kt (Motor Torque Constant)\": \"0.0885 Nm/A\", \"Km (Motor Constant)\": \"0.1969 Nm/ \\u221a(W)\", \"Stator Poles\": \"24 (24S28P)\", \"Magnetic Poles\": \"28 (24S28P)\", \"Bearings\": \"Triple, 698-2RS/608-2RS\", \"Shaft Length\": \"5.5 mm\", \"Motor Diameter\": \"\\u044470 mm\", \"Motor Rotor Inertia\": \"0.983 kg*cm^2\", \"Motor Length\": \"42 mm\", \"Motor Advance Timing\": \"22\\u00b0 - 30\\u00b0\", \"Motor Drive Frequency\": \"16 - 32 kHz\", \"Wire Gauge\": \"14 AWG\", \"Enameled Magnet Wire Thermal Class\": \"200 \\u00b0C\", \"Recommended ESC; unmapped fields: {\"F - Target Rm\": \"< 0.205 ohm\"}; unmapped fields: {\"UNLESS OTHERWISE SPECIFIED\": \"TOLERANCES. X. 0.040\\\" DESIGNED PATRICK KOEGLER TITLE.\", \"SCALE\": \"4:1 SHEET 1 OF 1\"}; unmapped fields: {\"SCALE\": \"4:1 SHEET 1 OF 1\"}",
-  "gtin": null,
-  "sku_aliases": [],
-  "kv": 108.0,
-  "rm_ohm": 0.202,
-  "io_a": 0.6,
-  "io_at_v": 10.0,
-  "max_current_a": 20.0,
-  "max_power_w": 1008.0,
-  "cells_min": 6,
-  "cells_max": 14,
-  "stator_dia_mm": 62.0,
-  "stator_len_mm": 13.0,
-  "shaft_mm": 4.0,
-  "mount_patterns": [],
-  "mount_screw": "M4",
-  "prop_mount": null,
-  "prop_min_in": null,
-  "prop_max_in": 30.5,
-  "max_altitude_m": null,
-  "thrust_tables": [
-   {
-    "voltage_v": 25.2,
-    "prop_diameter_in": 27.5,
-    "prop_pitch_in": 8.9,
-    "prop_blades": 2,
-    "prop_name": "27.5x8.9 2-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 402.0,
-      "current_a": 1.0,
-      "power_w": 26.0,
-      "rpm": 875.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 14.12
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 751.0,
-      "current_a": 1.7,
-      "power_w": 44.0,
-      "rpm": 1200.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 15.57
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 1064.0,
-      "current_a": 2.5,
-      "power_w": 64.0,
-      "rpm": 1430.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 15.16
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 1587.0,
-      "current_a": 4.3,
-      "power_w": 109.0,
-      "rpm": 1740.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 13.28
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 2043.0,
-      "current_a": 6.2,
-      "power_w": 155.0,
-      "rpm": 1980.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 12.02
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 2627.0,
-      "current_a": 8.9,
-      "power_w": 223.0,
-      "rpm": 2250.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 10.74
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 3075.0,
-      "current_a": 10.8,
-      "power_w": 271.0,
-      "rpm": 2410.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 10.35
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 25.2,
-    "prop_diameter_in": 27.5,
-    "prop_pitch_in": 8.9,
-    "prop_blades": 3,
-    "prop_name": "27.5x8.9 3-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 446.0,
-      "current_a": 1.2,
-      "power_w": 31.0,
-      "rpm": 845.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 13.13
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 849.0,
-      "current_a": 2.1,
-      "power_w": 54.0,
-      "rpm": 1135.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 14.33
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 1273.0,
-      "current_a": 3.3,
-      "power_w": 82.0,
-      "rpm": 1355.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 14.16
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 1906.0,
-      "current_a": 5.7,
-      "power_w": 143.0,
-      "rpm": 1635.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 12.15
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 2413.0,
-      "current_a": 8.0,
-      "power_w": 202.0,
-      "rpm": 1850.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 10.89
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 3025.0,
-      "current_a": 10.9,
-      "power_w": 274.0,
-      "rpm": 2055.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 10.07
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 3593.0,
-      "current_a": 13.9,
-      "power_w": 350.0,
-      "rpm": 2250.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 9.36
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 25.2,
-    "prop_diameter_in": 30.5,
-    "prop_pitch_in": 9.7,
-    "prop_blades": 2,
-    "prop_name": "30.5x9.7 2-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 545.0,
-      "current_a": 1.3,
-      "power_w": 33.0,
-      "rpm": 835.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 15.06
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 1012.0,
-      "current_a": 2.3,
-      "power_w": 57.0,
-      "rpm": 1120.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 16.19
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 1453.0,
-      "current_a": 3.5,
-      "power_w": 89.0,
-      "rpm": 1340.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 14.89
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 2076.0,
-      "current_a": 6.0,
-      "power_w": 151.0,
-      "rpm": 1605.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 12.54
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 2685.0,
-      "current_a": 8.5,
-      "power_w": 214.0,
-      "rpm": 1820.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 11.44
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 3326.0,
-      "current_a": 11.5,
-      "power_w": 290.0,
-      "rpm": 2010.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 10.46
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 3980.0,
-      "current_a": 14.9,
-      "power_w": 375.0,
-      "rpm": 2210.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 9.68
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 25.2,
-    "prop_diameter_in": 30.5,
-    "prop_pitch_in": 9.7,
-    "prop_blades": 3,
-    "prop_name": "30.5x9.7 3-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 599.0,
-      "current_a": 1.5,
-      "power_w": 38.0,
-      "rpm": 810.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 14.37
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 1127.0,
-      "current_a": 2.7,
-      "power_w": 69.0,
-      "rpm": 1065.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 14.9
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 1572.0,
-      "current_a": 4.3,
-      "power_w": 108.0,
-      "rpm": 1270.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 13.27
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 2233.0,
-      "current_a": 7.0,
-      "power_w": 176.0,
-      "rpm": 1510.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 11.57
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 3005.0,
-      "current_a": 10.2,
-      "power_w": 256.0,
-      "rpm": 1715.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 10.7
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 3586.0,
-      "current_a": 13.5,
-      "power_w": 340.0,
-      "rpm": 1895.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 9.62
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 4344.0,
-      "current_a": 17.6,
-      "power_w": 443.0,
-      "rpm": 2065.0,
-      "voltage_v": 25.2,
-      "efficiency_g_w": 8.94
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 33.6,
-    "prop_diameter_in": 24.5,
-    "prop_pitch_in": 8.1,
-    "prop_blades": 2,
-    "prop_name": "24.5x8.1 2-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 469.0,
-      "current_a": 1.0,
-      "power_w": 34.0,
-      "rpm": 1180.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 12.59
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 934.0,
-      "current_a": 1.8,
-      "power_w": 60.0,
-      "rpm": 1610.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 14.2
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 1297.0,
-      "current_a": 2.7,
-      "power_w": 89.0,
-      "rpm": 1910.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 13.29
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 2001.0,
-      "current_a": 5.1,
-      "power_w": 172.0,
-      "rpm": 2400.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 10.61
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 2599.0,
-      "current_a": 7.3,
-      "power_w": 244.0,
-      "rpm": 2740.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 9.71
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 3126.0,
-      "current_a": 9.3,
-      "power_w": 313.0,
-      "rpm": 3005.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 9.11
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 3670.0,
-      "current_a": 11.6,
-      "power_w": 390.0,
-      "rpm": 3245.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 8.58
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 33.6,
-    "prop_diameter_in": 24.5,
-    "prop_pitch_in": 8.1,
-    "prop_blades": 3,
-    "prop_name": "24.5x8.1 3-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 585.0,
-      "current_a": 1.2,
-      "power_w": 40.0,
-      "rpm": 1145.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 13.33
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 1039.0,
-      "current_a": 2.1,
-      "power_w": 72.0,
-      "rpm": 1530.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 13.15
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 1519.0,
-      "current_a": 3.4,
-      "power_w": 113.0,
-      "rpm": 1835.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 12.26
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 2325.0,
-      "current_a": 6.3,
-      "power_w": 212.0,
-      "rpm": 2290.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 10.0
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 3049.0,
-      "current_a": 9.1,
-      "power_w": 304.0,
-      "rpm": 2595.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 9.14
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 3595.0,
-      "current_a": 11.6,
-      "power_w": 388.0,
-      "rpm": 2830.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 8.45
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 4215.0,
-      "current_a": 14.6,
-      "power_w": 492.0,
-      "rpm": 3070.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 7.81
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 33.6,
-    "prop_diameter_in": 27.5,
-    "prop_pitch_in": 8.9,
-    "prop_blades": 2,
-    "prop_name": "27.5x8.9 2-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 687.0,
-      "current_a": 1.3,
-      "power_w": 43.0,
-      "rpm": 1130.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 14.56
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 1172.0,
-      "current_a": 2.3,
-      "power_w": 76.0,
-      "rpm": 1495.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 14.07
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 1738.0,
-      "current_a": 3.7,
-      "power_w": 125.0,
-      "rpm": 1815.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 12.68
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 2633.0,
-      "current_a": 6.9,
-      "power_w": 233.0,
-      "rpm": 2240.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 10.3
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 3378.0,
-      "current_a": 9.8,
-      "power_w": 329.0,
-      "rpm": 2530.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 9.36
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 4057.0,
-      "current_a": 12.7,
-      "power_w": 426.0,
-      "rpm": 2770.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 8.68
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 4807.0,
-      "current_a": 15.9,
-      "power_w": 534.0,
-      "rpm": 2995.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 8.21
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 33.6,
-    "prop_diameter_in": 27.5,
-    "prop_pitch_in": 8.9,
-    "prop_blades": 3,
-    "prop_name": "27.5x8.9 3-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 820.0,
-      "current_a": 1.6,
-      "power_w": 53.0,
-      "rpm": 1085.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 14.11
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 1444.0,
-      "current_a": 2.9,
-      "power_w": 99.0,
-      "rpm": 1425.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 13.3
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 2090.0,
-      "current_a": 4.9,
-      "power_w": 163.0,
-      "rpm": 1715.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 11.69
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 2883.0,
-      "current_a": 7.9,
-      "power_w": 264.0,
-      "rpm": 2010.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 9.96
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 3879.0,
-      "current_a": 12.4,
-      "power_w": 415.0,
-      "rpm": 2335.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 8.52
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 4768.0,
-      "current_a": 16.1,
-      "power_w": 540.0,
-      "rpm": 2555.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 8.05
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 5543.0,
-      "current_a": 20.3,
-      "power_w": 682.0,
-      "rpm": 2765.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 7.41
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 33.6,
-    "prop_diameter_in": 30.5,
-    "prop_pitch_in": 9.7,
-    "prop_blades": 2,
-    "prop_name": "30.5x9.7 2-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 934.0,
-      "current_a": 1.7,
-      "power_w": 57.0,
-      "rpm": 1070.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 14.95
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 1740.0,
-      "current_a": 3.1,
-      "power_w": 102.0,
-      "rpm": 1395.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 15.56
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 2321.0,
-      "current_a": 5.2,
-      "power_w": 174.0,
-      "rpm": 1680.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 12.16
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 3247.0,
-      "current_a": 8.4,
-      "power_w": 284.0,
-      "rpm": 1980.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 10.43
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 4257.0,
-      "current_a": 13.2,
-      "power_w": 444.0,
-      "rpm": 2265.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 8.74
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 5142.0,
-      "current_a": 17.1,
-      "power_w": 574.0,
-      "rpm": 2480.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 8.17
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 6117.0,
-      "current_a": 22.0,
-      "power_w": 738.0,
-      "rpm": 2690.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 7.56
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 33.6,
-    "prop_diameter_in": 30.5,
-    "prop_pitch_in": 9.7,
-    "prop_blades": 3,
-    "prop_name": "30.5x9.7 3-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 1048.0,
-      "current_a": 2.0,
-      "power_w": 69.0,
-      "rpm": 1020.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 13.86
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 1780.0,
-      "current_a": 3.7,
-      "power_w": 124.0,
-      "rpm": 1320.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 13.09
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 2517.0,
-      "current_a": 6.1,
-      "power_w": 204.0,
-      "rpm": 1580.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 11.25
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 3411.0,
-      "current_a": 10.0,
-      "power_w": 336.0,
-      "rpm": 1850.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 9.26
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 4514.0,
-      "current_a": 14.8,
-      "power_w": 497.0,
-      "rpm": 2095.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 8.28
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 5408.0,
-      "current_a": 19.8,
-      "power_w": 665.0,
-      "rpm": 2295.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 7.42
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 6490.0,
-      "current_a": 25.5,
-      "power_w": 858.0,
-      "rpm": 2495.0,
-      "voltage_v": 33.6,
-      "efficiency_g_w": 6.9
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 42.0,
-    "prop_diameter_in": 24.5,
-    "prop_pitch_in": 8.1,
-    "prop_blades": 2,
-    "prop_name": "24.5x8.1 2-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 718.0,
-      "current_a": 1.2,
-      "power_w": 50.0,
-      "rpm": 1440.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 13.1
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 1317.0,
-      "current_a": 2.3,
-      "power_w": 95.0,
-      "rpm": 1910.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 12.64
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 2023.0,
-      "current_a": 4.2,
-      "power_w": 176.0,
-      "rpm": 2410.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 10.48
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 2878.0,
-      "current_a": 6.7,
-      "power_w": 282.0,
-      "rpm": 2850.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 9.3
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 3778.0,
-      "current_a": 9.9,
-      "power_w": 415.0,
-      "rpm": 3290.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 8.3
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 4643.0,
-      "current_a": 13.2,
-      "power_w": 554.0,
-      "rpm": 3605.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 7.64
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 5218.0,
-      "current_a": 15.6,
-      "power_w": 654.0,
-      "rpm": 3850.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 7.28
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 42.0,
-    "prop_diameter_in": 24.5,
-    "prop_pitch_in": 8.1,
-    "prop_blades": 3,
-    "prop_name": "24.5x8.1 3-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 848.0,
-      "current_a": 1.5,
-      "power_w": 62.0,
-      "rpm": 1395.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 12.47
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 1467.0,
-      "current_a": 2.7,
-      "power_w": 114.0,
-      "rpm": 1815.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 11.74
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 2361.0,
-      "current_a": 5.3,
-      "power_w": 221.0,
-      "rpm": 2310.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 9.74
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 3249.0,
-      "current_a": 8.2,
-      "power_w": 342.0,
-      "rpm": 2690.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 8.66
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 4137.0,
-      "current_a": 11.7,
-      "power_w": 493.0,
-      "rpm": 3035.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 7.65
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 5168.0,
-      "current_a": 16.5,
-      "power_w": 693.0,
-      "rpm": 3395.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 6.8
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 5981.0,
-      "current_a": 19.7,
-      "power_w": 827.0,
-      "rpm": 3610.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 6.59
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 42.0,
-    "prop_diameter_in": 27.5,
-    "prop_pitch_in": 8.9,
-    "prop_blades": 3,
-    "prop_name": "27.5x8.9 3-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 1202.0,
-      "current_a": 2.0,
-      "power_w": 85.0,
-      "rpm": 1300.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 12.89
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 1993.0,
-      "current_a": 3.7,
-      "power_w": 156.0,
-      "rpm": 1680.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 11.65
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 2973.0,
-      "current_a": 6.5,
-      "power_w": 274.0,
-      "rpm": 2020.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 9.89
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 4137.0,
-      "current_a": 11.0,
-      "power_w": 462.0,
-      "rpm": 2405.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 8.16
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 5259.0,
-      "current_a": 15.8,
-      "power_w": 664.0,
-      "rpm": 2695.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 7.22
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 6361.0,
-      "current_a": 21.0,
-      "power_w": 883.0,
-      "rpm": 2960.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 6.57
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 7545.0,
-      "current_a": 27.5,
-      "power_w": 1157.0,
-      "rpm": 3200.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 5.95
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 42.0,
-    "prop_diameter_in": 30.5,
-    "prop_pitch_in": 9.7,
-    "prop_blades": 2,
-    "prop_name": "30.5x9.7 2-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 1365.0,
-      "current_a": 2.2,
-      "power_w": 92.0,
-      "rpm": 1290.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 13.53
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 2250.0,
-      "current_a": 4.0,
-      "power_w": 167.0,
-      "rpm": 1645.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 12.29
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 3166.0,
-      "current_a": 6.8,
-      "power_w": 286.0,
-      "rpm": 1975.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 10.09
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 4608.0,
-      "current_a": 11.9,
-      "power_w": 501.0,
-      "rpm": 2340.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 8.39
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 5823.0,
-      "current_a": 16.8,
-      "power_w": 707.0,
-      "rpm": 2605.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 7.51
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 6893.0,
-      "current_a": 22.3,
-      "power_w": 937.0,
-      "rpm": 2855.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 6.71
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 8171.0,
-      "current_a": 29.3,
-      "power_w": 1229.0,
-      "rpm": 3075.0,
-      "voltage_v": 42.0,
-      "efficiency_g_w": 6.06
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 50.4,
-    "prop_diameter_in": 24.5,
-    "prop_pitch_in": 8.1,
-    "prop_blades": 2,
-    "prop_name": "24.5x8.1 2-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 1002.0,
-      "current_a": 1.5,
-      "power_w": 74.0,
-      "rpm": 1690.0,
-      "voltage_v": 50.4,
-      "efficiency_g_w": 12.35
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 1695.0,
-      "current_a": 2.7,
-      "power_w": 138.0,
-      "rpm": 2220.0,
-      "voltage_v": 50.4,
-      "efficiency_g_w": 11.2
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 2727.0,
-      "current_a": 5.3,
-      "power_w": 269.0,
-      "rpm": 2800.0,
-      "voltage_v": 50.4,
-      "efficiency_g_w": 9.25
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 3811.0,
-      "current_a": 8.6,
-      "power_w": 435.0,
-      "rpm": 3295.0,
-      "voltage_v": 50.4,
-      "efficiency_g_w": 7.99
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 4919.0,
-      "current_a": 12.4,
-      "power_w": 622.0,
-      "rpm": 3740.0,
-      "voltage_v": 50.4,
-      "efficiency_g_w": 7.21
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 5931.0,
-      "current_a": 16.2,
-      "power_w": 816.0,
-      "rpm": 4095.0,
-      "voltage_v": 50.4,
-      "efficiency_g_w": 6.63
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 6924.0,
-      "current_a": 20.1,
-      "power_w": 1014.0,
-      "rpm": 4405.0,
-      "voltage_v": 50.4,
-      "efficiency_g_w": 6.23
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 50.4,
-    "prop_diameter_in": 27.5,
-    "prop_pitch_in": 8.9,
-    "prop_blades": 2,
-    "prop_name": "27.5x8.9 2-blade (KDE)",
-    "points": [
-     {
-      "throttle_pct": 25.0,
-      "thrust_g": 1353.0,
-      "current_a": 2.0,
-      "power_w": 99.0,
-      "rpm": 1600.0,
-      "voltage_v": 50.4,
-      "efficiency_g_w": 12.46
-     },
-     {
-      "throttle_pct": 37.5,
-      "thrust_g": 2317.0,
-      "current_a": 3.7,
-      "power_w": 187.0,
-      "rpm": 2075.0,
-      "voltage_v": 50.4,
-      "efficiency_g_w": 11.3
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 3388.0,
-      "current_a": 6.9,
-      "power_w": 349.0,
-      "rpm": 2540.0,
-      "voltage_v": 50.4,
-      "efficiency_g_w": 8.85
-     },
-     {
-      "throttle_pct": 62.5,
-      "thrust_g": 4731.0,
-      "current_a": 10.9,
-      "power_w": 550.0,
-      "rpm": 2975.0,
-      "voltage_v": 50.4,
-      "efficiency_g_w": 7.84
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 6077.0,
-      "current_a": 16.1,
-      "power_w": 810.0,
-      "rpm": 3375.0,
-      "voltage_v": 50.4,
-      "efficiency_g_w": 6.84
-     },
-     {
-      "throttle_pct": 87.5,
-      "thrust_g": 7229.0,
-      "current_a": 21.8,
-      "power_w": 1099.0,
-      "rpm": 3670.0,
-      "voltage_v": 50.4,
-      "efficiency_g_w": 6.0
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 8722.0,
-      "current_a": 28.0,
-      "power_w": 1409.0,
-      "rpm": 3950.0,
-      "voltage_v": 50.4,
-      "efficiency_g_w": 5.64
-     }
-    ],
-    "provenance": {
-     "source_id": "src-baa796bc07",
-     "derivation": "parsed_pdf",
-     "retrieved_at": "2026-11-09",
-     "note": null,
-     "derived_from": []
-    }
-   }
-  ]
- },
- {
-  "id": "RF-MOT-8C0D3B4B",
-  "category": "motor",
-  "brand": "T-Motor",
-  "mpn": "U8II Pro KV100",
-  "name": "T-Motor U8II Pro KV100",
-  "mass_g": 287.0,
-  "dims": null,
-  "provenance": {
-   "shaft_mm": {
-    "source_id": "src-c141af2cef",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-10-10",
-    "note": null,
-    "derived_from": []
-   },
-   "kv": {
-    "source_id": "src-c141af2cef",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-10-10",
-    "note": null,
-    "derived_from": []
-   },
-   "cells_min": {
-    "source_id": "src-c141af2cef",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-10-10",
-    "note": null,
-    "derived_from": []
-   },
-   "cells_max": {
-    "source_id": "src-c141af2cef",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-10-10",
-    "note": null,
-    "derived_from": []
-   },
-   "io_a": {
-    "source_id": "src-c141af2cef",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-10-10",
-    "note": null,
-    "derived_from": []
-   },
-   "rm_ohm": {
-    "source_id": "src-c141af2cef",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-10-10",
-    "note": null,
-    "derived_from": []
-   },
-   "max_current_a": {
-    "source_id": "src-c141af2cef",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-10-10",
-    "note": null,
-    "derived_from": []
-   },
-   "mass_g": {
-    "source_id": "src-c141af2cef",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-10-10",
-    "note": null,
-    "derived_from": []
-   },
-   "max_power_w": {
-    "source_id": "src-c141af2cef",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-10-10",
-    "note": null,
-    "derived_from": []
-   },
-   "thrust_tables": {
-    "source_id": "src-c141af2cef",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-10-10",
-    "note": null,
-    "derived_from": []
-   }
-  },
-  "datasheet_url": "https://store.tmotor.com/goods.php?id=1197",
-  "warranty_months": null,
-  "independent_tests": 0,
-  "source_conflict": false,
-  "notes": "unmapped fields: {\"Motor Size\": \"\\u03a687.3*29.55mm\", \"Lead Cable\": \"90mm\", \"Copper Wire\": \"220\\u2103 high temperature resistance\", \"Configuration\": \"36N42P\", \"Coil Insulation Test\": \"1000V/5s\", \"Rotor Dynamic Balance Standard\": \"\\u226415Mg\", \"Bearing\": \"Imported 6901ZZ\", \"IP\": \"IP56\", \"Magnet Level\": \"180\\u2103 high temperature resistance\", \"Packing Size\": \"130*111*50.6mm\", \"Package Weight\": \"454g\", \"Available points\": \"15000 Points Points reward: 309 Points\", \"Mob\": \"+86-18679051337\", \"E-mail\": \"onlinesales@tm",
-  "gtin": null,
-  "sku_aliases": [],
-  "kv": 100.0,
-  "rm_ohm": 0.134,
-  "io_a": 1.0,
-  "io_at_v": null,
-  "max_current_a": 31.0,
-  "max_power_w": 1450.0,
-  "cells_min": 12,
-  "cells_max": 12,
-  "stator_dia_mm": null,
-  "stator_len_mm": null,
-  "shaft_mm": 12.0,
-  "mount_patterns": [],
-  "mount_screw": null,
-  "prop_mount": null,
-  "prop_min_in": null,
-  "prop_max_in": null,
-  "max_altitude_m": null,
-  "thrust_tables": [
-   {
-    "voltage_v": 48.0,
-    "prop_diameter_in": 27.0,
-    "prop_pitch_in": 8.8,
-    "prop_blades": 2,
-    "prop_name": null,
-    "points": [
-     {
-      "throttle_pct": 40.0,
-      "thrust_g": 2038.0,
-      "current_a": 3.47,
-      "power_w": 165.0,
-      "rpm": 1935.0,
-      "voltage_v": 48.0,
-      "efficiency_g_w": 12.33
-     },
-     {
-      "throttle_pct": 45.0,
-      "thrust_g": 2542.0,
-      "current_a": 4.68,
-      "power_w": 223.0,
-      "rpm": 2155.0,
-      "voltage_v": 48.0,
-      "efficiency_g_w": 11.42
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 3000.0,
-      "current_a": 5.95,
-      "power_w": 283.0,
-      "rpm": 2330.0,
-      "voltage_v": 48.0,
-      "efficiency_g_w": 10.6
-     },
-     {
-      "throttle_pct": 55.0,
-      "thrust_g": 3458.0,
-      "current_a": 7.24,
-      "power_w": 344.0,
-      "rpm": 2489.0,
-      "voltage_v": 48.0,
-      "efficiency_g_w": 10.05
-     }
-    ],
-    "provenance": {
-     "source_id": "src-c141af2cef",
-     "derivation": "parsed_html",
-     "retrieved_at": "2026-10-10",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 47.0,
-    "prop_diameter_in": 27.0,
-    "prop_pitch_in": 8.8,
-    "prop_blades": 2,
-    "prop_name": null,
-    "points": [
-     {
-      "throttle_pct": 60.0,
-      "thrust_g": 3956.0,
-      "current_a": 8.72,
-      "power_w": 414.0,
-      "rpm": 2651.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 9.55
-     },
-     {
-      "throttle_pct": 65.0,
-      "thrust_g": 4491.0,
-      "current_a": 10.43,
-      "power_w": 495.0,
-      "rpm": 2808.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 9.08
-     },
-     {
-      "throttle_pct": 70.0,
-      "thrust_g": 4888.0,
-      "current_a": 11.87,
-      "power_w": 561.0,
-      "rpm": 2926.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 8.72
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 5442.0,
-      "current_a": 13.9,
-      "power_w": 656.0,
-      "rpm": 3078.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 8.29
-     },
-     {
-      "throttle_pct": 80.0,
-      "thrust_g": 5958.0,
-      "current_a": 16.05,
-      "power_w": 756.0,
-      "rpm": 3220.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 7.88
-     },
-     {
-      "throttle_pct": 90.0,
-      "thrust_g": 7052.0,
-      "current_a": 20.75,
-      "power_w": 973.0,
-      "rpm": 3488.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 7.25
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 8442.0,
-      "current_a": 27.64,
-      "power_w": 1289.0,
-      "rpm": 3794.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 6.55
-     }
-    ],
-    "provenance": {
-     "source_id": "src-c141af2cef",
-     "derivation": "parsed_html",
-     "retrieved_at": "2026-10-10",
-     "note": null,
-     "derived_from": []
-    }
-   },
-   {
-    "voltage_v": 47.0,
-    "prop_diameter_in": 28.0,
-    "prop_pitch_in": 9.2,
-    "prop_blades": 2,
-    "prop_name": null,
-    "points": [
-     {
-      "throttle_pct": 40.0,
-      "thrust_g": 2260.0,
-      "current_a": 3.92,
-      "power_w": 186.0,
-      "rpm": 1900.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 12.15
-     },
-     {
-      "throttle_pct": 45.0,
-      "thrust_g": 2843.0,
-      "current_a": 5.43,
-      "power_w": 257.0,
-      "rpm": 2120.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 11.05
-     },
-     {
-      "throttle_pct": 50.0,
-      "thrust_g": 3307.0,
-      "current_a": 6.71,
-      "power_w": 317.0,
-      "rpm": 2277.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 10.43
-     },
-     {
-      "throttle_pct": 55.0,
-      "thrust_g": 3787.0,
-      "current_a": 8.19,
-      "power_w": 387.0,
-      "rpm": 2434.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 9.79
-     },
-     {
-      "throttle_pct": 60.0,
-      "thrust_g": 4323.0,
-      "current_a": 9.87,
-      "power_w": 466.0,
-      "rpm": 2586.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 9.28
-     },
-     {
-      "throttle_pct": 65.0,
-      "thrust_g": 4851.0,
-      "current_a": 11.71,
-      "power_w": 551.0,
-      "rpm": 2729.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 8.81
-     },
-     {
-      "throttle_pct": 70.0,
-      "thrust_g": 5396.0,
-      "current_a": 13.79,
-      "power_w": 647.0,
-      "rpm": 2863.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 8.35
-     },
-     {
-      "throttle_pct": 75.0,
-      "thrust_g": 5905.0,
-      "current_a": 15.72,
-      "power_w": 736.0,
-      "rpm": 2991.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 8.02
-     },
-     {
-      "throttle_pct": 80.0,
-      "thrust_g": 6479.0,
-      "current_a": 17.96,
-      "power_w": 840.0,
-      "rpm": 3120.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 7.71
-     },
-     {
-      "throttle_pct": 90.0,
-      "thrust_g": 7663.0,
-      "current_a": 23.31,
-      "power_w": 1088.0,
-      "rpm": 3367.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 7.04
-     },
-     {
-      "throttle_pct": 100.0,
-      "thrust_g": 9122.0,
-      "current_a": 31.11,
-      "power_w": 1450.0,
-      "rpm": 3673.0,
-      "voltage_v": 47.0,
-      "efficiency_g_w": 6.29
-     }
-    ],
-    "provenance": {
-     "source_id": "src-c141af2cef",
-     "derivation": "parsed_html",
-     "retrieved_at": "2026-10-10",
-     "note": null,
-     "derived_from": []
-    }
-   }
-  ]
- },
- {
   "id": "RF-REL-66BD93D9",
   "category": "release",
   "brand": "Tarot",
@@ -1919,7 +160,7 @@
     "source_id": "src-47bece4c1f",
     "derivation": "computed",
     "retrieved_at": "2026-11-09",
-    "note": null,
+    "note": "arms 6 as named in the manufacturer's title 'Tarot Multi-rotor Frame/Hexarotor/X6 TL6X001'",
     "derived_from": []
    },
    "max_takeoff_mass_g": {
@@ -1934,7 +175,7 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "not filed, the frame schema has no field for them: 'Maximum power consumption: 4000W'; mass_g 2000 from 'Net weight: 2.0KG', read in its printed unit; arms 6 from the product name 'Tarot Multi-rotor Frame/Hexarotor/X6 TL6X001' ('Hexarotor': 6 rotors, one to an arm); max_takeoff_mass_g 9000 from 'Max takeoff weight: 9 KG.'; unmapped fields: {\"Single arm length\": \"392MM\", \"Single arm weight\": \"113G\", \"Center plate diameter\": \"328MM\", \"Landing gear headroom\": \"395MM\", \"Battery specification\": \"15C, 22.2V, 10000-20000MHA\", \"Hovering power consumption\": \"1800W\", \"Hovering time\": \"18MIN\", \"Operating ambient temperature\": \"-10\\u2103\\uff5e40\\u2103\", \"Full weight\": \"2.7KG\", \"Maximum power consumption\": \"4000W\"}",
+  "notes": "arms 6 as named in the manufacturer's title 'Tarot Multi-rotor Frame/Hexarotor/X6 TL6X001'; not filed, the frame schema has no field for them: 'Maximum power consumption: 4000W'; mass_g 2000 from 'Net weight: 2.0KG', read in its printed unit; arms 6 from the product name 'Tarot Multi-rotor Frame/Hexarotor/X6 TL6X001' ('Hexarotor': 6 rotors, one to an arm); max_takeoff_mass_g 9000 from 'Max takeoff weight: 9 KG.'; unmapped fields: {\"Single arm length\": \"392MM\", \"Single arm weight\": \"113G\", \"Center plate diameter\": \"328MM\", \"Landing gear headroom\": \"395MM\", \"Battery specification\": \"15C, 22.2V, 10000-20000MHA\", \"Hovering power consumption\": \"1800W\", \"Hovering time\": \"18MIN\", \"Operating ambient temperature\": \"-10\\u2103\\uff5e40\\u2103\", \"Full weight\": \"2.7KG\", \"Maximum power consumption\": \"4000W\"}",
   "gtin": null,
   "sku_aliases": [],
   "arms": 6,
@@ -12397,6 +10638,1412 @@
   ]
  },
  {
+  "id": "RF-MOT-934037FA",
+  "category": "motor",
+  "brand": "KDE Direct",
+  "mpn": "KDE6213XF-108",
+  "name": "KDE6213XF-108 Brushless Motor for Heavy-Lift Electric Multi-Rotor (UAS) Series",
+  "mass_g": 415.0,
+  "dims": null,
+  "provenance": {
+   "kv": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "max_current_a": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "max_power_w": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "io_a": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "rm_ohm": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mount_screw": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "stator_dia_mm": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "stator_len_mm": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "shaft_mm": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "prop_max_in": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g 415 as printed in 'Motor Weight: 360 g (415 g with Wires/Bullets)', the part's weight with its cables; the line's 360 g weighs it without them; weights the page states: 360 g, 415 g",
+    "derived_from": []
+   },
+   "io_at_v": {
+    "source_id": "src-1e5df81d0d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "thrust_tables": {
+    "source_id": "src-baa796bc07",
+    "derivation": "parsed_pdf",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf?v=1751908581",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 6 documents: https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf?v=1751908581; https://www.kdedirect.com/products/kde6213xf-108; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE6213-108kV.pdf; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_6213XF-28P-108Kv_07022025.pdf?v=1751908883; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_62XX_COMPONENTS_REV_B.PDF?v=1751909135; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_62XX_MOUNT_SCHEMATIC_06012016.pdf?v=1751909038; KDE sheet: a block without a propeller label was skipped; KDE sheet: thrust_g is KDE's estimated thrust at sea level; the measured value is kept as thrust_measured_g; parsed as a KDE Direct performance data sheet; unmapped fields: {\"Temperature\": \"77 deg F | Elevation: 3500' | Relative Humidity: 35% | Pressure: 1010 hPA\"}; mass_g 415 as printed in 'Motor Weight: 360 g (415 g with Wires/Bullets)', the part's weight with its cables; the line's 360 g weighs it without them; weights the page states: 360 g, 415 g; unmapped fields: {\"Kt (Motor Torque Constant)\": \"0.0885 Nm/A\", \"Km (Motor Constant)\": \"0.1969 Nm/ \\u221a(W)\", \"Stator Poles\": \"24 (24S28P)\", \"Magnetic Poles\": \"28 (24S28P)\", \"Bearings\": \"Triple, 698-2RS/608-2RS\", \"Shaft Length\": \"5.5 mm\", \"Motor Diameter\": \"\\u044470 mm\", \"Motor Rotor Inertia\": \"0.983 kg*cm^2\", \"Motor Length\": \"42 mm\", \"Motor Advance Timing\": \"22\\u00b0 - 30\\u00b0\", \"Motor Drive Frequency\": \"16 - 32 kHz\", \"Wire Gauge\": \"14 AWG\", \"Enameled Magnet Wire Thermal Class\": \"200 \\u00b0C\", \"Recommended ESC; unmapped fields: {\"F - Target Rm\": \"< 0.205 ohm\"}; unmapped fields: {\"UNLESS OTHERWISE SPECIFIED\": \"TOLERANCES. X. 0.040\\\" DESIGNED PATRICK KOEGLER TITLE.\", \"SCALE\": \"4:1 SHEET 1 OF 1\"}; unmapped fields: {\"SCALE\": \"4:1 SHEET 1 OF 1\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "kv": 108.0,
+  "rm_ohm": 0.202,
+  "io_a": 0.6,
+  "io_at_v": 10.0,
+  "max_current_a": 20.0,
+  "max_power_w": 1008.0,
+  "cells_min": 6,
+  "cells_max": 14,
+  "stator_dia_mm": 62.0,
+  "stator_len_mm": 13.0,
+  "shaft_mm": 4.0,
+  "mount_patterns": [],
+  "mount_screw": "M4",
+  "prop_mount": null,
+  "prop_min_in": null,
+  "prop_max_in": 30.5,
+  "max_altitude_m": null,
+  "thrust_tables": [
+   {
+    "voltage_v": 25.2,
+    "prop_diameter_in": 27.5,
+    "prop_pitch_in": 8.9,
+    "prop_blades": 2,
+    "prop_name": "27.5x8.9 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 402.0,
+      "current_a": 1.0,
+      "power_w": 26.0,
+      "rpm": 875.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 14.12
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 751.0,
+      "current_a": 1.7,
+      "power_w": 44.0,
+      "rpm": 1200.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 15.57
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 1064.0,
+      "current_a": 2.5,
+      "power_w": 64.0,
+      "rpm": 1430.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 15.16
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 1587.0,
+      "current_a": 4.3,
+      "power_w": 109.0,
+      "rpm": 1740.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 13.28
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 2043.0,
+      "current_a": 6.2,
+      "power_w": 155.0,
+      "rpm": 1980.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 12.02
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 2627.0,
+      "current_a": 8.9,
+      "power_w": 223.0,
+      "rpm": 2250.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 10.74
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 3075.0,
+      "current_a": 10.8,
+      "power_w": 271.0,
+      "rpm": 2410.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 10.35
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 25.2,
+    "prop_diameter_in": 27.5,
+    "prop_pitch_in": 8.9,
+    "prop_blades": 3,
+    "prop_name": "27.5x8.9 3-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 446.0,
+      "current_a": 1.2,
+      "power_w": 31.0,
+      "rpm": 845.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 13.13
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 849.0,
+      "current_a": 2.1,
+      "power_w": 54.0,
+      "rpm": 1135.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 14.33
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 1273.0,
+      "current_a": 3.3,
+      "power_w": 82.0,
+      "rpm": 1355.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 14.16
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 1906.0,
+      "current_a": 5.7,
+      "power_w": 143.0,
+      "rpm": 1635.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 12.15
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 2413.0,
+      "current_a": 8.0,
+      "power_w": 202.0,
+      "rpm": 1850.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 10.89
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 3025.0,
+      "current_a": 10.9,
+      "power_w": 274.0,
+      "rpm": 2055.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 10.07
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 3593.0,
+      "current_a": 13.9,
+      "power_w": 350.0,
+      "rpm": 2250.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 9.36
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 25.2,
+    "prop_diameter_in": 30.5,
+    "prop_pitch_in": 9.7,
+    "prop_blades": 2,
+    "prop_name": "30.5x9.7 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 545.0,
+      "current_a": 1.3,
+      "power_w": 33.0,
+      "rpm": 835.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 15.06
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1012.0,
+      "current_a": 2.3,
+      "power_w": 57.0,
+      "rpm": 1120.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 16.19
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 1453.0,
+      "current_a": 3.5,
+      "power_w": 89.0,
+      "rpm": 1340.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 14.89
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 2076.0,
+      "current_a": 6.0,
+      "power_w": 151.0,
+      "rpm": 1605.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 12.54
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 2685.0,
+      "current_a": 8.5,
+      "power_w": 214.0,
+      "rpm": 1820.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 11.44
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 3326.0,
+      "current_a": 11.5,
+      "power_w": 290.0,
+      "rpm": 2010.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 10.46
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 3980.0,
+      "current_a": 14.9,
+      "power_w": 375.0,
+      "rpm": 2210.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 9.68
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 25.2,
+    "prop_diameter_in": 30.5,
+    "prop_pitch_in": 9.7,
+    "prop_blades": 3,
+    "prop_name": "30.5x9.7 3-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 599.0,
+      "current_a": 1.5,
+      "power_w": 38.0,
+      "rpm": 810.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 14.37
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1127.0,
+      "current_a": 2.7,
+      "power_w": 69.0,
+      "rpm": 1065.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 14.9
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 1572.0,
+      "current_a": 4.3,
+      "power_w": 108.0,
+      "rpm": 1270.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 13.27
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 2233.0,
+      "current_a": 7.0,
+      "power_w": 176.0,
+      "rpm": 1510.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 11.57
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 3005.0,
+      "current_a": 10.2,
+      "power_w": 256.0,
+      "rpm": 1715.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 10.7
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 3586.0,
+      "current_a": 13.5,
+      "power_w": 340.0,
+      "rpm": 1895.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 9.62
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 4344.0,
+      "current_a": 17.6,
+      "power_w": 443.0,
+      "rpm": 2065.0,
+      "voltage_v": 25.2,
+      "efficiency_g_w": 8.94
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 33.6,
+    "prop_diameter_in": 24.5,
+    "prop_pitch_in": 8.1,
+    "prop_blades": 2,
+    "prop_name": "24.5x8.1 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 469.0,
+      "current_a": 1.0,
+      "power_w": 34.0,
+      "rpm": 1180.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 12.59
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 934.0,
+      "current_a": 1.8,
+      "power_w": 60.0,
+      "rpm": 1610.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 14.2
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 1297.0,
+      "current_a": 2.7,
+      "power_w": 89.0,
+      "rpm": 1910.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 13.29
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 2001.0,
+      "current_a": 5.1,
+      "power_w": 172.0,
+      "rpm": 2400.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 10.61
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 2599.0,
+      "current_a": 7.3,
+      "power_w": 244.0,
+      "rpm": 2740.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 9.71
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 3126.0,
+      "current_a": 9.3,
+      "power_w": 313.0,
+      "rpm": 3005.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 9.11
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 3670.0,
+      "current_a": 11.6,
+      "power_w": 390.0,
+      "rpm": 3245.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.58
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 33.6,
+    "prop_diameter_in": 24.5,
+    "prop_pitch_in": 8.1,
+    "prop_blades": 3,
+    "prop_name": "24.5x8.1 3-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 585.0,
+      "current_a": 1.2,
+      "power_w": 40.0,
+      "rpm": 1145.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 13.33
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1039.0,
+      "current_a": 2.1,
+      "power_w": 72.0,
+      "rpm": 1530.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 13.15
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 1519.0,
+      "current_a": 3.4,
+      "power_w": 113.0,
+      "rpm": 1835.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 12.26
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 2325.0,
+      "current_a": 6.3,
+      "power_w": 212.0,
+      "rpm": 2290.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 10.0
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 3049.0,
+      "current_a": 9.1,
+      "power_w": 304.0,
+      "rpm": 2595.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 9.14
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 3595.0,
+      "current_a": 11.6,
+      "power_w": 388.0,
+      "rpm": 2830.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.45
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 4215.0,
+      "current_a": 14.6,
+      "power_w": 492.0,
+      "rpm": 3070.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 7.81
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 33.6,
+    "prop_diameter_in": 27.5,
+    "prop_pitch_in": 8.9,
+    "prop_blades": 2,
+    "prop_name": "27.5x8.9 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 687.0,
+      "current_a": 1.3,
+      "power_w": 43.0,
+      "rpm": 1130.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 14.56
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1172.0,
+      "current_a": 2.3,
+      "power_w": 76.0,
+      "rpm": 1495.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 14.07
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 1738.0,
+      "current_a": 3.7,
+      "power_w": 125.0,
+      "rpm": 1815.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 12.68
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 2633.0,
+      "current_a": 6.9,
+      "power_w": 233.0,
+      "rpm": 2240.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 10.3
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 3378.0,
+      "current_a": 9.8,
+      "power_w": 329.0,
+      "rpm": 2530.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 9.36
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 4057.0,
+      "current_a": 12.7,
+      "power_w": 426.0,
+      "rpm": 2770.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.68
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 4807.0,
+      "current_a": 15.9,
+      "power_w": 534.0,
+      "rpm": 2995.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.21
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 33.6,
+    "prop_diameter_in": 27.5,
+    "prop_pitch_in": 8.9,
+    "prop_blades": 3,
+    "prop_name": "27.5x8.9 3-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 820.0,
+      "current_a": 1.6,
+      "power_w": 53.0,
+      "rpm": 1085.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 14.11
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1444.0,
+      "current_a": 2.9,
+      "power_w": 99.0,
+      "rpm": 1425.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 13.3
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 2090.0,
+      "current_a": 4.9,
+      "power_w": 163.0,
+      "rpm": 1715.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 11.69
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 2883.0,
+      "current_a": 7.9,
+      "power_w": 264.0,
+      "rpm": 2010.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 9.96
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 3879.0,
+      "current_a": 12.4,
+      "power_w": 415.0,
+      "rpm": 2335.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.52
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 4768.0,
+      "current_a": 16.1,
+      "power_w": 540.0,
+      "rpm": 2555.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.05
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 5543.0,
+      "current_a": 20.3,
+      "power_w": 682.0,
+      "rpm": 2765.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 7.41
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 33.6,
+    "prop_diameter_in": 30.5,
+    "prop_pitch_in": 9.7,
+    "prop_blades": 2,
+    "prop_name": "30.5x9.7 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 934.0,
+      "current_a": 1.7,
+      "power_w": 57.0,
+      "rpm": 1070.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 14.95
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1740.0,
+      "current_a": 3.1,
+      "power_w": 102.0,
+      "rpm": 1395.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 15.56
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 2321.0,
+      "current_a": 5.2,
+      "power_w": 174.0,
+      "rpm": 1680.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 12.16
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 3247.0,
+      "current_a": 8.4,
+      "power_w": 284.0,
+      "rpm": 1980.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 10.43
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 4257.0,
+      "current_a": 13.2,
+      "power_w": 444.0,
+      "rpm": 2265.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.74
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 5142.0,
+      "current_a": 17.1,
+      "power_w": 574.0,
+      "rpm": 2480.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.17
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 6117.0,
+      "current_a": 22.0,
+      "power_w": 738.0,
+      "rpm": 2690.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 7.56
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 33.6,
+    "prop_diameter_in": 30.5,
+    "prop_pitch_in": 9.7,
+    "prop_blades": 3,
+    "prop_name": "30.5x9.7 3-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 1048.0,
+      "current_a": 2.0,
+      "power_w": 69.0,
+      "rpm": 1020.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 13.86
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1780.0,
+      "current_a": 3.7,
+      "power_w": 124.0,
+      "rpm": 1320.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 13.09
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 2517.0,
+      "current_a": 6.1,
+      "power_w": 204.0,
+      "rpm": 1580.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 11.25
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 3411.0,
+      "current_a": 10.0,
+      "power_w": 336.0,
+      "rpm": 1850.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 9.26
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 4514.0,
+      "current_a": 14.8,
+      "power_w": 497.0,
+      "rpm": 2095.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 8.28
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 5408.0,
+      "current_a": 19.8,
+      "power_w": 665.0,
+      "rpm": 2295.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 7.42
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 6490.0,
+      "current_a": 25.5,
+      "power_w": 858.0,
+      "rpm": 2495.0,
+      "voltage_v": 33.6,
+      "efficiency_g_w": 6.9
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 42.0,
+    "prop_diameter_in": 24.5,
+    "prop_pitch_in": 8.1,
+    "prop_blades": 2,
+    "prop_name": "24.5x8.1 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 718.0,
+      "current_a": 1.2,
+      "power_w": 50.0,
+      "rpm": 1440.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 13.1
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1317.0,
+      "current_a": 2.3,
+      "power_w": 95.0,
+      "rpm": 1910.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 12.64
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 2023.0,
+      "current_a": 4.2,
+      "power_w": 176.0,
+      "rpm": 2410.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 10.48
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 2878.0,
+      "current_a": 6.7,
+      "power_w": 282.0,
+      "rpm": 2850.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 9.3
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 3778.0,
+      "current_a": 9.9,
+      "power_w": 415.0,
+      "rpm": 3290.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 8.3
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 4643.0,
+      "current_a": 13.2,
+      "power_w": 554.0,
+      "rpm": 3605.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 7.64
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 5218.0,
+      "current_a": 15.6,
+      "power_w": 654.0,
+      "rpm": 3850.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 7.28
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 42.0,
+    "prop_diameter_in": 24.5,
+    "prop_pitch_in": 8.1,
+    "prop_blades": 3,
+    "prop_name": "24.5x8.1 3-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 848.0,
+      "current_a": 1.5,
+      "power_w": 62.0,
+      "rpm": 1395.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 12.47
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1467.0,
+      "current_a": 2.7,
+      "power_w": 114.0,
+      "rpm": 1815.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 11.74
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 2361.0,
+      "current_a": 5.3,
+      "power_w": 221.0,
+      "rpm": 2310.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 9.74
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 3249.0,
+      "current_a": 8.2,
+      "power_w": 342.0,
+      "rpm": 2690.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 8.66
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 4137.0,
+      "current_a": 11.7,
+      "power_w": 493.0,
+      "rpm": 3035.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 7.65
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 5168.0,
+      "current_a": 16.5,
+      "power_w": 693.0,
+      "rpm": 3395.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 6.8
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 5981.0,
+      "current_a": 19.7,
+      "power_w": 827.0,
+      "rpm": 3610.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 6.59
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 42.0,
+    "prop_diameter_in": 27.5,
+    "prop_pitch_in": 8.9,
+    "prop_blades": 3,
+    "prop_name": "27.5x8.9 3-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 1202.0,
+      "current_a": 2.0,
+      "power_w": 85.0,
+      "rpm": 1300.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 12.89
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1993.0,
+      "current_a": 3.7,
+      "power_w": 156.0,
+      "rpm": 1680.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 11.65
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 2973.0,
+      "current_a": 6.5,
+      "power_w": 274.0,
+      "rpm": 2020.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 9.89
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 4137.0,
+      "current_a": 11.0,
+      "power_w": 462.0,
+      "rpm": 2405.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 8.16
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 5259.0,
+      "current_a": 15.8,
+      "power_w": 664.0,
+      "rpm": 2695.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 7.22
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 6361.0,
+      "current_a": 21.0,
+      "power_w": 883.0,
+      "rpm": 2960.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 6.57
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 7545.0,
+      "current_a": 27.5,
+      "power_w": 1157.0,
+      "rpm": 3200.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 5.95
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 42.0,
+    "prop_diameter_in": 30.5,
+    "prop_pitch_in": 9.7,
+    "prop_blades": 2,
+    "prop_name": "30.5x9.7 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 1365.0,
+      "current_a": 2.2,
+      "power_w": 92.0,
+      "rpm": 1290.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 13.53
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 2250.0,
+      "current_a": 4.0,
+      "power_w": 167.0,
+      "rpm": 1645.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 12.29
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 3166.0,
+      "current_a": 6.8,
+      "power_w": 286.0,
+      "rpm": 1975.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 10.09
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 4608.0,
+      "current_a": 11.9,
+      "power_w": 501.0,
+      "rpm": 2340.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 8.39
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 5823.0,
+      "current_a": 16.8,
+      "power_w": 707.0,
+      "rpm": 2605.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 7.51
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 6893.0,
+      "current_a": 22.3,
+      "power_w": 937.0,
+      "rpm": 2855.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 6.71
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 8171.0,
+      "current_a": 29.3,
+      "power_w": 1229.0,
+      "rpm": 3075.0,
+      "voltage_v": 42.0,
+      "efficiency_g_w": 6.06
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 50.4,
+    "prop_diameter_in": 24.5,
+    "prop_pitch_in": 8.1,
+    "prop_blades": 2,
+    "prop_name": "24.5x8.1 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 1002.0,
+      "current_a": 1.5,
+      "power_w": 74.0,
+      "rpm": 1690.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 12.35
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 1695.0,
+      "current_a": 2.7,
+      "power_w": 138.0,
+      "rpm": 2220.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 11.2
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 2727.0,
+      "current_a": 5.3,
+      "power_w": 269.0,
+      "rpm": 2800.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 9.25
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 3811.0,
+      "current_a": 8.6,
+      "power_w": 435.0,
+      "rpm": 3295.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 7.99
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 4919.0,
+      "current_a": 12.4,
+      "power_w": 622.0,
+      "rpm": 3740.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 7.21
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 5931.0,
+      "current_a": 16.2,
+      "power_w": 816.0,
+      "rpm": 4095.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 6.63
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 6924.0,
+      "current_a": 20.1,
+      "power_w": 1014.0,
+      "rpm": 4405.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 6.23
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 50.4,
+    "prop_diameter_in": 27.5,
+    "prop_pitch_in": 8.9,
+    "prop_blades": 2,
+    "prop_name": "27.5x8.9 2-blade (KDE)",
+    "points": [
+     {
+      "throttle_pct": 25.0,
+      "thrust_g": 1353.0,
+      "current_a": 2.0,
+      "power_w": 99.0,
+      "rpm": 1600.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 12.46
+     },
+     {
+      "throttle_pct": 37.5,
+      "thrust_g": 2317.0,
+      "current_a": 3.7,
+      "power_w": 187.0,
+      "rpm": 2075.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 11.3
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 3388.0,
+      "current_a": 6.9,
+      "power_w": 349.0,
+      "rpm": 2540.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 8.85
+     },
+     {
+      "throttle_pct": 62.5,
+      "thrust_g": 4731.0,
+      "current_a": 10.9,
+      "power_w": 550.0,
+      "rpm": 2975.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 7.84
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 6077.0,
+      "current_a": 16.1,
+      "power_w": 810.0,
+      "rpm": 3375.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 6.84
+     },
+     {
+      "throttle_pct": 87.5,
+      "thrust_g": 7229.0,
+      "current_a": 21.8,
+      "power_w": 1099.0,
+      "rpm": 3670.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 6.0
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 8722.0,
+      "current_a": 28.0,
+      "power_w": 1409.0,
+      "rpm": 3950.0,
+      "voltage_v": 50.4,
+      "efficiency_g_w": 5.64
+     }
+    ],
+    "provenance": {
+     "source_id": "src-baa796bc07",
+     "derivation": "parsed_pdf",
+     "retrieved_at": "2026-11-09",
+     "note": null,
+     "derived_from": []
+    }
+   }
+  ]
+ },
+ {
   "id": "RF-MOT-2B1B5391",
   "category": "motor",
   "brand": "KDE Direct",
@@ -22470,6 +22117,156 @@
   "interface": "Ethernet"
  },
  {
+  "id": "RF-ESC-41AE00E6",
+  "category": "esc",
+  "brand": "Happymodel",
+  "mpn": "BS415",
+  "name": "BS415 BLHELI_S 15A 20x20mm four in one tune 2-4s",
+  "mass_g": 3.5,
+  "dims": null,
+  "provenance": {
+   "mount_mm": {
+    "source_id": "src-058b88f700",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-058b88f700",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-058b88f700",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-058b88f700",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-058b88f700",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-058b88f700",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-058b88f700",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-09",
+    "note": "channels 4 as printed in 'Con. Current: 15A*4', the count beside the per-channel current",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.happymodel.cn/index.php/2018/07/31/bs415-blheli_s-15a-20x20mm-four-in-one-tune-2-4s/",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "channels 4 as printed in 'Con. Current: 15A*4', the count beside the per-channel current; Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; left out: mcu, which a esc does not carry; unmapped fields: {\"Item name\": \"BS415 15A ESC\", \"Size\": \"27*31mm (inlcude bonding pad)\", \"BEC output\": \"no\", \"Firmware\": \"BLHELI_S\", \"MOS tube\": \"AON7754\", \"Driver\": \"a new generation 3in1 MOS driver\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 4,
+  "cont_current_a": 15.0,
+  "burst_current_a": 20.0,
+  "cells_min": 2,
+  "cells_max": 4,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": "20x20",
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-MOT-787197AE",
+  "category": "motor",
+  "brand": "Happymodel",
+  "mpn": "EX1105 5200KV",
+  "name": "Happymodel EX1105 KV5200 Brushless motors",
+  "mass_g": 5.7,
+  "dims": null,
+  "provenance": {
+   "shaft_mm": {
+    "source_id": "src-714f0fec03",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-714f0fec03",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "kv": {
+    "source_id": "src-714f0fec03",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": "kv 5200 as printed in the model line 'Item Name: 1105 KV5200 3-4S Brushless Motor', the one KV the title 'Happymodel EX1105 KV5200 Brushless motors' names",
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-714f0fec03",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": "cells 3 to 4 as printed in the model line 'Item Name: 1105 KV5200 3-4S Brushless Motor'; the post prints no cells line",
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-714f0fec03",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": "cells 3 to 4 as printed in the model line 'Item Name: 1105 KV5200 3-4S Brushless Motor'; the post prints no cells line",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.happymodel.cn/index.php/2019/10/11/happymodel-ex1105-kv5200-brushless-motors/",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; left out: connector, which a motor does not carry; kv 5200 as printed in the model line 'Item Name: 1105 KV5200 3-4S Brushless Motor', the one KV the title 'Happymodel EX1105 KV5200 Brushless motors' names; cells 3 to 4 as printed in the model line 'Item Name: 1105 KV5200 3-4S Brushless Motor'; the post prints no cells line; unmapped fields: {\"Brand Name\": \"Happymodel\", \"Model\": \"EX1105\", \"Item Name\": \"1105 KV5200 3-4S Brushless Motor\", \"Configu-ration\": \"9N12P\", \"Stator Diameter\": \"11mm\", \"Stator Length\": \"5mm\", \"Wire length\": \"70mm include the connector\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "kv": 5200.0,
+  "rm_ohm": null,
+  "io_a": null,
+  "io_at_v": null,
+  "max_current_a": null,
+  "max_power_w": null,
+  "cells_min": 3,
+  "cells_max": 4,
+  "stator_dia_mm": null,
+  "stator_len_mm": null,
+  "shaft_mm": 1.5,
+  "mount_patterns": [],
+  "mount_screw": null,
+  "prop_mount": null,
+  "prop_min_in": null,
+  "prop_max_in": null,
+  "max_altitude_m": null,
+  "thrust_tables": []
+ },
+ {
   "id": "RF-MOT-E243B69E",
   "category": "motor",
   "brand": "Happymodel",
@@ -22529,6 +22326,77 @@
   "max_power_w": null,
   "cells_min": 2,
   "cells_max": 3,
+  "stator_dia_mm": null,
+  "stator_len_mm": null,
+  "shaft_mm": 1.5,
+  "mount_patterns": [],
+  "mount_screw": null,
+  "prop_mount": null,
+  "prop_min_in": null,
+  "prop_max_in": null,
+  "max_altitude_m": null,
+  "thrust_tables": []
+ },
+ {
+  "id": "RF-MOT-BB7F5451",
+  "category": "motor",
+  "brand": "Happymodel",
+  "mpn": "EX1103 11000KV",
+  "name": "Happymodel EX1103 KV11000 brushless motor for Mobula8/Bassline",
+  "mass_g": 3.8,
+  "dims": null,
+  "provenance": {
+   "shaft_mm": {
+    "source_id": "src-34999ed873",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-34999ed873",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-34999ed873",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-34999ed873",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "kv": {
+    "source_id": "src-34999ed873",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": "kv 11000 as printed in the model line 'Mode: EX1103 KV11000', the one KV the title 'Happymodel EX1103 KV11000 brushless motor for Mobula8/Bassline' names",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.happymodel.cn/index.php/2022/09/05/bassline-spare-part-ex1103-kv11000-brushless-motor/",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; kv 11000 as printed in the model line 'Mode: EX1103 KV11000', the one KV the title 'Happymodel EX1103 KV11000 brushless motor for Mobula8/Bassline' names; unmapped fields: {\"Mode\": \"EX1103 KV11000\", \"Configu-ration\": \"9N12P\", \"Stator Diamter\": \"11mm\", \"Stator Length\": \"3mm\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "kv": 11000.0,
+  "rm_ohm": null,
+  "io_a": null,
+  "io_at_v": null,
+  "max_current_a": null,
+  "max_power_w": null,
+  "cells_min": 1,
+  "cells_max": 2,
   "stator_dia_mm": null,
   "stator_len_mm": null,
   "shaft_mm": 1.5,
@@ -25723,6 +25591,283 @@
   "gain_dbi": null
  },
  {
+  "id": "RF-ESC-FFF9F2CB",
+  "category": "esc",
+  "brand": "Lumenier",
+  "mpn": "22873",
+  "name": "Lumenier ELITE PRO 100A V2.1 6-12S 4-in-1 AM32 ESC - 30x30",
+  "mass_g": 113.0,
+  "dims": {
+   "l_mm": 98.0,
+   "w_mm": 72.0,
+   "h_mm": 15.0
+  },
+  "provenance": {
+   "mount_mm": {
+    "source_id": "src-864a4a1485",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "dims": {
+    "source_id": "src-864a4a1485",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-864a4a1485",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-864a4a1485",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-864a4a1485",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-864a4a1485",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-864a4a1485",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-864a4a1485",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-09",
+    "note": "channels 4 as printed in 'Continuous Current: 100A x4 ch' and 'Peak Current: 120A x4 ch', the count beside the per-channel current",
+    "derived_from": []
+   },
+   "gtin": {
+    "source_id": "src-864a4a1485",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.lumenier.com/products/lumenier-elite-pro-100a-v2-1-6-12s-4-in-1-am32-esc-30x30",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "Named from the page: MPN 22873 from the JSON-LD Product sku; channels 4 as printed in 'Continuous Current: 100A x4 ch' and 'Peak Current: 120A x4 ch', the count beside the per-channel current; gtin 724376363773 from the JSON-LD Product gtin; left out, not fields of a esc: mcu Cortex M4 32-Bit 120Hz; unmapped fields: {\"Country of Origin\": \"China\", \"Supports\": \"Dshot300, Dshot600, Dshot1200, MultiShot, OneShot, and normal PPM 1-2us.\", \"Mosfet\": \"100V, 1.5m\\u03a9\", \"Firmware\": \"AM32\"}",
+  "gtin": "724376363773",
+  "sku_aliases": [],
+  "channels": 4,
+  "cont_current_a": 100.0,
+  "burst_current_a": 120.0,
+  "cells_min": 6,
+  "cells_max": 12,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": "30.5x30.5",
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-DE74D084",
+  "category": "esc",
+  "brand": "Lumenier",
+  "mpn": "21125",
+  "name": "Lumenier ELITE PRO 100A V2 6-12S BLHeli_32 4-in-1 ESC",
+  "mass_g": 113.0,
+  "dims": {
+   "l_mm": 98.0,
+   "w_mm": 72.0,
+   "h_mm": 15.0
+  },
+  "provenance": {
+   "mount_mm": {
+    "source_id": "src-0a89cec899",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "dims": {
+    "source_id": "src-0a89cec899",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-0a89cec899",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-0a89cec899",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-0a89cec899",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-0a89cec899",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-0a89cec899",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-0a89cec899",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-09",
+    "note": "channels 4 as printed in 'Continuous Current: 100A x4 ch' and 'Peak Current: 120A x4 ch', the count beside the per-channel current",
+    "derived_from": []
+   },
+   "gtin": {
+    "source_id": "src-0a89cec899",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.lumenier.com/products/lumenier-elite-pro-100a-v2-6-12s-blheli-32-4-in-1-esc",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "Named from the page: MPN 21125 from the JSON-LD Product sku; channels 4 as printed in 'Continuous Current: 100A x4 ch' and 'Peak Current: 120A x4 ch', the count beside the per-channel current; gtin 724376355082 from the JSON-LD Product gtin; left out, not fields of a esc: mcu Cortex M4 32-Bit 120Hz; unmapped fields: {\"Country of Origin\": \"China\", \"Supports\": \"Dshot300, Dshot600, Dshot1200, MultiShot, OneShot, and normal PPM 1-2us.\", \"Firmware\": \"BLHeli_32\", \"Mosfet\": \"100V, 1.5m\\u00ce\\u00a9\"}",
+  "gtin": "724376355082",
+  "sku_aliases": [],
+  "channels": 4,
+  "cont_current_a": 100.0,
+  "burst_current_a": 120.0,
+  "cells_min": 6,
+  "cells_max": 12,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": "30.5x30.5",
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-E3E8FE48",
+  "category": "esc",
+  "brand": "Lumenier",
+  "mpn": "23106",
+  "name": "Lumenier ELITE PRO 60A 2-6S AM32 4-in-1 ESC - 30x30",
+  "mass_g": 27.0,
+  "dims": {
+   "l_mm": 43.0,
+   "w_mm": 46.0,
+   "h_mm": 9.0
+  },
+  "provenance": {
+   "dims": {
+    "source_id": "src-a48358ca4e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mount_mm": {
+    "source_id": "src-a48358ca4e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-a48358ca4e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-a48358ca4e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-a48358ca4e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-a48358ca4e",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-09",
+    "note": "channels 4 as named in the manufacturer's title 'Lumenier ELITE PRO 60A 2-6S AM32 4-in-1 ESC - 30x30'",
+    "derived_from": []
+   },
+   "gtin": {
+    "source_id": "src-a48358ca4e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.lumenier.com/products/lumenier-elite-pro-60a-2-6s-am32-4-in-1-esc-30x30",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "Named from the page: MPN 23106 from the JSON-LD Product sku; channels 4 as named in the manufacturer's title 'Lumenier ELITE PRO 60A 2-6S AM32 4-in-1 ESC - 30x30'; gtin 723326372162 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Input\": \"2-6S LiPo\"}",
+  "gtin": "723326372162",
+  "sku_aliases": [],
+  "channels": 4,
+  "cont_current_a": 60.0,
+  "burst_current_a": 100.0,
+  "cells_min": null,
+  "cells_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": "30.5x30.5",
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
   "id": "RF-FC-877AE24A",
   "category": "flight_controller",
   "brand": "Lumenier",
@@ -26464,6 +26609,205 @@
   "cycle_life": null,
   "hazmat_class": null,
   "max_altitude_m": null
+ },
+ {
+  "id": "RF-ESC-20FC4EC3",
+  "category": "esc",
+  "brand": "Lumenier",
+  "mpn": "G23444US1Z",
+  "name": "Lumenier Siege 100A 3-8S AM32 Single ESC - NDAA",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "cont_current_a": {
+    "source_id": "src-f9b9410353",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-f9b9410353",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-f9b9410353",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-09",
+    "note": "channels 1 as named in the manufacturer's title 'Lumenier Siege 100A 3-8S AM32 Single ESC - NDAA'",
+    "derived_from": []
+   },
+   "gtin": {
+    "source_id": "src-f9b9410353",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.lumenier.com/products/lumenier-siege-100a-3-8s-am32-single-esc-ndaa",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "Named from the page: MPN G23444US1Z from the JSON-LD Product sku; channels 1 as named in the manufacturer's title 'Lumenier Siege 100A 3-8S AM32 Single ESC - NDAA'; gtin 723326376788 from the JSON-LD Product gtin; left out, not fields of a esc: mcu STM32G071; unmapped fields: {\"Country of Origin\": \"United States\", \"Input\": \"3S to 8S battery voltage\", \"MOSFETs\": \"Power \\u2011Transistor, 60 V\", \"Flight Controller Communication\": \"T \\u2013 ESC Telemetry, S \\u2013 Motor Control Signal, G \\u2013 Ground\", \"Size\": \"39mm x 20mm\"}",
+  "gtin": "723326376788",
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 100.0,
+  "burst_current_a": 120.0,
+  "cells_min": null,
+  "cells_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-F73157A1",
+  "category": "esc",
+  "brand": "Lumenier",
+  "mpn": "G23445US1Z",
+  "name": "Lumenier Siege 80A 3-8S AM32 4-in-1 ESC - NDAA",
+  "mass_g": 27.5,
+  "dims": null,
+  "provenance": {
+   "cont_current_a": {
+    "source_id": "src-fd6f007e2b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-fd6f007e2b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-fd6f007e2b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-fd6f007e2b",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-09",
+    "note": "channels 4 as named in the manufacturer's title 'Lumenier Siege 80A 3-8S AM32 4-in-1 ESC - NDAA'",
+    "derived_from": []
+   },
+   "gtin": {
+    "source_id": "src-fd6f007e2b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.lumenier.com/products/lumenier-siege-80a-3-8s-am32-4-in-1-esc-ndaa",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "Named from the page: MPN G23445US1Z from the JSON-LD Product sku; channels 4 as named in the manufacturer's title 'Lumenier Siege 80A 3-8S AM32 4-in-1 ESC - NDAA'; gtin 723326376795 from the JSON-LD Product gtin; left out, not fields of a esc: mcu STM32G071; unmapped fields: {\"Country of Origin\": \"United States\", \"VIDEO\": \"NDAA Compliant 8s Stack for FPV Drone Builds: Lumenier Lux FC & Siege ESC\", \"Pinout\": \"VBAT/GND/CURR/TELEM/M1/M2/M3/M4\", \"Mounting holes\": \"30.5mm x 30.5mm\", \"Input\": \"3S to 8S battery voltage\", \"Size\": \"52.4mm x 48mm\", \"MOSFETs\": \"60 V\"}",
+  "gtin": "723326376795",
+  "sku_aliases": [],
+  "channels": 4,
+  "cont_current_a": 80.0,
+  "burst_current_a": 100.0,
+  "cells_min": null,
+  "cells_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-F4A7EA8E",
+  "category": "esc",
+  "brand": "Lumenier",
+  "mpn": "22725",
+  "name": "Lumenier Siege 55A 3-6S AM32 4-in-1 ESC - NDAA",
+  "mass_g": 14.0,
+  "dims": {
+   "l_mm": 45.0,
+   "w_mm": 39.0,
+   "h_mm": 5.0
+  },
+  "provenance": {
+   "cont_current_a": {
+    "source_id": "src-4bf993d5a9",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "dims": {
+    "source_id": "src-4bf993d5a9",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-4bf993d5a9",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-4bf993d5a9",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-4bf993d5a9",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-09",
+    "note": "channels 4 as named in the manufacturer's title 'Lumenier Siege 55A 3-6S AM32 4-in-1 ESC - NDAA'",
+    "derived_from": []
+   },
+   "gtin": {
+    "source_id": "src-4bf993d5a9",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.lumenier.com/products/lumenier-siege-g071-55a-3-6s-4-in-1-am32-esc-ndaa",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "Named from the page: MPN 22725 from the JSON-LD Product sku; channels 4 as named in the manufacturer's title 'Lumenier Siege 55A 3-6S AM32 4-in-1 ESC - NDAA'; gtin 724376363780 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"Thailand\", \"Mounting holes\": \"30.5mm x 30.5mm\", \"Input\": \"3S to 6S battery voltage\"}",
+  "gtin": "724376363780",
+  "sku_aliases": [],
+  "channels": 4,
+  "cont_current_a": 55.0,
+  "burst_current_a": 65.0,
+  "cells_min": null,
+  "cells_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
  },
  {
   "id": "RF-ANT-A005335B",
@@ -28963,6 +29307,96 @@
   "thrust_tables": []
  },
  {
+  "id": "RF-ESC-1D74D4B1",
+  "category": "esc",
+  "brand": "SpeedyBee",
+  "mpn": "BLS-60A-30X30-4-IN-1-ESC",
+  "name": "SpeedyBee BLS-60A-30X30-4-IN-1-ESC",
+  "mass_g": 23.5,
+  "dims": {
+   "l_mm": 45.6,
+   "w_mm": 44.0,
+   "h_mm": 8.0
+  },
+  "provenance": {
+   "cont_current_a": {
+    "source_id": "src-5d23375a87",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-5d23375a87",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-5d23375a87",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-5d23375a87",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mount_mm": {
+    "source_id": "src-5d23375a87",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "dims": {
+    "source_id": "src-5d23375a87",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-5d23375a87",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-5d23375a87",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-09",
+    "note": "channels 4 as printed in 'Continuous Current: 60A * 4', the count beside the per-channel current",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.speedybee.com/speedybee-bls-60a-30x30-4-in-1-esc/",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "channels 4 as printed in 'Continuous Current: 60A * 4', the count beside the per-channel current; unmapped fields: {\"Product Name\": \"SpeedyBee BLS 60A 30x30 4-in-1 ESC\", \"Firmware\": \"BLHeli_S J-H-40\", \"PC Configurator Download Link\": \"https://esc-configurator.com/\", \"TVS Protective diode\": \"Yes\", \"External Capacitor\": \"1000uF Low ESR Capacitor(In the package)\", \"ESC Protocol\": \"DSHOT300/600\", \"Power Output\": \"VBAT\", \"Current Sensor\": \"Support (Scale=400 Offset=0)\", \"ESC Telemetry\": \"Not supported\", \"SKU:\": \"SB-BLS-60A\", \"Availability:\": \"Discontinued\", \"U.S. Import Duty: Import Duty Notice Due to new U.S. ta",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 4,
+  "cont_current_a": 60.0,
+  "burst_current_a": 80.0,
+  "cells_min": 3,
+  "cells_max": 6,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": "30.5x30.5",
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
   "id": "RF-FC-FD99AADC",
   "category": "flight_controller",
   "brand": "SpeedyBee",
@@ -29080,6 +29514,96 @@
   "power_w": null
  },
  {
+  "id": "RF-ESC-31719A02",
+  "category": "esc",
+  "brand": "SpeedyBee",
+  "mpn": "F405-BLS-50A-30X30-4-IN-1-ESC",
+  "name": "SpeedyBee F405-BLS-50A-30X30-4-IN-1-ESC",
+  "mass_g": 13.8,
+  "dims": {
+   "l_mm": 45.6,
+   "w_mm": 44.0,
+   "h_mm": 6.1
+  },
+  "provenance": {
+   "cont_current_a": {
+    "source_id": "src-c86ce0d4f7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-c86ce0d4f7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-c86ce0d4f7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-c86ce0d4f7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mount_mm": {
+    "source_id": "src-c86ce0d4f7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "dims": {
+    "source_id": "src-c86ce0d4f7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-c86ce0d4f7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-c86ce0d4f7",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-09",
+    "note": "channels 4 as printed in 'Continuous Current: 50A * 4', the count beside the per-channel current",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.speedybee.com/speedybee-f405-bls-50a-30x30-4-in-1-esc/",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "channels 4 as printed in 'Continuous Current: 50A * 4', the count beside the per-channel current; unmapped fields: {\"Product Name\": \"SpeedyBee BLS 50A 30x30 4-in-1 ESC\", \"Firmware\": \"BLHeli_S JH50\", \"Wireless Configuration\": \"Full Configuration Supported in the SpeedyBee app\", \"PC Configurator Download Link\": \"https://esc-configurator.com/\", \"TVS Protective diode\": \"Yes\", \"External Capacitor\": \"1000uF Low ESR Capacitor(In the package)\", \"ESC Protocol\": \"DSHOT300/600\", \"Power Output\": \"VBAT\", \"Current Sensor\": \"Support (Scale=386 Offset=0)\", \"ESC Telemetry\": \"Not supported\", \"SKU:\": \"SB-BLS-50A\", \"Availabilit",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 4,
+  "cont_current_a": 50.0,
+  "burst_current_a": 55.0,
+  "cells_min": 3,
+  "cells_max": 6,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": "30.5x30.5",
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
   "id": "RF-FC-ECC0246F",
   "category": "flight_controller",
   "brand": "SpeedyBee",
@@ -29174,6 +29698,96 @@
   "has_blackbox": null,
   "can_ports": null,
   "power_w": null
+ },
+ {
+  "id": "RF-ESC-04E75BCD",
+  "category": "esc",
+  "brand": "SpeedyBee",
+  "mpn": "F7-V3-BL32-50A-4-IN-1-ESC",
+  "name": "SpeedyBee F7-V3-BL32-50A-4-IN-1-ESC",
+  "mass_g": 19.2,
+  "dims": {
+   "l_mm": 45.6,
+   "w_mm": 40.0,
+   "h_mm": 8.8
+  },
+  "provenance": {
+   "cont_current_a": {
+    "source_id": "src-a66e1f820a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-a66e1f820a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-a66e1f820a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-a66e1f820a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mount_mm": {
+    "source_id": "src-a66e1f820a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "dims": {
+    "source_id": "src-a66e1f820a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-a66e1f820a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-a66e1f820a",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-09",
+    "note": "channels 4 as printed in 'Continuous Current: 50A * 4', the count beside the per-channel current",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.speedybee.com/speedybee-f7-v3-bl32-50a-4-in-1-esc/",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "channels 4 as printed in 'Continuous Current: 50A * 4', the count beside the per-channel current; unmapped fields: {\"Product Name\": \"SpeedyBee BL32 50A 4-in-1 ESC\", \"Firmware\": \"SpeedyBee BL32 50A\", \"Configurator Download Link\": \"http://github.com/bitdump/BLHeli/releases\", \"TVS Protective diode\": \"Yes\", \"Heat Sink\": \"Yes\", \"External Capacitor\": \"1000uF Low ESR Capacitor(In the package)\", \"ESC Protocol\": \"DSHOT300/600\", \"PWM Frequency Range\": \"16KHz-128KHz\", \"Power Output\": \"VBAT\", \"Current Sensor\": \"Support (Scale=490 Offset=0)\", \"ESC Telemetry\": \"supported\", \"SKU:\": \"SPEEDYBEE-BL32-50A\", \"Availability:\": \"D",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 4,
+  "cont_current_a": 50.0,
+  "burst_current_a": 55.0,
+  "cells_min": 3,
+  "cells_max": 6,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": "30.5x30.5",
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
  },
  {
   "id": "RF-FC-94D90122",
@@ -29451,6 +30065,129 @@
   "band_mhz": 5800.0,
   "polarisation": "Linear",
   "gain_dbi": null
+ },
+ {
+  "id": "RF-ESC-AC65F322",
+  "category": "esc",
+  "brand": "Team BlackSheep",
+  "mpn": "LUCID 6S 4IN1 ESC",
+  "name": "TBS Lucid 6S 4in1 ESC",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "cont_current_a": {
+    "source_id": "src-83bb445f85",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mount_mm": {
+    "source_id": "src-83bb445f85",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-83bb445f85",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-09",
+    "note": "channels 4 as printed in 'Rated current: 60A x 4, 300 seconds' and 'Peak Current: 70A x 4, 60 seconds', the count beside the per-channel current",
+    "derived_from": []
+   },
+   "gtin": {
+    "source_id": "src-83bb445f85",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.team-blacksheep.com/products/prod:lucid_4in1",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "mass_g left out: the page's line 'Weight:: 13.81g, 19g incl. brackets' gives 13.81 g and 19 g, which disagree beyond the rounding of their printed figures; none is picked; burst_current_a left out: the page's line 'Peak Current:: 70A x 4, 60 seconds' rates the current over 60 s, a sustained rating, never a burst (a burst is rated over 10 s or less); channels 4 as printed in 'Rated current: 60A x 4, 300 seconds' and 'Peak Current: 70A x 4, 60 seconds', the count beside the per-channel current; category esc: the page's own shop category is 'Electronics > Electronic Speed Controllers (ESC)' (electronics-electronic-speed-controllers-esc); gtin 0703674150797 from the page's JSON-LD Product; left out, not fields of an esc: prop_max_in 9.0; unmapped fields: {\"ESC software:\": \"AlkaMotors32 (AM32)\", \"ESC target:\": \"AM32_TBS_6S_4IN1_F421\", \"Peak Current:\": \"70A x 4, 60 seconds\", \"Input:\": \"3-6S Lipo\", \"Protocol:\": \"Bi-directional Dshot 300/600), KISS ESC Telemetry\", \"ESC current port:\": \"Yes\", \"BEC:\": \"No\", \"Size:\": \"34mm*44mm\", \"Weight:\": \"13.81g, 19g incl. brackets\"}",
+  "gtin": "0703674150797",
+  "sku_aliases": [],
+  "channels": 4,
+  "cont_current_a": 60.0,
+  "burst_current_a": null,
+  "cells_min": null,
+  "cells_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": "39.5x16.0",
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-5DB41E1D",
+  "category": "esc",
+  "brand": "Team BlackSheep",
+  "mpn": "LUCID 8S 4IN1 ESC",
+  "name": "TBS Lucid 8S 4in1 ESC",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "cont_current_a": {
+    "source_id": "src-cb95d6f1b5",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-cb95d6f1b5",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mount_mm": {
+    "source_id": "src-cb95d6f1b5",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-cb95d6f1b5",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-09",
+    "note": "channels 4 as printed in 'Rated current: 60A x 4, 60 seconds' and 'Peak Current: 85A x 4, 10 seconds', the count beside the per-channel current",
+    "derived_from": []
+   },
+   "gtin": {
+    "source_id": "src-cb95d6f1b5",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.team-blacksheep.com/products/prod:lucid_8S4in1",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "mass_g left out: the page's line 'Weight:: 17.58g, 22g incl. brackets' gives 17.58 g and 22 g, which disagree beyond the rounding of their printed figures; none is picked; channels 4 as printed in 'Rated current: 60A x 4, 60 seconds' and 'Peak Current: 85A x 4, 10 seconds', the count beside the per-channel current; category esc: the page's own shop category is 'Electronics > Electronic Speed Controllers (ESC)' (electronics-electronic-speed-controllers-esc); gtin 0703674151336 from the page's JSON-LD Product; left out, not fields of an esc: prop_max_in 11.0; unmapped fields: {\"ESC software:\": \"AlkaMotors32 (AM32)\", \"ESC target:\": \"tbslu8s4in1\", \"Input:\": \"3-8S Lipo\", \"Protocol:\": \"Bi-directional Dshot 300/600), KISS ESC Telemetry\", \"ESC current port:\": \"Yes\", \"BEC:\": \"No\", \"Size:\": \"50mm*42mm\", \"Weight:\": \"17.58g, 22g incl. brackets\"}",
+  "gtin": "0703674151336",
+  "sku_aliases": [],
+  "channels": 4,
+  "cont_current_a": 60.0,
+  "burst_current_a": 85.0,
+  "cells_min": null,
+  "cells_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": "39.5x16.0",
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
  },
  {
   "id": "RF-FC-415C2E4F",
@@ -47582,6 +48319,92 @@
   "units_per_pack": 2
  },
  {
+  "id": "RF-ESC-2E69F330",
+  "category": "esc",
+  "brand": "iFlight",
+  "mpn": "202029996122",
+  "name": "Thunder 8-IN-1 8S ESC",
+  "mass_g": 61.0,
+  "dims": null,
+  "provenance": {
+   "mcu": {
+    "source_id": "src-ca98183a3a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-ca98183a3a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-ca98183a3a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-ca98183a3a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-ca98183a3a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mount_mm": {
+    "source_id": "src-ca98183a3a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-ca98183a3a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-ca98183a3a",
+    "derivation": "stated",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 8 as named in the manufacturer's title 'Thunder 8-IN-1 8S ESC'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://shop.iflight.com/2RAW-Thunder-8-IN-1-ESC-Pro2199",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "Named from the page: MPN 202029996122 from the JSON-LD Product mpn; channels 8 as named in the manufacturer's title 'Thunder 8-IN-1 8S ESC'; unmapped fields: {\"Product Name\": \"Thunder 80A 8-IN-1 ESC\", \"BEC\": \"No\", \"Firmware\": \"Blheli_32 32.9\", \"Current Sensor\": \"Yes\", \"Current rate\": \"250\", \"Telemetry\": \"Supported\", \"Target\": \"IFLIGHT_BLITZ_G2\", \"Dimensions\": \"100*60.5mm\\u00b11\", \"Protocol\": \"Supports DShot DShot150/300/600/MultiShot/ OneShot, etc\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 8,
+  "cont_current_a": 80.0,
+  "burst_current_a": 100.0,
+  "cells_min": 2,
+  "cells_max": 8,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": "30.5x30.5",
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
   "id": "RF-FC-DDB0E1F6",
   "category": "flight_controller",
   "brand": "iFlight",
@@ -63111,5 +63934,358 @@
   "prop_max_in": 30.5,
   "max_altitude_m": null,
   "thrust_tables": []
+ },
+ {
+  "id": "RF-MOT-8C0D3B4B",
+  "category": "motor",
+  "brand": "T-Motor",
+  "mpn": "U8II Pro KV100",
+  "name": "T-Motor U8II Pro KV100",
+  "mass_g": 287.0,
+  "dims": null,
+  "provenance": {
+   "shaft_mm": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "kv": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "io_a": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "rm_ohm": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "max_current_a": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "max_power_w": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   },
+   "thrust_tables": {
+    "source_id": "src-c141af2cef",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-10-10",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/goods.php?id=1197",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"Motor Size\": \"\\u03a687.3*29.55mm\", \"Lead Cable\": \"90mm\", \"Copper Wire\": \"220\\u2103 high temperature resistance\", \"Configuration\": \"36N42P\", \"Coil Insulation Test\": \"1000V/5s\", \"Rotor Dynamic Balance Standard\": \"\\u226415Mg\", \"Bearing\": \"Imported 6901ZZ\", \"IP\": \"IP56\", \"Magnet Level\": \"180\\u2103 high temperature resistance\", \"Packing Size\": \"130*111*50.6mm\", \"Package Weight\": \"454g\", \"Available points\": \"15000 Points Points reward: 309 Points\", \"Mob\": \"+86-18679051337\", \"E-mail\": \"onlinesales@tm",
+  "gtin": null,
+  "sku_aliases": [],
+  "kv": 100.0,
+  "rm_ohm": 0.134,
+  "io_a": 1.0,
+  "io_at_v": null,
+  "max_current_a": 31.0,
+  "max_power_w": 1450.0,
+  "cells_min": 12,
+  "cells_max": 12,
+  "stator_dia_mm": null,
+  "stator_len_mm": null,
+  "shaft_mm": 12.0,
+  "mount_patterns": [],
+  "mount_screw": null,
+  "prop_mount": null,
+  "prop_min_in": null,
+  "prop_max_in": null,
+  "max_altitude_m": null,
+  "thrust_tables": [
+   {
+    "voltage_v": 48.0,
+    "prop_diameter_in": 27.0,
+    "prop_pitch_in": 8.8,
+    "prop_blades": 2,
+    "prop_name": null,
+    "points": [
+     {
+      "throttle_pct": 40.0,
+      "thrust_g": 2038.0,
+      "current_a": 3.47,
+      "power_w": 165.0,
+      "rpm": 1935.0,
+      "voltage_v": 48.0,
+      "efficiency_g_w": 12.33
+     },
+     {
+      "throttle_pct": 45.0,
+      "thrust_g": 2542.0,
+      "current_a": 4.68,
+      "power_w": 223.0,
+      "rpm": 2155.0,
+      "voltage_v": 48.0,
+      "efficiency_g_w": 11.42
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 3000.0,
+      "current_a": 5.95,
+      "power_w": 283.0,
+      "rpm": 2330.0,
+      "voltage_v": 48.0,
+      "efficiency_g_w": 10.6
+     },
+     {
+      "throttle_pct": 55.0,
+      "thrust_g": 3458.0,
+      "current_a": 7.24,
+      "power_w": 344.0,
+      "rpm": 2489.0,
+      "voltage_v": 48.0,
+      "efficiency_g_w": 10.05
+     }
+    ],
+    "provenance": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 47.0,
+    "prop_diameter_in": 27.0,
+    "prop_pitch_in": 8.8,
+    "prop_blades": 2,
+    "prop_name": null,
+    "points": [
+     {
+      "throttle_pct": 60.0,
+      "thrust_g": 3956.0,
+      "current_a": 8.72,
+      "power_w": 414.0,
+      "rpm": 2651.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 9.55
+     },
+     {
+      "throttle_pct": 65.0,
+      "thrust_g": 4491.0,
+      "current_a": 10.43,
+      "power_w": 495.0,
+      "rpm": 2808.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 9.08
+     },
+     {
+      "throttle_pct": 70.0,
+      "thrust_g": 4888.0,
+      "current_a": 11.87,
+      "power_w": 561.0,
+      "rpm": 2926.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 8.72
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 5442.0,
+      "current_a": 13.9,
+      "power_w": 656.0,
+      "rpm": 3078.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 8.29
+     },
+     {
+      "throttle_pct": 80.0,
+      "thrust_g": 5958.0,
+      "current_a": 16.05,
+      "power_w": 756.0,
+      "rpm": 3220.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 7.88
+     },
+     {
+      "throttle_pct": 90.0,
+      "thrust_g": 7052.0,
+      "current_a": 20.75,
+      "power_w": 973.0,
+      "rpm": 3488.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 7.25
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 8442.0,
+      "current_a": 27.64,
+      "power_w": 1289.0,
+      "rpm": 3794.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 6.55
+     }
+    ],
+    "provenance": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   },
+   {
+    "voltage_v": 47.0,
+    "prop_diameter_in": 28.0,
+    "prop_pitch_in": 9.2,
+    "prop_blades": 2,
+    "prop_name": null,
+    "points": [
+     {
+      "throttle_pct": 40.0,
+      "thrust_g": 2260.0,
+      "current_a": 3.92,
+      "power_w": 186.0,
+      "rpm": 1900.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 12.15
+     },
+     {
+      "throttle_pct": 45.0,
+      "thrust_g": 2843.0,
+      "current_a": 5.43,
+      "power_w": 257.0,
+      "rpm": 2120.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 11.05
+     },
+     {
+      "throttle_pct": 50.0,
+      "thrust_g": 3307.0,
+      "current_a": 6.71,
+      "power_w": 317.0,
+      "rpm": 2277.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 10.43
+     },
+     {
+      "throttle_pct": 55.0,
+      "thrust_g": 3787.0,
+      "current_a": 8.19,
+      "power_w": 387.0,
+      "rpm": 2434.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 9.79
+     },
+     {
+      "throttle_pct": 60.0,
+      "thrust_g": 4323.0,
+      "current_a": 9.87,
+      "power_w": 466.0,
+      "rpm": 2586.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 9.28
+     },
+     {
+      "throttle_pct": 65.0,
+      "thrust_g": 4851.0,
+      "current_a": 11.71,
+      "power_w": 551.0,
+      "rpm": 2729.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 8.81
+     },
+     {
+      "throttle_pct": 70.0,
+      "thrust_g": 5396.0,
+      "current_a": 13.79,
+      "power_w": 647.0,
+      "rpm": 2863.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 8.35
+     },
+     {
+      "throttle_pct": 75.0,
+      "thrust_g": 5905.0,
+      "current_a": 15.72,
+      "power_w": 736.0,
+      "rpm": 2991.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 8.02
+     },
+     {
+      "throttle_pct": 80.0,
+      "thrust_g": 6479.0,
+      "current_a": 17.96,
+      "power_w": 840.0,
+      "rpm": 3120.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 7.71
+     },
+     {
+      "throttle_pct": 90.0,
+      "thrust_g": 7663.0,
+      "current_a": 23.31,
+      "power_w": 1088.0,
+      "rpm": 3367.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 7.04
+     },
+     {
+      "throttle_pct": 100.0,
+      "thrust_g": 9122.0,
+      "current_a": 31.11,
+      "power_w": 1450.0,
+      "rpm": 3673.0,
+      "voltage_v": 47.0,
+      "efficiency_g_w": 6.29
+     }
+    ],
+    "provenance": {
+     "source_id": "src-c141af2cef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-10-10",
+     "note": null,
+     "derived_from": []
+    }
+   }
+  ]
  }
 ]

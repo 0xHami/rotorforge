@@ -1,0 +1,4240 @@
+{
+ "written_at": "2026-11-20T22:45:16+00:00",
+ "sources": [
+  {
+   "id": "src-700ac03a66",
+   "url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-stubby-5-8ghz-antenna-rhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-ca9af02d7f",
+   "url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-stubby-5-8ghz-antenna-lhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-255141efb6",
+   "url": "https://www.lumenier.com/products/lumenier-axii-2-long-range-5-8ghz-antenna-lhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-0fb34199fd",
+   "url": "https://www.lumenier.com/products/lumenier-axii-2-long-range-right-angle-5-8ghz-antenna-lhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-5237c257d9",
+   "url": "https://www.lumenier.com/products/lumenier-axii-long-range-5-8ghz-antenna-rhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-83909ce06c",
+   "url": "https://www.lumenier.com/products/lumenier-axii-long-range-5-8ghz-antenna-rhcp-1",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-0bb8cae679",
+   "url": "https://www.lumenier.com/products/lumenier-axii-mmcx-5-8ghz-antenna-lhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-b14885f439",
+   "url": "https://www.lumenier.com/products/lumenier-axii-mmcx-5-8ghz-antenna-rhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-39ac4aa64b",
+   "url": "https://www.lumenier.com/products/lumenier-axii-straight-mmcx-5-8ghz-antenna-lhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-31ee084f18",
+   "url": "https://www.lumenier.com/products/lumenier-axii-straight-mmcx-5-8ghz-antenna-rhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-f2652b5b66",
+   "url": "https://www.lumenier.com/products/lumenier-axii-2-u-fl-5-8ghz-antenna-lhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-b5781b9b81",
+   "url": "https://www.lumenier.com/products/lumenier-axii-2-u-fl-5-8ghz-antenna-rhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-bb7bf89a56",
+   "url": "https://www.lumenier.com/products/lumenier-stubby-axii-5-8ghz-antenna-lhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-1a31392a28",
+   "url": "https://www.lumenier.com/products/lumenier-stubby-axii-5-8ghz-antenna-rhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-ad050a272f",
+   "url": "https://www.lumenier.com/products/lumenier-axii-5-8ghz-antenna-lhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-71c2fbb82d",
+   "url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-stubby-5-8ghz-antenna-skitzo-hydro-dip-se-rhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-15567b2c14",
+   "url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-stubby-5-8ghz-antenna-skitzo-hydro-dip-se-lhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-e314579414",
+   "url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-5-8ghz-antenna-rhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-7e15e70c6c",
+   "url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-5-8ghz-antenna-lhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-0ad73131ea",
+   "url": "https://www.lumenier.com/products/lumenier-axii-2-5-8ghz-antenna-skitzo-hydro-dip-se-lhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-c276f1d5a0",
+   "url": "https://www.lumenier.com/products/lumenier-axii-hd-stubby-5-8ghz-antenna-for-dji-digital-hd-fpv-goggles",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-d9b28c4f46",
+   "url": "https://www.lumenier.com/products/lumenier-double-axii-2-long-range-5-8ghz-antenna-rhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-726b88aa65",
+   "url": "https://www.lumenier.com/products/lumenier-double-axii-2-long-range-5-8ghz-antenna-lhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-a0b69d23c1",
+   "url": "https://www.lumenier.com/products/lumenier-double-axii-2-long-range-right-angle-5-8ghz-antenna-rhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-e9c30d33b4",
+   "url": "https://www.lumenier.com/products/lumenier-double-axii-2-long-range-right-angle-5-8ghz-antenna-lhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-d733fdcc19",
+   "url": "https://www.lumenier.com/products/lumenier-axii-2-u-fl-5-8ghz-antenna-extended-wire-rhcp",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-cef11b6b87",
+   "url": "https://www.lumenier.com/products/lumenier-double-axii-2-hd-long-range-5-8ghz-antenna-lhcp-rpsma-right-angle",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-c8f6183a4b",
+   "url": "https://www.lumenier.com/products/lumenier-double-axii-2-hd-long-range-5-8ghz-antenna-lhcp-rpsma",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-fb9d2a8774",
+   "url": "https://www.lumenier.com/products/lumenier-micro-axii-hd-2-antenna-5-8ghz-stubby-for-dji-goggles-rp-sma",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-ca7cc368ef",
+   "url": "https://www.lumenier.com/products/lumenier-sam-m10q-gps-module-ndaa",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-0a89cec899",
+   "url": "https://www.lumenier.com/products/lumenier-elite-pro-100a-v2-6-12s-blheli-32-4-in-1-esc",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-26ac89c7dd",
+   "url": "https://www.lumenier.com/products/fiber-optic-canister-10km",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-b945efc20c",
+   "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-2km",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-c1c5ce07fa",
+   "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-1km",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-ab66c28701",
+   "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-3km",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-e1b1ec213e",
+   "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-10km",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-c80782078d",
+   "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-50km",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-bac3f44819",
+   "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-40km",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-bf160bb481",
+   "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-30km",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-ba14dd0ffe",
+   "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-25km",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-64843b168c",
+   "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-20km",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-2d1fc06dcb",
+   "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-5km",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-4b9103840a",
+   "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-15km",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-da2cd0362e",
+   "url": "https://www.lumenier.com/products/lumenier-micro-axii-2-antenna-5-8ghz-u-fl-lite",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-096e403bfe",
+   "url": "https://www.lumenier.com/products/lumenier-micro-axii-2-antenna-5-8ghz-sma",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-f04274043f",
+   "url": "https://www.lumenier.com/products/lumenier-micro-axii-2-antenna-5-8ghz-u-fl",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-808841e733",
+   "url": "https://www.lumenier.com/products/lumenier-2307-johnnyfpv-v3-pro-cinematic-motor",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-c57386f9ed",
+   "url": "https://www.lumenier.com/products/lumenier-zip-v2-2407-blackout-motor-1700kv",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-42c392eaf1",
+   "url": "https://www.lumenier.com/products/lumenier-tourq-3120-fpv-motor-500kv",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-4d4622b951",
+   "url": "https://www.lumenier.com/products/lumenier-lux-f765-flight-controller-ndaa",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-b1a7dc7efd",
+   "url": "https://www.lumenier.com/products/lumenier-lux-h743-flight-controller-ndaa",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-75888f8421",
+   "url": "https://www.lumenier.com/products/lumenier-lux-f4-hd-ultimate-flight-controller",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-666919c2f4",
+   "url": "https://www.lumenier.com/products/lumenier-lux-mini-f7-v2-mini-flight-controller-icm42688-20x20",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-4bf993d5a9",
+   "url": "https://www.lumenier.com/products/lumenier-siege-g071-55a-3-6s-4-in-1-am32-esc-ndaa",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-a48358ca4e",
+   "url": "https://www.lumenier.com/products/lumenier-elite-pro-60a-2-6s-am32-4-in-1-esc-30x30",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-73dd45a1f2",
+   "url": "https://www.lumenier.com/products/lumenier-razor-pro-f4-45a-2-6s-am32-esc",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-864a4a1485",
+   "url": "https://www.lumenier.com/products/lumenier-elite-pro-100a-v2-1-6-12s-4-in-1-am32-esc-30x30",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-f9b9410353",
+   "url": "https://www.lumenier.com/products/lumenier-siege-100a-3-8s-am32-single-esc-ndaa",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-fd6f007e2b",
+   "url": "https://www.lumenier.com/products/lumenier-siege-80a-3-8s-am32-4-in-1-esc-ndaa",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-546faee2fd",
+   "url": "https://www.lumenier.com/products/lumenier-nav-6000mah-3s-21700-amprius-lithium-ion-battery-xt60",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-77d99ea4df",
+   "url": "https://www.lumenier.com/products/lumenier-nav-6000mah-4s-21700-amprius-lithium-ion-battery-xt60",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-78ec6a6670",
+   "url": "https://www.lumenier.com/products/lumenier-nav-12000mah-4s-21700-amprius-lithium-ion-battery-xt60",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-8c90273fd8",
+   "url": "https://www.lumenier.com/products/lumenier-nav-6000mah-6s-21700-amprius-lithium-ion-battery-xt60",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-38cdef68cf",
+   "url": "https://www.lumenier.com/products/lumenier-nav-12000mah-6s-21700-amprius-lithium-ion-battery-xt60",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-55ef52e495",
+   "url": "https://www.lumenier.com/products/lumenier-nav-4000mah-3s-18650-amprius-lithium-ion-battery-xt60",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-9018a0b90b",
+   "url": "https://www.lumenier.com/products/lumenier-nav-4000mah-4s-18650-amprius-lithium-ion-battery-xt60",
+   "publisher": "Lumenier",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-ANT-72358C1B",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10054",
+   "name": "Lumenier AXII 2 Right-Angle Stubby 5.8GHz Antenna (RHCP)",
+   "connector": "RIGHT-ANGLE SMA",
+   "mass_g": 6.7,
+   "band_mhz": 5800.0,
+   "polarisation": "RHCP",
+   "gtin": "082652057731",
+   "provenance": {
+    "connector": {
+     "source_id": "src-700ac03a66",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-700ac03a66",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-700ac03a66",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-700ac03a66",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-700ac03a66",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-stubby-5-8ghz-antenna-rhcp",
+   "notes": "Named from the page: MPN 10054 from the JSON-LD Product sku; band_mhz 5800 and polarisation RHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 Right-Angle Stubby 5.8GHz Antenna (RHCP)'); gtin 082652057731 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"23.6mm x 17.5mm\", \"Cable\": \"None\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-stubby-5-8ghz-antenna-rhcp",
+    "sha256": "7280704d725931c4f0f6931fb33724fe1ef169fc1f9ab65c73c01ca35fc02f48",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/7280704d725931c4f0f6931fb33724fe1ef169fc1f9ab65c73c01ca35fc02f48.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-9E5D7052",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10056",
+   "name": "Lumenier AXII 2 Right-Angle Stubby 5.8GHz Antenna (LHCP)",
+   "connector": "RIGHT-ANGLE SMA",
+   "mass_g": 6.7,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "082652057724",
+   "provenance": {
+    "connector": {
+     "source_id": "src-ca9af02d7f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-ca9af02d7f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-ca9af02d7f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-ca9af02d7f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-ca9af02d7f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-stubby-5-8ghz-antenna-lhcp",
+   "notes": "Named from the page: MPN 10056 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 Right-Angle Stubby 5.8GHz Antenna (LHCP)'); gtin 082652057724 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"23.6mm x 17.5mm\", \"Cable\": \"None\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-stubby-5-8ghz-antenna-lhcp",
+    "sha256": "e2f15dea957a3324391e1ac7fa1b6e7dfb9ea65ea09bb7949494450014b0cea9",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/e2f15dea957a3324391e1ac7fa1b6e7dfb9ea65ea09bb7949494450014b0cea9.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-E4DCAE6C",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10516",
+   "name": "Lumenier AXII 2 Long Range 5.8GHz Antenna (LHCP)",
+   "connector": "SMA",
+   "mass_g": 10.8,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "082652057588",
+   "provenance": {
+    "connector": {
+     "source_id": "src-255141efb6",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-255141efb6",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-255141efb6",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-255141efb6",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-255141efb6",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-2-long-range-5-8ghz-antenna-lhcp",
+   "notes": "Named from the page: MPN 10516 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 Long Range 5.8GHz Antenna (LHCP)'); gtin 082652057588 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"125mm x 17.5mm\", \"Cable\": \"Semi-rigid RG402\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-2-long-range-5-8ghz-antenna-lhcp",
+    "sha256": "5514cd28129fe81b364cf725e6a6b147bd9c6aebdd2100c74b80b5fa8d165e64",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/5514cd28129fe81b364cf725e6a6b147bd9c6aebdd2100c74b80b5fa8d165e64.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-1DC481AB",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10517",
+   "name": "Lumenier AXII 2 Long Range Right-Angle 5.8GHz Antenna (LHCP)",
+   "connector": "RIGHT-ANGLE SMA",
+   "mass_g": 15.8,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "082652057595",
+   "provenance": {
+    "connector": {
+     "source_id": "src-0fb34199fd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-0fb34199fd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-0fb34199fd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-0fb34199fd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-0fb34199fd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-2-long-range-right-angle-5-8ghz-antenna-lhcp",
+   "notes": "Named from the page: MPN 10517 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 Long Range Right-Angle 5.8GHz Antenna (LHCP)'); gtin 082652057595 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"188mm x 17.5mm\", \"Cable\": \"Semi-rigid RG402\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-2-long-range-right-angle-5-8ghz-antenna-lhcp",
+    "sha256": "1b5ff50239caa151e56fed26369dc3d7573109081e020102cb4360b5affd5d41",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/1b5ff50239caa151e56fed26369dc3d7573109081e020102cb4360b5affd5d41.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-4D2D0CE4",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10518",
+   "name": "Lumenier AXII 2 Long Range 5.8GHz Antenna (RHCP)",
+   "connector": "SMA",
+   "mass_g": 10.8,
+   "band_mhz": 5800.0,
+   "polarisation": "RHCP",
+   "gtin": "082652057601",
+   "provenance": {
+    "connector": {
+     "source_id": "src-5237c257d9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-5237c257d9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-5237c257d9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-5237c257d9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-5237c257d9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-long-range-5-8ghz-antenna-rhcp",
+   "notes": "Named from the page: MPN 10518 from the JSON-LD Product sku; band_mhz 5800 and polarisation RHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 Long Range 5.8GHz Antenna (RHCP)'); gtin 082652057601 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"125mm x 17.5mm\", \"Cable\": \"Semi-rigid RG402\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-long-range-5-8ghz-antenna-rhcp",
+    "sha256": "c1e4335566ddb5f1ef9d35d0a317a569cbfd07f732c4621890f127799d3fcf19",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/c1e4335566ddb5f1ef9d35d0a317a569cbfd07f732c4621890f127799d3fcf19.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-91701343",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10519",
+   "name": "Lumenier AXII 2 Long Range Right-Angle 5.8GHz Antenna (RHCP)",
+   "connector": "RIGHT-ANGLE SMA",
+   "mass_g": 15.8,
+   "band_mhz": 5800.0,
+   "polarisation": "RHCP",
+   "gtin": "082652057618",
+   "provenance": {
+    "connector": {
+     "source_id": "src-83909ce06c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-83909ce06c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-83909ce06c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-83909ce06c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-83909ce06c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-long-range-5-8ghz-antenna-rhcp-1",
+   "notes": "Named from the page: MPN 10519 from the JSON-LD Product sku; band_mhz 5800 and polarisation RHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 Long Range Right-Angle 5.8GHz Antenna (RHCP)'); gtin 082652057618 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"188mm x 17.5mm\", \"Cable\": \"Semi-rigid RG402\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-long-range-5-8ghz-antenna-rhcp-1",
+    "sha256": "3d713ec4882425af2b6e881c26d453e1a34241be53dc7cf1f28e13ce23634e29",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/3d713ec4882425af2b6e881c26d453e1a34241be53dc7cf1f28e13ce23634e29.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-431BD1DC",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10520",
+   "name": "Lumenier AXII 2 MMCX 5.8GHz Antenna (LHCP)",
+   "connector": "MMCX",
+   "mass_g": 3.0,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "082652057625",
+   "provenance": {
+    "connector": {
+     "source_id": "src-0bb8cae679",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-0bb8cae679",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-0bb8cae679",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-0bb8cae679",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-0bb8cae679",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-mmcx-5-8ghz-antenna-lhcp",
+   "notes": "Named from the page: MPN 10520 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 MMCX 5.8GHz Antenna (LHCP)'); gtin 082652057625 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"78mm x 17.5mm\", \"Cable\": \"Flexible RG178\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-mmcx-5-8ghz-antenna-lhcp",
+    "sha256": "73223a640c614c06a7ed8e34ef882d12481fd2a822696b8252cd7ecc830ba238",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/73223a640c614c06a7ed8e34ef882d12481fd2a822696b8252cd7ecc830ba238.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-11E39241",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10521",
+   "name": "Lumenier AXII 2 MMCX 5.8GHz Antenna (RHCP)",
+   "connector": "MMCX",
+   "mass_g": 3.0,
+   "band_mhz": 5800.0,
+   "polarisation": "RHCP",
+   "gtin": "082652057632",
+   "provenance": {
+    "connector": {
+     "source_id": "src-b14885f439",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-b14885f439",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-b14885f439",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-b14885f439",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-b14885f439",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-mmcx-5-8ghz-antenna-rhcp",
+   "notes": "Named from the page: MPN 10521 from the JSON-LD Product sku; band_mhz 5800 and polarisation RHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 MMCX 5.8GHz Antenna (RHCP)'); gtin 082652057632 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"78mm x 17.5mm\", \"Cable\": \"Flexible RG178\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-mmcx-5-8ghz-antenna-rhcp",
+    "sha256": "0a977ba85f6cc5781963854dbd994a999f6e8a2fb4d09e057dd560127631c077",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/0a977ba85f6cc5781963854dbd994a999f6e8a2fb4d09e057dd560127631c077.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-5D768D4C",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10522",
+   "name": "Lumenier AXII 2 Straight MMCX 5.8GHz Antenna (LHCP)",
+   "connector": "STRAIGHT MMCX",
+   "mass_g": 3.0,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "082652057649",
+   "provenance": {
+    "connector": {
+     "source_id": "src-39ac4aa64b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-39ac4aa64b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-39ac4aa64b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-39ac4aa64b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-39ac4aa64b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-straight-mmcx-5-8ghz-antenna-lhcp",
+   "notes": "Named from the page: MPN 10522 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 Straight MMCX 5.8GHz Antenna (LHCP)'); gtin 082652057649 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"78mm x 17.5mm\", \"Cable\": \"Flexible RG178\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-straight-mmcx-5-8ghz-antenna-lhcp",
+    "sha256": "6db306c86ba83a77d74f02740e4abc51a037c6a15288f77fa48251f1977ab547",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/6db306c86ba83a77d74f02740e4abc51a037c6a15288f77fa48251f1977ab547.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-60FC6604",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10523",
+   "name": "Lumenier AXII 2 Straight MMCX 5.8GHz Antenna (RHCP)",
+   "connector": "STRAIGHT MMCX",
+   "mass_g": 3.0,
+   "band_mhz": 5800.0,
+   "polarisation": "RHCP",
+   "gtin": "082652057656",
+   "provenance": {
+    "connector": {
+     "source_id": "src-31ee084f18",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-31ee084f18",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-31ee084f18",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-31ee084f18",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-31ee084f18",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-straight-mmcx-5-8ghz-antenna-rhcp",
+   "notes": "Named from the page: MPN 10523 from the JSON-LD Product sku; band_mhz 5800 and polarisation RHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 Straight MMCX 5.8GHz Antenna (RHCP)'); gtin 082652057656 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"78mm x 17.5mm\", \"Cable\": \"Flexible RG178\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-straight-mmcx-5-8ghz-antenna-rhcp",
+    "sha256": "0a64a1b407d5a786140c676936609b485e68717c1fa5a3eefeb71cb5cedf9f9d",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/0a64a1b407d5a786140c676936609b485e68717c1fa5a3eefeb71cb5cedf9f9d.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-CA0D902D",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10524",
+   "name": "Lumenier AXII 2 U.FL 5.8GHz Antenna (LHCP)",
+   "connector": "U.FL",
+   "mass_g": 2.4,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "082652057663",
+   "provenance": {
+    "connector": {
+     "source_id": "src-f2652b5b66",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-f2652b5b66",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-f2652b5b66",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-f2652b5b66",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-f2652b5b66",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-2-u-fl-5-8ghz-antenna-lhcp",
+   "notes": "Named from the page: MPN 10524 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 U.FL 5.8GHz Antenna (LHCP)'); gtin 082652057663 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"77mm x 17mm\", \"Cable\": \"Flexible RG178\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-2-u-fl-5-8ghz-antenna-lhcp",
+    "sha256": "3f34ec24b1e03c3fe5edf6a52c8cb15290298c1ea651c504f3da4117c4cc920b",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/3f34ec24b1e03c3fe5edf6a52c8cb15290298c1ea651c504f3da4117c4cc920b.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-952C12FD",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10525",
+   "name": "Lumenier AXII 2 U.FL 5.8GHz Antenna (RHCP)",
+   "connector": "U.FL",
+   "mass_g": 2.4,
+   "band_mhz": 5800.0,
+   "polarisation": "RHCP",
+   "gtin": "082652057670",
+   "provenance": {
+    "connector": {
+     "source_id": "src-b5781b9b81",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-b5781b9b81",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-b5781b9b81",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-b5781b9b81",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-b5781b9b81",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-2-u-fl-5-8ghz-antenna-rhcp",
+   "notes": "Named from the page: MPN 10525 from the JSON-LD Product sku; band_mhz 5800 and polarisation RHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 U.FL 5.8GHz Antenna (RHCP)'); gtin 082652057670 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"77mm x 17mm\", \"Cable\": \"Flexible RG178\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-2-u-fl-5-8ghz-antenna-rhcp",
+    "sha256": "20c9b8bdd7f8248b38061f5c7fd97239a9b7ace426a6dd4be14c22e5453d9815",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/20c9b8bdd7f8248b38061f5c7fd97239a9b7ace426a6dd4be14c22e5453d9815.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-A005335B",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10526",
+   "name": "Lumenier AXII 2 Stubby 5.8GHz Antenna (LHCP)",
+   "connector": "SMA",
+   "mass_g": 4.8,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "082652057687",
+   "provenance": {
+    "connector": {
+     "source_id": "src-bb7bf89a56",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-bb7bf89a56",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-bb7bf89a56",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-bb7bf89a56",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-bb7bf89a56",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-stubby-axii-5-8ghz-antenna-lhcp",
+   "notes": "Named from the page: MPN 10526 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 Stubby 5.8GHz Antenna (LHCP)'); gtin 082652057687 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"22.1mm x 17.5mm\", \"Cable\": \"None\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-stubby-axii-5-8ghz-antenna-lhcp",
+    "sha256": "99cd54799aa842b4673029477a7d4ada42fd4a0a3e35a0f63160017a53ca9c19",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/99cd54799aa842b4673029477a7d4ada42fd4a0a3e35a0f63160017a53ca9c19.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-9798A44D",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10527",
+   "name": "Lumenier AXII 2 Stubby 5.8GHz Antenna (RHCP)",
+   "connector": "SMA",
+   "mass_g": 4.8,
+   "band_mhz": 5800.0,
+   "polarisation": "RHCP",
+   "gtin": "082652057694",
+   "provenance": {
+    "connector": {
+     "source_id": "src-1a31392a28",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-1a31392a28",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-1a31392a28",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-1a31392a28",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-1a31392a28",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-stubby-axii-5-8ghz-antenna-rhcp",
+   "notes": "Named from the page: MPN 10527 from the JSON-LD Product sku; band_mhz 5800 and polarisation RHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 Stubby 5.8GHz Antenna (RHCP)'); gtin 082652057694 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"22.1mm x 17.5mm\", \"Cable\": \"None\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-stubby-axii-5-8ghz-antenna-rhcp",
+    "sha256": "e89f4ad0c9b6fb66339566c2c41df90e2c61cfc08b8459511fe0ade754ee6b40",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/e89f4ad0c9b6fb66339566c2c41df90e2c61cfc08b8459511fe0ade754ee6b40.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-87674B65",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "10528",
+   "name": "Lumenier AXII 2 5.8GHz Antenna (LHCP) (2 Pcs)",
+   "connector": "SMA",
+   "mass_g": 7.8,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "082652057700",
+   "provenance": {
+    "connector": {
+     "source_id": "src-ad050a272f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-ad050a272f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-ad050a272f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-ad050a272f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-ad050a272f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-5-8ghz-antenna-lhcp",
+   "notes": "Named from the page: MPN 10528 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 5.8GHz Antenna (LHCP) (2 Pcs)'); gtin 082652057700 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"73mm x 17.5mm\", \"Cable\": \"Semi-rigid RG402\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-5-8ghz-antenna-lhcp",
+    "sha256": "087264d5e6f6aaaad769688c8b2e84f8b7836ba6d4021397e19730c7925ece54",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/087264d5e6f6aaaad769688c8b2e84f8b7836ba6d4021397e19730c7925ece54.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-FE114B60",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "11715",
+   "name": "Lumenier AXII 2 Right-Angle Stubby 5.8GHz Antenna - SKITZO Hydro Dip SE (RHCP)",
+   "connector": "RIGHT-ANGLE SMA",
+   "mass_g": 6.7,
+   "band_mhz": 5800.0,
+   "polarisation": "RHCP",
+   "gtin": "082652058936",
+   "provenance": {
+    "connector": {
+     "source_id": "src-71c2fbb82d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-71c2fbb82d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-71c2fbb82d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-71c2fbb82d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-71c2fbb82d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-stubby-5-8ghz-antenna-skitzo-hydro-dip-se-rhcp",
+   "notes": "Named from the page: MPN 11715 from the JSON-LD Product sku; band_mhz 5800 and polarisation RHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 Right-Angle Stubby 5.8GHz Antenna - SKITZO Hydro Dip SE (RHCP)'); gtin 082652058936 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"23.6mm x 17.5mm\", \"Cable\": \"None\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-stubby-5-8ghz-antenna-skitzo-hydro-dip-se-rhcp",
+    "sha256": "2aa250ac1cd251a85a7701c0d3e9418af945dcea4bb7de7b7431f606c558da53",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/2aa250ac1cd251a85a7701c0d3e9418af945dcea4bb7de7b7431f606c558da53.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-81A0DE66",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "11716",
+   "name": "Lumenier AXII 2 Right-Angle Stubby 5.8GHz Antenna - SKITZO Hydro Dip SE (LHCP)",
+   "connector": "RIGHT-ANGLE SMA",
+   "mass_g": 6.7,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "082652058943",
+   "provenance": {
+    "connector": {
+     "source_id": "src-15567b2c14",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-15567b2c14",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-15567b2c14",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-15567b2c14",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-15567b2c14",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-stubby-5-8ghz-antenna-skitzo-hydro-dip-se-lhcp",
+   "notes": "Named from the page: MPN 11716 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 Right-Angle Stubby 5.8GHz Antenna - SKITZO Hydro Dip SE (LHCP)'); gtin 082652058943 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"23.6mm x 17.5mm\", \"Cable\": \"None\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-stubby-5-8ghz-antenna-skitzo-hydro-dip-se-lhcp",
+    "sha256": "078f59f7bcc6901a044cdba23a2134f1868b190821dee2f974e33b0a52ed97cf",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/078f59f7bcc6901a044cdba23a2134f1868b190821dee2f974e33b0a52ed97cf.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-29476E5D",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "12147",
+   "name": "Lumenier AXII 2 Right-Angle 5.8GHz Antenna (RHCP)",
+   "connector": "RIGHT-ANGLE SMA",
+   "mass_g": 12.7,
+   "band_mhz": 5800.0,
+   "polarisation": "RHCP",
+   "gtin": "032733839329",
+   "provenance": {
+    "connector": {
+     "source_id": "src-e314579414",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-e314579414",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-e314579414",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-e314579414",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-e314579414",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-5-8ghz-antenna-rhcp",
+   "notes": "Named from the page: MPN 12147 from the JSON-LD Product sku; band_mhz 5800 and polarisation RHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 Right-Angle 5.8GHz Antenna (RHCP)'); gtin 032733839329 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"105mm x 17.5mm\", \"Cable\": \"Semi-rigid RG402\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-5-8ghz-antenna-rhcp",
+    "sha256": "73d4232d89f072594a9de7a4403e813e8758733ad95799273235835f956e65ac",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/73d4232d89f072594a9de7a4403e813e8758733ad95799273235835f956e65ac.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-671CA70C",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "12148",
+   "name": "Lumenier AXII 2 Right-Angle 5.8GHz Antenna (LHCP)",
+   "connector": "RIGHT-ANGLE SMA",
+   "mass_g": 12.7,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "032733839336",
+   "provenance": {
+    "connector": {
+     "source_id": "src-7e15e70c6c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-7e15e70c6c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-7e15e70c6c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-7e15e70c6c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-7e15e70c6c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-5-8ghz-antenna-lhcp",
+   "notes": "Named from the page: MPN 12148 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 Right-Angle 5.8GHz Antenna (LHCP)'); gtin 032733839336 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"105mm x 17.5mm\", \"Cable\": \"Semi-rigid RG402\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-2-right-angle-5-8ghz-antenna-lhcp",
+    "sha256": "682a87c4d85c80ecd6d4590db2aa039233f0b10d98bbce7001922135456bb53b",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/682a87c4d85c80ecd6d4590db2aa039233f0b10d98bbce7001922135456bb53b.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-0E3F1D98",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "12149",
+   "name": "Lumenier AXII 2 5.8GHz Antenna - SKITZO Hydro Dip SE (LHCP)",
+   "connector": "SMA",
+   "mass_g": 6.7,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "032733839343",
+   "provenance": {
+    "connector": {
+     "source_id": "src-0ad73131ea",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-0ad73131ea",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-0ad73131ea",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-0ad73131ea",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-0ad73131ea",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-2-5-8ghz-antenna-skitzo-hydro-dip-se-lhcp",
+   "notes": "Named from the page: MPN 12149 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 5.8GHz Antenna - SKITZO Hydro Dip SE (LHCP)'); gtin 032733839343 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"23.6mm x 17.5mm\", \"Cable\": \"None\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-2-5-8ghz-antenna-skitzo-hydro-dip-se-lhcp",
+    "sha256": "e0d59fbc1531bf51b881361393280bae59f6a29df4ee4caec10d64752ab1dd36",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/e0d59fbc1531bf51b881361393280bae59f6a29df4ee4caec10d64752ab1dd36.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-F65AA45B",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "13291",
+   "name": "Lumenier AXII HD Stubby 5.8GHz Antenna for DJI Digital HD FPV Goggles",
+   "connector": "RP-SMA (CUSTOM LONG)",
+   "mass_g": 6.0,
+   "band_mhz": 5800.0,
+   "gtin": "736952005014",
+   "provenance": {
+    "connector": {
+     "source_id": "src-c276f1d5a0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-c276f1d5a0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-c276f1d5a0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-c276f1d5a0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-hd-stubby-5-8ghz-antenna-for-dji-digital-hd-fpv-goggles",
+   "notes": "Named from the page: MPN 13291 from the JSON-LD Product sku; band_mhz 5800 from the title Lumenier names the antenna by ('Lumenier AXII HD Stubby 5.8GHz Antenna for DJI Digital HD FPV Goggles'); gtin 736952005014 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"Beam Width\": \"360 degrees (omni-directional)\", \"SWR\": \"<=1.5:1\", \"Size\": \"26mm x 17.5mm\", \"Polarization\": \"(LHCP) Left Hand Circularly Polarized\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-hd-stubby-5-8ghz-antenna-for-dji-digital-hd-fpv-goggles",
+    "sha256": "1abdf82eb43fe2a0dc3c33a6557270d359e94cc9531f0102eadd308380d7669f",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/1abdf82eb43fe2a0dc3c33a6557270d359e94cc9531f0102eadd308380d7669f.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-DD7B5A75",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "13684",
+   "name": "Lumenier Double AXII 2 Long Range 5.8GHz Antenna (RHCP)",
+   "connector": "STRAIGHT SMA",
+   "mass_g": 12.0,
+   "band_mhz": 5800.0,
+   "polarisation": "RHCP",
+   "gtin": "736952005113",
+   "provenance": {
+    "connector": {
+     "source_id": "src-d9b28c4f46",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-d9b28c4f46",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-d9b28c4f46",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-d9b28c4f46",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-d9b28c4f46",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-double-axii-2-long-range-5-8ghz-antenna-rhcp",
+   "notes": "Named from the page: MPN 13684 from the JSON-LD Product sku; band_mhz 5800 and polarisation RHCP from the title Lumenier names the antenna by ('Lumenier Double AXII 2 Long Range 5.8GHz Antenna (RHCP)'); gtin 736952005113 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"4.7dBiC\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"130mm x 17.5mm\", \"Cable\": \"Semi-rigid RG402\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-double-axii-2-long-range-5-8ghz-antenna-rhcp",
+    "sha256": "39a1a4c8106a65d86c3cdc0aa1aa265c4605ea25d4931fefb14881b7b3bee15a",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/39a1a4c8106a65d86c3cdc0aa1aa265c4605ea25d4931fefb14881b7b3bee15a.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-AAA892C4",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "13685",
+   "name": "Lumenier Double AXII 2 Long Range 5.8GHz Antenna (LHCP)",
+   "connector": "STRAIGHT SMA",
+   "mass_g": 12.0,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "736952005120",
+   "provenance": {
+    "connector": {
+     "source_id": "src-726b88aa65",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-726b88aa65",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-726b88aa65",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-726b88aa65",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-726b88aa65",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-double-axii-2-long-range-5-8ghz-antenna-lhcp",
+   "notes": "Named from the page: MPN 13685 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier Double AXII 2 Long Range 5.8GHz Antenna (LHCP)'); gtin 736952005120 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"4.7dBiC\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"130mm x 17.5mm\", \"Cable\": \"Semi-rigid RG402\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-double-axii-2-long-range-5-8ghz-antenna-lhcp",
+    "sha256": "b8a9537e19a0d18c38b282b707cc4d5cf16bf938e8ec60e7234e143393117bfd",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/b8a9537e19a0d18c38b282b707cc4d5cf16bf938e8ec60e7234e143393117bfd.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-C9CB85AC",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "13686",
+   "name": "Lumenier Double AXII 2 Long Range Right-Angle 5.8GHz Antenna (RHCP)",
+   "connector": "RIGHT-ANGLE SMA",
+   "mass_g": 17.0,
+   "band_mhz": 5800.0,
+   "polarisation": "RHCP",
+   "gtin": "736952005137",
+   "provenance": {
+    "connector": {
+     "source_id": "src-a0b69d23c1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-a0b69d23c1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-a0b69d23c1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-a0b69d23c1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-a0b69d23c1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-double-axii-2-long-range-right-angle-5-8ghz-antenna-rhcp",
+   "notes": "Named from the page: MPN 13686 from the JSON-LD Product sku; band_mhz 5800 and polarisation RHCP from the title Lumenier names the antenna by ('Lumenier Double AXII 2 Long Range Right-Angle 5.8GHz Antenna (RHCP)'); gtin 736952005137 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"4.7dBiC\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"190mm x 17.5mm\", \"Cable\": \"Semi-rigid RG402\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-double-axii-2-long-range-right-angle-5-8ghz-antenna-rhcp",
+    "sha256": "06e967864a2b0fe18f9f4142bfc10667ad5ab3e266e099c36cdaff09c6885a3f",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/06e967864a2b0fe18f9f4142bfc10667ad5ab3e266e099c36cdaff09c6885a3f.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-7F05231C",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "13687",
+   "name": "Lumenier Double AXII 2 Long Range Right-Angle 5.8GHz Antenna (LHCP)",
+   "connector": "RIGHT-ANGLE SMA",
+   "mass_g": 17.0,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "736952005144",
+   "provenance": {
+    "connector": {
+     "source_id": "src-e9c30d33b4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-e9c30d33b4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-e9c30d33b4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-e9c30d33b4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-e9c30d33b4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-double-axii-2-long-range-right-angle-5-8ghz-antenna-lhcp",
+   "notes": "Named from the page: MPN 13687 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier Double AXII 2 Long Range Right-Angle 5.8GHz Antenna (LHCP)'); gtin 736952005144 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"4.7dBiC\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"190mm x 17.5mm\", \"Cable\": \"Semi-rigid RG402\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-double-axii-2-long-range-right-angle-5-8ghz-antenna-lhcp",
+    "sha256": "cbf32b34c94ba1672443c295309642df9afc596a79d0f0e5a53bff9a7a55534a",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/cbf32b34c94ba1672443c295309642df9afc596a79d0f0e5a53bff9a7a55534a.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-5D982725",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "15953",
+   "name": "Lumenier AXII 2 U.FL 5.8GHz Antenna - Extended Wire (RHCP)",
+   "connector": "U.FL",
+   "mass_g": 3.5,
+   "band_mhz": 5800.0,
+   "polarisation": "RHCP",
+   "gtin": "736952011169",
+   "provenance": {
+    "connector": {
+     "source_id": "src-d733fdcc19",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-d733fdcc19",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-d733fdcc19",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-d733fdcc19",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-d733fdcc19",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-axii-2-u-fl-5-8ghz-antenna-extended-wire-rhcp",
+   "notes": "Named from the page: MPN 15953 from the JSON-LD Product sku; band_mhz 5800 and polarisation RHCP from the title Lumenier names the antenna by ('Lumenier AXII 2 U.FL 5.8GHz Antenna - Extended Wire (RHCP)'); gtin 736952011169 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"When installing, secure the antenna via the SMA connector, do not twist the cap.\", \"Gain\": \"2.2dbic\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"SWR\": \"<=1.5:1\", \"Size\": \"96mm x 17mm\", \"Cable\": \"Flexible RG178\", \"Cable Length\": \"73mm\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-axii-2-u-fl-5-8ghz-antenna-extended-wire-rhcp",
+    "sha256": "9249911208ab01c878c6d6da5495d33c81251e80356447e411367423b57819e0",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/9249911208ab01c878c6d6da5495d33c81251e80356447e411367423b57819e0.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-4CD356BF",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "16097",
+   "name": "Lumenier Double AXII 2 HD Long Range 5.8GHz Antenna (LHCP, RPSMA) - Right-Angle",
+   "connector": "RIGHT-ANGLE RPSMA",
+   "mass_g": 17.0,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "751313220219",
+   "provenance": {
+    "connector": {
+     "source_id": "src-cef11b6b87",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-cef11b6b87",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-cef11b6b87",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-cef11b6b87",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-cef11b6b87",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-double-axii-2-hd-long-range-5-8ghz-antenna-lhcp-rpsma-right-angle",
+   "notes": "Named from the page: MPN 16097 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier Double AXII 2 HD Long Range 5.8GHz Antenna (LHCP, RPSMA) - Right-Angle'); gtin 751313220219 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"Cable\": \"Semi-rigid RG402\", \"Size\": \"190mm x 17.5mm\", \"Gain\": \"4.7dBiC\", \"SWR\": \"<=1.5:1\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-double-axii-2-hd-long-range-5-8ghz-antenna-lhcp-rpsma-right-angle",
+    "sha256": "5201dacebcd811971a15d7f26ca4994ca45bbc67e54187ff045f3a63c115b37d",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/5201dacebcd811971a15d7f26ca4994ca45bbc67e54187ff045f3a63c115b37d.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-189911A9",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "16099",
+   "name": "Lumenier Double AXII 2 HD Long Range 5.8GHz Antenna (LHCP, RPSMA)",
+   "connector": "STRAIGHT RPSMA",
+   "mass_g": 12.0,
+   "band_mhz": 5800.0,
+   "polarisation": "LHCP",
+   "gtin": "751313220226",
+   "provenance": {
+    "connector": {
+     "source_id": "src-c8f6183a4b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-c8f6183a4b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-c8f6183a4b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-c8f6183a4b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-c8f6183a4b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-double-axii-2-hd-long-range-5-8ghz-antenna-lhcp-rpsma",
+   "notes": "Named from the page: MPN 16099 from the JSON-LD Product sku; band_mhz 5800 and polarisation LHCP from the title Lumenier names the antenna by ('Lumenier Double AXII 2 HD Long Range 5.8GHz Antenna (LHCP, RPSMA)'); gtin 751313220226 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Axial ratio\": \"1.0 (near perfect)\", \"Bandwidth\": \"5.3GHz-6.2GHz\", \"Radiation Efficiency\": \"98%\", \"Cable\": \"Semi-rigid RG402\", \"Size\": \"130mm x 17.5mm\", \"Gain\": \"4.7dBiC\", \"SWR\": \"<=1.5:1\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-double-axii-2-hd-long-range-5-8ghz-antenna-lhcp-rpsma",
+    "sha256": "e2e992def21b87c227249d4ea07d79abbb29c591eaad2666daeef3bbbf6afe77",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/e2e992def21b87c227249d4ea07d79abbb29c591eaad2666daeef3bbbf6afe77.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-99A774CF",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "16722",
+   "name": "Lumenier Micro AXII HD 2 Antenna 5.8GHz Stubby for DJI Goggles - RP-SMA",
+   "dims": {
+    "l_mm": 21.0,
+    "w_mm": 12.0,
+    "h_mm": 14.0
+   },
+   "connector": "STUBBY - RP-SMA",
+   "mass_g": 3.6,
+   "band_mhz": 5800.0,
+   "gtin": "764613350661",
+   "provenance": {
+    "dims": {
+     "source_id": "src-fb9d2a8774",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "connector": {
+     "source_id": "src-fb9d2a8774",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-fb9d2a8774",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-fb9d2a8774",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-fb9d2a8774",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-micro-axii-hd-2-antenna-5-8ghz-stubby-for-dji-goggles-rp-sma",
+   "notes": "Named from the page: MPN 16722 from the JSON-LD Product sku; band_mhz 5800 from the title Lumenier names the antenna by ('Lumenier Micro AXII HD 2 Antenna 5.8GHz Stubby for DJI Goggles - RP-SMA'); gtin 764613350661 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"Goggles and Patch Visor Antennas are not included .\", \"Cross-Polar Rejection\": \"-15 to -30dB (1.9%)\", \"Bandwidth\": \"5.6GHz-6.0GHz\", \"Radiation Efficiency\": \"99%\", \"Polarization\": \"LHCP\", \"Gain\": \"1.9dBic\", \"SWR\": \"<=1.5:1\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-micro-axii-hd-2-antenna-5-8ghz-stubby-for-dji-goggles-rp-sma",
+    "sha256": "924046f7a72e7372ab31b89977b3b3d83450679a48d9045116918043af83f4f7",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/924046f7a72e7372ab31b89977b3b3d83450679a48d9045116918043af83f4f7.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-GPS-79DA29D7",
+   "category": "gps",
+   "brand": "Lumenier",
+   "mpn": "G22281US1Z",
+   "name": "Lumenier SAM-M10Q GPS Module - NDAA",
+   "dims": {
+    "l_mm": 32.5,
+    "w_mm": 16.0,
+    "h_mm": 8.0
+   },
+   "gtin": "724376363575",
+   "provenance": {
+    "dims": {
+     "source_id": "src-ca7cc368ef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-ca7cc368ef",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-sam-m10q-gps-module-ndaa",
+   "notes": "Named from the page: MPN G22281US1Z from the JSON-LD Product sku; gtin 724376363575 from the JSON-LD Product gtin; left out, not fields of a gps: cells_min 2, cells_max 8; required fields the page does not print: mass_g; unmapped fields: {\"Country of Origin\": \"United States\", \"GPS\": \"Integrated UBLOX SAM-M10Q\", \"Onboard Magnetometer\": \"LIS2MDL\", \"Logic Levels\": \"3.3V (ESD-protected)\", \"Reverse Polarity Protection\": \"Yes\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-sam-m10q-gps-module-ndaa",
+    "sha256": "bcf3f311036d9213f3beac5d7be09c3d4095048abce9d9a2453b4c9cea3e76e9",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/bcf3f311036d9213f3beac5d7be09c3d4095048abce9d9a2453b4c9cea3e76e9.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-DE74D084",
+   "category": "esc",
+   "brand": "Lumenier",
+   "mpn": "21125",
+   "name": "Lumenier ELITE PRO 100A V2 6-12S BLHeli_32 4-in-1 ESC",
+   "mount_mm": "30.5x30.5",
+   "dims": {
+    "l_mm": 98.0,
+    "w_mm": 72.0,
+    "h_mm": 15.0
+   },
+   "cont_current_a": 100.0,
+   "burst_current_a": 120.0,
+   "cells_min": 6,
+   "cells_max": 12,
+   "mass_g": 113.0,
+   "channels": 4,
+   "gtin": "724376355082",
+   "provenance": {
+    "mount_mm": {
+     "source_id": "src-0a89cec899",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-0a89cec899",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-0a89cec899",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-0a89cec899",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-0a89cec899",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-0a89cec899",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-0a89cec899",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-0a89cec899",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "channels 4 as printed in 'Continuous Current: 100A x4 ch' and 'Peak Current: 120A x4 ch', the count beside the per-channel current"
+    },
+    "gtin": {
+     "source_id": "src-0a89cec899",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-elite-pro-100a-v2-6-12s-blheli-32-4-in-1-esc",
+   "notes": "Named from the page: MPN 21125 from the JSON-LD Product sku; channels 4 as printed in 'Continuous Current: 100A x4 ch' and 'Peak Current: 120A x4 ch', the count beside the per-channel current; gtin 724376355082 from the JSON-LD Product gtin; left out, not fields of a esc: mcu Cortex M4 32-Bit 120Hz; unmapped fields: {\"Country of Origin\": \"China\", \"Supports\": \"Dshot300, Dshot600, Dshot1200, MultiShot, OneShot, and normal PPM 1-2us.\", \"Firmware\": \"BLHeli_32\", \"Mosfet\": \"100V, 1.5m\\u00ce\\u00a9\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-elite-pro-100a-v2-6-12s-blheli-32-4-in-1-esc",
+    "sha256": "0829ac4adf570458cc253f45f461a9505be9497b5cfe38c9776a60942dd031de",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/0829ac4adf570458cc253f45f461a9505be9497b5cfe38c9776a60942dd031de.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FIB-0796EB95",
+   "category": "fibre_kit",
+   "brand": "Lumenier",
+   "mpn": "G23813CN1Z",
+   "name": "Fiber Optic Canister V1 - 10km",
+   "mass_g": 950.0,
+   "length_m": 10100.0,
+   "spool_mass_g": 950.0,
+   "gtin": "723326377402",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-26ac89c7dd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "length_m": {
+     "source_id": "src-26ac89c7dd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "spool_mass_g": {
+     "source_id": "src-26ac89c7dd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-26ac89c7dd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/fiber-optic-canister-10km",
+   "notes": "Named from the page: MPN G23813CN1Z from the JSON-LD Product sku; the page's JSON-LD brand is 'General', the store's vendor for products sold without a maker's name; the fibre-optic line is the one the store presents as its own: filed under Lumenier, the publisher of the page; fibre fields read from Lumenier's labels: length_m 10100 ('Fiber length: ~10,100 m (10 km)'); spool_mass_g 950 ('Weight (with fiber): 0.95kg', the canister with its fibre); gtin 723326377402 from the JSON-LD Product gtin; the page names no video or control interface: video_in, control_out, ground_video_out and ground_control_in stay empty; unmapped fields: {\"Country of Origin\": \"China\", \"Dimensions\": \"101 mm diameter \\u00d7 355 mm height\", \"Outlet nozzle\": \"Aluminum alloy for smooth payout\", \"Wire diameter\": \"0.26 mm (30AWG)\", \"Shell material\": \"ABS\", \"Sky Module\": \"Built-in\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/fiber-optic-canister-10km",
+    "sha256": "b8c8f70c4fd42ed544050ca3ec00e376b7254d14b7b42e118b5b3cdcfc00411c",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/b8c8f70c4fd42ed544050ca3ec00e376b7254d14b7b42e118b5b3cdcfc00411c.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FIB-D3C1E29F",
+   "category": "fibre_kit",
+   "brand": "Lumenier",
+   "mpn": "G24719CN1Z",
+   "name": "Fiber Optic Canister V2 - 2km",
+   "mass_g": 420.0,
+   "length_m": 2100.0,
+   "spool_mass_g": 420.0,
+   "gtin": "723326380655",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-b945efc20c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "length_m": {
+     "source_id": "src-b945efc20c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "spool_mass_g": {
+     "source_id": "src-b945efc20c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-b945efc20c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/fiber-optic-canister-v2-2km",
+   "notes": "Named from the page: MPN G24719CN1Z from the JSON-LD Product sku; the page's JSON-LD brand is 'General', the store's vendor for products sold without a maker's name; the fibre-optic line is the one the store presents as its own: filed under Lumenier, the publisher of the page; fibre fields read from Lumenier's labels: length_m 2100 ('Fiber length: 2,100 m (2 km)'); spool_mass_g 420 ('Weight (with fiber): 0.42kg', the canister with its fibre); gtin 723326380655 from the JSON-LD Product gtin; the page names no video or control interface: video_in, control_out, ground_video_out and ground_control_in stay empty; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"This is the V2 Canister. It is not compatible with V1 modules and components.\", \"Outlet nozzle\": \"Aluminum alloy for smooth payout\", \"Dimensions\": \"91 mm diameter \\u00d7 345 mm height\", \"Wire Diameter\": \"0.26mm (30AWG)\", \"Shell material\": \"ABS\", \"Sky Module\": \"Built-in\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-2km",
+    "sha256": "557673311f828b5f0089fb4e0df642e0789cbaf528c7d4e029db650b9bb22db0",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/557673311f828b5f0089fb4e0df642e0789cbaf528c7d4e029db650b9bb22db0.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FIB-E5175852",
+   "category": "fibre_kit",
+   "brand": "Lumenier",
+   "mpn": "G24718CN1Z",
+   "name": "Fiber Optic Canister V2 - 1km",
+   "mass_g": 370.0,
+   "length_m": 1000.0,
+   "spool_mass_g": 370.0,
+   "gtin": "723326380648",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-c1c5ce07fa",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "length_m": {
+     "source_id": "src-c1c5ce07fa",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "spool_mass_g": {
+     "source_id": "src-c1c5ce07fa",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-c1c5ce07fa",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/fiber-optic-canister-v2-1km",
+   "notes": "Named from the page: MPN G24718CN1Z from the JSON-LD Product sku; the page's JSON-LD brand is 'General', the store's vendor for products sold without a maker's name; the fibre-optic line is the one the store presents as its own: filed under Lumenier, the publisher of the page; fibre fields read from Lumenier's labels: length_m 1000 ('Fiber length: 1,000 m (201 km)'); spool_mass_g 370 ('Weight (with fiber): 0.37kg', the canister with its fibre); gtin 723326380648 from the JSON-LD Product gtin; the page names no video or control interface: video_in, control_out, ground_video_out and ground_control_in stay empty; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"This is the V2 Canister. It is not compatible with V1 modules and components.\", \"Dimensions\": \"91 mm diameter \\u00d7 345 mm height\", \"Outlet nozzle\": \"Aluminum alloy for smooth payout\", \"Wire Diameter\": \"0.43mm (26AWG)\", \"Shell material\": \"ABS\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-1km",
+    "sha256": "679836b0a4235280492b84b40baab9d4b17e553cb7daa716e69f079cf0458e43",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/679836b0a4235280492b84b40baab9d4b17e553cb7daa716e69f079cf0458e43.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FIB-DAFC7FFE",
+   "category": "fibre_kit",
+   "brand": "Lumenier",
+   "mpn": "G24720CN1Z",
+   "name": "Fiber Optic Canister V2 - 3km",
+   "mass_g": 480.0,
+   "length_m": 3100.0,
+   "spool_mass_g": 480.0,
+   "gtin": "723326380662",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-ab66c28701",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "length_m": {
+     "source_id": "src-ab66c28701",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "spool_mass_g": {
+     "source_id": "src-ab66c28701",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-ab66c28701",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/fiber-optic-canister-v2-3km",
+   "notes": "Named from the page: MPN G24720CN1Z from the JSON-LD Product sku; the page's JSON-LD brand is 'General', the store's vendor for products sold without a maker's name; the fibre-optic line is the one the store presents as its own: filed under Lumenier, the publisher of the page; fibre fields read from Lumenier's labels: length_m 3100 ('Fiber length: ~3,100 m (3 km)'); spool_mass_g 480 ('Weight (with fiber): 0.48kg', the canister with its fibre); gtin 723326380662 from the JSON-LD Product gtin; the page names no video or control interface: video_in, control_out, ground_video_out and ground_control_in stay empty; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"This is the V2 Canister. It is not compatible with V1 modules and components.\", \"Outlet nozzle\": \"Aluminum alloy for smooth payout\", \"Dimensions\": \"91 mm diameter \\u00d7 345 mm height\", \"Wire diameter\": \"0.26 mm (30AWG)\", \"Shell material\": \"ABS\", \"Sky Module\": \"Built-in\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-3km",
+    "sha256": "a193260bd49e3087e5af6e71ea6d5052f29cd0b493061434307adfca939846c3",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/a193260bd49e3087e5af6e71ea6d5052f29cd0b493061434307adfca939846c3.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FIB-1D260105",
+   "category": "fibre_kit",
+   "brand": "Lumenier",
+   "mpn": "G24722CN1Z",
+   "name": "Fiber Optic Canister V2 - 10km",
+   "mass_g": 950.0,
+   "length_m": 10100.0,
+   "spool_mass_g": 950.0,
+   "gtin": "723326382703",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-e1b1ec213e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "length_m": {
+     "source_id": "src-e1b1ec213e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "spool_mass_g": {
+     "source_id": "src-e1b1ec213e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-e1b1ec213e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/fiber-optic-canister-v2-10km",
+   "notes": "Named from the page: MPN G24722CN1Z from the JSON-LD Product sku; the page's JSON-LD brand is 'General', the store's vendor for products sold without a maker's name; the fibre-optic line is the one the store presents as its own: filed under Lumenier, the publisher of the page; fibre fields read from Lumenier's labels: length_m 10100 ('Fiber length: ~10,100 m (10 km)'); spool_mass_g 950 ('Weight (with fiber): 0.95kg', the canister with its fibre); gtin 723326382703 from the JSON-LD Product gtin; the page names no video or control interface: video_in, control_out, ground_video_out and ground_control_in stay empty; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"This is the V2 Canister. It is not compatible with V1 modules and components.\", \"Dimensions\": \"101 mm diameter \\u00d7 355 mm height\", \"Outlet nozzle\": \"Aluminum alloy for smooth payout\", \"Wire diameter\": \"0.26 mm (30AWG)\", \"Shell material\": \"ABS\", \"Sky Module\": \"Built-in\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-10km",
+    "sha256": "86ecfe0de49ed21f70f713fc4d7b8240cdf9b8311d1307103c30fafca93328d5",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/86ecfe0de49ed21f70f713fc4d7b8240cdf9b8311d1307103c30fafca93328d5.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FIB-A7BE2D40",
+   "category": "fibre_kit",
+   "brand": "Lumenier",
+   "mpn": "G24728CN1Z",
+   "name": "Fiber Optic Canister V2 - 50km",
+   "mass_g": 4100.0,
+   "length_m": 50000.0,
+   "spool_mass_g": 4100.0,
+   "gtin": "723326381409",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-c80782078d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "length_m": {
+     "source_id": "src-c80782078d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "spool_mass_g": {
+     "source_id": "src-c80782078d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-c80782078d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/fiber-optic-canister-v2-50km",
+   "notes": "Named from the page: MPN G24728CN1Z from the JSON-LD Product sku; the page's JSON-LD brand is 'General', the store's vendor for products sold without a maker's name; the fibre-optic line is the one the store presents as its own: filed under Lumenier, the publisher of the page; fibre fields read from Lumenier's labels: length_m 50000 ('Fiber length: ~50,000 m (50 km)'); spool_mass_g 4100 ('Weight (with fiber): 4.10kg', the canister with its fibre); gtin 723326381409 from the JSON-LD Product gtin; the page names no video or control interface: video_in, control_out, ground_video_out and ground_control_in stay empty; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"This is the V2 Canister. It is not compatible with V1 modules and components.\", \"Dimensions\": \"160 mm diameter \\u00d7 400 mm height\", \"Outlet nozzle\": \"Aluminum alloy for smooth payout\", \"Wire diameter\": \"0.26 mm (30AWG)\", \"Shell material\": \"ABS\", \"Sky Module\": \"Built-in\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-50km",
+    "sha256": "8577e72fe19b93fc2a84ace2ee86c611af0d61d5afcce7c012803eac1e3c4db5",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/8577e72fe19b93fc2a84ace2ee86c611af0d61d5afcce7c012803eac1e3c4db5.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FIB-4A1E2EF3",
+   "category": "fibre_kit",
+   "brand": "Lumenier",
+   "mpn": "G24727CN1Z",
+   "name": "Fiber Optic Canister V2 - 40km",
+   "mass_g": 3580.0,
+   "length_m": 40000.0,
+   "spool_mass_g": 3580.0,
+   "gtin": "723326381393",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-bac3f44819",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "length_m": {
+     "source_id": "src-bac3f44819",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "spool_mass_g": {
+     "source_id": "src-bac3f44819",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-bac3f44819",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/fiber-optic-canister-v2-40km",
+   "notes": "Named from the page: MPN G24727CN1Z from the JSON-LD Product sku; the page's JSON-LD brand is 'General', the store's vendor for products sold without a maker's name; the fibre-optic line is the one the store presents as its own: filed under Lumenier, the publisher of the page; fibre fields read from Lumenier's labels: length_m 40000 ('Fiber length: ~40,000 m (40 km)'); spool_mass_g 3580 ('Weight (with fiber): 3.58kg', the canister with its fibre); gtin 723326381393 from the JSON-LD Product gtin; the page names no video or control interface: video_in, control_out, ground_video_out and ground_control_in stay empty; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"This is the V2 Canister. It is not compatible with V1 modules and components.\", \"Dimensions\": \"160 mm diameter \\u00d7 400 mm height\", \"Outlet nozzle\": \"Aluminum alloy for smooth payout\", \"Wire diameter\": \"0.26 mm (30AWG)\", \"Shell material\": \"ABS\", \"Sky Module\": \"Built-in\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-40km",
+    "sha256": "0fbecf05413f7c84ef726a7825ef263a3c20b35d8b0e4556082a2153a899c405",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/0fbecf05413f7c84ef726a7825ef263a3c20b35d8b0e4556082a2153a899c405.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FIB-993CFD4F",
+   "category": "fibre_kit",
+   "brand": "Lumenier",
+   "mpn": "G24726CN1Z",
+   "name": "Fiber Optic Canister V2 - 30km",
+   "mass_g": 2520.0,
+   "length_m": 30100.0,
+   "spool_mass_g": 2520.0,
+   "gtin": "723326381386",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-bf160bb481",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "length_m": {
+     "source_id": "src-bf160bb481",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "spool_mass_g": {
+     "source_id": "src-bf160bb481",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-bf160bb481",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/fiber-optic-canister-v2-30km",
+   "notes": "Named from the page: MPN G24726CN1Z from the JSON-LD Product sku; the page's JSON-LD brand is 'General', the store's vendor for products sold without a maker's name; the fibre-optic line is the one the store presents as its own: filed under Lumenier, the publisher of the page; fibre fields read from Lumenier's labels: length_m 30100 ('Fiber length: ~30,100 m (30 km)'); spool_mass_g 2520 ('Weight (with fiber): 2.52kg', the canister with its fibre); gtin 723326381386 from the JSON-LD Product gtin; the page names no video or control interface: video_in, control_out, ground_video_out and ground_control_in stay empty; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"This is the V2 Canister. It is not compatible with V1 modules and components.\", \"Dimensions\": \"131 mm diameter \\u00d7 400 mm height\", \"Outlet nozzle\": \"Aluminum alloy for smooth payout\", \"Wire diameter\": \"0.26 mm (30AWG)\", \"Shell material\": \"ABS\", \"Sky Module\": \"Built-in\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-30km",
+    "sha256": "f5c9ac7d2e61dfada25d3b3090829bb99cbb5fb6f20485650598498752edd965",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/f5c9ac7d2e61dfada25d3b3090829bb99cbb5fb6f20485650598498752edd965.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FIB-6C0E3E83",
+   "category": "fibre_kit",
+   "brand": "Lumenier",
+   "mpn": "G24725CN1Z",
+   "name": "Fiber Optic Canister V2 - 25km",
+   "mass_g": 2270.0,
+   "length_m": 25100.0,
+   "spool_mass_g": 2270.0,
+   "gtin": "723326381379",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-ba14dd0ffe",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "length_m": {
+     "source_id": "src-ba14dd0ffe",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "spool_mass_g": {
+     "source_id": "src-ba14dd0ffe",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-ba14dd0ffe",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/fiber-optic-canister-v2-25km",
+   "notes": "Named from the page: MPN G24725CN1Z from the JSON-LD Product sku; the page's JSON-LD brand is 'General', the store's vendor for products sold without a maker's name; the fibre-optic line is the one the store presents as its own: filed under Lumenier, the publisher of the page; fibre fields read from Lumenier's labels: length_m 25100 ('Fiber length: ~25,100 m (25 km)'); spool_mass_g 2270 ('Weight (with fiber): 2.27kg', the canister with its fibre); gtin 723326381379 from the JSON-LD Product gtin; the page names no video or control interface: video_in, control_out, ground_video_out and ground_control_in stay empty; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"This is the V2 Canister. It is not compatible with V1 modules and components.\", \"Dimensions\": \"131 mm diameter \\u00d7 400 mm height\", \"Outlet nozzle\": \"Aluminum alloy for smooth payout\", \"Wire diameter\": \"0.26 mm (30AWG)\", \"Shell material\": \"ABS\", \"Sky Module\": \"Built-in\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-25km",
+    "sha256": "51133932d8f50f0fa06be71b3c9b2cb8c089277696ab28096c058b770109ea41",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/51133932d8f50f0fa06be71b3c9b2cb8c089277696ab28096c058b770109ea41.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FIB-799B4DCE",
+   "category": "fibre_kit",
+   "brand": "Lumenier",
+   "mpn": "G24724CN1Z",
+   "name": "Fiber Optic Canister V2 - 20km",
+   "mass_g": 1880.0,
+   "length_m": 20100.0,
+   "spool_mass_g": 1880.0,
+   "gtin": "723326381355",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-64843b168c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "length_m": {
+     "source_id": "src-64843b168c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "spool_mass_g": {
+     "source_id": "src-64843b168c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-64843b168c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/fiber-optic-canister-v2-20km",
+   "notes": "Named from the page: MPN G24724CN1Z from the JSON-LD Product sku; the page's JSON-LD brand is 'General', the store's vendor for products sold without a maker's name; the fibre-optic line is the one the store presents as its own: filed under Lumenier, the publisher of the page; fibre fields read from Lumenier's labels: length_m 20100 ('Fiber length: ~20,100 m (20 km)'); spool_mass_g 1880 ('Weight (with fiber): 1.88kg', the canister with its fibre); gtin 723326381355 from the JSON-LD Product gtin; the page names no video or control interface: video_in, control_out, ground_video_out and ground_control_in stay empty; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"This is the V2 Canister. It is not compatible with V1 modules and components.\", \"Dimensions\": \"131 mm diameter \\u00d7 400 mm height\", \"Outlet nozzle\": \"Aluminum alloy for smooth payout\", \"Wire diameter\": \"0.26 mm (30AWG)\", \"Shell material\": \"ABS\", \"Sky Module\": \"Built-in\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-20km",
+    "sha256": "524bc81b7ecbc74a1546dfd72a707346d382eab59634cbb3cafe776c85b95298",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/524bc81b7ecbc74a1546dfd72a707346d382eab59634cbb3cafe776c85b95298.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FIB-1476FEF8",
+   "category": "fibre_kit",
+   "brand": "Lumenier",
+   "mpn": "G24721CN1Z",
+   "name": "Fiber Optic Canister V2 - 5km",
+   "mass_g": 660.0,
+   "length_m": 5100.0,
+   "spool_mass_g": 660.0,
+   "gtin": "723326381362",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-2d1fc06dcb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "length_m": {
+     "source_id": "src-2d1fc06dcb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "spool_mass_g": {
+     "source_id": "src-2d1fc06dcb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-2d1fc06dcb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/fiber-optic-canister-v2-5km",
+   "notes": "Named from the page: MPN G24721CN1Z from the JSON-LD Product sku; the page's JSON-LD brand is 'General', the store's vendor for products sold without a maker's name; the fibre-optic line is the one the store presents as its own: filed under Lumenier, the publisher of the page; fibre fields read from Lumenier's labels: length_m 5100 ('Fiber length: ~5,100 m (5 km)'); spool_mass_g 660 ('Weight (with fiber): 0.66kg', the canister with its fibre); gtin 723326381362 from the JSON-LD Product gtin; the page names no video or control interface: video_in, control_out, ground_video_out and ground_control_in stay empty; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"This is the V2 Canister. It is not compatible with V1 modules and components.\", \"Dimensions\": \"91 mm diameter \\u00d7 345 mm height\", \"Outlet nozzle\": \"Aluminum alloy for smooth payout\", \"Wire diameter\": \"0.26 mm (30AWG)\", \"Shell material\": \"ABS\", \"Sky Module\": \"Built-in\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-5km",
+    "sha256": "39ea669fce48b7aa2f99c160ceb7f17a2d90cdc1c7dc308c1ec7aec9b48150bb",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/39ea669fce48b7aa2f99c160ceb7f17a2d90cdc1c7dc308c1ec7aec9b48150bb.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FIB-0F34F760",
+   "category": "fibre_kit",
+   "brand": "Lumenier",
+   "mpn": "G24723CN1Z",
+   "name": "Fiber Optic Canister V2 - 15km",
+   "mass_g": 1250.0,
+   "length_m": 15100.0,
+   "spool_mass_g": 1250.0,
+   "gtin": "723326380679",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-4b9103840a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "length_m": {
+     "source_id": "src-4b9103840a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "spool_mass_g": {
+     "source_id": "src-4b9103840a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-4b9103840a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/fiber-optic-canister-v2-15km",
+   "notes": "Named from the page: MPN G24723CN1Z from the JSON-LD Product sku; the page's JSON-LD brand is 'General', the store's vendor for products sold without a maker's name; the fibre-optic line is the one the store presents as its own: filed under Lumenier, the publisher of the page; fibre fields read from Lumenier's labels: length_m 15100 ('Fiber length: ~15,100 m (15 km)'); spool_mass_g 1250 ('Weight (with fiber): 1.25kg', the canister with its fibre); gtin 723326380679 from the JSON-LD Product gtin; the page names no video or control interface: video_in, control_out, ground_video_out and ground_control_in stay empty; unmapped fields: {\"Country of Origin\": \"China\", \"Note\": \"This is the V2 Canister. It is not compatible with V1 modules and components.\", \"Dimensions\": \"101 mm diameter \\u00d7 355 mm height\", \"Outlet nozzle\": \"Aluminum alloy for smooth payout\", \"Wire diameter\": \"0.26 mm (30AWG)\", \"Shell material\": \"ABS\", \"Sky Module\": \"Built-in\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-15km",
+    "sha256": "1261dd1056370fedf90010cd72932062e5bed1e794255854817c74efa88eb5a3",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/1261dd1056370fedf90010cd72932062e5bed1e794255854817c74efa88eb5a3.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-A02F4894",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "16719",
+   "name": "Lumenier Micro AXII 2 Antenna 5.8GHz - U.FL Lite",
+   "connector": "U.FL (LOCKING CONNECTOR)",
+   "band_mhz": 5800.0,
+   "gtin": "764613350609",
+   "provenance": {
+    "connector": {
+     "source_id": "src-da2cd0362e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-da2cd0362e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-da2cd0362e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-micro-axii-2-antenna-5-8ghz-u-fl-lite",
+   "notes": "Named from the page: MPN 16719 from the JSON-LD Product sku; mass_g left out: 'Weight: 1g to 2.5g depending on configuration' prints a range of weights, no one weight (a part's mass is never picked from the range); band_mhz 5800 from the title Lumenier names the antenna by ('Lumenier Micro AXII 2 Antenna 5.8GHz - U.FL Lite'); gtin 764613350609 from the JSON-LD Product gtin; required fields the page does not print: mass_g; unmapped fields: {\"Country of Origin\": \"China\", \"Cross-Polar Rejection\": \"-15 to -30dB (1.9%)\", \"Polarization\": \"RHCP or LHCP versions\", \"Bandwidth\": \"5.6GHz-6.0GHz\", \"Radiation Efficiency\": \"99%\", \"Cable Length\": \"Regular: 65mm Long: 110mm Short: 20mm\", \"Regular\": \"65mm\", \"Long\": \"110mm\", \"Short\": \"20mm\", \"Gain\": \"1.9dBic\", \"SWR\": \"<=1.5:1\", \"Weight\": \"1g to 2.5g depending on configuration\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-micro-axii-2-antenna-5-8ghz-u-fl-lite",
+    "sha256": "826dc0fad6bec24cce9b929e4372fefcde7173e2964724db17703296dbb23bac",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/826dc0fad6bec24cce9b929e4372fefcde7173e2964724db17703296dbb23bac.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-52A2B230",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "16728",
+   "name": "Lumenier Micro AXII 2 Antenna 5.8GHz - SMA",
+   "connector": "SMA",
+   "band_mhz": 5800.0,
+   "gtin": "764613350340",
+   "provenance": {
+    "connector": {
+     "source_id": "src-096e403bfe",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-096e403bfe",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-096e403bfe",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-micro-axii-2-antenna-5-8ghz-sma",
+   "notes": "Named from the page: MPN 16728 from the JSON-LD Product sku; mass_g left out: 'Weight: 3.8g to 5.5g depending on configuration' prints a range of weights, no one weight (a part's mass is never picked from the range); band_mhz 5800 from the title Lumenier names the antenna by ('Lumenier Micro AXII 2 Antenna 5.8GHz - SMA'); gtin 764613350340 from the JSON-LD Product gtin; required fields the page does not print: mass_g; unmapped fields: {\"Country of Origin\": \"China\", \"Cross-Polar Rejection\": \"-15 to -30dB (1.9%)\", \"Polarization\": \"RHCP or LHCP versions\", \"Cable Length\": \"Regular: 75mm Long: 120mm Short: 30mm\", \"Regular\": \"75mm\", \"Long\": \"120mm\", \"Short\": \"30mm\", \"Bandwidth\": \"5.6GHz-6.0GHz\", \"Radiation Efficiency\": \"99%\", \"Gain\": \"1.9dBic\", \"SWR\": \"<=1.5:1\", \"Weight\": \"3.8g to 5.5g depending on configuration\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-micro-axii-2-antenna-5-8ghz-sma",
+    "sha256": "b4d16d7ebc2da6388a3fd8d9e12503e163f77bbf78d3c9975505e9506ea5f543",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/b4d16d7ebc2da6388a3fd8d9e12503e163f77bbf78d3c9975505e9506ea5f543.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-AE2AF1DC",
+   "category": "antenna",
+   "brand": "Lumenier",
+   "mpn": "16709",
+   "name": "Lumenier Micro AXII 2 Antenna 5.8GHz - U.FL",
+   "connector": "U.FL",
+   "band_mhz": 5800.0,
+   "gtin": "764613350562",
+   "provenance": {
+    "connector": {
+     "source_id": "src-f04274043f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-f04274043f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-f04274043f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-micro-axii-2-antenna-5-8ghz-u-fl",
+   "notes": "Named from the page: MPN 16709 from the JSON-LD Product sku; mass_g left out: 'Weight: 1.03g to 2.8g depending on configuration' prints a range of weights, no one weight (a part's mass is never picked from the range); band_mhz 5800 from the title Lumenier names the antenna by ('Lumenier Micro AXII 2 Antenna 5.8GHz - U.FL'); gtin 764613350562 from the JSON-LD Product gtin; required fields the page does not print: mass_g; unmapped fields: {\"Country of Origin\": \"China\", \"Cross-Polar Rejection\": \"-15 to -30dB (1.9%)\", \"Polarization\": \"RHCP or LHCP versions\", \"Bandwidth\": \"5.6GHz-6.0GHz\", \"Radiation Efficiency\": \"99%\", \"Cable Length\": \"Regular: 65mm Short: 20mm\", \"Regular\": \"65mm\", \"Short\": \"20mm\", \"Gain\": \"1.9dBic\", \"SWR\": \"<=1.5:1\", \"Weight\": \"1.03g to 2.8g depending on configuration\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-micro-axii-2-antenna-5-8ghz-u-fl",
+    "sha256": "9677562976b19eb2407e946b618a1fe5d87394ae0bf42d7705d566adfff02c90",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/9677562976b19eb2407e946b618a1fe5d87394ae0bf42d7705d566adfff02c90.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-MOT-E51A986F",
+   "category": "motor",
+   "brand": "Lumenier",
+   "mpn": "21945",
+   "name": "Lumenier 2307 JohnnyFPV V3 Pro Cinematic Motor",
+   "shaft_mm": 5.0,
+   "kv": 1750.0,
+   "mass_g": 34.0,
+   "gtin": "724376355372",
+   "provenance": {
+    "shaft_mm": {
+     "source_id": "src-808841e733",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "kv": {
+     "source_id": "src-808841e733",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-808841e733",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-808841e733",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-2307-johnnyfpv-v3-pro-cinematic-motor",
+   "notes": "Named from the page: MPN 21945 from the JSON-LD Product sku; gtin 724376355372 from the JSON-LD Product gtin; required fields the page does not print: cells_min, cells_max; unmapped fields: {\"Country of Origin\": \"China\", \"VIDEO\": \"Lumenier QAV-S 2 JohnnyFPV SE Frame Kit\", \"Bell Material\": \"6061-T6 Aluminum\", \"Wire Lead\": \"20AWG,110 mm\", \"Color\": \"Black / Bronze Gold\", \"Configuration\": \"12N14P\", \"Dimensions\": \"28.1x18.8\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-2307-johnnyfpv-v3-pro-cinematic-motor",
+    "sha256": "0186e007645d4d2ebd5bdad74aa4c6e0a06fc64b48b4e8adafeb8cd5ce898885",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/0186e007645d4d2ebd5bdad74aa4c6e0a06fc64b48b4e8adafeb8cd5ce898885.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-MOT-FC4D4E3F",
+   "category": "motor",
+   "brand": "Lumenier",
+   "mpn": "21167",
+   "name": "Lumenier ZIP V2 2407 Blackout Motor - 1700KV",
+   "cells_min": 3,
+   "cells_max": 8,
+   "stator_dia_mm": 24.0,
+   "stator_len_mm": 7.0,
+   "kv": 1700.0,
+   "mass_g": 37.0,
+   "gtin": "724376363568",
+   "provenance": {
+    "cells_min": {
+     "source_id": "src-c57386f9ed",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-c57386f9ed",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-c57386f9ed",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "stator_len_mm": {
+     "source_id": "src-c57386f9ed",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "kv": {
+     "source_id": "src-c57386f9ed",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-c57386f9ed",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-c57386f9ed",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-zip-v2-2407-blackout-motor-1700kv",
+   "notes": "Named from the page: MPN 21167 from the JSON-LD Product sku; gtin 724376363568 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Stator Diameter\": \"24mm x 07mm (0.2mm Kawasaki silicone steel)\", \"Motor Wire Length\": \"Lumenier 160mm / 18AWG\", \"Inner Shaft Diameter\": \"4mm / Titanium Alloy\", \"Base Mounting Pattern\": \"16x16mm M3\", \"Bearing Size\": \"Japanese NMB 9X4X4\", \"Bell and Base\": \"Anodized Aluminum\", \"Motor Dimension\": \"32 x 29mm\", \"Motor Connection\": \"Bare Wire\", \"Magnets\": \"N52SH Curved\", \"Configuration\": \"12N14P\", \"POPO Compatible\": \"No\", \"Windings\": \"12N14P\", \"Prop Shaft\": \"5mm\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-zip-v2-2407-blackout-motor-1700kv",
+    "sha256": "65681be99f53f58252b5ad223642cbf95525b5703f5d98c4e1415ce41757bd0e",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/65681be99f53f58252b5ad223642cbf95525b5703f5d98c4e1415ce41757bd0e.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-MOT-ECAA428A",
+   "category": "motor",
+   "brand": "Lumenier",
+   "mpn": "23049",
+   "name": "Lumenier TOURQ 3120 FPV Motor - 500KV",
+   "prop_min_in": 10.0,
+   "prop_max_in": 10.0,
+   "rm_ohm": 0.11,
+   "max_power_w": 2968.0,
+   "cells_min": 8,
+   "cells_max": 12,
+   "stator_dia_mm": 31.0,
+   "stator_len_mm": 20.0,
+   "kv": 500.0,
+   "mass_g": 143.0,
+   "gtin": "723326373480",
+   "provenance": {
+    "prop_min_in": {
+     "source_id": "src-42c392eaf1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "prop_max_in": {
+     "source_id": "src-42c392eaf1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "rm_ohm": {
+     "source_id": "src-42c392eaf1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_power_w": {
+     "source_id": "src-42c392eaf1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-42c392eaf1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-42c392eaf1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-42c392eaf1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "stator_len_mm": {
+     "source_id": "src-42c392eaf1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "kv": {
+     "source_id": "src-42c392eaf1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-42c392eaf1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-42c392eaf1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-tourq-3120-fpv-motor-500kv",
+   "notes": "Named from the page: MPN 23049 from the JSON-LD Product sku; gtin 723326373480 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Motor Wire Length\": \"300mm / 16AWG Ultra-flex Black Silicone\", \"Base Mounting Pattern\": \"4x M3 x 9mm\", \"Motor Dimensions\": \"37.1 x 38.9mm\", \"Dynamic Balance Standard\": \"\\u22643mg\", \"Motor Connection\": \"Bare Wire\", \"Inner Shaft Diameter\": \"6mm\", \"Prop Shaft Diameter\": \"5mm\", \"Configuration\": \"12N14P\", \"Max Thrust\": \"5824g\", \"Color\": \"Black\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-tourq-3120-fpv-motor-500kv",
+    "sha256": "9a15a501285131c277a493cd910280321be90e63c3e4c71c244970e8fcde3036",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/9a15a501285131c277a493cd910280321be90e63c3e4c71c244970e8fcde3036.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-43851EBE",
+   "category": "flight_controller",
+   "brand": "Lumenier",
+   "mpn": "22726",
+   "name": "Lumenier LUX F765 Flight Controller - NDAA",
+   "mcu": "MCU STM32F765, 216MHz, 512KB RAM, 2MB Flash",
+   "mount_mm": "38x38",
+   "dims": {
+    "l_mm": 38.0,
+    "w_mm": 38.0,
+    "h_mm": 4.0
+   },
+   "motor_outputs": 12,
+   "mass_g": 9.0,
+   "gtin": "724376363797",
+   "provenance": {
+    "mcu": {
+     "source_id": "src-4d4622b951",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-4d4622b951",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-4d4622b951",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "motor_outputs": {
+     "source_id": "src-4d4622b951",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-4d4622b951",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-4d4622b951",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-lux-f765-flight-controller-ndaa",
+   "notes": "Named from the page: MPN 22726 from the JSON-LD Product sku; gtin 724376363797 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"Thailand\", \"Sensors\": \"Built-in Gyro, Accelerometer, and Barometer\", \"Power Supply\": \"3S to 6S Battery Voltage\", \"LED Indicators\": \"2x LEDs for Status (3.3V Power and Firmware Indicator)\", \"Analog Inputs\": \"2x ADC (VBAT and Current)\", \"Camera Support\": \"1x Camera Input\", \"Holes\": \"30.5mm x 30.5mm\", \"Storage\": \"Flash Storage: 128Mb SD Card Slot\", \"Flash Storage\": \"128Mb\", \"Ports\": \"1x External I2C Port USB Type-C (2.0) 1x CANbus Port 8x UART Ports\", \"Betaflight\": \"001_Betaf",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-lux-f765-flight-controller-ndaa",
+    "sha256": "3652e125cf8d8fe7ff6bad16723dd2162fa2846a1496142d182f64eaca004bb3",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/3652e125cf8d8fe7ff6bad16723dd2162fa2846a1496142d182f64eaca004bb3.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-E84D6B26",
+   "category": "flight_controller",
+   "brand": "Lumenier",
+   "mpn": "G23448US1Z",
+   "name": "Lumenier LUX H743 Flight Controller - NDAA",
+   "mcu": "ST STM32H743, ARM\u00ae Cortex\u00ae- M7, 480MHz, 1MB RAM, 2MB Flash",
+   "cells_min": 3,
+   "cells_max": 8,
+   "gtin": "723326376771",
+   "provenance": {
+    "mcu": {
+     "source_id": "src-b1a7dc7efd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-b1a7dc7efd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-b1a7dc7efd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-b1a7dc7efd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-lux-h743-flight-controller-ndaa",
+   "notes": "Named from the page: MPN G23448US1Z from the JSON-LD Product sku; gtin 723326376771 from the JSON-LD Product gtin; required fields the page does not print: mass_g; unmapped fields: {\"Country of Origin\": \"United States\", \"Barometer\": \"Infineon DPS368\", \"Magnetometer\": \"STMicroelectronics LIS2MDL\", \"Flash Storage\": \"Windbond W25Q128JV (128Mbit)\", \"OSD\": \"AT7456E\", \"Size\": \"37.5mm x 37.5mm\", \"Mounting holes\": \"30.5mm x 30.5mm\", \"External Sensors\": \"I2C Ports\", \"CANbus Support\": \"PX4 and Ardupilot only\", \"LED Strip Control\": \"WS2812\", \"Voltage regulators\": \"+5V Regulator for Accessories, +10V Regulator for VTX Power\", \"Camera Control Output\": \"Supported\", \"Dual Camera Switch\":",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-lux-h743-flight-controller-ndaa",
+    "sha256": "8c9fa580720db3b2313f8ce3b4595a78640a2938a6ca1bd924cdc035229dc9a4",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/8c9fa580720db3b2313f8ce3b4595a78640a2938a6ca1bd924cdc035229dc9a4.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-877AE24A",
+   "category": "flight_controller",
+   "brand": "Lumenier",
+   "mpn": "18131",
+   "name": "Lumenier LUX F4 HD Ultimate Flight Controller",
+   "mcu": "STM32F405RGT6",
+   "imus": [
+    "ICM42688-P"
+   ],
+   "mount_mm": "30.5x30.5",
+   "dims": {
+    "l_mm": 36.0,
+    "w_mm": 36.0,
+    "h_mm": 5.0
+   },
+   "mass_g": 8.5,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-75888f8421",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-75888f8421",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-75888f8421",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-75888f8421",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-75888f8421",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-lux-f4-hd-ultimate-flight-controller",
+   "notes": "Named from the page: MPN 18131 from the JSON-LD Product sku; unmapped fields: {\"Country of Origin\": \"China\", \"OSD\": \"AT7456E, DJI OSD\", \"Baro\": \"SPL06-001 (I2C)\", \"Blackbox\": \"16M-byte Flash memory\", \"Input\": \"9~60V (3~12S LiPo)\", \"BEC\": \"5V 1.5A\", \"Battery Voltage Sensor\": \"1K:20K (INAV scale 2100, BF scale 210)\", \"BetaFlight\": \"MATEKF405TE\", \"ArduPilot\": \"MatekF405-TE\", \"Manual\": \"Download the LUX F4 Ultimate Flight Controller User Manual\", \"INAV\": \"MATEKF405TE - Download iNav Configurator - Latest iNav Firmware\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-lux-f4-hd-ultimate-flight-controller",
+    "sha256": "c73e42c41a11a729742839da790491a7610d909fc7fc8d687233eecd26a9a4a1",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/c73e42c41a11a729742839da790491a7610d909fc7fc8d687233eecd26a9a4a1.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-38BB5D37",
+   "category": "flight_controller",
+   "brand": "Lumenier",
+   "mpn": "19656",
+   "name": "Lumenier LUX MINI F7 V2 Mini Flight Controller - ICM42688 - 20x20",
+   "mcu": "216MHz STM32F722RET6",
+   "imus": [
+    "ICM42688"
+   ],
+   "uarts": 6.0,
+   "dims": {
+    "l_mm": 28.0,
+    "w_mm": 28.0,
+    "h_mm": 6.0
+   },
+   "mount_mm": "20x20",
+   "mass_g": 5.0,
+   "gtin": "723326372087",
+   "provenance": {
+    "mcu": {
+     "source_id": "src-666919c2f4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-666919c2f4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-666919c2f4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-666919c2f4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-666919c2f4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-666919c2f4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-666919c2f4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-lux-mini-f7-v2-mini-flight-controller-icm42688-20x20",
+   "notes": "Named from the page: MPN 19656 from the JSON-LD Product sku; gtin 723326372087 from the JSON-LD Product gtin; left out, not fields of a flight_controller: connector MICRO USB; unmapped fields: {\"Country of Origin\": \"China\", \"VTX Output Power\": \"Vbat filtered output power\", \"Material\": \"High-Quality, Gold Plated PCB\", \"Blackbox\": \"128Mbit / 16MByte\", \"LED strip support\": \"WS2812\", \"Input\": \"6~36V (2~8S LiPo)\", \"BEC\": \"5V 3A continuous\", \"Solder Pad\": \"Beeper\", \"OSD\": \"AB7456\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-lux-mini-f7-v2-mini-flight-controller-icm42688-20x20",
+    "sha256": "49b73360c8799494f84fd6b9e8339aa95289b2a8d35fbcbfbef6c36d5fffe047",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/49b73360c8799494f84fd6b9e8339aa95289b2a8d35fbcbfbef6c36d5fffe047.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-F4A7EA8E",
+   "category": "esc",
+   "brand": "Lumenier",
+   "mpn": "22725",
+   "name": "Lumenier Siege 55A 3-6S AM32 4-in-1 ESC - NDAA",
+   "cont_current_a": 55.0,
+   "dims": {
+    "l_mm": 45.0,
+    "w_mm": 39.0,
+    "h_mm": 5.0
+   },
+   "burst_current_a": 65.0,
+   "mass_g": 14.0,
+   "channels": 4,
+   "gtin": "724376363780",
+   "provenance": {
+    "cont_current_a": {
+     "source_id": "src-4bf993d5a9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-4bf993d5a9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-4bf993d5a9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-4bf993d5a9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-4bf993d5a9",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "channels 4 as named in the manufacturer's title 'Lumenier Siege 55A 3-6S AM32 4-in-1 ESC - NDAA'"
+    },
+    "gtin": {
+     "source_id": "src-4bf993d5a9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-siege-g071-55a-3-6s-4-in-1-am32-esc-ndaa",
+   "notes": "Named from the page: MPN 22725 from the JSON-LD Product sku; channels 4 as named in the manufacturer's title 'Lumenier Siege 55A 3-6S AM32 4-in-1 ESC - NDAA'; gtin 724376363780 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"Thailand\", \"Mounting holes\": \"30.5mm x 30.5mm\", \"Input\": \"3S to 6S battery voltage\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-siege-g071-55a-3-6s-4-in-1-am32-esc-ndaa",
+    "sha256": "1e258e8d68e277959ab3fe55fd6550604c26d0ef3eb81fc5664c9116242b7fd6",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/1e258e8d68e277959ab3fe55fd6550604c26d0ef3eb81fc5664c9116242b7fd6.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-E3E8FE48",
+   "category": "esc",
+   "brand": "Lumenier",
+   "mpn": "23106",
+   "name": "Lumenier ELITE PRO 60A 2-6S AM32 4-in-1 ESC - 30x30",
+   "dims": {
+    "l_mm": 43.0,
+    "w_mm": 46.0,
+    "h_mm": 9.0
+   },
+   "mount_mm": "30.5x30.5",
+   "cont_current_a": 60.0,
+   "burst_current_a": 100.0,
+   "mass_g": 27.0,
+   "channels": 4,
+   "gtin": "723326372162",
+   "provenance": {
+    "dims": {
+     "source_id": "src-a48358ca4e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-a48358ca4e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-a48358ca4e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-a48358ca4e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-a48358ca4e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-a48358ca4e",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "channels 4 as named in the manufacturer's title 'Lumenier ELITE PRO 60A 2-6S AM32 4-in-1 ESC - 30x30'"
+    },
+    "gtin": {
+     "source_id": "src-a48358ca4e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-elite-pro-60a-2-6s-am32-4-in-1-esc-30x30",
+   "notes": "Named from the page: MPN 23106 from the JSON-LD Product sku; channels 4 as named in the manufacturer's title 'Lumenier ELITE PRO 60A 2-6S AM32 4-in-1 ESC - 30x30'; gtin 723326372162 from the JSON-LD Product gtin; unmapped fields: {\"Country of Origin\": \"China\", \"Input\": \"2-6S LiPo\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-elite-pro-60a-2-6s-am32-4-in-1-esc-30x30",
+    "sha256": "1407c52a6e221f4f7463f2e57fbc5d25adfe9027d3f5092474b409f9441ba870",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/1407c52a6e221f4f7463f2e57fbc5d25adfe9027d3f5092474b409f9441ba870.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-D75543E6",
+   "category": "esc",
+   "brand": "Lumenier",
+   "mpn": "22300",
+   "name": "Lumenier Razor Pro F4 45A 2-6S AM32 ESC",
+   "cont_current_a": 45.0,
+   "dims": {
+    "l_mm": 12.0,
+    "w_mm": 28.0,
+    "h_mm": 5.0
+   },
+   "burst_current_a": 60.0,
+   "gtin": "724376363650",
+   "provenance": {
+    "cont_current_a": {
+     "source_id": "src-73dd45a1f2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-73dd45a1f2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-73dd45a1f2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-73dd45a1f2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-razor-pro-f4-45a-2-6s-am32-esc",
+   "notes": "Named from the page: MPN 22300 from the JSON-LD Product sku; mass_g left out: the page weighs the part only without its cables ('Weight: 3 g (without motor wires)'), which is no part's mass; gtin 724376363650 from the JSON-LD Product gtin; required fields the page does not print: channels; unmapped fields: {\"Country of Origin\": \"China\", \"Solder Pads\": \"LiPo +-, PWM, TLM, LED, Motor Outputs (pads on top and bottom of the ESC)\", \"Signal Wire Length\": \"15 cm\", \"BEC\": \"No BEC, OPTO only\", \"Input\": \"2-6S LiPoly\", \"Weight\": \"3 g (without motor wires)\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-razor-pro-f4-45a-2-6s-am32-esc",
+    "sha256": "dfd04a55a9489112f5cca1875195392cc42def6f92a98aa2ddea32a89d36d397",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/dfd04a55a9489112f5cca1875195392cc42def6f92a98aa2ddea32a89d36d397.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-FFF9F2CB",
+   "category": "esc",
+   "brand": "Lumenier",
+   "mpn": "22873",
+   "name": "Lumenier ELITE PRO 100A V2.1 6-12S 4-in-1 AM32 ESC - 30x30",
+   "mount_mm": "30.5x30.5",
+   "dims": {
+    "l_mm": 98.0,
+    "w_mm": 72.0,
+    "h_mm": 15.0
+   },
+   "cont_current_a": 100.0,
+   "burst_current_a": 120.0,
+   "cells_min": 6,
+   "cells_max": 12,
+   "mass_g": 113.0,
+   "channels": 4,
+   "gtin": "724376363773",
+   "provenance": {
+    "mount_mm": {
+     "source_id": "src-864a4a1485",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-864a4a1485",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-864a4a1485",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-864a4a1485",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-864a4a1485",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-864a4a1485",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-864a4a1485",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-864a4a1485",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "channels 4 as printed in 'Continuous Current: 100A x4 ch' and 'Peak Current: 120A x4 ch', the count beside the per-channel current"
+    },
+    "gtin": {
+     "source_id": "src-864a4a1485",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-elite-pro-100a-v2-1-6-12s-4-in-1-am32-esc-30x30",
+   "notes": "Named from the page: MPN 22873 from the JSON-LD Product sku; channels 4 as printed in 'Continuous Current: 100A x4 ch' and 'Peak Current: 120A x4 ch', the count beside the per-channel current; gtin 724376363773 from the JSON-LD Product gtin; left out, not fields of a esc: mcu Cortex M4 32-Bit 120Hz; unmapped fields: {\"Country of Origin\": \"China\", \"Supports\": \"Dshot300, Dshot600, Dshot1200, MultiShot, OneShot, and normal PPM 1-2us.\", \"Mosfet\": \"100V, 1.5m\\u03a9\", \"Firmware\": \"AM32\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-elite-pro-100a-v2-1-6-12s-4-in-1-am32-esc-30x30",
+    "sha256": "02dbeca725112b08c0be179090ca87bf823a3884ad03d22e5687d99797b85aa9",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/02dbeca725112b08c0be179090ca87bf823a3884ad03d22e5687d99797b85aa9.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-20FC4EC3",
+   "category": "esc",
+   "brand": "Lumenier",
+   "mpn": "G23444US1Z",
+   "name": "Lumenier Siege 100A 3-8S AM32 Single ESC - NDAA",
+   "cont_current_a": 100.0,
+   "burst_current_a": 120.0,
+   "channels": 1,
+   "gtin": "723326376788",
+   "provenance": {
+    "cont_current_a": {
+     "source_id": "src-f9b9410353",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-f9b9410353",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-f9b9410353",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "channels 1 as named in the manufacturer's title 'Lumenier Siege 100A 3-8S AM32 Single ESC - NDAA'"
+    },
+    "gtin": {
+     "source_id": "src-f9b9410353",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-siege-100a-3-8s-am32-single-esc-ndaa",
+   "notes": "Named from the page: MPN G23444US1Z from the JSON-LD Product sku; channels 1 as named in the manufacturer's title 'Lumenier Siege 100A 3-8S AM32 Single ESC - NDAA'; gtin 723326376788 from the JSON-LD Product gtin; left out, not fields of a esc: mcu STM32G071; unmapped fields: {\"Country of Origin\": \"United States\", \"Input\": \"3S to 8S battery voltage\", \"MOSFETs\": \"Power \\u2011Transistor, 60 V\", \"Flight Controller Communication\": \"T \\u2013 ESC Telemetry, S \\u2013 Motor Control Signal, G \\u2013 Ground\", \"Size\": \"39mm x 20mm\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-siege-100a-3-8s-am32-single-esc-ndaa",
+    "sha256": "46c313bc91a09e57e7138c50f5ea9f52c3cd527e361b96f23f5bde540a66ae6c",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/46c313bc91a09e57e7138c50f5ea9f52c3cd527e361b96f23f5bde540a66ae6c.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-F73157A1",
+   "category": "esc",
+   "brand": "Lumenier",
+   "mpn": "G23445US1Z",
+   "name": "Lumenier Siege 80A 3-8S AM32 4-in-1 ESC - NDAA",
+   "cont_current_a": 80.0,
+   "burst_current_a": 100.0,
+   "mass_g": 27.5,
+   "channels": 4,
+   "gtin": "723326376795",
+   "provenance": {
+    "cont_current_a": {
+     "source_id": "src-fd6f007e2b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-fd6f007e2b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-fd6f007e2b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-fd6f007e2b",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "channels 4 as named in the manufacturer's title 'Lumenier Siege 80A 3-8S AM32 4-in-1 ESC - NDAA'"
+    },
+    "gtin": {
+     "source_id": "src-fd6f007e2b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-siege-80a-3-8s-am32-4-in-1-esc-ndaa",
+   "notes": "Named from the page: MPN G23445US1Z from the JSON-LD Product sku; channels 4 as named in the manufacturer's title 'Lumenier Siege 80A 3-8S AM32 4-in-1 ESC - NDAA'; gtin 723326376795 from the JSON-LD Product gtin; left out, not fields of a esc: mcu STM32G071; unmapped fields: {\"Country of Origin\": \"United States\", \"VIDEO\": \"NDAA Compliant 8s Stack for FPV Drone Builds: Lumenier Lux FC & Siege ESC\", \"Pinout\": \"VBAT/GND/CURR/TELEM/M1/M2/M3/M4\", \"Mounting holes\": \"30.5mm x 30.5mm\", \"Input\": \"3S to 8S battery voltage\", \"Size\": \"52.4mm x 48mm\", \"MOSFETs\": \"60 V\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-siege-80a-3-8s-am32-4-in-1-esc-ndaa",
+    "sha256": "4e68f1890a0add8913996f0d4a290639eaf925beb574ff5cd2ccaeae91f35fa5",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/4e68f1890a0add8913996f0d4a290639eaf925beb574ff5cd2ccaeae91f35fa5.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-BAT-95615162",
+   "category": "battery",
+   "brand": "Lumenier",
+   "mpn": "23310",
+   "name": "Lumenier NAV 6000mAh 3S 21700 Amprius Lithium-Ion Battery - XT60",
+   "connector": "XT60",
+   "cells": 3,
+   "capacity_mah": 6000.0,
+   "mass_g": 235.0,
+   "chemistry": "liion",
+   "gtin": "723326373756",
+   "provenance": {
+    "connector": {
+     "source_id": "src-546faee2fd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells": {
+     "source_id": "src-546faee2fd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "capacity_mah": {
+     "source_id": "src-546faee2fd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-546faee2fd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "chemistry": {
+     "source_id": "src-546faee2fd",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "chemistry liion as named in the manufacturer's title 'Lumenier NAV 6000mAh 3S 21700 Amprius Lithium-Ion Battery - XT60'"
+    },
+    "gtin": {
+     "source_id": "src-546faee2fd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-nav-6000mah-3s-21700-amprius-lithium-ion-battery-xt60",
+   "notes": "Named from the page: MPN 23310 from the JSON-LD Product sku; chemistry liion as named in the manufacturer's title 'Lumenier NAV 6000mAh 3S 21700 Amprius Lithium-Ion Battery - XT60'; gtin 723326373756 from the JSON-LD Product gtin; unmapped fields: {\"WATT HOURS\": \"66.6 Wh\", \"LENGTH\": \"70 mm\", \"HEIGHT\": \"45 mm\", \"WIDTH\": \"45 mm\", \"VOLTS\": \"11.1\", \"mAh\": \"6000\", \"Country of Origin\": \"United States\", \"VIDEO\": \"Better Long-Range NAV Lithium-Ion FPV Batteries by Lumenier!\", \"Available in various configurations\": \"3S - 6S\", \"Charging\": \"Use a 3S LiPo setting to charge up to 12.6v\", \"Discharge Constant\": \"18A / 3C\", \"Discharge Burst\": \"30A / 5C\", \"Voltage Range\": \"9.0v - 12.6v\", \"Balance Connector\": \"JST-XH\", \"Cell type\": \"Amprius SA17\", \"Total c",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-nav-6000mah-3s-21700-amprius-lithium-ion-battery-xt60",
+    "sha256": "e90f8ad407cc2598f09af3d89f1a88bb77ebfbb5929df6cb53c15b1d7ba8e7b2",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/e90f8ad407cc2598f09af3d89f1a88bb77ebfbb5929df6cb53c15b1d7ba8e7b2.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-BAT-C8B27C62",
+   "category": "battery",
+   "brand": "Lumenier",
+   "mpn": "23311",
+   "name": "Lumenier NAV 6000mAh 4S 21700 Amprius Lithium-Ion Battery - XT60",
+   "connector": "XT60",
+   "cells": 4,
+   "capacity_mah": 6000.0,
+   "mass_g": 310.0,
+   "chemistry": "liion",
+   "gtin": "723326373725",
+   "provenance": {
+    "connector": {
+     "source_id": "src-77d99ea4df",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells": {
+     "source_id": "src-77d99ea4df",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "capacity_mah": {
+     "source_id": "src-77d99ea4df",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-77d99ea4df",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "chemistry": {
+     "source_id": "src-77d99ea4df",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "chemistry liion as named in the manufacturer's title 'Lumenier NAV 6000mAh 4S 21700 Amprius Lithium-Ion Battery - XT60'"
+    },
+    "gtin": {
+     "source_id": "src-77d99ea4df",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-nav-6000mah-4s-21700-amprius-lithium-ion-battery-xt60",
+   "notes": "Named from the page: MPN 23311 from the JSON-LD Product sku; chemistry liion as named in the manufacturer's title 'Lumenier NAV 6000mAh 4S 21700 Amprius Lithium-Ion Battery - XT60'; gtin 723326373725 from the JSON-LD Product gtin; unmapped fields: {\"WATT HOURS\": \"88.8 Wh\", \"LENGTH\": \"70 mm\", \"HEIGHT\": \"45 mm\", \"WIDTH\": \"45 mm\", \"VOLTS\": \"14.8\", \"mAh\": \"6000\", \"Country of Origin\": \"United States\", \"VIDEO\": \"Better Long-Range NAV Lithium-Ion FPV Batteries by Lumenier!\", \"Available in various configurations\": \"3S - 6S\", \"Charging\": \"Use a 4S LiPo setting to charge up to 16.8 v\", \"Discharge Constant\": \"18A / 3C\", \"Discharge Burst\": \"30A / 5C\", \"Voltage Range\": \"10.0V - 16.8V\", \"Balance Connector\": \"JST-XH\", \"Cell type\": \"Amprius SA17\", \"Total",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-nav-6000mah-4s-21700-amprius-lithium-ion-battery-xt60",
+    "sha256": "6800dd3fbc5d140b422d1aa667b87d607631495a07cffc235389cc21e3389c7b",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/6800dd3fbc5d140b422d1aa667b87d607631495a07cffc235389cc21e3389c7b.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-BAT-58701F0E",
+   "category": "battery",
+   "brand": "Lumenier",
+   "mpn": "23315",
+   "name": "Lumenier NAV 12000mAh 4S 21700 Amprius Lithium-Ion Battery - XT60",
+   "connector": "XT60",
+   "cells": 4,
+   "capacity_mah": 12000.0,
+   "mass_g": 465.0,
+   "chemistry": "liion",
+   "gtin": "723326373749",
+   "provenance": {
+    "connector": {
+     "source_id": "src-78ec6a6670",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells": {
+     "source_id": "src-78ec6a6670",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "capacity_mah": {
+     "source_id": "src-78ec6a6670",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-78ec6a6670",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "chemistry": {
+     "source_id": "src-78ec6a6670",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "chemistry liion as named in the manufacturer's title 'Lumenier NAV 12000mAh 4S 21700 Amprius Lithium-Ion Battery - XT60'"
+    },
+    "gtin": {
+     "source_id": "src-78ec6a6670",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-nav-12000mah-4s-21700-amprius-lithium-ion-battery-xt60",
+   "notes": "Named from the page: MPN 23315 from the JSON-LD Product sku; chemistry liion as named in the manufacturer's title 'Lumenier NAV 12000mAh 4S 21700 Amprius Lithium-Ion Battery - XT60'; gtin 723326373749 from the JSON-LD Product gtin; unmapped fields: {\"WATT HOURS\": \"177.6 Wh\", \"LENGTH\": \"86 mm\", \"HEIGHT\": \"72 mm\", \"WIDTH\": \"42 mm\", \"VOLTS\": \"14.8\", \"mAh\": \"12000\", \"Country of Origin\": \"United States\", \"VIDEO\": \"Better Long-Range NAV Lithium-Ion FPV Batteries by Lumenier!\", \"Available in various configurations\": \"3S - 6S\", \"Charging\": \"Use a 4S LiPo setting to charge up to 16.8v\", \"Discharge Constant\": \"36A / 3C\", \"Discharge Burst\": \"60A / 5C\", \"Voltage Range\": \"10.0V - 16.8V\", \"Balance Connector\": \"JST-XH\", \"Cell type\": \"Amprius SA17\", \"Tota",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-nav-12000mah-4s-21700-amprius-lithium-ion-battery-xt60",
+    "sha256": "15175d543ea75f1136e6b47b87e8a79b0f4d421454333dcdeb3a9865ba5b0fc8",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/15175d543ea75f1136e6b47b87e8a79b0f4d421454333dcdeb3a9865ba5b0fc8.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-BAT-E58324E4",
+   "category": "battery",
+   "brand": "Lumenier",
+   "mpn": "23312",
+   "name": "Lumenier NAV 6000mAh 6S 21700 Amprius Lithium-Ion Battery - XT60",
+   "connector": "XT60",
+   "cells": 6,
+   "capacity_mah": 6000.0,
+   "mass_g": 465.0,
+   "chemistry": "liion",
+   "gtin": "723326373732",
+   "provenance": {
+    "connector": {
+     "source_id": "src-8c90273fd8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells": {
+     "source_id": "src-8c90273fd8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "capacity_mah": {
+     "source_id": "src-8c90273fd8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-8c90273fd8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "chemistry": {
+     "source_id": "src-8c90273fd8",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "chemistry liion as named in the manufacturer's title 'Lumenier NAV 6000mAh 6S 21700 Amprius Lithium-Ion Battery - XT60'"
+    },
+    "gtin": {
+     "source_id": "src-8c90273fd8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-nav-6000mah-6s-21700-amprius-lithium-ion-battery-xt60",
+   "notes": "Named from the page: MPN 23312 from the JSON-LD Product sku; chemistry liion as named in the manufacturer's title 'Lumenier NAV 6000mAh 6S 21700 Amprius Lithium-Ion Battery - XT60'; gtin 723326373732 from the JSON-LD Product gtin; unmapped fields: {\"WATT HOURS\": \"133.2 Wh\", \"LENGTH\": \"70 mm\", \"HEIGHT\": \"65 mm\", \"WIDTH\": \"45 mm\", \"VOLTS\": \"22.2\", \"mAh\": \"6000\", \"Country of Origin\": \"United States\", \"VIDEO\": \"Better Long-Range NAV Lithium-Ion FPV Batteries by Lumenier!\", \"Available in various configurations\": \"3S - 6S\", \"Charging\": \"Use a 6S LiPo setting to charge up to 25.2v\", \"Discharge Constant\": \"12A / 3C\", \"Discharge Burst\": \"20A / 5C\", \"Voltage Range\": \"15v - 25.2v\", \"Balance Connector\": \"JST-XH\", \"Cell type\": \"Amprius SA17\", \"Total c",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-nav-6000mah-6s-21700-amprius-lithium-ion-battery-xt60",
+    "sha256": "0c26755c86a0e55d9b3542d648fa42bc4875fa990acc553813ae66dee9bcfa17",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/0c26755c86a0e55d9b3542d648fa42bc4875fa990acc553813ae66dee9bcfa17.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-BAT-DF090CD2",
+   "category": "battery",
+   "brand": "Lumenier",
+   "mpn": "23316",
+   "name": "Lumenier NAV 12000mAh 6S 21700 Amprius Lithium-Ion Battery - XT60",
+   "connector": "XT60",
+   "cells": 6,
+   "capacity_mah": 12000.0,
+   "mass_g": 920.0,
+   "chemistry": "liion",
+   "gtin": "723326373718",
+   "provenance": {
+    "connector": {
+     "source_id": "src-38cdef68cf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells": {
+     "source_id": "src-38cdef68cf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "capacity_mah": {
+     "source_id": "src-38cdef68cf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-38cdef68cf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "chemistry": {
+     "source_id": "src-38cdef68cf",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "chemistry liion as named in the manufacturer's title 'Lumenier NAV 12000mAh 6S 21700 Amprius Lithium-Ion Battery - XT60'"
+    },
+    "gtin": {
+     "source_id": "src-38cdef68cf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-nav-12000mah-6s-21700-amprius-lithium-ion-battery-xt60",
+   "notes": "Named from the page: MPN 23316 from the JSON-LD Product sku; chemistry liion as named in the manufacturer's title 'Lumenier NAV 12000mAh 6S 21700 Amprius Lithium-Ion Battery - XT60'; gtin 723326373718 from the JSON-LD Product gtin; unmapped fields: {\"WATT HOURS\": \"266.4 Wh\", \"LENGTH\": \"130 mm\", \"HEIGHT\": \"70 mm\", \"WIDTH\": \"45 mm\", \"VOLTS\": \"22.2\", \"mAh\": \"12000\", \"Country of Origin\": \"United States\", \"VIDEO\": \"Better Long-Range NAV Lithium-Ion FPV Batteries by Lumenier!\", \"Available in various configurations\": \"3S - 6S\", \"Charging\": \"Use a 6S LiPo setting to charge up to 25.2v\", \"Discharge Constant\": \"36A / 3C\", \"Discharge Burst\": \"60A / 5C\", \"Voltage Range\": \"15.0V - 25.2V\", \"Balance Connector\": \"JST-XH\", \"Cell type\": \"Amprius SA17\", \"Tot",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-nav-12000mah-6s-21700-amprius-lithium-ion-battery-xt60",
+    "sha256": "3bee835287a1a6b57357714c54cd5637515c60ac25b39be85c503535cbc6881e",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/3bee835287a1a6b57357714c54cd5637515c60ac25b39be85c503535cbc6881e.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-BAT-5973653A",
+   "category": "battery",
+   "brand": "Lumenier",
+   "mpn": "23307",
+   "name": "Lumenier NAV 4000mAh 3S 18650 Amprius Lithium-Ion Battery - XT60",
+   "connector": "XT60",
+   "cells": 3,
+   "capacity_mah": 4000.0,
+   "mass_g": 160.0,
+   "chemistry": "liion",
+   "gtin": "723326373701",
+   "provenance": {
+    "connector": {
+     "source_id": "src-55ef52e495",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells": {
+     "source_id": "src-55ef52e495",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "capacity_mah": {
+     "source_id": "src-55ef52e495",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-55ef52e495",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "chemistry": {
+     "source_id": "src-55ef52e495",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "chemistry liion as named in the manufacturer's title 'Lumenier NAV 4000mAh 3S 18650 Amprius Lithium-Ion Battery - XT60'"
+    },
+    "gtin": {
+     "source_id": "src-55ef52e495",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-nav-4000mah-3s-18650-amprius-lithium-ion-battery-xt60",
+   "notes": "Named from the page: MPN 23307 from the JSON-LD Product sku; chemistry liion as named in the manufacturer's title 'Lumenier NAV 4000mAh 3S 18650 Amprius Lithium-Ion Battery - XT60'; gtin 723326373701 from the JSON-LD Product gtin; unmapped fields: {\"WATT HOURS\": \"44.4WH\", \"LENGTH\": \"70 mm\", \"HEIGHT\": \"38 mm\", \"WIDTH\": \"38 mm\", \"VOLTS\": \"11.1\", \"mAh\": \"4000\", \"Country of Origin\": \"United States\", \"VIDEO\": \"Better Long-Range NAV Lithium-Ion FPV Batteries by Lumenier!\", \"Available in various configurations\": \"3S - 6S\", \"Discharge Constant\": \"8A / 2C / 89W\", \"Discharge Burst\": \"20A / 8C / 222W\", \"Voltage Range\": \"9.0v - 12.6v\", \"Balance Connector\": \"JST-XH\", \"Cell type\": \"Amprius SA10\", \"Total cell count\": \"3\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-nav-4000mah-3s-18650-amprius-lithium-ion-battery-xt60",
+    "sha256": "a6ce27c32ba6cac1e76993847c5abd0b76520ef6ae74c3517897234180c5cb03",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/a6ce27c32ba6cac1e76993847c5abd0b76520ef6ae74c3517897234180c5cb03.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-BAT-7838022E",
+   "category": "battery",
+   "brand": "Lumenier",
+   "mpn": "23308",
+   "name": "Lumenier NAV 4000mAh 4S 18650 Amprius Lithium-Ion Battery - XT60",
+   "connector": "XT60",
+   "cells": 4,
+   "capacity_mah": 4000.0,
+   "mass_g": 205.0,
+   "chemistry": "liion",
+   "gtin": "723326373695",
+   "provenance": {
+    "connector": {
+     "source_id": "src-9018a0b90b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells": {
+     "source_id": "src-9018a0b90b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "capacity_mah": {
+     "source_id": "src-9018a0b90b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-9018a0b90b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "chemistry": {
+     "source_id": "src-9018a0b90b",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "chemistry liion as named in the manufacturer's title 'Lumenier NAV 4000mAh 4S 18650 Amprius Lithium-Ion Battery - XT60'"
+    },
+    "gtin": {
+     "source_id": "src-9018a0b90b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.lumenier.com/products/lumenier-nav-4000mah-4s-18650-amprius-lithium-ion-battery-xt60",
+   "notes": "Named from the page: MPN 23308 from the JSON-LD Product sku; chemistry liion as named in the manufacturer's title 'Lumenier NAV 4000mAh 4S 18650 Amprius Lithium-Ion Battery - XT60'; gtin 723326373695 from the JSON-LD Product gtin; unmapped fields: {\"WATT HOURS\": \"59.2WH\", \"LENGTH\": \"70 mm\", \"HEIGHT\": \"37 mm\", \"WIDTH\": \"37 mm\", \"VOLTS\": \"14.8\", \"mAh\": \"4000\", \"Country of Origin\": \"United States\", \"VIDEO\": \"Better Long-Range NAV Lithium-Ion FPV Batteries by Lumenier!\", \"Available in various configurations\": \"3S - 6S\", \"Discharge Constant\": \"8A / 2C / 118W\", \"Discharge Burst\": \"20A / 8C / 296W\", \"Voltage Range\": \"12.0v - 16.8v\", \"Balance Connector\": \"JST-XH\", \"Cell type\": \"Amprius SA10\", \"Total cell count\": \"4\"}",
+   "capture": {
+    "url": "https://www.lumenier.com/products/lumenier-nav-4000mah-4s-18650-amprius-lithium-ion-battery-xt60",
+    "sha256": "bad08fbffb363b03a26a97ec4cdb6c351ca81730425092b6ec9e011a64670bef",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.lumenier.com/bad08fbffb363b03a26a97ec4cdb6c351ca81730425092b6ec9e011a64670bef.html",
+    "fetched_at": "2026-11-09"
+   }
+  }
+ ]
+}

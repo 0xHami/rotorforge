@@ -1,0 +1,1273 @@
+{
+ "written_at": "2026-11-20T22:45:24+00:00",
+ "sources": [
+  {
+   "id": "src-00f362fc86",
+   "url": "https://www.happymodel.cn/index.php/2023/07/29/es900-dual-rx-elrs-diversity-receiver-915mhz-868mhz-long-range-receiver/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-6eed191540",
+   "url": "https://www.happymodel.cn/index.php/2023/04/28/mobula8-frame-85mm-brushless-whoop-frame/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-9dfbce14ba",
+   "url": "https://www.happymodel.cn/index.php/2023/01/10/happymodel-expresslrs-elrs-epw6-tcxo-2-4ghz-6ch-pwm-rc-receiver-for-fixed-wing-epw5-2-4ghz-replacement/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-2e8ea09b79",
+   "url": "https://www.happymodel.cn/index.php/2022/09/14/happymodel-ex1002-kv20000-new-series-brushless-motor-for-mobula7-1s/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-34999ed873",
+   "url": "https://www.happymodel.cn/index.php/2022/09/05/bassline-spare-part-ex1103-kv11000-brushless-motor/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-54eee68ab6",
+   "url": "https://www.happymodel.cn/index.php/2022/09/01/happymodel-ep1-dual-receiver-true-diversity-2-4ghz-expresslrs-rx/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-3c1f4399ba",
+   "url": "https://www.happymodel.cn/index.php/2022/02/25/happymodel-ovx306-openvtx-5-8g-48ch-400mw-vtx-replacement-of-whoop_vtx/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-a8bbe04524",
+   "url": "https://www.happymodel.cn/index.php/2021/07/20/crux3-nlr-frame-kit/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-5ee84a10a0",
+   "url": "https://www.happymodel.cn/index.php/2021/02/19/expresslrs-module-es915tx-long-range-915mhz-transmitter-and-es915rx-receiver/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-d92d3faaf4",
+   "url": "https://www.happymodel.cn/index.php/2021/01/03/happymodel-cine8-85mm-cinewhoop-frame-kit/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-149ab3441d",
+   "url": "https://www.happymodel.cn/index.php/2020/12/28/happymodel-ex0802-kv19000-integrated-rotor-brushless-motor-moblite6-7-dedicated/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-bccc5aa343",
+   "url": "https://www.happymodel.cn/index.php/2020/09/11/speki-micro-2-4g-receiver-compatible-with-dsm2-dsmx-srxl-protocol-built-in-pa-and-rssi-telemetry/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-2fa79a22cf",
+   "url": "https://www.happymodel.cn/index.php/2019/10/24/happymodel-ex1103s-kv7000-motors-upgrade-for-larva-x/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-714f0fec03",
+   "url": "https://www.happymodel.cn/index.php/2019/10/11/happymodel-ex1105-kv5200-brushless-motors/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-6c1fc6a909",
+   "url": "https://www.happymodel.cn/index.php/2019/07/03/happymodel-diamond-vtx-5-8g-40ch-25mw-200mw-switchable-vtx-with-dvr/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-f4e4d060c3",
+   "url": "https://www.happymodel.cn/index.php/2019/01/02/happymodel-mobula7-v3-frame-75mm-2s-whoop-frame-upgrade-spare-part/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-012588fbb7",
+   "url": "https://www.happymodel.cn/index.php/2018/12/21/whoop_vtx-5-8g-40ch-25mw200mw-switchable-vtx-for-brushed-brushles-whoop/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-bcf2a503d0",
+   "url": "https://www.happymodel.cn/index.php/2018/12/10/mobula7-frame-v2-75mm-brushless-frame/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-de4ced568e",
+   "url": "https://www.happymodel.cn/index.php/2018/09/20/bs430-esc-30a-3-6s-4-and-1-blheli-s-firmware-dshot-modulation/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-14c63e843e",
+   "url": "https://www.happymodel.cn/index.php/2018/09/19/bwhoop65-65mm-brushless-tiny-whoop-frame-kit/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-2d09068976",
+   "url": "https://www.happymodel.cn/index.php/2018/08/31/2-4g-sp09x-micro-dsm2dsmx-3-3v-5v-satellite-receiver/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-058b88f700",
+   "url": "https://www.happymodel.cn/index.php/2018/07/31/bs415-blheli_s-15a-20x20mm-four-in-one-tune-2-4s/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-88b95bb3f2",
+   "url": "https://www.happymodel.cn/index.php/2018/07/31/teeny1s-6a-dshot-four-integrated-brushless-electrically-controlled-blheli_s-1s-traversing-machine-match/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-6865a9aee4",
+   "url": "https://www.happymodel.cn/index.php/2018/07/22/bwhoop75-75mm-brushless-tiny-whoop-frame-kit-for-happymodel-mobula7-fpv-rc-drone/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-c4c0a37ab0",
+   "url": "https://www.happymodel.cn/index.php/2018/05/31/bs30d-2s-6s-blheli_s-esc-with-rgb-led/",
+   "publisher": "Happymodel",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-RX-FB11B23E",
+   "category": "receiver",
+   "brand": "Happymodel",
+   "mpn": "ES900 DUAL RX",
+   "name": "ES900 DUAL RX ELRS diversity receiver 915MHz 868MHz receiver",
+   "mass_g": 1.5,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-00f362fc86",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2023/07/29/es900-dual-rx-elrs-diversity-receiver-915mhz-868mhz-long-range-receiver/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Type\": \"915MHz/868MHz true diversity receiver\", \"Antenna connector\": \"IPEX MHF 1/U.FL\", \"RF Frequency\": \"915MHz or 868MHz\", \"Telemetry power\": \"17dbm\", \"Receiver protocol\": \"CRSF\", \"Input voltage\": \"+5V DC @ \\u201c5v\\u201d pad\", \"PCB size\": \"21.5mm x 16mm\", \"Firmware target\": \"HappyModel ES900 Dual RX (Would be available on the latest version soon)\", \"Usage\": \"FPV race DIY part, RC model airplane, RC car, RC boat\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2023/07/29/es900-dual-rx-elrs-diversity-receiver-915mhz-868mhz-long-range-receiver/",
+    "sha256": "a88cac5a3237d961bad66555efc799843562fb77bc943e474b920adbdcea462a",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/a88cac5a3237d961bad66555efc799843562fb77bc943e474b920adbdcea462a.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FRM-AD58E5BA",
+   "category": "frame",
+   "brand": "Happymodel",
+   "mpn": "MOBULA8",
+   "name": "Mobula8 frame 85mm brushless whoop frame",
+   "wheelbase_mm": 85.0,
+   "max_prop_in": 2.01,
+   "mass_g": 11.5,
+   "provenance": {
+    "wheelbase_mm": {
+     "source_id": "src-6eed191540",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_prop_in": {
+     "source_id": "src-6eed191540",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-6eed191540",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2023/04/28/mobula8-frame-85mm-brushless-whoop-frame/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Brand Name\": \"Happymodel\", \"Color\": \"Transparent black\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2023/04/28/mobula8-frame-85mm-brushless-whoop-frame/",
+    "sha256": "c87e920e0db6a81fd321a140bed9ed430be4c63aeb62819ee2d8ba40e603f77e",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/c87e920e0db6a81fd321a140bed9ed430be4c63aeb62819ee2d8ba40e603f77e.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-8BD48CBA",
+   "category": "receiver",
+   "brand": "Happymodel",
+   "mpn": "EPW6 TCXO",
+   "name": "Happymodel ExpressLRS ELRS EPW6 TCXO 2.4GHz 6CH PWM RC receiver For RC model Airplane EPW5 2.4GHz replacement",
+   "mass_g": 1.49,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-9dfbce14ba",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2023/01/10/happymodel-expresslrs-elrs-epw6-tcxo-2-4ghz-6ch-pwm-rc-receiver-for-fixed-wing-epw5-2-4ghz-replacement/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Item\": \"Happymodel EPW6 TCXO 2.4GHz pwm receiver\", \"Antenna connector\": \"IPEX MHF 1/U.FL\", \"RF Frequency\": \"2.4GHz (2400~2480MHz)\", \"Telemetry power\": \"12dbm\", \"Receiver protocol\": \"PWM or CRSF\", \"Input voltage\": \"+5v~8.4v\", \"PCB size\": \"19mm x 17.5mm\", \"Usage\": \"FPV race DIY part, RC model airplane, RC car, RC boat\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2023/01/10/happymodel-expresslrs-elrs-epw6-tcxo-2-4ghz-6ch-pwm-rc-receiver-for-fixed-wing-epw5-2-4ghz-replacement/",
+    "sha256": "e7b2771c6b35aeb8f3bedfe98fa243b19cbdfc1372530993124929e94f155b9f",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/e7b2771c6b35aeb8f3bedfe98fa243b19cbdfc1372530993124929e94f155b9f.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-MOT-E2F519D0",
+   "category": "motor",
+   "brand": "Happymodel",
+   "mpn": "EX1002 20000KV",
+   "name": "Happymodel EX1002 KV20000 New series brushless motor for Mobula7 1S",
+   "kv": 20000.0,
+   "shaft_mm": 1.5,
+   "cells_min": 1,
+   "cells_max": 1,
+   "mass_g": 2.45,
+   "provenance": {
+    "kv": {
+     "source_id": "src-2e8ea09b79",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "shaft_mm": {
+     "source_id": "src-2e8ea09b79",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-2e8ea09b79",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-2e8ea09b79",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-2e8ea09b79",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2022/09/14/happymodel-ex1002-kv20000-new-series-brushless-motor-for-mobula7-1s/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Brand name\": \"Happymodel\", \"Item name\": \"EX1002 brushless motor\", \"Configuration\": \"9N12P\", \"Stator Diameter\": \"10mm\", \"Stator Length\": \"2mm\", \"Terminals\": \"JST1.25mm\", \"Wire length(exclude connector)\": \"40mm\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2022/09/14/happymodel-ex1002-kv20000-new-series-brushless-motor-for-mobula7-1s/",
+    "sha256": "a0c4f2649cc6648ee7601ba186fd897e8430562787ef221a85b9efdc710f55fd",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/a0c4f2649cc6648ee7601ba186fd897e8430562787ef221a85b9efdc710f55fd.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-MOT-BB7F5451",
+   "category": "motor",
+   "brand": "Happymodel",
+   "mpn": "EX1103 11000KV",
+   "name": "Happymodel EX1103 KV11000 brushless motor for Mobula8/Bassline",
+   "shaft_mm": 1.5,
+   "cells_min": 1,
+   "cells_max": 2,
+   "mass_g": 3.8,
+   "kv": 11000.0,
+   "provenance": {
+    "shaft_mm": {
+     "source_id": "src-34999ed873",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-34999ed873",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-34999ed873",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-34999ed873",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "kv": {
+     "source_id": "src-34999ed873",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09",
+     "note": "kv 11000 as printed in the model line 'Mode: EX1103 KV11000', the one KV the title 'Happymodel EX1103 KV11000 brushless motor for Mobula8/Bassline' names"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2022/09/05/bassline-spare-part-ex1103-kv11000-brushless-motor/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; kv 11000 as printed in the model line 'Mode: EX1103 KV11000', the one KV the title 'Happymodel EX1103 KV11000 brushless motor for Mobula8/Bassline' names; unmapped fields: {\"Mode\": \"EX1103 KV11000\", \"Configu-ration\": \"9N12P\", \"Stator Diamter\": \"11mm\", \"Stator Length\": \"3mm\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2022/09/05/bassline-spare-part-ex1103-kv11000-brushless-motor/",
+    "sha256": "956687edfebb1197ce0a97acf9845c758ae531353a144df51f67ad640f33f154",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/956687edfebb1197ce0a97acf9845c758ae531353a144df51f67ad640f33f154.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-72403BEF",
+   "category": "receiver",
+   "brand": "Happymodel",
+   "mpn": "EP1 DUAL",
+   "name": "Happymodel EP1 Dual receiver true diversity 2.4Ghz ExpressLRS RX",
+   "mass_g": 1.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-54eee68ab6",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2022/09/01/happymodel-ep1-dual-receiver-true-diversity-2-4ghz-expresslrs-rx/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Item\": \"Happymodel EP1 Dual receiver true diversity 2.4Ghz ExpressLRS RX\", \"Antenna connector\": \"IPEX MHF 1/U.FL\", \"RF Frequency\": \"2.4GHz (2400~2480MHz)\", \"Telemetry power\": \">19dbm\", \"Receiver protocol\": \"CRSF\", \"Input voltage\": \"3.5v~8.4v Recommend +5V DC @ \\u201c+\\u201d pad\", \"PCB size\": \"19mm x 14mm\", \"Target\": \"Unified_ESP32_2400_RX, Append configuration -Generic ESP32 2.4Ghz Diversity RX\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2022/09/01/happymodel-ep1-dual-receiver-true-diversity-2-4ghz-expresslrs-rx/",
+    "sha256": "e567e8d91166fd4034da5fe4f0aaf739117fb7f82c63d57628e2d0e2ffdfb017",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/e567e8d91166fd4034da5fe4f0aaf739117fb7f82c63d57628e2d0e2ffdfb017.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-VTX-444DB64D",
+   "category": "vtx",
+   "brand": "Happymodel",
+   "mpn": "OVX306",
+   "name": "Happymodel OVX306 openvtx 5.8G 48ch 400mw VTX replacement of whoop_vtx",
+   "mass_g": 1.5,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-3c1f4399ba",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2022/02/25/happymodel-ovx306-openvtx-5-8g-48ch-400mw-vtx-replacement-of-whoop_vtx/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"https\": \"//www.youtube.com/watch?v=id4HVnnpyUc\", \"Model\": \"OVX306\", \"Frequency\": \"5.8G 48CH\", \"Transmitting Power\": \"0/RCE/25mw/100mw/400mw\", \"Power supply\": \"DC 5V\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2022/02/25/happymodel-ovx306-openvtx-5-8g-48ch-400mw-vtx-replacement-of-whoop_vtx/",
+    "sha256": "9f306ff3ebcbb07cea4a53d08a79ea9b597ce626015319ec0a5e891701d9fb2b",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/9f306ff3ebcbb07cea4a53d08a79ea9b597ce626015319ec0a5e891701d9fb2b.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FRM-0A51969A",
+   "category": "frame",
+   "brand": "Happymodel",
+   "mpn": "CRUX3 NLR",
+   "name": "Crux3 NLR Frame Kit",
+   "material": "3K carbon fiber",
+   "wheelbase_mm": 132.0,
+   "max_prop_in": 3.0,
+   "provenance": {
+    "material": {
+     "source_id": "src-a8bbe04524",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "wheelbase_mm": {
+     "source_id": "src-a8bbe04524",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_prop_in": {
+     "source_id": "src-a8bbe04524",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2021/07/20/crux3-nlr-frame-kit/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Brand\": \"Happymodel\", \"Type\": \"3-inch Frame\", \"Size\": \"128*126mm\", \"Arm thickness\": \"3mm\", \"Flight control installation hole\": \"25.5\\u00d725.5mm and 20mmx20mm\", \"Support camera\": \"14mm\", \"Recommended parts\": \"(not included)\", \"Flight control\": \"5A_ AIO\", \"Motor\": \"1202.5 KV11500\", \"Camera\": \"14x14mm\", \"Battery\": \"18650-3000mah\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2021/07/20/crux3-nlr-frame-kit/",
+    "sha256": "659b8b671a85d6f4eb9b6fcaf2c5fe2d32658e67ace8210ea7167f1d62f007a4",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/659b8b671a85d6f4eb9b6fcaf2c5fe2d32658e67ace8210ea7167f1d62f007a4.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-EE11F726",
+   "category": "receiver",
+   "brand": "Happymodel",
+   "mpn": "ES900RX",
+   "name": "ExpressLRS ES900RX 915mhz/868mhz receiver",
+   "dims": {
+    "l_mm": 12.0,
+    "w_mm": 12.0,
+    "h_mm": 3.0
+   },
+   "mass_g": 0.6,
+   "provenance": {
+    "dims": {
+     "source_id": "src-5ee84a10a0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-5ee84a10a0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2021/02/19/expresslrs-module-es915tx-long-range-915mhz-transmitter-and-es915rx-receiver/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; left out: mcu, which a receiver does not carry; unmapped fields: {\"VCC input\": \"5v\", \"Operation current\": \"~100Ma\", \"Rx To FC protocol\": \"CRSF\", \"RF Frequency optional\": \"915mhz or 868mhz(EU)\", \"Antenna connector\": \"IPEX1\", \"Telemetry output Power\": \"<17dBm\", \"Usage\": \"FPV race DIY part, RC model airplane, RC car, RC boat\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2021/02/19/expresslrs-module-es915tx-long-range-915mhz-transmitter-and-es915rx-receiver/",
+    "sha256": "1a40a2a075303a2dfca53f73d72f74022be6c5eed5c3fd459f9ffeabf9083273",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/1a40a2a075303a2dfca53f73d72f74022be6c5eed5c3fd459f9ffeabf9083273.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FRM-70F80B7B",
+   "category": "frame",
+   "brand": "Happymodel",
+   "mpn": "CINE8",
+   "name": "Happymodel CINE8 85mm Cinewhoop Frame Kit",
+   "wheelbase_mm": 85.0,
+   "material": "TPU + Carbon fiberglass",
+   "mass_g": 32.0,
+   "provenance": {
+    "wheelbase_mm": {
+     "source_id": "src-d92d3faaf4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "material": {
+     "source_id": "src-d92d3faaf4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-d92d3faaf4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2021/01/03/happymodel-cine8-85mm-cinewhoop-frame-kit/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Compatible motors\": \"1105/1106/1202/1202.5/1203 motors with 9mm hole center distance\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2021/01/03/happymodel-cine8-85mm-cinewhoop-frame-kit/",
+    "sha256": "e24cce5d3f3c0ab7aa209e0d03ea7395121e1d1d578088acb95fa10686fd81d8",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/e24cce5d3f3c0ab7aa209e0d03ea7395121e1d1d578088acb95fa10686fd81d8.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-MOT-85989805",
+   "category": "motor",
+   "brand": "Happymodel",
+   "mpn": "EX0802 19000KV",
+   "name": "Moblite6 7 spare parts \u2013Happymodel EX0802 KV19000 brushless motor",
+   "kv": 19000.0,
+   "shaft_mm": 1.0,
+   "mass_g": 1.7,
+   "provenance": {
+    "kv": {
+     "source_id": "src-149ab3441d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "shaft_mm": {
+     "source_id": "src-149ab3441d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-149ab3441d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2020/12/28/happymodel-ex0802-kv19000-integrated-rotor-brushless-motor-moblite6-7-dedicated/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Brand name\": \"Happymodel\", \"Item name\": \"EX0802 brushless motor\", \"Configuration\": \"9N12P\", \"Stator Diameter\": \"8mm\", \"Stator Length\": \"2mm\", \"Wire length\": \"30mm\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2020/12/28/happymodel-ex0802-kv19000-integrated-rotor-brushless-motor-moblite6-7-dedicated/",
+    "sha256": "2708bce5e640b4c1e82ef5fbf65fb86268181ff24a2104cd1096dd17d46a1360",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/2708bce5e640b4c1e82ef5fbf65fb86268181ff24a2104cd1096dd17d46a1360.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-12CBE900",
+   "category": "receiver",
+   "brand": "Happymodel",
+   "mpn": "SPEKI+",
+   "name": "Speki+ Micro 2.4G receiver compatible with DSM2/DSMX/SRXL protocol Built-in PA and RSSI Telemetry",
+   "dims": {
+    "l_mm": 20.0,
+    "w_mm": 12.4,
+    "h_mm": 5.0
+   },
+   "mass_g": 1.2,
+   "provenance": {
+    "dims": {
+     "source_id": "src-bccc5aa343",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-bccc5aa343",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2020/09/11/speki-micro-2-4g-receiver-compatible-with-dsm2-dsmx-srxl-protocol-built-in-pa-and-rssi-telemetry/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"\": \"Top view\", \"Brand\": \"Happymodel\", \"Model Name\": \"Speki+\", \"Support protocol\": \"DSM2/DSMX\", \"Output Signal configuration\": \"SRXL(Set Spektrum2048/SRXL for the serial receiver provider)\", \"Antenna connector\": \"I-PEX MHF3\", \"Antenna length\": \"70mm\", \"Input voltage\": \"3.6v~13v\", \"Input current\": \"100ma\", \"Channels\": \"Max12ch(usually channel 12 is used for RSSI)\", \"Sensitivity\": \"-101dBm\", \"Output Power(telemetry)\": \"18dBm\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2020/09/11/speki-micro-2-4g-receiver-compatible-with-dsm2-dsmx-srxl-protocol-built-in-pa-and-rssi-telemetry/",
+    "sha256": "3e4fb3706023c1439fb46200d4cdc74acf0242ba7f903411f259b73200d4994c",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/3e4fb3706023c1439fb46200d4cdc74acf0242ba7f903411f259b73200d4994c.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-MOT-E243B69E",
+   "category": "motor",
+   "brand": "Happymodel",
+   "mpn": "EX1103S 7000KV",
+   "name": "Happymodel EX1103S KV7000 motors upgrade for Larva X",
+   "kv": 7000.0,
+   "shaft_mm": 1.5,
+   "cells_min": 2,
+   "cells_max": 3,
+   "mass_g": 3.8,
+   "provenance": {
+    "kv": {
+     "source_id": "src-2fa79a22cf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "shaft_mm": {
+     "source_id": "src-2fa79a22cf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-2fa79a22cf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-2fa79a22cf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-2fa79a22cf",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2019/10/24/happymodel-ex1103s-kv7000-motors-upgrade-for-larva-x/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Notice\": \"Larva X v2 version frame were already compatible with 4-hole motors\", \"Mode\": \"EX1103S\", \"Configu-ration\": \"9N12P\", \"Stator Diamter\": \"11mm\", \"Stator Length\": \"3mm\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2019/10/24/happymodel-ex1103s-kv7000-motors-upgrade-for-larva-x/",
+    "sha256": "b6ee6878edf6cf0f664ef31f5bb1ae54099d446caecedc21a30109ef8a8eaa2d",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/b6ee6878edf6cf0f664ef31f5bb1ae54099d446caecedc21a30109ef8a8eaa2d.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-MOT-787197AE",
+   "category": "motor",
+   "brand": "Happymodel",
+   "mpn": "EX1105 5200KV",
+   "name": "Happymodel EX1105 KV5200 Brushless motors",
+   "shaft_mm": 1.5,
+   "mass_g": 5.7,
+   "kv": 5200.0,
+   "cells_min": 3,
+   "cells_max": 4,
+   "provenance": {
+    "shaft_mm": {
+     "source_id": "src-714f0fec03",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-714f0fec03",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "kv": {
+     "source_id": "src-714f0fec03",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09",
+     "note": "kv 5200 as printed in the model line 'Item Name: 1105 KV5200 3-4S Brushless Motor', the one KV the title 'Happymodel EX1105 KV5200 Brushless motors' names"
+    },
+    "cells_min": {
+     "source_id": "src-714f0fec03",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09",
+     "note": "cells 3 to 4 as printed in the model line 'Item Name: 1105 KV5200 3-4S Brushless Motor'; the post prints no cells line"
+    },
+    "cells_max": {
+     "source_id": "src-714f0fec03",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09",
+     "note": "cells 3 to 4 as printed in the model line 'Item Name: 1105 KV5200 3-4S Brushless Motor'; the post prints no cells line"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2019/10/11/happymodel-ex1105-kv5200-brushless-motors/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; left out: connector, which a motor does not carry; kv 5200 as printed in the model line 'Item Name: 1105 KV5200 3-4S Brushless Motor', the one KV the title 'Happymodel EX1105 KV5200 Brushless motors' names; cells 3 to 4 as printed in the model line 'Item Name: 1105 KV5200 3-4S Brushless Motor'; the post prints no cells line; unmapped fields: {\"Brand Name\": \"Happymodel\", \"Model\": \"EX1105\", \"Item Name\": \"1105 KV5200 3-4S Brushless Motor\", \"Configu-ration\": \"9N12P\", \"Stator Diameter\": \"11mm\", \"Stator Length\": \"5mm\", \"Wire length\": \"70mm include the connector\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2019/10/11/happymodel-ex1105-kv5200-brushless-motors/",
+    "sha256": "8903583ee5f6a43430928ab9209759ddca8f7915b63780dcf98d8ca7f0f86279",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/8903583ee5f6a43430928ab9209759ddca8f7915b63780dcf98d8ca7f0f86279.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-VTX-8C77BADA",
+   "category": "vtx",
+   "brand": "Happymodel",
+   "mpn": "DIAMOND VTX",
+   "name": "Happymodel Diamond VTX 5.8G 40ch 25mw-200mw Switchable VTX with DVR",
+   "mass_g": 3.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-6c1fc6a909",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2019/07/03/happymodel-diamond-vtx-5-8g-40ch-25mw-200mw-switchable-vtx-with-dvr/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Brand Name\": \"Happymodel\", \"Output power\": \"25~200mw switchable\", \"Frequency\": \"40CH\", \"Input voltage\": \"4.8v~5.5v\", \"Current consumption\": \"250mA~510mA(type)\", \"Antenna\": \"RG178 antenna\", \"Video Output Size\": \"VGA (640\\u00d7480)\", \"Video Output format\": \"NTSC\", \"Record video size\": \"1280\\u00d7720 @25FPS\", \"TF Card support\": \"Max.32G\", \"Interface\": \"JST SH1.0 3pin for Camera\", \"Compress Format\": \"AVI\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2019/07/03/happymodel-diamond-vtx-5-8g-40ch-25mw-200mw-switchable-vtx-with-dvr/",
+    "sha256": "e965aa6e824a661046d74ff83c701620330f7d648e32c9d1d970027e56070ed0",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/e965aa6e824a661046d74ff83c701620330f7d648e32c9d1d970027e56070ed0.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FRM-E09AA41E",
+   "category": "frame",
+   "brand": "Happymodel",
+   "mpn": "MOBULA7 V3",
+   "name": "Happymodel Mobula7 V3 Frame 75mm 2s whoop Frame upgrade spare part",
+   "wheelbase_mm": 75.0,
+   "mass_g": 5.5,
+   "provenance": {
+    "wheelbase_mm": {
+     "source_id": "src-f4e4d060c3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-f4e4d060c3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2019/01/02/happymodel-mobula7-v3-frame-75mm-2s-whoop-frame-upgrade-spare-part/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2019/01/02/happymodel-mobula7-v3-frame-75mm-2s-whoop-frame-upgrade-spare-part/",
+    "sha256": "7e71802d5c4a5984c7b333cd5cee372a13aafee9def366d78e5bc60ebb104dcb",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/7e71802d5c4a5984c7b333cd5cee372a13aafee9def366d78e5bc60ebb104dcb.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-VTX-B6B7728C",
+   "category": "vtx",
+   "brand": "Happymodel",
+   "mpn": "WHOOP_VTX",
+   "name": "Whoop_VTX 5.8g 40ch 25mw~200mw switchable VTX for Brushed/Brushles whoop",
+   "mass_g": 2.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-012588fbb7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2018/12/21/whoop_vtx-5-8g-40ch-25mw200mw-switchable-vtx-for-brushed-brushles-whoop/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Output power\": \"25~200mw switchable\", \"Frequency\": \"40CH\", \"Input voltage\": \"3.3V 5.5V\", \"Current consumption\": \"300mA(type)\", \"Antenna\": \"RG178 antenna U.FL interface\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2018/12/21/whoop_vtx-5-8g-40ch-25mw200mw-switchable-vtx-for-brushed-brushles-whoop/",
+    "sha256": "a604e3588063b28156c56cfa8b817930a2fe315a7b4bf760f25eaf0e7312bd6a",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/a604e3588063b28156c56cfa8b817930a2fe315a7b4bf760f25eaf0e7312bd6a.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FRM-6884EB79",
+   "category": "frame",
+   "brand": "Happymodel",
+   "mpn": "MOBULA7 FRAME V2",
+   "name": "Mobula7 Frame V2 75mm Brushless frame",
+   "wheelbase_mm": 75.0,
+   "max_prop_in": 1.57,
+   "mass_g": 4.2,
+   "provenance": {
+    "wheelbase_mm": {
+     "source_id": "src-bcf2a503d0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_prop_in": {
+     "source_id": "src-bcf2a503d0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-bcf2a503d0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2018/12/10/mobula7-frame-v2-75mm-brushless-frame/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Color option\": \"Transparent or Transparent Black\", \"Model\": \"M7FRAME V2\", \"Motors\": \"Happymodel 0603/0703/0802 Brushless motor\", \"Flight controller\": \"Crazybee F3 , Beecore BL , Beecore omnibus Crazybee F3 PRO. Crazybee F4 PRO\", \"Battery\": \"1S Lipo Lihv 450mah or 550mah or 2S 250mah/300mah\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2018/12/10/mobula7-frame-v2-75mm-brushless-frame/",
+    "sha256": "5abd0a08cd9d94a5bae4e668014e3085e38799fd923e7f1aceef42cd3ed65529",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/5abd0a08cd9d94a5bae4e668014e3085e38799fd923e7f1aceef42cd3ed65529.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-3FE5ADC1",
+   "category": "esc",
+   "brand": "Happymodel",
+   "mpn": "BS430",
+   "name": "BS430 ESC 30A 3-6S 4 and 1 BLHeli-S firmware Dshot modulation",
+   "cont_current_a": 30.0,
+   "burst_current_a": 35.0,
+   "provenance": {
+    "cont_current_a": {
+     "source_id": "src-de4ced568e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-de4ced568e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2018/09/20/bs430-esc-30a-3-6s-4-and-1-blheli-s-firmware-dshot-modulation/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2018/09/20/bs430-esc-30a-3-6s-4-and-1-blheli-s-firmware-dshot-modulation/",
+    "sha256": "1c6176075488cfdab529fef96e303daf9bd5b62cb7721b8141c7b4f215c0c4e9",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/1c6176075488cfdab529fef96e303daf9bd5b62cb7721b8141c7b4f215c0c4e9.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FRM-BAB1B6A9",
+   "category": "frame",
+   "brand": "Happymodel",
+   "mpn": "BWHOOP65",
+   "name": "Bwhoop65 65mm Brushless Tiny Whoop Frame for Mobula6/Mobula6 HD/Moblite6",
+   "provenance": {},
+   "datasheet_url": "https://www.happymodel.cn/index.php/2018/09/19/bwhoop65-65mm-brushless-tiny-whoop-frame-kit/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Brand name\": \"Happymodel\", \"Item name\": \"Bwhoop65 65mm Frame Kit\", \"Battery\": \"1S Lipo Lihv 250mah or 260mah\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2018/09/19/bwhoop65-65mm-brushless-tiny-whoop-frame-kit/",
+    "sha256": "1a5b46612365d80cd664a716fd1b614015e7c32a8ebb2338f788cc54eda58300",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/1a5b46612365d80cd664a716fd1b614015e7c32a8ebb2338f788cc54eda58300.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-B594F023",
+   "category": "receiver",
+   "brand": "Happymodel",
+   "mpn": "SP09X",
+   "name": "2.4G SP09X Micro DSM2/DSMX 3.3V-5V Satellite Receiver",
+   "provenance": {},
+   "datasheet_url": "https://www.happymodel.cn/index.php/2018/08/31/2-4g-sp09x-micro-dsm2dsmx-3-3v-5v-satellite-receiver/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2018/08/31/2-4g-sp09x-micro-dsm2dsmx-3-3v-5v-satellite-receiver/",
+    "sha256": "17cd31d7c9b4c85ce764e916722c2b06160a5ad62c7ea78f342cd035e3a3387c",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/17cd31d7c9b4c85ce764e916722c2b06160a5ad62c7ea78f342cd035e3a3387c.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-41AE00E6",
+   "category": "esc",
+   "brand": "Happymodel",
+   "mpn": "BS415",
+   "name": "BS415 BLHELI_S 15A 20x20mm four in one tune 2-4s",
+   "mount_mm": "20x20",
+   "cells_min": 2,
+   "cells_max": 4,
+   "cont_current_a": 15.0,
+   "burst_current_a": 20.0,
+   "mass_g": 3.5,
+   "channels": 4,
+   "provenance": {
+    "mount_mm": {
+     "source_id": "src-058b88f700",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-058b88f700",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-058b88f700",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-058b88f700",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-058b88f700",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-058b88f700",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-058b88f700",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "channels 4 as printed in 'Con. Current: 15A*4', the count beside the per-channel current"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2018/07/31/bs415-blheli_s-15a-20x20mm-four-in-one-tune-2-4s/",
+   "notes": "channels 4 as printed in 'Con. Current: 15A*4', the count beside the per-channel current; Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; left out: mcu, which a esc does not carry; unmapped fields: {\"Item name\": \"BS415 15A ESC\", \"Size\": \"27*31mm (inlcude bonding pad)\", \"BEC output\": \"no\", \"Firmware\": \"BLHELI_S\", \"MOS tube\": \"AON7754\", \"Driver\": \"a new generation 3in1 MOS driver\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2018/07/31/bs415-blheli_s-15a-20x20mm-four-in-one-tune-2-4s/",
+    "sha256": "7dce848b89cf5cc3efa1cc97fd36ff9afa0786817b25b390457e0d0159e7a630",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/7dce848b89cf5cc3efa1cc97fd36ff9afa0786817b25b390457e0d0159e7a630.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-A7DF50DD",
+   "category": "esc",
+   "brand": "Happymodel",
+   "mpn": "TEENY1S",
+   "name": "Teeny1S 6A Dshot four integrated brushless electrically controlled Blheli_s 1S traversing machine match",
+   "mount_mm": "16x16",
+   "cells_min": 1,
+   "cells_max": 1,
+   "cont_current_a": 6.0,
+   "burst_current_a": 7.0,
+   "mass_g": 2.0,
+   "provenance": {
+    "mount_mm": {
+     "source_id": "src-88b95bb3f2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-88b95bb3f2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-88b95bb3f2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-88b95bb3f2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-88b95bb3f2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-88b95bb3f2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2018/07/31/teeny1s-6a-dshot-four-integrated-brushless-electrically-controlled-blheli_s-1s-traversing-machine-match/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; left out: mcu, which a esc does not carry; unmapped fields: {\"Item name\": \"Teeny1s 4 In 1 6A BLHeli_S ESC\", \"Size\": \"23x27mm (includes solder pad)\", \"Firmware\": \"BLHELI_S\", \"BEC\": \"NO\", \"Driver\": \"3 in 1 MOS\", \"Firmware target\": \"O_L_5_REV16_5.HEX\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2018/07/31/teeny1s-6a-dshot-four-integrated-brushless-electrically-controlled-blheli_s-1s-traversing-machine-match/",
+    "sha256": "1898dca597cb4a5beaab5694f25c1eb0dcd10e96d7ddbc5058648a6bad649cc9",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/1898dca597cb4a5beaab5694f25c1eb0dcd10e96d7ddbc5058648a6bad649cc9.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FRM-1A32D6D7",
+   "category": "frame",
+   "brand": "Happymodel",
+   "mpn": "BWHOOP75",
+   "name": "Bwhoop75 75mm Brushless Tiny Whoop Frame Kit for Happymodel Mobula7 FPV RC Drone",
+   "wheelbase_mm": 75.0,
+   "max_prop_in": 1.57,
+   "mass_g": 4.8,
+   "provenance": {
+    "wheelbase_mm": {
+     "source_id": "src-6865a9aee4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_prop_in": {
+     "source_id": "src-6865a9aee4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-6865a9aee4",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2018/07/22/bwhoop75-75mm-brushless-tiny-whoop-frame-kit-for-happymodel-mobula7-fpv-rc-drone/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Motors\": \"0603/0703 Brushless motor\", \"Flight controller\": \"Crazybee F3 , Beecore BL , Beecore omnibus\", \"Battery\": \"1S Lipo Lihv 450mah or 550mah\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2018/07/22/bwhoop75-75mm-brushless-tiny-whoop-frame-kit-for-happymodel-mobula7-fpv-rc-drone/",
+    "sha256": "d329e3d75af047053ce1361cf7aa04df53558c88b291dcd0d12f831ad16483d2",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/d329e3d75af047053ce1361cf7aa04df53558c88b291dcd0d12f831ad16483d2.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-3222F5EC",
+   "category": "esc",
+   "brand": "Happymodel",
+   "mpn": "BS30D",
+   "name": "BS30D 2S-6S BLHELI_S ESC with RGB LED",
+   "cont_current_a": 30.0,
+   "burst_current_a": 40.0,
+   "cells_min": 2,
+   "cells_max": 6,
+   "dims": {
+    "l_mm": 30.0,
+    "w_mm": 15.0,
+    "h_mm": 6.0
+   },
+   "mass_g": 3.6,
+   "provenance": {
+    "cont_current_a": {
+     "source_id": "src-c4c0a37ab0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-c4c0a37ab0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-c4c0a37ab0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-c4c0a37ab0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-c4c0a37ab0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-c4c0a37ab0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.happymodel.cn/index.php/2018/05/31/bs30d-2s-6s-blheli_s-esc-with-rgb-led/",
+   "notes": "Happymodel post body (div.entry-content), each <br>-separated line read as its own line; comments, sidebar and footer left out; unmapped fields: {\"Item name\": \"BS30D 2S-6S BLHELI_S ESC with RGB LED\", \"Work voltage\": \"2S-6S\", \"Firmware\": \"BLHeli-S\", \"Firmware update\": \"Yes\", \"Firmware Target\": \"J_H_15\", \"Functions\": \"DShot150,DShot300,DShot600,Multishot,Oneshot125,Oneshot42\"}",
+   "capture": {
+    "url": "https://www.happymodel.cn/index.php/2018/05/31/bs30d-2s-6s-blheli_s-esc-with-rgb-led/",
+    "sha256": "eacb1574654e2d4eea6cacd48073fd86fbd848df28b7749a344fbd238ef7bb4b",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.happymodel.cn/eacb1574654e2d4eea6cacd48073fd86fbd848df28b7749a344fbd238ef7bb4b.html",
+    "fetched_at": "2026-11-09"
+   }
+  }
+ ]
+}
