@@ -43,11 +43,11 @@ derivation `extracted_image`. A reparse of saved captures holds such a page rath
 | aliexpress.com | account_required (free) | affiliate terms | Affiliate API |
 | ecb.europa.eu | free | permits, ECB cited as the source | structured (eurofxref-daily.xml) |
 | apcprop.com | free | silent | http (index page, 381 PER3 files) |
-| kdedirect.com, cdn.shopify.com | free | silent; copyright clause permits copying "for the purposes of ordering or promoting KDE Direct products" (owner confirmation GAT-013) | structured (products.json), http, browser |
+| kdedirect.com, cdn.shopify.com | free | silent; the copyright clause permits copying "for the purposes of ordering or promoting KDE Direct products" alone, so the licence is unknown | structured (products.json), http, browser |
 | store.tmotor.com, uav-en.tmotor.com, en.tmotor.com | free | silent; the store's robots.txt (ECShop's) bars the CMS, search, `goods.php` and sort-order paths, uav-en has none, en.tmotor.com's bars only the CMS paths | http on all three (store tables; uav-en pages; the pictures on en.tmotor.com through `anthropic_api`) |
 | miniquadtestbench.com | free | silent; robots Crawl-delay 10 | http at the crawl delay; built (`mqtb`) |
 | m-selig.ae.illinois.edu | free | silent; cite UIUC in every record | http (volume pages, data files, the zip) |
-| api.github.com, raw.githubusercontent.com, ardupilot.org, docs.px4.io | free | permits (GPL-3.0 files, CC BY-SA / CC BY docs) | api, http |
+| api.github.com, raw.githubusercontent.com, ardupilot.org, docs.px4.io | free | permits; licence commercial_ok on ardupilot.org (every page's footer links CC BY-SA 3.0), unknown on the others (the PX4 Licenses page is not read; Betaflight's GPL notice is no licence link) | api, http |
 | caddxfpv.com, betafpv.com, radiomasterrc.com, flywoo.net, toolkitrc.com, skyzonefpv.com | free | prohibits automation (Shopify template §12(i) and §2, no copying without written permission; flywoo.net on Shopline and toolkitrc.com on WordPress with the same text; skyzonefpv.com publishes it twice) | structured once permitted (GAT-014) |
 | arducam.com | free | unknown (robots.txt disallows every page, the terms included, for agents it does not name) | none until Arducam permits the agent or the owner records a robots override (GAT-014) |
 | dji.com, store.dji.com | free | unknown (robots.txt disallows `/*/terms` and `/terms` redirects there) | http once read (GAT-014) |
@@ -86,7 +86,7 @@ derivation `extracted_image`. A reparse of saved captures holds such a page rath
 | Grepow (grepow.com), Tattu store (genstattu.com) | packs | spec tables per series; store pages | placeholder: grepow.com prohibits; the store's first page was a CAPTCHA (GAT-014) |
 | Diatone (diatone.us) | stacks, frames, BECs | spec table | placeholder: terms prohibit (GAT-014) |
 | Foxeer (foxeer.com) | cameras, VTX, antennas | spec table | placeholder: terms prohibit (GAT-014) |
-| Caddx and Walksnail (caddxfpv.com) | Caddx analog cameras; Walksnail cameras, VTX modules and goggles; antennas, GPS | Shopify store: product pages, `products.json` | placeholder: terms prohibit (SECTION 12 (i) 'spider, crawl, or scrape'; SECTION 2 written permission) (GAT-014) |
+| Caddx and Walksnail (caddxfpv.com) | Caddx analog cameras; Walksnail cameras, VTX modules and goggles; antennas, GPS | Shopify store: product pages, `products.json` | placeholder: terms prohibit (SECTION 12 (i) 'spider, crawl, or scrape'; SECTION 2 written permission); the adapter names no part until GAT-014 is answered |
 | BETAFPV (betafpv.com) | radio handsets, receivers, goggles, frames, motors, AIO flight controllers, cameras, VTX, propellers, packs | Shopify store, `products.json` once permitted | placeholder: terms prohibit (§12(i), §2); the adapter names no part until GAT-014 is answered |
 | RadioMaster (radiomasterrc.com) | radio handsets, ExpressLRS receivers, antennas | Shopify store, `products.json` once permitted | placeholder: terms prohibit (§12(i), §2); the adapter names no part until GAT-014 is answered |
 | Flywoo (flywoo.net) | 3-inch trainer parts: frames, motors, flight controllers and AIO boards, VTX, cameras, packs | Shopline store: the sitemap and product pages once permitted | placeholder: terms prohibit (§12(i), §2); the adapter names no part until GAT-014 is answered |

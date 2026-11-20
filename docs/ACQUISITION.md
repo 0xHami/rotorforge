@@ -87,7 +87,24 @@ rows and a gated store's host must be refused (the registry consistency test).
 | `terms` | `permits`, `silent`, `api_only`, `prohibits_automation`, `unknown` (rules above) |
 | `robots` | `allowed`, `disallowed`, `none`, from the live robots.txt for our user agent |
 | `robots_override`, `override` | `{by, date, reason}`: the owner's recorded exception |
-| `licence` | `commercial_ok`, `private_use`, `unknown`; private-use sources leave the public view |
+| `licence` | `commercial_ok`, `private_use`, `unknown`; `commercial_ok` only with the publisher's saved grant on record (below); private-use sources leave the public view |
+
+A row reads `commercial_ok` only when its terms do not prohibit automation and its grant is on record. `GRANT_EVIDENCE` in
+`tests_scrape/test_adapters.py` holds one entry per such row: the passage the note quotes, the committed excerpt of a capture of
+the row's own host that holds it (named by its line in `tests_scrape/fixtures/README.md`), the note as it was read, and the words
+the link's parent element holds beside it, which the note also quotes. The check reads no word for or against a grant. A passage
+is a grant only when it reads whole as an HTML licence link (`rel="license"`, the licence of the page's main content) to CC BY,
+CC BY-SA or CC0 by the licence's own URL, with the badge's alt text at most. In the excerpt the link stands as quoted, outside any
+comment, and every licence link on the page holds nothing but its licence and names the same one. Anything else leaves the grant
+in doubt: the answer is no grant, with the passage quoted, and the row reads `unknown`. The licence is read from the publisher's
+own text; nobody is asked. ardupilot.org reads `commercial_ok` (CC BY-SA 3.0, linked from every saved page's footer). ecalc.ch and
+nvidia.com read `private_use`. Every other row reads `unknown`.
+
+A source takes its row's licence when a catalogue registers it: at promote, at the ingest upload, and when the service merges its
+database sources at startup. A row that reads `unknown`, or no row, gives `unknown`; a source filed as `private_use` keeps it.
+KRC's own measurement keeps its filed licence only at a file URL that names no host (`file:///<path>`, as `ingest measured` writes
+it). A candidates file keeps the licence each source was filed with. An adapter or a gated source declares its own row's licence,
+or `unknown` when it names none.
 
 ## Pacing
 

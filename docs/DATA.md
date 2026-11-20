@@ -93,8 +93,9 @@ catalogue_hash, seed), `requirement`, `selection`, `score_terms`. `Part` carries
   ct0 0.04 to 0.40, cp0 0.01 to 0.30, implied FM 0.25 to 0.85, mass); batteries (cells, energy density per
   chemistry, marketing C ratings, burst ≥ continuous); frames (arms, overlap floor, mass band); cross-source
   disagreement above 8 % sets `source_conflict`.
-- `access.py`: `load_register`, `check_access`, `AccessDenied`: the access and cost register
-  `catalog_data/access_register.json`, one row per publisher host (docs/ACQUISITION.md).
+- `access.py`: `load_register`, `check_access`, `AccessDenied`, `rule_for_url` (the row of a URL's host, else of its nearest
+  parent domain), `licence_from_register` and `with_register_licence` (a source's licence from its row when a catalogue registers
+  it, docs/ACQUISITION.md): the access and cost register `catalog_data/access_register.json`, one row per publisher host.
 - `listings_io.py`: `apply_listings` (newest per store and URL is current, older captures to history).
 - `jobs.py`: `nightly_validation` (validator, conflicts, listing age, licence flags) to a dated JSON report.
 
@@ -142,6 +143,8 @@ derived_from; not the read date or note) that no standing read states, so a docu
 leaves nothing stale. A part whose every read now files another part is retired; a held part whose superseded read
 left stale values is withdrawn; either leaves the output, and the live catalogue only where the served component
 carries a stale value. The run report names each match with the fields it added, held back and found in conflict.
+Promote gives every source of the output catalogue the licence of its register row (`--register`, default the repository's
+register) and reports how many licences changed.
 CLI commands: `file`, `validate`, `promote`, `audit` (licence), `nightly`, `listings`, `measured`; `url` checks the
 register and points to the scrape CLI.
 
