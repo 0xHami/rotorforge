@@ -328,7 +328,8 @@ def test_a_blades_weight_is_no_propellers_mass_on_the_saved_pages():
     'Weight: 10.1 g/blade (...)'. Each weighs one blade of a propeller with two (KDE's pack holds two matched pairs of blades, mounted on
     adapters sold apart), so the line stays raw and no mass_g_each is filed, titled or not; nothing multiplies it by a blade count.
     T-Motor's heading 'FA15.2*5 Prop-2PCS/PAIR' still gives 15.2 x 5 as printed, and no pack count: beside a blade's weight its two
-    pieces may be blades."""
+    pieces may be blades. KDE's blades, pack and size come from its 'Includes:' statement ('Two (2) ... (CW Matched Pair)' and its CCW
+    twin), never from the weight."""
     page = fixture_bytes("store.tmotor.com", "product_folding-carbon-fiber-15_2x5-prop_excerpt.html")
     assert "<td>Weight(Single Blade)</td><td>27.5g</td>" in page.decode() and f'<h1 class="title">{TM_FA15_NAME} ' in page.decode()
     titled = TMOTOR.parse_specs(capture(TM_FA15), page, "propeller", "15.2X5", TM_FA15_NAME)
@@ -340,7 +341,8 @@ def test_a_blades_weight_is_no_propellers_mass_on_the_saved_pages():
     assert "10.1 g/blade (design is FEA optimized" in kde_page.decode() and kde_page.decode().count("<li>Two (2) KDE Direct Propeller Blades") == 2
     for name in (KDE_CF125_NAME, None):
         kde = KDE.parse_specs(capture(KDE_CF125), kde_page, "propeller", "KDE-CF125-DP", name)
-        assert kde.fields == {"material": "Carbon-Fiber, 3K Matrix"} and kde.unmapped["Weight"].startswith("10.1 g/blade") and kde.field_derivation == {}, name
+        assert kde.fields == {"material": "Carbon-Fiber, 3K Matrix", "blades": 2, "units_per_pack": 2, "diameter_in": 12.5, "pitch_in": 4.3}, name
+        assert kde.unmapped["Weight"].startswith("10.1 g/blade") and "mass_g_each" not in kde.fields and "mass_g" not in kde.fields, name
 
 
 def test_a_name_that_prints_three_sizes_gives_none_on_the_saved_emax_page():

@@ -85,7 +85,43 @@ def keyword_category(url: str | None, product_type: str | None, title: str | Non
     return None
 
 
+_BLADES_LINE = re.compile(r"^\s*(\d+)\s*-?\s*blades?\b", re.I)  # 'T-MOTOR Series: 2blades-separated' (the G27*8.8 page)
+_PCS_PER_PAIR = re.compile(r"(?<![\d.])(\d+)\s*pcs\s*/\s*pair\b", re.I)  # 'G27*8.8 UAV Propellers 4PCS/Pair'
+
+
+def propeller_counts(fields: dict, unmapped: dict[str, str], title: str | None) -> tuple[dict[str, int], dict[str, str]]:
+    """A T-Motor propeller's blades and propellers per pack as its page prints them, with a note each: the blades from a line whose
+    value opens with the count ('T-MOTOR Series: 2blades-separated' gives 2), one count every such line agrees on; the pack from the
+    title's pieces per pair ('4PCS/Pair') when the pieces are the pair's blades (4 pieces of 2-blade propellers is one pair, 2
+    propellers). A field the parse typed stands; nothing else is read."""
+    out: dict[str, int] = {}
+    notes: dict[str, str] = {}
+    blades = fields.get("blades")
+    if blades is None:
+        said = {(k, v, int(m.group(1))) for k, v in unmapped.items() if (m := _BLADES_LINE.match(v))}
+        counts = {n for *_, n in said}
+        if len(counts) == 1:
+            blades = counts.pop()
+            out["blades"] = blades
+            notes["blades"] = "blades {} as printed in {}".format(blades, " and ".join(sorted(f"'{k}: {v}'" for k, v, _ in said)))
+    pieces = {int(m.group(1)) for m in _PCS_PER_PAIR.finditer(title or "")}
+    if fields.get("units_per_pack") is None and blades and len(pieces) == 1 and pieces == {2 * int(blades)}:
+        out["units_per_pack"] = 2
+        notes["units_per_pack"] = f"units_per_pack 2: the title '{title}' sells one pair, {2 * int(blades)} pieces of {int(blades)}-blade propellers"
+    return out, notes
+
+
 class TMotorAdapter(SourceAdapter):
+    def parse_specs(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None) -> CandidateRecord:
+        """The engine's parse, and on a propeller page the blades and the propellers per pack the page prints (`propeller_counts`)."""
+        rec = super().parse_specs(cap, content, category, mpn, name)
+        if category == "propeller":
+            values, notes = propeller_counts(rec.fields, rec.unmapped, name)
+            for f, v in values.items():
+                rec.fields[f] = v
+                rec.field_note[f] = notes[f]
+        return rec
+
     def category_of(self, url=None, product_type=None, title=None, tags=()):
         """T-Motor's own words (`keyword_category`: product type, title, the URL's last path segment), else the shared guess (the
         URL's path, `url_text`). Neither reads the host, of a full or a protocol-relative URL, so the 'motor' in store.tmotor.com
