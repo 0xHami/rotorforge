@@ -23,6 +23,7 @@ from pathlib import Path
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture, make_source
 from rotorforge_engine.catalog.ingest.cli import main as ingest_main
 from rotorforge_engine.catalog.ingest.fetch import is_held
+from rotorforge_engine.catalog.ingest.normalise import normalise_record
 from rotorforge_engine.catalog.store import Catalogue
 from rotorforge_engine.catalog.validate import validate_all
 from rotorforge_engine.schema.components import REQUIRED_FIELDS, Category, ComponentBase, parse_component
@@ -345,9 +346,10 @@ def test_the_crossfire_receiver_page_prints_no_single_band_so_the_record_is_held
     rec = parse("receiver")
     assert (rec.category, rec.brand, rec.mpn, rec.name) == ("receiver", "Team BlackSheep", "CROSSFIRE NANO RX", "TBS Crossfire Nano Rx - FPV LONG RANGE DRONE RECEIVER")
     assert rec.fields == {"mass_g": 0.5, "protocol": "CRSF", "output_protocol": "PPM/SBUS/CRSF/PWM", "gtin": "0741587426240"}  # no band chosen from 868 and 915
-    assert set(rec.unmapped) == {"Frequency Min", "Frequency Max", "Range", "Channels", "Height", "Width", "Length"}  # printed, no receiver field
+    assert set(rec.unmapped) == {"Frequency Min", "Frequency Max", "Range", "Channels", "Height", "Width", "Length", "Input Voltage Min",
+                                 "Input Voltage Max"}  # printed, no receiver field
     assert "band_mhz left out: the page prints no single band ('Frequency Min: 868 MHz'; 'Frequency Max: 915 MHz')" in rec.notes
-    assert any("left out, not fields of a receiver: cells_min 2, cells_max 2" in n for n in rec.notes)  # 'Input Voltage Min/Max' are no cell counts
+    assert not any("cells_min" in n for n in rec.notes)  # 'Input Voltage Min: 3.3 V' and 'Max: 8.4 V' name no cell count (CAT-028): kept raw
     assert "required fields not read from the page: band_mhz" in rec.notes and model_required("receiver") == ["protocol", "band_mhz"]
     assert is_held(rec) == ("a receiver cannot be built without band_mhz, and the page gives no value for it "
                             "(band_mhz left out: the page prints no single band ('Frequency Min: 868 MHz'; 'Frequency Max: 915 MHz'))")
@@ -377,7 +379,8 @@ def test_the_triumph_antenna_page_yields_connector_printed_band_polarisation_and
     rec = parse("antenna")
     assert rec.mpn == "TRIUMPH PRO (U.FL)" and not is_held(rec)
     assert rec.fields == {"mass_g": 3.0, "connector": "U.FL", "polarisation": "RHCP", "band_mhz": 5800.0, "gtin": "0741587433422"}
-    assert set(REQUIRED_FIELDS[Category.ANTENNA]) <= set(rec.fields) and {"Frequency range", "Gain", "Axial Ratio", "Cable", "Height"} == set(rec.unmapped)
+    assert set(REQUIRED_FIELDS[Category.ANTENNA]) <= set(rec.fields) and {"Frequency range", "Gain", "Axial Ratio", "Cable", "Height", "Dimensions"} == set(rec.unmapped)
+    assert rec.unmapped["Dimensions"] == "PDF"  # a link's label, no figures: kept raw, never dropped
     assert any("band_mhz 5800 (printed: the product name 'TBS Triumph Pro (U.FL) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz')" in n for n in rec.notes)
     assert any(n.startswith("mass_g 3: the upper figure of the printed range 'Weight: 2-3g'") for n in rec.notes)
     assert rec.field_derivation == {} and gate(rec)[1]  # every field read off the page
@@ -556,16 +559,17 @@ def test_a_weight_printed_as_a_bound_is_left_out():
 
 def test_a_weight_range_is_filed_at_its_upper_figure_in_grams_only():
     def weighed(raw: str) -> tuple[dict, list[str]]:
-        """Synthetic: the engine's reading of a weight (its first figure), then the adapter's range rule."""
-        first = re.search(r"\d+(?:\.\d+)?", raw)
-        assert first is not None
-        rec = CandidateRecord(category="antenna", brand="Team BlackSheep", mpn="X", name="X", fields={"mass_g": float(first.group())},
+        """Synthetic: the engine's reading of a weight (no figure of a range, the line kept raw), then the adapter's range rule."""
+        fields, unmapped = normalise_record({"Weight": raw}, "antenna")
+        rec = CandidateRecord(category="antenna", brand="Team BlackSheep", mpn="X", name="X", fields=dict(fields), unmapped=dict(unmapped),
                               source=make_source(PRODUCTS + "prod:x", "Team BlackSheep", PublisherClass.MANUFACTURER))
         return rec.fields, mass_from_range(rec, {"Weight": raw}, "antenna")
-    upper = ("mass_g 130: the upper figure of the printed range 'Weight: 120-130g' (the engine's normaliser reads the first; "
+    upper = ("mass_g 130: the upper figure of the printed range 'Weight: 120-130g' (the engine's normaliser files no figure of a range; "
              "the light end would understate the aircraft's mass)")
     assert weighed("120-130g") == ({"mass_g": 130.0}, [upper])
     assert weighed("3.5g - 4g")[0] == {"mass_g": 4.0} and weighed("2 to 3 grams")[0] == {"mass_g": 3.0}
     assert weighed("1-2 oz") == ({}, ["mass_g left out: 'Weight: 1-2 oz' prints a range that is not in grams"])
     assert weighed("2-3") == ({}, ["mass_g left out: 'Weight: 2-3' prints a range that is not in grams"])
-    assert weighed("120g (incl. 2-3g cable)") == ({"mass_g": 120.0}, []) and weighed("565g") == ({"mass_g": 565.0}, [])  # one weight, no range
+    assert weighed("565g") == ({"mass_g": 565.0}, [])  # one weight, no range
+    # a range of grams later in the value: the normaliser files no one weight, and the value's first figure opens no range to widen
+    assert weighed("120g (incl. 2-3g cable)") == ({}, [])

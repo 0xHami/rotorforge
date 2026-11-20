@@ -166,9 +166,9 @@ def test_cnhl_parse_specs_reads_the_spec_table_partly(b):
     rec = b.CNHL.parse_specs(capture(CNHL_6S), html.encode(), "battery", "2201206PZ")
     assert rec.brand == "CNHL" and rec.fields["capacity_mah"] == 2200 and rec.fields["dims"] == {"l_mm": 117.0, "w_mm": 38.0, "h_mm": 36.0}
     for key in ("Cell Count", "Discharge Rating", "Output Connector", "Approx. Weight"):
-        assert key in rec.unmapped, f"the engine now maps {key!r}: update the CNHL adapter note and this test"
-    assert "mass_g" not in rec.fields and "cells_min" not in rec.fields
-    assert "fields found: capacity_mah, dims" in b.CNHL.note
+        assert key not in rec.unmapped, key  # the battery synonyms (CAT-026; tests_scrape/test_normalise.py has the values)
+    assert rec.fields["mass_g"] == 315 and rec.fields["cells"] == 6 and "cells_min" not in rec.fields
+    assert "fields found: capacity_mah, cells" in b.CNHL.note
 
 
 def test_cnhl_discovery_files_products_json(b, tmp_path):
@@ -202,7 +202,7 @@ def test_speedybee_slugs_categories_and_specs(b):
     rec = sb.parse_specs(capture(SB_FC), html.encode(), "flight_controller", "F7-V3-FLIGHT-CONTROLLER", "SpeedyBee F7 V3 Flight Controller")
     assert rec.brand == "SpeedyBee" and rec.fields["mcu"] == "STM32F722" and rec.fields["imus"] == ["BMI270"] and rec.fields["uarts"] == 5
     assert rec.fields["mount_mm"] == "30.5x30.5" and rec.fields["mass_g"] == 10.7 and rec.fields["dims"] == {"l_mm": 41.0, "w_mm": 38.0, "h_mm": 8.1}
-    assert rec.unmapped["Power Input"] == "3S - 6S Lipo" and "SpeedyBee_F7V3_Stack_Manual_EN.pdf" in html  # the manual is a linked file for SCR-018
+    assert rec.fields["cells_min"] == 3 and rec.fields["cells_max"] == 6 and "SpeedyBee_F7V3_Stack_Manual_EN.pdf" in html  # 'Power Input: 3S - 6S Lipo' (CAT-028); the manual is a linked file for SCR-018
 
 
 def test_speedybee_discovery_walks_the_sitemap_index(b, tmp_path):

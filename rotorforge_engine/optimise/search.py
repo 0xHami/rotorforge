@@ -367,10 +367,13 @@ def _layouts(req: RequirementSet) -> list[tuple[str, int]]:
 
 
 def _props_for_motor(cat: Catalogue, motor: Motor) -> list[Propeller]:
+    """The catalogue's propellers the motor may turn: inside the range its manufacturer states, or up to a maximum stated alone, else
+    at a size one of its thrust tables was measured at; none without either. The mount or bore must fit the motor."""
     out = []
     for p in cat.of(Category.PROPELLER):
-        if motor.prop_min_in is not None and motor.prop_max_in is not None:
-            if not (motor.prop_min_in - 1e-9 <= p.diameter_in <= motor.prop_max_in + 1e-9):
+        if motor.prop_max_in is not None:  # a stated range, or a maximum stated alone (KDE's 'Up to 8"'): any propeller up to it
+            low = motor.prop_min_in if motor.prop_min_in is not None else 0.0
+            if not (low - 1e-9 <= p.diameter_in <= motor.prop_max_in + 1e-9):
                 continue
         elif motor.thrust_tables:
             if not any(abs(t.prop_diameter_in - p.diameter_in) < 0.15 for t in motor.thrust_tables):

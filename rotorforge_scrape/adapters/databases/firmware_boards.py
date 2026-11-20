@@ -15,9 +15,10 @@ it lands in the record's notes.
 
 Field policy. `board_page_facts` reads MCU, IMUs, UART and PWM counts from the usual phrasings. The generic key/value parser
 is trusted on these prose pages for mass and dimensions only ("Weight: 59.3g", "Dimensions: 84.8 * 44 * 12.4 mm"): on the
-real Pixhawk 6C page it also reads "Max input voltage: 6V ... 0V to 10V" as a cell range and "32 Bit" as a current, so the
-electrical fields wait for the maker's spec table. Every candidate notes what was read and what was left out, and the statement
-behind every reading left out stays in `unmapped` with its value.
+real Pixhawk 6C page it also reads the prose's "FMU Processor", "Accel/Gyro" and "Barometer" lines (mcu, imus, has_baro), so those
+wait for the maker's spec table (its voltage lines, "Max input voltage: 6V ... 0V to 10V", name no cell count and "32 Bit" is no
+current: the normaliser reads neither). Every candidate notes what was read and what was left out, and the statement behind every
+reading left out stays in `unmapped` with its value.
 """
 from __future__ import annotations
 

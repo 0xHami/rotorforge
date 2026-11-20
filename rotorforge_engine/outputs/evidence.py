@@ -421,6 +421,7 @@ PROOF_FIELDS: dict[str, tuple[tuple[str, str], ...]] = {
     "Motor to frame arm": (("motor", "mount_patterns"), ("frame", "motor_mount_patterns")),
     "Propeller to motor": (("propeller", "mount"), ("motor", "prop_mount"), ("propeller", "bore_mm"), ("motor", "shaft_mm")),
     "Propeller size to motor": (("propeller", "diameter_in"), ("motor", "prop_min_in"), ("motor", "prop_max_in"), ("motor", "thrust_tables")),
+    "Propeller size to motor, smallest": (("propeller", "diameter_in"), ("motor", "prop_min_in")),
     "Propeller to frame": (("propeller", "diameter_in"), ("frame", "max_prop_in")),
     "Propeller tip clearance": (("propeller", "diameter_in"), ("frame", "wheelbase_mm"), ("frame", "arms")),
     "Flight controller to frame": (("flight_controller", "mount_mm"), ("frame", "stack_mounts")),

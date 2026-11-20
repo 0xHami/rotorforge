@@ -1,0 +1,95 @@
+{
+ "about": "Synthetic lines for the shared normaliser (tests/test_normalise.py): forms no saved capture prints, written to prove each reader's rule. KV lists joined by the marks the saved pages do not use; weight lines whose piece count or per-piece wording sits in the key or beside a second figure; weight pages that state the part's weight beside its weight with its wires, or both in one value; two charges in one capacity line; a size code beside or against a turning direction; a thread under a propeller key; a frame's propeller line in mm as a range, as dimensions and with its unit in the key; a length whose unit only the key prints; a connector line that says none is fitted; the figures CAT-047 names, read whole, and the same in the adapters' and the sheet readers' own forms; a current rated over a burst's window on a part whose record holds no burst, and labels printed before the figures they name; a controller's outputs split between motors and an LED, and two totals that disagree; a weight printed to a tenth of a gram, in kilograms, or in pounds first; a tolerance spelled '+-'; a charge, a current and a box printed as a range or across a diameter, and a range after a weight; a burst beside a continuous figure and a window in minutes; UART ranges spelled with the second name or a tilde; a cell count in a current key's bracket; a propeller's piece weight in ounces and a weight without the cables in kilograms; a resistance whose tolerance prints its own unit. No maker publishes these, and nothing here is copied into catalog_data.",
+ "kv_lists": {
+  "ampersand": "1700KV & 2300KV",
+  "semicolon": "1700KV; 2300KV",
+  "and": "1700KV and 2300KV",
+  "choose_comma_or": "Choose 1700KV, 2300KV or 2600KV",
+  "two_kv_not_a_list": "1700KV (4S) 2300KV (6S)"
+ },
+ "kv_page_naming_another_kv": {"Battery cells - 2600KV": "4S"},
+ "weight_lines": {
+  "pieces_in_the_key": ["Weight(4pcs)", "15.2g"],
+  "pair_in_the_key": ["Weight (per pair)", "7.6g"],
+  "per_piece_beside_a_count": ["Weight", "4.5g/pc (2 pcs)"],
+  "single_beside_a_pack": ["Weight", "3.8g (single), 15.2g (4pcs)"],
+  "each_beside_a_count": ["Weight", "2.4g each (4 props)"],
+  "unit_in_the_key": ["Weight (kg)", "2.95"]
+ },
+ "length_lines": {
+  "unit_in_the_key": ["Diameter (mm)", "127"]
+ },
+ "weight_pages": {
+  "plain_beside_with_cables": {"Weight": "120 g", "Weight (with wires)": "175 g"},
+  "with_and_without_in_one_value": {"Weight": "35g (without wires), 40g (with wires)"}
+ },
+ "capacity_lines": {
+  "two_charges": "2200mAh / 2600mAh"
+ },
+ "pack_titles": {
+  "code_beside_one_direction": "SAMPLE 5030 CW Propeller",
+  "code_against_one_of_two_directions": "SAMPLE 1047CW, CCW Propeller"
+ },
+ "propeller_lines": {
+  "thread": "M5x0.8"
+ },
+ "frame_propeller_lines": {
+  "metric_range": "31-40mm",
+  "dimensions": "45x45mm",
+  "unit_in_the_key": ["Max prop (mm)", "127"]
+ },
+ "connector_lines": {
+  "without": "Without plug"
+ },
+ "uncapped_figures": {
+  "prop_size": "120x40",
+  "prop_inches": "120 inch",
+  "cells_range": "100S",
+  "mount_pattern": "120x120",
+  "motor_propeller": "120x40",
+  "printed_size": "120x40x3",
+  "stator": "120x10"
+ },
+ "uncapped_reader_inputs": {
+  "hqprop_title": "HQProp 120X40X3 Macroquad Prop",
+  "hqprop_ethix_title": "HQProp Ethix P123 Prop",
+  "happymodel_title": "Happymodel EX0802 KV19000 KV25000 KV100000 1S",
+  "tmotor_esc_title": "T-Motor AT 1000A 6S ESC",
+  "matek_lines": ["100 x UARTs", "128 x PWM outputs", "100 x CAN"],
+  "matek_cells": ["Vbat Input", "6~420V (2~100S LiPo)"],
+  "isdt_cells": "LiFe,LiIon,LiPo 1~100S",
+  "isdt_channels": "0.2~20.0A ×100",
+  "tmotor_titles": ["MN1005 KV11000 Motor", "T-MOTOR 120x40 Carbon Propeller"],
+  "kde_sheet": ["120.5\" x 40 25.00% 1.0 101 0.14 367 3.60 0.81 402 3.95 0.89 875 0.14 14.12",
+                "SAMPLE- 100.8V [24S] 100.00% 10.0 1008 1.35 2804 27.51 6.18 3075 30.17 6.78 2410 0.90 10.35"],
+  "mqtb_name": "T-Motor MN1005 KV90 100s"
+ },
+ "current_lines": {
+  "burst_on_a_motor": ["Peak Current (10s)", "30A"],
+  "labels_before_figures": ["Continuous Current", "Continuous 25A / Peak 40A"],
+  "burst_beside_continuous": "35A continuous / 45A peak (10s)",
+  "window_in_minutes": "70A, 1 min",
+  "range_to_a_decimal": "30-30.4A",
+  "cells_in_the_key": ["Max Current (6S)", "35A"]
+ },
+ "range_lines": {
+  "tolerance_plus_minus": ["Weight", "52+-2g"],
+  "charge_range": ["Capacity", "2200mAh-2600mAh"],
+  "box_on_a_diameter": "φ31*31.9*5mm",
+  "later_range": ["Weight", "29g (29-31g with cables)"]
+ },
+ "uart_ranges": ["UART1-UART6", "UART1~6"],
+ "kilogram_weight_page": {"Weight": "1.35kg (1.50kg with cables)"},
+ "motor_output_lines": {
+  "split": ["Outputs", "9x PWM outputs (8 motor, 1 LED)"],
+  "two_totals": {"Motor Outputs": "8", "PWM Outputs": "9"}
+ },
+ "weight_precision_page": {"Motor Weight": "29.0 g (42 g with Wires/Bullets)"},
+ "pound_first": ["Approx. Weight", "0.69lb / 315g"],
+ "weights_as_printed": {
+  "piece_in_ounces": {"Weight per prop": "0.13oz", "Weight": "3.7g/pc (2 pcs)"},
+  "pieces_that_disagree": {"Weight per prop": "0.13oz", "Weight": "3.9g/pc (2 pcs)"},
+  "without_cables_in_kilograms": {"Weight": "1.52kg", "Weight Excluding Cables": "1.45kg"}
+ },
+ "resistance_tolerances": ["140mΩ±10mΩ", "45mΩ ± 3mΩ"]
+}

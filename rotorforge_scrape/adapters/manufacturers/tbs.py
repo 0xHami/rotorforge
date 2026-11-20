@@ -63,10 +63,10 @@ name that prints a frequency as a bound; while the page prints a frequency the a
 `bands_mhz` is filed, printed or computed, because that frequency could contradict it.
 
 A weight printed as a range ('Weight: 2-3g', the Triumph Pro) is filed at its upper figure when the range is in grams, with a
-note: the engine's normaliser reads the first figure, and the light end would understate the aircraft's mass; a range in no unit
-or another unit leaves the mass out, and so does a weight printed as a bound ('3g+', '<1g', 'up to 10 g'), whose figure the
-normaliser files without the bound. A field the category's model does not have (the normaliser reads a receiver's 'Input
-Voltage Min/Max' as cells) is left out with a note, and every record notes the required fields it could not read from the page.
+note: the engine's normaliser files no figure of a range, and the light end would understate the aircraft's mass; a range in no
+unit or another unit leaves the mass out, and so does a weight printed as a bound ('3g+', '<1g', 'up to 10 g'), whose figure the
+normaliser files without the bound. A field the category's model does not have is left out with a note (a receiver's 'Input
+Voltage Min/Max' names no cell count and stays raw), and every record notes the required fields it could not read from the page.
 A record that lacks a field its category's model cannot be built without (a receiver's `band_mhz`, a frame's arms, a stack's
 nested flight controller and ESC) is held, because written as a candidate it would stop promote; so is a page whose title is not
 TBS's own or names an accessory or a set."""
@@ -625,24 +625,25 @@ def mass_bound(rec: CandidateRecord, pairs: dict[str, str], category: str) -> li
 
 
 def mass_from_range(rec: CandidateRecord, pairs: dict[str, str], category: str) -> list[str]:
-    """Notes for a weight the page prints as a range. The engine's normaliser files its first figure; the record takes the upper
-    figure when the range is in grams ('Weight: 2-3g' -> 3: a part's mass is never understated) and leaves the mass out when the range
-    names no unit or another one. Assumes the normaliser's reading: the last weight key whose value holds a number."""
-    weight = read_weight(rec, pairs, category)
-    if weight is None:
+    """Notes for a weight the page prints as a range, which the engine's normaliser files no figure of and keeps raw: the record takes
+    the upper figure when the range is in grams ('Weight: 2-3g' -> 3: a part's mass is never understated) and leaves the mass out
+    when the range names no unit or another one. Reads the last weight key whose value holds a number, when the record holds no
+    mass."""
+    weights = [(k, v) for k, v in pairs.items() if canonical_key(k, category) == "mass_g" and number(v) is not None]
+    if "mass_g" in rec.fields or not weights:
         return []
-    key, raw = weight
+    key, raw = weights[-1]
     first = re.search(r"\d", raw)
-    m = WEIGHT_RANGE.match(raw, first.start()) if first else None  # the range starts at the figure the normaliser read
+    m = WEIGHT_RANGE.match(raw, first.start()) if first else None  # the range starts at the value's first figure
     if m is None:
         return []
     if (m.group(3) or "").lower() not in ("g", "gram", "grams"):
-        rec.fields.pop("mass_g")
         return [f"mass_g left out: '{key}: {raw}' prints a range that is not in grams"]
     top = max(float(m.group(1)), float(m.group(2)))
     rec.fields["mass_g"] = top
-    note = (f"mass_g {top:g}: the upper figure of the printed range '{key}: {raw}' (the engine's normaliser reads the first; the light end "
-            "would understate the aircraft's mass)")
+    rec.unmapped.pop(key, None)
+    note = (f"mass_g {top:g}: the upper figure of the printed range '{key}: {raw}' (the engine's normaliser files no figure of a range; "
+            "the light end would understate the aircraft's mass)")
     return [note]
 
 

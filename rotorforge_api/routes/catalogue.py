@@ -29,8 +29,9 @@ def _matches(c, category: str | None, q: str | None, cells: int | None, prop_in:
         if isinstance(c, Propeller):
             if abs(c.diameter_in - prop_in) > 0.5:
                 return False
-        elif isinstance(c, Motor):
-            if c.prop_min_in is None or c.prop_max_in is None or not (c.prop_min_in - 0.5 <= prop_in <= c.prop_max_in + 0.5):
+        elif isinstance(c, Motor):  # a stated range, or a maximum stated alone: any propeller up to it
+            low = c.prop_min_in if c.prop_min_in is not None else 0.0
+            if c.prop_max_in is None or not (low - 0.5 <= prop_in <= c.prop_max_in + 0.5):
                 return False
         elif isinstance(c, Frame):
             if c.max_prop_in < prop_in:

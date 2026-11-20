@@ -42,6 +42,18 @@ def test_html_motor_page_parses_specs_and_tables():
     assert t22["points"][-1]["thrust_g"] == 2000 and t22["points"][-1]["rpm"] == 28614
 
 
+def test_a_tables_current_stands_in_for_no_variants_maximum_on_a_kv_list_page():
+    """A motor's largest tabulated current stands in for a maximum the page does not state, unless the page lists several KV variants
+    (review 3, P5's M21): its tables then name no KV, so no variant's current stands in for the part's. The synthetic page's thrust tables
+    beside iFlight's saved XING2 2207 lines ('KV: 1855KV / 2755KV' and 'Peak Current: 35.08A / 40.35A', two variants' figures that state
+    no one maximum) give no max_current_a; beside one KV the table's 36 A stands in."""
+    html = (FIX / "sample_motor_page.html").read_text()
+    listed, _, tables = parse_component_page(html, "motor", "SAMPLE", "2306", pairs={"KV": "1855KV / 2755KV", "Peak Current": "35.08A / 40.35A"})
+    assert tables and "max_current_a" not in listed
+    one, _, _ = parse_component_page(html, "motor", "SAMPLE", "2306", pairs={"KV": "1855KV", "Peak Current": "35.08A / 40.35A"})
+    assert one["max_current_a"] == 36.0
+
+
 def test_candidate_record_becomes_a_sourced_component():
     html = (FIX / "sample_motor_page.html").read_text()
     fields, unmapped, tables = parse_component_page(html, "motor", "SAMPLE", "2306 1755KV")

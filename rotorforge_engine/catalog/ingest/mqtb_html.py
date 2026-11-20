@@ -67,7 +67,7 @@ _SIZE = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)(?:\s*x\s*(\
 _PCT = re.compile(r"^(\d+(?:\.\d+)?)\s*%$")
 _CHART = re.compile(r"^summaryChart(\d+)$")
 _KV = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)\s*kv\b|\bkv\s*(\d+(?:\.\d+)?)\b", re.I)
-_CELLS = re.compile(r"^(\d{1,2})s$", re.I)
+_CELLS = re.compile(r"^(\d+)s$", re.I)  # each figure whole: no digit caps
 _NUMBER = re.compile(r"^-?\d+(?:\.\d+)?$")
 
 

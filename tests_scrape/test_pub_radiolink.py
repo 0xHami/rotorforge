@@ -313,7 +313,7 @@ def test_the_t8s_page_yields_protocol_bands_channels_mass_and_dims():
     assert set(required_fields("radio")) == set(REQUIRED_FIELDS[Category.RADIO]) <= set(rec.fields)
     assert "bands_mhz 2400 from 'Output Frequency: 2.4GHz ISM band(2400MHz~2483.5MHz)'" in rec.notes
     assert "channels 8 from 'Channels: 8 Channels, 5-8 channels can be programmed'" in rec.notes
-    assert "left out, not fields this adapter files for a radio: cells_min 1, cells_max 1" in rec.notes  # the handset's own 1S supply is no pack
+    assert not any("cells_min" in n for n in rec.notes) and "cells_min" not in rec.fields  # the handset's supply voltage names no cell count (CAT-028)
     assert rec.unmapped["Operating Voltage:"] == "3.7- 4.2V" and rec.unmapped["Transmitter Power:"] == "<100mW(20dBm)"  # no radio field for RF power
     assert {"Spread Spectrum:", "Output Frequency:", "Channels:"}.isdisjoint(rec.unmapped)
     # the page's second table is the bundled R8EF receiver's (7 g, 210 mm antenna): none of it is in the handset's record, and it
@@ -336,7 +336,8 @@ def test_the_elrs_receiver_page_yields_protocol_elrs_band_915_and_mass_and_its_c
     assert "output_protocol 'CRSF' from 'Protocol: CRSF' (the serial line an ELRS receiver speaks to the flight controller" in notes
     assert ("band_mhz 915: of the 2 bands 'Output Frequency: 915MHz FCC/ 868MHz EU' prints, the one the product's name prints ('ELRS 915MHz "
             "Receiver')") in notes
-    assert "dims left out: 'Dimensions: 20*11mm(0.79\"*0.43\")' prints 2 millimetre figures" in notes and rec.unmapped["Dimensions:"] == '20*11mm(0.79"*0.43")'
+    # 'Dimensions: 20*11mm(0.79"*0.43")' prints two sides and no box (the normaliser's dims_mm reads none): the row stays unmapped
+    assert "dims" not in rec.fields and rec.unmapped["Dimensions:"] == '20*11mm(0.79"*0.43")'
     assert rec.unmapped["Transmission Power:"] == "100mW(20dBm)" and rec.unmapped["Input Voltage:"] == "4-9V DC"  # RF power and the supply stay unmapped
     assert {"Protocol:", "Output Frequency:"}.isdisjoint(rec.unmapped) and rec.unmapped["Spread Spectrum:"] == "LoRa(CSS)"
     comp, ok = gate(rec)
@@ -356,7 +357,7 @@ def test_the_f722_page_is_read_and_held_because_its_own_specs_tab_names_another_
                           "motor_outputs": 8, "bec": F722_BEC, "has_baro": True}
     assert set(REQUIRED_FIELDS[Category.FLIGHT_CONTROLLER]) <= set(rec.fields)
     assert "imus left out: 'Gyro: ICM42688/ST LSM6DSK320X' joins models with a slash" in "\n".join(rec.notes) and rec.unmapped["Gyro"] == "ICM42688/ST LSM6DSK320X"
-    assert "dims left out: 'Dimension: 30.5*30.5mm(1.2″*1.2″)' prints 2 millimetre figures" in "\n".join(rec.notes)
+    assert rec.unmapped["Dimension"] == "30.5*30.5mm(1.2″*1.2″)"  # two sides and no box: no dims, the row unmapped
     assert {"Firmware Type", "Channel Output", "BEC"}.isdisjoint(rec.unmapped) and rec.unmapped["Barometer"] == "SPL06"
 
 
@@ -417,21 +418,25 @@ def test_a_receiver_whose_page_names_no_link_is_held_and_its_crsf_is_never_filed
     assert "protocol" not in handset.fields and is_held(handset) == "the page gives no protocol, which a radio record needs"
 
 
-def test_dims_are_kept_only_when_three_millimetre_figures_are_printed():
-    for printed, kept in (('41.5*21.5*11.5mm (1.63” *0.85” *0.45”)', True), ("41.5x21.5x11.5 mm", True), ('20*11mm(0.79"*0.43")', False),
-                          ("4.2*3.1*1.5cm", False), ("About 162.5*95.5*57mm", False)):
+def test_a_dimension_row_gives_the_one_box_it_prints_in_millimetres():
+    """Synthetic rows: a box in millimetres or centimetres, bare figures beside their inches, words before it; a row of two sides
+    ('20*11mm(0.79"*0.43")', the ELRS receiver's) gives none and stays unmapped."""
+    for printed, box in (('41.5*21.5*11.5mm (1.63” *0.85” *0.45”)', (41.5, 21.5, 11.5)), ("41.5x21.5x11.5 mm", (41.5, 21.5, 11.5)),
+                         ('20*11mm(0.79"*0.43")', None), ("4.2*3.1*1.5cm", (42.0, 31.0, 15.0)), ("About 162.5*95.5*57mm", (162.5, 95.5, 57.0)),
+                         ('45*32*15(1.77"*1.26"*0.59")', (45.0, 32.0, 15.0)), ("L*W*H =35*24*13.5mm (1.38” *0.94” *0.53”)", (35.0, 24.0, 13.5))):
         rec = parse_synthetic({"Size:": printed, "Weight:": "7g", "Spread Spectrum:": "FHSS", "Output Frequency:": "2.4GHz"}, "receiver")
-        assert ("dims" in rec.fields) is kept and (rec.unmapped.get("Size:") == printed) is (not kept), printed
+        assert rec.fields.get("dims") == (None if box is None else dict(zip(("l_mm", "w_mm", "h_mm"), box))), printed
+        assert (rec.unmapped.get("Size:") == printed) is (box is None), printed
 
 
 def test_only_the_fields_of_the_category_are_kept_and_the_rows_behind_the_rest_stay_unmapped():
-    """Synthetic: a receiver's supply voltage, which the engine's normaliser reads as cells ('4-9V DC': one cell) or takes and keeps
-    nowhere ('3-15V'), is no receiver field and stays unmapped as printed; a GPS keeps the fields of its model only."""
+    """Synthetic: a receiver's supply voltage ('4-9V DC', '3-15V'), which names no cell count (CAT-028), is no receiver field and stays
+    unmapped as printed; a GPS keeps the fields of its model only."""
     rec = parse_synthetic({"Weight:": "7g", "Input Voltage:": "4-9V DC", "Operating Voltage:": "3-15V", "Spread Spectrum:": "FHSS", "Output Frequency:": "2.4GHz"},
                           "receiver")
     assert set(rec.fields) == {"mass_g", "protocol", "band_mhz"} and not is_held(rec)
     assert (rec.unmapped["Input Voltage:"], rec.unmapped["Operating Voltage:"]) == ("4-9V DC", "3-15V")
-    assert "left out, not fields this adapter files for a receiver: cells_min 1, cells_max 1" in rec.notes
+    assert not any("cells_min" in n for n in rec.notes)  # nothing read from the voltages, so nothing to leave out
     gps = parse_synthetic({"Weight:": "23g", "Input Voltage:": "5V", "Processor:": "a chip"}, "gps", "SE100(M10N)")
     assert gps.fields == {"mass_g": 23.0} and not is_held(gps) and {"Input Voltage:", "Processor:"} <= set(gps.unmapped)
 

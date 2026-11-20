@@ -269,3 +269,13 @@ def test_pages_render_without_a_catalogue_status_line(client):
     for path in ("/", "/build", "/catalogue", "/designs", "/admin/policy"):
         r = client.get(path)
         assert r.status_code == 200 and "catalogue-banner" not in r.text and "SYNTHETIC FIXTURE" not in r.text
+
+
+def test_a_motor_that_states_only_its_largest_propeller_matches_a_size_up_to_it():
+    """E1 of review 4 in the catalogue filter: a motor whose page states its largest propeller alone (constructed: the synthetic
+    RF-MOT-S2306 with no prop_min_in and prop_max_in 8) matches a propeller size up to it, never above."""
+    from rotorforge_api.routes.catalogue import _matches
+
+    motor = synthetic_catalogue().get("RF-MOT-S2306").model_copy(update={"prop_min_in": None, "prop_max_in": 8.0})
+    assert _matches(motor, "motor", None, None, 5.0) and _matches(motor, "motor", None, None, 7.0)
+    assert not _matches(motor, "motor", None, None, 9.0)

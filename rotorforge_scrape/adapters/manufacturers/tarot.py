@@ -273,8 +273,8 @@ class TarotAdapter(SourceAdapter):
 
     @staticmethod
     def _schema_fields_only(rec: CandidateRecord, pairs: dict[str, str], category: str) -> None:
-        """A field the category's schema has no place for ('Maximum power consumption' read as max_power_w on a frame, an operating
-        voltage read as a cell count on a release) leaves the record; its printed pair goes back to the unmapped ones."""
+        """A field the category's schema has no place for ('Maximum power consumption' read as max_power_w on a frame) leaves the
+        record; its printed pair goes back to the unmapped ones."""
         model = CATEGORY_MODEL[Category(category)].model_fields
         stray = [f for f in rec.fields if f not in model]
         for f in stray:

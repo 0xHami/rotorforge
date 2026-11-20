@@ -1,9 +1,14 @@
 """iFlight (SCR-014): the official store shop.iflight.com runs OpenCart, so discovery is its flat sitemap (1019 URLs on 2026-10-10;
 product pages are /<slug>-Pro<id>, a few are index.php?route=product/product&product_id=<id>; every URL is repeated under a
 /runcam-manu12/ manufacturer path, which is filtered out). Product pages carry a JSON-LD ProductGroup/Product (sku, brand, price,
-rating) and a 'Specifications' block of 'Key: value' <p> lines the engine's HTML parser reads (KV, weight, peak current, mounting
-holes, shaft). One page covers every KV variant ('KV: 1855KV / 2755KV') and the parser keeps the first value: a variant question for
-the lead. Product and chart images live on cdn.iflight.com behind OSS-processed URLs (…png?x-oss-process=image/format,webp), which
+rating) and a 'Specifications' block of 'Key: value' <p> lines the engine's HTML parser reads (KV, weight, interphase resistance,
+input volts, peak current, max watt, mounting holes, shaft). One page covers every KV variant ('KV: 1855KV / 2755KV' with
+'Interphase Resistance: 50mΩ / 41.5mΩ', 'Input Volts: 24V / 16V' per KV): `parse_many` gives one candidate per KV
+(`ingest_capture_variants`, MPN 'XING2 2207 1855KV'), and `parse_specs`, the one-record view, keeps the per-KV values raw.
+'Input Volts' gives the cells where it states a count ('6S', '7-34V(2-8S)', and one count per KV, '12S / 8S' on the XING-E
+5215); a voltage there ('24V / 16V' on the XING2 2207) names no count and stays raw, so those variants carry no cells and
+promote holds them.
+Product and chart images live on cdn.iflight.com behind OSS-processed URLs (…png?x-oss-process=image/format,webp), which
 `discovery.linked_files` does not recognise as images (SCR-018 note); images go through the gated Anthropic API transcription anyway (GAT-008). Terms silent
 (no terms page; the privacy policy and the disclaimer say nothing about automation or copying), robots allowed with Crawl-delay 10
 (register rows 2026-10-10)."""
@@ -11,6 +16,8 @@ from __future__ import annotations
 
 import re
 
+from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
+from rotorforge_engine.catalog.ingest.fetch import ingest_capture_variants
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
@@ -79,6 +86,10 @@ class IFlightAdapter(SourceAdapter):
                         return re.sub(r"\s+", " ", m.group(1)).upper()
         return sku or None
 
+    def parse_many(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None) -> list[CandidateRecord]:
+        """One candidate per KV variant when the page lists several, else the one record `parse_specs` gives. `jobs.refresh_specs` calls this."""
+        return ingest_capture_variants(cap, content, category, self.brand or self.publisher, mpn, self.publisher, self.publisher_class, self.licence, name)
+
 
 IFLIGHT = register(IFlightAdapter(
     name="iflight", hosts=("shop.iflight.com",), publisher="iFlight", kind="manufacturer", publisher_class=PublisherClass.MANUFACTURER, platform="custom",
@@ -86,7 +97,8 @@ IFLIGHT = register(IFlightAdapter(
     product_url_patterns=(r"shop\.iflight\.com/[^/?#\s]+-[Pp]ro-?\d+\s*$", r"shop\.iflight\.com/index\.php\?route=product/product&(?:amp;)?product_id=\d+$"),
     brand="iFlight", status="built", extra={"platform_detail": "opencart"},
     note="terms silent (no terms page; privacy and disclaimer silent), robots allowed with Crawl-delay 10 (register 2026-10-10); parser reads the 'Key: value' "
-         "specification lines (kv, mass_g, max_current_a, mount, shaft), keeps the first of the per-KV values and leaves 'Interphase Resistance', 'Input Volts' and "
-         "'Max Watt' unmapped (synonyms to add); images on cdn.iflight.com use OSS-processed URLs that linked_files does not see (GAT-008 route anyway)"))
+         "specification lines (kv, mass_g, rm_ohm from 'Interphase Resistance', cells from an 'Input Volts' count, max_current_a, max_power_w from 'Max Watt', "
+         "mount, shaft); an 'Input Volts' voltage ('24V') names no count and stays raw; a page listing several KV gives one "
+         "candidate per KV (parse_many); images on cdn.iflight.com use OSS-processed URLs that linked_files does not see (GAT-008 route anyway)"))
 
 ADAPTERS = (IFLIGHT,)

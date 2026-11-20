@@ -108,10 +108,9 @@ TRUSTED_DEFAULT = frozenset({"mass_g", "dims"})
 _PRODUCES = {"cells": ("cells_min", "cells_max"), "stator": ("stator_dia_mm", "stator_len_mm"), "prop_range": ("prop_min_in", "prop_max_in"),
              "prop_max_only": ("prop_min_in", "prop_max_in"), "mount_patterns": ("mount_patterns", "mount_screw")}
 # a cell range is read from a line the normaliser keys as one, or from Matek's own key for the pack a flight controller takes
-# ('Vbat Input: 6~36V (2~8S LiPo)'), which the engine's normaliser does not map: on another publisher's page a 'Vbat Input' line
-# that prints volts only would go through its volts-to-cells estimate
+# ('Vbat Input: 6~36V (2~8S LiPo)'), which the engine's normaliser does not map; a line that prints volts only names no cell count
 CELL_KEYS = frozenset({"vbat input"})
-_CELL_COUNT = re.compile(r"\b\d{1,2}\s*S\b", re.I)
+_CELL_COUNT = re.compile(r"(?<![\d.])\d+\s*S\b", re.I)  # each figure whole: no digit caps
 _KEY_END = re.compile(r":(?!//)")  # the colon that ends a key: a URL's 'https://' ends none
 _SPLIT_LINK = re.compile(r"^(.*?)\s*\b(https?)$", re.I)  # a key the engine's parser cut at a URL's colon: 'ArduPlane https'
 
@@ -135,9 +134,9 @@ _CONT_AMPS = re.compile(r"\bcontinuous\s+" + _NUM + r"\s*(?:A|amps?)\b", re.I)
 _CONSTELLATION = re.compile(r"\b(GPS|GLONASS|Galileo|BeiDou|QZSS|NavIC|SBAS)\b")
 _COMPASS_LINE = re.compile(r"^(?:magnetic\s+)?(?:compass|magnetometer)\s+([A-Za-z0-9][A-Za-z0-9/-]*\d[A-Za-z0-9/-]*)", re.I)
 _GNSS_INTERFACE = re.compile(r"^(UART|DroneCAN|CAN|I2C)\b.*\binterface\s+for\s+(?:the\s+)?GNSS\b", re.I)
-_UART_LINE = re.compile(r"^(\d{1,2})\s*x\s*us?arts?\b", re.I)
-_PWM_LINE = re.compile(r"^(\d{1,2})\s*x\s*PWM\s+outputs?\s*\.?$", re.I)
-_CAN_LINE = re.compile(r"^(\d{1,2})\s*x\s*CAN\b(?!-)", re.I)
+_UART_LINE = re.compile(r"^(\d+)\s*x\s*us?arts?\b", re.I)
+_PWM_LINE = re.compile(r"^(\d+)\s*x\s*PWM\s+outputs?\s*\.?$", re.I)
+_CAN_LINE = re.compile(r"^(\d+)\s*x\s*CAN\b(?!-)", re.I)
 _BEC_LINE = re.compile(r"^" + _NUM + r"\s*V\s+" + _NUM + r"\s*A\s+cont\b", re.I)
 _NEGATIVE = re.compile(r"^\s*(?:no|none|n/?a|-)\b", re.I)
 PRESENCE_KEYS = {"baro": "has_baro", "barometer": "has_baro", "osd": "has_osd", "blackbox": "has_blackbox"}

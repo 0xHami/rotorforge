@@ -6,7 +6,8 @@ from the page's own menu card, and nothing from the other cards, the JSON-LD or 
 card's range; TF02-Pro's is withheld (its page states the figure at 90 % reflectivity) and so is TF03's (its page names the variants
 TF03-100 and TF03-180, which one printed Range does not describe each of). Eight GETs on 2026-11-09 (UTC), plain requests with the
 Rotorforge user agent at least eighteen seconds apart, each body saved verbatim under catalog_data/raw/en.benewake.com
-(tests_scrape/fixtures/README.md lists the excerpts). The inputs edited inside a test are labelled synthetic. No test opens the
+(tests_scrape/fixtures/README.md lists the excerpts). TF02-Pro-W's page, saved by the acquisition run the same day, prints its weight
+as a span ('90 ~ 92 g'), which the adapter files at its upper end. The inputs edited inside a test are labelled synthetic. No test opens the
 network (the conftest blocks sockets) or starts a browser."""
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ import pytest
 
 from rotorforge_engine.catalog.ingest.base import RawCapture, read_candidates
 from rotorforge_engine.catalog.ingest.fetch import is_held
+from rotorforge_engine.catalog.ingest.normalise import normalise_record
 from rotorforge_engine.catalog.validate import validate_all
 from rotorforge_engine.schema.components import REQUIRED_FIELDS, Category, Sensor, parse_component
 from rotorforge_engine.schema.provenance import AccessRoute, CostClass, Derivation, Licence, PublisherClass, RobotsState, Terms
@@ -49,6 +51,8 @@ FX = "en.benewake.com"
 SITE = "https://en.benewake.com"
 INDEX = f"{SITE}/IndustrialProduct/index.html"
 LUNA, MINIS, TF02PRO, TF03 = (f"{SITE}/{p}/index.html" for p in ("TFLuna", "TFminiS", "TF02Pro", "TF03"))
+TF02PROW = f"{SITE}/TF02ProW/index.html"
+SPAN_PAGE = "TF02ProW_index_excerpt.html"  # the acquisition run's capture of TF02-Pro-W, whose card prints its weight as a span
 PAGES = {LUNA: "TFLuna_index_excerpt.html", MINIS: "TFminiS_index_excerpt.html", TF02PRO: "TF02Pro_index_excerpt.html", TF03: "TF03_index_excerpt.html"}
 LISTING = "IndustrialProduct_index_excerpt.html"
 PRIVACY = "Privacyclause_index_excerpt.html"
@@ -66,7 +70,7 @@ NAMED: dict[str, tuple[str | None, str]] = {
     f"{SITE}/TFS20L/index.html": ("sensor", "TFS20-L"),
     TF02PRO: ("sensor", "TF02-Pro"),
     f"{SITE}/TF02i/index.html": ("sensor", "TF02-i"),
-    f"{SITE}/TF02ProW/index.html": ("sensor", "TF02-Pro-W"),
+    TF02PROW: ("sensor", "TF02-Pro-W"),
     f"{SITE}/TFA170L/index.html": ("sensor", "TFA170-L"),
     TF03: ("sensor", "TF03"),
     f"{SITE}/TFA300/index.html": ("sensor", "TFA300 Series"),
@@ -419,6 +423,21 @@ def test_card_readings_on_every_printed_value_of_the_saved_menu():
     assert weight_of("> 5 g") == (None, "a lower bound") and weight_of("≥ 5 g") == (None, "a lower bound") and power_of("> 1 W") is None
 
 
+def test_a_weight_the_card_prints_as_a_span_is_filed_at_its_upper_end_and_leaves_no_raw_row():
+    """TF02-Pro-W's card prints 'Weight: 90 ~ 92 g', a span. The engine's normaliser files no figure of a range of weights and keeps the
+    row raw; the adapter reads the card's span at its upper end (`weight_of`: the light end would understate the part), says so in the
+    notes, and takes the row out of the unmapped rows, so the record never carries its filed mass beside a raw row that states none. The
+    other rows read as on every card. The excerpt is the acquisition run's capture of the page (tests_scrape/fixtures/README.md)."""
+    card = own_card(fixture_text(FX, SPAN_PAGE), TF02PROW)
+    assert not isinstance(card, str) and dict(card.rows)["Weight"] == "90 ~ 92 g"
+    assert normalise_record({"Weight": "90 ~ 92 g"}, "sensor") == ({}, {"Weight": "90 ~ 92 g"})
+    rec = parse(TF02PROW, fixture_text(FX, SPAN_PAGE))
+    assert rec.fields == {"dims": {"l_mm": 85.0, "w_mm": 59.0, "h_mm": 43.0}, "kind": "rangefinder", "range_m": 25.0, "interface": "UART, RS-485, I/O, I²C",
+                          "power_w": 2.0, "mass_g": 92.0} and is_held(rec) is None
+    assert set(rec.unmapped) == {"Protection Level", "Frame Rate"}
+    assert rec.notes[-1] == "mass_g 92 from 'Weight: 90 ~ 92 g' (the upper end of the printed span)"
+
+
 def test_what_a_card_does_not_print_stays_absent():
     """Synthetic: the saved TF-Luna page with one row of its own card edited. A power or range the rules do not read leaves the field
     absent and says why; a weight that is a lower bound leaves no mass (the record is no longer sourced); kilograms are filed in
@@ -532,6 +551,7 @@ CAPTURE_OF = {  # fixture -> (capture file, URL, time of the read), as CaptureSt
     PAGES[MINIS]: ("8e2264d4c0c993466b4d86b8cd5ffe2b083f2548920ee31a0fd60d9d00952c4d.html", MINIS, "2026-11-09T02:16:26+00:00"),
     PAGES[TF02PRO]: ("fdf2cd202b0bbe7785d3e819528023d6e477b4f9d0130b8a56b9e7a450fa7f64.html", TF02PRO, "2026-11-09T02:16:46+00:00"),
     PAGES[TF03]: ("8ac5f9f946218604ce381ca9602004e8a4556567e66fba9140e04278c1831bec.html", TF03, "2026-11-09T02:17:04+00:00"),
+    SPAN_PAGE: ("9f66c12306caa83e6363ea81c221aa420d989e98487cd1bb7430eb4506b8288c.html", TF02PROW, "2026-11-09T04:42:54+00:00"),
 }
 HOME = ("34f8452d27302db1eb43b621c30f4c36045694c752186bd6b6443cc0d95e11f5.html", f"{SITE}/", "2026-11-09T02:10:19+00:00")
 
@@ -553,8 +573,8 @@ on_the_captures = pytest.mark.skipif(CAPTURES is None, reason="the captures of 2
 def test_the_fixtures_are_verbatim_excerpts_of_their_captures():
     """Each capture is the file CaptureStore filed (its sha256 is its name, its index row gives the URL, status and time); robots.txt
     is the capture whole; every other fixture is passages of its capture in page order, byte for byte from its first byte to its last
-    (no newline added); the four records (the ranges withheld for a condition or for variants included) parse the same on the
-    whole capture as on the excerpt; the whole privacy policy says nothing on automated access; the home page's footer, where the
+    (no newline added); the five records (the ranges withheld for a condition or for variants, and TF02-Pro-W's span weight, included)
+    parse the same on the whole capture as on the excerpt; the whole privacy policy says nothing on automated access; the home page's footer, where the
     terms link was found, is the privacy page's; and the reads were at least 18 seconds apart."""
     assert CAPTURES is not None
     index = {r["sha256"]: r for r in reversed(list(map(json.loads, (CAPTURES / "index.jsonl").read_text().splitlines())))}  # the first read of each body: an unchanged re-read adds a later row
@@ -564,13 +584,13 @@ def test_the_fixtures_are_verbatim_excerpts_of_their_captures():
         assert hashlib.sha256(body).hexdigest() == sha and (index[sha]["url"], index[sha]["status"], index[sha]["fetched_at"]) == (url, 200, at), fixture
         if fixture == "robots.txt":
             assert fixture_bytes(FX, fixture) == body
-        elif fixture in (PRIVACY, LISTING, *PAGES.values()):
+        elif fixture in (PRIVACY, LISTING, SPAN_PAGE, *PAGES.values()):
             pieces = fixture_bytes(FX, fixture).split(OMITTED.encode())  # byte for byte, to the capture's last byte
             assert all(body.count(p) == 1 for p in pieces) and [body.index(p) for p in pieces] == sorted(body.index(p) for p in pieces), fixture
             assert body.startswith(pieces[0]) and body.endswith(pieces[-1]), fixture
-    for url, fixture in PAGES.items():
+    for url, fixture in (*PAGES.items(), (TF02PROW, SPAN_PAGE)):
         whole = (CAPTURES / CAPTURE_OF[fixture][0]).read_text(encoding="utf-8")
-        a, b = parse(url, whole), parse(url)
+        a, b = parse(url, whole), parse(url, fixture_text(FX, fixture))
         assert (a.fields, a.unmapped, a.notes) == (b.fields, b.unmapped, b.notes), url
         assert len(menu_cards(whole, url)) == 24
     privacy = (CAPTURES / CAPTURE_OF[PRIVACY][0]).read_text(encoding="utf-8")

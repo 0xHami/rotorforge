@@ -764,8 +764,8 @@ def test_receiver_page_gives_mass_and_prints_protocol_and_band_under_names_no_fi
     assert rec.fields == {"mass_g": 1.0}  # 'Weight: 1gram exclude antenna'
     assert rec.unmapped["RF Frequency"] == "2.4GHz (2400~2480MHz)" and rec.unmapped["Receiver protocol"] == "CRSF" and rec.unmapped["Item"].endswith("ExpressLRS RX")
     assert "protocol" not in rec.fields and "band_mhz" not in rec.fields, "the engine now reads a receiver's protocol or band: update the Happymodel note and this test"
-    # 'Input voltage: 3.5v~8.4v' reads as a cell range, which a receiver does not carry: left out, and said so
-    assert "cells_min" not in rec.fields and any("cells_max, cells_min" in n and "which a receiver does not carry" in n for n in rec.notes)
+    # 'Input voltage: 3.5v~8.4v' names no cell count (no part reads one from volts, CAT-028): it stays unmapped as printed
+    assert "cells_min" not in rec.fields and rec.unmapped["Input voltage"].startswith("3.5v~8.4v")
     assert is_held(rec) is None
     d = rec.to_component_dict()
     assert d["id"].startswith("RF-RX-") and d["datasheet_url"] == EP1_DUAL and d["provenance"]["mass_g"] == {"source_id": rec.source.id, "derivation": "parsed_html", "retrieved_at": "2026-11-07"}

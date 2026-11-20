@@ -25,8 +25,10 @@ from ..schema import (
     Camera,
     ControlSystem,
     FibreKit,
+    Motor,
     Proof,
     ProofState,
+    Propeller,
     Receiver,
     Regulator,
     Release,
@@ -46,6 +48,25 @@ def _p(interface: str, req: str, chosen: str, state: ProofState, result: str, ma
 def _unverified(interface: str, req: str | None, chosen: str | None) -> Proof:
     return _p(interface, req or "not in catalogue", chosen or "not in catalogue", ProofState.UNVERIFIED,
               "Cannot verify", "a figure is missing from the catalogue; check by hand before ordering")
+
+
+def prop_size_proofs(motor: Motor, prop: Propeller) -> list[Proof]:
+    """The propeller's diameter against the motor's: inside the range the manufacturer states; up to a maximum stated alone (KDE's
+    'Up to 8"'), with the smallest size the motor takes unverified and never failed; else a thrust table at this size; else
+    unverified."""
+    d = prop.diameter_in
+    if motor.prop_min_in is not None and motor.prop_max_in is not None:
+        ok = motor.prop_min_in - 1e-9 <= d <= motor.prop_max_in + 1e-9
+        return [_p("Propeller size to motor", f"{d:g} in", f"motor rated {motor.prop_min_in:g}-{motor.prop_max_in:g} in",
+                   ProofState.OK if ok else ProofState.FAIL, "Inside the manufacturer's range" if ok else "Outside the manufacturer's range")]
+    if motor.prop_max_in is not None:
+        ok = d <= motor.prop_max_in + 1e-9
+        return [_p("Propeller size to motor", f"{d:g} in", f"motor rated up to {motor.prop_max_in:g} in",
+                   ProofState.OK if ok else ProofState.FAIL, "Inside the manufacturer's maximum" if ok else "Above the manufacturer's maximum"),
+                _unverified("Propeller size to motor, smallest", f"{d:g} in", None)]
+    if any(abs(t.prop_diameter_in - d) < 0.15 for t in motor.thrust_tables):
+        return [_p("Propeller size to motor", f"{d:g} in", "manufacturer thrust table exists at this size", ProofState.OK, "Published combination")]
+    return [_unverified("Propeller size to motor", f"{d:g} in", None)]
 
 
 def _systems_shown(g) -> set[str]:
@@ -93,15 +114,7 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
         out.append(_unverified("Propeller to motor", prop.mount and prop.mount.value, motor.prop_mount and motor.prop_mount.value))
 
     # 3 propeller diameter within the motor's recommended range
-    if motor.prop_min_in is not None and motor.prop_max_in is not None:
-        ok = motor.prop_min_in - 1e-9 <= prop.diameter_in <= motor.prop_max_in + 1e-9
-        out.append(_p("Propeller size to motor", f"{prop.diameter_in:g} in", f"motor rated {motor.prop_min_in:g}-{motor.prop_max_in:g} in",
-                      ProofState.OK if ok else ProofState.FAIL, "Inside the manufacturer's range" if ok else "Outside the manufacturer's range"))
-    elif any(abs(t.prop_diameter_in - prop.diameter_in) < 0.15 for t in motor.thrust_tables):
-        out.append(_p("Propeller size to motor", f"{prop.diameter_in:g} in", "manufacturer thrust table exists at this size",
-                      ProofState.OK, "Published combination"))
-    else:
-        out.append(_unverified("Propeller size to motor", f"{prop.diameter_in:g} in", None))
+    out += prop_size_proofs(motor, prop)
 
     # 4 propeller to frame and tip clearance
     if sel.frame is not None:

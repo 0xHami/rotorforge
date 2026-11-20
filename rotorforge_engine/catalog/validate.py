@@ -131,9 +131,36 @@ def validate_frame(f: Frame, rep: ValidationReport) -> None:
             rep.add(f.id, "warn", "mass_band", f"frame mass {f.mass_g} g vs typical ~{ref:.0f} g for this wheelbase")
 
 
+def _calculator_masses_cleared(recs: list[dict], fld: str) -> set[int]:
+    """The calculator records among `recs` whose mass is no conflict (DECISIONS.md section 6: a calculator mass equal to any weight
+    the page states is no conflict): the indexes of the records read from a calculator (`calc_match.is_calculator_record`) whose mass
+    equals, at printed precision both ways, a weight another record's note says its page states (`page_weights`: with or without the
+    part's cables, never a packed gross weight): the calculator's figure as it shows it (`plain_figure`), the page's in the unit and to
+    the digit it printed (`weight_span`: '1.35 kg' stands for 1345 to 1355 g)."""
+    from fractions import Fraction
+
+    from .ingest.calc_match import is_calculator_record  # lazy: the ingest package imports this module
+    from .ingest.normalise import page_weights, plain_figure, printed_span, weight_span
+
+    stated: list[tuple[Fraction, Fraction]] = []
+    for r in recs:
+        note = ((r.get("provenance") or {}).get(fld) or {}).get("note")
+        if not is_calculator_record(r) and isinstance(note, str):
+            stated += [weight_span(figure, unit) for figure, unit in page_weights(note)]  # each in the unit and precision the page printed
+    cleared = set()
+    for i, r in enumerate(recs):
+        if is_calculator_record(r) and isinstance(r.get(fld), (int, float)):
+            lo, hi = printed_span(plain_figure(r[fld]))  # the calculator's figure as it shows it
+            if any(lo < b and a < hi for a, b in stated):
+                cleared.add(i)
+    return cleared
+
+
 def cross_source_conflicts(records: list[dict], tolerance: float = 0.08) -> list[Finding]:
     """Same brand+mpn from different sources: flag numeric fields that disagree beyond tolerance, field by field in name order, so
-    the promote and nightly reports read the same on every run."""
+    the promote and nightly reports read the same on every run. A calculator's mass equal, at printed precision, to a weight the
+    other record's page states (its mass's note lists them) is no conflict (DECISIONS.md section 6: eCalc's 29 g beside KDE's 42 g with
+    the wires is the page's 29 g without them); every other comparison is as stated."""
     by_key: dict[tuple, list[dict]] = {}
     for r in records:
         by_key.setdefault((r["brand"].lower(), r["mpn"].lower()), []).append(r)
@@ -145,7 +172,8 @@ def cross_source_conflicts(records: list[dict], tolerance: float = 0.08) -> list
         for r in recs:
             fields |= {k for k, v in r.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
         for fld in sorted(fields):
-            vals = [(r[fld], r.get("datasheet_url")) for r in recs if isinstance(r.get(fld), (int, float))]
+            cleared = _calculator_masses_cleared(recs, fld) if fld in ("mass_g", "mass_g_each") else set()
+            vals = [(r[fld], r.get("datasheet_url")) for i, r in enumerate(recs) if isinstance(r.get(fld), (int, float)) and i not in cleared]
             if len(vals) < 2:
                 continue
             lo, hi = min(v for v, _ in vals), max(v for v, _ in vals)

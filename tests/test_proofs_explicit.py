@@ -60,3 +60,43 @@ def test_frame_rating_and_pack_fraction_are_checked(engine):
     r = engine.reevaluate(b, {"battery": "RF-BAT-S6S16000"})  # a 1.9 kg pack on a 5-inch frame
     assert isinstance(r, Refusal)
     assert any(k in r.reason for k in ("pack_fraction", "frame_rating", "thrust_to_weight"))
+
+
+def _saved_kde2306():
+    """The KDE2306XF-2050 motor from its saved page through the KDE adapter: 'Propeller Size: Up to 8" (5" Maximum on 6S)' states the
+    largest propeller alone (prop_max_in 8, no prop_min_in), and the page prints no thrust table."""
+    import hashlib
+    from datetime import date
+
+    from rotorforge_engine.catalog.ingest.base import RawCapture
+    from rotorforge_engine.schema import parse_component
+    from rotorforge_scrape.adapters.manufacturers.kde import KDE
+
+    path = Path(__file__).parents[1] / "tests_scrape" / "fixtures" / "kdedirect.com" / "product_kde2306xf-2050_excerpt.html"
+    body = path.read_bytes()
+    cap = RawCapture(url="https://www.kdedirect.com/products/kde2306xf-2050", fetched_at=date(2026, 11, 7), content_type="text/html",
+                     sha256=hashlib.sha256(body).hexdigest(), path=str(path))
+    return parse_component(KDE.parse_specs(cap, body, "motor", "KDE2306XF-2050", None).to_component_dict())
+
+
+def test_a_motor_that_states_only_its_largest_propeller_turns_any_propeller_up_to_it():
+    """E1 of review 4: a motor whose page states its largest propeller alone (the saved KDE2306XF-2050 page, prop_max_in 8 and no
+    prop_min_in, 28 promotable KDE motors alike) pairs with every propeller up to that size and never a larger one; the size proof
+    reads OK on the maximum and UNVERIFIED on the absent smallest size, never FAIL there. The propellers are the synthetic
+    catalogue's 7 in propeller at 5, 7 and 9 in (constructed)."""
+    from rotorforge_engine.compat.rules import prop_size_proofs
+    from rotorforge_engine.optimise.search import _props_for_motor
+
+    kde = _saved_kde2306()
+    assert (kde.prop_min_in, kde.prop_max_in, kde.thrust_tables) == (None, 8.0, [])
+    cat = synthetic_catalogue()
+    base = next(p for p in cat.of(Category.PROPELLER) if p.diameter_in == 7.0)
+    props = {d: base.model_copy(update={"id": f"RF-PRP-LONEMAX{d}", "mpn": f"LONEMAX{d}", "diameter_in": float(d)}) for d in (5, 7, 9)}
+    for p in props.values():
+        cat.add_component(p)
+    paired = {p.id for p in _props_for_motor(cat, kde)}
+    assert {props[5].id, props[7].id} <= paired and props[9].id not in paired
+    assert all(p.diameter_in <= 8.0 for p in _props_for_motor(cat, kde))
+    for d, first in ((5, ProofState.OK), (7, ProofState.OK), (9, ProofState.FAIL)):
+        got = [(x.interface, x.state) for x in prop_size_proofs(kde, props[d])]
+        assert got == [("Propeller size to motor", first), ("Propeller size to motor, smallest", ProofState.UNVERIFIED)], d

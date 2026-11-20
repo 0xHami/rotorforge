@@ -21,12 +21,12 @@ Unit' and three optional accessories. `parse_specs` reads the groups of the part
 Optional (another product, sold in a combo), on a radio's page never a group titled 'Air Unit ...', on a vtx's page never a group
 titled 'Ground ...'. A value that lists configurations under sub-labels (lines ending in ':', such as 'HM30 Air Unit:' / '74 g' /
 'HM30 Air Unit + 4S to 18S Power Module:' / '109 g') is read under the one sub-label that names neither a combination ('+') nor an
-option; with none or several such sub-labels the row is not read. The engine's `number()` would take the 30 of 'HM30' from the
-joined text.
+option; with none or several such sub-labels the row is not read. Read whole, the joined text gives the engine no mass: its first
+figure is the 30 of 'HM30', in no mass unit.
 
 Each row goes through the engine's normaliser; the adapter files `mass_g` and `dims` from it, the two fields the saved pages show it
 reading correctly, and keeps every other row unmapped: the normaliser would file a handset's 'Battery Capacity' as a battery's
-capacity and estimate 3 cells from a camera's 'Operating Voltage: 12V'. The same field read from two rows with different values is not
+capacity (a camera's 'Operating Voltage: 12V' names no cell count and stays unmapped). The same field read from two rows with different values is not
 filed. A camera's system and interface come from its video output row ('Video Output Port', 'Video Output Interface') when the row
 names one output and that output is Ethernet: system 'ethernet' (the schema's word for an Ethernet camera) and interface 'Ethernet',
 filed as parsed_html with the printed row in the notes. A row naming several outputs gives neither, because the schema's system holds

@@ -34,9 +34,10 @@ or ExpressLRS) takes protocol ELRS, and its 'Protocol' row (CRSF, the serial lin
 any other receiver takes the 'Spread Spectrum' line as protocol and 'Signals' as output_protocol. band_mhz is the one band 'Output
 Frequency' prints, or the one band among several that the product's name prints ('ELRS 915MHz Receiver' against '915MHz FCC/ 868MHz
 EU'); otherwise it is left out and the record is held. On a flight controller: firmware_support from 'Firmware Type', motor_outputs
-from 'Channel Output: M1 - M8', bec from 'BEC: 3.3V/300mA; ...'. Guards: dims are left out unless the row prints three millimetre
-figures ('20*11mm(0.79"*0.43")' would give an inch figure as the third side). imus are left out when the gyro row joins two models with
-a slash, which can name alternatives. Only the category's own fields are kept: a handset's 'Operating Voltage: 3.7- 4.2V' is no pack.
+from 'Channel Output: M1 - M8', bec from 'BEC: 3.3V/300mA; ...'. A dimension row gives the one box it prints in millimetres, bare
+figures beside their inches ('45*32*15(1.77"*1.26"*0.59")') included, and a row of two sides ('20*11mm(0.79"*0.43")') gives none
+and stays unmapped (the normaliser's `dims_mm`). Guards: imus are left out when the gyro row joins two models with a slash, which
+can name alternatives. Only the category's own fields are kept: a handset's 'Operating Voltage: 3.7- 4.2V' is no pack.
 RF output power is printed ('Transmitter Power: <100mW(20dBm)') but neither the radio nor the receiver schema has a field for it, so it
 stays in the record's unmapped fields. A page that lacks a field its category requires is held with the reason."""
 from __future__ import annotations
@@ -86,8 +87,6 @@ PARSER_KEY = {"cells_min": "cells", "cells_max": "cells", "stator_dia_mm": "stat
               "prop_max_in": "prop_range", "mount_screw": "mount_patterns"}
 RADIOLINK_LINK = re.compile(r"\b(?:FHSS|DSSS)\b")
 ELRS_WORD = re.compile(r"\b(?:ELRS|ExpressLRS)\b", re.I)
-# the figures a dimension row prints before its millimetre unit: '162.5*95.5*57mm(6.4 "*3.76"*2.24")' -> 162.5, 95.5, 57
-MILLIMETRE_FIGURES = re.compile(r"\s*((?:\d+(?:\.\d+)?\s*[x×*]\s*)*\d+(?:\.\d+)?)\s*mm\b", re.I)
 
 NO_SPECS_TAB = ("the page has no Specs tab, so it is no product's specification page (the site answers a path it does not have with "
                 "its catch-all page)")
@@ -322,7 +321,6 @@ class RadioLinkAdapter(SourceAdapter):
         pairs: dict[str, str] = {}
         for k, v in rows:
             pairs.setdefault(k, v)  # the first row of a label wins, as in the engine's parser
-        self._dims_guard(rec, pairs, category)
         reader = {"radio": self._radio, "receiver": self._receiver, "flight_controller": self._flight_controller}.get(category)
         if reader is not None:
             reader(rec, pairs, name)
@@ -364,21 +362,6 @@ class RadioLinkAdapter(SourceAdapter):
             if canonical_key(k, category) in keys:
                 rec.unmapped.setdefault(k, v)
         rec.notes.append(note)
-
-    def _dims_guard(self, rec: CandidateRecord, pairs: dict[str, str], category: str) -> None:
-        """Leave out dims unless the row they came from prints three figures before its millimetre unit, the three the parser read."""
-        if "dims" not in rec.fields:
-            return
-        keys = [k for k in pairs if canonical_key(k, category) == "dims"]
-        if not keys:
-            return
-        printed = pairs[keys[-1]]  # the parser keeps the last dimension row
-        mm = MILLIMETRE_FIGURES.match(printed)
-        figures = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", mm.group(1))] if mm else []
-        d = rec.fields["dims"]
-        if figures != [d.get("l_mm"), d.get("w_mm"), d.get("h_mm")]:
-            self._drop(rec, pairs, category, ["dims"], f"dims left out: {_said(keys[-1], printed)} prints {len(figures)} millimetre figures, "
-                       "so the parser's third side would not be one")
 
     def _protocol_from_spread_spectrum(self, rec: CandidateRecord, pairs: dict[str, str]) -> None:
         row = self._row(pairs, "spread spectrum")
@@ -460,8 +443,8 @@ class RadioLinkAdapter(SourceAdapter):
 
     @staticmethod
     def _keep_unread_rows(rec: CandidateRecord, pairs: dict[str, str], category: str) -> None:
-        """Keep unmapped, as printed, every row whose label the engine's parser knows but from which no field was filed (the
-        normaliser takes 'Operating Voltage: 3-15V' as a cell count it cannot read and keeps it nowhere)."""
+        """Keep unmapped, as printed, every row whose label the engine's parser knows but from which no field was filed ('Operating
+        Voltage: 3-15V' names no cell count)."""
         filed = {PARSER_KEY.get(f, f) for f in rec.fields}
         for k, v in pairs.items():
             key = canonical_key(k, category)

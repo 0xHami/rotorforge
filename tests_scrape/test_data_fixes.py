@@ -70,7 +70,9 @@ def _motor(rec) -> Motor:
 def test_thousands_separators_read_whole_on_the_saved_kde500xf_page():
     rec = _kde("kde500xf-1350-g3", "KDE500XF-1350-G3", date(2026, 11, 7))
     assert rec.fields["kv"] == 1350 and rec.fields["max_power_w"] == 2485  # "1,350 RPM/V" and "2,485 W (180 s)", once 1.35 and 2.485
-    assert rec.fields["max_current_a"] == 112 and rec.fields["rm_ohm"] == 0.006 and rec.fields["mass_g"] == 300
+    # 'Motor Weight: 300 g (325 g with Wire Leads)': the motor as delivered, with its leads (DECISIONS.md section 6), the 300 g named in the note
+    assert rec.fields["max_current_a"] == 112 and rec.fields["rm_ohm"] == 0.006 and rec.fields["mass_g"] == 325
+    assert rec.field_note["mass_g"].endswith("weights the page states: 300 g, 325 g")
     assert (rec.fields["cells_min"], rec.fields["cells_max"]) == (4, 7)
     prov = rec.to_component_dict()["provenance"]
     assert prov["kv"] == prov["max_power_w"] == {"source_id": rec.source.id, "derivation": "parsed_html", "retrieved_at": "2026-11-07"}
@@ -95,6 +97,11 @@ def test_the_kde2306xf_page_reads_2050_and_meets_ecalc_without_a_conflict():
     # read whole, every shared field agrees, and the page states each field eCalc has, so nothing joins and nothing is held back
     assert joined.conflicts == [] and merged["source_conflict"] is False and merged["kv"] == 2050
     assert joined.fields == [] and joined.held_back == []
+    # the page's 'Motor Weight: 29 g (42 g with Wires/Bullets)': the motor as delivered is 42 g, and eCalc's 29 g is the weight the page
+    # states without the wires, so the two agree (DECISIONS.md section 6); a calculator mass the page states nowhere still conflicts
+    assert rec.fields["mass_g"] == 42.0 and ecalc_rec["mass_g"] == 29.0 and rec.field_note["mass_g"].endswith("weights the page states: 29 g, 42 g")
+    _, other = merge_calculator(rec.to_component_dict(), {**ecalc_rec, "mass_g": 50.0})  # constructed: a calculator mass of 50 g
+    assert [f.detail for f in other.conflicts] == ["mass_g: 42.0 vs 50.0 across 2 sources"]
     assert merged["io_at_v"] == 10.0 and merged["provenance"]["io_at_v"]["source_id"] == rec.source.id  # KDE's own voltage, not eCalc's
 
 
@@ -176,9 +183,11 @@ def test_an_old_file_and_its_reparse_give_the_reparses_tables_and_values_only(tm
     assert mn701s.inputs == [reparse] and not mn701s.promoted and mn701s.reasons[0].startswith("validation error: table RPM")
     assert mn701s.record["thrust_tables"] == tmotor.to_component_dict()["thrust_tables"] and len(mn701s.record["thrust_tables"]) == 80
     assert not mn701s.record.get("notes", "").startswith("merged from")
-    # the re-parse's values: the page's "Idle Current（17V）" now gives the current its voltage (CAT-037); the run's read had none
+    # the re-parse's values: the page prints a table per KV, 'Idle Current（20V）: 0.9A' (KV135's) and 'Idle Current（17V）: 2.0A' (the
+    # other KV's); one field's lines that disagree file none (review 3, P4), so the part carries no no-load current where the run's read
+    # filed the other variant's 2.0 A
     old = next(r for r, o in zip(recs, origins, strict=True) if o.label == "tmotor_20261107T182247.json")
-    assert (mn701s.record["io_a"], mn701s.record["io_at_v"]) == (2.0, 17.0) and "io_at_v" not in old
+    assert "io_a" not in mn701s.record and "io_at_v" not in mn701s.record and old["io_a"] == 2.0 and "io_at_v" not in old
     # without the supersession both reads of the page would have reached the merge as two documents of one part
     both, _ = merge_candidates([old, recs[reparse]], pub)
     assert both[0]["notes"].startswith(f"merged from 2 documents: {MN701S_PAGE}")

@@ -36,9 +36,10 @@ MULTIROTOR_CATEGORIES = ("uav-motor-u-type", "uav-motor-u-power", "uav-motor-u-e
                          "uav-propeller", "ns-series-carbon-fiber-propeller", "polish-carbon-fiber-propeller", "hep-s-series-heavy-lift-carbon-fiber-uav-propeller",
                          "folding-carbon-fiber-propeller", "integrated-propulsion-system-uav-power", "standard-integrated-propulsion-system", "coaxial-integrated-propulsion",
                          "multi-rotor-uav-power")
-KV_RULE = re.compile(r"^(.*?\bKV\s?\d{2,4})\b", re.I)
-PROP_RULE = re.compile(r"\b((?:[A-Z]{1,4}\s?)?\d{1,2}(?:[.]\d)?\s?[x×]\s?\d{1,2}(?:[.]\d+)?[A-Z]*)\b", re.I)
-ESC_RULE = re.compile(r"\b((?:FLAME|ALPHA|AIR|THUNDER|AT|F|V)[\s-]?\d{2,3}A?(?:[\s-]?(?:\d{1,2}S|HV|LV|PRO|V\d|LITE))*)\b", re.I)
+KV_RULE = re.compile(r"^(.*?\bKV\s?\d{2,})\b", re.I)  # a KV of two digits or more, read whole
+PROP_RULE = re.compile(r"\b((?:[A-Z]{1,4}\s?)?\d+(?:[.]\d+)?\s?[x×]\s?\d+(?:[.]\d+)?[A-Z]*)\b", re.I)  # each figure whole
+# an ESC's name: its series and its current, two digits or more and read whole ('FLAME 60A 12S', 'ALPHA 120A'; a 'V2' version mark is none)
+ESC_RULE = re.compile(r"\b((?:FLAME|ALPHA|AIR|THUNDER|AT|F|V)[\s-]?\d{2,}A?(?:[\s-]?(?:\d+S|HV|LV|PRO|V\d+|LITE))*)\b", re.I)
 
 UAV = "https://uav-en.tmotor.com/"
 UAV_MOTOR_LISTS = ("Multirotor/Motors/u/", "Multirotor/Motors/p/", "Multirotor/Motors/navigato/", "Multirotor/Motors/Antigravity/")
@@ -79,7 +80,7 @@ def keyword_category(url: str | None, product_type: str | None, title: str | Non
         return "propeller"
     if any(k in blob for k in (" esc", "esc ", "flame", "alpha", "thunder", "speed controller")) or blob.startswith("esc"):
         return "esc"
-    if re.search(r"\bkv\s?\d{2,4}\b", blob) or "motor" in blob:
+    if re.search(r"\bkv\s?\d{2,}\b", blob) or "motor" in blob:
         return "motor"
     return None
 

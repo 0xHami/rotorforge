@@ -364,6 +364,7 @@ class BenewakeAdapter(SourceAdapter):
                 rec.notes.append(f"mass_g not read: 'Weight: {printed['Weight']}' is {why}")
             else:
                 rec.fields["mass_g"] = got_g[0]
+                rec.unmapped.pop("Weight", None)  # a span the normaliser keeps raw is read here, at its upper end
                 if got_g[1]:
                     rec.notes.append(f"mass_g {got_g[0]:g} from 'Weight: {printed['Weight']}' ({got_g[1]})")
 

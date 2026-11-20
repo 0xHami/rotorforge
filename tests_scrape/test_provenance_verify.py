@@ -48,7 +48,9 @@ KDE_PJ1 = "https://www.kdedirect.com/products.json?limit=250&page=1"
 KDE_PRODUCT = "https://www.kdedirect.com/products/kde6213xf-108"
 KDE_PAGE = ("kdedirect.com", "product_kde6213xf-108_excerpt.html")
 KDE_TITLE = "KDE6213XF-108 | UAS BLDC Brushless Motor | KDE Direct"  # the saved page's <title>
-KDE_FIELDS = 15  # what the kde adapter reads off the saved page: kv, Rm, Io and its test voltage (CAT-037), current, power, cells, stator, shaft, screw, mass, prop range
+# what the kde adapter reads off the saved page: kv, Rm, Io and its test voltage (CAT-037), current, power, cells, stator, shaft, screw,
+# mass and the largest propeller ('Up to 30.5"-TP ( 24.5"-DP Maximum on 14S)' bounds the size and states no smallest)
+KDE_FIELDS = 14
 TMOTOR_PAGE = "https://store.tmotor.com/goods.php?id=1197"  # the URL the sourced U8II Pro record cites
 RUNCAM_PAGE = "https://runcam.com/products/runcam-phoenix-2-sp"
 ARDUPILOT_INDEX = "https://ardupilot.org/copter/docs/common-autopilots.html"
@@ -289,7 +291,8 @@ def test_a_field_the_reparse_no_longer_gives_is_absent(tmp_path):
     rt = runtime_at(tmp_path / "tm-verify", NoNetwork(), LATER)
     rt.store.save(TMOTOR_PAGE, page.replace(test_table, b""), "text/html; charset=utf-8", 200, {}, fetched_at=at)
     rep = verify.verify(tmotor, rt=rt)
-    assert rep["counts"] == {"absent": 1, "verified": 9}  # 9 fields with io_at_v 24 from the page's 'Idle Current(24V) 1.0A' (CAT-037)
+    # 8 fields with io_at_v 24 from the page's 'Idle Current(24V) 1.0A' (CAT-037); 'Internal Resistance: 134-141mΩ' prints a range, no one figure
+    assert rep["counts"] == {"absent": 1, "verified": 8}
     [d] = rep["not_verified"]
     assert (d["field"], d["status"], d["checked_on"]) == ("thrust_tables", "absent", "2026-10-10") and "found" not in d
     assert d["stored"] == {"tables": 3, "labels": ["48 V, 27x8.8 in, 2 blades, 4 points", "47 V, 27x8.8 in, 2 blades, 7 points", "47 V, 28x9.2 in, 2 blades, 11 points"]}
@@ -580,7 +583,8 @@ def test_thrust_tables_are_compared_table_for_table(tmp_path):
     path = tmp_path / "tmotor.json"
     write_candidates([REGISTRY["tmotor"].parse_specs(CaptureStore.as_raw_capture(cap), page, "motor", "U8II Pro KV100", "T-Motor U8II Pro KV100")], path)
     rep = verify.verify(path, rt=rt)
-    assert rep["counts"] == {"verified": 10} and rep["by_source"] == {"tmotor": {"fields": 10, "verified": 10}}  # io_at_v 24 (CAT-037) is the tenth
+    # io_at_v 24 (CAT-037) is the ninth; 'Internal Resistance: 134-141mΩ' prints a range of resistances, so the page states no one Rm
+    assert rep["counts"] == {"verified": 9} and rep["by_source"] == {"tmotor": {"fields": 9, "verified": 9}}
     data = json.loads(path.read_text())
     assert [len(t["points"]) for t in data["components"][0]["thrust_tables"]] == [4, 7, 11]
     label = "47 V, 27x8.8 in, 2 blades, 7 points"
@@ -592,14 +596,14 @@ def test_thrust_tables_are_compared_table_for_table(tmp_path):
     doubled.write_text(json.dumps(twice))
     rep = verify.verify(doubled, rt=rt)
     [d] = rep["not_verified"]
-    assert (d["field"], d["status"]) == ("thrust_tables", "different") and rep["counts"] == {"different": 1, "verified": 9}
+    assert (d["field"], d["status"]) == ("thrust_tables", "different") and rep["counts"] == {"different": 1, "verified": 8}
     assert (d["stored"]["tables"], d["stored"]["not_in_the_reparse"]) == (4, [label]) and d["found"] == {"tables": 3, "not_stored": [], "first": None}
     assert (d["stored"]["first"]["voltage_v"], d["stored"]["first"]["prop_diameter_in"], len(d["stored"]["first"]["points"])) == (47.0, 27.0, 7)
     data["components"][0]["thrust_tables"][1]["points"][0]["thrust_g"] = 4000.0  # constructed: the page prints 3956 g at 60 % on 47 V
     path.write_text(json.dumps(data))
     rep = verify.verify(path, rt=rt)
     [d] = rep["not_verified"]
-    assert (d["field"], d["status"]) == ("thrust_tables", "different") and rep["counts"] == {"different": 1, "verified": 9}
+    assert (d["field"], d["status"]) == ("thrust_tables", "different") and rep["counts"] == {"different": 1, "verified": 8}
     assert d["stored"]["tables"] == d["found"]["tables"] == 3 and d["stored"]["not_in_the_reparse"] == [label] and d["found"]["not_stored"] == [label]
     assert d["stored"]["first"]["points"][0]["thrust_g"] == 4000.0 and d["found"]["first"]["points"][0]["thrust_g"] == 3956.0
     # the first stored table that differs is shown beside the re-parsed table of its voltage and size, wherever each list holds it

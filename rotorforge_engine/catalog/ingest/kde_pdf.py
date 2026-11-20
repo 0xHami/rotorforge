@@ -17,10 +17,10 @@ import re
 from statistics import median
 
 ROW = re.compile(r"(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)\s+(\d+)\s+(\d+(?:\.\d+)?)\s+(\d+)\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+(\d+)\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+(\d+)\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s*$", re.MULTILINE)
-PROP = re.compile(r'(\d{1,2}(?:\.\d+)?)"\s*x\s*(\d{1,2}(?:\.\d+)?)')
+PROP = re.compile(r'(?<![\d.])(\d+(?:\.\d+)?)"\s*x\s*(\d+(?:\.\d+)?)')  # each figure whole (CLAUDE.md section 2: no digit caps)
 BLADES = {"SINGLE": 1, "DUAL": 2, "TRIPLE": 3, "QUAD": 4}
-VOLT = re.compile(r"\b(\d{1,2}(?:\.\d+)?)V\b")
-CELLS = re.compile(r"\[(\d{1,2})S\]")
+VOLT = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)V\b")
+CELLS = re.compile(r"\[(\d+)S\]")
 
 
 def parse_kde_performance(text: str, use_sea_level: bool = True) -> tuple[list[dict], list[str]]:

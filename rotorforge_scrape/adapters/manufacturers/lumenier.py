@@ -29,10 +29,14 @@ a note naming the vendor. 'General' on any other product names no maker and hold
 reseller copy is not a source (DECISIONS.md §6), whichever route named the page.
 
 Parsing. A product page carries the JSON-LD Product (name, brand, sku, gtin), a 'Specifications' list of 'Key: value' items and
-a 'More information' table (SKU, UPC (GTIN), Country of Origin) that the engine's `spec_pairs` reads. The engine's normaliser
-types weight, size and connector; on top of it this adapter reads, each as printed and converted by its unit only: a weight in
-kg, lb or oz (the normaliser keeps the number without its unit: 'Weight (with fiber): 0.95kg' is 950 g, not 0.95 g); a fibre
-canister's 'Fiber length' (length_m, thousands separators read: '~10,100 m (10 km)' is 10,100 m) and its weight with the fibre
+a 'More information' table (SKU, UPC (GTIN), Country of Origin) that the engine's `spec_pairs` reads. The engine is handed the
+title discovery filed, else the JSON-LD Product name, so it reads what the name states (a propeller's size, a battery's chemistry)
+and leaves out a figure the name and the page's lines state differently ('Master Airscrew 3X Power 10x9 3-Blade Propeller' beside
+'Pitch: 10"': no pitch). The engine's normaliser
+types weight (in its printed unit: 'Weight (with fiber): 0.95kg' is 950 g), size and connector; on top of it this adapter reads, each
+as printed and converted by its unit only: a weight, read again (the normaliser reads the printed unit and thousands separators
+too, '1,250 g' is 1,250 g to both, so the figure changes only where the two readers differ); a fibre canister's 'Fiber length' (length_m, thousands separators read:
+'~10,100 m (10 km)' is 10,100 m) and its weight with the fibre
 (spool_mass_g); an antenna's band from the title it is named by ('5.8GHz' is 5,800 MHz; a title naming two bands gives none)
 and its polarisation (RHCP / LHCP in the title); the GTIN from the JSON-LD Product. Each of those fields records its derivation
 (parsed_html) and a note naming the printed text. A printed pair the normaliser maps but cannot read ('Dimensions: 101 mm
@@ -310,27 +314,26 @@ class LumenierAdapter(SourceAdapter):
         return list(out.items())
 
     def parse_specs(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None) -> CandidateRecord:
-        """One capture -> one candidate: the engine's parsers first (`ingest_capture`), then on a product page the brand check, the
-        weight with its unit, the fibre canister's length and spool mass, the antenna's band and polarisation, and the GTIN; fields
-        the category's model lacks left out; the required fields the page does not print noted; a record the schema refuses held.
-        A linked PDF is held (see the module note)."""
+        """One capture -> one candidate: the engine's parsers first (`ingest_capture`, handed the title, else the product name the page's
+        JSON-LD prints, so the engine reads the size, pack count or chemistry the name states and compares it with the page's lines), then
+        on a product page the brand check, the weight with its unit, the fibre canister's length and spool mass, the antenna's band and
+        polarisation, and the GTIN; fields the category's model lacks left out; the required fields the page does not print noted; a
+        record the schema refuses held. A linked PDF is held (see the module note)."""
         if cap.content_type.split(";")[0].strip() == "application/pdf" or cap.path.lower().endswith(".pdf") or cap.url.lower().split("?")[0].endswith(".pdf"):
             src = make_source(cap.url, self.publisher, self.publisher_class, self.licence, retrieved_at=cap.fetched_at)
             return CandidateRecord(category=category, brand=BRAND, mpn=mpn, name=name or f"{BRAND} {mpn}", source=src, capture=cap,
                                    notes=[PDF_HELD])
-        rec = ingest_capture(cap, content, category, BRAND, mpn, self.publisher, self.publisher_class, self.licence, name)
-        if rec.derivation != Derivation.PARSED_HTML:
-            return rec
         html = content.decode("utf-8", "replace")
         ld = page_product(html, cap.url)
-        brands = brand_names(ld.get("brand"))
         title = page_text(ld.get("name")) or name
+        rec = ingest_capture(cap, content, category, BRAND, mpn, self.publisher, self.publisher_class, self.licence, name or title)
+        if rec.derivation != Derivation.PARSED_HTML:
+            return rec
+        brands = brand_names(ld.get("brand"))
         why = brand_problem(brands, title)
         if why:
             rec.notes.append(f"{HELD_PREFIX}{why}")
             return rec
-        if name is None and title:
-            rec.name = title
         notes: list[str] = []
         vendor = next((b for b in brands if not same_brand(b, BRAND)), None)
         if vendor:
@@ -367,7 +370,7 @@ class LumenierAdapter(SourceAdapter):
     def _keep_unread(rec: CandidateRecord, pairs: dict[str, str], category: str) -> None:
         """A printed pair the normaliser maps to a field but cannot read goes back among the unmapped pairs, so the record's notes
         still carry it: 'Dimensions: 101 mm diameter × 355 mm height' and 'Size: 77mm x 17mm' give two figures where a size needs
-        three, and the normaliser drops them without a word. Nothing is read from them."""
+        three (the normaliser keeps such a pair raw itself; this keeps any it would drop). Nothing is read from them."""
         for k, v in pairs.items():
             if k in rec.unmapped or canonical_key(k, category) is None:
                 continue
@@ -376,9 +379,11 @@ class LumenierAdapter(SourceAdapter):
 
     @staticmethod
     def _mass_with_unit(rec: CandidateRecord, pairs: dict[str, str], category: str) -> list[str]:
-        """The weight the normaliser read, again with its unit: the last weight key it maps (it keeps the last), converted by the
-        printed unit. A value without a unit stays as the engine read it."""
-        key = next((k for k in reversed(list(pairs)) if canonical_key(k, category) == "mass_g" and number(pairs[k]) is not None), None)
+        """The weight the normaliser read, read again by this adapter's reader: the last weight key it read (it keeps the last; a weight
+        line it leaves raw, such as one cell's 'Weight: 45g (Per Cell)' beside a NAV pack's 'WEIGHT: 205g', is passed over), converted
+        by the printed unit, a thousands separator read ('1,250 g' is 1,250 g, as the normaliser reads it too). A value without a unit
+        stays as the engine read it, and so does one both read alike ('0.95kg' is 950 g to both)."""
+        key = next((k for k in reversed(list(pairs)) if canonical_key(k, category) == "mass_g" and k not in rec.unmapped and number(pairs[k]) is not None), None)
         if key is None or "mass_g" not in rec.fields:
             return []
         g = grams(pairs[key])
@@ -386,7 +391,7 @@ class LumenierAdapter(SourceAdapter):
             return []
         old, rec.fields["mass_g"] = rec.fields["mass_g"], g
         rec.field_derivation["mass_g"] = Derivation.PARSED_HTML
-        return [f"mass_g {g:g} g from '{key}: {pairs[key]}', converted by its unit (the normaliser read {old:g} without the unit)"]
+        return [f"mass_g {g:g} g from '{key}: {pairs[key]}', converted by its unit (the normaliser read {old:g})"]
 
     @staticmethod
     def _fibre_fields(rec: CandidateRecord, pairs: dict[str, str]) -> list[str]:
@@ -439,6 +444,8 @@ class LumenierAdapter(SourceAdapter):
         for k in dropped:
             rec.fields.pop(k)
             rec.field_derivation.pop(k, None)
+            rec.field_derived_from.pop(k, None)
+            rec.field_note.pop(k, None)
         if dropped:
             rec.notes.append(f"left out, not fields of a {rec.category}: " + ", ".join(f"{k} {v}" for k, v in dropped.items()))
 

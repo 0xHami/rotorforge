@@ -138,8 +138,12 @@ def test_px4_index_discovery_and_board_page_fields(tmp_path):
     f = cands.fields
     assert f["mcu"] == "STM32H743" and "ICM-42688" in f["imus"] and "BMI055" in f["imus"] and f["mass_g"] == 59.3 and f["dims"] == {"l_mm": 84.8, "w_mm": 44.0, "h_mm": 12.4}
     assert f["firmware_support"] == ["px4"] and f["offboard_capable"] is True
-    assert "cells_min" not in f and "cells_max" not in f and "io_a" not in f  # the key/value parser's prose mis-reads are left out and named
-    assert any("cells_max" in n and "left out" in n for n in cands.notes) and "FMU Processor" in cands.unmapped and cands.source.title == "Holybro Pixhawk 6C"
+    assert "cells_min" not in f and "cells_max" not in f and "io_a" not in f  # no cell count from a voltage, no current from 'STM32F103 32 Bit': none read
+    # what the key/value parser reads from the prose (CAT-031's Barometer, FMU Processor and Accel/Gyro keys) is left out and named; no cells, no io_a
+    left_out = [n for n in cands.notes if "left out" in n]
+    assert left_out == [("key/value parser also read has_baro, imus, mcu from prose: not trusted on a firmware project's page, left out (the maker's table "
+                         "decides); the statements stay in unmapped")]
+    assert "FMU Processor" in cands.unmapped and cands.source.title == "Holybro Pixhawk 6C"
     assert cands.brand == "PX4" and cands.mpn == "PIXHAWK6C" and cands.component_id().startswith("RF-FC-")
     comp = parse_component({k: v for k, v in cands.to_component_dict().items() if k != "capture"})
     assert comp.mass_g == 59.3 and comp.dims.l_mm == 84.8 and set(comp.provenance) == set(f)

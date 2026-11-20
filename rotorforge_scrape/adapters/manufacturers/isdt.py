@@ -62,9 +62,9 @@ MODEL = re.compile(rf"{_MODEL_WORD}(?: {_MODEL_WORD}){{0,2}}")
 _MAIN = re.compile(r"<main\b[^>]*>(.*?)</main>", re.S | re.I)
 _TABLE = re.compile(r"<table\b[^>]*>.*?</table>", re.S | re.I)
 # a cell range ('1~8S', '2~16S', '1-6S') or one count ('6S'); a figure with a decimal point is a voltage, never a count
-_CELL_RANGE = re.compile(r"(?<![\d.])(\d{1,2})\s*(?:[~～\-–]\s*(\d{1,2}))?\s*S\b", re.I)
+_CELL_RANGE = re.compile(r"(?<![\d.])(\d+)\s*(?:[~～\-–]\s*(\d+))?\s*S\b", re.I)  # each figure whole
 _LIPO = re.compile(r"\bLiPo\b", re.I)
-_PER_CHANNEL = re.compile(r"A\s*[×xX*]\s*(\d{1,2})\b")  # '0.2~20.0A ×2': the current of each of 2 channels
+_PER_CHANNEL = re.compile(r"A\s*[×xX*]\s*(\d+)\b")  # '0.2~20.0A ×2': the current of each of 2 channels
 _WATTS = re.compile(r"(\d+(?:\.\d+)?)\s*W\b")
 _MULTIPLIER = re.compile(r"[\dWA)]\s*[×xX*]\s*\d")  # '600W ×2', '800W x2': a figure times N
 _KILOGRAMS = re.compile(r"\d\s*kg\b", re.I)

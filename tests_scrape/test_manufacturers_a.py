@@ -75,9 +75,9 @@ def test_iflight_parses_motor_specs_from_the_saved_page(batch_a):
     html = fixture_text("shop.iflight.com", "product_xing2-2207_excerpt.html")
     rec = a.parse_specs(capture(IFLIGHT_PRODUCT), html.encode(), "motor", "XING2 2207", "XING2 2207 4S 6S FPV Motor")
     assert rec.brand == "iFlight" and rec.source.publisher == "iFlight" and rec.derivation.value == "parsed_html" and rec.category == "motor"
-    assert rec.fields["kv"] == 1855 and rec.fields["mass_g"] == 31.6 and rec.fields["max_current_a"] == 35.08  # 'KV: 1855KV / 2755KV' → the first variant's value
+    assert "kv" not in rec.fields and rec.fields["mass_g"] == 31.6 and rec.unmapped["KV"] == "1855KV / 2755KV"  # two KV variants: one record keeps the per-KV values raw (CAT-033)
     assert rec.fields["mount_patterns"] == ["16x16"] and rec.fields["shaft_mm"] == 5
-    assert {"Interphase Resistance", "Input Volts", "Max Watt"} <= set(rec.unmapped)  # iFlight's synonyms the normaliser does not know yet (recorded, not patched)
+    assert {"Interphase Resistance", "Input Volts", "Max Watt"} <= set(rec.unmapped)  # per-KV values; parse_many reads them per variant (tests_scrape/test_normalise.py)
     assert rec.thrust_tables == []
     prods = jsonld_products(html)
     product = next(p for p in prods if p.get("@type") == "Product")
@@ -179,7 +179,8 @@ def test_emax_directory_pages_are_classified_and_parsed(batch_a):
     assert a.mpn_of("motor-detail-dark.html?motor=e3-2808") == "E3-2808" and a.mpn_of("ECO II 2207 Brushless Motor") == "ECOII-2207"
     html = fixture_text("emaxmodel.com", "motor-detail_eco-ii-2207_excerpt.html")
     rec = a.parse_specs(capture(EMAX_DETAIL), html.encode(), "motor", "ECOII-2207")
-    assert rec.fields["stator_dia_mm"] == 22 and rec.fields["stator_len_mm"] == 7 and rec.fields["kv"] == 1700  # 'KV Options: 1700KV, 1900KV, 2400KV' → the first option (variant question)
+    # 'KV Options: 1700KV, 1900KV, 2400KV' lists three variants: read as one record the page names no one KV, so none is filed (CAT-033)
+    assert rec.fields["stator_dia_mm"] == 22 and rec.fields["stator_len_mm"] == 7 and "kv" not in rec.fields and rec.unmapped["KV Options"] == "1700KV, 1900KV, 2400KV"
     assert "mass_g" not in rec.fields and rec.unmapped["SKU"].startswith("ECO222071700")  # the shell carries no weight: the tables come from data/motor-eco-ii-2207.js
     assert 'src="data/motors-data.js' in html and detect(html, EMAX_DETAIL) == "custom"
 

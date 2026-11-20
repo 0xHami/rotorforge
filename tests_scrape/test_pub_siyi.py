@@ -261,8 +261,8 @@ def test_the_r1m_page_files_a_sourced_ethernet_camera():
     assert rec.derivation == Derivation.PARSED_HTML and rec.field_derivation == {"system": Derivation.PARSED_HTML, "interface": Derivation.PARSED_HTML}
     assert rec.notes == ["read the groups 'General Specifications', 'Camera Specifications', 'Imaging & Storage Specifications'",
                          "system 'ethernet' and interface 'Ethernet' from 'Video Output Interface: Ethernet Port'"]
-    # what the normaliser would file but this adapter keeps unmapped: an estimated cell count from the operating voltage
-    assert normalise_record({"Operating Voltage": "12V"}, "camera")[0] == {"cells_min": 3, "cells_max": 3} and not {"cells_min", "cells_max"} & set(rec.fields)
+    # the operating voltage names no cell count: the normaliser estimates none from volts (CAT-028), and the row stays unmapped
+    assert normalise_record({"Operating Voltage": "12V"}, "camera") == ({}, {"Operating Voltage": "12V"}) and not {"cells_min", "cells_max"} & set(rec.fields)
     assert {"Operating Voltage", "Power Consumption", "Cable Length", "Image Sensor", "Network Stream Protocol"} <= set(rec.unmapped)
     assert not {"Weight", "Dimensions", "Video Output Interface"} & set(rec.unmapped)
     d = rec.to_component_dict()
@@ -308,8 +308,9 @@ def test_the_hm30_air_unit_names_no_video_system_and_is_held():
     weight = ("mass_g 74 from 'Weight: HM30 Air Unit: / 74 g / HM30 Air Unit + 4S to 18S Power Module: / 109 g' in 'Air Unit': the lines under "
               "'HM30 Air Unit:', the configuration that names the part alone")
     assert rec.notes[:2] == [groups, weight]
-    # why the sub-label rule: the engine's number() takes the first figure of the joined text, the 30 of 'HM30'
-    assert normalise_record({"Weight": "HM30 Air Unit: 74 g HM30 Air Unit + 4S to 18S Power Module: 109 g"}, "vtx")[0] == {"mass_g": 30.0}
+    # why the sub-label rule: read whole, the joined text gives no mass, its first figure being the 30 of 'HM30', in no mass unit
+    joined = {"Weight": "HM30 Air Unit: 74 g HM30 Air Unit + 4S to 18S Power Module: 109 g"}
+    assert normalise_record(joined, "vtx") == ({}, joined)
     text = block_text(HM30)
     assert "Weight 132 g" in text and "Weight 25 g" in text  # the ground unit and an accessory, not read
     assert not re.search(r"analog|\bdji\b|walksnail|hdzero|GHz|MHz|dBm|\d\s*mW\b", text, re.I) and "Frequency" not in text

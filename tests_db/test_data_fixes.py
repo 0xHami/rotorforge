@@ -602,9 +602,11 @@ async def test_a_stored_component_that_holds_no_stale_value_keeps_its_status(ses
     """The database stores the KDE run's six motors as imported from the sourced directory the file promote wrote over the run's
     file (KDE2306XF-2050 with the misread KV of 2.05), or KDE2306XF-2050 alone as imported from the directory written over its
     page read whole (KV 2050). The run's file then arrives with the saved pages parsed again by a parse that lost the
-    KDE2306XF-2050's KV (constructed): the part is held and withdrawn, and the misread KV alone is stale, since the parse states
-    the run read's other values again. The stored component built from the run holds it and is set held; the one built from the
-    page read whole holds none and stays sourced."""
+    KDE2306XF-2050's KV (constructed): the part is held and withdrawn, and the misread KV, the run read's 29 g and its 5" smallest
+    propeller are stale (the page read again gives the motor's weight as delivered, 'Motor Weight: 29 g (42 g with Wires/Bullets)'
+    is 42 g, DECISIONS.md section 6, and 'Propeller Size: Up to 8" (5" Maximum on 6S)' states no smallest size), since the parse
+    states the run read's other values again. The stored component built from the run holds them and is set held; the one built
+    from the page read whole holds none and stays sourced."""
     if built_from == "run":
         await _import_directory(session, tmp_path, {RUN: FIX / "calc_match" / "kde.json"})
     else:
@@ -620,7 +622,7 @@ async def test_a_stored_component_that_holds_no_stale_value_keeps_its_status(ses
     result = await repo.promote()
     await session.commit()
     assert result.withdrawn == {KDE2306: ["parse error: Motor: kv: Field required"]} and result.retired == [] and len(result.superseded) == 2
-    assert sorted({s[0] for s in result.stale[KDE2306].statements}) == ["kv"]
+    assert sorted({s[0] for s in result.stale[KDE2306].statements}) == ["kv", "mass_g", "prop_min_in"]
     assert result.status_set == ({KDE2306: "held"} if status == "held" else {})
     row = await comps.row(KDE2306)
     assert row is not None and row.status == status

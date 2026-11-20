@@ -1,0 +1,21 @@
+{
+ "about": "Synthetic propeller pages for the normaliser's size statements (CAT-027, tests/test_normalise.py): combinations no saved capture prints, a size line beside a title or beside typed lines that state the same fields, and two typed lines of one field. Each page is the spec pairs `spec_pairs` would read from it and the product name handed to the parser; no maker publishes these, and nothing here is copied into catalog_data.",
+ "pages": {
+  "size_line_beside_a_title": {
+   "pairs": {"Size": "5x4.3x3"},
+   "title": "SAMPLE 6X4X3"
+  },
+  "typed_lines_beside_a_size_line": {
+   "pairs": {"Propeller Diameter": "5 inch", "Diameter": "150mm", "Pitch": "4.3", "Prop Size": "5x4.5x3"},
+   "title": null
+  },
+  "statements_that_agree": {
+   "pairs": {"Diameter": "130mm", "Blade count": "Tri-blade", "Size": "5.1x4.6"},
+   "title": "SAMPLE 5.1X4.6X3"
+  },
+  "size_line_a_tenth_from_the_title": {
+   "pairs": {"Size": "1.1x1.2x3"},
+   "title": "HQ Whoop Prop 1.2X1.2X3"
+  }
+ }
+}

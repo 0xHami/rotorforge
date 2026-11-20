@@ -311,10 +311,10 @@ def test_the_m9n_5883_page_reads_as_a_sourced_gnss_module():
                          "constellations GPS, GLONASS, Galileo, BeiDou from 'GNSS NEO-M9N (GPS, GLONASS, Galileo and BeiDou )'",
                          "has_compass from 'Magnetic Compass QMC5883L/QMC5883P'",
                          "interface UART from 'UART(TX, RX) interface for GNSS NEO-M9N'"]
-    # the generic parser reads the 4~5.5 V supply as one cell (volts over 3.7, CAT-028), which the field policy drops; 'UART baudrate' is a line
+    # the generic parser reads no cell count from the 4~5.5 V supply (a voltage names none, CAT-028); 'UART baudrate' is a line
     # speed, which the normaliser no longer takes for a UART count ('uart' is a prefix synonym of uarts, 'baud' excludes it)
     alone = ingest_capture(capture(GNSS), (product_main(html) or "").encode(), "gps", "Matek", "M9N-5883", "Matek Systems", PublisherClass.MANUFACTURER)
-    assert (alone.fields["cells_min"], alone.fields["cells_max"]) == (1, 1) and "uarts" not in alone.fields
+    assert "cells_min" not in alone.fields and "cells_max" not in alone.fields and "uarts" not in alone.fields
     assert canonical_key("UART baudrate", "gps") is None and canonical_key("UART baudrate") is None and canonical_key("UARTs", "flight_controller") == "uarts"
     assert canonical_key("UART ports") == "uarts" and normalise_record({"UARTs": "6"}, "flight_controller")[0] == {"uarts": 6}
     assert rec.unmapped["UART baudrate"] == "38400 default" and rec.unmapped["Input voltage range"] == "4~5.5V (5V pad/pin)"
@@ -430,12 +430,12 @@ def test_receiver_and_sensor_pages_are_held_unread():
 
 def test_vbat_input_is_mateks_key_read_by_the_adapter_only_where_it_prints_a_cell_count():
     """'Vbat Input' is Matek's key for the pack a flight controller takes. The engine's normaliser does not map it, so on any
-    publisher's page a 'Vbat Input' line stays unmapped and never reaches the volts-to-cells estimate, which reads '6~36V' as 2 to 10
-    cells against the 8S Matek prints beside it; the Matek adapter maps it and reads the printed cell count alone."""
+    publisher's page a 'Vbat Input' line stays unmapped; the engine reads no cell count from a voltage ('6~36V' names none), so the
+    Matek adapter maps the key and reads the printed cell count alone."""
     assert canonical_key("Vbat Input", "flight_controller") is None and canonical_key("Vbat Input") is None
     for value in ("6~36V", "6~36V (2~8S LiPo)"):
         assert normalise_record({"Vbat Input": value}, "flight_controller") == ({}, {"Vbat Input": value}), value
-    assert cells_range("6~36V") == (2, 10) and cells_range("6~36V (2~8S LiPo)") == (2, 8)  # the estimate a volts-only line would get, and the printed count
+    assert cells_range("6~36V") is None and cells_range("6~36V (2~8S LiPo)") == (2, 8)  # a voltage names no count; the printed count reads
     rec = parse(FC, "flight_controller", "H7A3-SLIM")
     assert (rec.fields["cells_min"], rec.fields["cells_max"]) == (2, 8) and "cells_min 2, cells_max 8 from 'Vbat Input: 6~36V (2~8S LiPo)'" in rec.notes
     assert "Vbat Input" not in rec.unmapped

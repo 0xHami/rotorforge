@@ -7,12 +7,14 @@ that contradicts the other side vetoes a single candidate; two catalogue motors 
 reason. Records marked constructed are a real record with one name or field changed, to show a rule the real files lack a case of."""
 from __future__ import annotations
 
+import json
 import random
 import shutil
+from datetime import date
 from pathlib import Path
 
 from rotorforge_engine import Catalogue
-from rotorforge_engine.catalog.ingest.base import read_candidates
+from rotorforge_engine.catalog.ingest.base import RawCapture, read_candidates
 from rotorforge_engine.catalog.ingest.calc_match import (
     AMBIGUOUS,
     KV_DIFFERS,
@@ -34,9 +36,16 @@ from rotorforge_engine.catalog.ingest.calc_match import (
     targets_for_calculator,
 )
 from rotorforge_engine.catalog.ingest.cli import main as ingest_main
+from rotorforge_engine.catalog.ingest.normalise import PAGE_WEIGHTS, derive_fields
+from rotorforge_engine.catalog.validate import cross_source_conflicts
 from rotorforge_engine.schema import Motor, PublisherClass
+from rotorforge_scrape.adapters.manufacturers.lumenier import LUMENIER
 
 FIX = Path(__file__).parent / "fixtures" / "ingest" / "calc_match"
+# a weight page printed to a tenth of a gram (synthetic, tests/fixtures/ingest/normaliser_forms.json)
+_FORMS = json.loads((Path(__file__).parent / "fixtures" / "ingest" / "normaliser_forms.json").read_text())
+FORMS_WEIGHT_PAGE = _FORMS["weight_precision_page"]
+FORMS_KG_PAGE = _FORMS["kilogram_weight_page"]  # a weight page printed in kilograms (synthetic)
 ECALC_SOURCE = "src-ea6c6007f0"  # the source every record of the 2026-11-07 eCalc read cites
 
 
@@ -219,6 +228,75 @@ def test_a_disagreement_above_8_percent_keeps_the_manufacturer_value_and_flags_t
     assert {f.detail.split(":")[0] for f in j.conflicts} == {"max_power_w", "rm_ohm"} and all(f.component_id == "RF-MOT-976D195E" for f in j.conflicts)
     m2, j2 = merge_calculator(_by(HELD, "KDE2306XF-2050"), _by(CALC, "KDE2306XF-2050"))
     assert m2["kv"] == 2.05 and m2["source_conflict"] is True and [f.detail.split(":")[0] for f in j2.conflicts] == ["kv"]
+
+
+def test_a_calculator_mass_equal_to_any_weight_the_page_states_is_no_conflict():
+    """DECISIONS.md section 6: a part's mass is its weight as delivered, and a calculator mass equal to any weight the page states is
+    no conflict. The KDE2306XF-2050 page prints 'Motor Weight: 29 g (42 g with Wires/Bullets)': read whole it files 42 g and the
+    mass's note lists both weights (constructed on the run's record, its KV read whole as 2050), so eCalc's 29 g, the motor without its
+    wires, joins with no conflict; a calculator mass the page states nowhere (constructed: 50 g) still conflicts."""
+    run = _by(HELD, "KDE2306XF-2050")
+    d = derive_fields("motor", {"mass_g": 42.0}, {}, None, {"Motor Weight": "29 g (42 g with Wires/Bullets)"})
+    assert d.notes["mass_g"].endswith(f"{PAGE_WEIGHTS}29 g, 42 g")
+    page = {**run, "kv": 2050.0, "mass_g": 42.0, "provenance": {**run["provenance"], "mass_g": {**run["provenance"]["mass_g"], "note": d.notes["mass_g"]}}}
+    m, j = merge_calculator(page, _by(CALC, "KDE2306XF-2050"))
+    assert (m["mass_g"], _by(CALC, "KDE2306XF-2050")["mass_g"]) == (42.0, 29.0) and j.conflicts == [] and m["source_conflict"] is False
+    _, j2 = merge_calculator(page, {**_by(CALC, "KDE2306XF-2050"), "mass_g": 50.0})
+    assert [f.detail for f in j2.conflicts] == ["mass_g: 42.0 vs 50.0 across 2 sources"]
+    _, j3 = merge_calculator({**page, "provenance": run["provenance"]}, _by(CALC, "KDE2306XF-2050"))  # no note: 42 g against 29 g
+    assert [f.detail for f in j3.conflicts] == ["mass_g: 29.0 vs 42.0 across 2 sources"]
+
+
+def _with_mass(record: dict, mass: float, note: str | None, *, calculator: bool = False, source: str | None = None) -> dict:
+    """A record with its mass and the mass's note set (constructed), read from a calculator when `calculator` (every field's derivation
+    read_calculator) and cited to `source` when given."""
+    prov = {k: {**v, **({"derivation": "read_calculator"} if calculator else {}), **({"source_id": source} if source else {})}
+            for k, v in record["provenance"].items()}
+    prov["mass_g"] = {**prov.get("mass_g", next(iter(prov.values()))), "note": note} if note else {k: v for k, v in prov.get("mass_g", {}).items() if k != "note"}
+    return {**record, "mass_g": mass, "provenance": prov}
+
+
+def test_only_a_calculators_mass_equal_to_a_weight_the_page_states_clears_a_mass_conflict():
+    """Review 3, P1 (DECISIONS.md section 6: a calculator mass equal to any weight the page states is no conflict): only a calculator
+    record's mass clears, only when it equals at printed precision a weight the other record's note lists, and never a gross weight with
+    the packing; every other comparison is as stated. The KDE2306XF-2050 page read whole files 42 g with 'weights the page states: 29 g,
+    42 g': another source's 31 g of the motor conflicts with it, and so do two pages' 42 g [29, 42] and 60 g [30, 60]; eCalc's 29 g does
+    not. Lumenier's saved Caddx Baby Ratel 2 page prints 'Weight: 3g (N.W.), 41g(G.W)': it files 3 g and lists no 41 g, so a calculator's
+    41 g or 40 g of the part conflicts. A weight printed to a tenth of a gram ('29.0 g', synthetic) is equal to 29.04 g and not to 29.3 g.
+    The records are the run's and the saved pages' with their mass and note set (constructed)."""
+    run = _by(HELD, "KDE2306XF-2050")
+    note = derive_fields("motor", {"mass_g": 42.0}, {}, None, {"Motor Weight": "29 g (42 g with Wires/Bullets)"}).notes["mass_g"]
+    page = _with_mass({**run, "kv": 2050.0}, 42.0, note)
+    other = _with_mass({**run, "kv": 2050.0}, 31.0, None, source="src-another")
+    assert [f.detail for f in cross_source_conflicts([page, other])] == ["mass_g: 31.0 vs 42.0 across 2 sources"]
+    sixty = _with_mass({**run, "kv": 2050.0}, 60.0, f"mass_g 60 as printed in 'Weight: 30 g (60 g with wires)'; {PAGE_WEIGHTS}30 g, 60 g", source="src-another")
+    assert [f.detail for f in cross_source_conflicts([page, sixty])] == ["mass_g: 42.0 vs 60.0 across 2 sources"]
+    ecalc = _by(CALC, "KDE2306XF-2050")
+    assert ecalc["mass_g"] == 29.0 and cross_source_conflicts([page, {**ecalc, "kv": 2050.0}]) == []
+    url = "https://www.lumenier.com/products/caddx-baby-ratel-2-1200tvl-1-8mm-fpv-camera"
+    html = (Path(__file__).parents[1] / "tests_scrape" / "fixtures" / "lumenier.com" / "product_caddx-baby-ratel-2-1200tvl-1-8mm-fpv-camera_excerpt.html").read_bytes()
+    cap = RawCapture(url=url, fetched_at=date(2026, 11, 9), content_type="text/html", sha256="0" * 64, path="/tmp/x.html")
+    caddx = LUMENIER.parse_specs(cap, html, "camera", "15890", "Caddx Baby Ratel 2 1200TVL 1.8mm FPV Camera").to_component_dict()
+    assert caddx["mass_g"] == 3.0 and caddx["provenance"]["mass_g"]["note"] == \
+        "mass_g 3 as printed in 'Weight: 3g (N.W.), 41g(G.W)'; the line's 41 g weighs it with its packing"  # no weight list: one weight of the part
+    for grams in (41.0, 40.0):
+        calc = _with_mass(caddx, grams, None, calculator=True, source=ECALC_SOURCE)
+        assert [f.detail for f in cross_source_conflicts([caddx, calc])] == [f"mass_g: 3.0 vs {grams} across 2 sources"], grams
+    tenth = derive_fields("motor", {"mass_g": 42.0}, {}, None, FORMS_WEIGHT_PAGE).notes["mass_g"]
+    assert tenth.endswith(f"{PAGE_WEIGHTS}29.0 g, 42 g")
+    precise = _with_mass({**run, "kv": 2050.0}, 42.0, tenth)
+    for grams, conflicts in ((29.04, []), (29.3, ["mass_g: 29.3 vs 42.0 across 2 sources"])):
+        assert [f.detail for f in cross_source_conflicts([precise, {**ecalc, "kv": 2050.0, "mass_g": grams}])] == conflicts, grams
+    # the precision both ways (review 4): a weight printed in kilograms stands for its printed span in grams ('1.35kg' is 1345 to 1355
+    # g, synthetic), and a calculator's figure is read as it shows it
+    kg_note = derive_fields("motor", {"mass_g": 1500.0}, {}, None, FORMS_KG_PAGE).notes["mass_g"]
+    assert kg_note.endswith(f"{PAGE_WEIGHTS}1.35 kg, 1.50 kg")
+    heavy = _with_mass({**run, "kv": 2050.0}, 1500.0, kg_note)
+    for grams, conflicts in ((1352.0, []), (1360.0, ["mass_g: 1360.0 vs 1500.0 across 2 sources"])):
+        assert [f.detail for f in cross_source_conflicts([heavy, {**ecalc, "kv": 2050.0, "mass_g": grams}])] == conflicts, grams
+    # only a manufacturer's note lists page weights: a calculator record's note that lists them clears no other calculator record
+    calc_note = _with_mass(ecalc, 42.0, note, calculator=True)
+    assert [f.detail for f in cross_source_conflicts([calc_note, {**ecalc, "mass_g": 29.0}])] == ["mass_g: 29.0 vs 42.0 across 2 sources"]
 
 
 def test_apply_replaces_matched_records_and_reports_the_rest():

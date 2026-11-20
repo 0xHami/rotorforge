@@ -202,7 +202,10 @@ _MAKER = re.compile(r"\b(brand(?:\s+name)?|manufacturer)\s*[:：]\s*([^\s:：]+)
 # ---------------------------------------------------------------- MPN
 
 MOTOR_CODE = re.compile(r"\b((?:EX|SE|RS)\d{4}(?:\.\d)?S?)\b", re.I)  # Happymodel's stator codes: EX1103, SE0702, RS1102, EX1202.5, EX1103S
-KV_RUN = re.compile(r"(?:kv\s*)?\d{3,5}(?:\s*kv)?(?:\s*(?:/|,|or|and)?\s*(?:kv\s*)?\d{3,5}(?:\s*kv)?)*", re.I)  # 'KV2750 KV3500', '16000KV 19000KV', '8500/9000KV'
+# one figure of a KV run, read whole: marked 'KV' before or after it, or bare where no unit is glued to it and no range starts at it
+# ('8500' of '8500/9000KV', '19000' of 'KV16000 19000 brushless'; never the '2' of '2-4S')
+_KV_RUN_ITEM = r"(?:kv\s*\d+(?![\d.])|(?<![\d.])\d+(?![\d.])(?:\s*kv\b|(?![a-z]|\s*[-–~]\s*\d)))"
+KV_RUN = re.compile(rf"{_KV_RUN_ITEM}(?:\s*(?:/|,|\bor\b|\band\b)?\s*{_KV_RUN_ITEM})*", re.I)  # 'KV2750 KV3500', '16000KV 19000KV', '8500/9000KV'
 NAME_SKIP = re.compile(r"^(?:\d+(?:\.\d+)?(?:g|ghz|mhz)|expresslrs|upgraded|newer|\d+x\d+mm)$", re.I)  # what a title may open with before the name
 CODE = re.compile(r"^[A-Za-z][A-Za-z_]*\d[\w.+]*$")  # a model token: letters then a figure (EP1, OVX306, X12, CrossF4, F405HD)
 VERSION = re.compile(r"^v\d+(?:\.\d+)*$", re.I)
@@ -291,7 +294,7 @@ def title_kvs(title: str | None) -> list[int]:
     out: set[int] = set()
     for run in KV_RUN.finditer(t):
         if "kv" in run.group(0).lower():
-            out |= {int(x) for x in re.findall(r"\d{3,5}", run.group(0))}
+            out |= {int(x) for x in re.findall(r"\d+", run.group(0))}
     return sorted(out)
 
 
@@ -759,7 +762,7 @@ class HappymodelAdapter(SourceAdapter):
                          if scoped else "whole page read: no div.entry-content found")
         allowed = part_fields(category)
         stray = sorted(k for k in rec.fields if allowed is not None and k not in allowed)
-        if stray:  # a receiver's 'Input voltage: 3.5v~8.4v' reads as a cell range, which a receiver does not carry
+        if stray:  # a field the shared synonyms read that the part does not carry ('Input voltage: 3.5v~8.4v' names no cells and stays raw)
             for k in stray:
                 del rec.fields[k]
             rec.notes.append(f"left out: {', '.join(stray)}, which a {category} does not carry")

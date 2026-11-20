@@ -130,8 +130,10 @@ def test_the_io_voltage_reads_from_the_same_page_and_is_never_assumed():
     assert f == {} and u == {"No-load volts": "20V"}
     f, _ = normalise_record({"Io (@10V)": "0.6 A @ 24 V"}, "motor")  # constructed: two voltages for one current, neither is taken
     assert f["io_a"] == 0.6 and "io_at_v" not in f
-    f, _ = normalise_record({"Io (@10V)": "0.6 A", "No load current": "0.5 A"}, "motor")  # constructed: the pair stays one key's
-    assert f["io_a"] == 0.5 and "io_at_v" not in f
+    f, u = normalise_record({"Io (@10V)": "0.6 A", "No load current": "0.5 A"}, "motor")  # constructed: two lines that disagree
+    assert f == {} and u == {"Io (@10V)": "0.6 A", "No load current": "0.5 A"}  # file none, never the last one read, and both stay raw
+    f, _ = normalise_record({"Io (@10V)": "0.5 A", "No load current": "0.5 A"}, "motor")  # constructed: two lines that agree
+    assert (f["io_a"], f["io_at_v"]) == (0.5, 10.0)  # the pair is the stating line's: its voltage travels with the current
     f, u = normalise_record({"IO Processor": "STM32F100: 32 Bit Arm Cortex-M3, 24MHz"}, "flight_controller")  # ArduPilot board page
     assert "io_at_v" not in f  # a no-load voltage is a motor figure
     f, u = normalise_record({"No-load volts": "20V"}, "esc")  # constructed
@@ -402,10 +404,12 @@ def test_a_part_whose_newest_read_is_held_is_withdrawn_from_the_output(tmp_path,
     assert ingest_main(["promote", "--candidates", str(cand), "--out", str(sourced)]) == 0
     out = capsys.readouterr().out
     assert f"superseded {KDE2306} (KDE Direct KDE2306XF-2050) of {RUN}: " in out and f"held {KDE2306}: missing required field 'mass_g'" in out
-    # the run's read and the re-parse read one capture: they differ in the misread KV and the weight the re-parse lost, and the
-    # component the first run wrote holds both as the run's read stated them
+    # the run's read and the re-parse read one capture: they differ in the misread KV, the weight the re-parse lost and the smallest
+    # propeller the run read from the 6S bound of 'Up to 8" (5" Maximum on 6S)', which states no smallest size; the component the
+    # first run wrote holds all three as the run's read stated them
     assert (f"withdrawn {KDE2306} from the output: its standing reads are held (missing required field 'mass_g'), and the component "
-            f"an earlier run wrote holds kv, mass_g as a superseded read stated them ({RUN}), which no read that stands states") in out
+            f"an earlier run wrote holds kv, mass_g, prop_min_in as a superseded read stated them ({RUN}), which no read that stands "
+            "states") in out
     assert "promoted 5, held 1," in out and "superseded 1 older reads, retired 0, withdrawn 1" in out
     cat = Catalogue.load_dir(sourced)
     assert KDE2306 not in cat.components and len(cat.components) == 5 and not any(c.kv == 2.05 for c in cat.components.values())
@@ -505,8 +509,12 @@ def test_a_read_states_its_values_with_their_provenance_as_the_component_built_f
     typed = {**new[0], "provenance": {k: {**v, "derivation": "stated"} for k, v in new[0]["provenance"].items()}}
     assert sorted({s[0] for s in stale_values(page, [other]).statements}) == sorted({s[0] for s in stale_values(page, [typed]).statements}) == PAGE_FIELDS
     run = next(r for r in _records(CALC_MATCH / "kde.json")[0] if r["mpn"] == "KDE2306XF-2050")
-    assert {s[0] for s in stale_values([run], [_kde2306_reparse().to_component_dict()]).statements} == {"kv"}  # 2.05, read again as 2050
-    assert {s[0] for s in stale_values([run], [_kde2306_reparse(drop=("mass_g",)).to_component_dict()]).statements} == {"kv", "mass_g"}
+    # 2.05, read again as 2050; 29 g, the run's first figure of the page's 'Motor Weight: 29 g (42 g with Wires/Bullets)', read again
+    # as the motor's weight as delivered, 42 g with its wires (DECISIONS.md section 6); 5", the run's smallest propeller from the 6S
+    # bound of 'Propeller Size: Up to 8" (5" Maximum on 6S)', which the page read again leaves unstated (a bound sets the largest alone)
+    assert {s[0] for s in stale_values([run], [_kde2306_reparse().to_component_dict()]).statements} == {"kv", "mass_g", "prop_min_in"}
+    assert {s[0] for s in stale_values([run], [_kde2306_reparse(drop=("rm_ohm",)).to_component_dict()]).statements} == \
+        {"kv", "mass_g", "prop_min_in", "rm_ohm"}
 
 
 def test_a_held_part_whose_superseded_read_is_read_again_unchanged_is_not_withdrawn():
@@ -528,9 +536,10 @@ def test_a_withdrawn_part_names_only_the_values_its_superseded_read_alone_states
     its derivation, whatever day each was read on. The KDE6213XF-108's page read from its capture of 2026-10-10 and again from
     that of 2026-11-07 by a parse that lost the weight (constructed): the newer read states 13 of the older read's 14 values
     again, so the weight alone is stale, and the component built from either read of the page with the sheet holds it. The
-    KDE2306XF-2050's run read (the KV misread as 2.05) and its saved page parsed again by a parse that lost the KV (constructed):
-    the misread KV alone is stale; the component built from the run's read holds it, and the one built from the page read whole
-    (KV 2050) holds none."""
+    KDE2306XF-2050's run read (the KV misread as 2.05, and 29 g, the first figure of 'Motor Weight: 29 g (42 g with Wires/Bullets)')
+    and its saved page parsed again by a parse that lost the KV (constructed), which reads the weight as delivered, 42 g with the
+    wires: the misread KV and the run's weight are stale; the component built from the run's read holds them, and the one built from
+    the page read whole (KV 2050, 42 g) holds none."""
     sheet, pub_sheet = _records(SHEET)
     page, pub_page = _records(PAGE_OLD)
     new, pub_new = _records(PAGE_NEW)
@@ -555,11 +564,13 @@ def test_a_withdrawn_part_names_only_the_values_its_superseded_read_alone_states
     pub = {**pub_run, **pub_lost}
     plan = plan_promotion([misread, *lost], pub, origins=[Origin(RUN, file_dating(RUN, None), 0), Origin(REPARSE, REPARSED, 1)])
     (w,) = plan.withdrawn
-    assert w.outcome.reasons == ["parse error: Motor: kv: Field required"] and sorted({s[0] for s in w.stale.statements}) == ["kv"]
+    assert w.outcome.reasons == ["parse error: Motor: kv: Field required"]
+    assert sorted({s[0] for s in w.stale.statements}) == ["kv", "mass_g", "prop_min_in"]
     (wrong,) = plan_promotion([misread], pub).outcomes
     (right,) = plan_promotion(whole, pub).outcomes
     assert wrong.component is not None and right.component is not None and (wrong.component.kv, right.component.kv) == (2.05, 2050)
-    assert w.stale.fields_in(wrong.component) == ["kv"] and w.stale.fields_in(right.component) == []
+    assert (wrong.component.mass_g, right.component.mass_g) == (29, 42)
+    assert w.stale.fields_in(wrong.component) == ["kv", "mass_g", "prop_min_in"] and w.stale.fields_in(right.component) == []
 
 
 def test_a_served_component_is_replaced_only_on_the_evidence_of_the_reads_a_plan_read():
@@ -612,8 +623,9 @@ def test_a_component_leaves_the_output_only_when_it_holds_a_stale_value(tmp_path
     part is left, so every value of the older read is stale; both constructed). A component an earlier run wrote from the sheet
     and either read of the page holds those values from the same source by the same derivation, whatever day the page was read
     on, and leaves the output. The KDE2306XF-2050's run read and its page parsed again by a parse that lost the KV (constructed):
-    the misread KV of 2.05 alone is stale; a component an earlier run wrote from the run's file holds it and leaves, and one
-    written from the page read whole (KV 2050) holds none and stays as it was."""
+    the misread KV of 2.05 and the run's 29 g (the page read again gives the motor's weight as delivered, 42 g with its wires) are
+    stale; a component an earlier run wrote from the run's file holds them and leaves, and one written from the page read whole (KV
+    2050, 42 g) holds none and stays as it was."""
     for edit, data in (("lost", _dropped(PAGE_NEW, "mass_g")), ("renamed", _renamed(PAGE_NEW, "KDE6213XF"))):
         reads = _copy(tmp_path / f"{edit}_reads", PAGE_OLD)
         (reads / RUN).write_text(json.dumps(data))
@@ -653,7 +665,8 @@ def test_a_component_leaves_the_output_only_when_it_holds_a_stale_value(tmp_path
         after = Catalogue.load_dir(sourced).components.get(KDE2306)
         if label == "run":
             assert (f"withdrawn {KDE2306} from the output: its standing reads are held (parse error: Motor: kv: Field required), and the "
-                    f"component an earlier run wrote holds kv as a superseded read stated it ({RUN}), which no read that stands states") in out
+                    f"component an earlier run wrote holds kv, mass_g, prop_min_in as a superseded read stated them ({RUN}), which no read "
+                    "that stands states") in out
             assert after is None and "withdrawn 1 ->" in out
         else:
             assert (f"kept {KDE2306} in the output as an earlier run wrote it: its standing reads are held (parse error: Motor: kv: Field "
@@ -695,10 +708,12 @@ def test_the_kde_pdf_run_meets_the_older_reads_of_its_documents(tmp_path, capsys
 
 # --------------------------------------------------------------------------- the promote report reads the same on every run
 def test_conflicting_fields_are_named_in_field_order_whatever_the_hash_seed(tmp_path):
-    """The run's KDE500XF-1350-G3 record (`calc_match/kde.json`: KV and peak power read as 1.35 and 2.485) beside the saved page
-    parsed again (1350 and 2485): both fields disagree. The conflict check took the field names from a set, so the order of the
-    findings, and of the details in the promote report's calculator lines and the nightly report, followed the interpreter's
-    hash seed (seeds 0 and 4 gave the two orders); it names them in field order in every process."""
+    """The run's KDE500XF-1350-G3 record (`calc_match/kde.json`: KV and peak power read as 1.35 and 2.485, the weight as 300 g)
+    beside the saved page parsed again (1350 and 2485, and 325 g, the motor as delivered from 'Motor Weight: 300 g (325 g with Wire
+    Leads)', DECISIONS.md section 6): the three fields disagree, the weight too, since neither record is a calculator's. The
+    conflict check took the field names from a set, so the order of the findings, and of the details in the promote report's
+    calculator lines and the nightly report, followed the interpreter's hash seed (seeds 0 and 4 gave the two orders); it names
+    them in field order in every process."""
     old = next(r for r in _records(CALC_MATCH / "kde.json")[0] if r["mpn"] == "KDE500XF-1350-G3")
     pair = tmp_path / "pair.json"
     pair.write_text(json.dumps([old, _kde_reparse("kde500xf-1350-g3", "KDE500XF-1350-G3").to_component_dict()]))
@@ -707,7 +722,8 @@ def test_conflicting_fields_are_named_in_field_order_whatever_the_hash_seed(tmp_
     root = Path(__file__).parents[1]
     seen = {seed: json.loads(subprocess.run([sys.executable, "-c", code, str(pair)], cwd=root, env={**os.environ, "PYTHONHASHSEED": seed},
                                             capture_output=True, text=True, check=True).stdout) for seed in ("0", "4")}
-    assert seen["0"] == seen["4"] == ["kv: 1.35 vs 1350.0 across 2 sources", "max_power_w: 2.485 vs 2485.0 across 2 sources"]
+    assert seen["0"] == seen["4"] == ["kv: 1.35 vs 1350.0 across 2 sources", "mass_g: 300.0 vs 325.0 across 2 sources",
+                                      "max_power_w: 2.485 vs 2485.0 across 2 sources"]
 
 
 # --------------------------------------------------------------------------- DAT-028: one plan whatever the arrival order

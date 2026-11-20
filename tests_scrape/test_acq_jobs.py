@@ -396,12 +396,13 @@ def test_refresh_specs_names_the_saved_iflight_page_from_an_empty_frontier_entry
     rt = make_runtime(tmp_path, sess, NOW, robots_texts={"shop.iflight.com": fixture_text("shop.iflight.com", "robots.txt")})
     file_one(rt, "iflight", IFLIGHT_PAGE, {})
     rep = jobs.refresh_specs("iflight", rt=rt)
-    assert rep["fetched"] == 1 and rep["candidates"] == 1 and rep["named_from_page"] == 1 and rep["held"] == [] and rep["errors"] == []
+    assert rep["fetched"] == 1 and rep["candidates"] == 2 and rep["named_from_page"] == 1 and rep["held"] == [] and rep["errors"] == []  # one per KV (CAT-033)
     sources, comps = read_candidates(rep["candidates_file"])
     c = comps[0]
-    assert (c["brand"], c["category"], c["mpn"], c["name"]) == ("iFlight", "motor", "XING2 2207", "XING2 2207 4S 6S FPV Motor")
+    assert [x["mpn"] for x in comps] == ["XING2 2207 1855KV", "XING2 2207 2755KV"]
+    assert (c["brand"], c["category"], c["mpn"], c["name"]) == ("iFlight", "motor", "XING2 2207 1855KV", "XING2 2207 4S 6S FPV Motor 1855KV")
     assert c["kv"] == 1855 and c["mass_g"] == 31.6 and c["provenance"]["kv"]["derivation"] == "parsed_html" and sources[0].url == IFLIGHT_PAGE
-    assert c["notes"].startswith("Named from the page: category motor from the JSON-LD Product name, MPN XING2 2207 from the JSON-LD Product name; unmapped fields: ")
+    assert c["notes"].startswith("Named from the page: category motor from the JSON-LD Product name, MPN XING2 2207 from the JSON-LD Product name; one of 2 KV variants")
     assert Frontier(rt.settings.frontier_dir, "iflight").records[IFLIGHT_PAGE].meta == {}, "the frontier keeps what discovery knew; the page is read again next time"
 
 
@@ -430,7 +431,8 @@ def test_the_naming_note_is_written_once_whatever_the_engine_writer_copies(tmp_p
     monkeypatch.setattr(CandidateRecord, "to_component_dict", with_record_notes)
     copied = notes_written("copied")
     note = "Named from the page: category motor from the JSON-LD Product name, MPN XING2 2207 from the JSON-LD Product name"
-    assert as_is == copied and copied.startswith(f"{note}; unmapped fields: ") and copied.count(jobs.NAMED_PREFIX) == 1
+    assert as_is == copied and copied.startswith(f"{note}; one of 2 KV variants on the page (1855KV, 2755KV): ") and copied.count(jobs.NAMED_PREFIX) == 1
+    assert "; unmapped fields: " in copied
 
 
 def test_only_what_the_frontier_entry_lacks_comes_from_the_page():
@@ -528,7 +530,10 @@ def test_a_file_linked_from_a_page_its_markup_named_carries_the_note(tmp_path):
     rep = jobs.reparse("kde", rt=make_runtime(tmp_path, NoNetwork(), NOW + timedelta(days=1)))
     _sources, comps = read_candidates(rep["candidates_file"])
     assert rep["named_from_page"] == 1 and [c["capture"]["url"] for c in comps] == [KDE_PRODUCT, KDE_SHEET]
-    assert comps[0]["notes"].startswith(f"Named from the page: {KDE_PAGE_NOTE}; unmapped fields: ") and comps[1]["notes"] == note
+    # the page's 'Motor Weight: 360 g (415 g with Wires/Bullets)': the motor as delivered, 415 g, its 360 g named (DECISIONS.md section 6)
+    weight = ("mass_g 415 as printed in 'Motor Weight: 360 g (415 g with Wires/Bullets)', the part's weight with its cables; the line's 360 g "
+              "weighs it without them; weights the page states: 360 g, 415 g")
+    assert comps[0]["notes"].startswith(f"Named from the page: {KDE_PAGE_NOTE}; {weight}; unmapped fields: ") and comps[1]["notes"] == note
 
 
 def test_only_a_named_page_passes_its_name_to_the_files_it_links(tmp_path, monkeypatch):
@@ -613,15 +618,16 @@ def test_an_exception_in_the_adapters_naming_holds_one_record_and_the_run_goes_o
     file_one(rt, "iflight", IFLIGHT_PAGE, {})
     rep = jobs.refresh_specs("iflight", rt=rt)
     held = {"url": IFLIGHT_VARIANT, "why": f"naming the part from the page failed (TypeError: {error}); the capture is saved for a reparse"}
-    assert sess.urls() == [IFLIGHT_VARIANT, IFLIGHT_PAGE] and rep["fetched"] == 2 and rep["named_from_page"] == 1 and rep["candidates"] == 1
+    # the saved page lists two KV variants, so each named page gives two candidates (CAT-033)
+    assert sess.urls() == [IFLIGHT_VARIANT, IFLIGHT_PAGE] and rep["fetched"] == 2 and rep["named_from_page"] == 1 and rep["candidates"] == 2
     assert rep["held"] == [held] and rep["errors"] == [f"{IFLIGHT_VARIANT}: naming the part from the page failed: TypeError: {error}"]
     assert {r.status for r in Frontier(rt.settings.frontier_dir, "iflight").records.values()} == {"fetched"}
     later = make_runtime(tmp_path, NoNetwork(), NOW + timedelta(days=1))
     rep = jobs.reparse("iflight", rt=later)
-    assert rep["held"] == [held] and len(rep["errors"]) == 1 and rep["candidates"] == 1
+    assert rep["held"] == [held] and len(rep["errors"]) == 1 and rep["candidates"] == 2
     monkeypatch.setattr(type(a), "category_of", category_of)  # the adapter fixed
     rep = jobs.reparse("iflight", rt=later)
-    assert rep["held"] == [] and rep["errors"] == [] and rep["named_from_page"] == 2 and rep["candidates"] == 2
+    assert rep["held"] == [] and rep["errors"] == [] and rep["named_from_page"] == 2 and rep["candidates"] == 4
 
 
 # ================================================================= SCR-042: reparse saved captures
@@ -664,7 +670,7 @@ def test_reparse_names_pages_as_refresh_does_and_reads_the_newest_usable_capture
     later = make_runtime(tmp_path, NoNetwork(), NOW + timedelta(days=1))
     assert jobs.newest_captures(later.store, [IFLIGHT_PAGE])[IFLIGHT_PAGE].sha256 == good
     rep = jobs.reparse("iflight", rt=later)
-    assert rep["named_from_page"] == 1 and rep["candidates"] == 1 and rep["held"] == [] and rep["errors"] == []
+    assert rep["named_from_page"] == 1 and rep["candidates"] == 2 and rep["held"] == [] and rep["errors"] == []  # one per KV (CAT-033)
     assert read_candidates(rep["candidates_file"]) == read_candidates(first["candidates_file"])
     # two real bodies of the APC index, as the live run left its capture index: the body of 2026-10-10, then the body of
     # 2026-11-07 kept as block evidence. The newest usable capture is the older one; the same body read as content is newest

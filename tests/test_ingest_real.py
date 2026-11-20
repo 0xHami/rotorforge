@@ -49,7 +49,9 @@ def test_normaliser_learned_from_the_kde_page():
     assert prop_inches('Up to 30.5"-TP ( 24.5"-DP Maximum on 14S)') == [30.5, 24.5]
     f, _ = normalise_record({"Recommended Propeller": 'KDE Direct 27.5" x 8.9 Dual-Propeller Blades', "Propeller Blade Size": 'Up to 30.5"-TP ( 24.5"-DP Maximum on 14S)',
                              "Shaft Diameter": "ф4 mm ( ф8 mm Internal)", "Shaft Length": "5.5 mm", "Maximum Continuous Current*": "20 A (180 s)", "Io (@10V)": "0.6 A"}, "motor")
-    assert f["prop_max_in"] == 30.5 and f["prop_min_in"] == 24.5 and f["shaft_mm"] == 4.0 and f["max_current_a"] == 20 and f["io_a"] == 0.6
+    # 'Up to 30.5"' bounds the propeller and '24.5"-DP Maximum on 14S' bounds it on 14S: no smallest size, whatever size the
+    # page recommends
+    assert f["prop_max_in"] == 30.5 and "prop_min_in" not in f and f["shaft_mm"] == 4.0 and f["max_current_a"] == 20 and f["io_a"] == 0.6
 
 
 def test_first_real_motor_promotes_through_the_pipeline(tmp_path):

@@ -53,4 +53,4 @@ SPEEDYBEE = register(SpeedyBeeAdapter(
     licence=Licence.UNKNOWN, route=AccessRoute.HTTP, seeds=("https://www.speedybee.com/xmlsitemap.php",),
     product_url_patterns=(r"speedybee\.com/speedybee-[a-z0-9-]+/?$",), brand="SpeedyBee", status="built",
     note="BigCommerce store; terms: none published, privacy policy silent (read 2026-10-10), robots allow. Parser reads the spec table; fields found: "
-         "mcu, imus, uarts, mount_mm, dims, mass_g; unmapped: Power Input (cells), Barometer, outputs"))
+         "mcu, imus, uarts, mount_mm, dims, mass_g, cells_min and cells_max from 'Power Input'; unmapped: Barometer, outputs"))

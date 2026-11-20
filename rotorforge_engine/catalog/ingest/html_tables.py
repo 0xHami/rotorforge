@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from .normalise import normalise_record, number, prop_size, thrust_column
+from .normalise import normalise_record, number, prop_size, split_kv_variants, thrust_column
 
 
 def _soup(html: str):
@@ -117,11 +117,14 @@ def thrust_tables(html: str) -> list[dict]:
     return out
 
 
-def parse_component_page(html: str, category: str, brand: str, mpn: str, name: str | None = None) -> tuple[dict, dict[str, str], list[dict]]:
-    """(typed fields, unmapped raw pairs, thrust tables) for one product page."""
-    fields, unmapped = normalise_record(spec_pairs(html), category)
+def parse_component_page(html: str, category: str, brand: str, mpn: str, name: str | None = None,
+                         pairs: dict[str, str] | None = None) -> tuple[dict, dict[str, str], list[dict]]:
+    """(typed fields, unmapped raw pairs, thrust tables) for one product page; `pairs` are its `spec_pairs` when the caller has them. A
+    motor's largest tabulated current stands in for a maximum the page does not state, unless the page lists several KV variants: its
+    tables then name no KV (`split_kv_variants`), so no variant's current stands in for the part's."""
+    fields, unmapped = normalise_record(spec_pairs(html) if pairs is None else pairs, category)
     tables = thrust_tables(html) if category == "motor" else []
-    if category == "motor" and tables and "max_current_a" not in fields:
+    if category == "motor" and tables and "max_current_a" not in fields and len(split_kv_variants(unmapped).labels) < 2:
         cur = [p["current_a"] for t in tables for p in t["points"] if "current_a" in p]
         if cur:
             fields["max_current_a"] = max(cur)

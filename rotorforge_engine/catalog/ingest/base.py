@@ -39,7 +39,8 @@ class CandidateRecord:
     derivation: Derivation = Derivation.STATED
     field_derivation: dict[str, Derivation] = field(default_factory=dict)  # overrides per field
     field_derived_from: dict[str, list[str]] = field(default_factory=dict)  # a computed field: the stated figures or fields it comes from
-    field_note: dict[str, str] = field(default_factory=dict)  # a field's provenance note: how a computed value was obtained
+    # a field's provenance note: how a computed value was obtained, or the text a stated one was copied from (a title, a size line)
+    field_note: dict[str, str] = field(default_factory=dict)
     thrust_tables: list[dict] = field(default_factory=list)
     unmapped: dict[str, str] = field(default_factory=dict)
     source: Source | None = None

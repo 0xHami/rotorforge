@@ -357,10 +357,11 @@ def test_what_a_page_does_not_print_stays_absent():
 
 
 def test_a_chargers_input_voltage_is_no_cell_count():
-    """The normaliser's synonym for chargers: the shared 'input voltage' synonym reads a cell count, which for a charger's supply
-    'AC 100~240V / DC 10~34V' would be 3 to 65 cells; for a charger the row stays unmapped. Other categories read it as before."""
+    """The normaliser's synonym for chargers: the shared 'input voltage' synonym reads a cell count the value states; a charger's supply
+    'AC 100~240V / DC 10~34V' states none (no part reads a count from volts, CAT-028), and for a charger the row stays unmapped whatever it
+    prints. Other categories read a stated count as before."""
     row = {"Input voltage:": "AC 100~240V / DC 10~34V"}
-    assert normalise_record(row, None)[0] == {"cells_min": 3, "cells_max": 65}  # the shared synonym's reading
+    assert normalise_record(row, None) == ({}, row)  # a voltage names no cell count on any part
     assert normalise_record(row, "charger") == ({}, row)
     assert normalise_record({"Input voltage range:": "DC 5-30V,USB-C 5-28V"}, "charger")[0] == {}
     assert canonical_key("Input voltage", "esc") == "cells" and normalise_record({"Input voltage": "3-6S"}, "esc")[0] == {"cells_min": 3, "cells_max": 6}

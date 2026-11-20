@@ -281,11 +281,11 @@ def test_the_10km_canister_gives_its_fibre_length_and_spool_mass():
     rec = parse(CANISTER, "fibre_kit", "G24722CN1Z", "Fiber Optic Canister V2 - 10km")
     assert is_held(rec) is None and rec.category == "fibre_kit" and rec.brand == "Lumenier" and rec.name == "Fiber Optic Canister V2 - 10km"
     assert rec.fields == {"mass_g": 950.0, "length_m": 10100.0, "spool_mass_g": 950.0, "gtin": "723326382703"}
-    assert rec.derivation == Derivation.PARSED_HTML and rec.field_derivation == {f: Derivation.PARSED_HTML for f in ("mass_g", "length_m", "spool_mass_g", "gtin")}
+    # the normaliser reads the weight in its printed unit (950 g), so the adapter has no mass to convert and no note to write
+    assert rec.derivation == Derivation.PARSED_HTML and rec.field_derivation == {f: Derivation.PARSED_HTML for f in ("length_m", "spool_mass_g", "gtin")}
     assert rec.notes == [
         ("the page's JSON-LD brand is 'General', the store's vendor for products sold without a maker's name; the fibre-optic line is the one the store "
          "presents as its own: filed under Lumenier, the publisher of the page"),
-        "mass_g 950 g from 'Weight (with fiber): 0.95kg', converted by its unit (the normaliser read 0.95 without the unit)",
         ("fibre fields read from Lumenier's labels: length_m 10100 ('Fiber length: ~10,100 m (10 km)'); spool_mass_g 950 ('Weight (with fiber): 0.95kg', "
          "the canister with its fibre)"),
         "gtin 723326382703 from the JSON-LD Product gtin",
