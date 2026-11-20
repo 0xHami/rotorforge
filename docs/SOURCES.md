@@ -21,7 +21,7 @@ catalogue needs the category).
 
 eCalc licence: private use granted, copyright applies, no copying to other servers, commercial use needs a
 contract; `Catalogue.public_view()` drops every component carrying a private-use source. eCalc records carry the ecalc.ch register row (cost membership with its cost note, terms api_only, route browser), so `Catalogue.paid_sources()` lists eCalc; a register without the row stops the read with AccessDenied. The eCalc reader
-(`gated/ecalc.py`) refuses to run without a targeted list and logs in headless with the credentials in `.env`. The calculator check drives xcopterCalc headless in the same session, one calculation per turn of the database pacing (5 to 10 s, 200 a day), each result saved as numbers. Its list
+(`gated/ecalc.py`) refuses to run without a targeted list and logs in headless with the credentials in `.env`; its session stays on eCalc's hosts (a page, a navigation the page makes and the page an open ended on, refused on any other host before the fetcher's checks, so the credentials go nowhere else). The calculator check drives xcopterCalc headless in the same session, one calculation per turn of the database pacing (5 to 10 s, 200 a day), each result saved as numbers. Its list
 is normally the catalogue's own motors: `targets=` takes the keys of the manufacturer motors held
 (`targets_from_candidates(catalog_data/candidates)`); a manufacturer no target names is never opened and an entry is
 read only when its label's key agrees with a target. Promote joins eCalc records to the manufacturer motors they match

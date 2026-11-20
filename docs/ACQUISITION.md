@@ -14,7 +14,8 @@ saved pages, never on the network.
 | Order of access | official API, structured endpoint (sitemap, Shopify `products.json`, WooCommerce Store API, JSON-LD), plain HTTP, browser. A block on one route is a stop, never a reason to try the next. |
 | The browser | undetected-chromedriver on a real Chrome or Chromium with a persistent profile. Playwright is for UI tests only. |
 | Paid sources | fine and flagged: cost class on the register row and on every record's `Source.cost`; the status report lists them; a paid source without a row fails the run. |
-| robots.txt | honoured per RFC 9309 (the groups for our product token, else the `*` groups, combined when a file splits them, keeping the longest `Crawl-delay`; longest match, `Allow` wins ties, `*` and `$`); an exception is the owner's `robots_override` on the row. |
+| robots.txt | honoured per RFC 9309 (the groups for our product token, else the `*` groups, combined when a file splits them, keeping the longest `Crawl-delay`; longest match, `Allow` wins ties; `*` matches any character, a decoded newline included, a final `$` only the very end). A URL is allowed only when every reading of its path is, for the URL as written and as requests sends it: as the request names it (non-ASCII percent-encoded, only unreserved escapes decoded) and decoded, each with its dot segments kept and resolved and with runs of `/` merged, as nginx serves a path. A 2xx body is the file; a 404 or 410 means there is none; a 5xx or a read with no response refuses the host until the next read (section 2.3.1.4); a 401, 403 or 429 is a block. An exception is the owner's `robots_override` on the row. |
+| Redirects | a redirect is a new request: its target, as the session will send it, passes the register row, robots.txt or the row's override and its own host's pacing turn before it is requested, on HTTP and in the browser; a refused target is never requested. A URL with user info, one requests would send to another host than the checks read, or one it cannot send is never requested. |
 | Terms | `permits` and `silent`: read at the robots pacing inside the daily budget, nobody asked. `prohibits_automation`: API or paid route, or an owner override. `unknown`: no bulk fetch until read. `api_only`: the API. |
 | Blocks | 403, CAPTCHA or JavaScript challenge: stop the host, keep the body or a screenshot as evidence, mark `blocked`, report. No CAPTCHA services, no proxy pools. A page that is only a JavaScript shell marks that one record `blocked` for the browser route and the run goes on; the detector always reads the whole body. |
 | Verbatim | every fetched body under `catalog_data/raw/<host>/<sha256>.<ext>` with `index.jsonl` (url, sha, time, status, content type, caching headers, screenshot); parsers run on captures. |
@@ -30,14 +31,18 @@ settings.py    ScrapeSettings.from_env(): RAW_DIR, FRONTIER_DIR, LISTINGS_DIR, F
                SCRAPE_WINDOW (22-06), FX_SOURCE (ecb), SCRAPE_BUDGET_MANUFACTURER / _STORE / _DATABASE,
                SCRAPE_MAX_NETWORK_FAILURES (5); delays, backoff, user agent
 access.py      Register: the engine's register as the fetch run sees it: check(url), cost_flag, paid_rows, robots_override, require_row_for_paid
-robots.py      Robots (RFC 9309 matcher), RobotsCache (24 h, on disk under catalog_data/raw/<host>/robots.txt)
+robots.py      Robots (RFC 9309 matcher on every reading of the path, for the URL as written and as requests sends it),
+               RobotsCache (24 h; on disk under catalog_data/raw/<host>/ as robots.txt and robots.status.json: the read's
+               status, error and body sha256)
 pacing.py      Pacer: per-host lock, jittered delay never shorter than Crawl-delay, backoff 1 / 4 / 16 min then a 24 h pause,
                daily budget per host class, block on 403 or challenge, requests in a row without a response counted per host
                and the host paused for the run at SCRAPE_MAX_NETWORK_FAILURES; injectable clock and sleep
-http.py        HttpFetcher: register, robots, pacing, conditional GET (ETag, If-Modified-Since), one retry when no response
-               comes back then NetworkError, block detection, capture; fetch_and_ingest (one URL to one candidate through the
-               engine's parsers)
-browser.py     UCSession (persistent profile, version from the binary), SeleniumBaseSession fallback, FakeBrowser, detect_block
+http.py        HttpFetcher: register, robots, pacing, each redirect followed through the same checks on its own session
+               (`FetcherSession`, requests' limit of 30 hops), conditional GET (ETag, If-Modified-Since), one retry when no
+               response comes back then NetworkError, block detection, capture; redirect_refusal; fetch_and_ingest (one URL to
+               one candidate through the engine's parsers)
+browser.py     UCSession (persistent profile, version from the binary, network prediction off; NavigationGuard and PopupGuard
+               hold every navigation of a page for the checks), SeleniumBaseSession fallback, FakeBrowser, detect_block
 capture.py     CaptureStore (dedupe by sha256; as_raw_capture for the engine)
 frontier.py    Frontier: JSON lines per source; kinds sitemap | category | product | pdf | image | json | dat | database | listing | fx;
                statuses discovered | fetched | blocked | gone; next_due from the cadence table or the failure backoff, which a
@@ -99,7 +104,32 @@ rows and a gated store's host must be refused (the registry consistency test).
 | User agent | `Rotorforge/<version> (+contact email; catalogue research)`; the browser's own under UC | same | same |
 
 `Crawl-delay` overrides the delay when longer. A host that is both a manufacturer site and a store is paced as a
-store. The budget spreads a big site over nights; it is not a cap on the catalogue.
+store. The budget spreads a big site over nights; it is not a cap on the catalogue. A host is the URL's host name
+in lower case, never its user info or port, for robots.txt, pacing, budgets, backoff, blocks, the register and the
+capture store.
+
+## Redirects
+
+`HttpFetcher.fetch` never lets the session follow a redirect, the retry included, and follows a 301, 302, 303, 307
+or 308 itself. The target, resolved against the URL that answered and prepared as the session sends it, passes
+`HttpFetcher.gate` before it is requested: the register row, robots.txt or the row's `robots_override`, and a
+pacing turn of its own host. A refusal keeps its class (`AccessDenied`, `RobotsDisallowed`, a `PacingError` naming
+its host), names the chain and requests nothing more; a chain past 30 hops, a Location that is not http(s) or
+cannot be read raises `RedirectError`. Each response is counted by the pacer of the host that gave it, and a block
+stops the host that served it. A server never supplies Rotorforge's own header names (`x-final-url`,
+`x-redirect-chain`, `x-rotorforge-blocked`, `x-rotorforge-route`); the capture is filed under the URL asked with the
+final URL and the chain, and `FetchResult` carries the register row of the host that served the body. robots.txt
+itself is read following redirects, as RFC 9309 asks.
+
+A redirected body is the asked publisher's only when the request ended on the host asked, on a host under the same
+register row, or on one of the adapter's hosts and file hosts or a subdomain of one at a dot boundary. Such a record
+names the URL that served it as its source, notes the URL asked and takes the served host's row; its links and
+pictures resolve against the URL that served it. Any other body is saved as it came and attributed to nobody: the
+spec refresh and reparse hold the record and file nothing it links, the one-URL paths refuse it (`ForeignBody`),
+discovery files nothing from it and a store catalogue gives no listing.
+
+Known limits: no reading covers a server that decodes twice (`%252e`), Tomcat's `..;` path parameters, a backslash
+as a path separator (IIS) or full-width dots; robots.txt is read once per host name, not per scheme and port.
 
 ## Browser sessions
 
@@ -111,6 +141,18 @@ in the title or on a page under 200 visible words (a page with text of its own, 
 `setuptools`; a snap Chromium needs its profile under `~/snap/chromium/common/`; the driver version comes from
 `CHROME_BINARY --version`. Not for Amazon, not for a `prohibits_automation` host without an override, not for a
 host that challenged the HTTP client.
+
+The browser follows redirects, refreshes and scripts by itself, so `UCSession.get(url, gate=)` holds every document
+request of the page on its DevTools Fetch domain (`NavigationGuard`) until the page is left for about:blank. The
+first main-frame request for `url` goes on; every other main-frame one (a redirect, a form's submission, a refresh, a
+script) goes on only once `HttpFetcher.gate_next` passes it, and a refused one is failed unsent. A frame's document is
+never requested (the capture is the main document's DOM); a request whose Sec-Purpose is prefetch or prerender is
+failed, the page's own fetch and XHR go on. The guard takes the page's requests off service workers first, the
+sessions start Chrome with network prediction off, and `PopupGuard` closes every page the guarded page opens, holding
+a `<link rel=prerender>` at the browser's own Fetch domain. A page is kept only when it is the same document at the
+same origin before and after its DOM, title and screenshot are read and the guard let no main-frame navigation
+through in between; a page whose own script rewrites its address keeps it. Without the page's DevTools the session
+requests nothing. A page's own subresources (fetch, XHR, images) are not gated (SCR-061).
 
 ## Discovery and the frontier
 
@@ -180,7 +222,8 @@ catalogue read in part, judges none of them stale and leaves the store's seed on
 block) of every product, PDF, `.dat` and JSON record in the source's frontier, so a parser fix reaches the
 catalogue without a refetch. It reads a product page's capture at the adapter's `spec_url`, as `refresh_specs`
 fetches it, applies the entry's hold, reads a linked file once per variant, names the parts as `refresh_specs`
-does, applies the register row as it stands,
+does, applies the register rows as they stand (of the URL asked and of the host that served a redirected body,
+holding a body another publisher's host served),
 writes `<source>_<timestamp>_reparse.json`, makes no request and leaves the frontier unchanged. A page whose
 adapter names table pictures is held: each picture costs a paid transcription request, which only `refresh_specs`
 makes. `--dry-run` lists what would be parsed. It runs by hand after a parser fix (`cli reparse --source`,
@@ -206,7 +249,8 @@ pictures held and never transcribed.
 | `unknown_source` | the provenance names no known source |
 
 Thrust tables are compared per source as multisets of tables. A calculator readout and a computed field are checked
-through their inputs (`no_inputs`, `input_not_verified`). Online (`--online`, a KRC machine) reads each source URL once
+through their inputs (`no_inputs`, `input_not_verified`). A redirected record's capture is found by the URL that served it, and re-parsed with the frontier entry of the URL
+asked. Online (`--online`, a KRC machine) reads each source URL once
 on its own route through the register, robots and pacing (a Shopify store's `products.json` first, the browser for a
 browser-route page, else `HttpFetcher` conditional on the stored ETag and Last-Modified), saves the body and compares
 again: a 404 or 410 is `gone`; a 403, CAPTCHA or challenge is `blocked` and stops the host; a shell, a refusal, a missing
@@ -240,7 +284,9 @@ show for two cycles is `stale` and leaves the best price; a 404 or 410 sets it o
 ## Operating on the KRC machine
 
 Chrome or Chromium installed (`CHROME_BINARY`); `UC_PROFILE_DIR` created by one headed `python -m
-rotorforge_scrape.cli browser` run where the operator logs in to the membership sources; the window set; the
+rotorforge_scrape.cli browser` run where the operator logs in to the membership sources (behind the same checks:
+`--url` passes the register, robots.txt and pacing first, each page opened waits for its host's turn, a refused one is
+not loaded, and the command exits 2 on a refusal); the window set; the
 timers (docs/SERVICE.md) run `discover`, `specs`, `listings` and `fx`; `python -m rotorforge_scrape.cli status`
 before and after each night. Every job prints its report, never a traceback for a refusal, a block or a missing
 response. The CLI exits 2 when discovery could not read a URL, when `specs` met a block or when a host sat out the
