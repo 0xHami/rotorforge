@@ -155,9 +155,41 @@ def _fc_record(build: Build, cat: Catalogue | None):
     return None
 
 
+# Betaflight's `serialrx_provider` values (its CLI lookup table of serial receiver protocols)
+SERIALRX_PROVIDERS = frozenset({"SPEK1024", "SPEK2048", "SBUS", "SUMD", "SUMH", "XB-B", "XB-B-RJ01", "IBUS", "JETIEXBUS", "CRSF", "SRXL", "CUSTOM",
+                                "FPORT", "SRXL2", "GHST"})
+
+
+def _receiver_record(build: Build, cat: Catalogue | None):
+    """The receiver the build flies on: the separate part, else the stack's own receiver when the build takes the receiver from the
+    board (`selection['integrated']`, ENG-140); None without the catalogue or a receiver."""
+    if cat is None:
+        return None
+    roles = {pt.role: pt for pt in build.parts}
+    if "receiver" in roles:
+        return cat.components.get(roles["receiver"].component_id)
+    if "receiver" in (build.selection or {}).get("integrated", []) and "stack" in roles:
+        return getattr(cat.components.get(roles["stack"].component_id), "receiver", None)
+    return None
+
+
+def serialrx_line(build: Build, cat: Catalogue | None = None) -> str:
+    """`set serialrx_provider` from the receiver's printed output protocol (`output_protocol`: CRSF, SBUS ..., spaces and dots
+    aside, 'S.Bus' as SBUS); a comment line when the protocol is not in the catalogue or is no Betaflight serial receiver protocol,
+    never an assumed one."""
+    out = getattr(_receiver_record(build, cat), "output_protocol", None)
+    if not out:
+        return "# serialrx_provider: the receiver's output protocol is not in the catalogue; set it to the receiver's output on the bench"
+    token = re.sub(r"[\s.]", "", out).upper()
+    if token in SERIALRX_PROVIDERS:
+        return f"set serialrx_provider = {token}"
+    return f"# serialrx_provider: the receiver outputs {out}, which is no Betaflight serial receiver protocol; configure its input on the bench"
+
+
 def betaflight_cli(build: Build, req: RequirementSet, cat: Catalogue | None = None) -> list[str]:
-    """Betaflight CLI: voltages, protocol, failsafe, the mixer for the rotor count and, when the flight controller's unified
-    target pins are in the catalogue (CAT-016), the `resource MOTOR n PIN` mapping for every rotor (OUT-022)."""
+    """Betaflight CLI: voltages, protocol, failsafe, the serial receiver the receiver's output protocol names (`serialrx_line`), the
+    mixer for the rotor count and, when the flight controller's unified target pins are in the catalogue (CAT-016), the
+    `resource MOTOR n PIN` mapping for every rotor (OUT-022)."""
     p = build.performance
     cells = p.cells
     lines = [
@@ -168,7 +200,7 @@ def betaflight_cli(build: Build, req: RequirementSet, cat: Catalogue | None = No
         "set motor_pwm_protocol = DSHOT600",
         "set dshot_bidir = ON",
         "set failsafe_procedure = DROP" if not req.needs_gps else "set failsafe_procedure = GPS-RESCUE",
-        "set serialrx_provider = CRSF",
+        serialrx_line(build, cat),
         f"# rotors: {p.rotors} ({'hexa needs mixer HEXX' if p.rotors == 6 else 'mixer QUADX'})",
     ]
     fc = _fc_record(build, cat)

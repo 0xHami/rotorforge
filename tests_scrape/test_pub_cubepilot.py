@@ -14,7 +14,7 @@ from rotorforge_engine.catalog.ingest.base import RawCapture, read_candidates
 from rotorforge_engine.catalog.ingest.fetch import is_held
 from rotorforge_engine.catalog.ingest.firmware_targets import board_page_facts
 from rotorforge_engine.optimise.avionics import _radio_fits
-from rotorforge_engine.schema.components import REQUIRED_FIELDS, Category, parse_component
+from rotorforge_engine.schema.components import REQUIRED_FIELDS, AirUnit, Category, parse_component
 from rotorforge_engine.schema.provenance import AccessRoute, CostClass, Derivation, Licence, PublisherClass, RobotsState, Terms
 from rotorforge_scrape import jobs
 from rotorforge_scrape.access import Register
@@ -81,6 +81,7 @@ FMU_CLAUSE = "FMUv3 board CC-BY-SA 3.0 (Schematic ONLY, PCB is Copyright Philip 
 IMU_CLAUSE = "IMUv3 board is copyright CubePilot CC-BY-NC 3.0 (NO COMMERCIAL USE WITHOUT CONSULTING Mr Philip Rowse)"
 LINK_CLAUSE = "Herelink is an integrated remote controller, ground station and wireless digital transmission system"
 VERSIONS_CLAUSE = "Herelink 1.1 is based on the original platform and functions of Herelink 1.0"
+PAIRING_CLAUSE = "Herelink allows RC control, HD video and telemetry data to be transmitted upto 20km between the ground station and air unit"
 WEIGHT_CELL = "(herlink1.0) 516g（Including 2 antennas) | Here Link 1.1: 536g"
 
 
@@ -250,13 +251,14 @@ def test_here_4_page_gives_mass_and_constellations():
 
 def test_herelink_page_gives_the_controller_and_the_air_unit_of_each_version():
     recs = CUBEPILOT.parse_many(capture(HERELINK), fixture_bytes(FX, "herelink-overview_excerpt.html"), "radio", "HERELINK")
-    controller = {"dims": {"l_mm": 217.0, "w_mm": 106.5, "h_mm": 31.0}, "bands_mhz": [2400.0], "power_w": 4.0}
-    air_unit = {"dims": {"l_mm": 78.5, "w_mm": 30.0, "h_mm": 15.0}, "band_mhz": 2400.0, "output_protocol": "SBUS", "power_w": 4.0}
+    controller = {"dims": {"l_mm": 217.0, "w_mm": 106.5, "h_mm": 31.0}, "bands_mhz": [2400.0], "power_w": 4.0, "screen_in": 5.46}
+    air_unit = {"dims": {"l_mm": 78.5, "w_mm": 30.0, "h_mm": 15.0}, "band_mhz": 2400.0, "output_protocol": "SBUS", "power_w": 4.0, "video_in": ["HDMI"]}
+    link = {v: {"protocol": f"Herelink {v}", "closed_link": f"CubePilot Herelink {v}"} for v in ("1.0", "1.1")}  # ENG-142: one closed link per version
     assert {r.mpn: (r.category, r.name, r.fields) for r in recs} == {
-        "HERELINK-1.0-CONTROLLER": ("radio", "Herelink 1.0 Controller", {"mass_g": 516.0, "protocol": "Herelink 1.0", **controller}),
-        "HERELINK-1.1-CONTROLLER": ("radio", "Herelink 1.1 Controller", {"mass_g": 536.0, "protocol": "Herelink 1.1", **controller}),
-        "HERELINK-1.0-AIRUNIT": ("receiver", "Herelink 1.0 Airunit", {"mass_g": 95.0, "protocol": "Herelink 1.0", **air_unit}),
-        "HERELINK-1.1-AIRUNIT": ("receiver", "Herelink 1.1 Airunit", {"mass_g": 98.0, "protocol": "Herelink 1.1", **air_unit}),
+        "HERELINK-1.0-CONTROLLER": ("radio", "Herelink 1.0 Controller", {"mass_g": 516.0, **link["1.0"], **controller}),
+        "HERELINK-1.1-CONTROLLER": ("radio", "Herelink 1.1 Controller", {"mass_g": 536.0, **link["1.1"], **controller}),
+        "HERELINK-1.0-AIRUNIT": ("receiver", "Herelink 1.0 Airunit", {"mass_g": 95.0, **link["1.0"], **air_unit}),
+        "HERELINK-1.1-AIRUNIT": ("receiver", "Herelink 1.1 Airunit", {"mass_g": 98.0, **link["1.1"], **air_unit}),
     }
     assert [is_held(r) for r in recs] == [None] * 4 and len({r.source.id for r in recs}) == 1 and all(r.brand == "CubePilot" for r in recs)
     by = {r.mpn: r for r in recs}
@@ -268,14 +270,29 @@ def test_herelink_page_gives_the_controller_and_the_air_unit_of_each_version():
     for r in recs:  # every reading the normaliser does not make is parsed_html with its printed row in the notes
         assert all(r.field_derivation[f] == Derivation.PARSED_HTML for f in r.field_derivation) and set(r.field_derivation) == set(r.fields) - {"mass_g", "dims"}
         assert protocol_line(r.mpn.split("-")[1]) in r.notes
+        assert (f"closed_link 'CubePilot Herelink {r.mpn.split('-')[1]}': the page pairs the parts of one Herelink ('{PAIRING_CLAUSE}'), a closed link "
+                "of their own; a part of it pairs only with the other part of its own version") in r.notes
     assert "bands_mhz [2400.0] from 'Frequency Band: 2.4GHz ISM'" in by["HERELINK-1.0-CONTROLLER"].notes
+    for v in ("1.0", "1.1"):  # ENG-142: the controller's own screen, the display the link's HD video reaches; its brightness row stays unmapped
+        ctl = by[f"HERELINK-{v}-CONTROLLER"]
+        assert "screen_in 5.46 from 'Screen: 5.46 inch，1080P，16 million colors, capacitive touch screen'" in ctl.notes and "Screen" not in ctl.unmapped
     assert "output_protocol 'SBUS' from 'S.bus Interface: Dual RCout ，S.bus1 and S.bus2'" in by["HERELINK-1.1-AIRUNIT"].notes
     assert "power_w 4.0 from 'Power Consumption: The average power consumption does not exceed 4W'" in by["HERELINK-1.0-AIRUNIT"].notes
+    # ENG-142: the air unit's camera inputs are its video_in (the HDMI interface the two Micro HDMI rows name); only the telemetry has no field
+    for v in ("1.0", "1.1"):
+        air = by[f"HERELINK-{v}-AIRUNIT"]
+        assert ("video_in ['HDMI'] from 'Micro HDMI 1': 'Camera video signal input (Recommend)' and 'Micro HDMI 2': 'Camera video signal input': the HDMI "
+                "interface, on the connectors the labels name") in air.notes
+        assert not {"Micro HDMI 1", "Micro HDMI 2"} & set(air.unmapped) and "UART Interface" in air.unmapped
+        assert "the air unit also carries telemetry (its 'UART Interface' row), which the receiver schema has no field for" in air.notes
+    assert not any("HD video" in n and "no field" in n for r in recs for n in r.notes)
+    assert by["HERELINK-1.1-AIRUNIT"].unmapped["ETH Interface（only supported by Airunit 1.1）"] == "Network protocol device access"  # no camera input
     publisher = {recs[0].source.id: PublisherClass.MANUFACTURER}
     comps = {r.mpn: parse_component(r.to_component_dict()) for r in recs}
     assert all(c.is_sourced(publisher) for c in comps.values()) and REQUIRED_FIELDS[Category.RADIO] == ["protocol"]
-    # the engine pairs a handset with an air unit of the same protocol whose band is among the handset's: each controller with the air unit of
-    # its own version, and no controller with the other version's air unit, a pairing the page does not state
+    assert all(isinstance(comps[f"HERELINK-{v}-AIRUNIT"], AirUnit) for v in ("1.0", "1.1"))  # a receiver that names a closed link is its air unit
+    # the engine pairs a handset with an air unit of the same closed link (ENG-142): each controller with the air unit of its own version, and no
+    # controller with the other version's air unit, a pairing the page does not state
     for c, a in product(("1.0", "1.1"), repeat=2):
         assert _radio_fits(comps[f"HERELINK-{c}-CONTROLLER"], comps[f"HERELINK-{a}-AIRUNIT"]) == (c == a), (c, a)
 

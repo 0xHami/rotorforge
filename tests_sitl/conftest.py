@@ -92,8 +92,8 @@ def hexa_params(fibre_hexa) -> dict:
 
 
 @pytest.fixture(scope="session")
-def trainer_cli(trainer) -> list[str]:
-    return betaflight_cli(*trainer)
+def trainer_cli(trainer, engine: Engine) -> list[str]:
+    return betaflight_cli(*trainer, engine.cat)  # the catalogue names the receiver's output protocol (serialrx_provider)
 
 
 @pytest.fixture(scope="session")

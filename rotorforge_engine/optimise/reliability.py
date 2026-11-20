@@ -12,7 +12,7 @@ import math
 
 from ..catalog.store import Catalogue
 from ..policy import Policy
-from ..schema import Category, ComponentBase
+from ..schema import AirUnit, Category, ComponentBase
 
 # Fields that matter for each category: the share present and sourced is "data completeness".
 KEY_FIELDS: dict[Category, list[str]] = {
@@ -36,10 +36,12 @@ KEY_FIELDS: dict[Category, list[str]] = {
     Category.PDB: ["cont_current_a", "cells_max", "bec", "mass_g"],
     Category.REGULATOR: ["input_v_min", "input_v_max", "output_v", "cont_current_a", "mass_g"],
 }
+# a closed link's air unit (ENG-142): its link and stated range stand where an open receiver's protocol and band do
+AIR_UNIT_KEY_FIELDS = ["closed_link", "max_range_km", "mass_g", "output_protocol"]
 
 
 def data_completeness(c: ComponentBase, cat: Catalogue) -> float:
-    keys = KEY_FIELDS.get(c.category, ["mass_g"])
+    keys = AIR_UNIT_KEY_FIELDS if isinstance(c, AirUnit) else KEY_FIELDS.get(c.category, ["mass_g"])
     pub = cat.publisher_of
     present = 0
     for k in keys:

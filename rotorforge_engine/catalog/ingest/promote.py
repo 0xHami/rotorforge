@@ -61,7 +61,6 @@ from pydantic import TypeAdapter, ValidationError
 
 from ...schema.components import (
     CATEGORY_MODEL,
-    REQUIRED_FIELDS,
     TOOL_REQUIRED_FIELDS,
     Category,
     ComponentBase,
@@ -532,10 +531,11 @@ def describe_parse_error(exc: Exception) -> str:
 
 
 def required_fields(component: ComponentBase) -> list[str]:
-    """The fields the sourced gate requires of this component: by category, by subtype for a tool."""
+    """The fields the sourced gate requires of this component: by category (`ComponentBase.required_fields`, so a receiver or
+    handset of a closed link names its link in place of an open protocol, ENG-142), by subtype for a tool."""
     if isinstance(component, Tool):
         return list(TOOL_REQUIRED_FIELDS.get(component.subtype, []))
-    return list(REQUIRED_FIELDS.get(component.category, ["mass_g"]))
+    return component.required_fields()
 
 
 def gate(record: Mapping[str, Any], publisher_of: Mapping[str, PublisherClass]) -> tuple[ComponentBase | None, list[str], list[str]]:

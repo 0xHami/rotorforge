@@ -18,8 +18,8 @@ A page describes more than one part. The MK32's (a handheld ground station) has 
 Basic Spes', 'Ground Station - Transmission & Interfaces'), the air unit packed with it ('Air Unit') and accessories sold in combos
 ('R1M Recording FPV Camera (Optional, packed with both HM30 combos)'); the HM30's (a datalink) has 'Overall', 'Ground Unit', 'Air
 Unit' and three optional accessories. `parse_specs` reads the groups of the part its category names: never a group whose title says
-Optional (another product, sold in a combo), on a radio's page never a group titled 'Air Unit ...', on a vtx's page never a group
-titled 'Ground ...'. A value that lists configurations under sub-labels (lines ending in ':', such as 'HM30 Air Unit:' / '74 g' /
+Optional (another product, sold in a combo), on a radio's page never a group titled 'Air Unit ...' (it names the paired air unit
+only), on a receiver's or vtx's page never a group titled 'Ground ...'. A value that lists configurations under sub-labels (lines ending in ':', such as 'HM30 Air Unit:' / '74 g' /
 'HM30 Air Unit + 4S to 18S Power Module:' / '109 g') is read under the one sub-label that names neither a combination ('+') nor an
 option; with none or several such sub-labels the row is not read. Read whole, the joined text gives the engine no mass: its first
 figure is the 30 of 'HM30', in no mass unit.
@@ -33,14 +33,31 @@ filed as parsed_html with the printed row in the notes. A row naming several out
 one value. The notes list the groups read and those not read, and name the printed row of every reading the normaliser does not make
 alone (a value under a sub-label, a camera's system); the record's name is 'SIYI <product>' from the page title.
 
-What the saved pages do not print: the MK32 names no protocol, band or transmit power (its Frequency row is empty), so a handheld
-ground station is held; the vtx schema's system takes analog, dji, walksnail or hdzero and the HM30 page names none, so the air unit
-is held; the A8 mini names three video outputs (Ethernet, CVBS, Micro-HDMI) and is held. The R1M FPV HD Camera files a sourced camera
-(system ethernet, interface Ethernet, 39 g, 42 x 42 x 25 mm). A record that lacks a field its category requires is held with the reason,
+Closed links (ENG-142). SIYI's handsets and datalinks print no open RF protocol or band (the MK32's Frequency row is empty, the HM30
+names no video system the vtx schema knows): each is one end of a closed digital link, named from the pages' own pairing statement.
+A handset's page prints the air unit SIYI packs and pairs with it in its 'Air Unit' group, under sub-labels that name it ('HM30 Air
+Unit:'); a datalink's page prints its own air unit the same way. The radio record (the handset) and the receiver record (the air
+unit: a datalink files its air end, which gives the flight controller S.Bus and takes the camera's video) carry the closed link
+'SIYI <air unit>', so the MK32 and the HM30 air unit pair. The 'Overall' group's transmission row ('Transmission: 15 km',
+'Max Transmission Range: 20 km', each '(Unobstructed, free of interference)') gives `max_range_km`; the air unit's video input line
+('Video Input / Network Communication: LAN (GH1.25 8-Pin)') gives `video_in`, Ethernet because the page itself names its LAN port
+an Ethernet port ('Ethernet Port: LAN (GH1.25 4-pin)'); its RC signal output line ('S.Bus RC Signal Output: S.Bus Out (GH1.25
+3-Pin)') gives `output_protocol` SBUS; a handset's 'Monitor Size' row ('Monitor Size: 7-inch' in 'Ground Station - Basic Spes')
+gives `screen_in`, the screen the link's video is shown on (a datalink's ground unit is never read, so the HM30's 'Monitor:
+0.96-inch OLED Display', a status display, is no handset's screen). Each reading is parsed_html with the printed rows in the notes, except
+`video_in`: the air unit prints 'LAN', so 'Ethernet' is computed from the two lines, its provenance names them (and the packed
+camera's line) as what it is derived from, and its note also quotes the camera SIYI packs with the link ('Video Output Port:
+Ethernet' in 'R1M Recording FPV Camera (Optional, packed with both HM30 combos)'). A handset
+or datalink page that names no single air unit is held for the open protocol it then requires.
+
+What the saved pages give: the MK32 files a sourced radio (1440 g, 308 x 148 x 72 mm, closed link SIYI HM30, 15 km, a 7 in screen); the HM30
+files a sourced air unit (74 g, 70 x 55 x 16 mm, closed link SIYI HM30, 20 km, video in Ethernet, S.Bus out); the R1M FPV HD Camera files a
+sourced camera (system ethernet, interface Ethernet, 39 g, 42 x 42 x 25 mm), which the HM30 air unit takes; the A8 mini names three
+video outputs (Ethernet, CVBS, Micro-HDMI) and is held. A record that lacks a field its category requires is held with the reason,
 so promote never meets a record the schema refuses or the sourced gate cannot pass.
 
 Category comes from the URL's product type: hand-gcs (Handheld Ground Control Station) is a radio; image-digital-link (Datalink) a
-vtx, except the 2.4G Datalink, whose slug says 'data-transmission-radio' (a data radio, no video); the three gimbal camera types and,
+receiver (its air unit), except the 2.4G Datalink, whose slug says 'data-transmission-radio' (a data radio, no video); the three gimbal camera types and,
 under accessories, a slug that names a camera, a camera; flight-control a flight controller; gps-rtk a gps; all-in-one-propulsion-kit
 a powertrain (held: the schema nests a motor and an ESC record). RC Hobby (FT24, FM30), the converters, the power modules, the
 airspeed sensors, the AI tracking module and the software name no part. The MPN is the product's name as the page title prints it,
@@ -57,7 +74,7 @@ from urllib.parse import urlsplit
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture, make_source
 from rotorforge_engine.catalog.ingest.fetch import HELD_PREFIX
 from rotorforge_engine.catalog.ingest.normalise import normalise_record
-from rotorforge_engine.schema.components import CATEGORY_MODEL, REQUIRED_FIELDS, Category
+from rotorforge_engine.schema.components import CATEGORY_MODEL, AirUnit, Category, required_for
 from rotorforge_engine.schema.provenance import AccessRoute, Derivation, Licence, PublisherClass
 
 from .. import register
@@ -73,7 +90,7 @@ _PAGE_SUFFIX = re.compile(r"(?:^|\s+)-\s+(?:Spec(?:ification)?s(?:\s+-\s+SIYI)?|
 # SIYI's product types (the URL segment after /product/, sitemap of 2026-11-09) that name one category for every product they hold
 TYPE_CATEGORY: dict[str, str] = {
     "hand-gcs": "radio",  # Handheld Ground Control Station: UniRC 10 Pro, UniRC 7, MK32, MK15 Enterprise, MK15 Agriculture
-    "image-digital-link": "vtx",  # Datalink: DK32S, HM30 (the 2.4G Datalink excepted, DATA_RADIO)
+    "image-digital-link": "receiver",  # Datalink: DK32S, HM30, the air unit of a closed link (the 2.4G Datalink excepted, DATA_RADIO)
     "tri-axis-single-camera-gimbal": "camera",  # A8 mini, ZR30, ZR10
     "tri-axis-multi-sensor-gimbal-pod": "camera",  # ZT30, ZT6
     "single-axis-agri-camera": "camera",  # A2 mini
@@ -87,6 +104,16 @@ READ_FIELDS = ("mass_g", "dims")  # the normaliser's fields this adapter files (
 _AIR_END = re.compile(r"^air unit\b", re.I)
 _GROUND_END = re.compile(r"^ground\b", re.I)
 _VIDEO_OUTPUT = re.compile(r"^video output\b", re.I)
+_AIR_UNIT_LABEL = re.compile(r"^(?P<name>.+?)\s+Air Unit\s*:$", re.I)  # 'HM30 Air Unit:', the sub-label that names an air unit
+_RANGE_LABEL = re.compile(r"^(?:max(?:imum)?\s+)?transmission(?:\s+(?:range|distance))?$", re.I)  # 'Transmission', 'Max Transmission Range'
+_KM = re.compile(r"^(\d+(?:\.\d+)?)\s*km$", re.I)
+_VIDEO_INPUT_LINE = re.compile(r"^video input\b[^:]*:\s*(?P<port>[^(]+?)\s*(?:\(.*\))?$", re.I)  # 'Video Input / Network Communication: LAN (GH1.25 8-Pin)'
+_LAN_IS_ETHERNET = re.compile(r"^ethernet port\s*:\s*lan\b|\blan\s*\(ethernet\)", re.I)  # 'Ethernet Port: LAN (GH1.25 4-pin)', 'LAN (Ethernet)'
+_PACKED = re.compile(r"\bpacked with\b", re.I)  # a group of a part SIYI packs with the product: 'R1M Recording FPV Camera (Optional, packed with both HM30 combos)'
+_RC_OUTPUT_LINE = re.compile(r"^[^:]*\bRC signal output\s*:", re.I)  # 'S.Bus RC Signal Output: S.Bus Out (GH1.25 3-Pin)'
+_SBUS = re.compile(r"\bs\.?\s?bus\b", re.I)
+_SCREEN_LABEL = re.compile(r"^monitor size$", re.I)  # a handheld ground station's screen: 'Monitor Size: 7-inch' (the MK32's 'Ground Station - Basic Spes')
+_INCHES = re.compile(r"^(\d+(?:\.\d+)?)\s*-?\s*(?:inch(?:es)?|in)\b", re.I)  # '7-inch', '5.46 inch'
 NO_SPEC_BLOCK = "the page carries no Technical Specifications block (section.product-param-part)"
 ZERO_WIDTH_SPACE = chr(0x200B)  # SIYI's CMS leaves one in some labels ('\u200bOperating Temperature' on the MK32 page)
 
@@ -174,6 +201,110 @@ def video_output(rows: list[Row]) -> tuple[dict[str, str], str, str | None]:
     return {"system": "ethernet", "interface": "Ethernet"}, f"system 'ethernet' and interface 'Ethernet' from '{row.label}: {' / '.join(row.lines)}'", row.label
 
 
+def air_unit_names(groups: list[Group]) -> dict[str, list[str]]:
+    """The air units the groups' value sub-labels name ('HM30 Air Unit:' names 'HM30'), each with the labels of the rows that
+    print it, in page order; a sub-label of a combination ('HM30 Air Unit + 4S to 18S Power Module:') names none."""
+    found: dict[str, list[str]] = {}
+    for g in groups:
+        for row in g.rows:
+            for line in row.lines:
+                m = _AIR_UNIT_LABEL.match(line)
+                if m and "+" not in line and row.label not in found.get(m.group("name").strip(), []):
+                    found.setdefault(m.group("name").strip(), []).append(row.label)
+    return found
+
+
+def closed_link_name(groups: list[Group], product: str | None, category: str) -> tuple[str | None, str]:
+    """(the closed link's name, the note) from the page's own pairing statement (ENG-142). A handset's page (radio) prints the
+    air unit SIYI pairs and packs with it in its 'Air Unit' group, the air end of its link; a datalink's page (receiver) prints
+    its own air unit in its own 'Air Unit' group, which must be the page's product. The link is named 'SIYI <air unit>', so the
+    handset and the air unit the pages name alike pair. (None, the reason) when the groups name no air unit, several, or, on a
+    datalink's page, another product's."""
+    air = [g for g in groups if _AIR_END.match(g.name) and "optional" not in g.name.lower()]
+    names = air_unit_names(air)
+    where = ", ".join(repr(g.name) for g in air) or "no 'Air Unit' group"
+    if len(names) != 1:
+        return None, (f"the page's {where} names no air unit by a sub-label ('<name> Air Unit:')" if not names
+                      else f"the page's {where} names {len(names)} air units ({', '.join(names)}) and a closed link pairs with one")
+    (name, rows), = names.items()
+    printed = f"'{name} Air Unit:' in {', '.join(repr(r) for r in rows)} of {where}"
+    if category == "receiver":
+        if not product or name.casefold() != product.casefold():
+            return None, f"the page's air unit is the '{name} Air Unit' ({printed}), not the page's product {product!r}"
+        return f"SIYI {name}", (f"closed_link 'SIYI {name}' from {printed}: the page's own air unit; a handset whose page names the '{name} Air Unit' "
+                                "as its air unit pairs with it")
+    return f"SIYI {name}", (f"closed_link 'SIYI {name}' from {printed}, the air end of the handset's link: SIYI pairs and packs the handset with the "
+                            f"'{name} Air Unit'")
+
+
+def stated_range(groups: list[Group]) -> tuple[float | None, str]:
+    """(km, the note) from the 'Overall' group's transmission row ('Transmission: 15 km / (Unobstructed, free of interference)',
+    'Max Transmission Range: 20 km / ...'): the range SIYI states for the link, under the condition printed with it. (None, the
+    reason) when the group prints no such row, several, or a first line that is not one distance in km."""
+    rows = [(g.name, r) for g in groups if g.name.strip().lower() == "overall" for r in g.rows if _RANGE_LABEL.match(r.label)]
+    if len(rows) != 1:
+        return None, ("the 'Overall' group prints no transmission range" if not rows else f"the 'Overall' group prints {len(rows)} transmission rows")
+    group, row = rows[0]
+    m = _KM.match(row.lines[0]) if row.lines else None
+    if not m:
+        return None, f"'{row.label}: {' / '.join(row.lines)}' prints no single distance in km"
+    return float(m.group(1)), f"max_range_km {float(m.group(1)):g} from '{row.label}: {' / '.join(row.lines)}' in {group!r}: the range SIYI states for the link, under its printed condition"
+
+
+def video_input(groups: list[Group], all_groups: list[Group]) -> tuple[list[str], str, Derivation, list[str]]:
+    """(the air unit's video inputs, the note, the derivation, what a computed value is derived from) from its group's video input
+    line ('Video Input / Network Communication: LAN (GH1.25 8-Pin)'): the port as printed (parsed_html), except that a LAN port reads
+    as Ethernet when the page itself names its LAN port an Ethernet port (a line 'Ethernet Port: LAN (...)' or '... LAN (Ethernet)' in
+    any group). The air unit prints 'LAN', not 'Ethernet', so that value is computed from the two lines (each '<group> / <row>: <line>'
+    in the derived-from list), and the note also quotes the video output of a part SIYI packs with the link ('Video Output Port:
+    Ethernet' of the R1M camera, 'packed with both HM30 combos') when the page prints one. ([], the reason, parsed_html, []) when the
+    group prints no video input line or several."""
+    found = [(g.name, r.label, line, m.group("port").strip()) for g in groups if _AIR_END.match(g.name) for r in g.rows for line in r.lines
+             if (m := _VIDEO_INPUT_LINE.match(line))]
+    if len(found) != 1:
+        return [], ("the air unit prints no video input" if not found else f"the air unit prints {len(found)} video input lines"), Derivation.PARSED_HTML, []
+    group, label, line, port = found[0]
+    printed = f"'{line}' in '{label}' of {group!r}"
+    if port.upper() == "LAN":
+        same = next(((g.name, r.label, x) for g in all_groups for r in g.rows for x in r.lines if _LAN_IS_ETHERNET.search(x)), None)
+        if same is not None:
+            packed = next(((g.name, r.label) for g in all_groups if _PACKED.search(g.name) for r in g.rows
+                           if _VIDEO_OUTPUT.match(r.label) and [x.strip().lower() for x in r.lines] == ["ethernet"]), None)
+            sources = [f"{group} / {label}: {line}", f"{same[0]} / {same[1]}: {same[2]}"] + ([f"{packed[0]} / {packed[1]}: Ethernet"] if packed else [])
+            return ["Ethernet"], (f"video_in ['Ethernet'] computed from {printed}, which prints the port as LAN, and the page's own name for its LAN port, "
+                                  f"an Ethernet port ('{same[2]}' in '{same[1]}' of {same[0]!r})"
+                                  + (f"; the part SIYI packs with the link gives Ethernet video ('{packed[1]}: Ethernet' in {packed[0]!r})" if packed else "")), Derivation.COMPUTED, sources
+    return [port], f"video_in [{port!r}] from {printed}, the port as printed", Derivation.PARSED_HTML, []
+
+
+def rc_output(groups: list[Group]) -> tuple[str | None, str]:
+    """(the air unit's RC output to the flight controller, the note) from its group's RC signal output line ('S.Bus RC Signal Output: S.Bus
+    Out (GH1.25 3-Pin)'): SBUS when the line names S.Bus, the spelling the receiver records use. (None, the reason) when the group prints no
+    such line, several, or one that names another output."""
+    found = [(g.name, r.label, line) for g in groups if _AIR_END.match(g.name) for r in g.rows for line in r.lines if _RC_OUTPUT_LINE.match(line)]
+    if len(found) != 1:
+        return None, ("the air unit prints no RC signal output line" if not found else f"the air unit prints {len(found)} RC signal output lines")
+    group, label, line = found[0]
+    if not _SBUS.search(line):
+        return None, f"'{line}' in '{label}' of {group!r} names no S.Bus output"
+    return "SBUS", f"output_protocol 'SBUS' from '{line}' in '{label}' of {group!r}: the RC signal the air unit gives the flight controller"
+
+
+def screen_size(groups: list[Group]) -> tuple[float | None, str, str | None]:
+    """(inches, the note, the row's label) from a handset's 'Monitor Size' row ('Monitor Size: 7-inch' in 'Ground Station - Basic Spes'):
+    the diagonal of the screen the handset shows a closed link's video on (ENG-142). (None, the reason, None) when the groups print no
+    such row, several, or a value that opens with no size in inches."""
+    rows = [(g.name, r) for g in groups for r in g.rows if _SCREEN_LABEL.match(r.label)]
+    if len(rows) != 1:
+        return None, ("the handset prints no screen size" if not rows else f"the handset prints {len(rows)} screen size rows"), None
+    group, row = rows[0]
+    text = " ".join(row.lines)
+    m = _INCHES.match(text)
+    if not m:
+        return None, f"'{row.label}: {text}' prints no size in inches", None
+    return float(m.group(1)), f"screen_in {float(m.group(1)):g} from '{row.label}: {text}' in {group!r}: the handset's own screen", row.label
+
+
 def _either(values: list[str]) -> str:
     """'a', 'a or b', 'a, b or c'."""
     return values[0] if len(values) == 1 else ", ".join(values[:-1]) + " or " + values[-1]
@@ -193,13 +324,14 @@ def product_name(title: str | None) -> str | None:
     return name or None
 
 
-def required(category: str) -> list[str]:
+def required(category: str, closed_link: bool = False) -> list[str]:
     """The fields a record of this category must carry: those its schema model requires (no default) and those the sourced gate
-    requires (`REQUIRED_FIELDS`), in that order."""
+    requires (`required_for`), in that order. A receiver or handset of a closed link (ENG-142) is the closed link's model: it
+    names the link in place of an open protocol and band."""
     cat = Category(category)
-    model = CATEGORY_MODEL[cat]
+    model = AirUnit if closed_link and cat == Category.RECEIVER else CATEGORY_MODEL[cat]
     named = [n for n, f in model.model_fields.items() if f.is_required() and n not in ("id", "category", "brand", "mpn", "name")]
-    return list(dict.fromkeys(named + REQUIRED_FIELDS.get(cat, ["mass_g"])))
+    return list(dict.fromkeys(named + required_for(cat, closed_link)))
 
 
 def system_vocabulary(category: str) -> list[str]:
@@ -257,12 +389,54 @@ class SIYIAdapter(SourceAdapter):
                 rec.unmapped.pop(label or "", None)
             else:
                 why = note
-        missing = [f for f in required(category) if f not in rec.fields]
+        closed = False
+        if category in ("radio", "receiver"):
+            closed, why = self._closed_link(rec, groups, own, category, product)
+        if category == "radio":
+            inches, screen_note, label = screen_size(own)
+            if inches is not None:
+                rec.fields["screen_in"] = inches
+                rec.field_derivation["screen_in"] = Derivation.PARSED_HTML
+                rec.notes.append(screen_note)
+                rec.unmapped.pop(label or "", None)
+        missing = [f for f in required(category, closed) if f not in rec.fields]
         if missing:
             if not why and "system" in missing and system_vocabulary(category):
                 why = f"the {category} schema's system takes {_either(system_vocabulary(category))} and the page names none of them"
             rec.notes.append(f"{HELD_PREFIX}the spec page prints no {', '.join(missing)}, which a {category} record requires" + (f": {why}" if why else ""))
         return rec
+
+    @staticmethod
+    def _closed_link(rec: CandidateRecord, groups: list[Group], own: list[Group], category: str, product: str | None) -> tuple[bool, str]:
+        """A handset's or a datalink's closed link (ENG-142) from the page's own pairing statement (`closed_link_name`), with the
+        range SIYI states for the link (`stated_range`) and, for the air unit, its video input (`video_input`); each filed with the
+        printed rows in the notes, parsed_html, the video input computed when it is not printed as filed (LAN read as Ethernet).
+        (True, '') when the page names the link; (False, the reason) else, and the record falls back to the open protocol it then
+        requires."""
+        name, note = closed_link_name(groups if category == "radio" else own, product, category)
+        if name is None:
+            return False, f"no open protocol is printed and {note}"
+        readings: list[tuple[str, object, str, Derivation]] = [("closed_link", name, note, Derivation.PARSED_HTML)]
+        km, range_note = stated_range(own)
+        if km is not None:
+            readings.append(("max_range_km", km, range_note, Derivation.PARSED_HTML))
+        if category == "receiver":
+            ports, video_note, how, sources = video_input(own, groups)
+            if ports:
+                readings.append(("video_in", ports, video_note, how))
+            if sources:  # a computed value carries what it comes from and how in its own provenance
+                rec.field_derived_from["video_in"] = sources
+                rec.field_note["video_in"] = "the air unit prints its video input as LAN; the page names its LAN port an Ethernet port"
+            out, out_note = rc_output(own)
+            if out:
+                readings.append(("output_protocol", out, out_note, Derivation.PARSED_HTML))
+        for field_name, value, why, how in readings:
+            rec.fields[field_name] = value
+            rec.field_derivation[field_name] = how
+            rec.notes.append(why)
+        for label in [r.label for g in own if g.name.strip().lower() == "overall" for r in g.rows if _RANGE_LABEL.match(r.label)] if km is not None else []:
+            rec.unmapped.pop(label, None)
+        return True, ""
 
     @staticmethod
     def _read_rows(rec: CandidateRecord, groups: list[Group], category: str) -> None:
@@ -301,7 +475,8 @@ SIYI = register(SIYIAdapter(
          "the After-Sale Policy, silent on automated access), no licence published (footer 'Copyright @ 2017-2026 SIYI Technology All Rights "
          "Reserved.' only: licence unknown), robots allow (register 2026-11-09). Discovery: the sitemap's English spec pages. The parser "
          "reads the part's own groups of the Technical Specifications block: mass_g and dims through the engine's normaliser, a camera's "
-         "system and interface from a single Ethernet video output. No saved radio or datalink page names a protocol, a band or a video "
-         "system, so the MK32 and the HM30 are held; the A8 mini names three video outputs and is held; the R1M FPV HD Camera is filed"))
+         "system and interface from a single Ethernet video output, a handset's and a datalink's closed link from the air unit their "
+         "pages name (ENG-142) with the stated range and the air unit's video input and S.Bus output. The MK32 (radio) and the HM30 (its air unit) file "
+         "one closed link, SIYI HM30; the R1M FPV HD Camera is filed; the A8 mini names three video outputs and is held"))
 
 ADAPTERS = (SIYI,)

@@ -147,10 +147,14 @@ class ComponentBase(BaseModel):
                 bad.append(k)
         return bad
 
+    def required_fields(self) -> list[str]:
+        """The fields this record must carry, sourced, before it may take part in a build (`required_for`)."""
+        return required_for(self.category)
+
     def is_sourced(self, publisher_of: dict[str, PublisherClass]) -> bool:
-        """Sourced = the category's minimum fields are present and every present field is reliably sourced."""
+        """Sourced = the record's minimum fields are present and every present field is reliably sourced."""
         present = self.spec_fields()
-        for req in REQUIRED_FIELDS.get(self.category, ["mass_g"]):
+        for req in self.required_fields():
             if req not in present:
                 return False
         return not self.unsourced_fields(publisher_of)
@@ -184,6 +188,15 @@ REQUIRED_FIELDS: dict[Category, list[str]] = {
     Category.MISC: ["mass_g"],
     Category.TOOL: [],  # by subtype: TOOL_REQUIRED_FIELDS (Tool.is_sourced)
 }
+
+
+def required_for(category: Category, closed_link: bool = False) -> list[str]:
+    """The fields the sourced gate requires of a record of `category` (`REQUIRED_FIELDS`); a receiver or radio handset of a
+    closed link (ENG-142) names its link in place of an open protocol and band."""
+    base = list(REQUIRED_FIELDS.get(category, ["mass_g"]))
+    if not closed_link or category not in (Category.RECEIVER, Category.RADIO):
+        return base
+    return ["closed_link"] + [f for f in base if f not in ("protocol", "band_mhz")]
 
 
 class Motor(ComponentBase):
@@ -286,14 +299,6 @@ class FlightController(ComponentBase):
     power_w: float | None = None
 
 
-class Stack(ComponentBase):
-    """Flight controller + ESC sold together."""
-
-    category: Literal[Category.STACK] = Category.STACK
-    fc: FlightController
-    esc: ESC
-
-
 class Powertrain(ComponentBase):
     """Integrated motor + ESC (+ prop) unit, e.g. Hobbywing X-series."""
 
@@ -340,6 +345,33 @@ class Receiver(ComponentBase):
     max_range_km: float | None = Field(None, description="Maximum range the manufacturer states for the link, km.")
 
 
+CLOSED_LINK_DOC = ("The closed digital link the part belongs to, named by the maker's own pairing statement (the air unit and the handset the "
+                   "maker says pair), as '<brand> <link>'; a part of a closed link pairs only with a part of the same closed link (ENG-142).")
+
+
+class AirUnit(ComponentBase):
+    """The air end of a closed digital link (ENG-142): a receiver whose handset is the one its maker pairs it with (SIYI's HM30
+    air unit with the MK32, CubePilot's Herelink air unit with its controller), not one that speaks an open protocol. A record of
+    the receiver category that names a `closed_link` is parsed as this model; it needs no open protocol or band, and its video
+    input (`video_in`), when the maker prints one, makes it the build's video transmitter too: the link carries control and video."""
+
+    category: Literal[Category.RECEIVER] = Category.RECEIVER
+    closed_link: str = Field(..., description=CLOSED_LINK_DOC)
+    protocol: str | None = Field(None, description="The link's name when the maker gives one as a protocol; pairing reads the closed link.")
+    band_mhz: float | None = Field(None, description="The RF band the maker prints for the link, MHz, when it prints one.")
+    output_protocol: str | None = None  # the RC output to the flight controller (SBUS ...)
+    antenna: str | None = None
+    power_w: float | None = None
+    sensitivity_dbm: float | None = Field(None, description="Receive sensitivity the manufacturer prints, dBm.")
+    sensitivity_mode: str | None = Field(None, description="The mode the sensitivity is quoted at, as printed.")
+    antenna_gain_dbi: float | None = Field(None, description="Gain of the air unit's own antenna, dBi.")
+    max_range_km: float | None = Field(None, description="Maximum range the manufacturer states for the link, km; it governs the link proof when no budget figures are printed.")
+    video_in: list[str] = Field(default_factory=list, description="The camera video inputs the air unit takes, by interface (Ethernet, HDMI), as the maker prints them.")
+
+    def required_fields(self) -> list[str]:
+        return required_for(Category.RECEIVER, closed_link=True)
+
+
 class VTX(ComponentBase):
     category: Literal[Category.VTX] = Category.VTX
     system: Literal["analog", "dji", "walksnail", "hdzero"]
@@ -354,6 +386,33 @@ class VTX(ComponentBase):
     # link range (PHY-014)
     antenna_gain_dbi: float | None = Field(None, description="Gain of the antenna the unit carries or ships with, dBi; a separate antenna component's gain takes its place.")
     max_range_km: float | None = Field(None, description="Maximum range the manufacturer states for the video link, km.")
+
+
+INTEGRATED_ROLES = ("receiver", "vtx")  # the parts a stack or AIO board may carry on itself (ENG-140)
+
+
+class Stack(ComponentBase):
+    """Flight controller + ESC sold together; an AIO board is one too. A board whose maker's page states a receiver or a video
+    transmitter on it carries that part as `receiver` or `vtx` (ENG-140): a record of the receiver or VTX schema with its own id,
+    name and field provenance, like `fc` and `esc`. Its mass is in the stack's."""
+
+    category: Literal[Category.STACK] = Category.STACK
+    fc: FlightController
+    esc: ESC
+    receiver: Receiver | None = Field(None, description="The receiver built into the board, with its protocol and band as the receiver schema names them, when the maker's page states one (ENG-140).")
+    vtx: VTX | None = Field(None, description="The video transmitter built into the board, with its video system and power as the VTX schema names them, when the maker's page states one (ENG-140).")
+
+    def integrated(self) -> dict[str, ComponentBase]:
+        """The receiver and video transmitter the board carries, by role ('receiver', 'vtx'); empty for a plain stack."""
+        return {role: part for role in INTEGRATED_ROLES if (part := getattr(self, role)) is not None}
+
+    def unsourced_fields(self, publisher_of: dict[str, PublisherClass]) -> list[str]:
+        """The stack's own fields as on every record; an integrated receiver or VTX field by field from its own provenance
+        ('receiver.protocol'), so a part on the board is sourced the way a separate one is."""
+        bad = [f for f in super().unsourced_fields(publisher_of) if f not in INTEGRATED_ROLES]
+        for role, part in self.integrated().items():
+            bad += [f"{role}.{f}" for f in part.unsourced_fields(publisher_of)]
+        return bad
 
 
 class Camera(ComponentBase):
@@ -465,6 +524,13 @@ class GroundItem(ComponentBase):
     sensitivity_mode: str | None = Field(None, description="Goggles / monitor: the mode the sensitivity is quoted at, as printed.")
     antenna_gain_dbi: float | None = Field(None, description="Gain of the antenna the handset, goggles or monitor carries or ships with, dBi.")
     max_range_km: float | None = Field(None, description="Maximum range the manufacturer states for the link, km.")
+    closed_link: str | None = Field(None, description="Radio handset of a closed digital link: " + CLOSED_LINK_DOC)
+    screen_in: float | None = Field(None, description="Radio handset: the diagonal of its own screen, inches, as the maker prints it ('Monitor Size: 7-inch', "
+                                                       "'Screen: 5.46 inch'); the display a closed link's handset shows the link's video on (ENG-142).")
+
+    def required_fields(self) -> list[str]:
+        """A handset of a closed link names its link in place of an open protocol (ENG-142)."""
+        return required_for(self.category, closed_link=bool(self.closed_link))
 
 
 class Tool(ComponentBase):
@@ -514,9 +580,10 @@ TOOL_REQUIRED_FIELDS: dict[ToolCategory, list[str]] = {
 
 Component = (
     Motor | Propeller | Powertrain | ESC | FlightController | Stack | Frame | Battery
-    | Receiver | VTX | Camera | Antenna | FibreKit | Compute | Sensor | GPS | Release | PDB
+    | Receiver | AirUnit | VTX | Camera | Antenna | FibreKit | Compute | Sensor | GPS | Release | PDB
     | Regulator | GroundItem | Tool
 )
+RECEIVER_MODELS = (Receiver, AirUnit)  # the receiver category's two shapes: an open protocol, or the air end of a closed link (ENG-142)
 
 CATEGORY_MODEL: dict[Category, type[ComponentBase]] = {
     Category.MOTOR: Motor,
@@ -548,5 +615,28 @@ CATEGORY_MODEL: dict[Category, type[ComponentBase]] = {
 
 
 def parse_component(data: dict) -> ComponentBase:
+    """The record as its category's model; a receiver that names a closed link is the closed link's air unit (`AirUnit`)."""
     cat = Category(data["category"])
+    if cat == Category.RECEIVER and data.get("closed_link"):
+        return AirUnit.model_validate(data)
     return CATEGORY_MODEL[cat].model_validate(data)
+
+
+def closed_link_of(c: object) -> str | None:
+    """The closed link a part belongs to (ENG-142), case and spacing aside so two records of one link compare equal; None for
+    a part of an open protocol."""
+    name = getattr(c, "closed_link", None)
+    return " ".join(name.split()).casefold() if isinstance(name, str) and name.strip() else None
+
+
+def camera_output(cam: Camera) -> str:
+    """The video a camera gives a transmitter or a link: CVBS for an analog camera, else its interface or, without one, its system."""
+    return {"analog": "CVBS"}.get(cam.system, cam.interface or cam.system)
+
+
+def takes_camera(video_in: list[str], cam: Camera) -> bool:
+    """A video input list (a fibre kit's, an air unit's) takes this camera: its output (`camera_output`) is one of the inputs,
+    case, spaces and hyphens aside."""
+    def key(s: str) -> str:
+        return s.lower().replace(" ", "").replace("-", "")
+    return key(camera_output(cam)) in {key(v) for v in video_in}

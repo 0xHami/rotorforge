@@ -21,19 +21,23 @@ opens with a product version label ('Herlink 1.0 ：95g' would read as 1.0). Rea
     states a compass: the 'IMU sensor' row lists the parts ICM42688+RM3100, and a compass read from a part number would be a
     guess). 'Size: 16 x 68 mm' has two figures and the schema's dims three, so it stays unmapped.
   * Herelink Overview: several parts on one page (`parse_many`): the controller, a handset with its own screen (the ground kit's
-    radio and its monitor in one, filed under radio), and the air unit (receiver: it takes the controller's link and gives the
-    flight controller S.bus; the HD video and telemetry it also carries have no field on the receiver schema), each in version 1.0
-    and 1.1. The shared table '1. Airunit and Controller', the '2. Controller' table and the 'Airunit1.0' and 'Airunit1.1' tables
+    radio and its monitor in one, filed under radio), and the air unit (receiver: it takes the controller's link, gives the flight
+    controller S.bus and takes the camera's HD video; the telemetry it also carries has no field on the receiver schema), each in
+    version 1.0 and 1.1. The shared table '1. Airunit and Controller', the '2. Controller' table and the 'Airunit1.0' and 'Airunit1.1' tables
     are scoped to each part; a cell that names a version or a part ('(herlink1.0) 516g… | Here Link 1.1: 536g', 'Airunit LPDDR3
     1GB | Controller LPDDR3 2GB') keeps only the segment of the part's own version and part. The engine reads mass_g and dims;
     the adapter reads the band from 'Frequency Band: 2.4GHz ISM' (2400 MHz: `bands_mhz` on the controller, `band_mhz` on the air
-    unit), `power_w` from 'Power Consumption' (the published ceiling of the average draw, 4 W), on the air unit `output_protocol`
-    SBUS from its 'S.bus Interface' row, and `protocol`: the link's own name with the part's version, 'Herelink 1.0' or 'Herelink
-    1.1'. The opening sentence calls Herelink a 'wireless digital transmission system' and the next says it carries RC control, HD
+    unit), `power_w` from 'Power Consumption' (the published ceiling of the average draw, 4 W), on the controller `screen_in` from its
+    'Screen' row ('5.46 inch，1080P，...': the screen the link's HD video is shown on, ENG-142), on the air unit `output_protocol`
+    SBUS from its 'S.bus Interface' row and `video_in` ['HDMI'] from its two rows 'Micro HDMI 1' and 'Micro HDMI 2', whose values
+    say 'Camera video signal input' (the HDMI interface on Micro HDMI connectors; the 'ETH Interface' row of the 1.1 air unit says
+    'Network protocol device access', no camera input, and stays unmapped), and `protocol`: the link's own name with the part's
+    version, 'Herelink 1.0' or 'Herelink 1.1'. The opening sentence calls Herelink a 'wireless digital transmission system' and the next says it carries RC control, HD
     video and telemetry 'between the ground station and air unit'; the page names the versions apart ('Herelink 1.1 is based on
     the original platform and functions of Herelink 1.0') and nowhere says that one version's controller pairs with the other
-    version's air unit. A radio and a receiver pair by protocol in the engine, so each controller pairs with the air unit of its
-    own version only.
+    version's air unit. That sentence is the maker's pairing statement: each part also carries the closed link 'CubePilot
+    Herelink 1.0' or 'CubePilot Herelink 1.1' (ENG-142), so the air unit is the closed link's air unit in the engine and each
+    controller pairs with the air unit of its own version only.
   * The Cube's specifications page (/autopilot/the-cube/introduction/specifications) is the family's ('applies to all The Cubes':
     Black, Green, Blue, Orange, Yellow), no single part, and prints no mass and no processor: it is not filed. The sitemap has no
     page of the Cube Orange+ or the Cube Blue H7; the one Cube with its own specifications page is the Cube Red, named from its
@@ -89,9 +93,14 @@ _PART_LABEL = re.compile(r"^(air\s*unit|airunit|controller)\b\s*[:：]?\s*", re.
 _AIRUNIT_HEADING = re.compile(r"^airunit\s*(\d+\.\d+)$", re.I)
 _PIN_HEADER = re.compile(r"^pin\b", re.I)
 _LINK_NAME = re.compile(r"^Herelink\b[^.]*?\bwireless digital transmission system\b")
+_PAIRING = re.compile(r"\bHerelink allows\b[^.]*?\bbetween the ground station and air unit\b")  # the page's statement of the pair
+_CAMERA_INPUT = re.compile(r"\bcamera video signal input\b", re.I)  # an air unit row's value: 'Camera video signal input (Recommend)'
+_VIDEO_INTERFACE = re.compile(r"\b(HDMI|ethernet|CVBS)\b", re.I)  # the interface a camera-input row's label names ('Micro HDMI 1')
+_VIDEO_SPELLING = {"hdmi": "HDMI", "ethernet": "Ethernet", "cvbs": "CVBS"}  # as the camera and fibre-kit records spell them
 _VERSIONS_NAMED = re.compile(r"\bHerelink (\d+\.\d+)\b[^.]*?\bHerelink (\d+\.\d+)\b")  # two versions named in one sentence
 _BAND = re.compile(r"(\d+(?:\.\d+)?)\s*(GHz|MHz)\b", re.I)
 _WATTS = re.compile(r"(\d+(?:\.\d+)?)\s*W\b")
+_INCHES = re.compile(r"^(\d+(?:\.\d+)?)\s*-?\s*(?:inch(?:es)?|in)\b", re.I)  # a screen's diagonal as the cell opens: '5.46 inch，1080P，...'
 _LIST_SPLIT = re.compile(r"\s*(?:,|、|/|\+|\band\b)\s*", re.I)
 HELD_SEVERAL_PARTS = "the Herelink overview holds several parts: parse_many splits it into the controller and the air unit of each version"
 
@@ -297,6 +306,12 @@ def link_clause(html: str) -> str | None:
     return next((m.group(0) for m in (_LINK_NAME.match(t) for t in prose(html)) if m), None)
 
 
+def pairing_clause(html: str) -> str | None:
+    """The page's own words pairing the Herelink ground station with its air unit ('Herelink allows RC control, HD video and
+    telemetry data to be transmitted upto 20km between the ground station and air unit'); None when no paragraph of <main> says so."""
+    return next((m.group(0) for m in (_PAIRING.search(t) for t in prose(html)) if m), None)
+
+
 def versions_clause(html: str) -> str | None:
     """The page's own words naming two Herelink versions apart, within one sentence of a paragraph of <main> ('Herelink 1.1 is based
     on the original platform and functions of Herelink 1.0'); None when no paragraph names two different versions so."""
@@ -397,18 +412,19 @@ class CubePilotDocsAdapter(SourceAdapter):
             rec.notes.append(f"{HELD_PREFIX}the Herelink overview's tables were not found (shared: {shared is not None}, controller: {controller is not None}, "
                              f"air units: {sorted(airunits)}); the capture is saved for a human")
             return [rec]
-        clause, named = link_clause(html), versions_clause(html)
+        clause, named, pairing = link_clause(html), versions_clause(html), pairing_clause(html)
         out: list[CandidateRecord] = []
         for version in cell_versions(controller) or [""]:
-            out.append(self._herelink_part(cap, "radio", "controller", version, [shared, controller], clause, named))
+            out.append(self._herelink_part(cap, "radio", "controller", version, [shared, controller], clause, named, pairing))
         for version, own in sorted(airunits.items()):
-            out.append(self._herelink_part(cap, "receiver", "airunit", version, [shared, own], clause, named))
+            out.append(self._herelink_part(cap, "receiver", "airunit", version, [shared, own], clause, named, pairing))
         return out
 
     def _herelink_part(self, cap: RawCapture, category: str, part: str, version: str, grids: list[Grid], clause: str | None,
-                       named: str | None) -> CandidateRecord:
+                       named: str | None, pairing: str | None = None) -> CandidateRecord:
         """One Herelink part of one version ('' when the page names none) from its tables' cells of that part and version; the
-        protocol only when the page names the link (`clause`), then the link's name with the version."""
+        protocol only when the page names the link (`clause`), then the link's name with the version; the closed link (ENG-142)
+        when the page also pairs the ground station with the air unit (`pairing`), named 'CubePilot <protocol>'."""
         word = "CONTROLLER" if part == "controller" else "AIRUNIT"
         mpn = f"HERELINK-{version}-{word}" if version else f"HERELINK-{word}"
         name = f"Herelink {version} {'Controller' if part == 'controller' else 'Airunit'}".replace("  ", " ")
@@ -426,6 +442,12 @@ class CubePilotDocsAdapter(SourceAdapter):
             rec.fields["protocol"] = protocol
             rec.field_derivation["protocol"] = Derivation.PARSED_HTML
             rec.notes.append(protocol_note(protocol, version, clause, named))
+            if pairing:
+                link = f"{self.brand or self.publisher} {protocol}"
+                rec.fields["closed_link"] = link
+                rec.field_derivation["closed_link"] = Derivation.PARSED_HTML
+                rec.notes.append(f"closed_link '{link}': the page pairs the parts of one Herelink ('{pairing}'), a closed link of their own; a part of it "
+                                 "pairs only with the other part of its own version")
         band = _first(pairs, "Frequency Band")
         if band:
             mhz = bands_mhz(band[1])
@@ -437,8 +459,13 @@ class CubePilotDocsAdapter(SourceAdapter):
             sbus = _first(pairs, "S.bus Interface")
             if sbus and re.search(r"s\.?bus", sbus[1], re.I):
                 self._reading(rec, "output_protocol", "SBUS", sbus)
-            rec.notes.append("the air unit also carries the HD video downlink (two Micro HDMI inputs) and telemetry (UART), which the receiver schema has no field for")
+            self._video_inputs(rec, pairs)
+            rec.notes.append("the air unit also carries telemetry (its 'UART Interface' row), which the receiver schema has no field for")
         else:
+            screen = _first(pairs, "Screen")
+            inches = _INCHES.match(screen[1].strip()) if screen else None
+            if screen and inches:
+                self._reading(rec, "screen_in", float(inches.group(1)), screen)
             rec.notes.append("the controller has its own screen (its 'Screen' row) and is the ground station the page's HD video reaches: the ground kit's radio and monitor in one")
         self._power(rec, pairs, category)
         self._hold_if_refused(rec, category)
@@ -473,6 +500,21 @@ class CubePilotDocsAdapter(SourceAdapter):
         for k in aside:
             rec.notes.append(f"'{k}' set aside: {aside[k]}")
         return rec
+
+    @staticmethod
+    def _video_inputs(rec: CandidateRecord, pairs: list[tuple[str, str]]) -> None:
+        """The air unit's camera inputs (ENG-142, `video_in`): the rows whose value says 'Camera video signal input', by the interface their
+        label names ('Micro HDMI 1: Camera video signal input (Recommend)' is HDMI, on its Micro HDMI connector), each interface once.
+        parsed_html, the rows in the notes; nothing when no row says so or a label names no interface the schema's inputs use."""
+        rows = [(k, v) for k, v in pairs if _CAMERA_INPUT.search(v)]
+        kinds = list(dict.fromkeys(_VIDEO_SPELLING[m.group(1).lower()] for k, _ in rows if (m := _VIDEO_INTERFACE.search(k))))
+        if not rows or len(kinds) != 1:
+            return
+        rec.fields["video_in"] = kinds
+        rec.field_derivation["video_in"] = Derivation.PARSED_HTML
+        for k, _ in rows:
+            rec.unmapped.pop(k, None)
+        rec.notes.append(f"video_in {kinds!r} from {' and '.join(f'{k!r}: {v!r}' for k, v in rows)}: the {kinds[0]} interface, on the connectors the labels name")
 
     def _reading(self, rec: CandidateRecord, name: str, value: object, row: tuple[str, str]) -> None:
         """A field the engine's normaliser has no synonym for, read from the printed row: parsed_html, the row in the notes."""
@@ -521,8 +563,9 @@ CUBEPILOT = register(CubePilotDocsAdapter(
            "markdown_route": "every docs page also at <path>.md (llms.txt lists them)", "multi_part_pages": {HERELINK_PAGE: "the controller (radio) and the air unit (receiver) of Herelink 1.0 and 1.1"}},
     note="GitBook docs; terms silent (neither host publishes terms; /licences licenses the Cube's hardware design files, not the documentation), licence unknown, "
          "robots allow (register 2026-11-07). The tables are ARIA grids the adapter reads as cell text for the engine's parser. Here 4: mass_g, constellations. "
-         "Herelink: four parts (controller as radio, air unit as receiver, 1.0 and 1.1) with mass_g, dims, band, power_w and the protocol 'Herelink 1.0' or "
-         "'Herelink 1.1' (each controller pairs with its own version's air unit; no pairing across versions is assumed). The Cube's specifications page is "
+         "Herelink: four parts (controller as radio, air unit as receiver, 1.0 and 1.1) with mass_g, dims, band, power_w, the protocol 'Herelink 1.0' or "
+         "'Herelink 1.1' and the closed link 'CubePilot Herelink 1.0' or '1.1' (each controller pairs with its own version's air unit; no pairing across "
+         "versions is assumed), the air unit's S.bus output and its camera inputs (video_in HDMI, two Micro HDMI rows). The Cube's specifications page is "
          "the family's and prints no mass: not filed; no Cube Orange+ or Cube Blue H7 page exists in the sitemap"))
 
 ADAPTERS = (CUBEPILOT,)

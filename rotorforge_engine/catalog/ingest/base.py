@@ -27,6 +27,9 @@ class RawCapture:
     path: str  # where the raw bytes were saved
 
 
+NESTED_IDENTITY = frozenset({"id", "category", "brand", "mpn", "name", "provenance", "notes", "datasheet_url"})  # a nested record's fields that carry no provenance
+
+
 @dataclass
 class CandidateRecord:
     """One component as read from one source. Not yet a catalogue record."""
@@ -59,21 +62,30 @@ class CandidateRecord:
 
     def to_component_dict(self) -> dict:
         """Catalogue record with per-field provenance pointing at this record's source; a computed field also carries what it was
-        derived from and the note that says how. Its notes are the parser's notes (a citation the publisher asks for, a fallback or
-        substitution it named) followed by the unmapped fields."""
+        derived from and the note that says how. A field that holds a record of its own (a dict with a `category`: a stack's receiver
+        or VTX, ENG-140) gets that record's provenance field by field, keyed '<field>.<subfield>' ('receiver.protocol') in
+        `field_derivation`, `field_derived_from` and `field_note`, its derivation falling back to the field's, then the record's. Its
+        notes are the parser's notes (a citation the publisher asks for, a fallback or substitution it named) followed by the
+        unmapped fields."""
         if self.source is None:
             raise ValueError("candidate has no source")
+        src = self.source
+
+        def entry(key: str, derivation: Derivation) -> dict:
+            out: dict = {"source_id": src.id, "derivation": self.field_derivation.get(key, derivation).value, "retrieved_at": src.retrieved_at.isoformat()}
+            if self.field_derived_from.get(key):
+                out["derived_from"] = list(self.field_derived_from[key])
+            if self.field_note.get(key):
+                out["note"] = self.field_note[key]
+            return out
+
         d: dict = {"id": self.component_id(), "category": self.category, "brand": self.brand, "mpn": self.mpn, "name": self.name}
         d.update(self.fields)
-        prov: dict[str, dict] = {}
-        for k in self.fields:
-            entry: dict = {"source_id": self.source.id, "derivation": self.field_derivation.get(k, self.derivation).value,
-                           "retrieved_at": self.source.retrieved_at.isoformat()}
-            if self.field_derived_from.get(k):
-                entry["derived_from"] = list(self.field_derived_from[k])
-            if self.field_note.get(k):
-                entry["note"] = self.field_note[k]
-            prov[k] = entry
+        prov: dict[str, dict] = {k: entry(k, self.derivation) for k in self.fields}
+        for k, v in self.fields.items():
+            if isinstance(v, dict) and "category" in v:
+                parent = self.field_derivation.get(k, self.derivation)
+                d[k] = {**v, "provenance": {f: entry(f"{k}.{f}", parent) for f in v if f not in NESTED_IDENTITY}}
         if self.thrust_tables:
             d["thrust_tables"] = [dict(t, provenance={"source_id": self.source.id, "derivation": self.field_derivation.get("thrust_tables", self.derivation).value,
                                                       "retrieved_at": self.source.retrieved_at.isoformat()}) for t in self.thrust_tables]

@@ -240,7 +240,10 @@ def test_betaflight_hexa_mixer_and_resource_mapping_from_the_targets_pins(fibre,
         assert not resources and any("pins are not in the catalogue" in l for l in cli)
     tcli = betaflight_cli(trainer, TRAINER, cat)
     assert "mixer QUADX" in tcli and len([l for l in tcli if l.startswith("resource MOTOR")]) in (0, 4)
-    assert betaflight_cli(trainer, TRAINER) == [l for l in tcli if not l.startswith("resource MOTOR") and "motor resources" not in l]
+    # without the catalogue the target's pins and the receiver's output protocol are unknown: no resource lines, a comment for serialrx_provider
+    bare = betaflight_cli(trainer, TRAINER)
+    assert "set serialrx_provider = CRSF" in tcli and "# serialrx_provider: the receiver's output protocol is not in the catalogue" in " ".join(bare)
+    assert [l for l in bare if "serialrx_provider" not in l] == [l for l in tcli if not l.startswith("resource MOTOR") and "motor resources" not in l and "serialrx_provider" not in l]
 
 
 # ----------------------------------------------------------------------------- SIT-010

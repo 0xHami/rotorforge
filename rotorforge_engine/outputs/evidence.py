@@ -19,7 +19,9 @@ on a requirement profile and writes both. Contents:
   unsourced, with what the computation uses in its place), the policy values it read (key, value, meaning, profile or override)
   and the derived margins with their origin;
 - requirement checks, compatibility proofs with the fields each compares (a radio link with its reach, the limit that sets it
-  and every figure of its budget), confidence (each figure of the Monte Carlo with its own computation), costs;
+  and every figure of its budget; a closed link's stated range less the fade margin), confidence (each figure of the Monte Carlo
+  with its own computation), costs; a receiver or VTX the build takes from its stack (ENG-140) is read under the stack
+  ('stack.receiver.sensitivity_dbm'), where the parts section lists its fields;
 - the margin regime the result stored (profile, values, overrides and the derived margins with their origin), compared with
   what the engine gives again;
 - cross-checks: the residual summary of the build's propeller size class from the saved validation reports (a report with
@@ -76,7 +78,7 @@ from ..calculator_check import SIZE_CLASSES as CALCULATOR_SIZE_CLASSES
 from ..calculator_check import chemistry_of
 from ..catalog.ingest.calc_match import BRAND_ALIASES, brand_key, kv_agrees, marks_agree, motor_key, record_key, series_agrees
 from ..catalog.store import Catalogue
-from ..compat.links import CONTROL, LINK_INTERFACES, RF_BACKUP, VIDEO, LinkCheck, mission_links
+from ..compat.links import CONTROL, CONTROL_VIDEO, LINK_INTERFACES, RF_BACKUP, VIDEO, LinkCheck, mission_links
 from ..engine import Engine, _summary
 from ..optimise import AvionicsPlan, Candidate, evaluate
 from ..physics import air_density, hover_state
@@ -455,8 +457,16 @@ PROOF_FIELDS: dict[str, tuple[tuple[str, str], ...]] = {
     "Monitor to fibre ground unit": (("fibre_kit", "ground_video_out"), ("monitor", "video_systems"), ("monitor", "protocol")),
     "Cargo release rating": (("release", "rated_load_kg"),),
     "Cameras to onboard computer": (("compute", "csi_ports"), ("cam_down", "interface"), ("cam_fwd", "interface")),
-    "Receiver to radio handset": (("receiver", "protocol"), ("receiver", "band_mhz"), ("radio", "protocol"), ("radio", "bands_mhz")),
-    "Serial ports": (("flight_controller", "uarts"),),
+    "Receiver to radio handset": (("receiver", "protocol"), ("receiver", "band_mhz"), ("radio", "protocol"), ("radio", "bands_mhz"),
+                                  ("receiver", "closed_link"), ("radio", "closed_link")),
+    "Serial ports": (("flight_controller", "uarts"), ("gps", "interface"), ("flight_controller", "can_ports"), ("flight_controller", "firmware_support")),
+    "GPS to flight controller": (("gps", "interface"), ("flight_controller", "uarts"), ("flight_controller", "can_ports"), ("flight_controller", "firmware_support")),
+    "Camera to air unit": (("camera", "system"), ("camera", "interface"), ("receiver", "video_in")),
+    "Handset screen": (("radio", "screen_in"),),
+    # the receiver and VTX a stack carries (ENG-140): `board_<role>` is the part on the board whether or not a separate part fills the role
+    "Receiver on the stack": (("stack", "receiver"),),
+    "Video transmitter on the stack": (("stack", "vtx"),),
+    "Power for the parts on the stack": (("board_receiver", "power_w"), ("board_vtx", "power_w"), ("esc", "bec"), ("flight_controller", "bec")),
     "Battery to frame bay": (("battery", "dims"), ("frame", "battery_bay")),
     "Frame takeoff mass rating": (("frame", "max_takeoff_mass_g"),),
     "Cargo to payload bay": (("frame", "payload_bay"),),
@@ -474,6 +484,8 @@ PROOF_FIELDS: dict[str, tuple[tuple[str, str], ...]] = {
                              ("receiver", "antenna_gain_dbi"), ("receiver", "max_range_km"), ("receiver", "band_mhz")),
     "Video link range": (("vtx", "power_mw_max"), ("vtx", "antenna_gain_dbi"), ("antenna", "gain_dbi"), ("vtx", "band_mhz"), ("vtx", "max_range_km"),
                          ("goggles", "sensitivity_dbm"), ("goggles", "antenna_gain_dbi"), ("goggles", "max_range_km")),
+    "Control and video link range": (("radio", "power_mw_max"), ("radio", "antenna_gain_dbi"), ("radio", "max_range_km"), ("receiver", "sensitivity_dbm"),
+                                     ("receiver", "antenna_gain_dbi"), ("receiver", "max_range_km"), ("receiver", "band_mhz")),
 }
 _RAIL = re.compile(r"^[0-9.]+ V rail budget$")
 
@@ -493,11 +505,16 @@ def proof_fields(interface: str) -> tuple[tuple[str, str], ...] | None:
     return None
 
 
-def resolve_role(parts: Mapping[str, ComponentBase], role: str) -> tuple[str, str, ComponentBase] | None:
-    """(owning part role, field prefix, component) for a role: the part itself, or the record nested in a powertrain or stack."""
+def resolve_role(parts: Mapping[str, ComponentBase], role: str, on_board: Iterable[str] = ()) -> tuple[str, str, ComponentBase] | None:
+    """(owning part role, field prefix, component) for a role: the part itself, or the record nested in a powertrain or stack. A
+    receiver or VTX role the build takes from its stack (`on_board`, ENG-140) is the stack's own part ('stack', 'receiver.'), and
+    `board_receiver` / `board_vtx` name it when the build takes it."""
     if role in parts:
         return role, "", parts[role]
     pt, st = parts.get("powertrain"), parts.get("stack")
+    own = role.removeprefix("board_")
+    if own in on_board and isinstance(st, Stack) and isinstance(carried := getattr(st, own, None), ComponentBase):
+        return "stack", f"{own}.", carried
     if role == "motor" and isinstance(pt, Powertrain):
         return "powertrain", "motor.", pt.motor
     if role == "esc" and isinstance(st, Stack):
@@ -544,13 +561,15 @@ LinkEvidence = tuple[list[FieldPair], list[FieldPair], dict]
 
 def proofs_section(proofs: Sequence[Proof], parts: Mapping[str, ComponentBase], policy_of: Any = None,
                    recomputed: Sequence[Proof] | None = None,
-                   links: Mapping[str, LinkEvidence] | None = None) -> tuple[list[dict], dict[str, list[dict]]]:
+                   links: Mapping[str, LinkEvidence] | None = None, on_board: Iterable[str] = ()) -> tuple[list[dict], dict[str, list[dict]]]:
     """Each proof with the fields it compares (and, given `policy_of(interface)`, the policy values it compares against), and for
     an UNVERIFIED proof the fields found absent. A radio-link proof whose link the re-evaluation gives (`links` by interface) names
     the fields that link read and the ones it found absent (an antenna's gain in place of the transmitter's own when one is
     fitted), and carries the link's figures (`link`: reach and limit). Given the proofs of the selection evaluated again,
     `recomputed_equal` says whether the proof of the same interface comes out the same (requirement, chosen, state, result and
-    margin). Returns (proof entries, absent fields by owning part role: [{field, proofs}])."""
+    margin). A receiver or VTX the build takes from its stack (`on_board`) is read there (`resolve_role`). Returns (proof entries,
+    absent fields by owning part role: [{field, proofs}])."""
+    board = tuple(on_board)
     entries: list[dict] = []
     absent: dict[str, dict[str, list[str]]] = {}
     pairs = pair_entries([p.interface for p in proofs], [p.interface for p in recomputed])[0] if recomputed is not None else None
@@ -579,7 +598,7 @@ def proofs_section(proofs: Sequence[Proof], parts: Mapping[str, ComponentBase], 
             found_absent = set(link[1]) if link is not None else None
             for role, fname in refs:
                 for r in ((role,) if is_link else (role, f"dev_{role}")):
-                    hit = resolve_role(parts, r)
+                    hit = resolve_role(parts, r, board)
                     if hit is None:
                         continue
                     owner, prefix, comp = hit
@@ -602,7 +621,8 @@ def proofs_section(proofs: Sequence[Proof], parts: Mapping[str, ComponentBase], 
 
 # The transmitting and receiving role of each radio link, as the build's parts name them (compat/links.py _ROLES), and the role whose
 # band_mhz the link runs on (the receiver's for the control and backup links, the transmitter's for the video link).
-_LINK_ROLES: dict[str, tuple[str, str]] = {CONTROL: ("radio", "receiver"), RF_BACKUP: ("radio", "receiver"), VIDEO: ("vtx", "goggles")}
+_LINK_ROLES: dict[str, tuple[str, str]] = {CONTROL: ("radio", "receiver"), RF_BACKUP: ("radio", "receiver"), VIDEO: ("vtx", "goggles"),
+                                            CONTROL_VIDEO: ("radio", "receiver")}
 
 
 def _link_parts(ctx: _Ctx, lc: LinkCheck) -> tuple[str, str, str, bool]:
@@ -621,7 +641,7 @@ def link_fields(ctx: _Ctx, lc: LinkCheck) -> tuple[list[FieldPair], list[FieldPa
     read = [(tx, "power_mw_max"), gain, (tx, "max_range_km"), (rx, "sensitivity_dbm"), (rx, "antenna_gain_dbi"), (rx, "max_range_km"), (band, "band_mhz")]
     absent = [pair for pair, figure in (((tx, "power_mw_max"), lc.tx_mw), (gain, lc.tx_gain_dbi), ((rx, "antenna_gain_dbi"), lc.rx_gain_dbi),
                                         ((rx, "sensitivity_dbm"), lc.sensitivity_dbm)) if figure is None]
-    if not lc.freq_mhz > 0:
+    if lc.freq_mhz is None or not lc.freq_mhz > 0:
         absent.append((band, "band_mhz"))
     return read, absent
 
@@ -660,7 +680,7 @@ def link_block(ctx: _Ctx, lc: LinkCheck) -> dict:
         d["budget_note"] = "No budget: a figure the free-space budget needs is absent (see the proof's absent fields)"
     else:
         k = _fspl_constant_db()
-        f_hz = lc.freq_mhz * 1e6
+        f_hz = b.freq_hz
         reach = 10.0 ** ((b.tx_dbm + b.tx_gain_dbi + b.rx_gain_dbi - b.sensitivity_dbm - b.fade_margin_db - 20.0 * math.log10(f_hz) - k) / 20.0)
         received = b.tx_dbm + b.tx_gain_dbi + b.rx_gain_dbi - (20.0 * math.log10(b.need_m) + 20.0 * math.log10(f_hz) + k)
         d["budget"] = {
@@ -674,9 +694,18 @@ def link_block(ctx: _Ctx, lc: LinkCheck) -> dict:
             "required_dbm": {"value": b.required_dbm, "computation": "The receiver's sensitivity_dbm + policy link_fade_margin_db"},
             "margin_at_need_db": {"value": b.margin_at_need_db, "computation": "received_dbm_at_need - required_dbm: above (+) or below (-) the sensitivity plus the fade margin"},
         }
+    if lc.closed_link is not None:  # ENG-142: both ends name the same closed link
+        d["closed_link"] = lc.closed_link
+        if b is None and lc.stated_max_m is not None:
+            faded = lc.stated_max_m * 10.0 ** (-lc.fade_margin_db / 20.0)
+            d["stated_less_fade_m"] = {"value": lc.reach_m, "formula_value": faded, "formula_equal": lc.reach_m is not None and math.isclose(faded, lc.reach_m, rel_tol=1e-9),
+                                       "computation": ("The lowest stated maximum range x 10^(-fade margin / 20): the stated range read as the distance at which "
+                                                       "the received power falls to the sensitivity, shortened by the policy fade margin in free space "
+                                                       "(physics/link.py faded_stated_range_m)")}
     d["reach_m"] = {"value": lc.reach_m, "governed_by": lc.governed_by,
-                    "computation": ("The lower of the budget reach and the stated maximum range (physics/link.py link_budget); with a budget figure absent, the "
-                                    "stated range alone when it falls short of the need, else none (compat/links.py LinkCheck.reach_m)")}
+                    "computation": ("The lower of the budget reach and the stated maximum range (physics/link.py link_budget); with a budget figure absent, for a "
+                                    "closed link the stated range less the fade margin, for an open pair the stated range alone when it falls short of the need, "
+                                    "else none (compat/links.py LinkCheck.reach_m)")}
     if lc.reach_m is not None:
         d["limit"] = lc.limit_text()
     d["ratio"] = {"value": lc.ratio, "computation": "Reach over need: 1 or more reaches the farthest point; 0 when the reach is not known (compat/links.py LinkCheck.ratio)"}
@@ -702,6 +731,7 @@ class _Ctx:
     rho: float
     parts: dict[str, ComponentBase]
     policy_seen: dict[tuple[str, str], dict]
+    on_board: tuple[str, ...] = ()  # roles the stack's own receiver or VTX fills (ENG-140, `Selection.integrated_parts`)
 
 
 def reevaluate_selection(cat: Catalogue, policy: Policy, req: RequirementSet, selection: Mapping[str, Any],
@@ -722,7 +752,7 @@ def _context(cat: Catalogue, base: Policy, req: RequirementSet, cand: Candidate,
     dm = margins_mod.derive(req, eff, cruise_speed_kmh=cand.cruise_speed_ms * 3.6)
     used = margins_mod.apply(eff, dm, req.wind.value)
     by_role = {p.role: cat.components[p.component_id] for p in parts if p.component_id in cat.components}
-    return _Ctx(cat, base, eff, used, req, cand, dm, air_density(req.altitude_m, req.temperature_c), by_role, {})
+    return _Ctx(cat, base, eff, used, req, cand, dm, air_density(req.altitude_m, req.temperature_c), by_role, {}, tuple(cand.sel.integrated_parts()))
 
 
 # --------------------------------------------------------------------------------------------------------------- policy values
@@ -932,7 +962,7 @@ def field_ref(ctx: _Ctx, role: str, fname: str, in_place: str | None = None) -> 
     absent, not a value without a source (the parts section leaves it out the same way). `in_place` names what the computation
     uses in place of an absent field (a policy value, a calibration, a constant of the engine, or zero), and is kept only when
     the field is absent."""
-    hit = resolve_role(ctx.parts, role)
+    hit = resolve_role(ctx.parts, role, ctx.on_board)
     if hit is None:
         return None
     owner, prefix, comp = hit
@@ -972,8 +1002,9 @@ def _refs(ctx: _Ctx, specs: Iterable[FieldSpec]) -> list[dict]:
 def load_fields(ctx: _Ctx) -> list[FieldSpec]:
     """The part fields the continuous loads read (assembly.assemble): each avionics part's power_w, an onboard computer's
     power_w_typ, a fibre kit's airborne_power_w; a part whose schema has no power figure (an antenna, a release, a PDB, a
-    regulator) adds none and is not listed. An absent figure counts as zero."""
-    specs: list[FieldSpec] = []
+    regulator) adds none and is not listed; a receiver or VTX the build takes from its stack adds its own power_w (ENG-140). An absent
+    figure counts as zero."""
+    specs: list[FieldSpec] = [(role, "power_w", ZERO_POWER) for role in ctx.on_board]
     for role, comp in ctx.cand.sel.avionics.items():
         if isinstance(comp, FibreKit):
             specs.append((role, "airborne_power_w", ZERO_POWER))
@@ -1685,7 +1716,7 @@ def pack_current_block(ctx: _Ctx, rating: Mapping[str, Any]) -> tuple[dict, list
     physics/performance.py pack_full_throttle_current), restated apart from the engine: the current per rotor i, the rating current as
     `rating_current_block` restates it (`rating`), where it gives none the ESC record's cont_current_a; the continuous loads P_c, the
     policy avionics_overhead_w and each avionics part's power (power_w, an onboard computer's power_w_typ, a fibre kit's
-    airborne_power_w); the pack at full charge, V_full behind R; V = (a + sqrt(a^2 - 4 R P_c)) / 2 with a = V_full - R N i (a / 2 where
+    airborne_power_w; a receiver or VTX the build takes from its stack, ENG-140, with its own power_w); the pack at full charge, V_full behind R; V = (a + sqrt(a^2 - 4 R P_c)) / 2 with a = V_full - R N i (a / 2 where
     the root vanishes, 0 where a is not positive), and I = N i + P_c / V (`formula_value`). Returns (entry, fields, policy values)."""
     sel, asm = ctx.cand.sel, ctx.cand.asm
     pack, n, pc = asm.aircraft.pack, sel.rotors, asm.pack_current
@@ -1707,7 +1738,7 @@ def pack_current_block(ctx: _Ctx, rating: Mapping[str, Any]) -> tuple[dict, list
     else:
         i_rotor, frm = None, "none: no full-throttle current and no ESC rating"
     p_c = ctx.used.avionics_overhead_w
-    for comp in sel.avionics.values():
+    for comp in [*sel.avionics.values(), *sel.integrated_parts().values()]:
         p_c += (comp.airborne_power_w or 0.0) if isinstance(comp, FibreKit) else (getattr(comp, "power_w", None) or getattr(comp, "power_w_typ", None) or 0.0)
     want = v = None
     if i_rotor is not None:
@@ -1724,7 +1755,8 @@ def pack_current_block(ctx: _Ctx, rating: Mapping[str, Any]) -> tuple[dict, list
     e: dict[str, Any] = {
         "value": value, "from": frm, "current_per_rotor_a": i_rotor, "rotors": n, "continuous_load_w": {"value": pc.continuous_w if pc is not None else None,
                                                                                                     "formula_value": p_c, "formula_equal": _close(p_c, pc.continuous_w if pc is not None else None),
-                                                                                                    "computation": "Policy avionics_overhead_w plus each avionics part's power figure (assembly.assemble)"},
+                                                                                                    "computation": ("Policy avionics_overhead_w plus each avionics part's power figure, the "
+                                                                                                                    "parts on the stack included (assembly.assemble)")},
         "pack_full_charge_v": v_full, "pack_resistance_ohm": r, "terminal_v": v, "formula_value": want, "formula_equal": _close(want, value),
         "computation": ("I = N i + P_c / V, V the pack at full charge under that draw: the upper root of V = V_full - R (N i + P_c / V) (physics/performance.py "
                         "terminal_voltage), i the rating current, else the ESC's continuous rating per channel"),
@@ -2544,9 +2576,9 @@ def build_section(ctx: _Ctx, build: Build, recomputed: Build | None) -> dict:
     Given the Build of the selection evaluated again, every figure, mass line, check, proof and confidence figure carries
     `recomputed_equal`, the entries only the re-evaluation gives are listed, and each section's flag says whether all of it agrees."""
     sel = ctx.cand.sel
-    links = {lc.link: (*link_fields(ctx, lc), link_block(ctx, lc)) for lc in mission_links(sel.avionics, sel.ground_kit, ctx.req, ctx.used)}
+    links = {lc.link: (*link_fields(ctx, lc), link_block(ctx, lc)) for lc in mission_links(sel.avionics_in_use(), sel.ground_kit, ctx.req, ctx.used)}
     proofs, absent = proofs_section(build.proofs, ctx.parts, lambda interface: proof_policy(ctx, interface), recomputed.proofs if recomputed is not None else None,
-                                    links)
+                                    links, ctx.on_board)
     perf_re = recomputed.performance.model_dump(mode="json") if recomputed is not None else None
     prop = sel.prop
     fm = fallback_fm(ctx.used, prop.diameter_in, prop.pitch_in)

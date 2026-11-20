@@ -80,10 +80,20 @@ every reason that applies in one note (`hold_reasons`):
   post's specification into the two, and the schema refuses the flat record the parser makes ('fc: Field required', 'esc: Field
   required'), which would also stop `promote`;
 - a flight controller whose post or title states a built-in ESC: an FC with an ESC is a stack;
-- a flight controller or stack whose post or title states a built-in receiver or VTX, by a carry word, by a list of the board's
-  parts or by counting the board 5-in-1: the schema has no field for the parts a board carries, so a build would add a separate
-  receiver and VTX and count their mass twice (Pancake: 'Built-in SPI ELRS 2.4GHz receiver', 'Built-in OPENVTX max power up to
-  400mw'; Crazybee F4 Lite: 'FC/ESC/RX/VTX'; SuperX ELRS V1.0: 'AIO 5IN1');
+- a flight controller whose post or title states a built-in receiver or VTX, by a carry word, by a list of the board's parts or by
+  counting the board 5-in-1: the flight controller schema has no field for the parts a board carries, so a build would add a
+  separate receiver and VTX and count their mass twice (Pancake: 'Built-in SPI ELRS 2.4GHz receiver', 'Built-in OPENVTX max power
+  up to 400mw'; Crazybee F4 Lite read as a flight controller: 'FC/ESC/RX/VTX');
+- a stack whose statement of a built-in receiver or VTX does not give the fields of the stack's own receiver or VTX entry (ENG-140,
+  `carried_fields`): a receiver's protocol (ELRS when the statement names ELRS or ExpressLRS and no other link, the spelling the
+  handset adapters file) and its one band printed with its unit, a VTX's video system (analog, dji, walksnail or hdzero) and band.
+  A band without its unit ('2.4G') or two bands in one statement give none, and a count names the parts, not their figures (SuperX
+  ELRS V1.0: 'AIO 5IN1', whose post sentence also prints the MCU's '100MHZ'). A statement that gives them files the part as the
+  stack's own entry (`file_carried`), a receiver or VTX record named after the board and carrying the board's MPN (Happymodel
+  prints no part number for a part on a board; the entry's note says so), each field parsed_html under
+  '<part>.<field>' so its provenance is the record's (the saved Pancake page read as a stack: 'Built-in SPI ELRS 2.4GHz receiver',
+  ELRS 2400 MHz; the CrazyF4 ELRS title: 'built-in 900MHz ELRS'). No saved post prints a board VTX's video system, so no VTX entry
+  is filed from them;
 - a post whose body names several versions of the part (the excerpt's rule on the whole body);
 - a motor whose title names several KVs or none, because one record would pair one variant's KV with another's cells (the EX0802
   post, titled without a KV, prints 'KV: 14000KV 19000KV 22000KV 25000KV optional' and 'No. of Cells(Lipo): 19000KV/22000KV/25000KV
@@ -111,7 +121,7 @@ from rotorforge_engine.catalog.ingest.fetch import HELD_PREFIX, ingest_capture
 from rotorforge_engine.catalog.ingest.html_tables import spec_pairs
 from rotorforge_engine.catalog.ingest.normalise import canonical_key, mount_pattern
 from rotorforge_engine.schema.components import CATEGORY_MODEL, Category, ComponentBase
-from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
+from rotorforge_engine.schema.provenance import AccessRoute, Derivation, Licence, PublisherClass
 
 from .. import register
 from ..base import SourceAdapter, url_path
@@ -556,9 +566,39 @@ def _carried_phrase(where: str, quote: str, count: str | None, parts: list[str])
     return f"{stated} by counting the board 5-in-1 ({shown}; {FIVE_IN_ONE_WHY})"
 
 
+# a part the board carries, read from the statement that states it, for the stack's own receiver or VTX entry (ENG-140)
+_ELRS_WORD = re.compile(r"\b(?:elrs|expresslrs)\b", re.I)
+_OTHER_LINK = re.compile(r"\b(?:frsky|flysky|dsm2|dsmx|dsm|dsm2dsmx|crossfire|tbs|ghost|afhds\w*|d8|d16|redpine|spektrum)\b", re.I)  # RF links other than ELRS
+_FREQUENCY = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)\s*(ghz|mhz)\b", re.I)  # a band printed with its unit: '2.4GHz', '900MHz'
+_VIDEO_SYSTEM = re.compile(r"\b(analog|analogue|dji|walksnail|hdzero)\b", re.I)  # the VTX schema's systems, as printed
+CARRIED_NAME = {"receiver": "receiver", "vtx": "VTX"}
+
+
+def carried_fields(part: str, statement: str, counted: bool = False) -> tuple[dict, list[str]]:
+    """(fields, []) for the stack's own receiver or VTX entry (ENG-140) from the statement that states the part on the board, or ({}, what the
+    statement does not print of the fields that entry requires). A receiver: protocol ELRS when the statement names ELRS or ExpressLRS and no
+    other link (the spelling the handset adapters file, so the pairing reads it) and band_mhz, the one band the statement prints with its unit
+    ('2.4GHz' 2400). A VTX: the one video system the VTX schema takes that it names (analog, dji, walksnail, hdzero) and the one band. A band
+    without its unit ('2.4G') or several bands in one statement give none, since a statement that names two parts cannot say whose band it
+    is; a statement that only counts the board 5-in-1 (`counted`) names the parts, not their figures."""
+    if counted:
+        return {}, (["protocol", "band"] if part == "receiver" else ["video system", "band"])
+    bands = sorted({float(m.group(1)) * (1000.0 if m.group(2).lower() == "ghz" else 1.0) for m in _FREQUENCY.finditer(statement)})
+    missing = [] if len(bands) == 1 else ["band with its unit (GHz or MHz)" if not bands else f"single band (it prints {' and '.join(f'{b:g} MHz' for b in bands)})"]
+    if part == "receiver":
+        proto = "ELRS" if _ELRS_WORD.search(statement) and not _OTHER_LINK.search(statement) else None
+        missing = ([] if proto else ["protocol (ELRS or ExpressLRS, and no other link)"]) + missing
+        return ({"protocol": proto, "band_mhz": bands[0]}, []) if not missing else ({}, missing)
+    systems = sorted({m.group(1).lower().replace("analogue", "analog") for m in _VIDEO_SYSTEM.finditer(statement)})
+    missing = ([] if len(systems) == 1 else ["video system (analog, dji, walksnail or hdzero)" if not systems else f"single video system (it names {' and '.join(systems)})"]) + missing
+    return ({"system": systems[0], "band_mhz": bands[0]}, []) if not missing else ({}, missing)
+
+
 def hold_reasons(category: str, title: str | None, body: str | None = None) -> list[str]:
     """Why a record of this category, title and post body cannot stand as filed (module docstring), each reason quoting the words behind
-    it; [] when it can. Without a body only the title's reasons are given."""
+    it; [] when it can. Without a body only the title's reasons are given. A stack's receiver or VTX whose statement gives its entry's
+    fields (`carried_fields`) is filed in the record (`HappymodelAdapter.parse_specs`) and is no reason; one whose statement does not is
+    held with what it does not print."""
     lines = post_lines(body) if body else []
     why: list[str] = []
     if category == "stack":
@@ -569,15 +609,28 @@ def hold_reasons(category: str, title: str | None, body: str | None = None) -> l
             why.append(f"the {esc[0]} states a built-in ESC ('{esc[1]}'): a flight controller with an ESC is a stack (FC and ESC sold as one unit)")
     if category in ("flight_controller", "stack"):
         carried: dict[tuple[str, str, str | None], list[str]] = {}  # (where, quote, the 5-in-1 count when it is what states them) -> the parts
-        for part, name in (("receiver", "receiver"), ("vtx", "VTX")):
+        unprinted: list[str] = []  # a stack's part whose statement does not give its entry: what it does not print
+        for part, name in CARRIED_NAME.items():
             found = built_in_line(lines, part, title)
-            if found:
-                where, quote, words = found
-                carried.setdefault((where, quote, words if by_count(words, part) else None), []).append(name)
+            if not found:
+                continue
+            where, quote, words = found
+            count = words if by_count(words, part) else None
+            if category == "stack":
+                fields, missing = carried_fields(part, quote, count is not None)
+                if fields:
+                    continue
+                unprinted.append(f"{' and no '.join(missing)} for the {name}")
+            carried.setdefault((where, quote, count), []).append(name)
         if carried:
-            why.append(" and ".join(_carried_phrase(where, quote, count, parts) for (where, quote, count), parts in carried.items())
-                       + ": the schema has no field for the parts a board carries, so a build would add a separate "
-                       + " and a separate ".join(n for parts in carried.values() for n in parts) + " and count the mass twice")
+            names = [n for parts in carried.values() for n in parts]
+            stated = " and ".join(_carried_phrase(where, quote, count, parts) for (where, quote, count), parts in carried.items())
+            twice = "so a build would add a separate " + " and a separate ".join(names) + " and count the mass twice"
+            if category == "stack":
+                why.append(f"{stated}, and prints no {'; no '.join(unprinted)}: the stack's {' and '.join(names)} "
+                           f"{'entries' if len(names) > 1 else 'entry'} cannot be filed, {twice}")
+            else:
+                why.append(f"{stated}: the flight controller schema has no field for the parts a board carries (a stack's has), {twice}")
     versions = versions_named(" ".join(lines))
     if versions:
         why.append("the post names several versions (" + ", ".join(f"'{v}'" for v in versions) + "): one record would stand for all of them")
@@ -696,6 +749,38 @@ def cut_values(body: str, category: str, rec: CandidateRecord) -> list[str]:
     return out
 
 
+def carried_note(brand: str, mpn: str, name: str) -> str:
+    """The note on a stack's own receiver or VTX entry: the part carries no part number of its own, so its MPN and its id are the board's."""
+    return (f"on the board of {brand} {mpn}: the maker prints no part number of its own for the {name}, so the entry carries the board's MPN "
+            f"and its id is derived from it (the board's brand and MPN under the {name}'s category)")
+
+
+def file_carried(rec: CandidateRecord, lines: list[str], title: str | None) -> list[str]:
+    """File the receiver and the VTX a stack's post or title states on the board (built_in_line) as the stack's own entries (ENG-140), when
+    the statement gives each entry's fields (carried_fields): a record of the receiver or VTX schema named after the board ('<brand> <MPN>
+    built-in receiver'), each field parsed_html under '<part>.<field>' so CandidateRecord.to_component_dict gives it its provenance. Happymodel
+    prints no part number for a part on a board, so the entry carries the board's own MPN, its id is the one that MPN gives under the part's
+    category (RF-RX- or RF-VTX- with the board's hash) and its note says so (carried_note). Returns the notes, each quoting the statement; a
+    part whose statement does not give its entry is left to hold_reasons."""
+    notes: list[str] = []
+    for part, name in CARRIED_NAME.items():
+        found = built_in_line(lines, part, title)
+        if not found:
+            continue
+        where, quote, words = found
+        fields, _missing = carried_fields(part, quote, by_count(words, part))
+        if not fields:
+            continue
+        own = CandidateRecord(category=part, brand=rec.brand, mpn=rec.mpn, name=f"{rec.brand} {rec.mpn} built-in {name}")
+        rec.fields[part] = {"id": own.component_id(), "category": part, "brand": own.brand, "mpn": own.mpn, "name": own.name,
+                            "notes": carried_note(rec.brand, rec.mpn, name), **fields}
+        for f in fields:
+            rec.field_derivation[f"{part}.{f}"] = Derivation.PARSED_HTML
+        read = ", ".join(f"{f} {v!r}" if isinstance(v, str) else f"{f} {v:g}" for f, v in fields.items())
+        notes.append(f"{part}: the stack's own {name} entry ({read}) from the {where}'s '{quote}'")
+    return notes
+
+
 class HappymodelAdapter(SourceAdapter):
     def category_of(self, url=None, product_type=None, title=None, tags=()):
         text = title or slug_text(url)
@@ -767,6 +852,8 @@ class HappymodelAdapter(SourceAdapter):
                 del rec.fields[k]
             rec.notes.append(f"left out: {', '.join(stray)}, which a {category} does not carry")
         rec.notes += cut_values(body, category, rec)
+        if category == "stack":
+            rec.notes += file_carried(rec, post_lines(body), title)
         held = hold_reasons(category, title, body)
         if held:
             rec.notes.append(HELD_PREFIX + "; ".join(held))
@@ -780,8 +867,9 @@ HAPPYMODEL = HappymodelAdapter(
     note="terms: none published (footer copyright line only; the WordPress page list holds no terms, privacy or legal page), robots.txt an .htaccess fragment with "
          "no RFC 9309 group (register 2026-11-07); discovery from the New Arrival grid, named from each post's title and excerpt (247 posts, 58 with a category and "
          "an MPN, 25 of them not held by their titles); held at parse: every stack (the schema nests its FC and ESC), a flight controller whose post or title "
-         "states a built-in ESC, a flight controller or stack whose post or title states a built-in receiver or VTX (a carry word, a list of the board's parts "
-         "such as 'FC/ESC/RX/VTX', or the board counted 5-in-1), "
+         "states a built-in ESC, a flight controller whose post or title states a built-in receiver or VTX (a carry word, a list of the board's parts "
+         "such as 'FC/ESC/RX/VTX', or the board counted 5-in-1), a stack's built-in receiver or VTX whose statement does not give the stack's own entry "
+         "(ENG-140: ELRS and one band with its unit, a video system and one band; a receiver whose statement gives them is filed in the stack's record), "
          "a post that names several versions, a motor titled with several KVs or none; fields found on the saved pages: "
          "mass_g on the receiver, VTX, motor and flight controller, cells_min/cells_max and "
          "shaft_mm on the motor, mcu and mount_mm on the flight controller (one of its two printed patterns, the other named in a note); not read: receiver "

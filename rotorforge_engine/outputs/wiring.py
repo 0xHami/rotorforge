@@ -10,12 +10,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ..assembly import assemble
+from ..assembly import assemble, firmware_for, lists_firmware
 from ..catalog.store import Catalogue
-from ..electrical import connector_for_current, wire_awg_for_current
+from ..electrical import connector_for_current, firmware_name, gps_port, wire_awg_for_current
 from ..physics import air_density, stand_thrust
 from ..policy import Policy
-from ..schema import ESC, Build, RequirementSet
+from ..schema import ESC, AirUnit, Build, Camera, FlightController, RequirementSet, Stack, camera_output, takes_camera
 
 # the full-throttle figures the wiring and the workshop read from a build (`live_build` supplies one a stored build lacks)
 LIVE_FIGURES = ("motor_max_current_a", "motor_max_current_source", "pack_full_throttle_current_a", "stand_thrust_g")
@@ -161,13 +161,24 @@ def wiring(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | N
             (f"motor leads at {per_motor}" if per_motor else f"motor leads {unverified}") + "; swap any two phases to reverse direction", i_motor)
         add("ESC", "flight controller", "regulated 5 V / 9 V and current sense", "ribbon or 24 AWG", "")
     add("Flight controller", "each ESC signal", "DShot or PWM signal + shared ground", "signal wire", "one per rotor")
-    if "receiver" in roles:
-        add("Flight controller UART", "receiver", "CRSF", "26 AWG", "telemetry back on the same pair")
+    known = cat.components if cat is not None else {}
+    if "receiver" in roles:  # the RC output the receiver prints; a closed link's air unit included (ENG-142)
+        rx = known.get(roles["receiver"].component_id)
+        out = getattr(rx, "output_protocol", None)
+        add("Flight controller UART", "receiver", out or "RC signal (output protocol not in catalogue)", "26 AWG",
+            "telemetry back on the same pair" if (out or "").upper() == "CRSF" else "")
+        camera_part = known.get(roles["camera"].component_id) if "camera" in roles else None
+        if isinstance(rx, AirUnit) and isinstance(camera_part, Camera) and not {"vtx", "fibre_kit"} & set(roles) and takes_camera(rx.video_in, camera_part):
+            add(camera_part.name, "receiver", f"{camera_output(camera_part)} video to the air unit's input", "signal cable",
+                f"the closed link {rx.closed_link} carries it to the handset")
+    on_board = set((build.selection or {}).get("integrated", []))  # ENG-140: roles the stack's own parts fill, wired on the board by its maker
     for vtx_role, cam_role in (("vtx", "camera"), ("dev_vtx", "dev_camera")):
         if vtx_role in roles:
             add("Flight controller / BEC", roles[vtx_role].name, "power and video", "26 AWG", "direct from the pack only if the VTX is rated for it")
         if cam_role in roles and vtx_role in roles:
             add(roles[cam_role].name, roles[vtx_role].name, "video", "26 AWG", "short run, away from the pack leads")
+        elif cam_role in roles and vtx_role in on_board and "stack" in roles:
+            add(roles[cam_role].name, roles["stack"].name, "video", "26 AWG", "the camera input of the video transmitter on the stack; short run, away from the pack leads")
     if "fibre_kit" in roles:
         add("Camera", "fibre airborne unit", "video (CVBS/HDMI)", "26 AWG", "the kit's video input must match the camera")
         add("Fibre airborne unit", "flight controller UART or receiver port", "SBUS/CRSF control", "26 AWG", "configure the FC input protocol to the kit's output")
@@ -197,8 +208,23 @@ def wiring(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | N
             add("Pack voltage", part.name, f"input for {role.removeprefix('regulator_')}", "22 AWG", "regulator input from the PDB or pack pads")
     if "release" in roles:
         add("Flight controller servo output or BEC", "cargo release servo", "PWM signal + 5-7.4 V", "22 AWG", "rated above the cargo; test under load")
-    if "gps" in roles:
-        add("Flight controller UART + I2C", "GPS/compass", "NMEA/UBX + I2C", "26 AWG", f"compass at least {policy.compass_standoff_mm:g} mm from pack leads")
+    if "gps" in roles:  # ENG-141: wired by the port its interface takes on this controller and firmware, as the GPS proof judges it
+        gps = known.get(roles["gps"].component_id)
+        board = next((known.get(roles[r].component_id) for r in ("flight_controller", "stack") if r in roles), None)
+        fc = board.fc if isinstance(board, Stack) else board
+        iface = getattr(gps, "interface", None)
+        controller = fc if isinstance(fc, FlightController) else None
+        firmware = firmware_for(req, controller, p.rotors)
+        port, verdict, why = gps_port(iface, getattr(fc, "uarts", None), getattr(fc, "can_ports", None), firmware, lists_firmware(controller))
+        compass = getattr(gps, "has_compass", None)
+        note = f"compass at least {policy.compass_standoff_mm:g} mm from pack leads" + ("" if verdict == "ok" else f"; the port is not proved ({why})")
+        if port == "UART":
+            add("Flight controller UART" + (" + I2C" if compass else ""), "GPS/compass", "NMEA/UBX" + (" + I2C compass" if compass else ""), "26 AWG",
+                note + ("" if compass is not None else "; add the I2C pair if the unit carries a compass"))
+        elif port == "CAN":
+            add("Flight controller CAN port", "GPS/compass", "CAN bus", "26 AWG", note + f"; enable the {firmware_name(firmware)} CAN driver for the GPS")
+        else:
+            add("Flight controller", "GPS/compass", f"GPS interface {iface or 'n/a'}", "26 AWG", note + "; check the GPS and controller manuals before wiring")
     return rows
 
 

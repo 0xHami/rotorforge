@@ -59,7 +59,9 @@ from .avionics import (
     AvionicsPlan,
     add_regulators,
     board_becs,
+    gps_note,
     pick_charger,
+    pick_gps,
     plan_avionics,
 )
 from .reliability import reliability_index
@@ -377,7 +379,9 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
 
 
 # ----------------------------------------------------------------------------- enumerate
-def _layouts(req: RequirementSet) -> list[tuple[str, int]]:
+def layouts_for(req: RequirementSet) -> list[tuple[str, int]]:
+    """The layouts the search tries for a request, as (layout, rotors): a hexa alone for motor-out tolerance or a hexa pin, a quad
+    alone for a quad pin, else the quad then the hexa."""
     if req.motor_out_tolerance or req.layout == Layout.HEXA:
         return [("hexa", 6)]
     if req.layout == Layout.QUAD:
@@ -476,11 +480,18 @@ def _energy_hopeless(ac, req: RequirementSet, policy: Policy, rho: float, reserv
 
 
 def finish_selection(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection) -> list[str]:
-    """Per-candidate picks that depend on the propulsion: fleet charger (ENG-073) and stand-alone regulators (ENG-054)."""
+    """Per-candidate picks that depend on the propulsion: fleet charger (ENG-073), the GPS for the candidate's flight controller
+    (ENG-141) and stand-alone regulators (ENG-054)."""
     notes: list[str] = []
     ch = pick_charger(cat, policy, sel.battery, req.objective)
     if ch is not None:
         sel.fleet["charger"] = ch
+    if "gps" in sel.avionics:
+        firmware, listed = sel.firmware(req), sel.firmware_listed()
+        gps = pick_gps(cat, policy, sel.fc_spec, req.objective, firmware, listed)
+        if gps is not None and gps.id != sel.avionics["gps"].id:
+            sel.avionics["gps"] = gps
+            notes.append(gps_note(gps, sel.fc_spec, firmware, listed))
     v_nom = sel.battery.cells * (sel.battery.v_nom_per_cell or {"lipo": 3.7, "lihv": 3.8, "liion": 3.6, "semisolid": 3.7, "life": 3.2}[sel.battery.chemistry])
     becs = board_becs(sel.esc_spec, sel.fc_spec, sel.avionics.get("pdb"))
     regs, r_notes = add_regulators(cat, policy, sel.avionics, becs, sel.battery, v_nom, req.objective)
@@ -563,17 +574,20 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
     fcs = [f for f in cat.of(Category.FLIGHT_CONTROLLER)]
     batteries = list(cat.of(Category.BATTERY))
 
-    plan_cache: dict[tuple[int, bool], AvionicsPlan] = {}
+    plan_cache: dict[tuple[int, bool, str | None], AvionicsPlan] = {}
     props_cache: dict[str, list[Propeller]] = {}
     esc_cache: dict[tuple, list] = {}
     fc_cache: dict[tuple, FlightController | None] = {}
     frame_cache: dict[tuple, Frame | None] = {}
     bat_cache: dict[int, list[Battery]] = {}
+    boards = [s for s in cat.of(Category.STACK) if isinstance(s, Stack) and s.integrated()]  # ENG-140: boards that carry a receiver or VTX
 
-    def plan_for(rotors: int, need_pdb: bool) -> AvionicsPlan:
-        k = (rotors, need_pdb)
+    def plan_for(rotors: int, need_pdb: bool, stack: Stack | None = None) -> AvionicsPlan:
+        """The avionics plan of a candidate; a stack that carries its own receiver or VTX has a plan of its own (ENG-140)."""
+        board = stack if stack is not None and stack.integrated() else None
+        k = (rotors, need_pdb, board.id if board is not None else None)
         if k not in plan_cache:
-            plan_cache[k] = plan_avionics(cat, req, policy, rotors, need_pdb)
+            plan_cache[k] = plan_avionics(cat, req, policy, rotors, need_pdb, board)
         return plan_cache[k]
 
     def props_for(m: Motor) -> list[Propeller]:
@@ -622,7 +636,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
 
     tol = pin_tolerance_in(req.prop_size_in, policy) if req.prop_size_in else None
 
-    for layout, rotors in _layouts(req):
+    for layout, rotors in layouts_for(req):
         propulsion: list[tuple[Motor, Propeller, Powertrain | None]] = []
         for m in motors:
             for p in props_for(m):
@@ -658,8 +672,9 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                     skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} {cells}S: no ESC for {cells}S on {rotors} rotors in the catalogue")
                     continue
                 plan = plan_for(rotors, rotors > 4)
-                if plan.missing:
-                    skipped.append(f"{req.control_system.value}: catalogue has no {', '.join(plan.missing)}")
+                if plan.missing and not any(not plan_for(rotors, rotors > 4, s).missing for s in boards):
+                    # no board's own receiver or VTX completes the plan either (ENG-140): a part no board supplies is missing or unpaired
+                    skipped.append(f"{req.control_system.value}: {plan.why_missing()}")
                     return cands, skipped
                 tried = 0
                 for bat in bats:
@@ -675,27 +690,36 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                                            f"over its {need_a / (1.0 + dm0.esc_headroom):.1f} A full-throttle current at full charge")
                             continue
                     options = []
+                    unplanned: list[str] = []
                     for esc, stack in bat_opts:
                         fc = None
                         if stack is None:
                             fc = fc_for(rotors, cells)
                             if fc is None:
                                 break
+                        opt_plan = plan_for(rotors, rotors > 4, stack)
+                        if opt_plan.missing:  # ENG-140: only a board that carries the missing part completes this plan
+                            unplanned.append(opt_plan.why_missing())
+                            continue
                         mount = stack.fc.mount_mm if stack else (fc.mount_mm if fc else None)
                         auw_est = (motor.mass_g or 0) * rotors * 1.6 + (bat.mass_g or 0) + cargo_g + 200
                         frame = frame_for(rotors, prop, motor, mount, auw_est)
                         unit = stack or esc
                         rel = reliability_index(unit, cat, policy)[0] if unit else 0.0
                         price = cat.unit_price(unit.id) if unit else None
-                        options.append((frame is not None, rel if req.objective != Objective.CHEAP else -(price or 1e9), esc, stack, fc, frame))
+                        options.append((frame is not None, rel if req.objective != Objective.CHEAP else -(price or 1e9), esc, stack, fc, frame, opt_plan))
                     if not options:
-                        skipped.append(f"{layout} {rotors} rotors: no flight controller suits {req.control_system.value}")
+                        cs_name = req.control_system.value if req.control_system is not None else "the control system"
+                        if unplanned:
+                            skipped.append(f"{cs_name}: {'; '.join(dict.fromkeys(unplanned))}")
+                        else:
+                            skipped.append(f"{layout} {rotors} rotors: no flight controller suits {cs_name}")
                         break
                     options.sort(key=lambda o: (o[0], o[1]), reverse=True)
-                    for has_frame, _, esc, stack, fc, frame in options[:2]:
+                    for has_frame, _, esc, stack, fc, frame, opt_plan in options[:2]:
                         sel = Selection(layout=layout, rotors=rotors, motor=None if pt else motor, prop=prop, battery=bat,
                                         esc=esc, fc=fc, stack=stack, powertrain=pt, frame=frame,
-                                        avionics=dict(plan.aircraft), ground_kit=dict(plan.ground_kit))
+                                        avionics=dict(opt_plan.aircraft), ground_kit=dict(opt_plan.ground_kit), integrated=tuple(opt_plan.integrated))
                         fin_notes = finish_selection(cat, policy, req, sel)
                         asm_quick = assemble(cat, sel, req, policy, rho)
                         t_max_n = screen_thrust_n(asm_quick.aircraft, policy, rho)
@@ -709,7 +733,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                             skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} {bat.name}: pack too small for {req.endurance_min:g} min even at ideal hover power")
                             break
                         tried += 1
-                        c = evaluate(cat, policy, req, sel, plan, seed=seed)
+                        c = evaluate(cat, policy, req, sel, opt_plan, seed=seed)
                         c.warnings += fin_notes
                         cands.append(c)
                         # parallel packs (ENG-032): when only energy fails (the confidence refusal that comes with it does not
@@ -719,7 +743,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                             frac2 = (bat.mass_g or 0.0) * 2 / (asm_quick.aircraft.takeoff_mass_g + (bat.mass_g or 0.0))
                             if frac2 <= policy.max_pack_mass_fraction:
                                 sel2 = replace(sel, packs_parallel=2, avionics=dict(sel.avionics), ground_kit=dict(sel.ground_kit), fleet=dict(sel.fleet))
-                                c2 = evaluate(cat, policy, req, sel2, plan, seed=seed)
+                                c2 = evaluate(cat, policy, req, sel2, opt_plan, seed=seed)
                                 c2.warnings += fin_notes
                                 c2.warnings.append("two packs in parallel (2P): a single pack met the thrust margin but not the energy")
                                 cands.append(c2)

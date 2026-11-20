@@ -7,6 +7,7 @@ antenna pattern) are the policy fade margin, which the caller passes in.
     FSPL (dB) = 20 log10(d / m) + 20 log10(f / Hz) + 20 log10(4 pi / c) = 20 log10(d) + 20 log10(f) - 147.55
     P_rx (dBm) = P_tx (dBm) + G_tx (dBi) + G_rx (dBi) - FSPL
     reach: the d at which P_rx = sensitivity + fade margin; a stated maximum range bounds it (the lower governs).
+    stated reach: a maker's stated range read as the zero-margin reach, shortened by the fade margin: d = stated x 10^(-margin / 20).
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ FSPL_CONSTANT_DB = 20.0 * math.log10(4.0 * math.pi / SPEED_OF_LIGHT_MS)  # -147.
 
 BUDGET = "link budget"
 STATED = "stated maximum range"
+STATED_LESS_FADE = "stated maximum range less the fade margin"
 
 
 def dbm_from_mw(power_mw: float) -> float:
@@ -43,6 +45,14 @@ def budget_reach_m(tx_dbm: float, tx_gain_dbi: float, rx_gain_dbi: float, sensit
     loss equation solved for d. Assumes the same free-space conditions as `received_dbm`."""
     allowed_loss_db = tx_dbm + tx_gain_dbi + rx_gain_dbi - sensitivity_dbm - fade_margin_db
     return 10.0 ** ((allowed_loss_db - 20.0 * math.log10(freq_hz) - FSPL_CONSTANT_DB) / 20.0)
+
+
+def faded_stated_range_m(stated_max_m: float, fade_margin_db: float) -> float:
+    """A maker's stated maximum range shortened by the fade margin, metres: stated x 10^(-margin / 20). Assumes the stated range is
+    the distance at which the received power falls to the sensitivity (stated unobstructed and free of interference, so with no
+    margin) and free space between the antennas as in `budget_reach_m`, where the received power falls 20 dB per decade of
+    distance: keeping the margin above the sensitivity reaches a tenth of the stated range at 20 dB, all of it at 0 dB."""
+    return stated_max_m * 10.0 ** (-fade_margin_db / 20.0)
 
 
 @dataclass(frozen=True)
@@ -89,5 +99,5 @@ def link_budget(tx_dbm: float, tx_gain_dbi: float, rx_gain_dbi: float, sensitivi
     )
 
 
-__all__ = ["BUDGET", "FSPL_CONSTANT_DB", "SPEED_OF_LIGHT_MS", "STATED", "LinkBudget", "budget_reach_m", "dbm_from_mw", "fspl_db",
-           "link_budget", "received_dbm"]
+__all__ = ["BUDGET", "FSPL_CONSTANT_DB", "SPEED_OF_LIGHT_MS", "STATED", "STATED_LESS_FADE", "LinkBudget", "budget_reach_m", "dbm_from_mw",
+           "faded_stated_range_m", "fspl_db", "link_budget", "received_dbm"]

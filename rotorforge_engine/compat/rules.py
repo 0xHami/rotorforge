@@ -11,7 +11,11 @@ from ..electrical import (
     bec_check,
     board_becs,
     connector_check,
+    drives_can_gps,
     esc_check,
+    firmware_name,
+    gps_port,
+    gps_uart_need,
     loads_of,
     motor_outputs_check,
     pack_discharge_check,
@@ -21,8 +25,11 @@ from ..electrical import (
 from ..physics import FullThrottle, full_throttle, hover_state, speed_of_sound_ms, twr_voltage
 from ..policy import Policy
 from ..schema import (
+    RECEIVER_MODELS,
     VTX,
+    AirUnit,
     Camera,
+    ComponentBase,
     ControlSystem,
     FibreKit,
     Motor,
@@ -33,6 +40,9 @@ from ..schema import (
     Regulator,
     Release,
     RequirementSet,
+    camera_output,
+    closed_link_of,
+    takes_camera,
 )
 from .links import link_proofs
 
@@ -43,6 +53,15 @@ def _norm(p: str) -> str:
 
 def _p(interface: str, req: str, chosen: str, state: ProofState, result: str, margin: str | None = None) -> Proof:
     return Proof(interface=interface, requirement=req, chosen=chosen, state=state, result=result, margin=margin)
+
+
+BOARD_PORT = "which port a part on the board uses is not in the catalogue"  # the serial ports proof's reason for a part on the board (ENG-140)
+
+
+def _listed(names: list[str]) -> str:
+    """'the A', 'the A and the B', 'the A, the B and the C'."""
+    named = [f"the {n}" for n in names]
+    return named[0] if len(named) == 1 else ", ".join(named[:-1]) + " and " + named[-1]
 
 
 def _unverified(interface: str, req: str | None, chosen: str | None) -> Proof:
@@ -74,6 +93,19 @@ def _systems_shown(g) -> set[str]:
     if not systems and getattr(g, "protocol", None):
         systems = {g.protocol.lower()}
     return systems
+
+
+def _closed_link_proof(rx: ComponentBase, radio: ComponentBase) -> Proof:
+    """Receiver to radio handset when either names a closed link (ENG-142): OK when both name the same one; FAIL when the
+    other names another closed link or speaks an open protocol, since a closed link pairs only with its own parts."""
+    rx_link, radio_link = getattr(rx, "closed_link", None), getattr(radio, "closed_link", None)
+    band = getattr(rx, "band_mhz", None)
+    rx_text = f"air unit of the closed link {rx_link}" if rx_link else f"receiver {getattr(rx, 'protocol', None) or 'n/a'} {f'{band:g}' if band is not None else 'n/a'} MHz"
+    radio_text = f"handset of the closed link {radio_link}" if radio_link else f"handset {getattr(radio, 'protocol', None) or 'n/a'}"
+    same = closed_link_of(rx) is not None and closed_link_of(rx) == closed_link_of(radio)
+    why = None if same else ("a closed link pairs only with a handset of its own link" if rx_link else "a closed link's handset pairs only with its own air unit")
+    return _p("Receiver to radio handset", rx_text, radio_text, ProofState.OK if same else ProofState.FAIL,
+              "Same closed link" if same else "Different links", why)
 
 
 def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_mach: tuple[float, str] | None = None,
@@ -243,9 +275,15 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
                           ProofState.OK if ok else (ProofState.WARN if fw else ProofState.UNVERIFIED),
                           "ArduPilot/PX4 supported" if ok else "Betaflight flies a hexa but has no motor-out recovery"))
 
-    # 12 avionics interfaces
-    av = sel.avionics
+    # 12 avionics interfaces: the separate parts and the stack's own receiver and VTX in the roles they fill (ENG-140)
+    av = sel.avionics_in_use()
     gk = sel.ground_kit
+    # 29 a part the build takes from the stack (ENG-140): a reevaluation that swapped in a stack without it leaves the role empty
+    for role in sel.missing_integrated():
+        part = {"receiver": "receiver", "vtx": "video transmitter"}.get(role, role)
+        out.append(_p(f"{part.capitalize()} on the stack", f"the build takes its {part} from the stack",
+                      f"{sel.stack.name if sel.stack is not None else 'no stack'} carries no {part}", ProofState.FAIL, f"No {part}",
+                      f"swap back the stack or add a separate {part}"))
     for vtx_role, cam_role, ant_role, gog_role in (("vtx", "camera", "antenna", "goggles"), ("dev_vtx", "dev_camera", "dev_antenna", "dev_goggles")):
         vtx = av.get(vtx_role)
         cam = av.get(cam_role)
@@ -295,7 +333,7 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
                           None if fits else f"{cam.body_width_mm - sel.frame.camera_width_mm:g} mm too wide: print the camera mount (guide section 7) or choose a camera up to {sel.frame.camera_width_mm:g} mm"))
     if isinstance(kit, FibreKit):
         if isinstance(cam, Camera):
-            want = {"analog": "CVBS"}.get(cam.system, cam.interface or cam.system)
+            want = camera_output(cam)
             ok = any(_norm(x) == _norm(want) for x in kit.video_in)
             out.append(_p("Camera to fibre kit", f"camera output {want}", f"kit accepts {', '.join(kit.video_in) or 'not in catalogue'}",
                           ProofState.OK if ok else (ProofState.FAIL if kit.video_in else ProofState.UNVERIFIED),
@@ -335,10 +373,12 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
         else:
             out.append(_unverified("Cameras to onboard computer", f"{need_csi} MIPI cameras", None))
 
-    # 17 receiver to radio handset: protocol and band (ENG-071)
+    # 17 receiver to radio handset: protocol and band (ENG-071); a closed link by its name (ENG-142)
     rx = av.get("receiver")
     radio = gk.get("radio")
-    if isinstance(rx, Receiver) and radio is not None:
+    if isinstance(rx, RECEIVER_MODELS) and radio is not None and (isinstance(rx, AirUnit) or closed_link_of(radio) is not None):
+        out.append(_closed_link_proof(rx, radio))
+    elif isinstance(rx, Receiver) and radio is not None:
         if not radio.protocol:
             out.append(_unverified("Receiver to radio handset", f"{rx.protocol} on {rx.band_mhz:g} MHz", radio.name))
         elif radio.protocol.lower() != rx.protocol.lower():
@@ -353,16 +393,36 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
                 ok = any(abs(b - rx.band_mhz) / max(rx.band_mhz, 1e-9) < 0.05 for b in bands)
                 out.append(_p("Receiver to radio handset", f"receiver {rx.protocol} {rx.band_mhz:g} MHz", f"handset {radio.protocol} on {', '.join(f'{b:g}' for b in bands)} MHz",
                               ProofState.OK if ok else ProofState.FAIL, "Same protocol and band" if ok else "Handset does not transmit on the receiver's band"))
+    # 28 the camera to a closed link's air unit, when the link carries the video (ENG-142): the camera's output among its inputs;
+    # on a fibre build the camera's video goes down the fibre
+    if isinstance(rx, AirUnit) and isinstance(cam, Camera) and not isinstance(vtx, VTX) and not isinstance(kit, FibreKit):
+        ok = takes_camera(rx.video_in, cam)
+        out.append(_p("Camera to air unit", f"camera output {camera_output(cam)}", f"{rx.name} takes {', '.join(rx.video_in) or 'n/a'}",
+                      ProofState.OK if ok else (ProofState.FAIL if rx.video_in else ProofState.UNVERIFIED),
+                      "Video goes over the closed link" if ok else ("Air unit does not take this video" if rx.video_in else "Cannot verify"),
+                      f"the closed link {rx.closed_link} carries it to its handset" if ok else ("choose a camera with this output or a separate video transmitter"
+                                                                                                if rx.video_in else "the air unit's video input is not in the catalogue")))
+    # 31 the ground end of a closed link that carries the video (ENG-142): no goggles or monitor are fitted, so the handset's own screen shows
+    # it; a screen the catalogue does not state is UNVERIFIED, never a silent pass (rule 5)
+    if isinstance(rx, AirUnit) and isinstance(cam, Camera) and not isinstance(vtx, VTX) and not isinstance(kit, FibreKit) and radio is not None:
+        screen = getattr(radio, "screen_in", None)
+        has_screen = screen is not None and screen > 0
+        out.append(_p("Handset screen", f"the closed link {rx.closed_link} carries the camera's video to {radio.name}",
+                      f"{radio.name}: {f'{screen:g} in screen' if has_screen else 'screen n/a'}", ProofState.OK if has_screen else ProofState.UNVERIFIED,
+                      "Handset shows the video" if has_screen else "Cannot verify",
+                      "no goggles or monitor: the handset's screen is the ground station's display" if has_screen else
+                      "the handset's screen is not in the catalogue; check that it shows the link's video, or add goggles or a monitor, before ordering"))
     # 26 every RF link the mission flies on, at its farthest point (PHY-014)
     out += link_proofs(av, gk, req, policy)
 
-    # 13 regulated rails: loads whose input range excludes the pack voltage need a BEC or a regulator (ENG-054)
+    # 13 regulated rails: loads whose input range excludes the pack voltage need a BEC or a regulator (ENG-054); the rails carry the
+    # separate parts, a part on the stack draws from the board's own supply (30)
     v_pack = asm.aircraft.pack.v_nom
     v_full = bat.cells * (bat.v_max_per_cell or 4.2)
-    becs = board_becs(esc, fc, av.get("pdb"))
-    regs = {role: c for role, c in av.items() if isinstance(c, Regulator)}
+    becs = board_becs(esc, fc, sel.avionics.get("pdb"))
+    regs = {role: c for role, c in sel.avionics.items() if isinstance(c, Regulator)}
     becs += [(r.output_v, r.cont_current_a) for r in regs.values()]
-    rails, _served, unmet = rail_assignment(loads_of(av), becs, v_pack, bat.cells)
+    rails, _served, unmet = rail_assignment(loads_of(sel.avionics), becs, v_pack, bat.cells)
     for ld in unmet:
         out.append(_p(f"Power for {ld.role}", f"{ld.name} needs {ld.input_v_min:g}-{ld.input_v_max:g} V" if ld.input_v_min is not None and ld.input_v_max is not None else f"{ld.name} input range",
                       f"pack {v_pack:.1f} V, rails {', '.join(f'{b:g} V' for b, _ in becs) or 'none'}",
@@ -370,10 +430,20 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
     for c in bec_check(rails, becs, policy):
         out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if c.ok else ProofState.WARN,
                       "Rail can feed it" if c.ok else "Add a dedicated regulator for this rail", c.margin or None))
+    # 30 the receiver and VTX on the stack (ENG-140) draw from the board's own supply: their draw is in the pack power, but which supply
+    # feeds them and its rating are not in the catalogue, so the board's capacity for them is UNVERIFIED, never a silent pass (rule 5)
+    on_board = sel.integrated_parts()
+    if on_board and sel.stack is not None:
+        draws = "; ".join(f"{p.name} draws {w:g} W" if (w := getattr(p, "power_w", None)) else f"{p.name}: draw not in the catalogue"
+                          for p in on_board.values())
+        outputs = ", ".join(f"{v:g} V {a:g} A" for v, a in board_becs(sel.stack.esc, sel.stack.fc)) or "none in the catalogue"
+        out.append(_p("Power for the parts on the stack", draws, f"{sel.stack.name}: BEC outputs {outputs}; the supply of the parts it carries is not in the catalogue",
+                      ProofState.UNVERIFIED, "Cannot verify", "their draw is in the pack power; check in the board's manual that it powers its own receiver and VTX "
+                                                              "beside the loads on its BEC outputs"))
     # 20 regulator to its load and to the pack (ENG-074)
     for key, r in regs.items():
         role = key.removeprefix("regulator_")
-        load = av.get(role)
+        load = sel.avionics.get(role)
         if load is None:
             continue
         vmin, vmax = getattr(load, "input_v_min", None), getattr(load, "input_v_max", None)
@@ -390,15 +460,34 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
                       f"{r.name}: in {r.input_v_min:g}-{r.input_v_max:g} V, out {r.output_v:g} V, {r.cont_current_a:g} A",
                       ProofState.OK if ok else ProofState.FAIL, why, f"{r.cont_current_a / max(pw / r.output_v, 1e-9):.1f} x the load current"))
 
-    # 14 serial ports
+    # 14 serial ports: a part counts when it takes a UART. A part that may or may not take one counts only as far as the ports allow:
+    # a GPS whose interface is absent or whose CAN port cannot be settled (ENG-141), and the receiver or digital video transmitter on
+    # the board (ENG-140), which may sit on the board's SPI bus or on a UART its maker wires inside and may leave out of the stated
+    # count: the catalogue gives neither. The proof holds when a port is left for each, else it is UNVERIFIED with the reason, never a
+    # silent count (rule 5)
+    gps = av.get("gps")
+    gps_iface = getattr(gps, "interface", None) if gps is not None else None
+    firmware, listed = sel.firmware(req), sel.firmware_listed()
     if fc is not None:
+        on_board = sel.integrated_parts()
         needs: list[str] = []
+        maybe: dict[str, str] = {}  # part -> why the catalogue cannot say whether it takes a UART
         if "receiver" in av:
-            needs.append("receiver")
+            if "receiver" in on_board:
+                maybe["receiver on the board"] = BOARD_PORT
+            else:
+                needs.append("receiver")
         if isinstance(vtx, VTX) and vtx.system != "analog":
-            needs.append("digital video")
-        if "gps" in av:
-            needs.append("GPS")
+            if "vtx" in on_board:
+                maybe["digital video on the board"] = BOARD_PORT
+            else:
+                needs.append("digital video")
+        if gps is not None:
+            gps_need, gps_why = gps_uart_need(gps_iface, fc.uarts, fc.can_ports, firmware, listed)
+            if gps_need == "yes":
+                needs.append("GPS")
+            elif gps_need == "maybe":
+                maybe["GPS"] = gps_why
         if comp is not None:
             needs.append("MAVLink to computer")
         for r in ("rangefinder", "optical_flow"):
@@ -407,8 +496,32 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
         if isinstance(kit, FibreKit):
             needs.append("fibre kit control")
         c = uart_check(fc.uarts, len(needs), needs)
-        out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if (c.ok and "cannot" not in c.margin) else (ProofState.UNVERIFIED if "cannot" in c.margin else ProofState.FAIL),
-                      "Enough ports" if c.ok and "cannot" not in c.margin else ("Cannot verify" if "cannot" in c.margin else "Not enough ports"), c.margin))
+        state = ProofState.OK if (c.ok and "cannot" not in c.margin) else (ProofState.UNVERIFIED if "cannot" in c.margin else ProofState.FAIL)
+        requirement, margin = c.requirement, c.margin
+        if maybe:
+            requirement = (c.requirement if needs else "no UART needed") + f", up to {len(maybe)} more ({', '.join(maybe)})"
+            if state == ProofState.OK and fc.uarts is not None:
+                left, k = fc.uarts - len(needs), len(maybe)
+                parts, whys = _listed(list(maybe)), "; ".join(dict.fromkeys(maybe.values()))
+                if left >= k:
+                    margin += f"; {'one is' if k == 1 else f'{k} are'} left for {parts} should {'it' if k == 1 else 'each'} take a UART ({whys})"
+                else:
+                    state = ProofState.UNVERIFIED
+                    margin = (f"{whys}: should {parts} take a UART{' each' if k > 1 else ''}, "
+                              + ("no port is left" if left <= 0 else f"{left} {'port is' if left == 1 else 'ports are'} left for {k}"))
+        out.append(_p(c.name, requirement, c.chosen, state,
+                      {ProofState.OK: "Enough ports", ProofState.UNVERIFIED: "Cannot verify"}.get(state, "Not enough ports"), margin))
+    # 27 GPS to the flight controller by its interface (ENG-141): a UART or a CAN port the controller states, a CAN port only on a
+    # firmware that drives a CAN GPS (ArduPilot, PX4); FAIL when the controller states none of the port the GPS takes or the firmware
+    # has no CAN driver, UNVERIFIED when the interface, the controller's count or the firmware cannot settle it
+    if gps is not None and fc is not None:
+        port, verdict, why = gps_port(gps_iface, fc.uarts, fc.can_ports, firmware, listed)
+        st = {"ok": ProofState.OK, "fail": ProofState.FAIL}.get(verdict, ProofState.UNVERIFIED)
+        refused = "No CAN driver" if port == "CAN" and drives_can_gps(firmware) is False else f"No {port} port"  # the firmware, not the board
+        out.append(_p("GPS to flight controller", f"{gps.name}: interface {gps_iface or 'n/a'}",
+                      f"{fc.name}: {fc.uarts if fc.uarts is not None else 'n/a'} UARTs, {fc.can_ports if fc.can_ports is not None else 'n/a'} CAN ports, "
+                      f"firmware {firmware_name(firmware)}{'' if listed else ' (the controller lists none)'}", st,
+                      {ProofState.OK: f"On a {port} port", ProofState.FAIL: refused}.get(st, "Cannot verify"), why))
 
     # 15 battery fits the frame's bay (when both are in the catalogue)
     if sel.frame is not None and sel.frame.battery_bay and bat.dims:
@@ -486,7 +599,6 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
                 out.append(_p("Charger to battery", f"{bat.cells}S pack", f"{ch.name}: up to {cm}S", ProofState.OK, "Cell count covered", "connector lead not in catalogue; check the lead"))
 
     # 24 GPS / compass placement (ENG-075)
-    gps = av.get("gps")
     if gps is not None:
         out.append(_p("GPS / compass placement", f"compass at least {policy.compass_standoff_mm:g} mm from pack leads and ESCs", gps.name,
                       ProofState.WARN, "Mount on a mast", f"keep {policy.compass_standoff_mm:g} mm from the pack leads and ESCs; run the compass calibration after mounting"))

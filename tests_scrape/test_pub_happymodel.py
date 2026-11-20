@@ -18,11 +18,12 @@ from datetime import UTC, date, datetime
 import pydantic
 import pytest
 
-from rotorforge_engine.catalog.ingest.base import RawCapture, read_candidates
+from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture, read_candidates
 from rotorforge_engine.catalog.ingest.fetch import is_held
 from rotorforge_engine.catalog.ingest.html_tables import spec_pairs
 from rotorforge_engine.catalog.ingest.normalise import canonical_key
-from rotorforge_engine.schema.components import REQUIRED_FIELDS, Category, parse_component
+from rotorforge_engine.schema.components import REQUIRED_FIELDS, Category, Receiver, parse_component
+from rotorforge_engine.schema.provenance import Derivation, PublisherClass
 from rotorforge_scrape import jobs
 from rotorforge_scrape.access import Register
 from rotorforge_scrape.adapters import REGISTRY, adapter_for_url, adapters
@@ -636,13 +637,16 @@ def test_a_board_counted_five_in_one_carries_a_receiver_and_a_vtx():
     assert [t.split(" Flight")[0] for t, _, _ in fewer] == ["Super F405HD ELRS AIO 3in1", "CruxF405HD ELRS AIO 3in1", "Happymodel CrazyF411 ELRS AIO 4in1"]
     assert all(v is None and r.startswith("built-in") for _, r, v in fewer)  # no VTX, and the receiver each names after its carry word
     assert all(hm.built_in(t, "esc", title=True).endswith(" and 20A ESC") for t, _, _ in fewer)  # the ESC named apart from the count
-    # at parse the post's lines are read the same way: a page built around the SuperX's saved excerpt (its opening words, as the grid prints them)
+    # at parse the post's lines are read the same way: a page built around the SuperX's saved excerpt (its opening words, as the grid prints them).
+    # A count names the parts, not their figures (ENG-140): the sentence that counts the board also names ELRS and prints '100MHZ' (the MCU's clock),
+    # and no receiver entry is filed from it
     page = f'<html><body><div class="entry-content"><p>{html.escape(grid_excerpt(SUPERX_ELRS_V1))}</p></div></body></html>'
     rec = A.parse_specs(capture(SUPERX_ELRS_V1), page.encode(), "stack", "SUPERX ELRS V1.0", "SuperX ELRS V1.0 AIO 5IN1 AIO flight controller")
+    assert not {"receiver", "vtx"} & set(rec.fields)
     assert is_held(rec) == (hm.STACK_HELD + "; the post states a built-in receiver and a built-in VTX by counting the board 5-in-1 ('AIO 5-IN-1' in 'Flight controller "
                             "SuperX ELRS AIO 5-IN-1 Flight controller MCU:STM32F411CEU6 (100MHZ, 512K…'; Happymodel's own 5-in-1 enumerations name the receiver "
-                            "and the VTX among the five): the schema has no field for the parts a board carries, so a build would add a separate receiver and a "
-                            "separate VTX and count the mass twice")
+                            "and the VTX among the five), and prints no protocol and no band for the receiver; no video system and no band for the VTX: the "
+                            "stack's receiver and VTX entries cannot be filed, so a build would add a separate receiver and a separate VTX and count the mass twice")
 
 
 def test_a_list_of_the_boards_parts_states_each_part_it_names():
@@ -655,12 +659,17 @@ def test_a_list_of_the_boards_parts_states_each_part_it_names():
     for part in ("esc", "receiver", "vtx"):
         assert hm.built_in(lite["title"], part, title=True) == "FC/ESC/RX/VTX", part
     # held, as a flight controller, for the ESC, the receiver and the VTX its list names; as a stack, for the receiver and the VTX beside the stack's
-    # own reason, which therefore stay when a reader splits a stack into its FC and its ESC
-    carried = ("the title states a built-in receiver and a built-in VTX ('FC/ESC/RX/VTX'): the schema has no field for the parts a board carries, so a "
-               "build would add a separate receiver and a separate VTX and count the mass twice")
+    # own reason, which therefore stay when a reader splits a stack into its FC and its ESC: the list names the parts and prints none of the fields
+    # the stack's receiver and VTX entries require (ENG-140)
+    stated = "the title states a built-in receiver and a built-in VTX ('FC/ESC/RX/VTX')"
     assert hm.hold_reasons("flight_controller", lite["title"]) == [
-        "the title states a built-in ESC ('FC/ESC/RX/VTX'): a flight controller with an ESC is a stack (FC and ESC sold as one unit)", carried]
-    assert hm.hold_reasons("stack", lite["title"]) == [hm.STACK_HELD, carried]
+        "the title states a built-in ESC ('FC/ESC/RX/VTX'): a flight controller with an ESC is a stack (FC and ESC sold as one unit)",
+        stated + (": the flight controller schema has no field for the parts a board carries (a stack's has), so a build would add a separate receiver and "
+                  "a separate VTX and count the mass twice")]
+    assert hm.hold_reasons("stack", lite["title"]) == [hm.STACK_HELD, stated + (
+        ", and prints no protocol (ELRS or ExpressLRS, and no other link) and no band with its unit (GHz or MHz) for the receiver; no video system (analog, "
+        "dji, walksnail or hdzero) and no band with its unit (GHz or MHz) for the VTX: the stack's receiver and VTX entries cannot be filed, so a build "
+        "would add a separate receiver and a separate VTX and count the mass twice")]
     # a brushed board names no part, so no record is filed, but its title's list reads the same way
     (_, beecorex), = by_title("BeecoreX FR Brushed F4+ESC +VTX+RX+OSD Flight Controller For Brushed Tiny Whoop")
     assert beecorex["category"] is None
@@ -692,23 +701,25 @@ def test_the_titles_alone_hold_33_of_the_58_named_parts():
     assert len(named) == 58 and len(held) == 33
     assert Counter(e["category"] for e in named if e["mpn"] in held) == {"stack": 19, "motor": 12, "flight_controller": 2}
     assert sorted(e["mpn"] for e in named if e["mpn"] not in held) == NOT_HELD_BY_TITLE
-    assert held["CROSSF4 ELRS"] == [("the title states a built-in receiver ('with BMI270 IMU and serial UART ELRS'): the schema has no field for the parts a board "
-                                     "carries, so a build would add a separate receiver and count the mass twice")]
+    fc_tail = ": the flight controller schema has no field for the parts a board carries (a stack's has), so a build would add a separate receiver"
+    assert held["CROSSF4 ELRS"] == [f"the title states a built-in receiver ('with BMI270 IMU and serial UART ELRS'){fc_tail} and count the mass twice"]
     assert held["PANCAKE"] == [("the title states a built-in receiver ('built-in SPI ELRS') and the title states a built-in VTX ('built-in SPI ELRS 2.4G and 400mw "
-                                "Openvtx'): the schema has no field for the parts a board carries, so a build would add a separate receiver and a separate VTX and "
-                                "count the mass twice")]
+                                f"Openvtx'){fc_tail} and a separate VTX and count the mass twice")]
     for mpn in ("SUPERX ELRS V1.0", "SUPERX ELRS V2.0"):
         assert held[mpn] == [hm.STACK_HELD, ("the title states a built-in receiver and a built-in VTX by counting the board 5-in-1 ('AIO 5IN1'; Happymodel's own 5-in-1 "
-                                             "enumerations name the receiver and the VTX among the five): the schema has no field for the parts a board carries, so a "
-                                             "build would add a separate receiver and a separate VTX and count the mass twice")], mpn
-    assert held["CRAZYF4 ELRS"] == [hm.STACK_HELD, ("the title states a built-in receiver ('built-in 900MHz ELRS') and the title states a built-in VTX by counting the "
-                                                    "board 5-in-1 ('AIO 5in1'; Happymodel's own 5-in-1 enumerations name the receiver and the VTX among the five): the "
-                                                    "schema has no field for the parts a board carries, so a build would add a separate receiver and a separate VTX and "
-                                                    "count the mass twice")]
+                                             "enumerations name the receiver and the VTX among the five), and prints no protocol and no band for the receiver; no "
+                                             "video system and no band for the VTX: the stack's receiver and VTX entries cannot be filed, so a build would add a "
+                                             "separate receiver and a separate VTX and count the mass twice")], mpn
+    # ENG-140: the CrazyF4 ELRS title names its receiver's link and band ('built-in 900MHz ELRS'), the stack's receiver entry, filed at parse; its VTX
+    # is stated by the count alone and stays a reason
+    assert hm.carried_fields("receiver", "built-in 900MHz ELRS") == ({"protocol": "ELRS", "band_mhz": 900.0}, [])
+    assert held["CRAZYF4 ELRS"] == [hm.STACK_HELD, ("the title states a built-in VTX by counting the board 5-in-1 ('AIO 5in1'; Happymodel's own 5-in-1 enumerations "
+                                                    "name the receiver and the VTX among the five), and prints no video system and no band for the VTX: the stack's "
+                                                    "VTX entry cannot be filed, so a build would add a separate VTX and count the mass twice")]
     assert all(r[0] == hm.STACK_HELD for m, r in held.items() if ("stack", m) in NAMED)
-    for e in named:  # every named board whose title counts it 5-in-1 is held for both parts
+    for e in named:  # every named board whose title counts it 5-in-1 is held for both parts, but for a receiver its title gives in full
         if hm._BOARD_FIVE_IN_ONE.search(e["title"]):
-            assert any("built-in receiver" in r and "built-in VTX" in r for r in held[e["mpn"]]), e["mpn"]
+            assert any("built-in receiver" in r and "built-in VTX" in r for r in held[e["mpn"]]) or e["mpn"] == "CRAZYF4 ELRS", e["mpn"]
     assert sorted(e["mpn"] for e in named if hm._BOARD_FIVE_IN_ONE.search(e["title"])) == [
         "CRAZYBEEG473 V1.0", "CRAZYBEEX DXS F4", "CRAZYF4 ELRS", "SUPERX ELRS V1.0", "SUPERX ELRS V2.0", "X12 ELRS PRO V1.1", "X14 ELRS"]
 
@@ -801,17 +812,17 @@ def test_no_of_cells_is_a_motors_cell_range():
 
 
 def test_flight_controller_page_is_held_for_the_receiver_and_vtx_it_carries():
-    """The Pancake post prints 'Built-in SPI ELRS 2.4GHz receiver' and 'Built-in OPENVTX max power up to 400mw': the schema has no field for
-    a part a board carries, so the record is held rather than built beside a second receiver and VTX. Its mount line prints two patterns,
-    the record's mount_mm holds one, and a note names the other; 'Compatible with ... 4-IN-1 ESC' names an ESC it mounts on, not one on
-    the board."""
+    """The Pancake post prints 'Built-in SPI ELRS 2.4GHz receiver' and 'Built-in OPENVTX max power up to 400mw': the flight controller schema
+    has no field for a part a board carries (a stack's has, ENG-140), so the record is held rather than built beside a second receiver and
+    VTX. Its mount line prints two patterns, the record's mount_mm holds one, and a note names the other; 'Compatible with ... 4-IN-1 ESC'
+    names an ESC it mounts on, not one on the board."""
     rec = parse(PANCAKE)
     assert rec.fields == {"mass_g": 5.2, "mcu": "STM32F411CEU6 (100MHZ, 512K FLASH)", "mount_mm": "20x20"}
     assert spec_pairs(hm.post_body(fixture_text(FX, "product_pancake_excerpt.html"))[0])["Mount hole type"] == "20×20 or 35.5×35.5"
     assert "mount_mm holds one pattern: the post prints 'Mount hole type: 20×20 or 35.5×35.5', so the record keeps 20x20 and does not carry 35.5x35.5" in rec.notes
     assert is_held(rec) == ("the post states a built-in receiver ('Built-in SPI ELRS 2.4GHz receiver') and the post states a built-in VTX ('Built-in OPENVTX max "
-                            "power up to 400mw'): the schema has no field for the parts a board carries, so a build would add a separate receiver and a separate "
-                            "VTX and count the mass twice")
+                            "power up to 400mw'): the flight controller schema has no field for the parts a board carries (a stack's has), so a build would add "
+                            "a separate receiver and a separate VTX and count the mass twice")
     assert "ESC" not in is_held(rec)
     assert rec.unmapped["Sensor"] == "MPU6000 (SPI connection)" and rec.unmapped["Power supply"] == "2-6S battery input"
 
@@ -819,15 +830,53 @@ def test_flight_controller_page_is_held_for_the_receiver_and_vtx_it_carries():
 def test_a_stack_record_is_held_because_the_schema_nests_its_fc_and_esc():
     """A stack's schema record nests a full flight controller and a full ESC record; a post prints one specification. The saved Pancake page
     read as a stack (the category a 4-in-1 title would give it) shows the flat record the parser makes: the schema refuses it for the
-    missing fc and esc, so the adapter holds every stack with that reason, beside the receiver and VTX the board carries."""
+    missing fc and esc, so the adapter holds every stack with that reason, beside the VTX the board carries and the post does not describe.
+    The receiver it carries is described ('Built-in SPI ELRS 2.4GHz receiver'): it is filed as the stack's own receiver entry (ENG-140)."""
     rec = parse(PANCAKE, "stack")
-    assert rec.category == "stack" and rec.fields == {"mass_g": 5.2, "mcu": "STM32F411CEU6 (100MHZ, 512K FLASH)", "mount_mm": "20x20"}
+    assert rec.category == "stack" and {k: v for k, v in rec.fields.items() if k != "receiver"} == {
+        "mass_g": 5.2, "mcu": "STM32F411CEU6 (100MHZ, 512K FLASH)", "mount_mm": "20x20"}
     with pytest.raises(pydantic.ValidationError) as err:
         parse_component(rec.to_component_dict())
-    assert sorted((e["loc"], e["type"]) for e in err.value.errors()) == [(("esc",), "missing"), (("fc",), "missing")]
+    assert sorted((e["loc"], e["type"]) for e in err.value.errors()) == [(("esc",), "missing"), (("fc",), "missing")]  # the receiver entry validates
     held = is_held(rec)
-    assert held.startswith(hm.STACK_HELD + "; the post states a built-in receiver ('Built-in SPI ELRS 2.4GHz receiver')")
+    assert held == (hm.STACK_HELD + "; the post states a built-in VTX ('Built-in OPENVTX max power up to 400mw'), and prints no video system (analog, dji, "
+                    "walksnail or hdzero) and no band with its unit (GHz or MHz) for the VTX: the stack's VTX entry cannot be filed, so a build would add a "
+                    "separate VTX and count the mass twice")
     assert hm.hold_reasons("stack", "X14 ELRS 5-IN-1 AIO flight controller built-in 2.4G UART ELRS V3.0 and OPENVTX")[0] == hm.STACK_HELD  # without a page too
+
+
+def test_a_stack_files_the_receiver_its_post_describes_with_provenance_field_by_field():
+    """ENG-140: the receiver a stack's post states on the board ('Built-in SPI ELRS 2.4GHz receiver' on the saved Pancake page, read as a stack)
+    is the stack's own receiver entry, a record of the receiver schema named after the board, its protocol (ELRS, the spelling the handset
+    adapters file) and band from the statement; to_component_dict gives each of its fields its provenance ('receiver.protocol'), so the stack's
+    sourced gate reads them like a separate receiver's. A statement that names the part without its figures gives no entry. Happymodel prints
+    no part number for the receiver on the board, so the entry carries the board's own MPN (PANCAKE, as the post's title names the board), its
+    id is that MPN's under the receiver category (the stack's hash with RF-RX-) and its note says so: no part number is made up."""
+    rec = parse(PANCAKE, "stack")
+    entry = rec.fields["receiver"]
+    assert {k: entry[k] for k in ("category", "brand", "mpn", "name", "protocol", "band_mhz")} == {
+        "category": "receiver", "brand": "Happymodel", "mpn": "PANCAKE", "name": "Happymodel PANCAKE built-in receiver", "protocol": "ELRS", "band_mhz": 2400.0}
+    assert entry["notes"] == ("on the board of Happymodel PANCAKE: the maker prints no part number of its own for the receiver, so the entry carries the "
+                              "board's MPN and its id is derived from it (the board's brand and MPN under the receiver's category)")
+    assert {k: v for k, v in rec.field_derivation.items() if k.startswith("receiver.")} == {"receiver.protocol": Derivation.PARSED_HTML,
+                                                                                         "receiver.band_mhz": Derivation.PARSED_HTML}
+    assert "receiver: the stack's own receiver entry (protocol 'ELRS', band_mhz 2400) from the post's 'Built-in SPI ELRS 2.4GHz receiver'" in rec.notes
+    d = rec.to_component_dict()
+    nested = d["receiver"]
+    assert nested["mpn"] == rec.mpn == "PANCAKE" and nested["id"] == "RF-RX-" + d["id"].removeprefix("RF-STK-")  # the board's id under the receiver's category
+    assert nested["id"] == CandidateRecord(category="receiver", brand="Happymodel", mpn="PANCAKE", name="").component_id()
+    assert nested["provenance"] == {f: {"source_id": rec.source.id, "derivation": "parsed_html", "retrieved_at": rec.source.retrieved_at.isoformat()}
+                                    for f in ("protocol", "band_mhz")}  # the note is the record's own identity, no spec field
+    own = Receiver.model_validate(nested)
+    assert own.unsourced_fields({rec.source.id: PublisherClass.MANUFACTURER}) == [] and own.unsourced_fields({}) == ["protocol", "band_mhz"]
+    # the readings themselves: one link and one band with its unit, a video system the VTX schema takes; never a figure from a count
+    assert hm.carried_fields("receiver", "Built-in SPI ELRS 2.4GHz receiver") == ({"protocol": "ELRS", "band_mhz": 2400.0}, [])
+    assert hm.carried_fields("receiver", "built-in 2.4G UART ELRS") == ({}, ["band with its unit (GHz or MHz)"])  # '2.4G' prints no unit
+    assert hm.carried_fields("receiver", "Diversity 2.4GHz SPI Frsky") == ({}, ["protocol (ELRS or ExpressLRS, and no other link)"])
+    assert hm.carried_fields("receiver", "built-in ELRS 2.4GHz receiver and 5.8GHz VTX") == ({}, ["single band (it prints 2400 MHz and 5800 MHz)"])
+    assert hm.carried_fields("receiver", "SuperX ELRS AIO 5-IN-1 Flight controller MCU (100MHZ)", counted=True) == ({}, ["protocol", "band"])
+    assert hm.carried_fields("vtx", "Built-in OPENVTX max power up to 400mw") == ({}, ["video system (analog, dji, walksnail or hdzero)", "band with its unit (GHz or MHz)"])
+    assert hm.carried_fields("vtx", "built-in HDZero 5.8GHz VTX") == ({"system": "hdzero", "band_mhz": 5800.0}, [])
 
 
 def test_required_fields_read_and_not_printed_per_category():

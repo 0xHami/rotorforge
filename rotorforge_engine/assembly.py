@@ -36,6 +36,7 @@ from .schema import (
     Battery,
     Category,
     ComponentBase,
+    ControlSystem,
     FibreKit,
     FlightController,
     Frame,
@@ -69,6 +70,25 @@ class FrameSpec:
         return f"Frame spec: {self.arms} arms, {self.wheelbase_mm:.0f} mm wheelbase, {self.max_prop_in:g} in props"
 
 
+def firmware_for(req: RequirementSet, fc: FlightController | None, rotors: int) -> str:
+    """The firmware a build flies (DECISIONS 2), picked from the firmware its flight controller lists (`firmware_support`): for an
+    onboard autonomous mission, a hexa or motor-out tolerance ArduPilot, else PX4, else the first listed (the firmware with
+    motor-out handling and offboard control); otherwise Betaflight, else the first listed. A controller that lists no firmware
+    gets the mission's own, ArduPilot or Betaflight: the outputs are made for it, and a proof that turns on whether the controller
+    runs it (a CAN GPS, ENG-141) reads `lists_firmware` and is UNVERIFIED. The one rule the proofs, the GPS pick, the wiring and
+    `Build.firmware` read."""
+    fw = [f.lower() for f in (fc.firmware_support if fc else [])]
+    if req.control_system == ControlSystem.AUTONOMOUS_ONBOARD or rotors == 6 or req.motor_out_tolerance:
+        return "ardupilot" if ("ardupilot" in fw or not fw) else ("px4" if "px4" in fw else fw[0])
+    return "betaflight" if ("betaflight" in fw or not fw) else fw[0]
+
+
+def lists_firmware(fc: FlightController | None) -> bool:
+    """The flight controller lists the firmware it runs, so the firmware `firmware_for` picks is one it states; False when it lists
+    none and the build takes the mission's own."""
+    return bool(fc is not None and fc.firmware_support)
+
+
 @dataclass
 class Selection:
     layout: str  # quad | hexa
@@ -86,6 +106,32 @@ class Selection:
     ground_kit: dict[str, ComponentBase] = field(default_factory=dict)
     fleet: dict[str, ComponentBase] = field(default_factory=dict)
     packs_parallel: int = 1
+    integrated: tuple[str, ...] = ()  # roles the stack's own receiver or VTX fills instead of a separate part (ENG-140)
+
+    def integrated_parts(self) -> dict[str, ComponentBase]:
+        """The stack's own receiver and VTX in the roles the plan gave them (`integrated`), where no separate part fills the
+        role. They are no parts of their own: their mass and price are the stack's."""
+        own = self.stack.integrated() if self.stack is not None else {}
+        return {role: own[role] for role in self.integrated if role in own and role not in self.avionics}
+
+    def missing_integrated(self) -> list[str]:
+        """Roles the selection takes from the stack that the stack does not carry (a reevaluation that swapped the stack)."""
+        own = self.stack.integrated() if self.stack is not None else {}
+        return [role for role in self.integrated if role not in own and role not in self.avionics]
+
+    def avionics_in_use(self) -> dict[str, ComponentBase]:
+        """The avionics the interface and link proofs read: the separate parts plus the stack's own receiver and VTX in the roles
+        they fill (ENG-140). Rails and mass read `avionics`: a part on the board weighs in the stack and draws from the board's own
+        supply, whose capacity for it the 'Power for the parts on the stack' proof marks UNVERIFIED."""
+        return {**self.integrated_parts(), **self.avionics}
+
+    def firmware(self, req: RequirementSet) -> str:
+        """The firmware the build flies on its flight controller (`firmware_for`), the mission's own when the controller lists none."""
+        return firmware_for(req, self.fc_spec, self.rotors)
+
+    def firmware_listed(self) -> bool:
+        """The build's flight controller lists the firmware it runs (`lists_firmware`)."""
+        return lists_firmware(self.fc_spec)
 
     @property
     def motor_spec(self) -> Motor:
@@ -382,6 +428,8 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
             compute_w += pw
         else:
             avionics_w += pw
+    for comp in sel.integrated_parts().values():  # ENG-140: a receiver or VTX on the board weighs in the stack and draws from the pack
+        avionics_w += getattr(comp, "power_w", None) or 0.0
     i_max_est = (mmc or 0.0) * n
     hw = hardware_mass_g(frame_mass, motors_g, escs_g, i_max_est, policy)
     mt.append(MassItem(item="wiring, connectors, hardware", mass_g=hw, provenance="policy"))

@@ -18,7 +18,8 @@ from collections.abc import Callable
 from .assembly import Selection
 from .catalog.store import Catalogue
 from .compat.links import VIDEO, failing_links, is_link_proof, link_shortfall
-from .optimise import AvionicsPlan, Candidate, enumerate_candidates, evaluate, rank
+from .electrical import drives_can_gps, firmware_name, port_kinds
+from .optimise import AvionicsPlan, Candidate, enumerate_candidates, evaluate, layouts_for, plan_avionics, rank
 from .optimise.search import CAPABILITY_CHECKS, tie_margins
 from .physics import (
     ALTITUDE_SOLVER_CAP_M,
@@ -33,13 +34,13 @@ from .policy import Policy
 from .schema import (
     Build,
     BuildSummary,
-    ControlSystem,
     Feasibility,
     Layout,
     MarginsUsed,
     Objective,
     Part,
     Performance,
+    Proof,
     ProofState,
     Refusal,
     RequirementSet,
@@ -61,7 +62,8 @@ def _summary(c: Candidate, why_not: str | None = None) -> BuildSummary:
 
 
 def _selection_dict(c: Candidate) -> dict:
-    """Everything needed to rebuild the candidate without a search (ENG-123)."""
+    """Everything needed to rebuild the candidate without a search (ENG-123). `integrated` lists the roles the stack's own receiver
+    or VTX fills (ENG-140), only when there is one, so a build that takes no part from its board stores the selection it always did."""
     s = c.sel
     roles: dict[str, str] = {}
     if s.powertrain:
@@ -79,11 +81,14 @@ def _selection_dict(c: Candidate) -> dict:
     roles["battery"] = s.battery.id
     if s.frame:
         roles["frame"] = s.frame.id
-    return {"layout": s.layout, "rotors": s.rotors, "packs_parallel": s.packs_parallel, "esc_units": s.esc_units,
-            "roles": roles, "avionics": {r: c_.id for r, c_ in s.avionics.items()}, "ground_kit": {r: c_.id for r, c_ in s.ground_kit.items()},
-            "fleet": {r: c_.id for r, c_ in s.fleet.items()},
-            "frame_spec": None if s.frame else {"arms": s.frame_spec.arms, "wheelbase_mm": s.frame_spec.wheelbase_mm, "max_prop_in": s.frame_spec.max_prop_in,
-                                               "motor_mount_patterns": s.frame_spec.motor_mount_patterns, "mass_g": s.frame_spec.mass_g} if s.frame_spec else None}
+    out = {"layout": s.layout, "rotors": s.rotors, "packs_parallel": s.packs_parallel, "esc_units": s.esc_units,
+           "roles": roles, "avionics": {r: c_.id for r, c_ in s.avionics.items()}, "ground_kit": {r: c_.id for r, c_ in s.ground_kit.items()},
+           "fleet": {r: c_.id for r, c_ in s.fleet.items()},
+           "frame_spec": None if s.frame else {"arms": s.frame_spec.arms, "wheelbase_mm": s.frame_spec.wheelbase_mm, "max_prop_in": s.frame_spec.max_prop_in,
+                                              "motor_mount_patterns": s.frame_spec.motor_mount_patterns, "mass_g": s.frame_spec.mass_g} if s.frame_spec else None}
+    if s.integrated:
+        out["integrated"] = list(s.integrated)
+    return out
 
 
 def esc_unmodelled_effect(hover_mode: str, thrust_source: str, rpm_source: str) -> str:
@@ -102,11 +107,22 @@ def esc_unmodelled_effect(hover_mode: str, thrust_source: str, rpm_source: str) 
 
 
 def _firmware(req: RequirementSet, c: Candidate) -> str:
-    fc = c.sel.fc_spec
-    fw = [f.lower() for f in (fc.firmware_support if fc else [])]
-    if req.control_system == ControlSystem.AUTONOMOUS_ONBOARD or c.sel.rotors == 6 or req.motor_out_tolerance:
-        return "ardupilot" if ("ardupilot" in fw or not fw) else ("px4" if "px4" in fw else fw[0])
-    return "betaflight" if ("betaflight" in fw or not fw) else fw[0]
+    """The build's firmware for the outputs: the one it flies on its controller (`Selection.firmware`), which the proofs, the GPS
+    pick and the wiring read too; for a controller that lists none, the mission's own."""
+    return c.sel.firmware(req)
+
+
+def _gps_firmware_relax(req: RequirementSet, c: Candidate, proof: Proof) -> list[str]:
+    """What a user can change when the GPS proof refutes a CAN GPS because the build's firmware has no CAN driver (ENG-141): the firmware
+    is the mission's (DECISIONS 2, `Selection.firmware`) and no field of the request, so the refusal names it and offers a GPS on a UART
+    or no GPS; [] for any other proof or reason."""
+    if proof.interface != "GPS to flight controller":
+        return []
+    fw = c.sel.firmware(req)
+    if "CAN" not in port_kinds(getattr(c.sel.avionics.get("gps"), "interface", None)) or drives_can_gps(fw) is not False:
+        return []
+    cs = req.control_system.value if req.control_system is not None else "this"
+    return [f"add a GPS on a UART to the catalogue ({firmware_name(fw)}, the firmware this {cs} {c.sel.layout} flies, has no CAN driver for a GPS)", "needs_gps"]
 
 
 def _selection_words(s: Selection) -> str:
@@ -345,7 +361,7 @@ class Engine:
         if not c.feasible:
             fails = c.failing()
             k = next((k for k in c.checks if not k.ok), None)
-            short = failing_links(c.sel.avionics, c.sel.ground_kit, req, pol)
+            short = failing_links(c.sel.avionics_in_use(), c.sel.ground_kit, req, pol)
             sf = link_shortfall(short, best_of_catalogue=False) if short else None
             constraint, asked, possible = fails[0] if fails else "unknown", k.asked if k else "the swapped parts", k.got if k else "see the proofs"
             if sf is not None and k is None:  # PHY-014: no requirement check fails, so the short radio link leads, with its numbers
@@ -393,7 +409,7 @@ class Engine:
         return Selection(layout=layout, rotors=sd["rotors"], motor=motor if pt is None else None, prop=prop, battery=get(roles["battery"]),
                          esc=esc if stack is None else None, fc=fc if stack is None else None, stack=stack, powertrain=pt, frame=frame,
                          avionics={r: get(i) for r, i in av.items()}, ground_kit={r: get(i) for r, i in gk.items()}, fleet={r: get(i) for r, i in fl.items()},
-                         packs_parallel=sd.get("packs_parallel", 1))
+                         packs_parallel=sd.get("packs_parallel", 1), integrated=tuple(sd.get("integrated", ())))
 
     # ------------------------------------------------------------------ result assembly
     def _to_build(self, req: RequirementSet, c: Candidate, alts: list[BuildSummary], pol: Policy | None = None, meta: RunMeta | None = None) -> Build:
@@ -426,7 +442,9 @@ class Engine:
         else:
             part("motor", s.motor, s.rotors, why=f"{s.motor.kv:g} KV, {s.battery.cells}S, {s.prop.diameter_in:g} in")
             if s.stack:
-                part("stack", s.stack, 1, why=f"{s.stack.esc.cont_current_a:.0f} A per channel, {s.stack.fc.uarts or '?'} UARTs")
+                own = s.integrated_parts()  # ENG-140: the receiver and VTX on the board serve the build; they are no parts of their own
+                carries = " and ".join(own_part.name for own_part in own.values())
+                part("stack", s.stack, 1, why=f"{s.stack.esc.cont_current_a:.0f} A per channel, {s.stack.fc.uarts or '?'} UARTs" + (f"; on the board: {carries}" if own else ""))
             else:
                 part("esc", s.esc, s.esc_units, why=f"{s.esc.cont_current_a:.0f} A continuous, {s.esc.channels} channel")
                 part("flight_controller", s.fc, 1, why=", ".join(s.fc.firmware_support) or None)
@@ -503,9 +521,19 @@ class Engine:
     def _refuse(self, req: RequirementSet, cands: list[Candidate], skipped: list[str], pol: Policy | None = None) -> Refusal:
         pol = pol or self.policy
         if not cands:
+            # ENG-142: when a receiver and a handset of the catalogue pair with nothing, the plan names the parts that would pair with them.
+            # The plans are the search's: one per layout the request allows, with its rotor count and the PDB a hexa takes; those that
+            # stopped the search are the ones whose reason is among the skips. Only when such a plan misses unpaired roles alone are the
+            # parts that pair all there is to add; otherwise the catalogue lacks more
+            plans = [plan_avionics(self.cat, req, pol, rotors, rotors > 4) for _, rotors in layouts_for(req)]
+            cs = req.control_system.value if req.control_system is not None else "the control system"
+            stopping = [p for p in plans if p.missing and f"{cs}: {p.why_missing()}" in skipped]
+            relax = list(dict.fromkeys(x for p in (stopping or plans) for x in p.relax))
+            if not (relax and stopping and all(r in p.unpaired for p in stopping for r in p.missing)):
+                relax.append("add components to the catalogue")
             return Refusal(constraint="catalogue", asked=f"a {req.control_system.value} build",
                            possible="nothing: the catalogue has no complete combination for this request",
-                           reason="; ".join(sorted(set(skipped))[:6]) or "no candidates", what_to_relax=["add components to the catalogue"])
+                           reason="; ".join(sorted(set(skipped))[:6]) or "no candidates", what_to_relax=relax)
         # nearest: the candidate whose worst failed check is least bad. Thrust comes first:
         # when the aircraft cannot lift the mass, every other failure is a consequence.
         order: dict[str, float] = {"thrust_to_weight": 0, "pack_power": 1, "motor_out": 2, "cruise_authority": 3, "range": 4, "link_range": 4.5, "endurance": 5, "budget": 6,
@@ -515,7 +543,7 @@ class Engine:
             bad: list[tuple[float, float, str]] = [(order.get(k.name, 20), k.ratio, k.name) for k in c.checks if not k.ok]
             bad += [(15, 0.5, f"compatibility: {p.interface}") for p in c.proofs if p.state == ProofState.FAIL and not is_link_proof(p)]
             if any(p.state == ProofState.FAIL and is_link_proof(p) for p in c.proofs):  # PHY-014: a radio link short of the farthest point, by its reach
-                bad += [(order["link_range"], lc.ratio, "link_range") for lc in failing_links(c.sel.avionics, c.sel.ground_kit, req, pol)]
+                bad += [(order["link_range"], lc.ratio, "link_range") for lc in failing_links(c.sel.avionics_in_use(), c.sel.ground_kit, req, pol)]
             if c.confidence.refused:
                 bad.append((16, c.confidence.score / max(pol.confidence_refuse_below, 1e-9), "confidence"))
             return sorted(bad)
@@ -554,7 +582,7 @@ class Engine:
         lifters = [c for c in cands if all(k.ok for k in c.checks if k.name in ("thrust_to_weight", "pack_power"))
                    and not any(p.state == ProofState.FAIL and not is_link_proof(p) for p in c.proofs)]
         if name == "link_range":  # PHY-014: every pairing the catalogue offers falls short; the plan kept the farthest-reaching one
-            short = failing_links(nearest.sel.avionics, nearest.sel.ground_kit, req, pol)
+            short = failing_links(nearest.sel.avionics_in_use(), nearest.sel.ground_kit, req, pol)
             sf = link_shortfall(short)
             relax = list(sf.relax)
             if req.video_system != VideoSystem.AUTO and any(lc.link == VIDEO for lc in short):
@@ -593,6 +621,12 @@ class Engine:
             return Refusal(constraint="budget", asked=f"${req.budget_usd:,.0f} for {scope_text}", possible=f"${min_cost:,.0f} is the cheapest build that meets everything else{ws_text}",
                            reason=f"every combination that meets the mission costs more than the budget with {scope_text} in scope", nearest_feasible=_summary(nearest),
                            what_to_relax=["budget", "objective: cheap", "quantity"] + (["budget_scope.workshop"] if scope.workshop else []))
+        failing = next((p for p in nearest.proofs if p.state == ProofState.FAIL and f"compatibility: {p.interface}" == name), None)
+        if failing is not None:  # rule 6: a compatibility refusal carries the failing proof's own figures, and what the user can change
+            relax = list(failed_names) + [x for x in _gps_firmware_relax(req, nearest, failing) if x not in failed_names]
+            return Refusal(constraint=name, asked=f"{failing.interface}: {failing.requirement}",
+                           possible=f"{failing.chosen}: {failing.result}" + (f" ({failing.margin})" if failing.margin else ""),
+                           reason="the closest combination still fails: " + ", ".join(failed_names), nearest_feasible=_summary(nearest), what_to_relax=relax)
         return Refusal(constraint=name, asked=str([k.asked for k in nearest.checks if k.name == name] or name),
                        possible=str([k.got for k in nearest.checks if k.name == name] or "see nearest build"),
                        reason="the closest combination still fails: " + ", ".join(failed_names), nearest_feasible=_summary(nearest), what_to_relax=failed_names)

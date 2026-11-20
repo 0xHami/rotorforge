@@ -1,6 +1,7 @@
 """Electrical sizing: ESC headroom, pack discharge margin, wire gauge, connector class, BEC and UART budgets."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from ..policy import Policy
@@ -166,6 +167,125 @@ def bec_check(rail_loads_w: dict[float, float], bec_outputs: list[tuple[float, f
                                    f"BEC provides {avail:.1f} A at {v:g} V" if avail else f"no {v:g} V BEC",
                                    "" if ok else "add a dedicated regulator for this rail"))
     return out
+
+
+_UART_NAMES = {"uart", "usart", "serial", "ttl", "ttlserial", "ttluart"}
+_CAN_NAMES = {"can", "canbus", "canfd", "dronecan", "uavcan"}  # DroneCAN and UAVCAN are protocols on a CAN bus
+
+
+def port_kinds(interface: str | None) -> list[str]:
+    """The ports an interface field names, in order, each as 'UART', 'CAN' or the name as printed in capitals: 'UART / I2C' gives
+    ['UART', 'I2C'], 'DroneCAN' ['CAN']. Empty when the field is absent."""
+    if not interface:
+        return []
+    out: list[str] = []
+    for token in re.split(r"\s*(?:/|,|\+|&|\band\b|\bor\b)\s*", interface, flags=re.I):
+        word = token.strip()
+        if not word:
+            continue
+        key = re.sub(r"[\s_-]", "", word.lower())
+        kind = "UART" if key in _UART_NAMES else ("CAN" if key in _CAN_NAMES else word.upper())
+        if kind not in out:
+            out.append(kind)
+    return out
+
+
+# Whether a firmware runs a GPS on a CAN port (ENG-141): ArduPilot (its DroneCAN driver) and PX4 (its UAVCAN / DroneCAN driver) do;
+# Betaflight has no CAN driver. A firmware not named here, INAV among them, or an absent one leaves a CAN GPS UNVERIFIED (rule 5).
+CAN_GPS_FIRMWARE: dict[str, bool] = {"ardupilot": True, "px4": True, "betaflight": False}
+FIRMWARE_NAMES = {"ardupilot": "ArduPilot", "px4": "PX4", "betaflight": "Betaflight", "inav": "INAV"}
+
+
+def drives_can_gps(firmware: str | None) -> bool | None:
+    """Whether the firmware runs a GPS on a CAN port (`CAN_GPS_FIRMWARE`); None for a firmware the table does not name or none."""
+    return CAN_GPS_FIRMWARE.get((firmware or "").lower())
+
+
+def firmware_name(firmware: str | None) -> str:
+    """The firmware as its project spells it ('ardupilot' gives 'ArduPilot'); 'n/a' when absent."""
+    return FIRMWARE_NAMES.get((firmware or "").lower(), firmware or "n/a")
+
+
+def _uart_port(uarts: int | None) -> tuple[str, str]:
+    """(state, why) of a UART for a GPS: the controller's stated UART count. The budget is the serial ports proof's."""
+    if uarts is None:
+        return "unverified", "the controller's UART count is not in the catalogue"
+    if uarts < 1:
+        return "fail", "the controller states no UART"
+    return "ok", "a UART, counted in the serial ports proof"
+
+
+def _can_port(can_ports: int | None, firmware: str | None, listed: bool = True) -> tuple[str, str]:
+    """(state, why) of a CAN port for a GPS: the controller states one and the build's firmware drives a GPS on it
+    (`CAN_GPS_FIRMWARE`). A firmware without a CAN driver is 'fail' whatever the port count; an absent count, an absent firmware,
+    one the table does not name, or one the controller does not list (`listed` False: it lists no firmware, so whether it runs
+    the build's is not in the catalogue) is 'unverified'."""
+    drives = drives_can_gps(firmware)
+    name = firmware_name(firmware)
+    if drives is False:
+        return "fail", f"{name} has no CAN driver for a GPS"
+    if can_ports is None:
+        return "unverified", "the controller's CAN port count is not in the catalogue"
+    if can_ports < 1:
+        return "fail", "the controller states no CAN port"
+    stated = f"the controller states {can_ports} CAN port{'s' if can_ports != 1 else ''}"
+    if drives is None:
+        unknown = "the build's firmware is not in the catalogue" if not firmware else f"whether {name} drives a GPS on a CAN port is not settled"
+        return "unverified", f"{stated}, but {unknown}"
+    if not listed:
+        return "unverified", f"{stated} and {name} drives a CAN GPS, but the controller lists no firmware, so whether it runs {name} is not in the catalogue"
+    return "ok", f"CAN bus: {stated} and {name} drives a CAN GPS"
+
+
+def gps_port(interface: str | None, uarts: int | None, can_ports: int | None, firmware: str | None,
+             listed: bool = True) -> tuple[str | None, str, str]:
+    """The flight-controller port a GPS takes by its interface (ENG-141), as (port, state, why); state is 'ok', 'fail' or
+    'unverified'. Each port the interface offers is judged on its own: a UART by the controller's UART count, a CAN port by its CAN
+    port count and by the build's firmware (`firmware`, `_can_port`: ArduPilot and PX4 drive a CAN GPS, Betaflight does not; `listed`
+    False when the controller lists no firmware, so whether it runs the build's is not settled). The
+    GPS takes the best of them: an 'ok' port, a CAN port before a UART (it leaves the UART free), else one the figures cannot
+    settle, else 'fail'; when no offered port is 'ok' the why names each ('UART: ...; CAN: ...') and a tie names both ('UART or
+    CAN'). A port the controller states it has none of is 'fail'; an absent interface, count or firmware, or an interface the
+    controller schema carries no port count for is 'unverified' (CLAUDE.md rule 5), never a FAIL while another port may fit. The
+    UART budget itself is the serial ports proof's (`uart_check`, `gps_uart_need`)."""
+    kinds = port_kinds(interface)
+    if not kinds:
+        return None, "unverified", "the GPS interface is not in the catalogue"
+    judged: dict[str, tuple[str, str]] = {}
+    for kind in kinds:
+        if kind == "CAN":
+            judged[kind] = _can_port(can_ports, firmware, listed)
+        elif kind == "UART":
+            judged[kind] = _uart_port(uarts)
+    if not judged:
+        return kinds[0], "unverified", f"the controller schema carries no {kinds[0]} port count"
+    order = {"ok": 0, "unverified": 1, "fail": 2}
+    port = min(judged, key=lambda k: (order[judged[k][0]], k != "CAN"))
+    state, why = judged[port]
+    if state != "ok" and len(judged) > 1:
+        tied = [k for k, (s, _) in judged.items() if s == state]
+        port = " or ".join(tied)
+        why = "; ".join(f"{k}: {w}" for k, (_, w) in judged.items())
+    return port, state, why
+
+
+def gps_uart_need(interface: str | None, uarts: int | None, can_ports: int | None, firmware: str | None, listed: bool = True) -> tuple[str, str]:
+    """Whether a GPS takes one of the controller's UARTs, for the serial ports proof (ENG-141), as (need, why): 'yes' when it offers a
+    UART and no CAN port can take it instead (`_can_port` refutes it); 'maybe' with the reason when that cannot be settled: its
+    interface is absent, or it offers a CAN port too whose count or firmware driver is not settled; 'no' when it takes a CAN port
+    or offers no UART."""
+    kinds = port_kinds(interface)
+    if not kinds:
+        return "maybe", "the GPS interface is not in the catalogue"
+    if "UART" not in kinds:
+        return "no", ""
+    if "CAN" in kinds:
+        state, why = _can_port(can_ports, firmware, listed)
+        if state == "ok":
+            return "no", ""
+        if state == "unverified":
+            return "maybe", f"the GPS may take a CAN port instead ({why})"
+    return "yes", ""
 
 
 def uart_check(uarts_available: int | None, uarts_needed: int, what: list[str]) -> ElectricalCheck:

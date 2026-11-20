@@ -1,8 +1,9 @@
 """SIYI (siyi.biz), package pub-siyi: the register rows and the evidence behind them (terms silent and licence unknown: SIYI publishes
 neither terms of use nor a licence, only an after-sale policy and a copyright line; robots.txt bars only the agency and preview paths),
 discovery from the saved sitemap (the English spec pages only), category from SIYI's product type and MPN from the page title, and
-`parse_specs` on four saved spec pages: the R1M FPV HD Camera files a sourced camera; the MK32 (no protocol printed), the HM30 (no video
-system in the vtx schema's vocabulary) and the A8 mini (three video outputs) are held with the reason.
+`parse_specs` on four saved spec pages: the R1M FPV HD Camera files a sourced camera; the MK32 (a handset) and the HM30 (a datalink,
+filed as its air unit) print no open protocol and file a radio and an air unit of one closed link, SIYI HM30, named by the air unit
+the pages name (ENG-142), which pair, and the air unit takes the R1M; the A8 mini (three video outputs) is held with the reason.
 
 Nine GETs on 2026-11-09 between 03:10 and 03:21 UTC, plain requests with the Rotorforge user agent, one at a time and at least 15 s apart:
 robots.txt, the home page, the after-sale policy (the three reads behind the register row), the sitemap index, its child and four spec
@@ -25,7 +26,8 @@ from rotorforge_engine.catalog.ingest.base import RawCapture, read_candidates
 from rotorforge_engine.catalog.ingest.fetch import is_held
 from rotorforge_engine.catalog.ingest.normalise import normalise_record
 from rotorforge_engine.catalog.validate import validate_all
-from rotorforge_engine.schema.components import REQUIRED_FIELDS, Camera, Category, parse_component
+from rotorforge_engine.optimise.avionics import _radio_fits
+from rotorforge_engine.schema.components import REQUIRED_FIELDS, AirUnit, Camera, Category, GroundItem, Receiver, parse_component, takes_camera
 from rotorforge_engine.schema.provenance import AccessRoute, CostClass, Derivation, Licence, PublisherClass, RobotsState, Terms
 from rotorforge_scrape import jobs
 from rotorforge_scrape.access import AccessDenied, Register
@@ -65,7 +67,7 @@ OMITTED = "\n<!-- [passage omitted] -->\n"
 SPEC_CATEGORY: dict[str, str | None] = {
     "hand-gcs/uni-rc-10-pro": "radio", "hand-gcs/uni-rc7": "radio", "hand-gcs/mk32": "radio", "hand-gcs/mk15-industry": "radio",
     "hand-gcs/mk15-plant-protection": "radio",
-    "image-digital-link/dk32s": "vtx", "image-digital-link/hm30": "vtx",
+    "image-digital-link/dk32s": "receiver", "image-digital-link/hm30": "receiver",  # a datalink's air unit, the air end of a closed link
     "image-digital-link/2dot4g-data-transmission-radio": None,  # the 2.4G Datalink: a data radio, no video
     "model-plane-rc/ft24": None, "model-plane-rc/fm30": None,  # RC Hobby: no saved page says which part each is
     "controller-parts/sky-end-card-recording-hdmi-in-module": None, "controller-parts/ethernet-port-to-hdmi-module": None,
@@ -280,43 +282,97 @@ def test_the_r1m_page_files_a_sourced_ethernet_camera():
         assert "R1M Recording FPV Camera (Optional, packed with both HM30 combos)" in other and "Weight 23 g" in other and "Power Consumption 2.5 W" in other
 
 
-def test_the_mk32_handset_prints_no_protocol_and_is_held():
+def test_the_mk32_handset_files_the_radio_of_the_hm30_closed_link():
     rec = parse(MK32, "radio")
-    assert rec.fields == {"mass_g": 1440.0, "dims": {"l_mm": 308.0, "w_mm": 148.0, "h_mm": 72.0}} and rec.name == "SIYI MK32"
-    assert is_held(rec) == "the spec page prints no protocol, which a radio record requires" and required("radio") == ["protocol"] == REQUIRED_FIELDS[Category.RADIO]
-    assert rec.notes[0] == ("read the groups 'Overall', 'Ground Station - Basic Spes', 'Ground Station - Transmission & Interfaces'; not read: 'Air Unit' "
-                            "(the air end of the link), 'Air Unit HDMI Input Converter (Optional, packed with MK32 / MK15 HDMI combo)' (an optional "
-                            "accessory), 'R1M Recording FPV Camera (Optional, packed with both HM30 combos)' (an optional accessory)")
+    assert rec.fields == {"mass_g": 1440.0, "dims": {"l_mm": 308.0, "w_mm": 148.0, "h_mm": 72.0}, "closed_link": "SIYI HM30", "max_range_km": 15.0,
+                          "screen_in": 7.0}
+    assert rec.name == "SIYI MK32" and is_held(rec) is None
+    assert required("radio") == ["protocol"] == REQUIRED_FIELDS[Category.RADIO] and required("radio", closed_link=True) == ["closed_link"]
+    groups = ("read the groups 'Overall', 'Ground Station - Basic Spes', 'Ground Station - Transmission & Interfaces'; not read: 'Air Unit' (the air end of "
+              "the link), 'Air Unit HDMI Input Converter (Optional, packed with MK32 / MK15 HDMI combo)' (an optional accessory), 'R1M Recording FPV Camera "
+              "(Optional, packed with both HM30 combos)' (an optional accessory)")
+    link = ("closed_link 'SIYI HM30' from 'HM30 Air Unit:' in 'Power Supply', 'Weight (Without Antennas)', 'Average Power Consumption' of 'Air Unit', the "
+            "air end of the handset's link: SIYI pairs and packs the handset with the 'HM30 Air Unit'")
+    stated = "max_range_km 15 from 'Transmission: 15 km / (Unobstructed, free of interference)' in 'Overall': the range SIYI states for the link, under its printed condition"
+    screen = "screen_in 7 from 'Monitor Size: 7-inch' in 'Ground Station - Basic Spes': the handset's own screen"  # ENG-142: the video's display
+    assert rec.notes == [groups, link, stated, screen]
+    assert rec.field_derivation == {"closed_link": Derivation.PARSED_HTML, "max_range_km": Derivation.PARSED_HTML, "screen_in": Derivation.PARSED_HTML}
     # the page prints no protocol, band or transmit power for the link (SIYI left its Frequency row empty, so it is not rendered)
     text = block_text(MK32)
     assert "Frequency" not in text and not re.search(r"protocol|GHz|MHz|dBm|\d\s*mW\b", text, re.I)
     # the air unit's and the accessories' weights are on the page and are not the handset's; a battery row is no battery's capacity
     assert "HM30 Air Unit: 74 g" in text and "Weight 26 g" in text and "Weight 23 g" in text
     assert rec.unmapped["Battery Capacity"] == "10200 mAh 7.4V 2S Li-ion / 75.48 Wh" and normalise_record({"Battery Capacity": "10200 mAh"}, "radio")[0] == {"capacity_mah": 10200.0}
-    assert {"Transmission", "Physical Channels", "Monitor Size", "Antennas", "External Interfaces"} <= set(rec.unmapped)
+    assert {"Physical Channels", "Antennas", "External Interfaces"} <= set(rec.unmapped) and not {"Transmission", "Monitor Size"} & set(rec.unmapped)
     assert not {"RC Signal Output", "Power Supply", "Video Input", "Video Output Port"} & set(rec.unmapped)  # rows of the groups not read
+    radio = parse_component(rec.to_component_dict())
+    assert isinstance(radio, GroundItem) and (radio.closed_link, radio.protocol, radio.max_range_km, radio.screen_in) == ("SIYI HM30", None, 15.0, 7.0)
+    assert radio.required_fields() == ["closed_link"] and radio.is_sourced({rec.source.id: PublisherClass.MANUFACTURER}) and validate_all([radio]).errors(radio.id) == []
 
 
-def test_the_hm30_air_unit_names_no_video_system_and_is_held():
-    rec = parse(HM30, "vtx")
-    assert rec.fields == {"mass_g": 74.0, "dims": {"l_mm": 70.0, "w_mm": 55.0, "h_mm": 16.0}} and rec.name == "SIYI HM30"
-    assert is_held(rec) == ("the spec page prints no system, which a vtx record requires: the vtx schema's system takes analog, dji, walksnail "
-                            "or hdzero and the page names none of them")
+def test_the_hm30_page_files_the_air_unit_of_the_closed_link():
+    rec = parse(HM30, "receiver")
+    assert rec.fields == {"mass_g": 74.0, "dims": {"l_mm": 70.0, "w_mm": 55.0, "h_mm": 16.0}, "closed_link": "SIYI HM30", "max_range_km": 20.0,
+                          "video_in": ["Ethernet"], "output_protocol": "SBUS"}
+    assert rec.name == "SIYI HM30" and is_held(rec) is None and required("receiver", closed_link=True) == ["closed_link", "mass_g"]
     groups = ("read the groups 'Overall', 'Air Unit'; not read: 'Ground Unit' (the ground end of the link), 'R1M Recording FPV Camera (Optional, "
               "packed with both HM30 combos)' (an optional accessory), 'Air Unit HDMI Input Converter (Optional, packed with MK32 / MK15 HDMI combo)' "
               "(an optional accessory), 'Ethernet to HDMI Output Converter (Optional)' (an optional accessory)")
     weight = ("mass_g 74 from 'Weight: HM30 Air Unit: / 74 g / HM30 Air Unit + 4S to 18S Power Module: / 109 g' in 'Air Unit': the lines under "
               "'HM30 Air Unit:', the configuration that names the part alone")
-    assert rec.notes[:2] == [groups, weight]
+    link = ("closed_link 'SIYI HM30' from 'HM30 Air Unit:' in 'Weight', 'Power Consumption' of 'Air Unit': the page's own air unit; a handset whose page "
+            "names the 'HM30 Air Unit' as its air unit pairs with it")
+    stated = ("max_range_km 20 from 'Max Transmission Range: 20 km / (Unobstructed, free of interference)' in 'Overall': the range SIYI states for the link, "
+              "under its printed condition")
+    # the air unit prints its video input as 'LAN', not 'Ethernet': the value is computed from that line and the page's own name for its LAN port,
+    # and the note quotes the camera SIYI packs with the link, whose output is Ethernet
+    video = ("video_in ['Ethernet'] computed from 'Video Input / Network Communication: LAN (GH1.25 8-Pin)' in 'Interface & Ports' of 'Air Unit', which "
+             "prints the port as LAN, and the page's own name for its LAN port, an Ethernet port ('Ethernet Port: LAN (GH1.25 4-pin)' in 'Interface & Ports' "
+             "of 'Ground Unit'); the part SIYI packs with the link gives Ethernet video ('Video Output Port: Ethernet' in 'R1M Recording FPV Camera "
+             "(Optional, packed with both HM30 combos)')")
+    output = ("output_protocol 'SBUS' from 'S.Bus RC Signal Output: S.Bus Out (GH1.25 3-Pin)' in 'Interface & Ports' of 'Air Unit': the RC signal the air "
+              "unit gives the flight controller")
+    assert rec.notes == [groups, weight, link, stated, video, output]
+    assert rec.field_derivation == {"closed_link": Derivation.PARSED_HTML, "max_range_km": Derivation.PARSED_HTML, "video_in": Derivation.COMPUTED,
+                                    "output_protocol": Derivation.PARSED_HTML}
+    assert rec.to_component_dict()["provenance"]["video_in"] == {
+        "source_id": rec.source.id, "derivation": "computed", "retrieved_at": rec.source.retrieved_at.isoformat(),
+        "derived_from": ["Air Unit / Interface & Ports: Video Input / Network Communication: LAN (GH1.25 8-Pin)",
+                         "Ground Unit / Interface & Ports: Ethernet Port: LAN (GH1.25 4-pin)",
+                         "R1M Recording FPV Camera (Optional, packed with both HM30 combos) / Video Output Port: Ethernet"],
+        "note": "the air unit prints its video input as LAN; the page names its LAN port an Ethernet port"}
     # why the sub-label rule: read whole, the joined text gives no mass, its first figure being the 30 of 'HM30', in no mass unit
     joined = {"Weight": "HM30 Air Unit: 74 g HM30 Air Unit + 4S to 18S Power Module: 109 g"}
-    assert normalise_record(joined, "vtx") == ({}, joined)
+    assert normalise_record(joined, "receiver") == ({}, joined)
     text = block_text(HM30)
     assert "Weight 132 g" in text and "Weight 25 g" in text  # the ground unit and an accessory, not read
     assert not re.search(r"analog|\bdji\b|walksnail|hdzero|GHz|MHz|dBm|\d\s*mW\b", text, re.I) and "Frequency" not in text
     assert "Fast Charging Protocol PD 30W" in text  # the only 'protocol' on the page: the ground unit's charging
     # the working voltage lists two configurations, one of them optional, under lines that are not all sub-labels: not read
     assert rec.unmapped["Working Voltage"].startswith("HM30 Air Unit / 3S ~ 6S / 12.6 ~ 25.2 V") and "Signal Output" in rec.unmapped
+    air = parse_component(rec.to_component_dict())
+    assert isinstance(air, AirUnit) and (air.closed_link, air.protocol, air.band_mhz, air.video_in) == ("SIYI HM30", None, None, ["Ethernet"])
+    assert air.is_sourced({rec.source.id: PublisherClass.MANUFACTURER}) and validate_all([air]).errors(air.id) == []
+    # read as a video transmitter it stays held: the vtx schema's systems have no value for a closed link
+    assert is_held(parse(HM30, "vtx")) == ("the spec page prints no system, which a vtx record requires: the vtx schema's system takes analog, dji, "
+                                           "walksnail or hdzero and the page names none of them")
+
+
+def test_the_saved_mk32_and_hm30_pages_file_one_closed_link_that_pairs_and_the_hm30_takes_the_r1m():
+    pub = {}
+    comps = {}
+    for url, category in ((MK32, "radio"), (HM30, "receiver"), (R1M, "camera")):
+        rec = parse(url, category)
+        pub[rec.source.id] = PublisherClass.MANUFACTURER
+        comps[category] = parse_component(rec.to_component_dict())
+    radio, air, cam = comps["radio"], comps["receiver"], comps["camera"]
+    assert all(c.is_sourced(pub) for c in comps.values())
+    assert _radio_fits(radio, air)  # the handset and the air unit of one closed link
+    assert isinstance(air, AirUnit) and isinstance(cam, Camera) and takes_camera(air.video_in, cam)  # the HM30's Ethernet input takes the R1M
+    # synthetic: an open ELRS receiver and an open handset; neither pairs with a part of the closed link
+    open_rx = Receiver(id="RF-RX-SYNTH24", brand="Synthetic", mpn="RX24", name="Synthetic ELRS receiver", protocol="ELRS", band_mhz=2400, mass_g=1)
+    open_radio = GroundItem(id="RF-RAD-SYNTH", category=Category.RADIO, brand="Synthetic", mpn="RAD", name="Synthetic ELRS handset", protocol="ELRS", bands_mhz=[2400])
+    assert not _radio_fits(radio, open_rx) and not _radio_fits(open_radio, air) and _radio_fits(open_radio, open_rx)
 
 
 def test_the_a8_mini_names_three_video_outputs_and_is_held():
@@ -377,22 +433,27 @@ def test_the_record_is_named_from_the_decoded_page_title():
 
 # ---------------------------------------------------------------- the whole route on the fake session
 
-def test_refresh_files_the_camera_and_holds_the_other_three(tmp_path):
+def test_refresh_files_the_camera_the_handset_and_the_air_unit_and_holds_the_a8(tmp_path):
     sess = sitemap_session(**{u: n for u, n in PAGES.items()})
     rt = make_runtime(tmp_path, sess, NOW, robots_texts={FX: fixture_text(FX, "robots.txt")})
     jobs.discover("siyi", rt=rt)
     rep = jobs.refresh_specs("siyi", rt=rt)
     assert rep["errors"] == [] and rep["blocked"] == 0 and rep["fetched"] == 4 and rep["gone"] == len(SPEC_URLS) - 4  # the other pages answer 404 here
-    assert rep["named_from_page"] == 4 and rep["linked"] == 0 and rep["candidates"] == 1
-    assert {h["url"]: h["why"] for h in rep["held"]} == {u: is_held(parse(u, SPEC_URLS[u] or "")) for u in (MK32, HM30, A8)}
+    assert rep["named_from_page"] == 4 and rep["linked"] == 0 and rep["candidates"] == 3
+    assert {h["url"]: h["why"] for h in rep["held"]} == {A8: is_held(parse(A8, "camera"))}
     sources, comps = read_candidates(rep["candidates_file"])
-    (cam,) = comps
+    by = {c["category"]: c for c in comps}
+    assert set(by) == {"camera", "radio", "receiver"}
+    cam = by["camera"]
     assert (cam["category"], cam["brand"], cam["mpn"], cam["name"], cam["system"], cam["interface"], cam["mass_g"]) == (
         "camera", "SIYI", "R1M FPV HD CAMERA", "SIYI R1M FPV HD Camera", "ethernet", "Ethernet", 39.0)
     assert cam["notes"].startswith(jobs.PAGE_NOTE.format(found="MPN R1M FPV HD CAMERA from the page title") + "; read the groups 'General Specifications'")
-    (src,) = sources
-    assert (src.url, src.publisher, src.publisher_class, src.terms, src.licence, src.access, src.robots, src.cost) == (
-        R1M, "SIYI", PublisherClass.MANUFACTURER, Terms.SILENT, Licence.UNKNOWN, AccessRoute.HTTP, RobotsState.ALLOWED, CostClass.FREE)
+    assert (by["radio"]["mpn"], by["radio"]["closed_link"], by["radio"]["max_range_km"]) == ("MK32", "SIYI HM30", 15.0)
+    assert (by["receiver"]["mpn"], by["receiver"]["closed_link"], by["receiver"]["video_in"], by["receiver"]["max_range_km"]) == ("HM30", "SIYI HM30", ["Ethernet"], 20.0)
+    assert {s.url for s in sources} == {R1M, MK32, HM30}
+    for src in sources:
+        assert (src.publisher, src.publisher_class, src.terms, src.licence, src.access, src.robots, src.cost) == (
+            "SIYI", PublisherClass.MANUFACTURER, Terms.SILENT, Licence.UNKNOWN, AccessRoute.HTTP, RobotsState.ALLOWED, CostClass.FREE)
     assert sess.urls()[:2] == [SITEMAP, SITEMAP0] and set(sess.urls()[2:]) == set(SPEC_URLS)
 
 
