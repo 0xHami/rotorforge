@@ -122,6 +122,11 @@ The rules the system is built to. Decided with the owner; change a decision here
   real specified or measured data (eCalc under private use). Not reliable: reseller copies, forums,
   video, memory, conversation, the contractor's files (migrated as unsourced candidates and re-sourced
   field by field).
+- A part's mass is its weight as delivered: with its own cables, leads and connectors where the page
+  states that weight (T-Motor's 'Weight Including Cables', KDE's '42 g with Wires/Bullets'), else the
+  weight the page states for the part. A weight without its cables or with its packing is no part's
+  mass; it stays beside the record, named. The policy's hardware mass covers wiring added to the parts,
+  never a part's own leads. A calculator mass equal to any weight the page states is no conflict.
 - Extraction is automated from any format (HTML, PDF, image, `.dat`, calculator UI). Every field
   records source, derivation and date; every source carries a licence flag (`private_use` /
   `commercial_ok`) so a public Rotorforge can exclude what it must.
