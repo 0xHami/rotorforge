@@ -1,0 +1,272 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>NarinFC-X3 VOLOLAND Inc. &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="narinfc-x3-vololand-inc">
+<span id="common-narinfc-x3"></span><h1>NarinFC-X3 VOLOLAND Inc.<a class="headerlink" href="#narinfc-x3-vololand-inc" title="Link to this heading">¶</a></h1>
+<p>The NarinFC-X3 is a flight controller produced by VOLOLAND Inc.
+NarinFC-X3 is an advanced autopilot family designed in-house by <a class="reference external" href="https://vololand.com/">VOLOLAND Inc.</a>
+It uses a higher-performance STM32H7 processor and integrates industrial-grade sensors.
+Compared with previous autopilots, it has better performance and higher reliability.</p>
+<a class="reference external image-reference" href="NarinFC_X3_Introduction"><img alt="../_images/NarinFC_X3_Introduction.png" src="../_images/NarinFC_X3_Introduction.png" style="width: 450px;" /></a>
+<section id="features-specifications">
+<h2>Features/Specifications<a class="headerlink" href="#features-specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><dl class="simple">
+<dt><strong>Processor</strong></dt><dd><ul>
+<li><p>STM32H743</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Sensors</strong></dt><dd><ul>
+<li><p>Accelerometer/Gyroscope: ICM-42688 * 2</p></li>
+<li><p>Barometer: DPS368XTSA1</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Interfaces</strong></dt><dd><ul>
+<li><p>12 * PWM servo outputs</p></li>
+<li><p>1 * I2C buses</p></li>
+<li><p>1 * CAN bus ports</p></li>
+<li><p>5 * UART</p></li>
+<li><p>1 * USB Type-C</p></li>
+<li><p>1 * MicroSD card</p></li>
+<li><p>JST Connector (SH1.0)</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Power</strong></dt><dd><ul>
+<li><p>Input Power 6VDC ~ 36VDC (2S ~ 8S)</p></li>
+<li><dl class="simple">
+<dt>Output Power</dt><dd><ul>
+<li><p>3.3V DC 0.5A</p></li>
+<li><p>5V DC 2.5A</p></li>
+<li><p>9V DC 2.5A</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Size and Dimensions</strong></dt><dd><ul>
+<li><p>38mm x 38mm ( mount hole 30.5mm * 30.5mm)</p></li>
+<li><p>8g</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</section>
+<section id="where-to-buy">
+<h2>Where to Buy<a class="headerlink" href="#where-to-buy" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://vololand.com/">NarinFC-X3 VOLOLAND Inc.</a></p></li>
+</ul>
+</section>
+<section id="outline-dimensions">
+<h2>Outline Dimensions<a class="headerlink" href="#outline-dimensions" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="NarinFC_X3_Dimensions"><img alt="../_images/NarinFC_X3_Dimensions.png" src="../_images/NarinFC_X3_Dimensions.png" /></a>
+</section>
+<section id="uart-mapping">
+<h2>UART Mapping<a class="headerlink" href="#uart-mapping" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>SERIAL0 -&gt; USB (MAVLink2)</p></li>
+<li><p>SERIAL1 -&gt; UART1 (RX1 is SBUS in HD VTX connector)</p></li>
+<li><p>SERIAL2 -&gt; UART2 (GPS, DMA-enabled)</p></li>
+<li><p>SERIAL3 -&gt; UART3 (DisplayPort, DMA-enabled)</p></li>
+<li><p>SERIAL4 -&gt; UART4 (MAVLink2, Telem1)</p></li>
+<li><p>SERIAL6 -&gt; UART6 (RC Input, DMA-enabled)</p></li>
+<li><p>SERIAL7 -&gt; UART7 (MAVLink2, Telem2, DMA and flow-control enabled)</p></li>
+<li><p>SERIAL8 -&gt; UART8 (ESC Telemetry, RX8 on ESC connector for telem)</p></li>
+</ul>
+<p>Serial protocols can be adjusted to personal preferences.</p>
+</section>
+<section id="connectors-and-pinouts">
+<h2>Connectors and Pinouts<a class="headerlink" href="#connectors-and-pinouts" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/NarinFC_X3_TOP_BOTTOM.png"><img alt="../_images/NarinFC_X3_TOP_BOTTOM.png" src="../_images/NarinFC_X3_TOP_BOTTOM.png" /></a>
+<ul>
+<li><p><strong>1. I2C, UART2 Port</strong></p>
+<blockquote>
+<div><a class="reference external image-reference" href="../_images/1.2C1_UART2_PORT.png"><img alt="../_images/1.2C1_UART2_PORT.png" src="../_images/1.2C1_UART2_PORT.png" /></a>
+<ul class="simple">
+<li><p>I2C1</p></li>
+<li><p>UART 2: Ardupilot port Serial2 GPS1</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p><strong>2. UART 4, UART 7 Port</strong></p>
+<blockquote>
+<div><a class="reference external image-reference" href="../_images/2.UART7_UART4_PORT.png"><img alt="../_images/2.UART7_UART4_PORT.png" src="../_images/2.UART7_UART4_PORT.png" /></a>
+<ul class="simple">
+<li><p>UART 4: Ardupilot port Serial4 Telem_1</p></li>
+<li><p>UART 7: Ardupilot port Serial7 Telem_2</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p><strong>3. UART 6, RSSI Port</strong></p>
+<blockquote>
+<div><a class="reference external image-reference" href="../_images/3.UART6_RSSI_PORT.png"><img alt="../_images/3.UART6_RSSI_PORT.png" src="../_images/3.UART6_RSSI_PORT.png" /></a>
+<ul class="simple">
+<li><p>UART 6: Ardupilot port Serial6 Receiver</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p><strong>4. CAN Port</strong></p>
+<blockquote>
+<div><a class="reference external image-reference" href="../_images/4.CAN_PORT.png"><img alt="../_images/4.CAN_PORT.png" src="../_images/4.CAN_PORT.png" /></a>
+<ul class="simple">
+<li><p>JST GH 6P connector</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p><strong>5. PWM Port-1</strong></p>
+<blockquote>
+<div><a class="reference external image-reference" href="../_images/5.PWM_PORT1.png"><img alt="../_images/5.PWM_PORT1.png" src="../_images/5.PWM_PORT1.png" /></a>
+<ul class="simple">
+<li><p>PWM 1 ~ PWM 4</p></li>
+<li><p>UART8_RX</p></li>
+<li><p>ADC 1</p></li>
+<li><p>BATT Input</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p><strong>6. PWM Port-2</strong></p>
+<blockquote>
+<div><a class="reference external image-reference" href="../_images/6.PWM_PORT2.png"><img alt="../_images/6.PWM_PORT2.png" src="../_images/6.PWM_PORT2.png" /></a>
+<ul class="simple">
+<li><p>PWM 5 ~ PWM 8</p></li>
+<li><p>UART8_RX</p></li>
+<li><p>ADC 2</p></li>
+<li><p>BATT Input</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p><strong>7. UART 3 Port</strong></p>
+<blockquote>
+<div><p>UART 3: Ardupilot port Serial3 MSP Display Port</p>
+<a class="reference external image-reference" href="../_images/7.UART3_PORT.png"><img alt="../_images/7.UART3_PORT.png" src="../_images/7.UART3_PORT.png" /></a>
+<ul class="simple">
+<li><p>2.54mm pitch DuPont connector</p></li>
+<li><p>RC_IN : Remote control receiver</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p><strong>8. MicroSD Card Slot</strong></p></li>
+<li><p><strong>9. PWM Port-3</strong></p>
+<blockquote>
+<div><a class="reference external image-reference" href="../_images/9.PWM_PORT3.png"><img alt="../_images/9.PWM_PORT3.png" src="../_images/9.PWM_PORT3.png" /></a>
+<ul class="simple">
+<li><p>PWM 9 ~ PWM 12</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p><strong>10. DEBUG &amp; UART7 Port</strong></p>
+<blockquote>
+<div><a class="reference external image-reference" href="../_images/10.LED_PORT.png"><img alt="../_images/10.LED_PORT.png" src="../_images/10.LED_PORT.png" /></a>
+<ul class="simple">
+<li><p>JST GH 6P connector</p></li>
+<li><p>DEBUG NODMA</p></li>
+</ul>
+</div></blockquote>
+</li>
+</ul>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>RC input is configured by default via the USART6 RX input. It supports all serial RC protocols except PPM.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>If the receiver is FPort the receiver must be tied to the USART6 TX pin , RSSI_TYPE set to 3, and SERIAL6_OPTIONS must be set to 7 (invert TX/RX, half duplex).</p>
+</div>
+<ul class="simple">
+<li><p>For full duplex like CRSF/ELRS use both RX6 and TX6 and set <a class="reference internal" href="parameters.html#rssi-type"><span class="std std-ref">RSSI_TYPE</span></a> also to 3.</p></li>
+<li><p>If SBUS is used on HD VTX connector (DJI TX), then <a class="reference internal" href="parameters.html#serial1-protocol"><span class="std std-ref">SERIAL1_PROTOCOl</span></a> should be set to “23” and <a class="reference internal" href="parameters.html#serial6-protocol"><span class="std std-ref">SERIAL6_PROTOCOL</span></a> changed to something else.</p></li>
+</ul>
+</section>
+<section id="frsky-telemetry">
+<h2>FrSky Telemetry<a class="headerlink" href="#frsky-telemetry" title="Link to this heading">¶</a></h2>
+<p>FrSky Telemetry is supported using an unused UART, such as the T1 pin (UART1 transmit).</p>
+<p>You need to set the following parameters to enable support for FrSky S.PORT:
+- <a class="reference internal" href="parameters.html#serial1-protocol"><span class="std std-ref">SERIAL1_PROTOCOL</span></a> = 10
+- <a class="reference internal" href="parameters.html#serial1-options"><span class="std std-ref">SERIAL1_OPTIONS</span></a> = 7</p>
+</section>
+<section id="osd-support">
+<h2>OSD Support<a class="headerlink" href="#osd-support" title="Link to this heading">¶</a></h2>
+<p>The NarinFC-X3 supports analog OSD using its internal MAX7456 and simultaneously DisplayPort using TX3/RX3 on the HD VTX connector.</p>
+</section>
+<section id="pwm-output">
+<h2>PWM Output<a class="headerlink" href="#pwm-output" title="Link to this heading">¶</a></h2>
+<p>The NarinFC-X3 supports up to 13 PWM outputs. Outputs 1-10 support DShot and Bi-Directional DShot.
+The pads for motor output M1 to M4 are provided on both the motor connectors and on separate pads,
+plus M9-13 on a separate pads for LED strip and other PWM outputs.</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>The PWM is in 4 groups:</p></li>
+<li><p>PWM 1-2 in group1</p></li>
+<li><p>PWM 3-4 in group2</p></li>
+<li><p>PWM 5-6 in group3</p></li>
+<li><p>PWM 7-10 in group4</p></li>
+<li><p>PWM 11-12 in group5</p></li>
+<li><p>PWM 13 in group6</p></li>
+</ul>
+</div></blockquote>
+<p>Channels within the same group need to use the same output rate.
+If any channel in a group uses DShot then all channels in the group need to use DShot.
+ALL outputs within the same group need to use the same output rate and protocol.</p>
+</section>
+<section id="battery-monitor">
+<h2>Battery Monitor<a class="headerlink" href="#battery-monitor" title="Link to this heading">¶</a></h2>
+<p>The board has a built-in voltage sensor and external current sensor input.
+The current sensor can read up to 130 Amps. The voltage sensor can handle up to 6S LiPo batteries.</p>
+<p>The correct battery setting parameters are:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> = 10</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> = 11</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> = 4</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a>  = 11.0</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a>  = 40.0</p></li>
+</ul>
+<p>Pads for a second analog battery monitor are provided. To use:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#batt2-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT2_VOLT_PIN</span></a> = 18</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt2-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT2_CURR_PIN</span></a> = 7</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt2-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT2_VOLT_MULT</span></a> = 11.0</p></li>
+</ul>
+</section>
+<section id="analog-rssi-and-airspeed-inputs">
+<h2>Analog RSSI and AIRSPEED inputs<a class="headerlink" href="#analog-rssi-and-airspeed-inputs" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Analog RSSI uses <a class="reference internal" href="parameters.html#rssi-ana-pin"><span class="std std-ref">RSSI_ANA_PIN</span></a> = 8</p></li>
+<li><p>Analog Airspeed sensor would use <a class="reference internal" href="parameters.html#arspd-pin"><span class="std std-ref">ARSPD_PIN</span></a> = 4</p></li>
+</ul>
+</section>
+<section id="compass">
+<h2>Compass<a class="headerlink" href="#compass" title="Link to this heading">¶</a></h2>
+<p>The NarinFC-X3 does not have a builtin compass.</p>
+</section>
+<section id="firmware">
+<h2>Firmware<a class="headerlink" href="#firmware" title="Link to this heading">¶</a></h2>
+<p>Firmware for this board can be found here in sub-folders labeled “NarinFC-X3”</p>
+</section>
+<section id="loading-firmware">
+<h2>Loading Firmware<a class="headerlink" href="#loading-firmware" title="Link to this heading">¶</a></h2>
+<p>This board comes with ArduPilot firmware pre-installed and other vehicle/revision ArduPilot firmware can be loaded using most Ground Control Stations.</p>
+<p>Firmware for these boards can be found <a class="reference external" href="https://firmware.ardupilot.org">https://firmware.ardupilot.org</a> in sub-folders labeled “NarinFC-X3”.</p>
+<p>The board comes pre-installed with an ArduPilot bootloader, allowing the loading of *.apj firmware files with any ArduPilot compatible ground station, such as Mission Planner.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

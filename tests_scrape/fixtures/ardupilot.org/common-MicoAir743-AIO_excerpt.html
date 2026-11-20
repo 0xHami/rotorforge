@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>MicoAir743-AIO &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="micoair743-aio">
+<span id="common-micoair743-aio"></span><h1>MicoAir743-AIO<a class="headerlink" href="#micoair743-aio" title="Link to this heading">¶</a></h1>
+<p>The MicoAir743-AIO is a flight controller designed and produced by <a class="reference external" href="http://micoair.com/">MicoAir Tech</a>.</p>
+<section id="features">
+<h2>Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>STM32H743 microcontroller</p></li>
+<li><p>BMI088/BMI270 dual IMUs</p></li>
+<li><p>DPS310 barometer</p></li>
+<li><p>12V 2A BEC; 5V 2A BEC</p></li>
+<li><p>MicroSD Card Slot</p></li>
+<li><p>7 UARTs</p></li>
+<li><p>Integrated 4-in-1 AM32 35A ESC, 5 additional PWM outputs, one defaulted as serial LED</p></li>
+<li><p>1 I2C</p></li>
+<li><p>1 SWD</p></li>
+</ul>
+<a class="reference external image-reference" href="../_images/MicoAir743-AIO_Physical_Size.jpg"><img alt="../_images/MicoAir743-AIO_Physical_Size.jpg" src="../_images/MicoAir743-AIO_Physical_Size.jpg" style="width: 50%;" /></a>
+</section>
+<section id="connectors">
+<h2>Connectors<a class="headerlink" href="#connectors" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/MicoAir743-AIO_Ports_Connection.jpg"><img alt="../_images/MicoAir743-AIO_Ports_Connection.jpg" src="../_images/MicoAir743-AIO_Ports_Connection.jpg" /></a>
+</section>
+<section id="uart-mapping">
+<h2>UART Mapping<a class="headerlink" href="#uart-mapping" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>SERIAL0 -&gt; USB</p></li>
+<li><p>SERIAL1 -&gt; UART1 (MAVLink2, DMA-enabled)</p></li>
+<li><p>SERIAL2 -&gt; UART2 (DisplayPort, DMA-enabled)</p></li>
+<li><p>SERIAL3 -&gt; UART3 (GPS, DMA-enabled)</p></li>
+<li><p>SERIAL4 -&gt; UART4 (MAVLink2, DMA-enabled)</p></li>
+<li><p>SERIAL5 -&gt; UART6 (RCIN, DMA-enabled)</p></li>
+<li><p>SERIAL6 -&gt; UART7 (RX only, ESC Telemetry, DMA-enabled)</p></li>
+<li><p>SERIAL7 -&gt; UART8 (User, DMA-enabled)</p></li>
+</ul>
+<p>Serial protocols shown are defaults, but can be adjusted to personal preferences.</p>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>The default RC input is configured on the UART6 RX6 input and can be used for all ArduPilot supported unidirectional receiver protocols. The SBus input on the HD VTX connector is tied to RX6 so disconnect its wire if using RX6 for a different RC receiver.</p>
+<ul class="simple">
+<li><p>PPM is not supported.</p></li>
+<li><p>SBUS/DSM/SRXL connects to the RX6 pin.</p></li>
+<li><p>FPort requires connection to TX6 and RX6 via a bi-directional inverter. See <a class="reference internal" href="common-FPort-receivers.html#common-fport-receivers"><span class="std std-ref">FPort Receivers</span></a>.</p></li>
+<li><p>CRSF also requires a TX6 connection, in addition to RX6, and automatically provides telemetry.</p></li>
+<li><p>SRXL2 requires a connection to TX6 and automatically provides telemetry. Set <a class="reference internal" href="parameters.html#serial5-options"><span class="std std-ref">SERIAL5_OPTIONS</span></a> to “4”.</p></li>
+</ul>
+</section>
+<section id="osd">
+<h2>OSD<a class="headerlink" href="#osd" title="Link to this heading">¶</a></h2>
+<p>MicoAir743-AIO supports using its internal OSD using OSD_TYPE 1 (MAX7456 driver). External OSD support such as DJI or DisplayPort can be used simultaneously and is pre-configured on SERIAL2 but can be supported on any spare UART. See <a class="reference internal" href="common-msp-osd-overview-4.2.html#common-msp-osd-overview-4-2"><span class="std std-ref">MSP OSD</span></a> for more info.</p>
+</section>
+<section id="vtx-support">
+<h2>VTX Support<a class="headerlink" href="#vtx-support" title="Link to this heading">¶</a></h2>
+<p>The SH1.0-6P connector supports a DJI Air Unit / HD VTX connection. Protocol defaults to DisplayPort. Pin 1 of the connector is 12v so be careful not to connect this to a peripheral requiring 5v.</p>
+</section>
+<section id="pwm-output">
+<h2>PWM Output<a class="headerlink" href="#pwm-output" title="Link to this heading">¶</a></h2>
+<p>The MicoAir743-AIO supports up to 9 PWM outputs.</p>
+<p>All the channels support DShot. Channels 1-8 support bi-directional DShot. PWM outputs are grouped and every group must use the same output protocol:</p>
+<ul class="simple">
+<li><p>1, 2, 3, 4 are Group 1;</p></li>
+<li><p>5, 6 are Group 2;</p></li>
+<li><p>7, 8, 9 are Group 3;</p></li>
+</ul>
+<p>PWM1-4 are internally tied to the 4-in-1 ESC. PWM 9 is labeled as LED output on the board.</p>
+</section>
+<section id="battery-monitoring">
+<h2>Battery Monitoring<a class="headerlink" href="#battery-monitoring" title="Link to this heading">¶</a></h2>
+<p>The board has internal voltage and current sensors for the battery.
+The voltage input is compatible with 3~6S LiPo batteries.</p>
+<p>The default battery parameters are:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> = 4</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> = 10</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> = 11</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a> = 21.2</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> = 14.14</p></li>
+</ul>
+</section>
+<section id="compass">
+<h2>Compass<a class="headerlink" href="#compass" title="Link to this heading">¶</a></h2>
+<p>The MicoAir743-AIO does not have a built-in compass, but you can attach an external compass using I2C on the SDA and SCL connector.</p>
+</section>
+<section id="firmware">
+<h2>Firmware<a class="headerlink" href="#firmware" title="Link to this heading">¶</a></h2>
+<p>Firmware for this board can be found <a class="reference external" href="firmware.ardupilot.org">here</a> in sub-folders labeled “MicoAir743-AIO”.</p>
+</section>
+<section id="loading-firmware">
+<h2>Loading Firmware<a class="headerlink" href="#loading-firmware" title="Link to this heading">¶</a></h2>
+<p>Initial firmware load can be done with DFU by plugging in USB with the bootloader button pressed. Then you should load the “*xxxxx_with_bl.hex” firmware, using your favorite DFU loading tool.</p>
+<p>Once the initial firmware is loaded you can update the firmware using any ArduPilot ground station software. Updates should be done with the “*.apj” firmware files.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

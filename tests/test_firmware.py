@@ -447,7 +447,7 @@ def test_motor_outputs_are_the_outputs_the_page_names_for_motors():
     assert facts["motor_outputs"] == 8 and facts["computed"]["motor_outputs"][0] == ["9x PWM outputs", "(9th pwm output is for NeoPixel LED string via the LED pad)"]
     assert board_page_facts(page("common-thecubeorange-overview_excerpt.html"))["motor_outputs"] == 14
     x6 = board_page_facts(page("common-zeroonex6_excerpt.html"))
-    assert (x6["motor_outputs"], x6["motor_outputs_from"]) == (16, "16 PWM outputs")
+    assert (x6["motor_outputs"], x6["motor_outputs_from"]) == (16, "16 motor/servo outputs")  # the total's first mention, '16 PWM outputs' after it
     # the motor parts of a split, a count that names motors; a total equal to a part stands with the split
     for markup, count, phrase in (
             ("<li>13 PWM outputs (12 motor outputs, 1 led)</li><p>The SkySakura H743 has 13 PWM outputs.</p>", 12, "the motor outputs of '13 PWM outputs (12 motor outputs, 1 led)'"),
@@ -537,11 +537,10 @@ def test_a_remark_or_an_esc_names_the_outputs_that_drive_motors():
     can serve as PWM; a remark that names the device and assigns it no output files none; a remark that makes the LED pad an output
     subtracts nothing. A remark's output range counts only where the remark labels it. Outputs the page connects to the board's own ESC
     drive motors. Saved pages of 2026-11-07 (tests_scrape/fixtures/): ArduPilot's Matek F405-SE ('10x PWM outputs, (LED output used as
-    PWM10)': the LED pad is PWM output 10, so 10 as stated), SpeedyBee F405 Wing ('12x PWM outputs DShot capable (Serail LED output is
-    PWM12)': 11), BLITZ F7 AIO ('4 PWM outputs internally connected to its 4-in-1 ESC': 4), Foxeer F745 AIO ('first 4 are internally
-    connected to 4in1 40A BLHeli32 ESC': 4) and SpeedyBee F405 Mini ('4x PWM outputs DShot capable (Serial LED output is 5th output)': the
-    5th stands beside the 4, so 4); PX4's CORVON 743v2 ('12x PWM outputs (M1–M10 DShot-capable, M11 / M12 standard PWM for servos)': 10).
-    The one-line pages quote the ArduPilot pages they name, or are synthetic."""
+    PWM10)': the LED pad is PWM output 10, so 10 as stated), BLITZ F7 AIO ('4 PWM outputs internally connected to its 4-in-1 ESC': 4),
+    Foxeer F745 AIO ('first 4 are internally connected to 4in1 40A BLHeli32 ESC': 4) and SpeedyBee F405 Mini ('4x PWM outputs DShot
+    capable (Serial LED output is 5th output)': the 5th stands beside the 4, so 4); PX4's CORVON 743v2 ('12x PWM outputs (M1–M10
+    DShot-capable, M11 / M12 standard PWM for servos)': 10). The one-line pages quote the ArduPilot pages they name, or are synthetic."""
     def article(host: str, name: str) -> str:
         return (SCRAPE_FX / host / name).read_text(encoding="utf-8")
 
@@ -551,13 +550,6 @@ def test_a_remark_or_an_esc_names_the_outputs_that_drive_motors():
     assert "S9 is a solder pad on the board, and S10 is connected to the pin marked LED in ArduPilot’s definition." in se
     facts = board_page_facts(se)
     assert (facts["motor_outputs"], facts["motor_outputs_from"]) == (10, "10x PWM outputs") and "computed" not in facts
-    wing = article("ardupilot.org", "common-speedybeef405wing_excerpt.html")
-    assert "<li><p>12x PWM outputs DShot capable (Serail LED output is PWM12)</p></li>" in wing
-    facts = board_page_facts(wing)
-    assert (facts["motor_outputs"], facts["motor_outputs_from"]) == (11, "computed from '12x PWM outputs' and '(Serail LED output is PWM12)'")
-    assert facts["computed"] == {"motor_outputs": (["12x PWM outputs", "(Serail LED output is PWM12)"],
-                                                   "computed: the 12 outputs of '12x PWM outputs' less the 1 its remark '(Serail LED output is PWM12)' names for "
-                                                   "an LED or a servo" + left)}
     corvon = article("docs.px4.io", "corvon_743v2_excerpt.html")
     assert "12x PWM outputs (M1–M10 DShot-capable, M11 / M12 standard PWM for servos)" in corvon
     facts = board_page_facts(corvon)
@@ -580,7 +572,8 @@ def test_a_remark_or_an_esc_names_the_outputs_that_drive_motors():
     assert (facts["motor_outputs"], facts["motor_outputs_from"]) == (4, "4x PWM outputs") and "computed" not in facts
     # how a remark names its outputs: an output's name, a labeled range, an ordinal, a number before the device, each in a bracket or after a comma
     for markup, count, remark in (
-            ("<li>12x PWM outputs (PWM12 defaults to serial LED)</li>", 11, "(PWM12 defaults to serial LED)"),  # ATOMRC F405 NAVI Deluxe
+            ("<li>12x PWM outputs (PWM12 defaults to serial LED)</li>", 11, "(PWM12 defaults to serial LED)"),  # the ATOMRC F405 NAVI Deluxe page's
+            # line alone: its page ties output 11 to the LED's default, so it files none (test_a_count_the_pages_statements_leave_in_doubt_files_none)
             ("<li>9 PWM Outputs (includes 1 neopixel out that can be used for PWM)</li>", 8, "(includes 1 neopixel out that can be used for PWM)"),  # Brahma F4
             ("<li>7x PWM outputs (one is used for serial LED)</li>", 6, "(one is used for serial LED)"),  # Mamba F405 Mini
             ("<li>13x PWM outputs(one for serial LED by default) via two 8-pin ESC connectors and/or solder pads</li>", 12,
@@ -675,7 +668,12 @@ def test_a_count_the_pages_statements_leave_in_doubt_files_none():
     a second total ('up to 7 PWM or DShot outputs', 'up to 9 PWM/DShot outputs', 'up to 11 outputs', 'up to 14 outputs'); the Pixhack V5 page
     counts each processor's outputs, '8 IOMCU PWM servo outputs' and '6 FMU PWM outputs (D-Shot capable)', and no total; the TBS Lucid H7 Wing
     page's 'Channels: 13x PWM (including LED)' counts the LED among the 13 its 'supports up to 13 PWM or DShot outputs' counts too and says
-    not how many outputs it takes; PX4's Durandal page writes a range, '8-13 PWM servo outputs (8 from IO, 5 from FMU)'. The one-line pages
+    not how many outputs it takes; PX4's Durandal page writes a range, '8-13 PWM servo outputs (8 from IO, 5 from FMU)'. The SpeedyBee F405
+    Wing and ATOMRC F405 NAVI Deluxe pages tie output 11 to the LED's default on output 12 ('if PWM11 is used for motors or servos, you
+    must re-assign PMW12', 'If output 11 is to be used, then SERVO12_FUNCTION must be changed'), so the 12 less the LED is no count of
+    outputs usable beside it. The MicoAir743-AIO page gives one of its outputs to the LED by default ('one defaulted as serial LED'), and
+    the NarinFC-X3 and Mamba H743 v4 pages put the LED strip on their last outputs ('plus M9-13 on a separate pads for LED strip and other
+    PWM outputs', 'plus M9 on a separate pad for LED strip or another PWM output'), each beside a total that counts it. The one-line pages
     quote the saved ArduPilot page named beside them, or are synthetic."""
     def article(host: str, name: str) -> str:
         return (SCRAPE_FX / host / name).read_text(encoding="utf-8")
@@ -711,6 +709,26 @@ def test_a_count_the_pages_statements_leave_in_doubt_files_none():
             ("ardupilot.org", "common-tbs-lucid-h7-wing_excerpt.html",
              ["<li><p>Channels: 13x PWM (including LED)</p></li>", "<p>The TBS Lucid H7 Wing supports up to 13 PWM or DShot outputs."],
              "'13x PWM' and '(including LED)' name outputs for an LED or a servo without saying how many, not one count of the board's motor outputs"),
+            ("ardupilot.org", "common-speedybeef405wing_excerpt.html",
+             ["<li><p>12x PWM outputs DShot capable (Serail LED output is PWM12)</p></li>",
+              "<li><p>PWM 11,12 in group5  Note: PWM12 is setup for serial LED use by default, if PWM11 is used for motors or servos, you must re-assign PMW12"],
+             ("'PWM 11,12 in group5 Note: PWM12 is setup for serial LED use by default, if PWM11 is used for motors or servos, you must re-assign PMW12 to a "
+              "normal PWM output o' " + doubt.format("12x PWM outputs DShot capable (Serail LED output is PWM12)"))),
+            ("ardupilot.org", "common-atomrcf405-navi-deluxe_excerpt.html",
+             ["<li><p>12x PWM outputs (PWM12 defaults to serial LED)</p></li>", "<p>output 12 is marked as “LED” and defaulted for serial led protocol. If output 11 is to be used"],
+             ("'If output 11 is to be used, then SERVO12_FUNCTION must be changed to “0” or some other normal servo/motor function.' "
+              + doubt.format("12x PWM outputs (PWM12 defaults to serial LED)"))),
+            ("ardupilot.org", "common-MicoAir743-AIO_excerpt.html",
+             ["<li><p>Integrated 4-in-1 AM32 35A ESC, 5 additional PWM outputs, one defaulted as serial LED</p></li>", "<p>The MicoAir743-AIO supports up to 9 PWM outputs.</p>"],
+             ("'Integrated 4-in-1 AM32 35A ESC, 5 additional PWM outputs, one defaulted as serial LED' " + doubt.format("The MicoAir743-AIO supports up to 9 PWM outputs."))),
+            ("ardupilot.org", "common-NarinFC-X3_excerpt.html",
+             ["<p>The NarinFC-X3 supports up to 13 PWM outputs.", "plus M9-13 on a separate pads for LED strip and other PWM outputs.</p>"],
+             ("'The pads for motor output M1 to M4 are provided on both the motor connectors and on separate pads, plus M9-13 on a separate pads for LED strip and "
+              "other PWM out' " + doubt.format("The NarinFC-X3 supports up to 13 PWM outputs."))),
+            ("ardupilot.org", "common-mambaH743v4_excerpt.html",
+             ["<li><p>9x PWM outputs</p></li>", "plus M9 on a separate pad for LED strip or another PWM output.</p>"],
+             ("'The pads for motor output M1 to M8 are provided on both the motor connectors and on separate pads, plus M9 on a separate pad for LED strip or "
+              "another PWM output' " + doubt.format("9x PWM outputs"))),
             ("docs.px4.io", "durandal_excerpt.html", ["<li>8-13 PWM servo outputs (8 from IO, 5 from FMU)</li>"],
              "'8-13 PWM servo outputs' gives a range of counts, not one count of the board")):
         page = article(host, name)
@@ -761,8 +779,10 @@ def test_the_phrasings_a_page_counts_its_outputs_in():
     (tests_scrape/fixtures/): ArduPilot's AET-H743-Basic page writes '13s PWM / Dshot outputs (13th is setup for serial LED)', so 13 less
     the LED output, computed 12; PX4's AEDROX H7 page '8 PWM motor outputs', 8 named for motors; PX4's Pixhawk-2 page '14 PWM / Servo
     outputs (8 with failsafe and manual override, 6 auxiliary, high-power compatible)', 14 as stated; ArduPilot's Matek F405-SE page '10x
-    PWM outputs, (LED output used as PWM10)', whose LED pad is PWM output 10, so 10 as stated. The one-line pages are synthetic, each a
-    phrase of a saved page alone."""
+    PWM outputs, (LED output used as PWM10)', whose LED pad is PWM output 10, so 10 as stated; ArduPilot's CHUCK page 'it has 7
+    servo/motor outputs available', 7, a total (outputs for servos or motors name no motors alone); the BotWing F405 page '5 configured
+    PWM outputs (4 for motors, 1 for RGB LED)', 5 less the LED, computed 4; the PocketBeagle 2 page '6 Outputs', 6; PX4's PilotPi page
+    '16x PWM outputting channels', 16. The one-line pages are synthetic, each a phrase of a saved page alone."""
     def article(host: str, name: str) -> str:
         return (SCRAPE_FX / host / name).read_text(encoding="utf-8")
 
@@ -801,3 +821,87 @@ def test_the_phrasings_a_page_counts_its_outputs_in():
     se = article("ardupilot.org", "common-matekf405-se_excerpt.html")
     facts = board_page_facts(se)
     assert (facts["motor_outputs"], facts["motor_outputs_from"]) == (10, "10x PWM outputs") and "computed" not in facts
+    for host, name, markup, count, phrase in (
+            ("ardupilot.org", "common-CHUCK-overview_excerpt.html", "it has 7 servo/motor outputs available.", 7, "7 servo/motor outputs"),
+            ("ardupilot.org", "common-botwingf405_excerpt.html", "<li><p>5 configured PWM outputs (4 for motors, 1 for RGB LED)</p></li>", 4,
+             "computed from '5 configured PWM outputs (4 for motors, 1 for RGB LED)'"),
+            ("ardupilot.org", "common-pocketbeagle2_excerpt.html", "<li><p>6 Outputs</p></li>", 6, "6 Outputs"),
+            ("docs.px4.io", "raspberry_pi_pilotpi_excerpt.html", "<li>16x PWM outputting channels</li>", 16, "16x PWM outputting channels")):
+        page = article(host, name)
+        assert markup in page, name
+        facts = board_page_facts(page)
+        assert (facts.get("motor_outputs"), facts.get("motor_outputs_from")) == (count, phrase), name
+    assert "all 6 outputs will output DSHOT" in article("ardupilot.org", "common-pocketbeagle2_excerpt.html")  # the same 6, in prose
+    for markup, count, phrase in (
+            ("<li>It has 7 servo/motor outputs available.</li>", 7, "7 servo/motor outputs"),
+            ("<li>12 motor/servo outputs</li><li>10 motor outputs</li>", 10, "10 motor outputs"),  # a total of servo or motor outputs, then the motors
+            ("<li>5 configured PWM outputs (4 for motors, 1 for RGB LED)</li>", 4, "computed from '5 configured PWM outputs (4 for motors, 1 for RGB LED)'"),
+            ("<li>6 Outputs</li>", 6, "6 Outputs"), ("<li>16x PWM outputting channels</li>", 16, "16x PWM outputting channels")):
+        facts = board_page_facts(markup)
+        assert (facts.get("motor_outputs"), facts.get("motor_outputs_from")) == (count, phrase), markup
+    assert "motor_outputs" not in board_page_facts("<li>The 6 outputs share one timer</li>")  # a bare count is the whole statement only
+
+
+def test_each_way_a_statement_gives_or_counts_outputs_is_read_as_written():
+    """The forms the remark and statement readers (`_assignment`, `_remark_outputs`, `_motor_outputs`) and the count phrases rest on, each a
+    one-line page (synthetic) where reading the form another way gives another count: a two-digit number of outputs given servos; a list
+    of output names written with commas; an ordinal with its noun before four words and 'for'; 'default to'; 'configured … for' across
+    words, never across a full stop; a name in brackets; three words between 'for' and the LED; 'the' before an ordinal; a word between
+    the number and the LED's outputs; the LED, or its pad, used as a PWM output with or without a space; 'DShot600'; a full-width bracket;
+    the outputs a remark names past its count left out of what it gives; a split's number for the LED; commas inside a list of outputs;
+    a statement that gives more outputs than the remark, quoted; two processors' equal counts; '2x PWM' before a remark that names no output
+    or device; 'output channels' after 'up to', which is no bare total."""
+    doubt = "names outputs for an LED or a servo that '{}' counts, not one count of the board's motor outputs"
+    for markup, count, phrase in (
+            ("<li>12 PWM outputs (PWM 11 and PWM12 for LED)</li><li>PWM 11, 12 for the LED</li>", 10,
+             "computed from '12 PWM outputs' and '(PWM 11 and PWM12 for LED)'"),  # the same two outputs, listed with a comma
+            ("<li>9 PWM outputs (9th pwm output is by default used for the LED)</li>", 8, "computed from '9 PWM outputs' and '(9th pwm output is by default used for the LED)'"),
+            ("<li>12 PWM outputs (PWM12 default to serial LED)</li>", 11, "computed from '12 PWM outputs' and '(PWM12 default to serial LED)'"),
+            ("<li>10 PWM outputs (PWM10 is configured by default in ArduPilot for serial LED)</li>", 9,
+             "computed from '10 PWM outputs' and '(PWM10 is configured by default in ArduPilot for serial LED)'"),
+            ("<li>9 PWM outputs (PWM9 for the addressable RGB LED)</li>", 8, "computed from '9 PWM outputs' and '(PWM9 for the addressable RGB LED)'"),
+            ("<li>5x PWM outputs (Serial LED output is the 5th output)</li>", 4, "computed from '5x PWM outputs' and '(Serial LED output is the 5th output)'"),
+            ("<li>9 PWM outputs (includes 1 serial LED output)</li>", 8, "computed from '9 PWM outputs' and '(includes 1 serial LED output)'"),
+            ("<li>10 PWM outputs (LED used as PWM10)</li>", 10, "10 PWM outputs"), ("<li>10 PWM outputs (LED pad used as PWM 10)</li>", 10, "10 PWM outputs"),
+            ("<li>8 PWM/DShot600 outputs</li>", 8, "8 PWM/DShot600 outputs"),
+            ("<li>Channels: 13x PWM（PWM13 for LED）</li>", 12, "computed from '13x PWM' and '（PWM13 for LED）'"),
+            ("<li>9 PWM outputs (8 DShot, 1 LED)</li><li>One output is used for the LED</li>", 8, "computed from '9 PWM outputs (8 DShot, 1 LED)'"),  # the split's one
+            ("<li>12 PWM outputs (PWM 11, 12 for servos)</li>", 10, "computed from '12 PWM outputs' and '(PWM 11, 12 for servos)'"),  # one clause
+            ("<li>9 PWM outputs</li><li>PWM9 is used for motors or servos</li>", 9, "9 PWM outputs"),  # a use shared with motors gives no output
+            ("<li>Channels: 13x PWM (all outputs DShot capable)</li>", 13, "13x PWM"), ("<li>Channels: 13x PWM (PWM1-8 support DShot)</li>", 13, "13x PWM"),
+            ("<li>8 IO PWM outputs</li><li>8 IOMCU PWM outputs</li>", 8, "8 IO PWM outputs"),  # one processor, named two ways
+            ("<li>12 servo / motor outputs</li>", 12, "12 servo / motor outputs"), ("<li>6x Outputs</li>", 6, "6x Outputs")):
+        facts = board_page_facts(markup)
+        assert (facts.get("motor_outputs"), facts.get("motor_outputs_from")) == (count, phrase), markup
+    for markup, why in (
+            ("<li>12 PWM outputs</li><li>10 outputs are used for servos</li>", "'10 outputs are used for servos' " + doubt.format("12 PWM outputs")),
+            ("<li>9 PWM outputs</li><li>Output (PWM9) for the LED strip</li>", "'Output (PWM9) for the LED strip' " + doubt.format("9 PWM outputs")),
+            ("<li>4 PWM outputs (PWM4 for LED, PWM5 for LED)</li><li>Two outputs are used for the LED</li>",  # PWM5 stands past the 4: the remark gives one
+             "'Two outputs are used for the LED' " + doubt.format("4 PWM outputs (PWM4 for LED, PWM5 for LED)")),
+            ("<li>7x PWM outputs (one is used for serial LED)</li><li>PWM7 for LED</li><li>PWM5 and PWM6 drive WS2812 LEDs</li>",  # the one naming more
+             "'PWM5 and PWM6 drive WS2812 LEDs' " + doubt.format("7x PWM outputs (one is used for serial LED)")),
+            ("<li>10 PWM outputs (PWM10 configured in firmware 4.5.0 as serial LED)</li>",
+             ("'10 PWM outputs' and '(PWM10 configured in firmware 4.5.0 as serial LED)' name outputs for an LED or a servo without saying how many, not one "
+              "count of the board's motor outputs")),
+            ("<li>8 IO PWM outputs</li><li>8 FMU PWM outputs</li>",
+             "'8 IO PWM outputs' and '8 FMU PWM outputs' count one processor's outputs each, not one count of the board"),
+            ("<li>8 PWM outputs (LED pad near M4, 5th output for the LED)</li>",  # a comma before an ordinal splits the remark: its first clause names no output
+             ("'8 PWM outputs' and '(LED pad near M4, 5th output for the LED)' name outputs for an LED or a servo without saying how many, not one count of "
+              "the board's motor outputs")),
+            # an output tied to the LED's default: with the outputs the statement names, spelled 'reassign', with no device word, beside the LED pad
+            # used as an output, across a decimal point
+            ("<li>12 PWM outputs (PWM11 and PWM12 for LED)</li><li>If PWM11 is used you must re-assign PWM12, and PWM10 drives a servo</li>",
+             "'If PWM11 is used you must re-assign PWM12, and PWM10 drives a servo' " + doubt.format("12 PWM outputs (PWM11 and PWM12 for LED)")),
+            ("<li>12x PWM outputs (PWM12 defaults to serial LED)</li><li>If PWM11 is used for a camera, reassign PWM12 first</li>",
+             "'If PWM11 is used for a camera, reassign PWM12 first' " + doubt.format("12x PWM outputs (PWM12 defaults to serial LED)")),
+            ("<li>12x PWM outputs (PWM12 defaults to serial LED)</li><li>If output 11 is to be used, then SERVO12_FUNCTION must be changed to 0.</li>",
+             "'If output 11 is to be used, then SERVO12_FUNCTION must be changed to 0.' " + doubt.format("12x PWM outputs (PWM12 defaults to serial LED)")),
+            ("<li>12 PWM outputs</li><li>LED pad used as PWM12, if PWM11 is used for motors you must re-assign PWM12</li>",
+             "'LED pad used as PWM12, if PWM11 is used for motors you must re-assign PWM12' " + doubt.format("12 PWM outputs")),
+            ("<li>12x PWM outputs (PWM12 defaults to serial LED)</li><li>If output 11 is to be used with ArduPilot 4.5, then SERVO12_FUNCTION must be changed</li>",
+             "'If output 11 is to be used with ArduPilot 4.5, then SERVO12_FUNCTION must be changed' " + doubt.format("12x PWM outputs (PWM12 defaults to serial LED)"))):
+        facts = board_page_facts(markup)
+        assert "motor_outputs" not in facts and facts["motor_outputs_unread"] == why, markup
+    for markup in ("<li>Channels: 2x PWM (camera control)</li>", "<li>The board supports up to 9 output channels</li>",
+                   "<li>The board has 6 Outputs</li>"):  # a bare count is the whole statement
+        assert board_page_facts(markup) == {}, markup

@@ -93,9 +93,11 @@ _PART = re.compile(r"(\d{1,2})\s*x?\s+[A-Za-z]", re.IGNORECASE)
 # ArduPilot's Matek F405-SE page, whose LED pad is PWM output 10), nor a use shared with motors ('if PWM11 is used for motors or servos').
 # A total's own remark, in a bracket or after a comma, that assigns outputs within it is a total less those outputs, computed; a remark
 # that names the device and no outputs ('Channels: 13x PWM (including LED)', the TBS Lucid H7 Wing page; '(LED pad near M4)') leaves the
-# count in doubt, and so does a statement of the page that assigns outputs within the count beyond the remark's. An output named past
-# the total ('4x PWM outputs ... (Serial LED output is 5th output)', the SpeedyBee F405 Mini page) stands beside the counted ones, not
-# among them. motor_outputs is no required field: a count in doubt files none, with the statements.
+# count in doubt, and so does a statement of the page that assigns outputs within the count beyond the remark's, an output it ties to the
+# LED's default among them ('if PWM11 is used for motors or servos, you must re-assign PMW12', ArduPilot's SpeedyBee F405 Wing page;
+# `_LED_TIED`). A remark is read clause by clause, split at its commas except before a bare number that goes on a list of outputs. An
+# output named past the total ('4x PWM outputs ... (Serial LED output is 5th output)', the SpeedyBee F405 Mini page) stands beside the
+# counted ones, not among them. motor_outputs is no required field: a count in doubt files none, with the statements.
 _PART_MOTOR = re.compile(r"\d{1,2}\s*x?\s+(?:servo\s*/\s*)?motors?\b", re.IGNORECASE)
 _PART_OTHER = re.compile(r"\b(?:LEDs?|neopixel|ws2812|smart\s*audio|buzzer|servos?)\b", re.IGNORECASE)
 _SHARE = re.compile(r"\b(?:first|last)\s+$", re.IGNORECASE)
@@ -106,6 +108,7 @@ _ESC_MOTORS = re.compile(r"\b(?:first\s+)?(\d{1,2})\s+(?:(?:PWM|motors?|DShot|Bi
                          r"(?:internally\s+connected\s+(?:to|in(?:to)?)\s+|connected\s+(?:to|in(?:to)?)\s+(?:the\s+|its\s+)?(?:on-?board|integrated|built-in)\s+)"
                          r"[^,.;()]*?\bESC\b", re.IGNORECASE)
 _REMARK = re.compile(r"[(（]([^()（）]*)[)）]|,\s*([^,(（]+)")
+_CLAUSE_SPLIT = re.compile(r",(?!\s*\d{1,2}(?!\w))")  # a remark's comma, never one before a bare number that goes on a list ('PWM 11, 12')
 _DEVICE = r"(?:LEDs?|neopixel|ws2812|servos?)"
 _REMARK_DEVICE = re.compile(rf"\b{_DEVICE}\b", re.IGNORECASE)
 _ORDINALS = ("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth")
@@ -120,6 +123,11 @@ _ASSIGNED = re.compile(rf"(?P<ref>{_REF})(?:\s*\([^)]*\))?[\s)]*(?:[\w-]+\s+){{0
 _ASSIGNED_COUNT = re.compile(rf"\b({_NUMBER})\s+(?:(?:PWM\s+)?outputs?\s+)?(?:(?:is|are)\s+)?(?:used\s+for|for|defaulted\s+(?:as|to|for)|set\s+as)\s+(?:(?!motor)[\w-]+\s+){{0,2}}?{_DEVICE}\b"
                              rf"|\b({_NUMBER})\s+(?:[\w-]+\s+)?(?:LEDs?|neopixel|ws2812)\s+out(?:puts?)?\b", re.IGNORECASE)  # 'N PWM servo outputs' counts outputs
 _AS_OUTPUT = re.compile(rf"\b{_DEVICE}\s+(?:output|pin|pad)?\s*(?:is\s+)?used\s+as\s+(?:PWM|outputs?|M)\s?\d", re.IGNORECASE)
+# an output the page lets drive something else only once the LED output beside it is given another function ('if PWM11 is used for motors
+# or servos, you must re-assign PMW12 to a normal PWM output or nothing', ArduPilot's SpeedyBee F405 Wing page; 'If output 11 is to be used,
+# then SERVO12_FUNCTION must be changed to “0”', the ATOMRC F405 NAVI Deluxe page): while the LED keeps its default, that output is the LED's too;
+# read anywhere in the statement, which is one sentence (`_statements`)
+_LED_TIED = re.compile(r"\bif\s+(?:PWM|output)\s?(\d{1,2})\s+is\s+(?:to\s+be\s+)?used\b.*?\b(?:re-?assign|must\s+be\s+changed)", re.IGNORECASE)
 _POSITION = re.compile(rf"(\d{{1,2}})(?:\s*[–-]\s*(?:PWM|M)?\s?(\d{{1,2}}))?|\b({'|'.join(_ORDINALS)})\b", re.IGNORECASE)
 _UART_WORDS = r"(?:UARTs?|serial ports?|serial interfaces?)"
 _UART_QUALIFIERS = r"(?:(?:general[- ]purpose|hardware|hw|full|dedicated)\s+)*"
@@ -129,14 +137,20 @@ _UART_EITHER = re.compile(rf"\b\d{{1,2}}\s+or\s+\d{{1,2}}\s*-?\s*(?:x\s*)?{_UART
 _SERIAL_MAP = re.compile(r"\bSERIAL(\d)\s*(?:->|=>|→)\s*((?:LP)?US?ART\d+|USB|OTG\d*)\b", re.IGNORECASE)
 # the PWM count's noun: 'PWM outputs', 'PWM servo outputs', 'PWM or DShot outputs' and 'PWM/DShot outputs' (ArduPilot's DAKEFPV F405 and
 # TAKER H743 BT pages), 'PWM / Servo outputs' (PX4's Pixhawk-2 page), 'PWM motor outputs' (PX4's AEDROX H7 page), 'motor outputs', each
-# after one processor's name ('8 IOMCU PWM servo outputs', ArduPilot's Pixhack V5 page); a count written '13s' as the AET-H743-Basic page
-# writes it. A total written as outputs alone, 'supports up to 11 outputs' (the Resolute H7 page), is read as a total too (`_BARE_TOTAL`), and
-# 'Channels: 13x PWM (including LED)' (the TBS Lucid H7 Wing page) with the remark after it (`_PWM_X`). A count after a number and a dash or
-# 'to' is a range ('8-13 PWM servo outputs', PX4's Durandal page): one count per configuration (`_RANGE`).
+# after one processor's name ('8 IOMCU PWM servo outputs', ArduPilot's Pixhack V5 page) or after 'configured' ('5 configured PWM outputs',
+# the BotWing F405 page), and 'servo/motor outputs' (the CHUCK page), a total that names no motors alone (`_SERVO_MOTOR`); 'channels' and
+# 'outputting channels' (PX4's PilotPi page) for 'outputs'; a count written '13s' as the AET-H743-Basic page writes it. A total written as
+# outputs alone, 'supports up to 11 outputs' (the Resolute H7 page), is read as a total too (`_BARE_TOTAL`), and so is a statement that is
+# a count of outputs and nothing else ('6 Outputs', the PocketBeagle 2 page; `_BARE_COUNT`), and 'Channels: 13x PWM (including LED)' (the
+# TBS Lucid H7 Wing page) before a remark that names an output or the device (`_PWM_X`; '2x PWM (camera control)' counts no outputs). A
+# count after a number and a dash or 'to' is a range ('8-13 PWM servo outputs', PX4's Durandal page): one count per configuration (`_RANGE`).
 _PWM_NOUN = r"(?:(?:FMU|IO(?:MCU)?)\s+)?(?:PWM\s*(?:(?:/|or)\s*B?DShot\w*\s*)?(?:/?\s*(?:servo|motor)\s*)?|motor\s*)"
-_PWM_COUNT = re.compile(rf"\b{_COUNT_PREFIX}(\d{{1,2}})s?\s*-?\s*(?:x\s*)?{_PWM_NOUN}(?:outputs?|channels?)\b", re.IGNORECASE)
+_SERVO_MOTOR = re.compile(r"servo\s*/\s*motor|motor\s*/\s*servo", re.IGNORECASE)  # outputs for a servo or a motor: no count of motors alone
+_PWM_COUNT = re.compile(rf"\b{_COUNT_PREFIX}(\d{{1,2}})s?\s*-?\s*(?:x\s*)?(?:configured\s+)?(?:{_PWM_NOUN}|(?:{_SERVO_MOTOR.pattern})\s*)"
+                        r"(?:outputs?|channels?|outputting\s+channels)\b", re.IGNORECASE)
 _BARE_TOTAL = re.compile(r"\bup to (\d{1,2}) outputs\b", re.IGNORECASE)
-_PWM_X = re.compile(r"\b(\d{1,2})\s*x\s*PWM\b(?=\s*[(（])", re.IGNORECASE)
+_BARE_COUNT = re.compile(r"^\s*(\d{1,2})\s*x?\s*outputs\s*$", re.IGNORECASE)
+_PWM_X = re.compile(rf"\b(\d{{1,2}})\s*x\s*PWM\b(?=\s*[(（][^()（）]*(?:\b{_DEVICE}\b|\boutputs?\b|\bPWM\s?\d))", re.IGNORECASE)
 _RANGE = re.compile(r"\b\d{1,2}\s*(?:[-–]|to)\s*$", re.IGNORECASE)
 _PWM_LABEL = re.compile(r"(?:PWM|motor)\s*(?:servo\s*)?(?:outputs?|channels?)\s*[:=]\s*(\d{1,2})\b", re.IGNORECASE)
 _PWM_EITHER = re.compile(rf"\b\d{{1,2}}\s+or\s+\d{{1,2}}\s*-?\s*(?:x\s*)?{_PWM_NOUN}(?:\([^)]*\)\s*)?(?:outputs?|channels?)\b", re.IGNORECASE)
@@ -626,12 +640,14 @@ def _assignment(text: str) -> tuple[str, list[int], int] | None:
     """What a statement or a remark gives an LED or a servo (`_ASSIGNED`, `_ASSIGNED_COUNT`): ('assigned', the outputs it names, the number
     it says without naming them); ('output', [], 0) when it makes the device's pad an output ('LED output used as PWM10', `_AS_OUTPUT`);
     ('unknown', [], 0) when it names the device but assigns no output ('including LED', 'PWM 9 (LED) in group5'); None when it names no
-    LED or servo."""
-    if not _REMARK_DEVICE.search(text):
+    LED or servo. An output the statement ties to the LED's default (`_LED_TIED`: 'if PWM11 is used for motors or servos, you must
+    re-assign PMW12') is among the outputs it names."""
+    tied = [int(m.group(1)) for m in _LED_TIED.finditer(text)]
+    if not tied and not _REMARK_DEVICE.search(text):
         return None
-    if _AS_OUTPUT.search(text):
+    if not tied and _AS_OUTPUT.search(text):
         return "output", [], 0
-    if named := [p for m in _ASSIGNED.finditer(text) for p in _positions(m.group("ref") or m.group("within") or m.group("is") or m.group("servo"))]:
+    if named := tied + [p for m in _ASSIGNED.finditer(text) for p in _positions(m.group("ref") or m.group("within") or m.group("is") or m.group("servo"))]:
         return "assigned", named, 0  # outputs named; a number in their names counts nothing more ('PWM 9 is defaulted to serial LED')
     number = sum(int(n) if n.isdigit() else _NUMBERS.index(n.lower()) + 1 for m in _ASSIGNED_COUNT.finditer(text) for n in [m.group(1) or m.group(2)])
     return ("assigned", [], number) if number else ("unknown", [], 0)
@@ -641,12 +657,13 @@ def _remark_outputs(region: str) -> tuple[list[int], int | None, list[str]] | No
     """The outputs a total's remarks assign to an LED or a servo (`region`: its statement after it, up to the next count): each remark in
     a bracket or after a comma that names such a device (`_assignment`), as (the outputs it names; the number it says without naming them;
     the remarks as written). The number is None when a remark names the device but assigns it no output ('(including LED)', '(LED pad near
-    M4)'); None when no remark names one, or when it makes the device's pad an output."""
+    M4)'); None when no remark names one, or when it makes the device's pad an output. A remark is read clause by clause, its commas
+    splitting it except before a bare number that goes on a list of outputs ('(PWM 11, 12 for servos)' is one clause)."""
     remarks: list[str] = []
     positions: list[int] = []
     count = 0
     for m in _REMARK.finditer(region):
-        for clause in (m.group(1) or m.group(2)).split(","):
+        for clause in _CLAUSE_SPLIT.split(m.group(1) or m.group(2)):
             got = _assignment(clause)
             if got is None or got[0] == "output":
                 continue
@@ -678,9 +695,9 @@ def _motor_outputs(found: list[tuple[int, str, str, str]], sums: list[tuple[int 
     Else a total read as stated ('14x PWM servo outputs (8 from IO, 6 from FMU)' gives 14). Totals are the counts of the outputs, a
     processor's count only when the page counts nothing else; a total equal to a part of a split, to a computed count or to a total and
     the outputs its remark names beside it stands with them. Two different totals with no split between them give none, with both
-    statements, and so do two processors' counts that differ ('8 IOMCU PWM servo outputs' and '6 FMU PWM outputs (D-Shot capable)',
-    ArduPilot's Pixhack V5 page); so do a count of motors above a total, a sum or a decimal no total equals, and a split whose parts sum
-    to another count. A total, computed or read as stated, also gives none when a statement of the page (`assigned`: each statement that
+    statements, and so do two processors' counts, equal or not, with no total of the board ('8 IOMCU PWM servo outputs' and '6 FMU PWM
+    outputs (D-Shot capable)', ArduPilot's Pixhack V5 page); so do a count of motors above a total, a sum or a decimal no total equals,
+    and a split whose parts sum to another count. A total, computed or read as stated, also gives none when a statement of the page (`assigned`: each statement that
     assigns outputs to an LED or a servo, `_assignment`) gives outputs within it to an LED or a servo that its own split or remark does
     not, or more of them (ArduPilot's Orbit H743 page: 'Servo outputs (Outputs 9-12, marked S1–S4)' beside '13x PWM outputs(one for serial
     LED by default)')."""
@@ -738,8 +755,12 @@ def _motor_outputs(found: list[tuple[int, str, str, str]], sums: list[tuple[int 
     explained |= {c for c, *_rest in computed}
     totals = [(count, text) for count, _phrase, text, kind in found if kind == "total"]
     processors = not totals and not motor  # one processor's counts stand for the board only when the page counts nothing else
+    by_processor: dict[str, str] = {}  # the first statement of each processor's count: two processors' counts are no count of the board
     if processors:
         totals = [(count, text) for count, _phrase, text, kind in found if kind == "processor"]
+        for _count, phrase, text, kind in found:
+            if kind == "processor" and (named_by := _PROCESSOR.search(phrase)):
+                by_processor.setdefault(named_by.group(0).upper().replace("IOMCU", "IO"), text)
     distinct: list[tuple[int, str]] = []  # the first statement of each total no split explains, in page order
     for count, text in totals:
         if count not in explained and all(count != seen for seen, _text in distinct):
@@ -755,9 +776,11 @@ def _motor_outputs(found: list[tuple[int, str, str, str]], sums: list[tuple[int 
     counted = [(c, s) for c, _phrase, s in motor] or [(c, s) for c, _phrase, s, *_rest in computed]  # named for motors, else computed
     if other := next(((c, s) for c, s in counted if c != counted[0][0]), None):
         return None, f"'{counted[0][1][:160]}' and '{other[1][:160]}' give two counts of motor outputs, not one count of the board", None
+    if len(by_processor) > 1:  # equal or not ('8 IO PWM outputs' and '8 FMU PWM outputs')
+        first, second = list(by_processor.values())[:2]
+        return None, f"'{first[:160]}' and '{second[:160]}' count one processor's outputs each, not one count of the board", None
     if len(distinct) > 1:
-        what = "count one processor's outputs each" if processors else "give two totals with no split between them"
-        return None, f"'{distinct[0][1][:160]}' and '{distinct[1][1][:160]}' {what}, not one count of the board", None
+        return None, f"'{distinct[0][1][:160]}' and '{distinct[1][1][:160]}' give two totals with no split between them, not one count of the board", None
     if motor:
         if total is not None and motor[0][0] > total:
             return None, f"'{motor[0][2][:160]}' names more motor outputs than '{distinct[0][1][:160]}' counts outputs, not one count of the board", None
@@ -814,9 +837,12 @@ def board_page_facts(html: str) -> dict:
     count the page's statements leave in doubt: a statement that gives an LED or a servo outputs within it beyond its own remark's
     (ArduPilot's Orbit H743 page, 'Servo outputs (Outputs 9-12, marked S1–S4)'), a remark that names the LED and no outputs ('Channels:
     13x PWM (including LED)'), two processors' counts and no total (the Pixhack V5 page); motor_outputs is no required field, and a wrong
-    count misleads a build where an unread one costs nothing. The label form ('PWM outputs: 16'), a bare total ('supports up to 11
-    outputs', the Resolute H7 page) and '13x PWM' before a remark are read with what stands beside them as a count phrase is. A number
-    right after the UART word names a port, not the count before it ('1 UART 4', the Accton Godwit's pages). The IMU part numbers the page names (`imus`), each whole with its letter suffix
+    count misleads a build where an unread one costs nothing. An output the page ties to the LED's default ('if PWM11 is used for motors
+    or servos, you must re-assign PMW12', ArduPilot's SpeedyBee F405 Wing page) is one the statement gives the LED. The label form ('PWM
+    outputs: 16'), a bare total ('supports up to 11 outputs', the Resolute H7 page), a statement that is a count of outputs alone ('6
+    Outputs', the PocketBeagle 2 page) and '13x PWM' before a remark that names an output or the device are read with what stands beside
+    them as a count phrase is; 'servo/motor outputs' (the CHUCK page) is a total, never a count of motors. A number right after the UART
+    word names a port, not the count before it ('1 UART 4', the Accton Godwit's pages). The IMU part numbers the page names (`imus`), each whole with its letter suffix
     ('ICM-42688-P', 'ICM42688p'; `_IMU_NAME` gives the families, the suffix and what ends a name) and once however many spellings or counts
     the page gives it ('ICM45686' and 'ICM-45686' compare equal under `imu_key`, the page's first spelling is kept; 'dual ICM42688P' and
     '2xICM42688P' are the ICM42688P), in part-number order (`imu_key`'s order: ICM20602 before ICM-20689). The list is the page's or
@@ -848,7 +874,7 @@ def board_page_facts(html: str) -> dict:
             either[field] = f"'{two}' gives two counts, not one count of the board"
         # the count phrases, then the forms that write one number ('PWM outputs: 8'; for outputs, 'up to 11 outputs' and '13x PWM'), each read
         # with what stands beside it
-        forms = (label, _BARE_TOTAL, _PWM_X) if field == "motor_outputs" else (label,)
+        forms = (label, _BARE_TOTAL, _PWM_X, _BARE_COUNT) if field == "motor_outputs" else (label,)
         hits = [(i, t, h) for i, t in enumerate(texts) for h in rx.finditer(t)] + [(i, t, h) for form in forms for i, t in enumerate(texts) for h in form.finditer(t)]
         # a count inside the bracket that splits another count is a part of that split ('4 motor outputs left, 4 motor outputs right, 1 LED')
         brackets = [(i, b.span(1)) for i, t, h in hits if (b := _BRACKET.match(t, h.end())) and _split(b.group(1))]
@@ -873,7 +899,8 @@ def board_page_facts(html: str) -> dict:
                 within = any(j == i and lo <= hit.start() < hi for j, (lo, hi) in brackets) or (
                     field == "motor_outputs" and any(j == i and esc.start() <= hit.start() < esc.end() for j, esc in escs))
                 kind = ("part" if within else "share" if _SHARE.search(before) else "beside" if _BESIDE.search(before)
-                        else "processor" if _PROCESSOR.search(hit.group(0)) else "motor" if "motor" in hit.group(0).lower() else "total")
+                        else "processor" if _PROCESSOR.search(hit.group(0))
+                        else "motor" if "motor" in hit.group(0).lower() and not _SERVO_MOTOR.search(hit.group(0)) else "total")
                 found.append((count, hit.group(0), text, kind))
                 if field == "motor_outputs" and kind in ("total", "processor"):  # what its remarks name for an LED or a servo, after any split
                     end = min((h.start() for j, _t, h in hits if j == i and h.start() > hit.start()), default=len(text))

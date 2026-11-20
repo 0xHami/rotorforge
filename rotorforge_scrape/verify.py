@@ -12,7 +12,8 @@ absent from the re-parse, or no capture; a capture from which the adapter gives 
 with the reason: the gate that stopped the re-parse, or everything the parser said (its holds and errors, the candidates the
 engine cannot file; on a page split into parts, all of the page's, whether or not it gives other parts). A calculator readout
 (derivation `read_calculator`) leaves no page to re-parse and a computed field is printed nowhere, so both are verified
-through their inputs, and the result says which inputs and how they fared.
+through their inputs, and the result says which inputs and how they fared; a computed field whose `derived_from` quotes the
+page's own statements verifies only when its re-parse works the same value out from the same `derived_from`.
 
 Online (`online=True`): each source is read again on its own route through the register, robots and pacing: a Shopify product
 through its store's `products.json` (the structured route) before its page, a page of a browser-route source through
@@ -569,9 +570,12 @@ class FieldCheck:
     derived_from: list[str] = field(default_factory=list)
     inputs: dict[str, str] | None = None
     note: str | None = None
+    # a computed field the re-parse gives the same value for: the derivation and derived_from the re-parse files it with, which a field
+    # computed from the page's statements must match (`_resolve_inputs`); the report shows them only where they differ, as `found`
+    reparsed: dict | None = None
 
     def as_dict(self) -> dict:
-        return {k: v for k, v in asdict(self).items() if v is not None and v != []}
+        return {k: v for k, v in asdict(self).items() if v is not None and v != [] and k != "reparsed"}
 
     def add_note(self, text: str | None) -> None:
         if text:
@@ -597,6 +601,9 @@ def _compare(fc: FieldCheck, comp: Mapping, parsed: Mapping, checked_on: str | N
         fc.status, fc.stored = ABSENT, stored
     elif _canon(stored) == _canon(got):
         fc.status = VERIFIED
+        if fc.derivation == COMPUTED:
+            theirs = (parsed.get("provenance") or {}).get(fc.field) or {}
+            fc.reparsed = {"derivation": theirs.get("derivation"), "derived_from": list(theirs.get("derived_from") or [])}
     else:
         fc.status, fc.stored, fc.found = DIFFERENT, stored, got
 
@@ -607,8 +614,10 @@ def _resolve_inputs(checks: list[FieldCheck]) -> None:
     gives is compared as any other field and its inputs must verify too; one the re-parse does not give verifies when every input
     does (its computation is not run again here). A calculator readout, a calculator's thrust tables included, verifies when every
     input does; with none it is `no_inputs`. The thrust tables as an input verify when every source's tables do. A computed field whose
-    `derived_from` quotes the page's statements, not field names (a board page's motor outputs less the outputs its remark gives an
-    LED, CAT-048), is checked by its own re-parse, which reads them again. Each says so in its note."""
+    `derived_from` quotes the page's statements as well as or instead of field names (a board page's motor outputs less the outputs its
+    remark gives an LED, CAT-048) verifies only when its re-parse gives the same value computed from the same `derived_from`, and every
+    field it names verifies too: a re-parse that gives the value as stated or from other statements is `different`, both lists kept
+    (`stored`, `found`), and one that gives no value leaves the field at the re-parse's own verdict. Each says so in its note."""
     plain = {c.field: c for c in checks if c.field != "thrust_tables" and c.derivation not in (COMPUTED, READ_CALCULATOR)}
     derived = {c.field: c for c in checks if c.field != "thrust_tables" and c.derivation in (COMPUTED, READ_CALCULATOR)}
     tables = [c for c in checks if c.field == "thrust_tables"]
@@ -654,15 +663,29 @@ def _resolve_inputs(checks: list[FieldCheck]) -> None:
                        + ", ".join(f"{i} {s}" for i, s in statuses.items()))
             return
         own = c.status  # computed: the re-parse's verdict on the field itself
-        if not inputs and statements:  # worked out from the page's statements, which the re-parse reads and works out again
-            c.add_note(f"computed from the page's statements {', '.join(repr(s) for s in statements)} (derivation computed): checked by its own "
-                       f"re-parse, which reads them again: {own}")
+        listed = ", ".join(f"{i} {s}" for i, s in statuses.items())
+        if statements:  # the page's own statements: the re-parse must work the value out from the very same ones
+            what = (f"computed from {', '.join(inputs)} and " if inputs else "computed from ") + f"the page's statements {', '.join(repr(s) for s in statements)}"
+            theirs = c.reparsed or {}
+            given = list(theirs.get("derived_from") or [])
+            if bad:
+                c.status = INPUT_NOT_VERIFIED
+                c.add_note(f"{what} (derivation computed): {listed}; its own re-parse: {own}")
+            elif own != VERIFIED:
+                c.add_note(f"{what} (derivation computed): its own re-parse gives no such value: {own}" + (f"; {listed}" if inputs else ""))
+            elif theirs.get("derivation") != COMPUTED or given != list(c.derived_from):
+                c.status, c.stored, c.found = DIFFERENT, {"derived_from": list(c.derived_from)}, {"derivation": theirs.get("derivation"), "derived_from": given}
+                how = "computed" if theirs.get("derivation") == COMPUTED else f"as {theirs.get('derivation') or 'no derivation'}"
+                c.add_note(f"{what} (derivation computed), but its re-parse gives the value {how} from "
+                           + (", ".join(repr(s) for s in given) or "no statement"))
+            else:
+                c.add_note(f"{what} (derivation computed): its own re-parse gives the value computed from the same statements: {own}"
+                           + (f"; {listed}" if inputs else ""))
             return
         if not inputs:
             c.add_note("computed by the adapter from the page's printed values (derivation computed): checked through those inputs, which the re-parse reads "
                        "and computes again")
             return
-        listed = ", ".join(f"{i} {s}" for i, s in statuses.items())
         if bad:
             c.status = INPUT_NOT_VERIFIED
             c.add_note(f"computed from {', '.join(inputs)} (derivation computed): {listed}; its own re-parse: {own}")

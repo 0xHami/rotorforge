@@ -1,0 +1,147 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>Mamba H743v4 &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="mamba-h743v4">
+<span id="common-mambah743v4"></span><h1>Mamba H743v4<a class="headerlink" href="#mamba-h743v4" title="Link to this heading">¶</a></h1>
+<p>The MambaH743v4 is an autopilot produced by <a class="reference external" href="https://www.diatone.us">Diatone</a>.</p>
+<a class="reference external image-reference" href="../_images/MambaH743v4.jpg"><img alt="../_images/MambaH743v4.jpg" src="../_images/MambaH743v4.jpg" /></a>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Processor</strong></p>
+<ul>
+<li><p>STM32H743 32-bit processor running at 480 MHz</p></li>
+<li><p>OSD - AT7456E</p></li>
+<li><p>128MB Data Log Flash</p></li>
+</ul>
+</li>
+<li><p><strong>Sensors</strong></p>
+<ul>
+<li><p>Dual MPU6000 (Version A) or BMI270 (Version B)</p></li>
+<li><p>DPS280</p></li>
+</ul>
+</li>
+<li><p><strong>Power</strong></p>
+<ul>
+<li><p>6.8V ~ 26V DC input power</p></li>
+<li><p>5V 3A BEC for peripherals</p></li>
+<li><p>9V 3A BEC for video</p></li>
+</ul>
+</li>
+<li><p><strong>Interfaces</strong></p>
+<ul>
+<li><p>8 UARTS</p></li>
+<li><p>9x PWM outputs</p></li>
+<li><p>I2C ports for external compass, airspeed sensor, etc.</p></li>
+<li><p>USB port</p></li>
+</ul>
+</li>
+<li><p><strong>Size and Dimensions</strong></p>
+<ul>
+<li><p>38mm x 38mm x 7.5mm</p></li>
+<li><p>11g</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="pinout">
+<h2>Pinout<a class="headerlink" href="#pinout" title="Link to this heading">¶</a></h2>
+<a class="reference external image-reference" href="../_images/MambaH743v4_pinout.jpg"><img alt="../_images/MambaH743v4_pinout.jpg" src="../_images/MambaH743v4_pinout.jpg" /></a>
+</section>
+<section id="uart-mapping">
+<h2>UART Mapping<a class="headerlink" href="#uart-mapping" title="Link to this heading">¶</a></h2>
+<p>The UARTs are marked RXn and TXn in the above pinouts. The RXn pin is the receive pin for UARTn. The TXn pin is the transmit pin for UARTn. Default protocols for each port are shown and may be changed by the user.</p>
+<ul class="simple">
+<li><p>SERIAL0 -&gt; USB</p></li>
+<li><p>SERIAL1 -&gt; USART1 (RX/SBUS, DMA-enabled)</p></li>
+<li><p>SERIAL2 -&gt; USART2 (GPS)</p></li>
+<li><p>SERIAL3 -&gt; USART3 (GPS)</p></li>
+<li><p>SERIAL4 -&gt; UART4 (WIFI, DMA-enabled)</p></li>
+<li><p>SERIAL5 -&gt; UART5</p></li>
+<li><p>SERIAL6 -&gt; USART6 (ESC Telemetry)</p></li>
+<li><p>SERIAL7 -&gt; UART7 (DMA-enabled)</p></li>
+<li><p>SEIRAL8 -&gt; UART8</p></li>
+</ul>
+</section>
+<section id="rc-input">
+<h2>RC Input<a class="headerlink" href="#rc-input" title="Link to this heading">¶</a></h2>
+<p>RC input is configured on the RX1 (UART1_RX) pin. It supports all serial RC protocols.</p>
+<p><a class="reference internal" href="parameters.html#serial1-protocol"><span class="std std-ref">SERIAL1_PROTOCOL</span></a> is set to “23” by default, and:</p>
+<ul class="simple">
+<li><p>PPM is not supported.</p></li>
+<li><p>SBUS/DSM/SRXL connects to the RX1 pin, but SBUS requires that the <a class="reference internal" href="parameters.html#serial1-options"><span class="std std-ref">SERIAL1_OPTIONS</span></a> be set to “3”.</p></li>
+<li><p>FPort requires connection to TX1 and <a class="reference internal" href="parameters.html#serial7-options"><span class="std std-ref">SERIAL7_OPTIONS</span></a> be set to “7”.</p></li>
+<li><p>CRSF also requires a TX1 connection, in addition to RX1, and automatically provides telemetry. Set <a class="reference internal" href="parameters.html#serial7-options"><span class="std std-ref">SERIAL1_OPTIONS</span></a> to “0”.</p></li>
+<li><p>SRXL2 requires a connection to TX1 and automatically provides telemetry.  Set <a class="reference internal" href="parameters.html#serial1-options"><span class="std std-ref">SERIAL1_OPTIONS</span></a> to “4”.</p></li>
+</ul>
+<p>Any UART can be used for RC system connections in ArduPilot also, and is compatible with all protocols except PPM. See <a class="reference internal" href="common-rc-systems.html#common-rc-systems"><span class="std std-ref">Radio Control Systems</span></a> for details.</p>
+</section>
+<section id="frsky-telemetry">
+<h2>FrSky Telemetry<a class="headerlink" href="#frsky-telemetry" title="Link to this heading">¶</a></h2>
+<p>FrSky Telemetry is supported using any UART TX pin. You need to set the following parameters to enable support for FrSky S.PORT (example given for UART5)</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#serial5-protocol"><span class="std std-ref">SERIAL5_PROTOCOL</span></a> = 10</p></li>
+<li><p><a class="reference internal" href="parameters.html#serial5-options"><span class="std std-ref">SERIAL5_OPTIONS</span></a> = 7</p></li>
+</ul>
+</section>
+<section id="osd-support">
+<h2>OSD Support<a class="headerlink" href="#osd-support" title="Link to this heading">¶</a></h2>
+<p>The MambaH743v4 supports OSD using <a class="reference internal" href="parameters.html#osd-type"><span class="std std-ref">OSD_TYPE</span></a> = 1 (MAX7456 driver).</p>
+</section>
+<section id="pwm-output">
+<h2>PWM Output<a class="headerlink" href="#pwm-output" title="Link to this heading">¶</a></h2>
+<p>The MambaH743v4 supports up to 9 PWM outputs. The pads for motor output M1 to M8 are provided on both the motor connectors and on separate pads, plus M9 on a separate pad for LED strip or another PWM output.</p>
+<p>The PWM is in 4 groups:</p>
+<ul class="simple">
+<li><p>PWM 1-4 in group1</p></li>
+<li><p>PWM 5,6 in group2</p></li>
+<li><p>PWM 7,8 in group3</p></li>
+<li><p>PWM 9 in group4</p></li>
+</ul>
+<p>Channels within the same group need to use the same output rate. If any channel in a group uses DShot then all channels in the group need to use DShot. Channels 1-8 support bi-directional DShot.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>for users migrating from BetaflightX quads, the first four outputs M1-M4 have been configured for use with existing motor wiring using these default parameters:</p>
+</div>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#frame-class"><span class="std std-ref">FRAME_CLASS</span></a> = 1 (Quad)</p></li>
+<li><p><a class="reference internal" href="parameters.html#frame-type"><span class="std std-ref">FRAME_TYPE</span></a> = 12 (BetaFlightX)</p></li>
+</ul>
+</section>
+<section id="battery-monitoring">
+<h2>Battery Monitoring<a class="headerlink" href="#battery-monitoring" title="Link to this heading">¶</a></h2>
+<p>The board does not have a built-in current sensor. The voltage sensor can handle up to 6S LiPo batteries.</p>
+<p>Typical battery setting parameters are:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="parameters.html#batt-monitor"><span class="std std-ref">BATT_MONITOR</span></a> = 4</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_PIN</span></a> = 11</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-curr-pin-ap-battmonitor-analog"><span class="std std-ref">BATT_CURR_PIN</span></a> = 13</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-volt-mult-ap-battmonitor-analog"><span class="std std-ref">BATT_VOLT_MULT</span></a> = 11.1</p></li>
+<li><p><a class="reference internal" href="parameters.html#batt-amp-pervlt-ap-battmonitor-analog"><span class="std std-ref">BATT_AMP_PERVLT</span></a> = 64 (will depend on external current sensor)</p></li>
+</ul>
+</section>
+<section id="compass">
+<h2>Compass<a class="headerlink" href="#compass" title="Link to this heading">¶</a></h2>
+<p>The MambaH743v4 does not have a builtin compass, but you can attach an external compass using I2C on the SDA and SCL pads.</p>
+</section>
+<section id="firmware">
+<h2>Firmware<a class="headerlink" href="#firmware" title="Link to this heading">¶</a></h2>
+<p>Firmware for this board can be found <a class="reference external" href="https://firmware.ardupilot.org">here</a> in  sub-folders labeled “MambaH743v4””.</p>
+</section>
+<section id="loading-firmware">
+<h2>Loading Firmware<a class="headerlink" href="#loading-firmware" title="Link to this heading">¶</a></h2>
+<p>Initial firmware load can be done with DFU by plugging in USB with the
+bootloader button pressed. Then you should load the “with_bl.hex”
+firmware, using your favourite DFU loading tool.</p>
+<p>Once the initial firmware is loaded you can update the firmware using
+any ArduPilot ground station software. Later updates should be done with the
+*.apj firmware files.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>

@@ -947,30 +947,105 @@ def test_a_computed_field_is_checked_through_its_inputs_and_says_so(tmp_path):
     assert width.note == "computed from dims (derivation computed): dims different; its own re-parse: verified"
 
 
-def test_a_count_computed_from_the_pages_statements_verifies_through_its_own_reparse(tmp_path):
+def ardupilot_record(tmp_path: Path, page_name: str, url: str, mpn: str, edit=None) -> tuple:
+    """A saved ArduPilot board page (tests_scrape/fixtures/ardupilot.org/) through the board adapter into a candidates file, offline, its
+    capture saved at NOW; `edit` changes the component dict (a constructed record)."""
+    page = fixture_bytes("ardupilot.org", page_name)
+    rt = runtime_at(tmp_path, NoNetwork(), LATER)
+    cap = rt.store.save(url, page, "text/html; charset=utf-8", 200, {}, fetched_at=NOW)
+    path = tmp_path / f"{mpn}.json"
+    write_candidates([REGISTRY["ardupilot_hw"].parse_specs(CaptureStore.as_raw_capture(cap), page, "flight_controller", mpn, None)], path)
+    if edit:
+        data = json.loads(path.read_text())
+        edit(data["components"][0])
+        path.write_text(json.dumps(data))
+    return rt, path, page
+
+
+def test_a_count_computed_from_the_pages_statements_verifies_only_as_its_reparse_computes_it(tmp_path, monkeypatch, capsys):
     """ArduPilot's SDMODELH7V2 page (saved 2026-11-07) gives '9x PWM outputs (9th pwm output is for NeoPixel LED string via the LED pad)':
     the board adapter files motor_outputs 8, computed, its `derived_from` the two statements, which are the page's words and no field of
-    the record. Read offline, the field verifies through its own re-parse, which reads those statements again, and says so; the
-    statements are never looked up as fields."""
-    page_url = "https://ardupilot.org/copter/docs/common-SDMODELH7V2.html"
-    page = fixture_bytes("ardupilot.org", "common-SDMODELH7V2_excerpt.html")
-    rt = runtime_at(tmp_path, NoNetwork(), LATER)
-    cap = rt.store.save(page_url, page, "text/html; charset=utf-8", 200, {}, fetched_at=NOW)
-    path = tmp_path / "sdmodel.json"
-    write_candidates([REGISTRY["ardupilot_hw"].parse_specs(CaptureStore.as_raw_capture(cap), page, "flight_controller", "SDMODELH7V2", None)], path)
+    the record. Read offline, the field verifies because its re-parse works the same value out from the same statements, and says so.
+    A computed field's statements are checked as the re-parse files them: (a) statements on no page of the board (constructed on the
+    same record) are `different`, both lists kept, and the CLI exits 1; (b) a count the re-parse files as stated (the SP Racing H7 RF
+    page's 8) relabelled computed is `different`; (c) a mixed list, a field and a statement, on a record whose re-parse gives no
+    motor_outputs (the Orbit H743 page) is `absent`, never verified through the field alone. An entry is a field's name only in a
+    field name's shape; a bare number or a phrase that opens with a word is a statement (constructed checks)."""
+    sd_url = "https://ardupilot.org/copter/docs/common-SDMODELH7V2.html"
     statements = ["9x PWM outputs", "(9th pwm output is for NeoPixel LED string via the LED pad)"]
+    rt, path, _page = ardupilot_record(tmp_path / "real", "common-SDMODELH7V2_excerpt.html", sd_url, "SDMODELH7V2")
     assert json.loads(path.read_text())["components"][0]["provenance"]["motor_outputs"]["derived_from"] == statements
     checks = checks_of(verify.run_checks(path, rt=rt))
     motors = checks["motor_outputs"]
     assert (motors.status, motors.derivation, motors.via, motors.inputs) == ("verified", "computed", "reparse", None)
     assert motors.note == ("computed from the page's statements '9x PWM outputs', '(9th pwm output is for NeoPixel LED string via the LED pad)' "
-                           "(derivation computed): checked by its own re-parse, which reads them again: verified")
-    assert {f: c.status for f, c in checks.items()} == dict.fromkeys(checks, "verified")
-    # an entry that is no field's name is a statement, a bare number too (constructed): never looked up as a field
-    bare = verify.FieldCheck(component="RF-FC-X", brand="ArduPilot", mpn="X", field="motor_outputs", source_id="s", url=page_url, source="ardupilot_hw",
-                             derivation="computed", read_on="2026-11-07", status="verified", derived_from=["12", "(PWM12 for LED)"])
-    verify._resolve_inputs([bare])
-    assert (bare.status, bare.inputs) == ("verified", None) and bare.note.startswith("computed from the page's statements '12', '(PWM12 for LED)'")
+                           "(derivation computed): its own re-parse gives the value computed from the same statements: verified")
+    assert {f: c.status for f, c in checks.items()} == dict.fromkeys(checks, "verified") and "reparsed" not in motors.as_dict()
+    # (a) statements on no page of this board
+    fake = ["12x PWM outputs", "(PWM12 defaults to serial LED)"]
+
+    def swap(c: dict) -> None:
+        c["provenance"]["motor_outputs"]["derived_from"] = fake
+
+    rt, path, page = ardupilot_record(tmp_path / "a", "common-SDMODELH7V2_excerpt.html", sd_url, "SDMODELH7V2", swap)
+    assert all(s.encode() not in page for s in fake)
+    motors = checks_of(verify.run_checks(path, rt=rt))["motor_outputs"]
+    assert (motors.status, motors.stored, motors.found) == ("different", {"derived_from": fake}, {"derivation": "computed", "derived_from": statements})
+    assert motors.note == ("computed from the page's statements '12x PWM outputs', '(PWM12 defaults to serial LED)' (derivation computed), but its re-parse "
+                           "gives the value computed from '9x PWM outputs', '(9th pwm output is for NeoPixel LED string via the LED pad)'")
+    for var, attr in (("RAW_DIR", "raw_dir"), ("FRONTIER_DIR", "frontier_dir"), ("CANDIDATES_DIR", "candidates_dir"), ("STATUS_DIR", "status_dir")):
+        monkeypatch.setenv(var, str(getattr(rt.settings, attr)))
+    monkeypatch.setattr(verify, "runtime", lambda settings=None: rt)
+    assert cli.main(["verify", "--catalogue", str(path), "--reports-dir", str(tmp_path / "out")]) == 1
+    assert json.loads(capsys.readouterr().out)["counts"]["different"] == 1
+    # (b) a count the re-parse files as stated, relabelled computed
+    relabelled = ["9x PWM Outputs", "(PWM9 for the LED)"]
+
+    def relabel(c: dict) -> None:
+        assert c["motor_outputs"] == 8 and c["provenance"]["motor_outputs"]["derivation"] == "parsed_html"
+        c["provenance"]["motor_outputs"].update({"derivation": "computed", "derived_from": relabelled, "note": "constructed"})
+
+    rt, path, page = ardupilot_record(tmp_path / "b", "common-spracingh7-rf_excerpt.html", "https://ardupilot.org/copter/docs/common-spracingh7-rf.html",
+                                      "SPRACINGH7-RF", relabel)
+    motors = checks_of(verify.run_checks(path, rt=rt))["motor_outputs"]
+    assert (motors.status, motors.found) == ("different", {"derivation": "parsed_html", "derived_from": []})
+    assert motors.note == ("computed from the page's statements '9x PWM Outputs', '(PWM9 for the LED)' (derivation computed), but its re-parse gives the value "
+                           "as parsed_html from no statement")
+    # (c) a field and a statement, on a record whose re-parse gives no motor_outputs
+    mixed = ["uarts", "13x PWM outputs(one for serial LED by default)"]
+
+    def add(c: dict) -> None:
+        assert "motor_outputs" not in c
+        c["motor_outputs"] = 12
+        c["provenance"]["motor_outputs"] = {**c["provenance"]["uarts"], "derivation": "computed", "derived_from": mixed, "note": "constructed"}
+
+    rt, path, page = ardupilot_record(tmp_path / "c", "common-orbith743_excerpt.html", "https://ardupilot.org/copter/docs/common-orbith743.html", "ORBITH743", add)
+    checks = checks_of(verify.run_checks(path, rt=rt))
+    motors = checks["motor_outputs"]
+    assert (checks["uarts"].status, motors.status, motors.via, motors.inputs) == ("verified", "absent", "reparse", {"uarts": "verified"})
+    assert motors.note == ("computed from uarts and the page's statements '13x PWM outputs(one for serial LED by default)' (derivation computed): its own "
+                           "re-parse gives no such value: absent; uarts verified")
+
+    # which entries are a field's name (constructed checks): a bare number and a phrase that opens with a word are statements
+    def check(derived_from: list[str], reparsed: list[str], derivation: str = "computed", **fields: verify.FieldCheck) -> verify.FieldCheck:
+        c = verify.FieldCheck(component="RF-FC-X", brand="ArduPilot", mpn="X", field="motor_outputs", source_id="s", url=sd_url, source="ardupilot_hw",
+                              derivation="computed", read_on="2026-11-07", status="verified", derived_from=derived_from,
+                              reparsed={"derivation": derivation, "derived_from": reparsed})
+        verify._resolve_inputs([c, *fields.values()])
+        return c
+
+    for entries in (["12", "(PWM12 for LED)"], ["up to 11 outputs", "(PWM11 for LED)"]):
+        c = check(entries, entries)
+        assert (c.status, c.inputs) == ("verified", None) and c.note.startswith(f"computed from the page's statements {', '.join(map(repr, entries))}"), entries
+    # a mixed list needs both: its field must verify, whatever the re-parse gives
+    uarts = verify.FieldCheck(component="RF-FC-X", brand="ArduPilot", mpn="X", field="uarts", source_id="s", url=sd_url, source="ardupilot_hw",
+                              derivation="parsed_html", read_on="2026-11-07", status="different")
+    c = check(["uarts", "(PWM11 for LED)"], ["uarts", "(PWM11 for LED)"], uarts=uarts)
+    assert (c.status, c.inputs) == ("input_not_verified", {"uarts": "different"})
+    assert c.note == "computed from uarts and the page's statements '(PWM11 for LED)' (derivation computed): uarts different; its own re-parse: verified"
+    # the re-parse's own derivation and list, in order: the same statements filed as stated, or in another order, are another derivation
+    for c in (check(statements, statements, derivation="parsed_html"), check(statements, statements[::-1])):
+        assert c.status == "different" and c.stored == {"derived_from": statements}, c.found
 
 
 def test_a_computed_field_passes_through_its_inputs_only_when_its_own_reparse_gives_nothing(tmp_path, monkeypatch):

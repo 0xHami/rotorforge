@@ -109,19 +109,18 @@ def test_a_count_given_per_version_or_split_into_other_parts_is_kept_as_the_reas
 def test_a_candidate_files_the_outputs_its_page_names_for_motors():
     """DECISIONS 6 through the ArduPilot adapter: the SP Racing H7 RF page's '9x PWM Outputs (8 Motor Output, 1 LED)' files 8 motor outputs
     with the phrase, as stated, and its SERIAL mapping's five UARTs, not the '6x UARTs (USB,2,3,4,5,8)' that counts a USB port. The
-    SpeedyBee F405 Wing page's '12x PWM outputs DShot capable (Serail LED output is PWM12)', the SDMODELH7V2 page's '9x PWM outputs (9th
-    pwm output is for NeoPixel LED string via the LED pad)' and the AET-H743-Basic page's '13s PWM / Dshot outputs (13th is setup for serial
-    LED)' file the total less the LED output, computed: the provenance carries derivation computed, both statements as `derived_from` and
-    the note that the remark's outputs were left out, which the candidate's notes say too.
-    The Matek F405-SE page's '10x PWM outputs, (LED output used as PWM10)' makes the LED pad output 10 and files 10, as stated. CubePilot's
-    prose reader carries the same provenance and note."""
+    SDMODELH7V2 page's '9x PWM outputs (9th pwm output is for NeoPixel LED string via the LED pad)' and the AET-H743-Basic page's '13s PWM /
+    Dshot outputs (13th is setup for serial LED)' file the total less the LED output, computed: the provenance carries derivation computed,
+    both statements as `derived_from` and the note that the remark's outputs were left out, which the candidate's notes say too. The
+    SpeedyBee F405 Wing page ties output 11 to that LED's default ('if PWM11 is used for motors or servos, you must re-assign PMW12'), so it
+    files none and keeps the statement. The Matek F405-SE page's '10x PWM outputs, (LED output used as PWM10)' makes the LED pad output 10
+    and files 10, as stated. CubePilot's prose reader carries the same provenance and note."""
     base = "https://ardupilot.org/copter/docs/"
     rf = ARDUPILOT.parse_specs(capture(f"{base}common-spracingh7-rf.html"), fixture_bytes("ardupilot.org", "common-spracingh7-rf_excerpt.html"), "flight_controller",
                                "SPRACINGH7-RF", None)
     assert rf.fields["motor_outputs"] == 8 and rf.unmapped["motor_outputs_from"] == "the motor outputs of '9x PWM Outputs (8 Motor Output, 1 LED)'"
     assert rf.fields["uarts"] == 5 and rf.unmapped["uarts_from"].startswith("SERIAL mapping: 5 of 6") and "motor_outputs" not in rf.field_derivation
-    for page, mpn, count, derived_from in (("common-speedybeef405wing", "SPEEDYBEEF405WING", 11, ["12x PWM outputs", "(Serail LED output is PWM12)"]),
-                                           ("common-SDMODELH7V2", "SDMODELH7V2", 8, ["9x PWM outputs", "(9th pwm output is for NeoPixel LED string via the LED pad)"]),
+    for page, mpn, count, derived_from in (("common-SDMODELH7V2", "SDMODELH7V2", 8, ["9x PWM outputs", "(9th pwm output is for NeoPixel LED string via the LED pad)"]),
                                            ("common-AET-H743-Basic", "AET-H743-BASIC", 12, ["13s PWM / Dshot outputs", "(13th is setup for serial LED)"])):
         rec = ARDUPILOT.parse_specs(capture(f"{base}{page}.html"), fixture_bytes("ardupilot.org", f"{page}_excerpt.html"), "flight_controller", mpn, None)
         how = (f"computed: the {count + 1} outputs of '{derived_from[0]}' less the 1 its remark '{derived_from[1]}' names for an LED or a servo; "
@@ -130,6 +129,11 @@ def test_a_candidate_files_the_outputs_its_page_names_for_motors():
         assert rec.field_derived_from["motor_outputs"] == derived_from and rec.field_note["motor_outputs"] == how and f"motor_outputs {how}" in rec.notes, page
         prov = rec.to_component_dict()["provenance"]["motor_outputs"]
         assert (prov["derivation"], prov["derived_from"], prov["note"]) == ("computed", derived_from, how), page
+    wing = ARDUPILOT.parse_specs(capture(f"{base}common-speedybeef405wing.html"), fixture_bytes("ardupilot.org", "common-speedybeef405wing_excerpt.html"),
+                                 "flight_controller", "SPEEDYBEEF405WING", None)
+    why = wing.unmapped["motor_outputs_unread"]
+    assert "motor_outputs" not in wing.fields and "motor_outputs" not in wing.field_derivation and f"motor_outputs not read: {why}" in wing.notes
+    assert why.startswith("'PWM 11,12 in group5 Note: PWM12 is setup for serial LED use by default, if PWM11 is used for motors or servos, you must re-assign")
     se = ARDUPILOT.parse_specs(capture(f"{base}common-matekf405-se.html"), fixture_bytes("ardupilot.org", "common-matekf405-se_excerpt.html"),
                                "flight_controller", "MATEKF405-SE", None)
     assert se.fields["motor_outputs"] == 10 and se.unmapped["motor_outputs_from"] == "10x PWM outputs" and "motor_outputs" not in se.field_derivation

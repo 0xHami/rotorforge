@@ -1,0 +1,294 @@
+<!doctype html>
+<!-- excerpt of a saved capture for tests (CAT-048); see tests_scrape/fixtures/README.md -->
+<html><head><title>PocketBeagle 2 &mdash; Copter  documentation</title></head><body>
+<div itemprop="articleBody">
+             
+  <section id="pocketbeagle-2">
+<span id="common-pocketbeagle2"></span><h1>PocketBeagle 2<a class="headerlink" href="#pocketbeagle-2" title="Link to this heading">¶</a></h1>
+<p><a class="reference external" href="https://www.beagleboard.org/boards/pocketbeagle-2">PocketBeagle 2</a> (PB2) is an upgraded version of the popular PocketBeagle, designed as an ultra-compact, low-cost, and powerful single-board computer (SBC). Targeted at developers, students, and hobbyists, PocketBeagle 2 retains the simplicity and flexibility of its predecessor while delivering enhanced performance and expanded features to support modern development needs. PocketBeagle 2 is ideal for creating IoT devices, robotics projects, and educational applications. Its small form factor and low power consumption make it a versatile platform for embedded development, whether prototyping or deploying at scale.</p>
+<p>PocketBeagle 2 is based on Texas Instruments AM6254 SoC. Its multiple A53 cores can provide higher performance than the classic PocketBeagle. The new design comes with pre-soldered headers, a 3-pin JST-SH 1.00mm UART debug port, a USB-C port, Texas Instruments MSPM0L1105 Cortex-M0+ MCU for ADC, 512MB RAM, and a LiPo Battery charger.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For now, the only supported version is Rev A0 shipped with AM6232 (dual-core A53, no GPU).</p>
+</div>
+<a class="reference external image-reference" href="../_images/pocketbeagle-2-front.jpg"><img alt="../_images/pocketbeagle-2-front.jpg" src="../_images/pocketbeagle-2-front.jpg" style="width: 800px;" /></a>
+<a class="reference external image-reference" href="../_images/pocketbeagle-2-back.jpg"><img alt="../_images/pocketbeagle-2-back.jpg" src="../_images/pocketbeagle-2-back.jpg" style="width: 800px;" /></a>
+<section id="specifications">
+<h2>Specifications<a class="headerlink" href="#specifications" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Processor</strong></p>
+<ul>
+<li><p>Texas Instruments AM6232 SoC</p></li>
+<li><p>Multicore 64-bit Arm Cortex-A53 microprocessor subsystem at up to 1.4 GHz</p></li>
+<li><p>Each A53 Core has 32KB L1 DCache with SECDED ECC and 32KB L1 ICache with Parity protection</p></li>
+<li><p>Single-core Arm® Cortex®-M4F MCU at up to 400MHz</p></li>
+<li><p>Dual-core Programmable Real-Time Unit Subsystem (PRUSS) running up to 333 MHz</p></li>
+<li><p>512MB LPDDR4 3200MHz</p></li>
+</ul>
+</li>
+<li><p><strong>OS</strong></p>
+<ul>
+<li><p>Linux (Debian)</p></li>
+</ul>
+</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For now, the only supported version is Rev A0 shipped with AM6232 (dual-core A53, no GPU).
+Rev A1 should be working but haven’t been tested yet</p>
+</div>
+</section>
+<section id="diy-cape">
+<h2>DIY Cape<a class="headerlink" href="#diy-cape" title="Link to this heading">¶</a></h2>
+<p>The board and all information about the board can be found in the github <a class="reference external" href="https://github.com/juvinski/pbboard">here.</a></p>
+<a class="reference external image-reference" href="../_images/pocketbeagle-2-cape-top.jpg"><img alt="../_images/pocketbeagle-2-cape-top.jpg" src="../_images/pocketbeagle-2-cape-top.jpg" style="width: 800px;" /></a>
+<a class="reference external image-reference" href="../_images/pocketbeagle-2-cape-components.jpg"><img alt="../_images/pocketbeagle-2-cape-components.jpg" src="../_images/pocketbeagle-2-cape-components.jpg" style="width: 800px;" /></a>
+<ul class="simple">
+<li><p><strong>Schematic</strong></p></li>
+</ul>
+<p>The schematic can be found in this <a class="reference external" href="https://github.com/juvinski/pbboard/blob/main/Schematic/PocketPilot2.pdf">link.</a></p>
+<ul class="simple">
+<li><p><strong>Cape Components</strong></p>
+<ul>
+<li><p>1 IMU <a class="reference external" href="https://www.ebay.com/itm/166809278501">GY-912</a></p></li>
+<li><p>4 Resistors 1KΩ</p></li>
+<li><p>3 Led Red, Blue and Green color</p></li>
+<li><p>1 BC548 NPN Transistor</p></li>
+<li><p>1 I2C Digital <a class="reference external" href="https://ardupilot.org/copter/docs/common-powermodule-landingpage.html#i2c-power-monitor">Power Module/Monitor</a></p></li>
+<li><p>6 Pin header 1 x 5 straight</p></li>
+<li><p>3 Pin header 1 x 4 straight</p></li>
+<li><p>1 Pin header 1 x 6 straight</p></li>
+<li><p>6 Pin header 1 x 3 straight or 90°</p></li>
+<li><p>1 Pin header 1 x 2 straight</p></li>
+<li><p>1 Pin header female 1 x 8 - optional</p></li>
+</ul>
+</li>
+<li><p><strong>Board Details</strong></p>
+<ul>
+<li><p>4 UARTs - One have the I2C to be used with a GPS + Compass</p></li>
+<li><p>2 I2Cs - One is under the Power header</p></li>
+<li><p>4 GPIO pins with GND</p></li>
+<li><p>6 Outputs</p></li>
+<li><p>Buzzer output for an Active buzzer</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="quick-start">
+<h2>Quick Start<a class="headerlink" href="#quick-start" title="Link to this heading">¶</a></h2>
+<section id="preparing-sd-card-with-linux-for-pb2">
+<h3>Preparing SD Card with linux for PB2<a class="headerlink" href="#preparing-sd-card-with-linux-for-pb2" title="Link to this heading">¶</a></h3>
+<p>Download the linux image from <a class="reference external" href="https://files.beagle.cc/file/beagleboard-public-2021/images/pocketbeagle2-debian-13-base-v6.12-arm64-2025-09-05-8gb.img.xz">https://files.beagle.cc/file/beagleboard-public-2021/images/pocketbeagle2-debian-13-base-v6.12-arm64-2025-09-05-8gb.img.xz</a> used in this example).
+You can download images from from <cite>https://www.beagleboard.org/distros</cite> or you can use the <a class="reference external" href="https://www.beagleboard.org/bb-imager">BeagleBoard Imaging Utility.</a></p>
+<p>Flash image onto SD card.</p>
+</section>
+<section id="setting-default-user-and-password">
+<h3>Setting default user and password<a class="headerlink" href="#setting-default-user-and-password" title="Link to this heading">¶</a></h3>
+<p>The default user and password for the debian is <strong>debian</strong> and default password is <strong>temppwd</strong>.
+To change the defaults, insert the SDCard in your computer and in the BOOT partition open the <strong>sysconf.txt</strong>. Then look for the user_name and user_password, uncomment the line and set the values.</p>
+<p>Using the BeagleBoard Imaging Utility you will see a button <strong>Edit</strong> where you can change the default user and password.</p>
+</section>
+<section id="booting-and-first-access">
+<h3>Booting and first access<a class="headerlink" href="#booting-and-first-access" title="Link to this heading">¶</a></h3>
+<p>Insert SD card in PocketBeagle 2 and power up using a suitable USB cable at the USB C connector.</p>
+<p>Connect via SSH (<code class="docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">&lt;your</span> <span class="pre">username&gt;&#64;192.168.7.2</span></code>) and insert your password.</p>
+</section>
+<section id="configuring-the-device-tree-overlay">
+<h3>Configuring the Device Tree Overlay<a class="headerlink" href="#configuring-the-device-tree-overlay" title="Link to this heading">¶</a></h3>
+<p>To run <strong>ardupilot</strong> in the PocketBeagle 2, you need to configure a device tree overlay.</p>
+<p><strong>Instructions</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>debian@192.168.7.2<span class="w"> </span><span class="c1">#case you changed the default user, user yours</span>
+sudo<span class="w"> </span>su<span class="w"> </span>-
+vi<span class="w"> </span>/boot/firmware/extlinux/extlinux.conf
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1">#Search for a line with &quot;label microSD (default)&quot;</span>
+<span class="c1">#replace the commented line #fdtoverlays</span>
+fdtoverlays<span class="w"> </span>/overlays/k3-am62-pocketbeagle2-ardupilot-cape.dtbo
+</pre></div>
+</div>
+<p>Reboot the board to load the device tree overlay.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>reboot
+</pre></div>
+</div>
+<p><strong>To check if the device tree is loaded, after the reboot</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>debian@192.168.7.2<span class="w"> </span><span class="c1">#replace debian with your username of the default - temppwd</span>
+
+ls<span class="w"> </span>/dev/spi*
+<span class="c1"># example output</span>
+/dev/spidev0.0<span class="w">  </span>/dev/spidev0.1
+
+/dev/spi:
+<span class="m">0</span>.0<span class="w">  </span><span class="m">0</span>.1
+
+ls<span class="w"> </span>/dev/i2c-*
+<span class="c1"># example output</span>
+/dev/i2c-0<span class="w">  </span>/dev/i2c-2<span class="w">  </span>/dev/i2c-3<span class="w">  </span>/dev/i2c-4
+</pre></div>
+</div>
+</section>
+<section id="compiling-spidev-test">
+<h3>Compiling spidev_test<a class="headerlink" href="#compiling-spidev-test" title="Link to this heading">¶</a></h3>
+<p>We are facing an issue with the IMU SPI initialisation. To fix, you need to download and compile the spidev_test program and run prior ardupilot.</p>
+<p><strong>Instructions</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cd~
+wget<span class="w"> </span>https://raw.githubusercontent.com/torvalds/linux/refs/heads/master/tools/spi/spidev_test.c
+sudo<span class="w"> </span>gcc<span class="w"> </span>spidev_test.c<span class="w"> </span>-o<span class="w"> </span>/usr/local/bin/spidev_test
+</pre></div>
+</div>
+</section>
+<section id="compiling-ardupilot">
+<h3>Compiling ArduPilot<a class="headerlink" href="#compiling-ardupilot" title="Link to this heading">¶</a></h3>
+<p>We recommend to use cross-compilation(5-10 minutes) instead direct compilation in the PB2 board(time &gt; 1 hour)</p>
+<p>To build your own firmware, see the instructions on setting up a build environment and compiling the source code:
+<a class="reference external" href="https://ardupilot.org/dev/docs/building-the-code.html">Building the Code</a></p>
+<p>You need to install gcc-aarch64-linux-gnu :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>gcc-aarch64-linux-gnu
+</pre></div>
+</div>
+<p><strong>PocketBeagle2 Instructions</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./waf<span class="w"> </span>configure<span class="w"> </span>--board<span class="o">=</span>pocket2
+
+<span class="c1">#**To compile all vehicles**</span>
+./waf<span class="w"> </span>build
+
+<span class="c1">#**To compile copter**</span>
+./waf<span class="w"> </span>copter
+
+<span class="c1">#**To compile plane**</span>
+./waf<span class="w"> </span>plane
+
+<span class="c1">#**To compile rover**</span>
+./waf<span class="w"> </span>rover
+
+<span class="c1">#**To compile sub**</span>
+./waf<span class="w"> </span>sub
+
+<span class="c1">#**To compile examples**</span>
+./waf<span class="w"> </span>examples
+</pre></div>
+</div>
+<p>Alternatively there are other possible sources like the <a class="reference external" href="https://custom.ardupilot.org/">https://custom.ardupilot.org/</a> build server</p>
+<p>To copy ardupilot files to the your PocketBeagle 2:
+From your ardupilot directory :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scp<span class="w"> </span>-qpr<span class="w"> </span>build/pocket2/bin/*<span class="w"> </span>&lt;your<span class="w"> </span>username&gt;@192.168.7.2:/home/&lt;your<span class="w"> </span>username&gt;/ardupilot/
+</pre></div>
+</div>
+</section>
+<section id="setting-up-ardupilot">
+<h3>Setting up ArduPilot<a class="headerlink" href="#setting-up-ardupilot" title="Link to this heading">¶</a></h3>
+<p>The following instructions show how to setup ArduPlane. It is the same for other vehicle types just replace <code class="docutils literal notranslate"><span class="pre">copter</span></code> by e.g. <code class="docutils literal notranslate"><span class="pre">plane</span></code> etc. It is also possible to setup multiple vehicle types on the same system.</p>
+<p>First let’s create a configuration file</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudoedit<span class="w"> </span>/etc/default/ardupilot
+<span class="c1">#inside the file add the following lines</span>
+<span class="nv">TELEM1</span><span class="o">=</span><span class="s2">&quot;--serial1 /dev/ttyS1&quot;</span>
+<span class="nv">TELEM2</span><span class="o">=</span><span class="s2">&quot;--serial0 udp:&lt;target IP address&gt;:14550&quot;</span>
+<span class="nv">GPS</span><span class="o">=</span><span class="s2">&quot;--serial3 /dev/ttyS3&quot;</span>
+<span class="nv">RANGEFINDER</span><span class="o">=</span><span class="s2">&quot;--serial5 /dev/ttyS5&quot;</span>
+<span class="c1">#Removing any empty space in the beginning of the lines</span>
+<span class="c1">#Press CTRL+X then press enter</span>
+</pre></div>
+</div>
+<p>Now, let’s create an auxiliary script to setting some linux stuffs</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudoedit<span class="w"> </span>/usr/local/bin/prep_ardu.sh
+<span class="c1">#inside the file add the following lines</span>
+
+<span class="c1">#!/usr/bin/bash</span>
+<span class="c1">#This is needed to initialisation the SPI Bus for the IMU</span>
+/usr/bin/spidev_test<span class="w"> </span>-D<span class="w"> </span>/dev/spidev0.0<span class="w"> </span>-H<span class="w"> </span>-O<span class="w"> </span>-s<span class="w"> </span><span class="m">1000000</span><span class="w"> </span>-v<span class="w"> </span>-p<span class="w"> </span><span class="s2">&quot;\x80\x00&quot;</span>
+
+<span class="c1">#Removing any empty space in the beginning of the lines</span>
+<span class="c1">#Press CTRL+X then press enter</span>
+sudo<span class="w"> </span>chmod<span class="w"> </span>+x<span class="w"> </span>/usr/local/bin/prep_ardu.sh
+</pre></div>
+</div>
+<p>Create an empty service file so that ardupilot automatically starts on boot and runs in the background:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>nano<span class="w"> </span>/lib/systemd/system/arducopter.service
+</pre></div>
+</div>
+<p>Paste following text. And replace <code class="docutils literal notranslate"><span class="pre">&lt;target</span> <span class="pre">IP</span> <span class="pre">address&gt;</span></code> with the IP address of the telemetry receiving computer:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>Unit<span class="o">]</span>
+<span class="nv">Description</span><span class="o">=</span>ArduCopter<span class="w"> </span>Service
+<span class="nv">After</span><span class="o">=</span>networking.service
+<span class="nv">StartLimitIntervalSec</span><span class="o">=</span><span class="m">0</span>
+<span class="nv">Conflicts</span><span class="o">=</span>arduplane.service<span class="w"> </span>ardurover.service<span class="w"> </span>antennatracker.service
+
+<span class="o">[</span>Service<span class="o">]</span>
+<span class="nv">EnvironmentFile</span><span class="o">=</span>/etc/default/ardupilot
+<span class="nv">ExecStartPre</span><span class="o">=</span>-/usr/local/bin/prep_ardu.sh
+<span class="nv">ExecStart</span><span class="o">=</span>/home/&lt;your<span class="w"> </span>username&gt;/ardupilot/arducopter<span class="w"> </span><span class="nv">$TELEM1</span><span class="w"> </span><span class="nv">$TELEM2</span><span class="w"> </span><span class="nv">$GPS</span><span class="w"> </span><span class="nv">$RANGEFINDER</span>
+<span class="nv">Restart</span><span class="o">=</span>on-failure
+<span class="nv">RestartSec</span><span class="o">=</span><span class="m">1</span>
+
+<span class="o">[</span>Install<span class="o">]</span>
+<span class="nv">WantedBy</span><span class="o">=</span>multi-user.target
+</pre></div>
+</div>
+<p>Enabling arducopter service</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>arducopter.service
+sudo<span class="w"> </span>reboot
+</pre></div>
+</div>
+<p>Checking arducopter</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>debian@192.168.7.2<span class="w"> </span><span class="c1">#replace debian with your username of the default - temppwd</span>
+ps<span class="w"> </span>-a<span class="p">|</span>grep<span class="w"> </span>arducopter
+<span class="m">618</span><span class="w"> </span>pts/2<span class="w">    </span><span class="m">00</span>:00:03<span class="w"> </span>arducopter
+<span class="c1">#the first number and the timer counter will be different.</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="using-dshot">
+<h2>Using DSHOT<a class="headerlink" href="#using-dshot" title="Link to this heading">¶</a></h2>
+<p>You can use DSHOT 600 protocol as RC output.
+For now, the DSHOT support doesn’t provide bidirectional - so no telemetry, and all 6 outputs will output DSHOT, you cannot mix DSHOT and PWM protocols.</p>
+</section>
+<section id="using-can">
+<h2>Using CAN<a class="headerlink" href="#using-can" title="Link to this heading">¶</a></h2>
+<section id="software">
+<h3>Software:<a class="headerlink" href="#software" title="Link to this heading">¶</a></h3>
+<p>You need to enable and up the SocketCAN network interface, in our case we added the following lines at the <cite>prep_ardu.sh</cite> script.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>/usr/bin/ip<span class="w"> </span>link<span class="w"> </span><span class="nb">set</span><span class="w"> </span>can0<span class="w"> </span><span class="nb">type</span><span class="w"> </span>can<span class="w"> </span>bitrate<span class="w"> </span><span class="m">1000000</span>
+/usr/sbin/ifconfig<span class="w"> </span>can0<span class="w"> </span>up
+</pre></div>
+</div>
+</section>
+<section id="hardware">
+<h3>Hardware:<a class="headerlink" href="#hardware" title="Link to this heading">¶</a></h3>
+<p>To use CAN, you need a CAN transceiver like <a class="reference external" href="https://www.aliexpress.us/item/3256806776892627.html">TJA1051.</a>
+There is one output in the DIY board to connect the transceiver.</p>
+</section>
+</section>
+<section id="usb-otg-connection">
+<h2>USB OTG connection<a class="headerlink" href="#usb-otg-connection" title="Link to this heading">¶</a></h2>
+<p>The board was tested with USB C and MicroUSB connector for otg connection, connecting 5 volts, + and - should be connected to the D+ and D- pins and GND pins.</p>
+</section>
+<section id="errors-and-known-issues">
+<h2>Errors and known issues<a class="headerlink" href="#errors-and-known-issues" title="Link to this heading">¶</a></h2>
+<p>The SPI BUS initialisation is the only main issue related to Ardupilot.
+We recommend to freeze (not update) the linux kernel. Beside all working and support from Mr, RobertCNelson, we noted sometimes a new kernel can add problems with the SPI bus. This can be noticed when you run ardupilot and receive messages of the IMU RESET in the GCS messages panel.</p>
+</section>
+<section id="flying-video">
+<h2>Flying video<a class="headerlink" href="#flying-video" title="Link to this heading">¶</a></h2>
+<p>First flight :)</p>
+<div class="video_wrapper" style="padding-bottom: 56.250000%; padding-top: 30px; position: relative; width: 100%">
+<iframe loading="lazy" allowfullscreen="true" src="https://www.youtube.com/embed/YgIZ8pS7oE4" style="border: 0; height: 100%; left: 0; position: absolute; top: 0; width: 100%">
+</iframe></div><p>February 2026</p>
+</section>
+<section id="useful-links">
+<h2>Useful Links<a class="headerlink" href="#useful-links" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://discuss.ardupilot.org/t/pocketbeagle-2-now-run-ardupilot/139935">Ardupilot Blog page</a></p></li>
+<li><p><a class="reference external" href="https://github.com/juvinski/pbboard">PocketBeagle 2 Ardupilot DIY Cape</a></p></li>
+<li><p><a class="reference external" href="https://ardupilot.org/dev/docs/building-for-beaglebone-black-on-linux.html#building-for-beaglebone-black-on-linux">Building ArduPilot for BeagleBone Black on Linux — Dev documentation</a></p></li>
+<li><p><a class="reference external" href="https://github.com/ArduPilot/ardupilot/blob/master/BUILD.md">Building ArduPilot</a></p></li>
+<li><p><a class="reference external" href="https://docs.beagle.cc/boards/pocketbeagle-2/01-introduction.html">PocketBeagle 2 Docs</a></p></li>
+<li><p><a class="reference external" href="https://github.com/imfatant/test">Beaglebone Ardupilot setup - detailed</a></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+</body></html>
