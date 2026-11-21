@@ -26,7 +26,7 @@ before a part may take part in a build; a record's `required_fields()` says whic
 | Category | Key fields |
 |---|---|
 | motor | kv, rm_ohm, io_a, io_at_v, max_current_a, max_power_w, cells_min/max, stator_dia/len_mm, shaft_mm, mount_patterns[], mount_screw, prop_mount, prop_min/max_in, max_altitude_m, thrust_tables[] |
-| propeller | diameter_in, pitch_in, blades, mass_g_each, mount, bore_mm, material, ct0, cp0, j/ct/cp curves, units_per_pack |
+| propeller | diameter_in, pitch_in, blades, mass_g_each, mount, bore_mm, material, ct0, cp0, j/ct/cp curves, units_per_pack (None when the page states no pack size: the part is served, the parts list counts propellers and that line is unpriced) |
 | powertrain | motor, esc, prop (optional), tube_diameter_mm, cells_min/max |
 | esc | channels, cont_current_a, burst_current_a, resistance_ohm (one channel's series resistance), cells_min/max, protocols[], firmware, bec[], mount_mm, telemetry, input_connector |
 | flight_controller | mount_mm, mcu, imus[], uarts, motor_outputs, motor_pins, firmware_support[], offboard_capable, cells_min/max, bec[], has_baro/osd/blackbox, can_ports, power_w |
@@ -89,7 +89,7 @@ catalogue_hash, seed), `requirement`, `selection`, `score_terms`. `Part` carries
   components and listings, cached), `stats`, `kind` (`sourced` or `synthetic_fixture`).
 - `validate.py`: motors (KV and mass ranges, cells order, power against V·I, Rm units, monotonic tables,
   thrust per mass 3 to 80, the momentum-theory ceiling that flags an electrical FM above 0.80 as an optimistic
-  published figure, RPM ≤ KV·V, table prop against the stated range); propellers (pitch ratio 0.15 to 1.2,
+  published figure, RPM ≤ KV·V, table prop against the stated range); propellers (pitch ratio 0.15 to 2.0, a misread unit rather than a real propeller: APC's 6x10E is 1.67,
   ct0 0.04 to 0.40, cp0 0.01 to 0.30, implied FM 0.25 to 0.85, mass); batteries (cells, energy density per
   chemistry, marketing C ratings, burst ≥ continuous); frames (arms, overlap floor, mass band); cross-source
   disagreement above 8 % sets `source_conflict`.

@@ -1038,6 +1038,15 @@ def _check_body(rt: Runtime, g: _Group, todo: list[FieldCheck], cap: Capture, in
     parsed = cache.get(key)
     if parsed is None and body in cache and cache[body].record_of(cid) is not None:
         parsed = cache[body]
+    feed = getattr(g.adapter, "feed_page_records", None)
+    if parsed is None and feed is not None and g.adapter.is_feed_url(g.url):  # a structured feed page: every product's record (APC's store)
+        try:
+            recs = feed(CaptureStore.as_raw_capture(cap), Path(cap.path).read_bytes())
+        except OSError as e:
+            parsed = Reparsed({}, f"the saved capture is not readable: {describe(e)}")
+        else:
+            parsed = Reparsed({r.component_id(): r.to_component_dict() for r in recs}, None if recs else "the feed page gives no product", one_part=False)
+        cache[key] = cache[body] = parsed  # one re-parse of the page serves every product on it
     if parsed is None:
         try:
             content = Path(cap.path).read_bytes()

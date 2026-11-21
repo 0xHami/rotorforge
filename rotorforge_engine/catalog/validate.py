@@ -87,9 +87,11 @@ def validate_motor(m: Motor, rep: ValidationReport) -> None:
 
 
 def validate_propeller(p: Propeller, rep: ValidationReport) -> None:
+    # a misread unit, not a real propeller: makers publish pitch up to twice the diameter (APC's 8x10E 1.25, 5x7.5E 1.5, 6x10E 1.67,
+    # each with its PER3 performance file); a pitch in mm read as inches gives 25 times the figure
     r = p.pitch_in / p.diameter_in if p.diameter_in else 0
-    if not (0.15 <= r <= 1.2):
-        rep.add(p.id, "error", "pitch_ratio", f"pitch/diameter {r:.2f} is outside 0.15-1.2")
+    if not (0.15 <= r <= 2.0):
+        rep.add(p.id, "error", "pitch_ratio", f"pitch/diameter {r:.2f} is outside 0.15-2.0")
     if p.ct0 is not None and not (0.04 <= p.ct0 <= 0.40):
         rep.add(p.id, "error", "ct0_range", f"ct0 {p.ct0} outside 0.04-0.40")
     if p.cp0 is not None and not (0.01 <= p.cp0 <= 0.30):

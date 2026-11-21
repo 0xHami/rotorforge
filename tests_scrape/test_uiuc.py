@@ -94,7 +94,7 @@ def test_uiuc_discovers_the_data_files_and_files_cited_candidates_that_do_not_pr
         assert not {"blades", "mass_g_each", "units_per_pack", "mount", "bore_mm", "material"} & set(c)  # UIUC publishes none of these
         comp = parse_component({k: v for k, v in c.items() if k != "capture"})
         pub = {x.id: x.publisher_class for x in sources}
-        assert comp.unsourced_fields(pub) == ["blades", "units_per_pack"] and not comp.is_sourced(pub)  # the schema's defaults have no provenance: never promotes alone
+        assert comp.unsourced_fields(pub) == ["blades"] and not comp.is_sourced(pub)  # the blade default has no provenance; no pack count is assumed
     assert s["id"] == j["id"] and s["id"].startswith("RF-PRP-")  # one component id across a propeller's files
     assert set(s["provenance"]) == {"diameter_in", "pitch_in", "ct0", "cp0"} and abs(s["ct0"] - 0.1030) < 1e-9 and abs(s["cp0"] - 0.0439) < 1e-9
     assert "median of 16 wind-tunnel points from 3030 to 7015 RPM (run 2777rd), spread ct 0.19 cp 0.15" in s["notes"] and '"volume": "1", "file": "static"' in s["notes"]

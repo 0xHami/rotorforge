@@ -252,7 +252,9 @@ def plan_avionics(cat: Catalogue, req: RequirementSet, policy: Policy, rotors: i
         return ([max(gained, key=lambda a: getattr(a, "gain_dbi", 0.0))] if gained else []) + rest[:1]
 
     def goggles_for(vtx: VTX) -> list[ComponentBase]:
-        return [g for g in goggles if _shows(g, vtx.system)] or goggles
+        """The goggles that show the transmitter's video system; none when the catalogue holds none that do: the ground station is not
+        modelled beyond what pairs with the aircraft (DECISIONS.md section 2), so the build then carries no goggles, never wrong ones."""
+        return [g for g in goggles if _shows(g, vtx.system)]
 
     def video_link(vtx: VTX, ant: ComponentBase | None, gog: ComponentBase) -> LinkCheck | None:
         return check_link(VIDEO, vtx, gog, vtx.band_mhz, far_m, fade, tx_antenna=ant) if far_m is not None else None
@@ -285,7 +287,12 @@ def plan_avionics(cat: Catalogue, req: RequirementSet, policy: Policy, rotors: i
             ant = None
             if vtx.system == "analog":
                 ant = want(ant_role, _link_pool([(a, [video_link(vtx, a, g) for g in goggles_for(vtx)]) for a in antennas_for(vtx) if a is not None]), optional=optional)
-            want(gog_role, _link_pool([(g, [video_link(vtx, ant, g)]) for g in goggles_for(vtx)]), "ground_kit", optional=optional)
+            shown = goggles_for(vtx)
+            if shown:
+                want(gog_role, _link_pool([(g, [video_link(vtx, ant, g)]) for g in shown]), "ground_kit", optional=optional)
+            else:
+                plan.notes.append(f"{gog_role}: no goggles in the catalogue show {vtx.system} video; the pilot's goggles must (the ground station "
+                                  "is not modelled)")
 
     def radios_for(rx: ComponentBase) -> list[ComponentBase]:
         """The handsets that fit a receiver (`_radio_fits`). When none fits, an open receiver falls back to the open handsets,
@@ -391,8 +398,11 @@ def plan_avionics(cat: Catalogue, req: RequirementSet, policy: Policy, rotors: i
             want("camera", cam_c)
             outs = {o.lower() for o in kit.ground_video_out}
             monitors = [g for g in goggles if any(_shows(g, o) for o in outs)] if outs else []
-            if cs == ControlSystem.FIBRE_HUMAN:  # the AI ground station watches the video itself (DECISIONS.md section 2)
-                want("monitor", monitors or goggles, "ground_kit")
+            if cs == ControlSystem.FIBRE_HUMAN and monitors:  # the AI ground station watches the video itself (DECISIONS.md section 2)
+                want("monitor", monitors, "ground_kit")
+            elif cs == ControlSystem.FIBRE_HUMAN:
+                plan.notes.append(f"monitor: no goggles or monitor in the catalogue show the ground unit's {', '.join(kit.ground_video_out) or 'video'}; "
+                                  "the pilot's must (the ground station is not modelled)")
         elif cs == ControlSystem.FIBRE_HUMAN:
             want("monitor", goggles, "ground_kit")
         rx = take_receiver(RF_BACKUP, long_range=True)  # long-range band for the RF failsafe, inside the best link tier

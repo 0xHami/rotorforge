@@ -22,7 +22,10 @@ The rules the system is built to. Decided with the owner; change a decision here
   different ground kit), `autonomous_onboard` (GPS-denied). The AI ground station is the owner's
   custom equipment (a robot holds the handset) and is not modelled: an AI-ground build carries the
   fibre aircraft and the handset, picks no ground computer, input bridge or monitor, and is never
-  refused for one. GPS is an optional component, never a
+  refused for one. The ground station is not modelled beyond what pairs with the aircraft: goggles or
+  a monitor are picked when the catalogue holds one that shows the aircraft's video; when none does,
+  the build carries the aircraft, names the video system the pilot's display must show (UNVERIFIED),
+  and is never refused for it. GPS is an optional component, never a
   requirement. Return-to-home is optional.
 - Fibre carries data only; the aircraft flies on its own battery. The spool is aircraft mass that pays
   out in flight (mass and CG move). RF backup link for fibre break. A fibre kit is spool + airborne
@@ -148,6 +151,11 @@ The rules the system is built to. Decided with the owner; change a decision here
   an ESC named 'N-in-1' (any spelling) has N channels and a 'Single ESC' one; a frame its maker calls a
   quad or quadcopter has 4 arms, a hexa or hexacopter 6; an X8, octo or coaxial frame is neither. A
   printed count wins; a printed count the name contradicts files none. The field quotes the words.
+- APC's own classification gives its propellers' blades: a propeller in its '3 Bladed' or '4 Bladed'
+  category, named '-3' or '-4', has that many; one in neither, with no blade mark, has two (APC files
+  every multi-blade propeller there). A category and a name that disagree give none.
+- A propeller's pack size is no flight figure: a page that states none leaves it unstated, the part is
+  served, the parts list counts propellers and that line stays unpriced (a listing's price is per pack).
 - A maker's page of another maker's part is a reseller copy (a CNHL page of a Hobbywing ESC), and a
   firmware project is no board's maker: either part is held at promote with the reason.
 - Extraction is automated from any format (HTML, PDF, image, `.dat`, calculator UI). Every field

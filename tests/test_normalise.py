@@ -1098,8 +1098,8 @@ def test_a_propeller_bound_per_pack_a_line_in_mm_and_a_shaft_key_read_as_stated(
 
 def test_a_propeller_is_sourced_with_its_size_blades_and_pack_count_sourced():
     """CAT-027: a propeller requires its diameter, pitch and blades (REQUIRED_FIELDS, unchanged), and every spec field it carries needs a
-    source, model defaults included: a pack count nobody stated (the schema's one per pack) or a blade count nobody stated (two) leaves it
-    unsourced, because the BOM divides the rotors by the pack count. Its mass is not required, and a sourced mass counts in `mass_g_each`
+    source, model defaults included: a blade count nobody stated (two) leaves it unsourced. A pack count nobody stated is no figure at all
+    (DECISIONS.md section 6): it stays None, the part stays sourced, and the parts list counts propellers. Its mass is not required, and a sourced mass counts in `mass_g_each`
     or in `mass_g` alike (the mass table reads either). An ESC's one channel likewise needs a source."""
     assert REQUIRED_FIELDS[Category.PROPELLER] == ["diameter_in", "pitch_in", "blades"]
     d = {"id": "RF-PRP-TEST0001", "category": "propeller", "brand": "HQProp", "mpn": "T3.6X3X3", "name": HQ_TITLE, "diameter_in": 3.6, "pitch_in": 3.0, "blades": 3,
@@ -1107,7 +1107,7 @@ def test_a_propeller_is_sourced_with_its_size_blades_and_pack_count_sourced():
     p = parse_component(d)
     assert p.unsourced_fields(PUB) == [] and p.is_sourced(PUB) and parse_component(p.model_dump(mode="json")).is_sourced(PUB)
     no_pack = parse_component({k: v for k, v in d.items() if k != "units_per_pack"} | {"provenance": _prov("diameter_in", "pitch_in", "blades", "mass_g_each")})
-    assert no_pack.units_per_pack == 1 and no_pack.unsourced_fields(PUB) == ["units_per_pack"] and not no_pack.is_sourced(PUB)
+    assert no_pack.units_per_pack is None and no_pack.unsourced_fields(PUB) == [] and no_pack.is_sourced(PUB)
     no_blades = parse_component({k: v for k, v in d.items() if k != "blades"} | {"provenance": _prov("diameter_in", "pitch_in", "mass_g_each", "units_per_pack")})
     assert no_blades.blades == 2 and no_blades.unsourced_fields(PUB) == ["blades"] and not no_blades.is_sourced(PUB)
     in_mass_g = parse_component({k: v for k, v in d.items() if k != "mass_g_each"} | {"mass_g": 2.4, "provenance": _prov("diameter_in", "pitch_in", "blades", "mass_g", "units_per_pack")})
@@ -1192,7 +1192,7 @@ def test_ingest_capture_variants_gives_one_motor_candidate_per_kv():
 def test_promote_takes_a_propeller_that_states_its_size_blades_and_pack_count(tmp_path, capsys):
     """CAT-027 through the promote command: a propeller with its size and pack count from the title and its weight from the page becomes a
     sourced component with four propellers per pack, saved and loaded back with each provenance note; one whose page states no weight
-    promotes too (the mass is not required); one whose title states no pack count is held for the unsourced pack count."""
+    promotes too (the mass is not required); one whose title states no pack count promotes with no pack size (DECISIONS.md section 6)."""
     cap = _html_capture("https://hqprop.com/hqprop-t36x3x3-grey-2cw2ccw-poly-carbonate-15mm-p0567.html")
     weighed = b"<html><body><p>Weight: 2.4g</p></body></html>"
     rec = ingest_capture(cap, weighed, "propeller", "HQProp", "T36X3X3", "HQProp", PublisherClass.MANUFACTURER, Licence.UNKNOWN, HQ_TITLE)
@@ -1204,10 +1204,11 @@ def test_promote_takes_a_propeller_that_states_its_size_blades_and_pack_count(tm
     write_candidates([rec, light, uncounted], tmp_path / "cand" / "props.json")
     assert ingest_main(["promote", "--candidates", str(tmp_path / "cand"), "--out", str(tmp_path / "sourced")]) == 0
     out = capsys.readouterr().out
-    assert f"held {uncounted.component_id()}: unsourced field 'units_per_pack'" in out and "promoted 2, held 1" in out
+    assert "promoted 3, held 0" in out
     cat = Catalogue.load_dir(tmp_path / "sourced")
     prop = cat.get(rec.component_id())
     assert cat.is_sourced(prop) and prop.diameter_in == 3.6 and prop.blades == 3 and prop.mass_g_each == 2.4 and prop.units_per_pack == 4
     assert prop.provenance["units_per_pack"].derivation is COMPUTED and prop.provenance["units_per_pack"].note == rec.field_note["units_per_pack"]
-    assert prop.provenance["diameter_in"].derivation is STATED and set(cat.components) == {rec.component_id(), light.component_id()}
+    assert prop.provenance["diameter_in"].derivation is STATED and set(cat.components) == {rec.component_id(), light.component_id(), uncounted.component_id()}
+    assert cat.get(uncounted.component_id()).units_per_pack is None  # no pack size stated, none assumed
     assert cat.get(light.component_id()).mass_g_each is None and cat.get(light.component_id()).units_per_pack == 4

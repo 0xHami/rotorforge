@@ -268,7 +268,7 @@ A build stored without these figures is read with the ones its stored selection 
 ## Search and engine
 
 - `enumerate_candidates`: layouts × a beam of motor and prop combinations per diameter (ranked by published
-  thrust per unit mass, then the objective) × cells × one pack per capacity class × ESC, FC and frame options,
+  thrust per unit mass, else the rotor model's static thrust at the motor's top cell count per unit mass, then the objective) × cells × one pack per capacity class × ESC, FC and frame options,
   with per-run caches, a quick thrust gate on the full-throttle point (`screen_thrust_n`), an ideal-energy gate (a pack
   that cannot cover the endurance even at FM 1 is skipped with a stated reason), charger and regulator picks and a 2P
   retry when only energy fails. A motor takes every catalogue propeller inside its range or up to a maximum it states

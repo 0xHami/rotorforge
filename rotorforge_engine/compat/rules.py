@@ -306,8 +306,11 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
                 ok = bat.cells <= vtx.cells_max
                 out.append(_p("Video transmitter to battery", f"VTX rated to {vtx.cells_max}S", f"battery {bat.cells}S",
                               ProofState.OK if ok else ProofState.WARN, "Can run from the pack" if ok else "Needs a regulated rail"))
-            # 18 goggles to video system (ENG-072)
+            # 18 goggles to video system (ENG-072); with none in the catalogue that show it, the pilot's own goggles must (DECISIONS.md section 2)
             gog = gk.get(gog_role)
+            if gog is None and vtx_role == "vtx":
+                out.append(_p("Goggles to video system", f"{vtx.system} video from {vtx.name}", "the pilot's goggles (none in the catalogue show it)",
+                              ProofState.UNVERIFIED, "Cannot verify", f"the pilot's goggles must show {vtx.system} video; the video link's reach is not checked"))
             if gog is not None:
                 shown = _systems_shown(gog)
                 if not shown:

@@ -485,7 +485,9 @@ class Engine:
                 part("esc", s.esc, s.esc_units, why=f"{s.esc.cont_current_a:.0f} A continuous, {s.esc.channels} channel")
                 part("flight_controller", s.fc, 1, why=", ".join(s.fc.firmware_support) or None)
         if not (s.powertrain and s.powertrain.prop is not None):
-            part("propeller", s.prop, s.rotors / max(s.prop.units_per_pack, 1), why=f"{s.prop.diameter_in:g} x {s.prop.pitch_in:g} x {s.prop.blades}")
+            packs = s.rotors / s.prop.units_per_pack if s.prop.units_per_pack else s.rotors
+            part("propeller", s.prop, packs, why=f"{s.prop.diameter_in:g} x {s.prop.pitch_in:g} x {s.prop.blades}"
+                 + ("" if s.prop.units_per_pack else f"; {s.rotors} propellers: the page states no pack size"))
         part("battery", s.battery, s.packs_parallel, why=f"{s.battery.cells}S {s.battery.capacity_mah:.0f} mAh {s.battery.chemistry}" + (" x2 in parallel" if s.packs_parallel > 1 else ""))
         for role, comp in s.avionics.items():
             part(role, comp, 1)

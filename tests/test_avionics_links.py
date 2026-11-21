@@ -166,17 +166,28 @@ def test_a_stack_candidate_record_gives_its_parts_provenance_field_by_field():
 
 
 def test_a_board_never_holds_the_search_open_for_a_part_no_board_carries():
-    # the early catalogue refusal stays when a board carries its own parts but none completes the plan: goggles are no part a board carries, so the
+    # the early catalogue refusal stays when a board carries its own parts but none completes the plan: a camera is no part a board carries, so the
     # refusal and the search's skips are those of the catalogue without the board (the search stops at the first plan, through no motor or pack)
-    goggles = tuple(g.id for g in synthetic_catalogue().of(Category.GOGGLES))
+    cameras = tuple(c.id for c in synthetic_catalogue().of(Category.CAMERA))
     req = RequirementSet(control_system="radio_fpv", wind="calm")
-    with_board = catalogue_with(board(OWN_RX_ELRS, OWN_VTX_DIGITAL), drop=goggles)
-    without = catalogue_with(drop=goggles)
+    with_board = catalogue_with(board(OWN_RX_ELRS, OWN_VTX_DIGITAL), drop=cameras)
+    without = catalogue_with(drop=cameras)
     assert enumerate_candidates(with_board, Policy(), req) == enumerate_candidates(without, Policy(), req)
     cands, skipped = enumerate_candidates(with_board, Policy(), req)
-    assert cands == [] and skipped[-1] == "radio_fpv: catalogue has no goggles"
+    assert cands == [] and skipped[-1] == "radio_fpv: catalogue has no camera"
     r = Engine(with_board, Policy()).build(req)
-    assert isinstance(r, Refusal) and r.constraint == "catalogue" and r.what_to_relax[0] == "add goggles to the catalogue"
+    assert isinstance(r, Refusal) and r.constraint == "catalogue" and r.what_to_relax[0] == "add camera to the catalogue"
+
+
+def test_a_catalogue_without_goggles_builds_and_names_the_video_the_pilots_goggles_must_show():
+    # DECISIONS.md section 2: the ground station is not modelled beyond what pairs with the aircraft; with no goggles that show the
+    # transmitter's video the build carries the aircraft, its goggles proof is UNVERIFIED and names the video system, and nothing is refused
+    goggles = tuple(g.id for g in synthetic_catalogue().of(Category.GOGGLES))
+    b = Engine(catalogue_with(drop=goggles), Policy()).build(RequirementSet(**TRAINER))
+    assert isinstance(b, Build), getattr(b, "reason", None)
+    assert not any(p.role == "goggles" for p in b.parts) and any(p.role == "vtx" for p in b.parts) and any(p.role == "camera" for p in b.parts)
+    proof = next(p for p in b.proofs if p.interface == "Goggles to video system")
+    assert proof.state == ProofState.UNVERIFIED and "goggles must show" in (proof.margin or "")
     # a board whose own receiver completes the plan keeps the search open: without a separate receiver the build stands on that board
     only_board = catalogue_with(board(OWN_RX_ELRS, OWN_VTX_DIGITAL), drop=OPEN_RX)
     b = Engine(only_board, Policy()).build(RequirementSet(**TRAINER))

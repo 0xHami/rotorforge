@@ -1664,10 +1664,9 @@
    "pitch_in": 14
   },
   "parsed": 248,
-  "sourced": 0,
+  "sourced": 29,
   "unsourced_fields": {
-   "blades": 219,
-   "units_per_pack": 248
+   "blades": 219
   }
  },
  "records": [

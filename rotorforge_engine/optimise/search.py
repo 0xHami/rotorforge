@@ -278,9 +278,9 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
     if sel.powertrain:
         items_air.append((sel.powertrain.id, sel.rotors))
         if sel.powertrain.prop is None:
-            items_air.append((sel.prop.id, sel.rotors / max(sel.prop.units_per_pack, 1)))
+            items_air.append((sel.prop.id, sel.rotors / max(sel.prop.units_per_pack or 0, 1)))
     else:
-        items_air.append((sel.prop.id, sel.rotors / max(sel.prop.units_per_pack, 1)))
+        items_air.append((sel.prop.id, sel.rotors / max(sel.prop.units_per_pack or 0, 1)))
         items_air.append((sel.motor.id, sel.rotors))  # type: ignore[union-attr]
         if sel.stack:
             items_air.append((sel.stack.id, 1))
@@ -292,7 +292,9 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
         items_air.append((sel.frame.id, 1))
     for _role, c in sel.avionics.items():
         items_air.append((c.id, 1))
-    cost_air, unknown = _cost_of(cat, items_air)
+    unpacked = [sel.prop.id] if sel.prop.units_per_pack is None and not (sel.powertrain and sel.powertrain.prop is not None) else []
+    cost_air, unknown = _cost_of(cat, [(cid, q) for cid, q in items_air if cid not in unpacked])
+    unknown += unpacked  # a listing's price is per pack: with no stated pack size the propellers' line stays unpriced
     cost_ground, unk_g = _cost_of(cat, [(c.id, 1) for c in sel.ground_kit.values()])
     cost_fleet, unk_f = _cost_of(cat, [(c.id, 1) for c in sel.fleet.values()])
     unknown += unk_g + unk_f
@@ -514,6 +516,22 @@ def _published_thrust_g(motor: Motor, prop: Propeller) -> float:
     return best
 
 
+def _modelled_thrust_g(cat: Catalogue, policy: Policy, req: RequirementSet, motor: Motor, prop: Propeller) -> float:
+    """The rotor model's largest static thrust of this motor on this propeller, at the motor's top cell count (3.7 V a cell, the
+    lipo nominal the search's voltages use), in grams; 0 when the model cannot run. A ranking proxy for the beam alone (a pair with
+    no published thrust at this diameter), never a figure of a build: the build's own rotor unit decides."""
+    cells = motor.cells_max or motor.cells_min
+    if not cells:
+        return 0.0
+    try:
+        rho = air_density(req.altitude_m, req.temperature_c)
+        ru, _unc, _notes = build_rotor_unit(cat, motor, prop, cells * 3.7, policy, rho)
+        thrust_n, _ = ru.max_thrust_n(rho, cells * 3.7)
+    except (ValueError, ZeroDivisionError, ArithmeticError, TypeError):
+        return 0.0
+    return thrust_n / 9.80665 * 1000.0 if thrust_n and math.isfinite(thrust_n) else 0.0
+
+
 def _beam(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int,
           propulsion: list[tuple[Motor, Propeller, Powertrain | None]]) -> list[tuple[Motor, Propeller, Powertrain | None]]:
     """Keep the policy's beam of motor + propeller combinations per propeller diameter (ENG-103).
@@ -532,7 +550,9 @@ def _beam(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int,
         def proxy(c):
             m, p, pt = c
             unit_mass = (pt.mass_g if pt else (m.mass_g or 0.0)) + (p.mass_g_each or p.mass_g or 0.0)
-            tpm = _published_thrust_g(m, p) / max(unit_mass, 1e-9)
+            # published thrust at this diameter, else the rotor model's: a class whose motors publish nothing there is ranked by
+            # physics, never by a reliability tie that drops the motors able to fly it
+            tpm = (_published_thrust_g(m, p) or _modelled_thrust_g(cat, policy, req, m, p)) / max(unit_mass, 1e-9)
             comp = pt or m
             if req.objective == Objective.CHEAP:
                 tie = -(cat.unit_price(comp.id) or 1e9)

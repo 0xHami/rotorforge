@@ -2108,7 +2108,8 @@ def _quantity(role: str, bucket: str, ctx: _Ctx, comp: ComponentBase | None) -> 
     if role in ("motor", "powertrain"):
         return f"One per rotor: {sel.rotors}"
     if role == "propeller":
-        return f"Rotors over the propeller's units_per_pack: {sel.rotors} / {getattr(comp, 'units_per_pack', 1)}"
+        per = getattr(comp, "units_per_pack", None)
+        return f"Rotors over the propeller's units_per_pack: {sel.rotors} / {per}" if per else f"Rotors: {sel.rotors} propellers, the page states no pack size"
     if role == "esc":
         return f"ceil(rotors / channels): ceil({sel.rotors} / {getattr(comp, 'channels', 1)})"
     if role == "battery":

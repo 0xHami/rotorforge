@@ -827,6 +827,11 @@ def reparse(source: str, settings: ScrapeSettings | None = None, rt: Runtime | N
             out["held"].append({"url": rec.url, "why": PICTURES_HELD.format(n=len(pictures))})
             continue
         records += _parse_capture(a, rec, naming, cap, content, seen.served_rule, pictures, out).kept  # [] when the hook named no picture, as in refresh_specs
+    feed = getattr(a, "feed_records", None)  # records an adapter reads from its saved structured feed (APC's store feed)
+    if feed is not None:
+        got = feed(rt.fetcher.store)
+        records += got
+        out["feed_records"] = len(got)
     if records:
         path = _candidates_path(rt, source, "_reparse")
         _write_candidates(records, path)

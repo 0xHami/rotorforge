@@ -116,7 +116,7 @@ def test_candidate_notes_reach_the_record_and_survive_a_merge_once():
     ds, dj, dm = static.to_component_dict(), sweep.to_component_dict(), maker.to_component_dict()
     assert ds["notes"] == 'cite as: Bench DB (2026-10-10); static CT0 and CP0: median of 3 points; unmapped fields: {"run": "1rd"}' and "notes" not in dm
     pub = {s.id: s.publisher_class for s in (src_s, src_j, src_m)}
-    assert parse_component(ds).unsourced_fields(pub) == ["blades", "units_per_pack"] and not parse_component(ds).is_sourced(pub)  # the schema's defaults have no provenance
+    assert parse_component(ds).unsourced_fields(pub) == ["blades"] and not parse_component(ds).is_sourced(pub)  # the blade default has no provenance; no pack size is assumed
     alone, _ = merge_candidates([ds, dj], pub)
     assert len(alone) == 1 and not parse_component(alone[0]).is_sourced(pub)  # the database's own files together still state no blade count
     merged, conflicts = merge_candidates([ds, dj, dm], pub)

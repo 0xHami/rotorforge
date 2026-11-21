@@ -237,7 +237,7 @@ class Propeller(ComponentBase):
     j_curve: list[float] | None = None
     ct_curve: list[float] | None = None
     cp_curve: list[float] | None = None
-    units_per_pack: int = 1
+    units_per_pack: int | None = None  # propellers per pack as the page states it; None when it states none (the parts list counts propellers)
 
 
 class Battery(ComponentBase):

@@ -53,7 +53,7 @@ def test_a_per3_file_saved_as_text_goes_to_the_dat_parser_by_its_urls_suffix(tmp
     assert NO_BLADES in rec.notes
     # no blade or pack count is assumed: the schema's two blades and one per pack carry no source, so promote holds the record (CAT-027)
     comp, reasons, _warnings = gate(rec.to_component_dict(), {rec.source.id: PublisherClass.MANUFACTURER})
-    assert comp is not None and reasons == ["unsourced field 'blades'", "unsourced field 'units_per_pack'"]
+    assert comp is not None and reasons == ["unsourced field 'blades'"]  # the file states no blades; no pack count is assumed
 
 
 def test_a_per3_header_that_names_another_file_holds_the_record(tmp_path):

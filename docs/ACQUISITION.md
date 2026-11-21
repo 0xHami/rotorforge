@@ -266,7 +266,7 @@ pictures held and never transcribed.
 | `unknown_source` | the provenance names no known source |
 | `not_a_field` | the provenance names a field the component's category does not carry (an ESC current read on an AIO flight controller's page); nothing of it is served, so nothing differs; the value read is kept |
 
-Thrust tables are compared per source as multisets of tables. A calculator readout and a computed field are checked
+A record read from a structured feed (APC's store feed) is re-read from its saved feed page through the adapter's feed reader, every product of the page at once. Thrust tables are compared per source as multisets of tables. A calculator readout and a computed field are checked
 through their inputs (`no_inputs`, `input_not_verified`). A redirected record's capture is found by the URL that served it, and re-parsed with the frontier entry of the URL
 asked. Online (`--online`, a KRC machine) reads each source URL once
 on its own route through the register, robots and pacing (a Shopify store's `products.json` first, the browser for a
