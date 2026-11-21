@@ -10,7 +10,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 
-import { api, errorMessage } from "../lib/api";
+import { ApiError, api, errorMessage } from "../lib/api";
 import { sentence } from "../lib/labels";
 import type { Scene, SceneObject } from "../lib/types";
 import { lengthMm } from "../lib/units";
@@ -19,6 +19,7 @@ const props = defineProps<{ run_id: string }>();
 
 const scene = ref<Scene | null>(null);
 const error = ref<string | null>(null);
+const refused = ref(false);
 const webgl = ref(true);
 const stage = ref<HTMLDivElement | null>(null);
 const canvasHost = ref<HTMLDivElement | null>(null);
@@ -63,6 +64,10 @@ onMounted(async () => {
   try {
     scene.value = await api.get<Scene>(`/api/builds/${encodeURIComponent(props.run_id)}/visual.json`);
   } catch (e) {
+    if (e instanceof ApiError && e.status === 409) {
+      refused.value = true; // a refusal has no aircraft to draw: said plainly, never as an error
+      return;
+    }
     error.value = errorMessage(e);
     return;
   }
@@ -273,7 +278,8 @@ function leaderEnd(l: LabelBox): { x: number; y: number } {
 
 <template>
   <div data-testid="visual3d" :data-models-total="modelsTotal" :data-models-loaded="modelsLoaded" :data-models-failed="modelsFailed">
-    <p v-if="error" class="rf-alert-danger" role="alert">{{ error }}</p>
+    <p v-if="refused" class="text-sm text-muted" data-testid="visual-refused">This run is a refusal, so it has no 3D visual.</p>
+    <p v-else-if="error" class="rf-alert-danger" role="alert">{{ error }}</p>
     <p v-else-if="!scene" class="text-sm text-muted">Loading</p>
     <template v-if="scene">
       <p class="mb-3 text-sm text-text" data-testid="visual-dimensions">

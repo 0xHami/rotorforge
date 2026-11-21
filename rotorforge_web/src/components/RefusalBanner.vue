@@ -8,32 +8,58 @@ import { mass, usd, distance, pct, num, ratio } from "../lib/units";
 
 defineProps<{ refusal: Refusal; canRerun?: boolean }>();
 const emit = defineEmits<{ rerun: [profile: string] }>();
+
+// the words the banner names a constraint and a request field by, never their identifiers (docs/SERVICE.md: professional wording)
+const CONSTRAINTS: Record<string, string> = {
+  catalogue: "no complete combination in the catalogue", payload: "payload", range: "range", payload_and_range: "payload and range",
+  endurance: "endurance", thrust_to_weight: "thrust-to-weight", link_range: "link range", budget: "budget", sub_250g: "the 250 g limit",
+  max_dimension: "the size limit", cruise_authority: "cruise authority", climb: "climb", motor_thermal: "motor temperature",
+  pack_power: "pack power", pack_fraction: "the pack's share of the mass", confidence: "confidence", motor_out: "motor-out tolerance",
+  throttle_headroom: "throttle headroom at hover",
+};
+const FIELDS: Record<string, string> = {
+  prop_size_in: "Propeller size", payload_kg: "Payload", range_km: "Range", endurance_min: "Endurance", fibre_length_km: "Fibre length",
+  budget_usd: "Budget", layout: "Layout", control_system: "Control system", wind: "Wind", margin_profile: "Margin profile",
+  cruise_speed_kmh: "Cruise speed", altitude_m: "Altitude", temperature_c: "Temperature", max_dimension_mm: "Largest dimension",
+  sub_250g: "Under 250 g", rotors: "Rotors",
+};
+
+function constraintLabel(c: string): string {
+  if (c.startsWith("compatibility: ")) return `compatibility, ${c.slice("compatibility: ".length)}`;
+  return CONSTRAINTS[c] ?? c.replace(/_/g, " ");
+}
+
+// one line of a refusal as a sentence: a leading request field named by its label, the first letter in capitals
+function sentence(s: string): string {
+  const named = s.replace(/^([a-z][a-z0-9_]*)(?=[\s:(]|$)/, (m) => FIELDS[m] ?? m);
+  return named.charAt(0).toUpperCase() + named.slice(1);
+}
 </script>
 
 <template>
   <div role="alert" data-testid="refusal-banner" class="rf-alert-danger p-4 sm:p-5">
     <h3 class="flex flex-wrap items-center gap-2 text-base font-semibold">
       <CircleX class="h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
-      <span>Refused on <span class="font-mono" data-testid="refusal-constraint">{{ refusal.constraint }}</span></span>
+      <span>Refused: <span data-testid="refusal-constraint">{{ constraintLabel(refusal.constraint) }}</span></span>
     </h3>
     <dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-[max-content_1fr]">
       <dt class="font-medium text-muted">Asked</dt>
-      <dd data-testid="refusal-asked">{{ refusal.asked }}</dd>
+      <dd data-testid="refusal-asked">{{ sentence(refusal.asked) }}</dd>
       <dt class="font-medium text-muted">Possible</dt>
-      <dd class="font-semibold" data-testid="refusal-possible">{{ refusal.possible }}</dd>
+      <dd class="font-semibold" data-testid="refusal-possible">{{ sentence(refusal.possible) }}</dd>
       <dt class="font-medium text-muted">Reason</dt>
-      <dd>{{ refusal.reason }}</dd>
+      <dd>{{ sentence(refusal.reason) }}</dd>
       <template v-if="refusal.what_to_relax.length">
         <dt class="font-medium text-muted">What to relax</dt>
         <dd>
-          <ul class="list-inside list-disc" data-testid="refusal-relax">
-            <li v-for="r in refusal.what_to_relax" :key="r">{{ r }}</li>
+          <ul class="space-y-0.5" data-testid="refusal-relax">
+            <li v-for="r in refusal.what_to_relax" :key="r">{{ sentence(r) }}</li>
           </ul>
         </dd>
       </template>
       <template v-if="refusal.missing_fields.length">
         <dt class="font-medium text-muted">Missing fields</dt>
-        <dd class="font-mono break-words">{{ refusal.missing_fields.join(", ") }}</dd>
+        <dd class="break-words">{{ refusal.missing_fields.map((f) => FIELDS[f] ?? f.replace(/_/g, " ")).join(", ") }}</dd>
       </template>
     </dl>
     <div v-if="refusal.nearest_feasible" class="mt-4 rounded-lg border border-edge bg-surface p-3" data-testid="refusal-nearest">

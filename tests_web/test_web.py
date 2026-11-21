@@ -103,7 +103,7 @@ def test_mode2_live_refusal_shows_the_possible_number(page: Page):
     expect(refusal).to_be_visible(timeout=30_000)
     expect(page.get_by_test_id("refusal-constraint")).to_have_text("payload")
     expect(page.get_by_test_id("refusal-possible")).to_contain_text(re.compile(r"\d+(\.\d+)?\s*kg"))
-    expect(page.get_by_test_id("refusal-relax")).to_contain_text("payload")
+    expect(page.get_by_test_id("refusal-relax")).to_contain_text(re.compile("payload", re.I))
     expect(page.get_by_test_id("field-payload_kg")).to_have_attribute("aria-invalid", "true")
     expect(page.get_by_test_id("live-preview")).to_have_count(0)  # the user cannot open a result past a refusal
     expect(page.get_by_test_id("feas-max-payload")).to_contain_text(re.compile(r"\d"))

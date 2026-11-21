@@ -34,6 +34,7 @@ from .policy import Policy
 from .schema import (
     Build,
     BuildSummary,
+    ControlSystem,
     Feasibility,
     Layout,
     MarginsUsed,
@@ -48,6 +49,41 @@ from .schema import (
     VideoSystem,
 )
 from .version import __version__
+
+# the words a refusal names a control system and an avionics role by, never their identifiers (docs/SERVICE.md: professional wording)
+CONTROL_LABELS = {"radio_fpv": "radio FPV", "fibre_human": "fibre-optic, human pilot", "fibre_ai_ground": "fibre-optic, AI ground station",
+                  "autonomous_onboard": "autonomous, onboard computer"}
+ROLE_LABELS = {"ground_computer": "ground computer", "compute": "onboard computer", "cam_down": "downward camera", "cam_fwd": "forward camera",
+               "optical_flow": "optical-flow sensor", "rangefinder": "rangefinder", "input_bridge": "video input bridge", "monitor": "monitor",
+               "goggles": "goggles", "pdb": "power distribution board", "fibre_kit": "fibre-optic kit", "receiver": "receiver",
+               "vtx": "video transmitter", "camera": "camera", "antenna": "antenna", "radio": "handset", "gps": "GPS", "release": "payload release"}
+
+
+def _joined(names: list[str], conjunction: str = "or") -> str:
+    """'a', 'a or b', 'a, b or c' (or 'and'): the parts a refusal names, in order."""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" {conjunction} " + names[-1] if names else ""
+
+
+def _article(words: str) -> str:
+    """'A radio FPV build', 'An autonomous ... build': the article the label's first sound takes."""
+    return ("An " if words[:1].lower() in "aeiou" else "A ") + words
+
+
+def _grouped(skipped: list[str]) -> list[str]:
+    """The search's skip reasons as a refusal states them: each reason once, how many of the combinations tried it stopped, and one
+    of them ('no ESC with the 25 % headroom over its 150.0 A full-throttle current (6 combinations, e.g. hexa 4.8 in KDE13218XF-105 on
+    ...)'); a reason that names no combination ('<control system>: ...') as it stands."""
+    by: dict[str, list[str]] = {}
+    for s in sorted(set(skipped)):
+        head, sep, why = s.rpartition(": ")
+        if not sep or " in " not in head:
+            by.setdefault(s, [])
+            continue
+        by.setdefault(why, []).append(head)
+    out = []
+    for why, heads in sorted(by.items(), key=lambda kv: -len(kv[1])):
+        out.append(why if not heads else f"{why} ({len(heads)} combination{'s' if len(heads) > 1 else ''}, e.g. {heads[0]})")
+    return out
 
 
 def _summary(c: Candidate, why_not: str | None = None) -> BuildSummary:
@@ -518,6 +554,19 @@ class Engine:
         )
 
     # ------------------------------------------------------------------ refusal
+    def _covered_control_systems(self, req: RequirementSet, pol: Policy) -> list[str]:
+        """The other control systems whose every avionics role the catalogue holds a part for on some layout this request allows
+        (`plan_avionics` with nothing missing), as their labels: the requests a user can choose instead when the catalogue lacks a
+        part of the one asked. A covered control system is no promise of a build: the mission's checks still decide."""
+        out = []
+        for cs in ControlSystem:
+            if cs == req.control_system:
+                continue
+            alt = req.model_copy(update={"control_system": cs})
+            if any(not plan_avionics(self.cat, alt, pol, rotors, rotors > 4).missing for _, rotors in layouts_for(alt)):
+                out.append(CONTROL_LABELS.get(cs.value, cs.value))
+        return out
+
     def _refuse(self, req: RequirementSet, cands: list[Candidate], skipped: list[str], pol: Policy | None = None) -> Refusal:
         pol = pol or self.policy
         if not cands:
@@ -529,11 +578,17 @@ class Engine:
             cs = req.control_system.value if req.control_system is not None else "the control system"
             stopping = [p for p in plans if p.missing and f"{cs}: {p.why_missing()}" in skipped]
             relax = list(dict.fromkeys(x for p in (stopping or plans) for x in p.relax))
+            absent = list(dict.fromkeys(ROLE_LABELS.get(r, r.replace("_", " ")) for p in stopping for r in p.missing if r not in p.unpaired))
+            unpaired = list(dict.fromkeys(p.unpaired[r] for p in stopping for r in p.missing if r in p.unpaired))
             if not (relax and stopping and all(r in p.unpaired for p in stopping for r in p.missing)):
-                relax.append("add components to the catalogue")
-            return Refusal(constraint="catalogue", asked=f"a {req.control_system.value} build",
-                           possible="nothing: the catalogue has no complete combination for this request",
-                           reason="; ".join(sorted(set(skipped))[:6]) or "no candidates", what_to_relax=relax)
+                relax.append(f"add {_joined(absent, 'and')} to the catalogue" if absent else "add the parts the reason names to the catalogue")
+            relax += [f"control system: {c}, whose every part the catalogue holds" for c in self._covered_control_systems(req, pol)]
+            # the avionics skips are restated as the missing roles and the unpairing reasons; the rest are the combinations' own
+            rest = [s.split(": ", 1)[1] if s.startswith(f"{cs}: ") else s for s in skipped if not (stopping and s.startswith(f"{cs}: "))]
+            said = ([f"The catalogue has no {_joined(absent)}"] if absent else []) + unpaired + _grouped(rest)
+            return Refusal(constraint="catalogue", asked=f"{_article(CONTROL_LABELS.get(cs, cs))} build",
+                           possible="Nothing: the catalogue holds no complete combination for this request",
+                           reason="; ".join(said[:6]) or "No candidate combination", what_to_relax=relax)
         # nearest: the candidate whose worst failed check is least bad. Thrust comes first:
         # when the aircraft cannot lift the mass, every other failure is a consequence.
         order: dict[str, float] = {"thrust_to_weight": 0, "pack_power": 1, "motor_out": 2, "cruise_authority": 3, "range": 4, "link_range": 4.5, "endurance": 5, "budget": 6,

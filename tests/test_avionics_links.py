@@ -176,7 +176,7 @@ def test_a_board_never_holds_the_search_open_for_a_part_no_board_carries():
     cands, skipped = enumerate_candidates(with_board, Policy(), req)
     assert cands == [] and skipped[-1] == "radio_fpv: catalogue has no goggles"
     r = Engine(with_board, Policy()).build(req)
-    assert isinstance(r, Refusal) and r.constraint == "catalogue" and r.what_to_relax == ["add components to the catalogue"]
+    assert isinstance(r, Refusal) and r.constraint == "catalogue" and r.what_to_relax[0] == "add goggles to the catalogue"
     # a board whose own receiver completes the plan keeps the search open: without a separate receiver the build stands on that board
     only_board = catalogue_with(board(OWN_RX_ELRS, OWN_VTX_DIGITAL), drop=OPEN_RX)
     b = Engine(only_board, Policy()).build(RequirementSet(**TRAINER))
@@ -785,7 +785,7 @@ def test_an_open_protocol_receiver_never_pairs_with_a_closed_handset():
                 "the closed link SIYI HM30 (SIYI MK32)")
     for req in (dict(**SEVEN), FIBRE):
         r = eng.build(RequirementSet(**req))
-        assert isinstance(r, Refusal) and r.constraint == "catalogue" and f"{req['control_system']}: {unpaired}" in r.reason
+        assert isinstance(r, Refusal) and r.constraint == "catalogue" and unpaired in r.reason and not r.reason.startswith(req["control_system"])
         assert "catalogue has no radio" not in r.reason
         assert r.what_to_relax[:3] == ["add a radio handset on ELRS 2400 MHz to the catalogue", "add a radio handset on ELRS 915 MHz to the catalogue",
                                        "add the air unit of the closed link SIYI HM30 to the catalogue"]
@@ -822,7 +822,7 @@ def test_a_herelink_controller_never_pairs_with_the_other_versions_air_unit():
     # handset flies), and the refusal names both closed links and the counterpart each lacks, never that the catalogue has no receiver
     fpv = eng.build(RequirementSet(**SEVEN))
     assert isinstance(fpv, Refusal) and fpv.constraint == "catalogue" and fpv.reason == (
-        "radio_fpv: " + PAIRING_RULE + "receivers on the closed link CubePilot Herelink 1.1 (Herelink 1.1 Airunit); handsets on the closed link CubePilot "
+        PAIRING_RULE + "receivers on the closed link CubePilot Herelink 1.1 (Herelink 1.1 Airunit); handsets on the closed link CubePilot "
         "Herelink 1.0 (Herelink 1.0 Controller)")
     assert fpv.what_to_relax[:2] == ["add the radio handset of the closed link CubePilot Herelink 1.1 to the catalogue",
                                      "add the air unit of the closed link CubePilot Herelink 1.0 to the catalogue"]
@@ -901,8 +901,8 @@ def test_a_catalogue_refusal_plans_each_layout_the_request_allows():
     pairing = ["add a radio handset on ELRS 2400 MHz to the catalogue", "add a radio handset on ELRS 915 MHz to the catalogue",
                "add the air unit of the closed link SIYI HM30 to the catalogue"]
     hexa = Engine(cat, Policy()).build(RequirementSet(**SEVEN, layout="hexa"))
-    assert isinstance(hexa, Refusal) and hexa.constraint == "catalogue" and hexa.reason.startswith("radio_fpv: catalogue has no pdb; " + PAIRING_RULE)
-    assert hexa.what_to_relax[:4] == pairing + ["add components to the catalogue"]
+    assert isinstance(hexa, Refusal) and hexa.constraint == "catalogue" and hexa.reason.startswith("The catalogue has no power distribution board; " + PAIRING_RULE)
+    assert hexa.what_to_relax[:4] == pairing + ["add power distribution board to the catalogue"]
     for layout in ("quad", "auto"):  # an auto request stops at the quad's plan, which misses the handset alone
         r = Engine(cat, Policy()).build(RequirementSet(**SEVEN, layout=layout))
         assert isinstance(r, Refusal) and r.what_to_relax[:3] == pairing and "add components to the catalogue" not in r.what_to_relax, layout
@@ -910,7 +910,7 @@ def test_a_catalogue_refusal_plans_each_layout_the_request_allows():
     batteries = tuple(c.id for c in synthetic_catalogue().of(Category.BATTERY))
     flat = Engine(with_saved([radio], drop=OPEN_RADIOS + batteries), Policy()).build(RequirementSet(**SEVEN))
     assert isinstance(flat, Refusal) and flat.constraint == "catalogue" and "no 4S battery in the catalogue" in flat.reason
-    assert flat.what_to_relax[:4] == pairing + ["add components to the catalogue"]
+    assert flat.what_to_relax[:4] == pairing + ["add the parts the reason names to the catalogue"]
 
 
 def test_the_promote_gate_passes_a_closed_link_part_on_its_link():
