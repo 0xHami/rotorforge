@@ -59,7 +59,6 @@ table. Everything else is reported as found.
 """
 from __future__ import annotations
 
-import hashlib
 import math
 import re
 from collections.abc import Iterable, Mapping, Sequence
@@ -69,6 +68,7 @@ from statistics import median
 import numpy as np
 
 from .assembly import build_rotor_unit
+from .catalog.ingest.base import part_hash
 from .catalog.store import Catalogue
 from .physics.atmosphere import G, air_density
 from .physics.battery import V_NOM_PER_CELL, PackModel
@@ -328,8 +328,9 @@ def esc_of(case: CalculatorCase, policy: Policy) -> tuple[float, str]:
 
 
 def _component_id(code: str, brand: str, mpn: str) -> str:
-    """The catalogue's id form, RF-<CAT>-<hash8> from sha1(brand|mpn) (CandidateRecord.component_id)."""
-    return f"RF-{code}-" + hashlib.sha1(f"{brand}|{mpn}".lower().encode()).hexdigest()[:8].upper()
+    """The catalogue's id form, RF-<CAT>-<hash8> from sha1(brand|mpn) as the identity reads them (`base.part_hash`,
+    CandidateRecord.component_id)."""
+    return f"RF-{code}-" + part_hash(brand, mpn)
 
 
 def build_parts(case: CalculatorCase, motor: PublishedMotor | None = None, prop: PublishedPropeller | None = None) -> tuple[Catalogue, Motor, Propeller]:

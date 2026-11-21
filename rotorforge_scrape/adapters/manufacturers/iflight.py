@@ -33,6 +33,9 @@ MPN_PATTERNS = (
     re.compile(r"\b(iPower\s+(?:Motor\s+)?GM\d{2,4}(?:[- ]\d{1,2})?)\b", re.I),
 )
 NOT_A_PART = ("rotor bell", "replacement", "plate kit", "spare", "bearing", "screw", "gimbal", "sticker", "strap")
+# the ESC a stack's title names after 'Stack': 'BLITZ F745 Stack (E55 4-IN-1 ESC)' is the F745 with the E55, another stack than the F745
+# with another ESC and another part than the F745 flight controller alone
+STACK_ESC = re.compile(r"^\s*Stack\s*\(\s*([A-Z]*\d{2,3}[A-Z]*(?:\s+(?:Mini|Pro))?)\b", re.I)
 
 
 def slug_text(url_or_slug: str | None) -> str | None:
@@ -77,13 +80,20 @@ class IFlightAdapter(SourceAdapter):
         return None  # finished aircraft (Nazgul, Chimera, Taurus, Defender, Mach …) and kits are not parts
 
     def mpn_of(self, title, sku=None, handle=None):
+        """The part code a title or handle prints (`MPN_PATTERNS`), else the SKU. A stack's title keeps its 'Stack' and the ESC it
+        names in brackets ('BLITZ F745 Stack (E55 4-IN-1 ESC)' is 'BLITZ F745 STACK E55'), so a stack never takes the code of
+        its flight controller alone."""
         for text in (title, handle):
             t = slug_text(text) if text and " " not in text else text
             if t:
                 for pat in MPN_PATTERNS:
                     m = pat.search(t)
                     if m:
-                        return re.sub(r"\s+", " ", m.group(1)).upper()
+                        mpn = m.group(1)
+                        esc = STACK_ESC.match(t[m.end():])
+                        if esc and not re.search(r"\bstack\b", mpn, re.I):
+                            mpn = f"{mpn} Stack {esc.group(1)}"
+                        return re.sub(r"\s+", " ", mpn).upper()
         return sku or None
 
     def parse_many(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None) -> list[CandidateRecord]:

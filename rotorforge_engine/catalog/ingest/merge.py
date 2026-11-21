@@ -15,6 +15,7 @@ from collections.abc import Mapping
 
 from ...schema.provenance import Derivation, PublisherClass
 from ..validate import Finding, cross_source_conflicts
+from .base import identity_text
 
 PUBLISHER_RANK = {PublisherClass.MEASURED_INHOUSE: 4, PublisherClass.PRO_DATABASE: 3, PublisherClass.MANUFACTURER: 2,
                   PublisherClass.FIRMWARE_PROJECT: 2, PublisherClass.UNSOURCED: 0}
@@ -37,8 +38,10 @@ def _score(prov: Mapping | None, publisher_of: Mapping[str, PublisherClass]) -> 
 
 
 def part_key(record: Mapping) -> tuple[str, str]:
-    """What the documents of one part share: brand and MPN in lower case. `merge_candidates` groups by it."""
-    return str(record.get("brand", "")).lower(), str(record.get("mpn", "")).lower()
+    """What the documents of one part share: brand and MPN as the identity reads them (`base.identity_text`: compatibility forms
+    and letter case folded, white space one space; T-Motor's 'U8Ⅱ PRO KV100' and 'U8II Pro KV100' are one part). `merge_candidates`
+    groups by it."""
+    return identity_text(record.get("brand")), identity_text(record.get("mpn"))
 
 
 def read_date(record: Mapping) -> str:
@@ -90,6 +93,6 @@ def merge_candidates(records: list[dict], publisher_of: Mapping[str, PublisherCl
         notes = [f"merged from {len(recs)} documents: " + "; ".join(dict.fromkeys(urls))]
         notes += dict.fromkeys(n for r in recs for n in str(r.get("notes") or "").split("; ") if n)  # each document's notes survive, a repeated one once (a publisher's citation)
         merged["notes"] = "; ".join(notes)
-        merged["source_conflict"] = merged.get("id") in conflicted_ids
+        merged["source_conflict"] = any(r.get("id") in conflicted_ids for r in recs)  # a finding names its part by one of its reads' ids
         out.append(merged)
     return out, conflicts

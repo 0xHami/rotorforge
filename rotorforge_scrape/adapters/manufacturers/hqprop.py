@@ -7,10 +7,12 @@ below; the engine is not patched from here). Sitemap discovery files no title, s
 page prints (`product_name`): it states the pack ('(2CW+2CCW)', four propellers) and, where it prints one, the size with
 its decimal points ('HQProp T3.6X3X3 Grey ...' where the slug reads T36X3X3), which the engine files with a note
 (`normalise.derive_fields`); a product name that names no aircraft part ('Drone Race Gate 5X5') holds the record whatever
-category its frontier entry gives. HQProp's own model number sits in `<div class="prod_info_number">`
-(e.g. EthixP2-PK-PC) and is not in the title or the slug; the MPN here is the size code the title and slug carry
-(T3.6X3X3, 5X4X3, 7X8X3R) or the Ethix model token (ETHIX-P2), else None (held for a human). Terms: none published (silent);
-robots allow the product paths (register 2026-10-10)."""
+category its frontier entry gives. A record's MPN is HQProp's own model number, which the page prints in
+`<div class="... prod_info_number">` (DP3X4X3V1S-PC; `model_number`): one per product, where the size code is shared by a size's
+versions, shafts and materials (3X4X3 and 3X4X3V1S; T3X1.8X3 with a 1.5 mm and a 2 mm shaft) and the GTIN by some of them.
+Until the page is read, discovery names a product by the size code its title or slug carries (T3.6X3X3, 5X4X3, 7X8X3R) or its
+Ethix model token (ETHIX-P2, ETHIX-P3.3), else None (held for a human). Terms: none published (silent); robots allow the
+product paths (register 2026-10-10)."""
 from __future__ import annotations
 
 import re
@@ -25,7 +27,8 @@ from ..base import SourceAdapter, page_product, page_text, url_handle
 # T3.6X3X3, 5X4X3, 51X4X3 (the slug drops the dot), 1.2X0.8X3, 7X8X3R, E-16X10 → the size code as HQProp writes it, each figure whole
 # (CLAUDE.md section 2: no digit caps)
 SIZE = re.compile(r"(?<![a-z0-9.])(T?\d+(?:\.\d+)?X\d+(?:\.\d+)?(?:X\d+)?R?)(?![a-z0-9.])", re.I)
-ETHIX = re.compile(r"\bethix[-_ ]?([a-z]\d+[a-z]?)\b", re.I)  # each figure whole
+ETHIX = re.compile(r"\bethix[-_ ]?([a-z]\d+(?:\.\d+)?[a-z]?)\b", re.I)  # each figure whole, its decimal too ('Ethix P3.3')
+MODEL_NUMBER = re.compile(r'<div class="[^"]*\bprod_info_number\b[^"]*"[^>]*>(.*?)</div>', re.S | re.I)
 # products that are no aircraft part; a race gate's '5x5' reads like a propeller size (drone-race-gate-5x5, sitemap 2026-11-07)
 NOT_PARTS = ("standoff", "swag", "shirt", "hat", "sticker", "hoodie", "keychain", "bag", "race gate", "race-gate")
 
@@ -60,9 +63,15 @@ class HQPropAdapter(SourceAdapter):
         sitemap discovery HQProp uses files only the category and the MPN. A product name that names no aircraft part (a `NOT_PARTS`
         word: 'Drone Race Gate 5X5') holds the record whatever category it was filed under: a frontier entry filed before the name was
         checked would make the gate's 'Size: 5x5 Opening' a propeller size. A PDF or .dat capture goes through as it is."""
-        if name is None and capture_format(cap) == "html":
-            name = product_name(content.decode("utf-8", "replace"), cap.url)
-        rec = super().parse_specs(cap, content, category, mpn, name)
+        code = None
+        if capture_format(cap) == "html":
+            html = content.decode("utf-8", "replace")
+            if name is None:
+                name = product_name(html, cap.url)
+            code = model_number(html)
+        rec = super().parse_specs(cap, content, category, code or mpn, name)
+        if code and code != mpn:
+            rec.notes.append(f"MPN {code}: HQProp's model number as the page prints it" + (f", not the code {mpn} its title or slug carries" if mpn else ""))
         word = next((k for k in NOT_PARTS if name and re.search(rf"(?<![a-z]){re.escape(k)}s?(?![a-z])", name.lower())), None)
         if word:
             rec.notes.append(f"{HELD_PREFIX}the product name '{name}' names no aircraft part ('{word}'), whatever the category it was filed under "
@@ -71,6 +80,15 @@ class HQPropAdapter(SourceAdapter):
 
 
 _H1 = re.compile(r"<h1\b[^>]*>(.*?)</h1>", re.S | re.I)
+
+
+def model_number(html: str) -> str | None:
+    """HQProp's model number as its product page prints it (`<div class="themes_subtitle widget prod_info_number">DP3X4X3V1S-PC</div>`),
+    white space one space; None when the page prints none. Every saved product page of 2026-11-07 (327) prints one and
+    no two the same."""
+    m = MODEL_NUMBER.search(html)
+    code = re.sub(r"\s+", " ", page_text(m.group(1)) or "").strip() if m else ""
+    return code or None
 
 
 def product_name(html: str, url: str) -> str | None:

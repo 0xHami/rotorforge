@@ -432,16 +432,17 @@ def test_a_capture_the_run_cannot_read_is_not_reparsed_with_the_reason(tmp_path)
 
 
 def test_a_capture_outside_the_index_is_found_by_the_sha256_its_candidates_file_names(tmp_path):
-    """The sourced catalogue of 2026-10-10 was promoted from captures the engine's old `save_capture` wrote at the raw root as
-    `<sha256[:16]>.<ext>`, with no index line; the candidates files name each by its full sha256 and a repository-relative path.
-    Such a file is found by that name and taken only when its bytes hash to the sha256 named."""
+    """A capture file under its host's directory with no index line (constructed: the body written and its line lost), which the
+    candidates file names by its full sha256 and a repository-relative path, is found by that name and taken only when its bytes
+    hash to the sha256 named. A file at the raw directory's root is no capture of the store: every capture is filed under its host."""
     page = fixture_bytes(*KDE_PAGE)
     sha = hashlib.sha256(page).hexdigest()
     rt = runtime_at(tmp_path, NoNetwork(), LATER)
-    rt.settings.raw_dir.mkdir(parents=True)
-    legacy = rt.settings.raw_dir / f"{sha[:16]}.html"
+    (rt.settings.raw_dir / "www.kdedirect.com").mkdir(parents=True)
+    legacy = rt.settings.raw_dir / "www.kdedirect.com" / f"{sha[:16]}.html"
     legacy.write_bytes(page)
-    cap = RawCapture(url=KDE_PRODUCT, fetched_at=date(2026, 10, 10), content_type="text/html", sha256=sha, path=f"catalog_data/raw/{sha[:16]}.html")
+    cap = RawCapture(url=KDE_PRODUCT, fetched_at=date(2026, 10, 10), content_type="text/html", sha256=sha,
+                     path=f"catalog_data/raw/www.kdedirect.com/{sha[:16]}.html")
     rt.settings.candidates_dir.mkdir(parents=True)
     cands = rt.settings.candidates_dir / "kde_6213xf_108_page.json"
     write_candidates([REGISTRY["kde"].parse_specs(cap, page, "motor", "KDE6213XF-108", "KDE6213XF-108")], cands)
@@ -455,6 +456,9 @@ def test_a_capture_outside_the_index_is_found_by_the_sha256_its_candidates_file_
     rep = verify.verify(sourced, rt=rt)
     assert rep["counts"] == {"no_capture": KDE_FIELDS}
     assert rep["not_verified"][0]["note"] == f"the capture the record names (sha256 {sha[:12]}) is not in the store; the store holds no capture of {KDE_PRODUCT}"
+    legacy.unlink()
+    (rt.settings.raw_dir / f"{sha[:16]}.html").write_bytes(page)  # the body at the store's root
+    assert verify.verify(sourced, rt=rt)["counts"] == {"no_capture": KDE_FIELDS}
 
 
 def test_a_record_is_checked_against_the_capture_its_own_entry_names(tmp_path):

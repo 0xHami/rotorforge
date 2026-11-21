@@ -164,9 +164,11 @@ def cross_source_conflicts(records: list[dict], tolerance: float = 0.08) -> list
     the promote and nightly reports read the same on every run. A calculator's mass equal, at printed precision, to a weight the
     other record's page states (its mass's note lists them) is no conflict (DECISIONS.md section 6: eCalc's 29 g beside KDE's 42 g with
     the wires is the page's 29 g without them); every other comparison is as stated."""
+    from .ingest.base import identity_text  # the part as the merge groups it (`merge.part_key`)
+
     by_key: dict[tuple, list[dict]] = {}
     for r in records:
-        by_key.setdefault((r["brand"].lower(), r["mpn"].lower()), []).append(r)
+        by_key.setdefault((identity_text(r["brand"]), identity_text(r["mpn"])), []).append(r)
     out: list[Finding] = []
     for key, recs in by_key.items():
         if len(recs) < 2:

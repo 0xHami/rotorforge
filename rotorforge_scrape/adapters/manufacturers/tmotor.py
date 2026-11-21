@@ -40,6 +40,11 @@ KV_RULE = re.compile(r"^(.*?\bKV\s?\d{2,})\b", re.I)  # a KV of two digits or mo
 PROP_RULE = re.compile(r"\b((?:[A-Z]{1,4}\s?)?\d+(?:[.]\d+)?\s?[x×]\s?\d+(?:[.]\d+)?[A-Z]*)\b", re.I)  # each figure whole
 # an ESC's name: its series and its current, two digits or more and read whole ('FLAME 60A 12S', 'ALPHA 120A'; a 'V2' version mark is none)
 ESC_RULE = re.compile(r"\b((?:FLAME|ALPHA|AIR|THUNDER|AT|F|V)[\s-]?\d{2,}A?(?:[\s-]?(?:\d+S|HV|LV|PRO|V\d+|LITE))*)\b", re.I)
+# a title that opens with its model code ('MN1325 120kg MTOW Heavy Lifting Industrial Drone Motor'): T-Motor's store prints one JSON-LD
+# sku on several products' pages (AWD01010267 on the MN1325's and the MN1330's), so the code the title opens with names the product
+MODEL_RULE = re.compile(r"^([A-Z]{1,4}\d{2,5}[A-Z]*(?:-[A-Z0-9]+)?)(?=\s)", re.I)
+SERIES_INCH = re.compile(r'^([A-Z][A-Z-]*[A-Z])\s+(\d+(?:\.\d+)?)\s*(?:"|”|inch\b)', re.I)  # 'HEP-S 18" Carbon Propeller' is the HEP-S 18
+COMBO = re.compile(r"\bcombo\b", re.I)  # 'U15XL KV38 Combo Pack': the motor's code with its combo, another part than the motor
 
 UAV = "https://uav-en.tmotor.com/"
 UAV_MOTOR_LISTS = ("Multirotor/Motors/u/", "Multirotor/Motors/p/", "Multirotor/Motors/navigato/", "Multirotor/Motors/Antigravity/")
@@ -129,14 +134,31 @@ class TMotorAdapter(SourceAdapter):
         return keyword_category(url, product_type, title) or super().category_of(url, product_type, title, tags)
 
     def mpn_of(self, title, sku=None, handle=None):
-        for text, from_slug in ((title, False), (handle, True), (sku, False)):
+        """The code a title, else the handle, prints (its KV name, propeller size or ESC name), else the model code the title opens
+        with ('MN1325 ...') or its series and inch size ('HEP-S 18" ...'), else the SKU's: the store prints one SKU on several
+        products' pages, so the SKU comes last. A combo's title keeps 'Combo' after the code ('U15XL KV38 Combo'), another part
+        than its motor."""
+        combo = bool(title and COMBO.search(title))
+
+        def named(val: str) -> str:
+            return f"{val} Combo" if combo and not COMBO.search(val) else val
+
+        for text, from_slug in ((title, False), (handle, True)):
             if not text:
                 continue
             t = _from_slug(text) if from_slug or text.endswith(".html") else text.strip()
             m = KV_RULE.search(t) or PROP_RULE.search(t) or ESC_RULE.search(t)
             if m:
-                val = re.sub(r"\s+", " ", m.group(1)).strip()
+                val = named(re.sub(r"\s+", " ", m.group(1)).strip())
                 return val.upper() if from_slug else val
+        if title and (code := MODEL_RULE.match(title.strip())) is not None:
+            return named(code.group(1))
+        if title and (series := SERIES_INCH.match(title.strip())) is not None:
+            return named(f"{series.group(1)} {series.group(2)}")
+        if sku:
+            m = KV_RULE.search(sku) or PROP_RULE.search(sku) or ESC_RULE.search(sku)
+            if m:
+                return re.sub(r"\s+", " ", m.group(1)).strip()
         return sku or None
 
 

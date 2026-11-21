@@ -9,11 +9,40 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 from ...schema.provenance import Derivation, Licence, PublisherClass, Source
+
+
+def identity_text(s: object) -> str:
+    """A brand or MPN as a part's identity reads it: Unicode compatibility forms folded (NFKC: T-Motor's 'U8Ⅱ' with the Roman
+    numeral is 'U8II', a full-width 'Ｆ' is 'F'), letter case folded, white space trimmed and each run of it one space. Two
+    spellings that differ only so name one part (CAT-055)."""
+    return " ".join(unicodedata.normalize("NFKC", str(s or "")).casefold().split())
+
+
+def part_hash(brand: object, mpn: object) -> str:
+    """The eight hex digits of a component id: sha1 of 'brand|mpn' as the identity reads them (`identity_text`), upper case. For
+    a brand and MPN in ASCII with single spaces this is sha1 of the lower-cased text."""
+    return hashlib.sha1(f"{identity_text(brand)}|{identity_text(mpn)}".encode()).hexdigest()[:8].upper()
+
+
+_KV_MARK = re.compile(r"(?<=\d)\s*kv\b|\bkv\s*(?=\d)")
+_NOT_DECIMAL_POINT = re.compile(r"(?<!\d)\.|\.(?!\d)")
+
+
+def loose_identity(brand: object, mpn: object) -> tuple[str, str]:
+    """What two spellings of one part share once spacing, punctuation and the KV mark are set aside: brand and MPN as the identity
+    reads them (`identity_text`) with every character that is no letter or digit dropped, a dot kept only between two digits (a
+    decimal point: '5.1x4.5' is no '51x45'), and 'KV' dropped beside a figure. 'KDE2306XF-2050' and 'KDE 2306XF 2050KV' share
+    one; 'KDE2306XF-2050' and 'KDE2306XF-2550' (two windings) do not. Promote holds two parts that share one (CAT-055)."""
+    b = re.sub(r"[\W_]+", "", identity_text(brand))
+    m = _NOT_DECIMAL_POINT.sub("", _KV_MARK.sub("", identity_text(mpn)))
+    return b, re.sub(r"[^\w.]+|_", "", m)
 
 
 @dataclass
@@ -52,7 +81,7 @@ class CandidateRecord:
     variant: str | None = None  # the variant this record describes, as its page prints it ('Aluminum Case'; `fetch.ingest_variants`); None for a whole part
 
     def component_id(self) -> str:
-        h = hashlib.sha1(f"{self.brand}|{self.mpn}".lower().encode()).hexdigest()[:8].upper()
+        h = part_hash(self.brand, self.mpn)
         cat = {"motor": "MOT", "propeller": "PRP", "battery": "BAT", "esc": "ESC", "flight_controller": "FC", "stack": "STK",
                "frame": "FRM", "receiver": "RX", "vtx": "VTX", "camera": "CAM", "antenna": "ANT", "fibre_kit": "FIB",
                "compute": "CMP", "sensor": "SEN", "gps": "GPS", "release": "REL", "pdb": "PDB", "radio": "RAD",
@@ -106,17 +135,6 @@ def make_source(url: str, publisher: str, publisher_class: PublisherClass, licen
     sid = "src-" + hashlib.sha1(url.encode()).hexdigest()[:10]
     return Source(id=sid, url=url, publisher=publisher, publisher_class=publisher_class, licence=licence,
                   retrieved_at=retrieved_at or date.today(), title=title)
-
-
-def save_capture(raw_dir: str | Path, url: str, content: bytes, content_type: str) -> RawCapture:
-    """Save the fetched bytes verbatim; the parsed JSON will reference this file."""
-    p = Path(raw_dir)
-    p.mkdir(parents=True, exist_ok=True)
-    sha = hashlib.sha256(content).hexdigest()
-    ext = {"text/html": "html", "application/pdf": "pdf", "text/plain": "txt", "image/png": "png", "image/jpeg": "jpg"}.get(content_type.split(";")[0], "bin")
-    path = p / f"{sha[:16]}.{ext}"
-    path.write_bytes(content)
-    return RawCapture(url=url, fetched_at=date.today(), content_type=content_type, sha256=sha, path=str(path))
 
 
 def utc_iso(moment: datetime) -> str:

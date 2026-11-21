@@ -35,14 +35,19 @@ The steps, in order:
 5. Each merged record goes through the sourced gate: a record the schema refuses is held with the parse error; a parsed record is
    promoted only when every required field is present, every present field is reliably sourced and the validator reports no
    error, otherwise it is held with the reasons.
+6. One record per part (CAT-055, DECISIONS.md section 6). A part whose reads file it under two categories is held with both
+   categories and ids (`category_reasons`); one whose reads are pages of one site naming different products (one code on two
+   products' pages) is held naming each page (`product_reasons`). Two parts that would both be promoted and share a loose identity (`base.loose_identity`:
+   the brand and MPN with spacing, punctuation and the KV mark set aside, 'KDE2306XF-2050' and 'KDE 2306XF 2050KV') are one part
+   spelled two ways: each is held naming the other (`twin_reasons`), so no part is served twice.
 
 Every input record is accounted for exactly once: in the outcome of the part it merged into (`Outcome.inputs`, the part's own
 documents and the calculator records joined to it), among the records set aside (`Skipped`), among the reads superseded
 (`Superseded`), or among the calculator records not promoted (`NotPromoted`). A caller can therefore tell each document's fate,
 which is what the database records per candidate row.
 
-A part's outcome depends only on the records of its own part, the records that share a document with them and, for a motor, the
-motors of the same brand (the only records a calculator join and its reasons compare). `plan_scope` names those records for a set
+A part's outcome depends only on the records of its own part, the records that share a document with them, the parts of the same
+loose identity (step 6) and, for a motor, the motors of the same brand (the only records a calculator join and its reasons compare). `plan_scope` names those records for a set
 of newly arrived ones, so the database plans what arrived and what it touches, not the whole queue, and gets the outcome a plan
 over the whole queue would give those parts. Which records share a document depends on which URLs some record's capture names
 (`captured_urls`): both functions read that from the records they are given.
@@ -56,6 +61,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from functools import cache
 from typing import Any
+from urllib.parse import urlsplit
 
 from pydantic import TypeAdapter, ValidationError
 
@@ -70,7 +76,7 @@ from ...schema.components import (
 )
 from ...schema.provenance import FieldProvenance, PublisherClass
 from ..validate import Finding, validate_all
-from .base import utc_iso
+from .base import identity_text, loose_identity, utc_iso
 from .calc_match import CalcReport, Unmatched, apply_calculator_records, brand_key, is_calculator_record
 from .merge import merge_candidates, part_key, read_date
 
@@ -620,6 +626,62 @@ def bundle_reasons(component: ComponentBase) -> list[str]:
     return []
 
 
+def category_reasons(records: Sequence[Mapping[str, Any]], inputs: Iterable[int]) -> list[str]:
+    """Why a part's reads do not agree on what it is, as a hold reason (CAT-055): the records `inputs` (indices into `records`, the
+    part's documents) file it under more than one category. The merge takes the category of its best read; one part is one
+    record, so the part is held with each category and the ids its reads give it until its page's category is read."""
+    rows = [records[i] for i in inputs]
+    cats = sorted({str(r.get("category")) for r in rows if r.get("category")})
+    if len(cats) < 2:
+        return []
+    ids = sorted({str(r["id"]) for r in rows if r.get("id")})
+    return [f"its reads file it under {len(cats)} categories ({', '.join(cats)}" + (f"; ids {', '.join(ids)}" if ids else "")
+            + "): one part is one record, so it is held until its page's category is read"]
+
+
+def product_reasons(records: Sequence[Mapping[str, Any]], inputs: Iterable[int]) -> list[str]:
+    """Why one record would stand for several products, as a hold reason (CAT-055): two or more of the part's documents `inputs`
+    (indices into `records`) are pages of one site (HTML captures of one host at different URLs) whose records name different
+    products (their names differ as the identity reads them, `base.identity_text`): the site's code, or the reader's, is the same
+    for each (T-Motor's store prints the JSON-LD sku 'AWD01010267' on its MN1325 and its MN1330 pages; HQProp's 3x4x3 and
+    3x4x3V1S). A page and the same product's datasheet, two sites' pages of it, or one product at two URLs under one name are
+    one part's documents and merge. The part is held, naming each page with the name it gives, until each product has its own
+    code."""
+    pages: dict[str, dict[str, str]] = {}
+    for i in inputs:
+        r = records[i]
+        cap = r.get("capture") if isinstance(r.get("capture"), Mapping) else None
+        url, path = (str(cap.get("url") or ""), str(cap.get("path") or "")) if cap else ("", "")
+        if url and path.lower().endswith((".html", ".htm")):
+            pages.setdefault(urlsplit(url).hostname or "", {}).setdefault(url, str(r.get("name") or ""))
+    out: list[str] = []
+    for host, by_url in sorted(pages.items()):
+        if len(by_url) > 1 and len({identity_text(n) for n in by_url.values()}) > 1:
+            listed = "; ".join(f"'{n}' ({u})" for u, n in sorted(by_url.items()))
+            out.append(f"{len(by_url)} pages of {host} give its code to different products: {listed}; one record is one product, so it is "
+                       "held until each has its own code")
+    return out
+
+
+def twin_reasons(outcomes: Sequence[Outcome]) -> dict[int, list[str]]:
+    """The hold reasons, by index into `outcomes`, of the parts that would be promoted and share a loose identity with another one
+    (CAT-055, `base.loose_identity`): one part under two spellings ('KDE2306XF-2050' and 'KDE 2306XF 2050KV'), which would be
+    served twice under two ids. Each is held naming the others; parts already held, and two windings ('KDE2306XF-2050' and
+    'KDE2306XF-2550'), are left as they are."""
+    groups: dict[tuple[str, str], list[int]] = {}
+    for i, o in enumerate(outcomes):
+        if o.promoted:
+            groups.setdefault(loose_identity(o.record.get("brand"), o.record.get("mpn")), []).append(i)
+    out: dict[int, list[str]] = {}
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        for i in members:
+            others = "; ".join(f"{outcomes[j].label} ({outcomes[j].record.get('brand')} {outcomes[j].record.get('mpn')})" for j in members if j != i)
+            out[i] = [f"the same part as {others}, spelled another way: one part is one record, so neither spelling is served until one stands"]
+    return out
+
+
 def plan_promotion(records: Sequence[Any], publisher_of: Mapping[str, PublisherClass], tolerance: float = 0.08,
                    origins: Sequence[Origin] | None = None, makers: Makers | None = None) -> PromotionPlan:
     """The promote plan over `records` (component dicts as candidates files and candidate rows hold them, with their `capture`,
@@ -671,22 +733,26 @@ def plan_promotion(records: Sequence[Any], publisher_of: Mapping[str, PublisherC
         comp, reasons, warnings = gate(rec, pub)
         if comp is not None:
             reasons = reasons + maker_reasons(comp, known) + bundle_reasons(comp)
+        reasons = reasons + category_reasons(records, documents.get(key, [])) + product_reasons(records, documents.get(key, []))
         outcomes.append(Outcome(record=strip_ingest_keys(rec), inputs=sorted(documents.get(key, []) + joined_to.get(key, [])),
                                 component=comp, reasons=reasons, warnings=warnings))
+    for i, why in twin_reasons(outcomes).items():
+        outcomes[i].reasons.extend(why)
     return PromotionPlan(outcomes=outcomes, skipped=skipped, not_promoted=not_promoted, calculator=report,
                          conflicts=conflicts + report.conflicts, merged_from=len(rest_idx) + len(calc_idx), superseded=superseded,
                          orphaned=orphaned, withdrawn=_withdrawn(outcomes, records, superseded))
 
 
 def _touches(record: Mapping[str, Any], captured: Collection[str]) -> set[tuple[str, ...]]:
-    """What a record's plan shares with other records: its part, its document (`document_key` with the capture URLs `captured`:
+    """What a record's plan shares with other records: its part, its loose identity (a part spelled two ways is held with its
+    twin, `twin_reasons`), its document (`document_key` with the capture URLs `captured`:
     the reads of one document supersede one another, whatever parts they name, and a read filed without its capture joins the
     document its URL names) and, for a motor, its brand (`calc_match.brand_key`). A calculator record joins only a manufacturer
     motor of its brand, and the matcher judges a join, an ambiguity and the reason it gives for no join ('KV differs', 'size
     differs', 'no candidate') among the motors of that brand alone. Nothing for a record that names no part."""
     if identity_gap(record) is not None:
         return set()
-    keys: set[tuple[str, ...]] = {("part", *part_key(record))}
+    keys: set[tuple[str, ...]] = {("part", *part_key(record)), ("twin", *loose_identity(record.get("brand"), record.get("mpn")))}
     doc = document_key(record, captured)
     if doc is not None:
         keys.add(("document", *doc))
@@ -697,7 +763,7 @@ def _touches(record: Mapping[str, Any], captured: Collection[str]) -> set[tuple[
 
 def plan_scope(records: Sequence[Mapping[str, Any]], arrivals: Iterable[int]) -> list[int]:
     """The records a plan must read so that the parts the arrivals touch come out exactly as in a plan over every record, reasons
-    included: the arrivals, every record of a part one of them names, every record of a document one of them was read from (with
+    included: the arrivals, every record of a part one of them names or spells another way, every record of a document one of them was read from (with
     the capture URLs of every record, so a read filed without its capture meets the reads of its saved page), for a motor every
     motor of the same brand, and so on until nothing new joins. Assumes each record holds at least its brand, MPN, category,
     `datasheet_url` and capture URL (what the database reads of a row before it loads the records). A record that names no part

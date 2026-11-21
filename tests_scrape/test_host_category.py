@@ -81,8 +81,9 @@ def test_a_tmotor_store_page_whose_title_and_path_name_no_part_is_not_filed_as_a
     rec = FrontierRecord("tmotor", T9545B, "product", meta=url_names(TMOTOR, T9545B))
     assert rec.meta == {"category": None, "mpn": None}
     named = jobs.name_record(TMOTOR, rec, HTML, page.encode())
-    assert (named.category, named.mpn, named.held) == ("propeller", "AWL02010006", None)
-    assert named.note == "Named from the page: category propeller from the JSON-LD Product name, MPN AWL02010006 from the JSON-LD Product sku"
+    # the model code the name opens with, never the sku the store prints on several products' pages (CAT-055)
+    assert (named.category, named.mpn, named.held) == ("propeller", "T9545-B", None)
+    assert named.note == "Named from the page: category propeller from the JSON-LD Product name, MPN T9545-B from the JSON-LD Product name"
 
 
 def test_a_tmotor_page_whose_path_names_a_motor_still_is():

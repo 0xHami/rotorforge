@@ -10,13 +10,13 @@ their prices and stock are from September 2026 and are not loaded as listings.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 from datetime import date
 from pathlib import Path
 
 from ...schema.provenance import Derivation, Licence, PublisherClass, Source
+from .base import part_hash
 
 SRC = Source(id="src-contractor-files-v9", url="file://contractor/Hamed_Kohi_Package_v9", publisher="contractor files (unsourced)",
              publisher_class=PublisherClass.UNSOURCED, licence=Licence.UNKNOWN, retrieved_at=date(2026, 10, 8),
@@ -34,7 +34,7 @@ PREFIX = {"frame": "FRM", "motor": "MOT", "stack": "STK", "receiver": "RX", "vtx
 
 
 def rf_id(category: str, brand: str, mpn: str) -> str:
-    h = hashlib.sha1(f"{brand}|{mpn}".lower().encode()).hexdigest()[:8].upper()
+    h = part_hash(brand, mpn)
     return f"RF-{PREFIX[category]}-{h}"
 
 

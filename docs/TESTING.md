@@ -25,7 +25,7 @@ is generated from the engine's own physics with values where real part classes s
 | Radio, 5 in, cheapest | quad, 5.1 in, TWR above 3, under $400 |
 | Radio, 7 in, 10 km | quad, 7 in, 6S, range ≥ 10 km |
 | Fibre human, 3 kg, 10 km, moderate wind | hexa ≥ 21 in, 12S, TWR ≥ 2.1, range ≥ 10 km, ArduPilot, kit, release, receiver, camera, radio and monitor |
-| Fibre AI ground, same | the same aircraft; the ground kit adds the AI computer and input bridge |
+| Fibre AI ground, same | the same aircraft; no ground computer, input bridge or monitor is picked: the AI ground station is the owner's custom ground system (DECISIONS.md section 2) |
 | Autonomous, no payload, 1 km, 15 min | 5 to 10 in, ArduPilot, compute, two cameras, rangefinder, flow; no VTX, fibre or GPS; hover ≥ 15 min |
 | Autonomous, 2 kg, 12 km | built at the range-optimal speed with range ≥ 12 km, or refused on range with a number; 2 kg over 20 km refused |
 | Fibre, 5 kg, 15 km | refused (range, payload or both) with the nearest build and what to relax |

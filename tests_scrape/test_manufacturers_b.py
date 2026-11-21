@@ -116,7 +116,8 @@ def test_hqprop_parse_specs_records_the_layout_gap(b):
     html = fixture_text("hqprop.com", "product_ethix-p2_excerpt.html")
     assert "Propeller Diameter: 5.1 inch" in html and "Blades : 3" in html and "Weight :3.8g" in html and "EthixP2-PK-PC" in html
     rec = b.HQPROP.parse_specs(capture(HQ_ETHIX), html.encode(), "propeller", "ETHIX-P2", "Ethix P2 Pickle Prop")
-    assert rec.brand == "HQProp" and rec.source.publisher == "HQProp" and rec.mpn == "ETHIX-P2" and rec.derivation.value == "parsed_html"
+    assert rec.brand == "HQProp" and rec.source.publisher == "HQProp" and rec.mpn == "EthixP2-PK-PC" and rec.derivation.value == "parsed_html"
+    assert "MPN EthixP2-PK-PC: HQProp's model number as the page prints it, not the code ETHIX-P2 its title or slug carries" in rec.notes
     assert not rec.fields.get("diameter_in") and not rec.fields.get("blades"), "the engine now reads <br>-separated spec lines: update the HQProp adapter note and this test"
     assert "parser does not read this layout" in b.HQPROP.note
 
@@ -289,3 +290,14 @@ def test_robots_fixtures_match_the_register_claims():
     assert rc.allowed("https://www.grepow.com/uav-battery/x.html") and not rc.allowed("https://www.grepow.com/admin/")
     assert rc.allowed("https://www.foxeer.com/foxeer-x-g-281") and rc.allowed("https://www.diatone.us/products.json") and not rc.allowed("https://www.diatone.us/cart/")
     assert not (FIXTURES / "geprc.com").exists()  # robots.txt answered HTTP 403: nothing saved, register row says 'none'
+
+
+def test_hqprop_names_each_product_by_its_model_number(b):
+    """The saved 3X4X3 and 3X4X3V1S pages (2026-11-07) share the size code 3X4X3 their discovery names them by; each prints its own
+    model number, which is the part's MPN, so the two are two parts (CAT-055)."""
+    plain = b.HQPROP.parse_specs(capture("https://hqprop.com/hq-durable-prop-3x4x3-2cw2ccw-poly-carbonateml-p0098.html"),
+                                 fixture_bytes("hqprop.com", "product_3x4x3_excerpt.html"), "propeller", "3X4X3")
+    v1s = b.HQPROP.parse_specs(capture("https://hqprop.com/hq-durable-prop-3x4x3v1s-2cw2ccw-poly-carbonate-p0173.html"),
+                               fixture_bytes("hqprop.com", "product_3x4x3v1s_excerpt.html"), "propeller", "3X4X3")
+    assert (plain.mpn, v1s.mpn) == ("DP-3X4X3-PC", "DP3X4X3V1S-PC") and plain.component_id() != v1s.component_id()
+    assert b.HQPROP.mpn_of("Ethix P3.3 Mango Lassi (2CW+2CCW)-Poly Carbonate") == "ETHIX-P3.3"  # the decimal is the model's

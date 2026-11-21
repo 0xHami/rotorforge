@@ -30,6 +30,7 @@ record that matches nothing is not promoted alone and the run report says why.
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Iterable, Mapping
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -175,9 +176,11 @@ def _is_number(v: object) -> TypeGuard[float]:
 
 def motor_key(brand: str | None, name: str | None, kv: float | None = None) -> MotorKey:
     """Reduce a motor name to its key. Assumes `name` is a part number or a short product name (the record's MPN): text in
-    parentheses is a combo or a note and is dropped; `kv` is the record's KV field, None when it has none."""
+    parentheses is a combo or a note and is dropped, eCalc's '²' mark is no figure, and the rest is read with Unicode compatibility
+    forms folded (NFKC, as the part's identity reads it: T-Motor's 'U8Ⅱ' with the Roman numeral is 'U8II'); `kv` is the record's
+    KV field, None when it has none."""
     bwords = _brand_words(brand)
-    text = re.sub(r"\([^)]*\)", " ", name or "").replace("²", " ")
+    text = unicodedata.normalize("NFKC", re.sub(r"\([^)]*\)", " ", name or "").replace("²", " "))
     kvs: list[float] = [float(kv)] if _is_number(kv) and kv > 0 else []
 
     def _take(m: re.Match[str]) -> str:

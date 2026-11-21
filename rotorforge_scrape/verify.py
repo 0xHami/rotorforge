@@ -263,16 +263,12 @@ class CaptureFinder:
         return {_served_url(r) for r in self.by_sha(str(cap.get("sha256") or "")) if r.get("url") == cap.get("url")}
 
     def resolve(self, path: object, host: str) -> Path | None:
-        """The file the index or a candidates file names, looked up by its name in this store only: under the host's directory,
-        else at the store's root (the engine's old `save_capture` wrote there). A path elsewhere on the machine (another copy of
-        the raw directory) is never read: the store the run is given is the evidence."""
+        """The file the index or a candidates file names, looked up by its name under the host's directory of this store only. A
+        path elsewhere on the machine (another copy of the raw directory) is never read: the store the run is given is the evidence."""
         if not path:
             return None
-        name = Path(str(path)).name
-        for cand in (self.store.raw_dir / host / name, self.store.raw_dir / name):
-            if cand.is_file():
-                return cand
-        return None
+        cand = self.store.raw_dir / host / Path(str(path)).name
+        return cand if cand.is_file() else None
 
     def sha256_of(self, path: Path) -> str:
         if path not in self._hashes:

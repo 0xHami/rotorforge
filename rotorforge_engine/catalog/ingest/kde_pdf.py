@@ -6,7 +6,10 @@ measured thrust [g, N, lb], the estimated thrust at sea level [g, N, lb], RPM, t
 efficiency. The labels (propeller size, DUAL/TRIPLE blades, voltage, cell count) sit in merged
 cells whose text lands on some row inside each block, so they are collected per block; the
 voltage of a block is also recovered from the sheet's own numbers (input watts / amps), which
-is exact, and snapped to the nearest voltage label when one exists.
+is exact, and snapped to the nearest voltage label when one exists. The sheet prints its tables
+voltage by voltage, one table per propeller and blade count in each; a table whose watts over
+amps give the voltage of another table of the same propeller, printed outside that voltage's
+tables, contradicts where it is printed and is left out with a note (`_contradicted`).
 
 Used by the ingest pipeline on the PDF's text (pdfplumber); tested on the saved text of a real
 sheet under tests/fixtures/ingest/.
@@ -82,9 +85,59 @@ def parse_kde_performance(text: str, use_sea_level: bool = True) -> tuple[list[d
         pts = [{k: val for k, val in p.items() if k not in ("voltage_v",)} | {"voltage_v": v} for p in b["points"]]
         out.append({"voltage_v": v, "prop_diameter_in": b["prop"], "prop_pitch_in": b["pitch"], "prop_blades": b["blades"] or 2, "prop_name": f"{b['prop']:g}x{b['pitch']:g} {b['blades'] or 2}-blade (KDE)",
                     "points": pts})
+    dropped = _contradicted(out)
+    for i in sorted(dropped):
+        notes.append(dropped[i])
+    out = [t for i, t in enumerate(out) if i not in dropped]
     if use_sea_level and out:
         notes.append("KDE sheet: thrust_g is KDE's estimated thrust at sea level; the measured value is kept as thrust_measured_g")
     return out, notes
+
+
+def _condition(t: dict) -> tuple:
+    return t["voltage_v"], t["prop_diameter_in"], t["prop_pitch_in"], t["prop_blades"]
+
+
+def _contradicted(tables: list[dict]) -> dict[int, str]:
+    """The tables, by index in sheet order, that two tables of one condition (voltage, propeller, blades) leave without a
+    voltage, each with its note. KDE prints its tables voltage by voltage, so a voltage's tables are one run in sheet order; of
+    two tables of one condition, the one printed outside the longest run of its voltage's tables contradicts where it is
+    printed (KDE5215XF-220's 15.5x5.3 2-blade table among the 42.0 V tables gives watts over amps of 50.4 V). When the sheet's
+    order does not single out one table (none or both lie in the run), every table of the condition is left out: the sheet
+    gives two different tables for one condition and the reader does not pick one."""
+    volts = [t["voltage_v"] for t in tables]
+    run: dict[float, set[int]] = {}
+    for v in set(volts):
+        best: list[int] = []
+        cur: list[int] = []
+        for i, x in enumerate(volts):
+            cur = cur + [i] if x == v else []
+            if len(cur) > len(best):
+                best = cur
+        run[v] = set(best)
+    groups: dict[tuple, list[int]] = {}
+    for i, t in enumerate(tables):
+        groups.setdefault(_condition(t), []).append(i)
+    out: dict[int, str] = {}
+    for (v, d, p, b), members in groups.items():
+        if len(members) < 2:
+            continue
+        what = f"{d:g}x{p:g} {b}-blade table"
+        if all(tables[i]["points"] == tables[members[0]]["points"] for i in members):  # one table printed twice: no contradiction
+            out.update({i: f"KDE sheet: the {what} at {v:g} V is printed twice; it is stored once" for i in members[1:]})
+            continue
+        inside = [i for i in members if i in run[v]]
+        for i in members:
+            if len(inside) == 1 and i in inside:
+                continue
+            if len(inside) == 1:
+                near = list(dict.fromkeys(f"{volts[j]:g} V" for j in (i - 1, i + 1) if 0 <= j < len(volts)))
+                where = f"between the {near[0]} and {near[1]} tables" if len(near) == 2 else f"among the {near[0]} tables" if near else "alone"
+                out[i] = (f"KDE sheet: a {what} printed {where} gives watts over amps of {v:g} V, the voltage of another {what} "
+                          f"printed with the {v:g} V tables; its figures contradict where it is printed, so it is left out")
+            else:
+                out[i] = f"KDE sheet: {len(members)} {what}s at {v:g} V give different figures; none is stored"
+    return out
 
 
 def _label(block: dict, prop, blade) -> None:

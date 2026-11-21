@@ -272,8 +272,9 @@ def test_a_race_gate_filed_as_a_propeller_is_held_on_the_saved_hqprop_page():
 
 
 def test_hqprop_sitemap_entry_through_the_jobs_states_its_pack_count(tmp_path):
-    """The pipeline as it runs: sitemap discovery files the Ethix P2 page with its category and MPN and no title; the adapter takes the
-    product name from the fetched page, so the candidate carries that name and four propellers per pack, computed, the name in the note."""
+    """The pipeline as it runs: sitemap discovery files the Ethix P2 page with its category and the MPN its slug carries and no title;
+    the adapter takes the product name and HQProp's model number from the fetched page, so the candidate carries that name, the model
+    number EthixP2-PK-PC as its MPN and four propellers per pack, computed, the name in the note."""
     sess = FakeSession()
     sess.add(HQ_SITEMAP, 200, fixture_bytes("hqprop.com", "sitemap_excerpt.xml"), "text/xml")
     sess.add(HQ_ETHIX, 200, fixture_bytes("hqprop.com", "product_ethix-p2_excerpt.html"))
@@ -285,7 +286,7 @@ def test_hqprop_sitemap_entry_through_the_jobs_states_its_pack_count(tmp_path):
     rep = jobs.refresh_specs("hqprop", rt=rt)
     assert rep["fetched"] == 1 and rep["candidates"] == 1 and rep["held"] == [] and rep["errors"] == [] and sess.urls() == [HQ_SITEMAP, HQ_ETHIX]
     _sources, (comp,) = read_candidates(rep["candidates_file"])
-    assert comp["name"] == ETHIX_NAME and comp["mpn"] == "ETHIX-P2" and comp["units_per_pack"] == 4
+    assert comp["name"] == ETHIX_NAME and comp["mpn"] == "EthixP2-PK-PC" and comp["units_per_pack"] == 4
     assert comp["provenance"]["units_per_pack"]["derivation"] == "computed" and ETHIX_NAME in comp["provenance"]["units_per_pack"]["note"]
 
 

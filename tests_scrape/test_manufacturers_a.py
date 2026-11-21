@@ -116,6 +116,14 @@ def test_iflight_categories_and_mpns_from_real_titles_and_slugs(batch_a):
     assert a.mpn_of("Nazgul-XL5-ECO-6S-Pro2193", sku="S-123") == "S-123" and a.mpn_of("Defender-20-Lite-X-Pro3983") is None
 
 
+def test_an_iflight_stack_never_takes_its_flight_controllers_code(batch_a):
+    """The saved BLITZ F745 pages (2026-11-07): the stack's title names its ESC after 'Stack', so the stack is 'BLITZ F745 STACK
+    E55', another part than the flight controller 'BLITZ F745' (one record per part, DECISIONS.md section 6)."""
+    a = batch_a["iflight"].IFLIGHT
+    assert a.mpn_of("BLITZ F745 Stack (E55 4-IN-1 ESC)") == "BLITZ F745 STACK E55" and a.mpn_of("iFlight BLITZ F745") == "BLITZ F745"
+    assert a.mpn_of("iFlight BORG H7 STACK 60") == "BORG H7 STACK 60"  # a code that names its stack keeps it
+
+
 def test_iflight_discovery_files_the_sitemap_through_jobs(tmp_path, batch_a):
     sess = FakeSession()
     sess.add("https://shop.iflight.com/sitemap.xml", 200, fixture_bytes("shop.iflight.com", "sitemap_excerpt.xml"), "application/xml")

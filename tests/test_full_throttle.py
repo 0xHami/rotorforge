@@ -73,7 +73,7 @@ from rotorforge_engine.physics import (
 from rotorforge_engine.physics.atmosphere import RHO_SEA_LEVEL, altitude_for_density
 from rotorforge_engine.physics.rotor import TABLE_RHO, point_current_a
 from rotorforge_engine.schema import Build, Category, ProofState, Refusal
-from rotorforge_engine.schema.components import ESC, Propeller, ThrustPoint, ThrustTable
+from rotorforge_engine.schema.components import ESC, Motor, Propeller, ThrustPoint, ThrustTable
 from rotorforge_engine.schema.provenance import Derivation, FieldProvenance
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1501,13 +1501,15 @@ def test_one_measurement_is_one_figure_and_a_points_power_gives_its_current(cat)
 
 # ------------------------------------------------------------------ 10. PHY-012 review round 3: part throttle, the bounds, the leads, the stand
 def _u8_27(variant: str) -> tuple[RotorUnit, PackModel, float]:
-    """T-Motor's U8II Pro KV100 (catalog_data/sourced) on a test-only 27x8.8 2-blade record, eCalc's 12S 16000 mAh LiPo at 25 C, the
-    eCalc class's 3.5 mOhm ESC: 'published' as T-Motor publishes it; 'part' without the 47 V table on the 27x8.8, so the 48 V table,
-    whose top point is 55 % throttle (3458 g at 7.24 A), is the only one measured on the propeller; 'part, no DC model' as 'part' without
-    the record's Rm and Io."""
+    """T-Motor's U8II Pro KV100 as the saved page read of 2026-10-10 files it (`TMOTOR_PAGE`: its three tables, Io 1.0 A and Rm 0.134
+    ohm, the low end of the page's 'Internal Resistance 134-141mΩ', which the served record leaves out as a range) on a test-only 27x8.8
+    2-blade record, eCalc's 12S 16000 mAh LiPo at 25 C, the eCalc class's 3.5 mOhm ESC: 'published' as T-Motor publishes it; 'part'
+    without the 47 V table on the 27x8.8, so the 48 V table, whose top point is 55 % throttle (3458 g at 7.24 A), is the only one measured
+    on the propeller; 'part, no DC model' as 'part' without the record's Rm and Io."""
     pol = Policy()
     src = Catalogue.load_dir(ROOT / "catalog_data" / "sourced")
-    u8 = next(c for c in src.of(Category.MOTOR) if c.name == "T-Motor U8II Pro KV100")
+    page = next(c for c in json.loads(TMOTOR_PAGE.read_text(encoding="utf-8"))["components"] if c.get("category") == "motor")
+    u8 = Motor.model_validate({k: v for k, v in page.items() if k not in ("capture", "sources", "source")})
     if variant != "published":
         u8 = u8.model_copy(update={"thrust_tables": [t for t in u8.thrust_tables if not (t.prop_diameter_in == 27.0 and t.voltage_v == 47.0)]})
     if variant == "part, no DC model":

@@ -43,6 +43,20 @@ def test_tmotor_names_categories_and_parts_from_its_own_titles():
     assert len(TMOTOR.seeds) == 20 and all(s.startswith("https://store.tmotor.com/categorys/") for s in TMOTOR.seeds)
 
 
+def test_tmotor_names_each_product_apart_where_the_store_shares_a_sku():
+    """The store's saved pages (2026-11-07) print the JSON-LD sku AWD01010267 on the MN1325 and the MN1330 and AZP20010005 on the
+    HEP-S 18" and 22" propellers; a combo pack's title opens with its motor's code. The title's model code, series and inch size and
+    its 'Combo' name each product apart; a title that names a size or a KV keeps it (CAT-055)."""
+    assert TMOTOR.mpn_of("MN1325 120kg MTOW Heavy Lifting Industrial Drone Motor", "AWD01010267") == "MN1325"
+    assert TMOTOR.mpn_of("MN1330 140kg MTOW Heavy Duty Industrial Multirotor UAV Motor", "AWD01010267") == "MN1330"
+    assert TMOTOR.mpn_of('HEP-S 18" Carbon Propeller| Heavy-Lift High-Strength Blade', "AZP20010005") == "HEP-S 18"
+    assert TMOTOR.mpn_of('HEP-S 22" Multirotor Propeller | Fast-Response Heavy-Lift Blade', "AZP20010005") == "HEP-S 22"
+    assert TMOTOR.mpn_of("U15XL KV38 Combo Pack Manned Aircraft - 81kg Max.Thrust") == "U15XL KV38 Combo"
+    assert TMOTOR.mpn_of("U15XL KV38 Manned Aircraft / UAV Motor - 81kg Max.Thrust") == "U15XL KV38"
+    assert TMOTOR.mpn_of("G26*8.5 Prop 2PCS/Pair", handle="g26x8_5-prop-2pcs-1pair-glossy-carbon-fiber.html") == "G26X8.5"  # the size, never 'G26'
+    assert TMOTOR.mpn_of("Air Gear 355 UAV Power Combo Set for Training & DIY Drones", "AWD11010040") == "AWD11010040"  # no code: the sku
+
+
 def test_tmotor_store_page_parses_through_the_engine():
     cap = RawCapture(url="https://store.tmotor.com/goods.php?id=1197", fetched_at=date(2026, 10, 10), content_type="text/html", sha256="0" * 64, path="/tmp/t.html")
     rec = TMOTOR.parse_specs(cap, fixture_bytes("store.tmotor.com", "product_u8ii_pro_excerpt.html"), "motor", "U8II Pro KV100")

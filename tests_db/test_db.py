@@ -20,10 +20,10 @@ from rotorforge_db.migrate import current_revision, downgrade, upgrade
 from rotorforge_db.models import ALL_TABLES, Base, ListingRow, RawCaptureRow
 from rotorforge_db.repo import BuildRepo, CandidateRepo, ComponentRepo, FrontierRepo, ListingRepo, MarginPresetRepo, PolicyRepo, ProfileRepo, RawCaptureRepo, SourceRepo
 from rotorforge_engine import Engine
-from rotorforge_engine.catalog.ingest.base import save_capture
 from rotorforge_engine.catalog.store import Catalogue
 from rotorforge_engine.policy import Policy
 from rotorforge_engine.schema import ESC, Battery, Build, Category, Derivation, FieldProvenance, Frame, Listing, Motor, Propeller, PublisherClass, Refusal, RequirementSet, Source
+from rotorforge_scrape.capture import CaptureStore
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES_DIR = ROOT / "catalog_data" / "profiles"
@@ -296,7 +296,7 @@ async def test_promote_from_candidates_table(session: AsyncSession, cat: Catalog
 @pytest.mark.asyncio
 async def test_raw_capture_sha_recorded(session: AsyncSession, tmp_path: Path) -> None:
     content = b"<html><body>synthetic page, not a real source</body></html>"
-    capture = save_capture(tmp_path / "raw", "https://example.invalid/page", content, "text/html")
+    capture = CaptureStore.as_raw_capture(CaptureStore(tmp_path / "raw").save("https://example.invalid/page", content, "text/html", 200))
     assert capture.sha256 == hashlib.sha256(content).hexdigest()
     assert Path(capture.path).read_bytes() == content
     repo = RawCaptureRepo(session)

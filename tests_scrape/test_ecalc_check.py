@@ -285,8 +285,8 @@ def test_published_data_comes_from_sourced_candidates_only(tmp_path):
 
 
 def test_a_calculator_name_joins_a_published_motor_through_the_calc_match_keys():
-    """eCalc lists T-Motor's U8II Pro KV100 (the store page's tables, catalog_data/candidates) as `U8II Pro-100² (100)`; the key join
-    takes it and refuses the plain U8II of the same KV."""
+    """eCalc lists T-Motor's U8II Pro KV100 (the store page's tables, catalog_data/candidates, which spell it 'U8Ⅱ PRO KV100' with the
+    Roman numeral) as `U8II Pro-100² (100)`; the key join takes it and refuses the plain U8II of the same KV."""
     from pathlib import Path
 
     cands = Path(__file__).resolve().parents[1] / "catalog_data" / "candidates"
@@ -295,5 +295,5 @@ def test_a_calculator_name_joins_a_published_motor_through_the_calc_match_keys()
     plain = _setup(key="u8", motor_manufacturer="T-Motor", motor_type="U8II-100² (100)", prop_type="T-Motor CF", prop_diameter_in=28.0, prop_pitch_in=9.2,
                    prop_blades=2, cells_s=12, weight_g=12000.0)
     motors = ecalc_check.published_motors(cands, setups=[pro, plain])
-    u8 = next(m for m in motors if m.mpn == "U8II Pro KV100")
+    u8 = next(m for m in motors if m.mpn == "U8Ⅱ PRO KV100")
     assert u8.aliases == ("U8II Pro-100",) and u8.brand == "T-Motor" and len(u8.tables) == 3 and "store.tmotor.com" in u8.source

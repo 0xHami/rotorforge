@@ -13,7 +13,7 @@ from ._base import Repo
 
 
 class RawCaptureRepo(Repo):
-    """Registers saved captures. Assumes the bytes are already on disk (`rotorforge_engine.catalog.ingest.base.save_capture` writes them under catalog_data/raw/ by sha); the table records where. Captures are deduplicated by sha256: recording a known sha returns the existing row unchanged."""
+    """Registers saved captures. Assumes the bytes are already on disk (`rotorforge_scrape.capture.CaptureStore.save` writes them under catalog_data/raw/<host>/ by sha256); the table records where. Captures are deduplicated by sha256: recording a known sha returns the existing row unchanged."""
 
     async def record(self, sha256: str, url: str, content_type: str | None, path: str, status: int | None = None,
                      headers: Mapping[str, Any] | None = None, screenshot_path: str | None = None,
@@ -30,7 +30,7 @@ class RawCaptureRepo(Repo):
 
     async def record_capture(self, capture: RawCapture, status: int | None = None, headers: Mapping[str, Any] | None = None,
                              screenshot_path: str | None = None) -> RawCaptureRow:
-        """Record the engine's `RawCapture` dataclass (what `save_capture` returns)."""
+        """Record the engine's `RawCapture` dataclass (what `CaptureStore.as_raw_capture` returns)."""
         return await self.record(capture.sha256, capture.url, capture.content_type, capture.path, status, headers, screenshot_path, capture.fetched_at)
 
     async def get(self, sha256: str) -> RawCaptureRow | None:
