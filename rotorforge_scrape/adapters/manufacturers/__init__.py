@@ -15,6 +15,7 @@ from . import (  # noqa: F401
     diatone,
     dji,
     emax,
+    flysky,
     flywoo,
     foxeer,
     foxtech,

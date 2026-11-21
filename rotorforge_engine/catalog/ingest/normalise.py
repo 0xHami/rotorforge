@@ -22,7 +22,8 @@ from ...schema.provenance import Derivation
 # canonical field <- list of lower-case synonyms seen on manufacturer pages
 SYNONYMS: dict[str, list[str]] = {
     "kv": ["kv", "kv value", "motor kv", "kv (rpm/v)", "rpm/v", "kv rating"],
-    "mass_g": ["weight", "weight (g)", "motor weight", "weight(g)", "net weight", "mass", "weight incl. cables", "weight(incl. cable)"],
+    "mass_g": ["weight", "weight (g)", "motor weight", "weight(g)", "net weight", "mass", "weight incl. cables", "weight(incl. cable)",
+               "body weight"],  # FlySky's handset pages: 'Body weight : 946g'
     "max_current_a": ["max current", "max. current", "maximum current", "max continuous current", "maximum continuous current", "max current (a)", "continuous current", "max.continuous current", "peak current", "max current(180s)", "max current (60s)"],
     "max_power_w": ["max power", "max. power", "maximum power", "max power (w)", "max continuous power", "maximum continuous power", "peak power",
                     "max watt", "max. watt"],
