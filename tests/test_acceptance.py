@@ -55,8 +55,10 @@ def test_fibre_ai_ground_same_aircraft_different_ground_kit(engine):
     air_h = sorted(p.component_id for p in h.parts if p.bucket == "aircraft")
     air_a = sorted(p.component_id for p in a.parts if p.bucket == "aircraft")
     assert air_h == air_a
-    assert any(p.role == "ground_computer" for p in a.parts) and not any(p.role == "ground_computer" for p in h.parts)
-    assert a.cost_ground_kit_usd > h.cost_ground_kit_usd
+    # the AI ground station is custom and not modelled (DECISIONS.md section 2): no ground computer, input bridge or monitor is picked
+    assert not any(p.role in ("ground_computer", "input_bridge", "monitor") for p in a.parts) and any(p.role == "monitor" for p in h.parts)
+    assert any(p.role == "radio" for p in a.parts)  # the robot holds the handset
+    assert a.cost_ground_kit_usd < h.cost_ground_kit_usd
 
 
 def test_autonomous_model3_small_platform(engine):

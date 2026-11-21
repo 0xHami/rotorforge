@@ -391,8 +391,9 @@ def plan_avionics(cat: Catalogue, req: RequirementSet, policy: Policy, rotors: i
             want("camera", cam_c)
             outs = {o.lower() for o in kit.ground_video_out}
             monitors = [g for g in goggles if any(_shows(g, o) for o in outs)] if outs else []
-            want("monitor", monitors or goggles, "ground_kit")
-        else:
+            if cs == ControlSystem.FIBRE_HUMAN:  # the AI ground station watches the video itself (DECISIONS.md section 2)
+                want("monitor", monitors or goggles, "ground_kit")
+        elif cs == ControlSystem.FIBRE_HUMAN:
             want("monitor", goggles, "ground_kit")
         rx = take_receiver(RF_BACKUP, long_range=True)  # long-range band for the RF failsafe, inside the best link tier
         if req.payload_kg > 0:
@@ -400,10 +401,7 @@ def plan_avionics(cat: Catalogue, req: RequirementSet, policy: Policy, rotors: i
         if isinstance(rx, RECEIVER_MODELS):
             radio_for(RF_BACKUP, rx)
         explain_unpaired()
-        if cs == ControlSystem.FIBRE_AI_GROUND:
-            want("ground_computer", cat.of(Category.GROUND_COMPUTER), "ground_kit")
-            bridges = [m for m in cat.of(Category.MISC) if (getattr(m, "kind", "") or "").lower() == "input_bridge"]
-            want("input_bridge", bridges, "ground_kit", optional=True)  # ENG-082: the AI computer's stick output into the ground unit
+        # the AI ground station (computer, input bridge, the robot that holds the handset) is custom and not modelled: nothing is picked
 
     elif cs == ControlSystem.AUTONOMOUS_ONBOARD:
         want("compute", cat.of(Category.COMPUTE))

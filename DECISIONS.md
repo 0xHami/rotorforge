@@ -19,7 +19,10 @@ The rules the system is built to. Decided with the owner; change a decision here
 ## 2. Control systems and missions
 
 - Four control systems: `radio_fpv` (training), `fibre_human`, `fibre_ai_ground` (same aircraft,
-  different ground kit), `autonomous_onboard` (GPS-denied). GPS is an optional component, never a
+  different ground kit), `autonomous_onboard` (GPS-denied). The AI ground station is the owner's
+  custom equipment (a robot holds the handset) and is not modelled: an AI-ground build carries the
+  fibre aircraft and the handset, picks no ground computer, input bridge or monitor, and is never
+  refused for one. GPS is an optional component, never a
   requirement. Return-to-home is optional.
 - Fibre carries data only; the aircraft flies on its own battery. The spool is aircraft mass that pays
   out in flight (mass and CG move). RF backup link for fibre break. A fibre kit is spool + airborne

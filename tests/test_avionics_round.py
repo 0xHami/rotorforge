@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
 from synthetic_catalogue import synthetic_catalogue
 
 from rotorforge_engine import Engine, Policy, RequirementSet
-from rotorforge_engine.schema import Build, ProofState, Refusal
+from rotorforge_engine.schema import Build, Category, ProofState, Refusal
 
 FIBRE = dict(control_system="fibre_human", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate")
 AUTO = dict(control_system="autonomous_onboard", range_km=1, endurance_min=15, wind="moderate")
@@ -56,12 +56,21 @@ def test_video_system_follows_the_objective(engine):
     assert any(p.interface == "Goggles to video system" and p.state == ProofState.OK for p in best.proofs)
 
 
-def test_fibre_ai_ground_kit_has_an_input_bridge(engine):
+def test_fibre_ai_ground_picks_no_part_of_its_custom_ground_station(engine):
+    # DECISIONS.md section 2: the AI ground station is the owner's custom equipment, so a catalogue with no ground computer and no input
+    # bridge still builds it, with the fibre aircraft and the handset the robot holds
     ai = engine.build(RequirementSet(control_system="fibre_ai_ground", payload_kg=3, range_km=10, fibre_length_km=10))
     human = engine.build(RequirementSet(**FIBRE))
     assert isinstance(ai, Build) and isinstance(human, Build)
-    assert any(p.role == "input_bridge" and p.bucket == "ground_kit" for p in ai.parts)
-    assert not any(p.role == "input_bridge" for p in human.parts)
+    assert not any(p.role in ("ground_computer", "input_bridge", "monitor") for p in ai.parts)
+    bare = synthetic_catalogue()
+    custom = bare.of(Category.GROUND_COMPUTER, sourced_only=False) + [
+        m for m in bare.of(Category.MISC, sourced_only=False) if (getattr(m, "kind", "") or "").lower() == "input_bridge"]
+    assert custom  # the fixture holds the parts this request no longer takes
+    for c in custom:
+        bare.remove_component(c.id)
+    built = Engine(bare, Policy()).build(RequirementSet(control_system="fibre_ai_ground", payload_kg=3, range_km=10, fibre_length_km=10))
+    assert isinstance(built, Build), getattr(built, "reason", None)
 
 
 def test_development_video_only_when_requested(engine):

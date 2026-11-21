@@ -254,7 +254,7 @@ A build stored without these figures is read with the ones its stored selection 
 - Avionics by control system: `radio_fpv` receiver, VTX, camera, antenna, goggles and a handset on the
   receiver's band; `fibre_*` the shortest sufficient fibre kit, a camera matching its video input, a
   long-range receiver, a release when there is cargo, a handset and a monitor taking the ground unit's output
-  (plus the ground computer and input bridge for AI ground); `autonomous_onboard` compute, two global-shutter
+  (for AI ground the same aircraft and handset with no monitor: its ground station is custom and not modelled, so no ground computer or input bridge is picked or required); `autonomous_onboard` compute, two global-shutter
   cameras, rangefinder, optical flow, a development receiver, a release when there is cargo, optional
   development video; GPS when requested; a PDB on a hexa. Video system by objective when `auto`: digital for
   best reliable when a complete digital set exists, analog for cheap. A charger per candidate in the fleet
