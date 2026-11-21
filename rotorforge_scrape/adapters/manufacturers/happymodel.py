@@ -119,7 +119,7 @@ from urllib.parse import urljoin
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
 from rotorforge_engine.catalog.ingest.fetch import HELD_PREFIX, ingest_capture
-from rotorforge_engine.catalog.ingest.html_tables import spec_pairs
+from rotorforge_engine.catalog.ingest.html_tables import NAME_KV_NOTE, spec_pairs
 from rotorforge_engine.catalog.ingest.normalise import canonical_key, cells_range, mount_pattern
 from rotorforge_engine.schema.components import CATEGORY_MODEL, Category, ComponentBase
 from rotorforge_engine.schema.provenance import AccessRoute, Derivation, Licence, PublisherClass
@@ -791,20 +791,34 @@ _MARKED_KV = re.compile(r"\bkv\s*(\d+)(?![\d.])|(?<![\d.])(\d+)\s*kv\b", re.I)
 def model_line_fields(rec: CandidateRecord, title: str | None) -> list[str]:
     """The KV and the cell range a motor post prints only in its model line (`MODEL_LINE_KEYS`), filed as printed with the line named in
     each field's note; the notes. The KV when every model line that names a KV names one, the same, and it is the one KV the title names
-    ('Mode: EX1103 KV11000' beside the title 'Happymodel EX1103 KV11000 brushless motor ...'); the cells when the model lines print one
-    cell range and no line of the post gave the record its cells ('Item Name: 1105 KV5200 3-4S Brushless Motor'). A line that names
-    several KVs or another KV than the title, and a title with several KVs or none, give no KV. A typed value stands."""
+    ('Mode: EX1103 KV11000' beside the title 'Happymodel EX1103 KV11000 brushless motor ...'), in place of the KV the engine took from
+    the name when no row stated one; the cells when the model lines print one cell range and no line of the post gave the record its
+    cells ('Item Name: 1105 KV5200 3-4S Brushless Motor'). A line that names several KVs or another KV than the title, and a title with
+    several KVs or none, give no KV, and a model line naming another KV than the title withdraws the KV the engine took from the name,
+    with a note. A typed value stands."""
     lines = [(k, v) for k, v in rec.unmapped.items() if re.sub(r"\s+", " ", k.strip().lower().rstrip(":")) in MODEL_LINE_KEYS]
     notes: list[str] = []
     named = title_kvs(title)
-    if "kv" not in rec.fields and len(named) == 1:
+    # the engine takes the name's KV when no row states one (`html_tables.NAME_KV_NOTE`); the model line states it on the page
+    by_name = NAME_KV_NOTE.format(kv=named[0], who=title) if len(named) == 1 else None
+    from_name = by_name is not None and by_name in rec.notes and rec.fields.get("kv") == float(named[0])
+    if ("kv" not in rec.fields or from_name) and len(named) == 1:
         said = [(k, v, {int(a or b) for a, b in _MARKED_KV.findall(v)}) for k, v in lines]
         said = [(k, v, kvs) for k, v, kvs in said if kvs]
         if said and all(kvs == {named[0]} for _, _, kvs in said):
+            if from_name and by_name is not None:
+                rec.notes.remove(by_name)
             quoted = " and ".join(f"'{k}: {v}'" for k, v, _ in said)
             rec.fields["kv"] = float(named[0])
             rec.field_note["kv"] = f"kv {named[0]} as printed in the model line {quoted}, the one KV the title '{title}' names"
             notes.append(rec.field_note["kv"])
+        elif said and from_name and by_name is not None:  # the page's model line names another KV than the name the engine took it from
+            del rec.fields["kv"]
+            rec.notes.remove(by_name)
+            quoted = " and ".join(f"'{k}: {v}'" for k, v, _ in said)
+            stated = ", ".join(f"{kv}" for kv in sorted({kv for _, _, kvs in said for kv in kvs}))
+            notes.append(f"kv left out: the name '{title}' names KV {named[0]} and the model line {quoted} names KV {stated}; which motor the "
+                         "record is, the page does not tell")
     if "cells_min" not in rec.fields and "cells_max" not in rec.fields:
         ranges = {(k, v): r for k, v in lines if (r := cells_range(v)) is not None}
         if len(set(ranges.values())) == 1:

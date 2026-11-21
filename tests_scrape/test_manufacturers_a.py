@@ -151,7 +151,7 @@ def test_emax_shop_products_json_gives_categories_and_mpns(batch_a):
     m3214 = by_handle["emax-eco-ii-3214-brushless-motor"]
     assert a.mpn_of(m3214.title, None, m3214.handle) == "ECOII-3214" and a.mpn_of(None, None, m3214.handle) == "ECOII-3214"
     e3 = by_handle["emax-e3-series-0702b-35000kv-brushless-motors"]
-    assert a.category_of(e3.url, e3.product_type, e3.title) == "motor" and a.mpn_of(e3.title, "0101096168", e3.handle) == "E3-0702"
+    assert a.category_of(e3.url, e3.product_type, e3.title) == "motor" and a.mpn_of(e3.title, "0101096168", e3.handle) == "E3-0702-35000KV"  # the one KV the title names (CAT-032)
     lipo = by_handle["emax-1s-270mah-hv-em2-0-lipo-battery"]
     assert a.category_of(lipo.url, lipo.product_type, lipo.title) == "battery" and a.mpn_of(lipo.title, "0112012047", lipo.handle) == "0112012047"  # no motor series: EMAX's product code
     assert a.is_product_url(motor.url) and a.is_product_url("https://shop.emaxmodel.com/collections/tinyhawk-aero/products/emax-tinyhawk-aero-65mm-1s-fpv-racing-whoop-bnf")
@@ -164,8 +164,8 @@ def test_emax_shop_page_parse_records_what_the_parser_reads_and_what_it_does_not
     assert detect(html, EMAX_PRODUCT) == "shopify" == a.platform and html.count("<table") == 4 and "Voltage V" in html and "HQ8045 3-blade propeller" in html
     rec = a.parse_specs(capture(EMAX_PRODUCT), html.encode(), "motor", "ECOII-3210")
     assert rec.brand == "EMAX" and rec.fields["mass_g"] == 99.0 and rec.fields["mount_patterns"] == ["19x19"] and rec.fields["mount_screw"] == "M3"
-    # the record of the gap (the promote rules in docs/DATA.md decide the rest): KV is the row key of the 'By KV option' table, the per-KV cells are prose, and the thrust tables name their
-    # propeller in the heading above the table, so the engine files none of them. When the parser learns this layout these two lines change.
+    # the one-record view reads the page outside its KV load-test sections: it picks no KV, so the 'By KV option' rows stay raw and no winding's
+    # thrust tables are filed on it; one candidate per KV is parse_many's (CAT-032, tests_scrape/test_html_layouts.py)
     assert "kv" not in rec.fields and {"800KV", "900KV", "1050KV", "1200KV"} <= set(rec.unmapped) and rec.unmapped["800KV"].startswith("6–8S · 8–10″ prop · 58mΩ")
     assert rec.thrust_tables == []
 
@@ -183,7 +183,7 @@ def test_emax_directory_pages_are_classified_and_parsed(batch_a):
     assert a.category_of("https://emaxmodel.com/control-detail-dark.html?product=mini-magnum2-parts-f4-flight-controller-main-board") == "flight_controller"
     assert a.category_of("https://emaxmodel.com/control-detail-dark.html?product=mini-magnum2-parts-vtx-board") == "vtx"
     assert a.category_of("https://emaxmodel.com/servo-detail-dark.html?servo=emax-rc-servos-es9054ii-high-voltage-magnetic-encoder-radio-control-servos") is None
-    assert a.mpn_of(EMAX_DETAIL) == "ECOII-2207" and a.mpn_of("motor-detail-dark.html?motor=mt1806-1430kv") == "MT-1806" and a.mpn_of("motor-detail-dark.html?motor=gtii-2212t") == "GTII-2212T"
+    assert a.mpn_of(EMAX_DETAIL) == "ECOII-2207" and a.mpn_of("motor-detail-dark.html?motor=mt1806-1430kv") == "MT-1806-1430KV" and a.mpn_of("motor-detail-dark.html?motor=gtii-2212t") == "GTII-2212T"
     assert a.mpn_of("motor-detail-dark.html?motor=e3-2808") == "E3-2808" and a.mpn_of("ECO II 2207 Brushless Motor") == "ECOII-2207"
     html = fixture_text("emaxmodel.com", "motor-detail_eco-ii-2207_excerpt.html")
     rec = a.parse_specs(capture(EMAX_DETAIL), html.encode(), "motor", "ECOII-2207")

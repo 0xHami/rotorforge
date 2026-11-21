@@ -24,7 +24,7 @@ from rotorforge_engine.catalog.ingest.fetch import ingest_capture_variants, is_h
 from rotorforge_engine.catalog.ingest.html_tables import spec_pairs
 from rotorforge_engine.catalog.ingest.kde_pdf import CELLS, VOLT, parse_kde_performance
 from rotorforge_engine.catalog.ingest.mqtb_html import motor_identity
-from rotorforge_engine.catalog.ingest.normalise import kv_name_conflict, normalise_record
+from rotorforge_engine.catalog.ingest.normalise import derive_fields, kv_name_conflict, normalise_record
 from rotorforge_engine.catalog.validate import validate_all
 from rotorforge_engine.schema import Derivation, PublisherClass, parse_component
 from rotorforge_engine.schema.components import REQUIRED_FIELDS
@@ -240,17 +240,19 @@ def test_iflight_xing_e_5215_through_the_jobs_and_promote(tmp_path, capsys):
 def test_hqprop_parse_specs_takes_the_product_name_from_the_page():
     """CAT-027 on the saved Ethix P2 page: with no title handed over, as sitemap discovery leaves it, `parse_specs` takes the product name
     the page prints (its JSON-LD Product name, the h1 where the page carries no JSON-LD): '(2CW+2CCW)' is four propellers per pack, filed
-    as computed with the name in the note; the name states no size, so none is read. A title handed over is used as it is."""
+    as computed with the name in the note; the name states no size, so the size is the spec lines' alone (the page's <br>-separated
+    'Key: value' lines, CAT-025, typed with the propeller synonyms). A title handed over is used as it is."""
     page = fixture_bytes("hqprop.com", "product_ethix-p2_excerpt.html")
     assert f">{ETHIX_NAME}</h1>" in page.decode() and f'"name": "{ETHIX_NAME}"' in page.decode()
     assert product_name(page.decode(), HQ_ETHIX) == ETHIX_NAME and product_name(f"<h1 class='t'> {ETHIX_NAME} </h1>", HQ_ETHIX) == ETHIX_NAME
     assert product_name("<html><body><p>Blades : 3</p></body></html>", HQ_ETHIX) is None
     rec = HQPROP.parse_specs(capture(HQ_ETHIX), page, "propeller", "ETHIX-P2")
-    assert rec.name == ETHIX_NAME and rec.fields == {"units_per_pack": 4} and rec.field_derivation == {"units_per_pack": Derivation.COMPUTED}
+    lines = {"diameter_in": 5.1, "pitch_in": 2.9, "blades": 3, "material": "Poly Carbonate", "bore_mm": 5.0, "mass_g_each": 3.8}  # the spec lines
+    assert rec.name == ETHIX_NAME and rec.fields == {**lines, "units_per_pack": 4} and rec.field_derivation == {"units_per_pack": Derivation.COMPUTED}
     assert rec.field_note["units_per_pack"] == f"units_per_pack 4: the propellers the manufacturer's title '{ETHIX_NAME}' counts, added"
     assert rec.to_component_dict()["provenance"]["units_per_pack"]["note"] == rec.field_note["units_per_pack"]
     handed = HQPROP.parse_specs(capture(HQ_ETHIX), page, "propeller", "ETHIX-P2", "Ethix P2 Pickle Prop")
-    assert handed.name == "Ethix P2 Pickle Prop" and handed.fields == {}
+    assert handed.name == "Ethix P2 Pickle Prop" and handed.fields == lines
     assert "units_per_pack" in HQPROP.note and "JSON-LD" in HQPROP.note
     # HQProp's race gate (a URL of the saved crawl, product name 'Drone Race Gate 5X5'): its 5x5 is no propeller size, so it names no part
     gate = "https://hqprop.com/drone-race-gate-5x5-p0387-p0387.html"
@@ -309,10 +311,11 @@ def test_a_voltage_names_no_cell_count_on_the_saved_pages():
     assert (esc.fields["cells_min"], esc.fields["cells_max"]) == (2, 4) and esc.fields["cont_current_a"] == 20.0 and esc.fields["burst_current_a"] == 40.0
     assert "motor_outputs" not in esc.fields and esc.unmapped["Motor Output Wires"] == "3 × 18AWG × 100mm"
     px = fixture_text("docs.px4.io", "pixhawk6c_excerpt.html")
-    ratings = spec_pairs(px)["Voltage Ratings"]
-    assert ratings.startswith("Max input voltage: 6V") and normalise_record({"Voltage Ratings": ratings}, "flight_controller") == ({}, {"Voltage Ratings": ratings})
+    ratings = {k: v for k, v in spec_pairs(px).items() if k in ("Max input voltage", "USB Power Input", "Servo Rail Input")}  # the list read item by item
+    assert ratings == {"Max input voltage": "6V", "USB Power Input": "4.75~5.25V", "Servo Rail Input": "0~36V"}
+    assert all(normalise_record({k: v}, "flight_controller") == ({}, {k: v}) for k, v in ratings.items())
     board = PX4.parse_specs(capture(PX_BOARD), px.encode(), "flight_controller", "PIXHAWK6C", "Holybro Pixhawk 6C (FMUv6C)")
-    assert "cells_min" not in board.fields and board.unmapped["Voltage Ratings"].startswith("Max input voltage: 6V")
+    assert "cells_min" not in board.fields and all(board.unmapped[k] == v for k, v in ratings.items())
     kde = KDE.parse_specs(capture(KDE_MOTOR), fixture_bytes("kdedirect.com", "product_kde6213xf-108_excerpt.html"), "motor", "KDE6213XF-108")
     assert (kde.fields["cells_min"], kde.fields["cells_max"]) == (6, 14) and kde.to_component_dict()["provenance"]["cells_min"]["derivation"] == "parsed_html"
 
@@ -454,16 +457,22 @@ def test_keys_that_name_a_kv_belong_to_their_variant_on_the_saved_emax_page():
 def test_two_kv_tables_give_no_mixed_figure_on_the_saved_tmotor_page():
     """CAT-033 (the review's problem 1) on the saved T-Motor MN1118 page through the T-Motor adapter: its 'KV: 90/108' line lists two
     variants and each has its own winding table ('KV Value: 90' with 18 mΩ, 14S, 163 A, 2281 W, 1170 g; 'KV Value: 108' with 13 mΩ, 12S,
-    192 A, 2230 W, 1186 g). The table reader keeps the first table's lines and the second's 'Max Power (180s): 2230W' (spelled with a
-    space), so the record filed KV 90 with the 108 KV variant's power. Read as one record now, the page files no KV and none of the winding
-    figures, the lines stay raw, and no thrust table's current stands in for the maximum; the propeller the page recommends for both
-    stays."""
+    192 A, 2230 W, 1186 g). The table reader kept the first table's lines and the second's 'Max Power (180s): 2230W' (spelled with a
+    space), so the record filed KV 90 with the 108 KV variant's power. Each 'KV Value' row opens its winding table's block now (CAT-040):
+    `parse_many` gives one record per KV with its own winding figures and the 40 x 16.1 propeller both tables recommend, the page's
+    'KV: 90/108' kept raw beside each, so no figure of one winding stands on the other's record; the one record `parse_specs` gives, whose
+    name states no KV, is held and carries the shared lines only, none of them a figure, and no thrust table's current stands in for
+    the maximum."""
     page = fixture_bytes("store.tmotor.com", "product_mn1118-multirotor-uav-motor_excerpt.html")
     assert "<dt>KV</dt><dd>90/108</dd>" in page.decode() and "<td>KV Value</td><td>108</td>" in page.decode()
     rec = TMOTOR.parse_specs(capture(TM_MN1118), page, "motor", "T-MOTOR001530", TM_MN1118_NAME)
-    assert rec.fields == {"prop_min_in": 40.0, "prop_max_in": 40.0}
-    assert {"KV", "KV Value", "Internal Resistance", "Idle Current (20V)", "Peak Current", "Rated Voltage (Lipo)", "Motor Weight (Incl. Cable)",
-            "Max Power(180s)", "Max Power (180s)"} <= set(rec.unmapped) and rec.unmapped["Max Power (180s)"] == "2230W"
+    assert rec.fields == {} and is_held(rec) == f"the page lists KV variants 90, 108; the name '{TM_MN1118_NAME}' states no KV, so no variant is this record's"
+    assert rec.unmapped["KV"] == "90/108" and "Max Power (180s)" not in rec.unmapped
+    recs = TMOTOR.parse_many(capture(TM_MN1118), page, "motor", "T-MOTOR001530", TM_MN1118_NAME)
+    assert [(r.mpn, r.fields["kv"], r.fields["rm_ohm"], r.fields["cells_max"], r.fields["max_current_a"], r.fields["max_power_w"], r.fields["mass_g"],
+             r.fields["prop_min_in"], r.fields["prop_max_in"]) for r in recs] == [
+        ("T-MOTOR001530 KV90", 90.0, 0.018, 14, 163.0, 2281.0, 1170.0, 40.0, 40.0), ("T-MOTOR001530 KV108", 108.0, 0.013, 12, 192.0, 2230.0, 1186.0, 40.0, 40.0)]
+    assert all(r.unmapped["KV"] == "90/108" and not is_held(r) for r in recs)
 
 
 def test_no_connector_names_none_on_the_saved_cnhl_pages():
@@ -519,15 +528,20 @@ def test_a_propeller_size_in_mm_is_converted_on_the_saved_happymodel_bwhoop65_pa
 
 def test_one_fields_lines_that_disagree_file_none_on_the_saved_mn505_s_page():
     """Review 3, P4 on the saved T-Motor MN505 S KV320 page through the T-Motor adapter: the page prints a table for each KV, and the
-    table reader keeps the first table's lines and the second's no-load current, whose key prints another voltage: 'Idle Current（18V）:
-    1.8A' (KV320's) and 'Idle Current（15V）: 2.0A' (KV380's). A field's lines are read together: these two disagree, so the record files
-    no io_a and no io_at_v (it carried the KV380 table's 2.0 A at 15 V, the last line read), both lines stay raw and a note names them."""
+    table reader kept the first table's lines and the second's no-load current, whose key prints another voltage: 'Idle Current（18V）:
+    1.8A' (KV320's) and 'Idle Current（15V）: 2.0A' (KV380's), filing the KV380 table's 2.0 A at 15 V, the last line read. Each KV row
+    opens its table's block now (CAT-040), so the KV320 record files its own table's 1.8 A at 18 V and none of the KV380 table's lines.
+    Read as one record, the page's lines are read together: these two disagree, so they file no io_a and no io_at_v, both stay raw and
+    the note names them."""
     page = fixture_bytes("store.tmotor.com", "product_mn505-s-kv320_excerpt.html")
     rec = TMOTOR.parse_specs(capture(TM_MN505), page, "motor", "MN505-S KV320", TM_MN505_NAME)
-    assert "io_a" not in rec.fields and "io_at_v" not in rec.fields and rec.fields["kv"] == 320.0
-    assert (rec.unmapped["Idle Current（18V）"], rec.unmapped["Idle Current（15V）"]) == ("1.8A", "2.0A")
-    assert ("io_a left out: the page's line 'Idle Current（18V）: 1.8A' gives io_a 1.8, the page's line 'Idle Current（15V）: 2.0A' gives "
-            "io_a 2, which disagree; none is picked") in rec.notes
+    assert (rec.fields["kv"], rec.fields["io_a"], rec.fields["io_at_v"]) == (320.0, 1.8, 18.0) and "Idle Current（15V）" not in rec.unmapped
+    pairs = spec_pairs(page.decode())
+    fields, raw = normalise_record(pairs, "motor")
+    assert "io_a" not in fields and "io_at_v" not in fields and (raw["Idle Current（18V）"], raw["Idle Current（15V）"]) == ("1.8A", "2.0A")
+    assert derive_fields("motor", fields, raw, None, pairs).left_out["io_a"] == (
+        "io_a left out: the page's line 'Idle Current（18V）: 1.8A' gives io_a 1.8, the page's line 'Idle Current（15V）: 2.0A' gives io_a 2, which "
+        "disagree; none is picked")
 
 
 def test_a_combo_sets_currents_are_read_for_their_windows_on_the_saved_air_gear_355_page():
@@ -585,39 +599,53 @@ def test_no_adapter_or_sheet_reader_caps_a_figure_at_a_number_of_digits():
 
 def test_an_unread_propeller_line_leaves_no_range_on_the_saved_mn4112_page():
     """Review 4, P1 on the saved T-Motor MN4112 page through the T-Motor adapter: 'Propeller Recommendation: P15 17"/T16*8"' prints
-    propeller sizes the reader cannot read whole, so the fixed-wing table's 'Propeller: T16*8"' states no range alone: the record files
-    neither prop_min_in nor prop_max_in (it filed 16 to 16 in, which would refuse the P15 and P17 the page recommends), both lines stay
-    raw, and a note names them."""
+    propeller sizes the reader cannot read whole, so the fixed-wing table's 'Propeller: T16*8"' states no range alone (the record filed
+    16 to 16 in, which would refuse the P15 and P17 the page recommends). Each KV row opens its block (CAT-040): the KV320 record, from
+    `parse_many`, files neither prop_min_in nor prop_max_in, keeps both lines raw and names them: the recommendation it cannot read whole,
+    and the KV320 recommendation tables' four 'Propeller' lines (T16*8", P15*5", P16*5.4", P17*5.8"), which read differently. The one
+    record `parse_specs` gives, whose name states no KV, is held."""
     page = fixture_bytes("store.tmotor.com", "product_mn4112-motor-navigator-type_excerpt.html")
-    rec = TMOTOR.parse_specs(capture(TM_MN4112), page, "motor", "T-MOTOR001204", TM_MN4112_NAME)
+    assert is_held(TMOTOR.parse_specs(capture(TM_MN4112), page, "motor", "T-MOTOR001204", TM_MN4112_NAME)).startswith("the page lists KV variants 320, 420")
+    rec = TMOTOR.parse_many(capture(TM_MN4112), page, "motor", "T-MOTOR001204", TM_MN4112_NAME)[0]
     assert "prop_min_in" not in rec.fields and "prop_max_in" not in rec.fields and rec.fields["kv"] == 320.0
     assert (rec.unmapped["Propeller Recommendation"], rec.unmapped["Propeller"]) == ('P15 17"/T16*8"', 'T16*8"')
-    assert ("prop_range left out: 'Propeller Recommendation: P15 17\"/T16*8\"' prints propeller sizes the reader cannot read whole, so the "
-            "page's line 'Propeller: T16*8\"' (prop_min_in 16, prop_max_in 16) states no range alone") in rec.notes
+    assert "prop_range left out: 'Propeller Recommendation: P15 17\"/T16*8\"' prints propeller sizes the reader cannot read whole" in rec.notes
+    assert ("kept raw: 'Propeller: T16*8\"' and 'Propeller: P15*5\"' and 'Propeller: P16*5.4\"' and 'Propeller: P17*5.8\"' read as prop_min_in with "
+            "different values, so none is typed") in rec.notes
 
 
 def test_a_name_that_names_another_kv_than_the_page_holds_the_record_on_the_saved_u8_lite_l_page():
-    """The saved T-Motor U8 Lite L KV110 page: its title and heading name KV110 and its table prints 'KV: 95'. The record names one motor
-    and two KVs, so it is held with both figures named (it filed KV 95 under the name 'U8LITE L KV110'; the U8 LITE KV100 page prints
-    'KV: 85' the same way)."""
+    """The saved T-Motor U8 Lite L KV110 page: its title and heading name KV110 and its specification table prints a KV 95 table, then a
+    KV 110 table (it filed KV 95 under the name 'U8LITE L KV110'). Each KV row opens its table's block (CAT-040): the record the name
+    files reads the KV 110 table and is not held, and a name naming KV95 reads the other. A name naming a KV the page does not list holds
+    the record with both sides named; on a page of one KV, a name naming another holds it with both figures (`kv_name_conflict`: the
+    saved U8II Pro page, KV 100, under a constructed name naming KV120)."""
     page = fixture_bytes("store.tmotor.com", "product_u8lite-l-kv110-u-efficiency_excerpt.html")
     rec = TMOTOR.parse_specs(capture(TM_U8LITE_L), page, "motor", "U8LITE L KV110", None)
-    assert rec.fields["kv"] == 95.0 and is_held(rec) == (
-        "the name 'T-Motor U8LITE L KV110' names 110KV and the page states KV 95: the record names one motor, and which one the two figures "
+    assert rec.fields["kv"] == 110.0 and not is_held(rec)
+    agreed = TMOTOR.parse_specs(capture(TM_U8LITE_L), page, "motor", "U8LITE L KV95", None)  # constructed: a name that names the other table's KV
+    assert agreed.fields["kv"] == 95.0 and not is_held(agreed)
+    other = TMOTOR.parse_specs(capture(TM_U8LITE_L), page, "motor", "U8LITE L KV100", None)  # constructed: a KV the page does not list
+    assert is_held(other) == "the page lists KV variants 95, 110; the name 'U8LITE L KV100' states KV 100, which none of them is"
+    one = TMOTOR.parse_specs(capture("https://store.tmotor.com/goods.php?id=1197"), fixture_bytes("store.tmotor.com", "product_u8ii_pro_excerpt.html"), "motor",
+                             "U8II Pro KV120")
+    assert one.fields["kv"] == 100.0 and is_held(one) == (
+        "the name 'T-Motor U8II Pro KV120' names 120KV and the page states KV 100: the record names one motor, and which one the two figures "
         "describe is not told")
-    agreed = TMOTOR.parse_specs(capture(TM_U8LITE_L), page, "motor", "U8LITE L KV95", None)  # constructed: a name that names the page's KV
-    assert not is_held(agreed)
 
 
 def test_a_name_that_names_several_kvs_holds_no_record_on_the_saved_u7_page():
     """Review 5, P4: the saved T-Motor U7 page's title names two KVs, 'U7  High-Thrust Industrial UAV / Drone Motor | KV280-KV490', and
-    its table prints 'KV: 280'. A name that names several KVs names no one motor to set against the page's, so the record files KV 280
-    and is not held (`kv_name_conflict`; the U8 Lite L name names one KV and holds its record)."""
+    its specification lists KV 280, 420 and 490, each in its own block. A name that names several KVs names no one motor to set against
+    the page's (`kv_name_conflict`), so the page gives one record per KV variant (CAT-040), none held; one record under that name
+    alone reads no variant and is held."""
     page = fixture_bytes("store.tmotor.com", "product_tmotor-u7-v2-motor-u-power_excerpt.html")
     named = TMOTOR.name_from_page(page.decode("utf-8"), TM_U7)
     assert (named["mpn"], named["title"]) == ("U7 High-Thrust Industrial UAV / Drone Motor | KV280", "U7 High-Thrust Industrial UAV / Drone Motor | KV280-KV490")
-    rec = TMOTOR.parse_specs(capture(TM_U7), page, "motor", named["mpn"], named["title"])
-    assert rec.fields["kv"] == 280.0 and is_held(rec) is None
+    recs = TMOTOR.parse_many(capture(TM_U7), page, "motor", named["mpn"], named["title"])
+    assert [(r.fields["kv"], is_held(r)) for r in recs] == [(280.0, None), (420.0, None), (490.0, None)]
+    alone = TMOTOR.parse_specs(capture(TM_U7), page, "motor", named["mpn"], named["title"])
+    assert is_held(alone).startswith("the page lists KV variants 280, 420, 490; the name ")
     assert kv_name_conflict(280.0, named["title"]) is None and kv_name_conflict(280.0, "U7   Power Type UAV Motor KV490") is not None  # its heading names one
 
 

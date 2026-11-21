@@ -225,8 +225,8 @@ def test_the_fallback_is_validated_against_a_table_at_the_pack_where_the_table_p
     """PHY-002 compares the fallback with a published table at the point the table path takes the table's power: the pack (the ESC
     input, where a maker measures supply V x I, the bench's ESC included), against the fallback's pack power exactly as a build takes
     it. The fallback efficiency is motor and ESC together (its policy meaning), so the fallback adds no ESC loss of its own (PHY-012):
-    its pack power is the momentum-theory shaft power over that efficiency alone. On PHY-002's 19 saved tables (102 points) the median
-    at the pack is +6.3 % (median absolute 6.4 %, p10 -0.3 %, p90 +13.2 %)."""
+    its pack power is the momentum-theory shaft power over that efficiency alone. On PHY-002's 18 saved tables (102 points; the U8II
+    Pro page read as one table per throttle sweep) the median at the pack is +6.3 % (median absolute 6.4 %, p10 -0.3 %, p90 +13.2 %)."""
     from rotorforge_engine.catalog.ingest.html_tables import parse_component_page
     from rotorforge_engine.catalog.ingest.kde_pdf import parse_kde_performance
     from rotorforge_engine.physics.validation import residual_report
@@ -248,7 +248,7 @@ def test_the_fallback_is_validated_against_a_table_at_the_pack_where_the_table_p
     kde, _ = parse_kde_performance((ingest / "kde_6213xf_108_performance.txt").read_text())
     _, _, tmt = parse_component_page((ingest / "tmotor_u8ii_pro_tables.html").read_text(), "motor", "T-Motor", "U8II Pro KV100")
     tables = [(f"KDE {i}", t) for i, t in enumerate(kde)] + [(f"T-Motor {i}", t) for i, t in enumerate(tmt)]
-    assert len(tables) == 19
+    assert len(tables) == 18
     assert residual_report(tables, pol)["overall"] == {"n": 102, "median": 0.063, "median_abs": 0.064, "p10": -0.003, "p90": 0.132}
 
 

@@ -464,9 +464,9 @@ def fetch_and_ingest(fetcher: HttpFetcher, url: str, category: str, brand: str, 
 def fetch_and_ingest_variants(fetcher: HttpFetcher, url: str, category: str, brand: str, mpn: str, publisher: str,
                               publisher_class: PublisherClass = PublisherClass.MANUFACTURER, licence: Licence = Licence.UNKNOWN,
                               name: str | None = None, own_hosts: Iterable[str] = ()) -> list[CandidateRecord]:
-    """One URL → its candidates, as `fetch_and_ingest` fetches it: one per variant when the page states fields per variant (the engine's
-    `ingest_variants`: the Pixhawk 6C's mass per case), else the one record; a redirected request's records are attributed as
-    `fetch_and_ingest` attributes its one."""
+    """One URL → its candidates, as `fetch_and_ingest` fetches it: one per variant when the page states fields per variant or lists
+    several KV variants (the engine's `ingest_variants`: the Pixhawk 6C's mass per case, the MN805-S page's KV120, 150 and 170), else
+    the one record; a redirected request's records are attributed as `fetch_and_ingest` attributes its one."""
     res, cap = _fetch_capture(fetcher, url, own_hosts)
     recs = ingest_variants(CaptureStore.as_raw_capture(cap), res.content, category, brand, mpn, publisher, publisher_class, licence, name)
     for rec in recs:

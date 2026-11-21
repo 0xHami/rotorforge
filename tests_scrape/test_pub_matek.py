@@ -108,7 +108,8 @@ def parse(url: str, category: str, mpn: str, name: str | None = None, html: str 
 def sourced(rec: CandidateRecord):
     """The record as the catalogue parses it, its provenance in full, whether the sourced gate and the validator pass it, and its
     notes: every field is named in a note ('<field> <value>[, <field> <value>] from ...') that quotes the line it was read from,
-    and every line a note quotes is a list item printed on the saved page."""
+    and every line a note quotes is a list item printed on the saved page. The engine's typing notes ('kept raw: ...', 'left out:
+    ...', `html_tables.typed_fields`) name the lines it kept raw and the fields the part does not carry; they read no field."""
     d = rec.to_component_dict()
     assert set(d["provenance"]) == set(rec.fields)
     assert all(p["source_id"] == rec.source.id and p["retrieved_at"] == "2026-11-09" and p["derivation"] == "parsed_html" for p in d["provenance"].values())
@@ -119,6 +120,8 @@ def sourced(rec: CandidateRecord):
     printed = spec_lines(product_main(fixture_text(FX, PAGES[rec.source.url])) or "")
     named: set[str] = set()
     for note in rec.notes:
+        if note.startswith(("kept raw: ", "left out: ")):
+            continue
         head, sep, tail = note.partition(" from ")
         quotes = re.findall(r"'([^']*)'", tail)
         assert sep and quotes and all(q in printed for q in quotes), note
@@ -287,7 +290,10 @@ def test_the_pdb_hex_page_reads_as_a_sourced_pdb():
     assert rec.fields == {"cells_max": 12, "dims": {"l_mm": 49.0, "w_mm": 40.0, "h_mm": 6.0}, "mass_g": 12.0, "cont_current_a": 140.0,
                           "bec": [{"voltage_v": 5.0, "current_a": 5.0}]}
     assert is_held(rec) is None
-    assert rec.notes == ["dims 49 x 40 x 6 mm from 'Dimensions: 49 x 40 x 6 mm'",
+    # the engine's typing gates first: a field the part's model does not carry stays raw or is left out, with a note (html_tables.typed_fields)
+    assert rec.notes == ["kept raw: 'Mounting' reads as mount_mm, which a pdb does not carry",
+                         "left out: cells_min, which a pdb does not carry",
+                         "dims 49 x 40 x 6 mm from 'Dimensions: 49 x 40 x 6 mm'",
                          "mass_g 12 from 'Weight: 12g'",
                          "cells_max 12 from 'Input voltage range: 6~60V (2~12S LiPo)'",
                          "cont_current_a 140 from 'PDB/current sense resistor: 140A cont, 264A burst.'",

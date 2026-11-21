@@ -1870,17 +1870,18 @@ def test_the_propulsion_report_gives_the_build_its_class_by_the_producers_bins(s
     """The propulsion residual report of physics/validation.py (the PHY-002 manufacturer tables and the SCR-038 bench join, saved from
     their inputs): its classes are DIAMETER_CLASSES and every table lies in its own class; the 5.1 in builds fall in '4 to 6 in'
     with its 24 bench tables, the 7 in build in '6 to 8 in' whose 7 tables are all 6 in, the 28 in hexas in '10 in and over' with the
-    19 manufacturer tables of 24.5 to 30.5 in; the 3 in class holds no table, so the report does not apply to the
+    18 manufacturer tables of 24.5 to 30.5 in (the U8II Pro page read as one table per throttle sweep); the 3 in class holds no table,
+    so the report does not apply to the
     3 in build. The report ran on the build's figure-of-merit tables and fallback efficiency."""
     rep = json.loads((reports_dir / PROPULSION).read_text())
     want = {"01-3-inch-trainer": ("under 4 in", None), "02-5-inch-trainer-cheapest": ("4 to 6 in", 24), "03-7-inch-long-range-10-km": ("6 to 8 in", 7),
-            "04-fibre-human-pilot-3-kg-10-km": ("10 in and over", 19), "05-fibre-ai-ground-station-3-kg-10-km": ("10 in and over", 19),
+            "04-fibre-human-pilot-3-kg-10-km": ("10 in and over", 18), "05-fibre-ai-ground-station-3-kg-10-km": ("10 in and over", 18),
             "06-autonomous-no-payload-1-km-15-min": ("4 to 6 in", 24)}
     for name, (_req_, build, b) in six.items():
         v = next(x for x in b["cross_checks"]["validation"] if x["report"]["path"].endswith(PROPULSION))
         cls, tables = want[name]
         assert v["kind"].startswith("propulsion model residuals") and v["class"] == cls, name
-        assert v["class_check"] == {"tables": 50, "checked": 50, "inside": 50, "computation": v["class_check"]["computation"]}
+        assert v["class_check"] == {"tables": 49, "checked": 49, "inside": 49, "computation": v["class_check"]["computation"]}
         if tables is None:
             assert v["applies"] is False and v["reason"] == f"the class {cls} that holds a {build.performance.prop_in:g} in propeller holds no table of the report"
             continue

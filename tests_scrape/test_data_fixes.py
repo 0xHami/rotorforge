@@ -142,8 +142,9 @@ def test_an_old_file_and_its_reparse_give_the_reparses_tables_and_values_only(tm
     `tmotor_20261107T182247.json`: the MN701 S KV135 page's one performance table filed as 80 one-point tables) and the saved pages
     parsed again into later files, as the reparse job writes them (constructed names; `written_at` 2026-11-08 10:15 UTC). Each
     re-parse supersedes the old read of its page: the promote takes 2050 and 1350 and flags no conflict, and the MN701 S part is
-    made of the re-parse alone. The adapter parses the saved T-Motor page back to the committed record table for table (no parser
-    here regroups T-Motor's sweeps, CAT-040), so what keeps the old tables out is that the old read never reaches the merge."""
+    made of the re-parse alone. The re-parse reads the saved T-Motor page by KV and by throttle sweep (CAT-040): its KV135 record files
+    its own table's values and two sweeps, one table each, where the old read filed both windings' points as 80 one-point tables, and
+    what keeps the old tables out is that the old read never reaches the merge."""
     cand = tmp_path / "cand"
     cand.mkdir()
     shutil.copy(CALC_MATCH / "kde.json", cand / "kde_20261107T142616.json")  # the committed runs' records under the runs' file names
@@ -174,20 +175,19 @@ def test_an_old_file_and_its_reparse_give_the_reparses_tables_and_values_only(tm
     assert kde500.kv == 1350 and kde500.max_power_w == 2485 and (kde500.io_a, kde500.io_at_v) == (4.2, 10.0)
     assert cat.is_sourced(kde2306) and cat.is_sourced(kde500) and not any(c.kv in (2.05, 1.35) for c in cat.components.values())
     assert {cat.get(c).kv for c in ("RF-MOT-19BB52C3", "RF-MOT-976D195E")} == {885, 135}  # the run's other records promote as read
-    # the MN701 S part, held as before (its tables' RPM exceeds KV x V at the KV the record files, CAT-040), is the re-parse alone
+    # the MN701 S part is the re-parse alone: its KV135 sweeps stay under KV x V, so it promotes (the old read's tables of both windings did not)
     recs, origins, _notes = _load_candidates(cand, Catalogue())
     pub = {s.id: s.publisher_class for f in sorted(cand.glob("*.json")) for s in read_candidates(f)[0]}
     plan = plan_promotion(recs, pub, origins=origins)
     (mn701s,) = [o for o in plan.outcomes if o.label == "RF-MOT-EEC06EF8"]
     (reparse,) = [i for i, o in enumerate(origins) if o.label == "tmotor_20261108T101500_reparse.json"]
-    assert mn701s.inputs == [reparse] and not mn701s.promoted and mn701s.reasons[0].startswith("validation error: table RPM")
-    assert mn701s.record["thrust_tables"] == tmotor.to_component_dict()["thrust_tables"] and len(mn701s.record["thrust_tables"]) == 80
-    assert not mn701s.record.get("notes", "").startswith("merged from")
-    # the re-parse's values: the page prints a table per KV, 'Idle Current（20V）: 0.9A' (KV135's) and 'Idle Current（17V）: 2.0A' (the
-    # other KV's); one field's lines that disagree file none (review 3, P4), so the part carries no no-load current where the run's read
-    # filed the other variant's 2.0 A
     old = next(r for r, o in zip(recs, origins, strict=True) if o.label == "tmotor_20261107T182247.json")
-    assert "io_a" not in mn701s.record and "io_at_v" not in mn701s.record and old["io_a"] == 2.0 and "io_at_v" not in old
+    assert mn701s.inputs == [reparse] and mn701s.promoted and mn701s.reasons == []
+    assert mn701s.record["thrust_tables"] == tmotor.to_component_dict()["thrust_tables"] and len(mn701s.record["thrust_tables"]) == 2
+    assert len(old["thrust_tables"]) == 80 and not mn701s.record.get("notes", "").startswith("merged from")
+    # the re-parse's values: the page prints a table per KV, 'Idle Current（20V）: 0.9A' (KV135's) and 'Idle Current（17V）: 2.0A' (the
+    # other KV's); the KV135 record reads its own table, 0.9 A at 20 V, where the run's read filed the other variant's 2.0 A
+    assert (mn701s.record["io_a"], mn701s.record["io_at_v"]) == (0.9, 20.0) and old["io_a"] == 2.0 and "io_at_v" not in old
     # without the supersession both reads of the page would have reached the merge as two documents of one part
     both, _ = merge_candidates([old, recs[reparse]], pub)
     assert both[0]["notes"].startswith(f"merged from 2 documents: {MN701S_PAGE}")

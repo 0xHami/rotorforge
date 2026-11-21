@@ -109,17 +109,12 @@ def test_hqprop_recognises_products_categories_and_size_codes(b):
     assert hq.mpn_of("Swag Hat", handle="hqprop-hat-p0100.html") is None  # no code → held for a human, never invented
 
 
-def test_hqprop_parse_specs_records_the_layout_gap(b):
-    """The saved page states Propeller Diameter 5.1 inch, Pitch 2.9, Blades 3, Weight 3.8 g as 'Key: value' lines separated by <br>
-    inside a <div>; the engine's HTML parser reads tables, <dl> and <li>/<p> lines, so nothing typed comes out. The adapter note says
-    so; when the engine learns the layout this test is the signal to update both."""
+def test_hqprop_names_the_ethix_page_by_its_model_number(b):
+    """The saved Ethix P2 page prints HQProp's model number EthixP2-PK-PC; discovery named it by its slug's ETHIX-P2."""
     html = fixture_text("hqprop.com", "product_ethix-p2_excerpt.html")
-    assert "Propeller Diameter: 5.1 inch" in html and "Blades : 3" in html and "Weight :3.8g" in html and "EthixP2-PK-PC" in html
     rec = b.HQPROP.parse_specs(capture(HQ_ETHIX), html.encode(), "propeller", "ETHIX-P2", "Ethix P2 Pickle Prop")
     assert rec.brand == "HQProp" and rec.source.publisher == "HQProp" and rec.mpn == "EthixP2-PK-PC" and rec.derivation.value == "parsed_html"
     assert "MPN EthixP2-PK-PC: HQProp's model number as the page prints it, not the code ETHIX-P2 its title or slug carries" in rec.notes
-    assert not rec.fields.get("diameter_in") and not rec.fields.get("blades"), "the engine now reads <br>-separated spec lines: update the HQProp adapter note and this test"
-    assert "parser does not read this layout" in b.HQPROP.note
 
 
 def test_hqprop_discovery_files_the_sitemap_products(b, tmp_path):

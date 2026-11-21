@@ -135,7 +135,8 @@ def test_holybro_markdown_page_yields_one_flight_controller_candidate_per_case_v
         assert rec.unmapped["Max input voltage"] == "6V" and rec.unmapped["USB Power Input"] == "4.75~5.25V"  # an escaped tilde is a tilde
         # every field is read as stated: nothing computed
         assert rec.field_derivation == {} and rec.field_derived_from == {} and rec.field_note == {}
-        assert "motor_outputs 16 from '16- PWM servo outputs'" in rec.notes and "can_ports 2 from '2 CAN Buses'" in rec.notes and any("IO Processor" in n for n in rec.notes)
+        assert "motor_outputs 16 from '16- PWM servo outputs'" in rec.notes and "can_ports 2 from '2 CAN Buses'" in rec.notes
+        assert not any("IO Processor" in n for n in rec.notes)  # a chip that names no field (CAT-028): no reading to refuse, the statement stays in unmapped
         comp = parse_component(rec.to_component_dict())
         assert comp.id.startswith("RF-FC-") and comp.datasheet_url == SPEC_MD and set(comp.provenance) == set(f) and comp.mass_g == f["mass_g"]
         assert all(p.derivation == Derivation.PARSED_MARKDOWN and p.retrieved_at == date(2026, 11, 7) and p.derived_from == [] for p in comp.provenance.values())
@@ -627,5 +628,6 @@ def test_the_shared_normaliser_reads_other_makers_saved_pages_as_they_state_them
     px4 = PX4.parse_specs(html_capture(PX4_PIXHAWK_6C), fixture_bytes("docs.px4.io", "pixhawk6c_excerpt.html"), "flight_controller", "PIXHAWK6C", "Holybro Pixhawk 6C (FMUv6C)")
     assert "has_baro" not in px4.fields and px4.fields["mcu"] == "STM32H743"  # board_page_facts' processor; the generic parser's readings are left out
     assert px4.unmapped["FMU Processor"].startswith("STM32H743") and px4.unmapped["Accel/Gyro"] == "ICM-42688-P" and px4.unmapped["Barometer"] == "MS5611"
-    assert px4.unmapped["IO Processor"].startswith("STM32F103") and px4.unmapped["Voltage Ratings"].startswith("Max input voltage: 6V")
+    assert px4.unmapped["IO Processor"].startswith("STM32F103") and px4.unmapped["Max input voltage"] == "6V"
+    assert "Voltage Ratings" not in px4.unmapped  # it heads a nested list, read item by item (CAT-028), never one run-on value
     assert any(n.startswith("key/value parser also read") and "has_baro" in n and n.endswith("the statements stay in unmapped") for n in px4.notes)

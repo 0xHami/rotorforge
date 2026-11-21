@@ -20,7 +20,10 @@ propeller's mass from a weight of several, its pack count; a battery's chemistry
 provenance and the record's notes. A propeller's diameter, pitch or blade count on which the typed lines (the HTML route hands over
 the pairs they were typed from), the size lines and the title disagree beyond the rounding of their printed figures is left out: a
 typed value is withdrawn, its raw pairs go back among the unmapped pairs, and the record's notes name every statement.
-KV variants (CAT-033): `ingest_capture_variants` gives one record per KV for a motor page that lists several.
+KV variants (CAT-033, CAT-040): `ingest_capture_variants` (and `ingest_variants`, for an HTML capture) gives one record per KV for a
+page that lists several KV variants: a page that gives each KV its own spec block, test-table label or load-test section
+(`html_tables.parse_variants`) one record per KV with its own rows and thrust tables, a motor page whose lines list a value per KV
+('KV: 1855KV / 2755KV', `normalise.split_kv_variants`) one record per KV with its own values and the shared ones.
 
 APC route (CAT-052): a capture whose URL ends in '.dat' goes to `apc_dat.read_per3`, whatever name the capture store gave the saved file
 (a .dat served as text/plain is saved as .txt): the diameter and pitch as the file's header prints them, checked against the URL's file
@@ -36,14 +39,13 @@ from urllib.parse import urlsplit
 from ...schema.provenance import Derivation, Licence, PublisherClass
 from .apc_dat import read_per3
 from .base import CandidateRecord, RawCapture, make_source
-from .html_tables import parse_component_page
+from .html_tables import HELD_PREFIX, name_kv, parse_component_page, parse_variants, with_kv
 from .image_table import specs_to_raw, to_schema_tables
 from .markdown_specs import MarkdownPage, is_markdown, parse_markdown_page
 from .normalise import normalise_record
 from .pdf_tables import parse_pdf
 
 Transcriber = Callable[[str | Path], dict]
-HELD_PREFIX = "held: "
 
 
 def capture_format(cap: RawCapture) -> str:
@@ -82,6 +84,18 @@ def _variant_note(page: MarkdownPage) -> str:
 
 def ingest_variants(cap: RawCapture, content: bytes, category: str, brand: str, mpn: str, publisher: str,
                     publisher_class: PublisherClass, licence: Licence = Licence.UNKNOWN, name: str | None = None) -> list[CandidateRecord]:
+    """One candidate per variant a page lists, else the one record `ingest_capture` gives: a Markdown page that states fields per
+    variant gives one record per variant (`_markdown_variants`), an HTML page that lists several KV variants one record per KV
+    (`ingest_capture_variants`); a PDF or an APC .dat gives the one record."""
+    if cap.content_type.split(";")[0] == "application/pdf" or cap.path.endswith((".pdf", ".dat")):
+        return [ingest_capture(cap, content, category, brand, mpn, publisher, publisher_class, licence, name)]
+    if is_markdown(cap.content_type, cap.url, cap.path):
+        return _markdown_variants(cap, content, category, brand, mpn, publisher, publisher_class, licence, name)
+    return ingest_capture_variants(cap, content, category, brand, mpn, publisher, publisher_class, licence, name)
+
+
+def _markdown_variants(cap: RawCapture, content: bytes, category: str, brand: str, mpn: str, publisher: str,
+                       publisher_class: PublisherClass, licence: Licence = Licence.UNKNOWN, name: str | None = None) -> list[CandidateRecord]:
     """One candidate per variant when the capture is a Markdown page that states fields per variant (`markdown_specs.normalise_statements`:
     'Weight (Aluminum Case): 59.3g' and 'Weight (Plastic Case): 34.6g'), else the one record `ingest_capture` gives (a page with one
     weight gives one record). Each variant's record carries the page's shared fields and its own; its MPN and name are the part's followed
@@ -168,12 +182,15 @@ def _ingest(cap: RawCapture, content: bytes, category: str, brand: str, mpn: str
             rec.notes.append(HELD_PREFIX + reading.held)
         rec.derivation = Derivation.PARSED_DAT
     else:
-        from .html_tables import spec_pairs  # kept out of the import block, which other packages edit
-
         html = content.decode("utf-8", "replace")
-        typed_from = spec_pairs(html)
-        fields, unmapped, tables = parse_component_page(html, category, brand, mpn, name, pairs=typed_from)
+        worked: dict = {}
+        typed_from = {}
+        fields, unmapped, tables = parse_component_page(html, category, brand, mpn, name, notes=rec.notes, field_derivation=rec.field_derivation,
+                                                        computed=worked, typed_from=typed_from)
         rec.derivation = Derivation.PARSED_HTML
+        for f, (derived_from, how) in worked.items():  # worked out from stated figures (a combo's cell range): with what and how
+            rec.field_derived_from[f] = list(derived_from)
+            rec.field_note[f] = how
     rec.fields = fields
     rec.unmapped = unmapped
     rec.thrust_tables = tables
@@ -186,6 +203,38 @@ def _ingest(cap: RawCapture, content: bytes, category: str, brand: str, mpn: str
         rec.notes.append(f"the page lists {len(labels)} KV variants ({', '.join(labels)}): their KV and per-KV values stay raw on this one record")
     _derive(rec, name, typed_from)
     return rec, page
+
+
+def _kv_variants(cap: RawCapture, content: bytes, category: str, brand: str, mpn: str, publisher: str, publisher_class: PublisherClass,
+                 licence: Licence = Licence.UNKNOWN, name: str | None = None) -> list[CandidateRecord] | None:
+    """One candidate per KV variant an HTML page lists (`html_tables.parse_variants`): each with its own rows, thrust tables and notes,
+    named by the record's MPN and name with the variant's KV in place of the one they state, or ' KV<n>' after them when they state
+    none (`with_kv`: an SKU, a model code), and a note naming the row, test-table label or section that named the variant; each record's
+    statements are then read as every record's are (`_derive`), under its own name. A page whose name states a KV none of its variants
+    has gives the one held record `ingest_capture` gives (both sides named, never a silent pick); a page of one variant gives None."""
+    variants = parse_variants(content.decode("utf-8", "replace"), category)
+    kvs = [v.kv for v in variants if v.kv is not None]  # on a page of several, every variant is named by its KV
+    named = name_kv(name, mpn)
+    if len(variants) < 2 or len(kvs) != len(variants):
+        return None
+    if named is not None and named not in kvs:
+        return [ingest_capture(cap, content, category, brand, mpn, publisher, publisher_class, licence, name)]
+    src = make_source(cap.url, publisher, publisher_class, licence, retrieved_at=cap.fetched_at)
+    listed = ", ".join(f"{kv:g}" for kv in kvs)
+    out: list[CandidateRecord] = []
+    for kv, v in zip(kvs, variants, strict=True):
+        rec = CandidateRecord(category=category, brand=brand, mpn=with_kv(mpn, kv), name=with_kv(name or f"{brand} {mpn}", kv), source=src, capture=cap,
+                              fields=v.fields, unmapped=v.unmapped, thrust_tables=v.tables, derivation=Derivation.PARSED_HTML)
+        rec.field_derivation.update(v.field_derivation)
+        for f, (derived_from, how) in (v.computed or {}).items():
+            rec.field_derived_from[f] = list(derived_from)
+            rec.field_note[f] = how
+        rec.notes.append(f"one of {len(variants)} KV variants the page lists (KV {listed}): this record is KV {kv:g}, named by {v.named_by}, with its own rows "
+                         f"and {len(v.tables)} thrust table(s)")
+        rec.notes += v.notes
+        _derive(rec, rec.name, v.pairs)
+        out.append(rec)
+    return out
 
 
 def _derive(rec: CandidateRecord, name: str | None, typed_from: dict[str, str] | None = None) -> None:
@@ -215,16 +264,28 @@ def _derive(rec: CandidateRecord, name: str | None, typed_from: dict[str, str] |
         rec.unmapped.pop(k, None)
 
 
+def _is_html(cap: RawCapture) -> bool:
+    """Whether `ingest_capture` reads the capture as HTML: no PDF, no APC .dat and no Markdown."""
+    return not (cap.content_type.split(";")[0] == "application/pdf" or cap.path.endswith((".pdf", ".dat")) or is_markdown(cap.content_type, cap.url, cap.path))
+
+
 def ingest_capture_variants(cap: RawCapture, content: bytes, category: str, brand: str, mpn: str, publisher: str,
                             publisher_class: PublisherClass, licence: Licence = Licence.UNKNOWN, name: str | None = None) -> list[CandidateRecord]:
-    """One record per KV variant for an HTML page of a part in `KV_VARIANT_CATEGORIES` (a motor) that lists several ('KV: 1855KV / 2755KV'
-    with per-KV values, `split_kv_variants`): each carries the page's shared values and its own, typed as printed (its own 'Input Volts:
-    6S' is its cells; its own '24V' names no count and stays raw), its MPN and name suffixed with the KV as printed ('XING2 2207 1855KV'),
-    and the same source and capture. Values that cannot be told apart stay raw on every record; thrust tables, which name no KV, are left
-    off with a note. Any other capture is the one record `ingest_capture` gives."""
-    from .html_tables import spec_pairs
+    """One record per KV variant for an HTML page that lists several, else the one record `ingest_capture` gives. A page that gives each
+    KV its own spec block, test-table label or load-test section (`html_tables.parse_variants`) gives one record per KV with its own rows
+    and thrust tables (`_kv_variants`). Else a page of a part in `KV_VARIANT_CATEGORIES` (a motor) whose lines list a value per KV ('KV:
+    1855KV / 2755KV' with per-KV values, `split_kv_variants`) gives one record per KV: each carries the page's shared values and its own,
+    typed as every HTML record's are (`html_tables.typed_fields`: its own 'Input Volts: 6S' is its cells, its own '24V' names no count and
+    stays raw), its MPN and name suffixed with the KV as printed ('XING2 2207 1855KV'), and the same source and capture. Values that
+    cannot be told apart stay raw on every record; thrust tables, which name no KV, are left off with a note. Any other capture is the
+    one record `ingest_capture` gives."""
+    from .html_tables import spec_pairs, typed_fields
     from .normalise import KV_VARIANT_CATEGORIES, split_kv_variants
 
+    if _is_html(cap):
+        by_kv = _kv_variants(cap, content, category, brand, mpn, publisher, publisher_class, licence, name)
+        if by_kv is not None:
+            return by_kv
     base = ingest_capture(cap, content, category, brand, mpn, publisher, publisher_class, licence, name)
     if category not in KV_VARIANT_CATEGORIES or base.derivation is not Derivation.PARSED_HTML:
         return [base]
@@ -234,15 +295,18 @@ def ingest_capture_variants(cap: RawCapture, content: bytes, category: str, bran
     out: list[CandidateRecord] = []
     for label, own in zip(split.labels, split.own):
         pairs = {**split.shared, **own}
-        fields, unmapped = normalise_record(pairs, category)
+        said: list[str] = []
+        typed: dict[str, str] = {}
+        fields, unmapped = typed_fields(pairs, category, said, typed_from=typed)
         unmapped.update(split.unassigned)
         rec = CandidateRecord(category=category, brand=brand, mpn=mpn if label.lower() in mpn.lower() else f"{mpn} {label}",
                               name=f"{base.name} {label}", fields=fields, derivation=Derivation.PARSED_HTML, unmapped=unmapped, source=base.source, capture=cap)
         rec.notes.append(f"one of {len(split.labels)} KV variants on the page ({', '.join(split.labels)}): the values stated for {label} and the values the page states for all"
                          + (f", with {', '.join(sorted(split.unassigned))} not told apart per KV and kept raw" if split.unassigned else ""))
+        rec.notes += said
         if base.thrust_tables:
             rec.notes.append(f"{len(base.thrust_tables)} thrust tables on the page name no KV: not filed on a variant")
-        _derive(rec, name, pairs)
+        _derive(rec, name, typed)
         out.append(rec)
     return out
 

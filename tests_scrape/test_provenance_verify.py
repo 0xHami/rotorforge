@@ -2,7 +2,7 @@
 capture its provenance names (offline) or against its source read again on its own route (online).
 
 The pages are the saved excerpts of tests_scrape/fixtures (their README names each one's date and method): the KDE6213XF-108
-page with `products_limit3.json`, the T-Motor U8II Pro store page with its three thrust tables, ArduPilot's index of 171 boards
+page with `products_limit3.json`, the T-Motor U8II Pro store page with its two thrust tables (one per throttle sweep), ArduPilot's index of 171 boards
 (one capture, many parts), RunCam's Phoenix 2 SP page with the two values its adapter computes, T-Motor's MN601-S page, whose
 tables are pictures, UIUC's volume pages with their data files, and Holybro's llms.txt with the Pixhawk 6C specification page
 (the Markdown route, one record per case). The KDE record of a second page, the T-Motor U8II Pro record and the eCalc motor
@@ -269,7 +269,7 @@ def test_a_changed_value_is_reported_with_both_numbers(tmp_path):
 def test_a_field_the_reparse_no_longer_gives_is_absent(tmp_path):
     """A field the capture of the read date no longer gives is `absent` with the stored value, never a pass: the KDE page without its
     Rm row (constructed: the saved page with that row cut), and the T-Motor U8II Pro page without its test-data table (constructed: the
-    saved page with that table cut), whose three thrust tables are then absent, each named."""
+    saved page with that table cut), whose two thrust tables (one per throttle sweep) are then absent, each named."""
     sourced = promoted(crawl_kde(tmp_path / "crawl"), tmp_path / "sourced")
     rt = runtime_at(tmp_path / "verify", NoNetwork(), LATER)
     no_rm = re.sub(r"<tr>\s*<td>Rm \(Phase to Phase Resistance Delta Wound\)</td>\s*<td>0\.202 Ω</td>\s*</tr>\s*", "", fixture_text(*KDE_PAGE))
@@ -295,7 +295,7 @@ def test_a_field_the_reparse_no_longer_gives_is_absent(tmp_path):
     assert rep["counts"] == {"absent": 1, "verified": 8}
     [d] = rep["not_verified"]
     assert (d["field"], d["status"], d["checked_on"]) == ("thrust_tables", "absent", "2026-10-10") and "found" not in d
-    assert d["stored"] == {"tables": 3, "labels": ["48 V, 27x8.8 in, 2 blades, 4 points", "47 V, 27x8.8 in, 2 blades, 7 points", "47 V, 28x9.2 in, 2 blades, 11 points"]}
+    assert d["stored"] == {"tables": 2, "labels": ["47 V, 27x8.8 in, 2 blades, 11 points", "47 V, 28x9.2 in, 2 blades, 11 points"]}
 
 
 def test_a_missing_capture_is_reported_and_an_older_capture_is_used_and_named(tmp_path):
@@ -590,48 +590,48 @@ def test_thrust_tables_are_compared_table_for_table(tmp_path):
     # io_at_v 24 (CAT-037) is the ninth; 'Internal Resistance: 134-141mΩ' prints a range of resistances, so the page states no one Rm
     assert rep["counts"] == {"verified": 9} and rep["by_source"] == {"tmotor": {"fields": 9, "verified": 9}}
     data = json.loads(path.read_text())
-    assert [len(t["points"]) for t in data["components"][0]["thrust_tables"]] == [4, 7, 11]
-    label = "47 V, 27x8.8 in, 2 blades, 7 points"
-    # one table held twice (constructed: the 47 V 27x8.8 table copied into the record again): the tables are compared as a multiset, so
-    # the copy the page does not print is reported, never passed as a set would pass it
+    assert [len(t["points"]) for t in data["components"][0]["thrust_tables"]] == [11, 11]  # one table per throttle sweep (CAT-040)
+    label = "47 V, 27x8.8 in, 2 blades, 11 points"
+    # one table held twice (constructed: the 27x8.8 table copied into the record again): the tables are compared as a multiset, so the
+    # copy the page does not print is reported, never passed as a set would pass it
     twice = json.loads(json.dumps(data))
-    twice["components"][0]["thrust_tables"].append(twice["components"][0]["thrust_tables"][1])
+    twice["components"][0]["thrust_tables"].append(twice["components"][0]["thrust_tables"][0])
     doubled = tmp_path / "tmotor_doubled.json"
     doubled.write_text(json.dumps(twice))
     rep = verify.verify(doubled, rt=rt)
     [d] = rep["not_verified"]
     assert (d["field"], d["status"]) == ("thrust_tables", "different") and rep["counts"] == {"different": 1, "verified": 8}
-    assert (d["stored"]["tables"], d["stored"]["not_in_the_reparse"]) == (4, [label]) and d["found"] == {"tables": 3, "not_stored": [], "first": None}
-    assert (d["stored"]["first"]["voltage_v"], d["stored"]["first"]["prop_diameter_in"], len(d["stored"]["first"]["points"])) == (47.0, 27.0, 7)
-    data["components"][0]["thrust_tables"][1]["points"][0]["thrust_g"] = 4000.0  # constructed: the page prints 3956 g at 60 % on 47 V
+    assert (d["stored"]["tables"], d["stored"]["not_in_the_reparse"]) == (3, [label]) and d["found"] == {"tables": 2, "not_stored": [], "first": None}
+    assert (d["stored"]["first"]["voltage_v"], d["stored"]["first"]["prop_diameter_in"], len(d["stored"]["first"]["points"])) == (47.0, 27.0, 11)
+    data["components"][0]["thrust_tables"][0]["points"][4]["thrust_g"] = 4000.0  # constructed: the page prints 3956 g at 60 % on 47 V
     path.write_text(json.dumps(data))
     rep = verify.verify(path, rt=rt)
     [d] = rep["not_verified"]
     assert (d["field"], d["status"]) == ("thrust_tables", "different") and rep["counts"] == {"different": 1, "verified": 8}
-    assert d["stored"]["tables"] == d["found"]["tables"] == 3 and d["stored"]["not_in_the_reparse"] == [label] and d["found"]["not_stored"] == [label]
-    assert d["stored"]["first"]["points"][0]["thrust_g"] == 4000.0 and d["found"]["first"]["points"][0]["thrust_g"] == 3956.0
+    assert d["stored"]["tables"] == d["found"]["tables"] == 2 and d["stored"]["not_in_the_reparse"] == [label] and d["found"]["not_stored"] == [label]
+    assert d["stored"]["first"]["points"][4]["thrust_g"] == 4000.0 and d["found"]["first"]["points"][4]["thrust_g"] == 3956.0
     # the first stored table that differs is shown beside the re-parsed table of its voltage and size, wherever each list holds it
-    # (constructed: the stored tables in reverse order, the first point of the 4-point and of the 11-point table changed)
+    # (constructed: the stored tables in reverse order, the first point of each changed)
     data = json.loads(path.read_text())
     tables = data["components"][0]["thrust_tables"]
-    tables[1]["points"][0]["thrust_g"] = 3956.0
-    tables[0]["points"][0]["thrust_g"], tables[2]["points"][0]["thrust_g"] = 2100.0, 2300.0
+    tables[0]["points"][4]["thrust_g"] = 3956.0
+    tables[0]["points"][0]["thrust_g"], tables[1]["points"][0]["thrust_g"] = 2100.0, 2300.0
     data["components"][0]["thrust_tables"] = tables[::-1]
     path.write_text(json.dumps(data))
     [d] = verify.verify(path, rt=rt)["not_verified"]
-    g28, g27 = "47 V, 28x9.2 in, 2 blades, 11 points", "48 V, 27x8.8 in, 2 blades, 4 points"
+    g28, g27 = "47 V, 28x9.2 in, 2 blades, 11 points", "47 V, 27x8.8 in, 2 blades, 11 points"
     assert d["stored"]["not_in_the_reparse"] == [g28, g27] and d["found"]["not_stored"] == [g27, g28]
     assert (d["stored"]["first"]["prop_diameter_in"], d["stored"]["first"]["points"][0]["thrust_g"]) == (28.0, 2300.0)
     assert (d["found"]["first"]["prop_diameter_in"], d["found"]["first"]["points"][0]["thrust_g"]) == (28.0, 2260.0)
     # the tables as the input of a computed field (constructed: the maximum power read as computed from the tables, whose highest power
     # is the 1450 W the page prints) verify when the tables do, and do not when a table differs
     data["components"][0]["thrust_tables"] = tables
-    tables[0]["points"][0]["thrust_g"], tables[2]["points"][0]["thrust_g"] = 2038.0, 2260.0
+    tables[0]["points"][0]["thrust_g"], tables[1]["points"][0]["thrust_g"] = 2038.0, 2260.0
     data["components"][0]["provenance"]["max_power_w"].update(derivation="computed", derived_from=["thrust_tables"])
     path.write_text(json.dumps(data))
     power = checks_of(verify.run_checks(path, rt=rt))["max_power_w"]
     assert (power.status, power.inputs, power.note) == ("verified", {"thrust_tables": "verified"}, "computed from thrust_tables (derivation computed): thrust_tables verified")
-    data["components"][0]["thrust_tables"][2]["points"][0]["thrust_g"] = 2300.0
+    data["components"][0]["thrust_tables"][1]["points"][0]["thrust_g"] = 2300.0
     path.write_text(json.dumps(data))
     power = checks_of(verify.run_checks(path, rt=rt))["max_power_w"]
     assert (power.status, power.inputs) == ("input_not_verified", {"thrust_tables": "different"})
@@ -1118,16 +1118,21 @@ def test_a_calculator_readout_is_checked_through_its_inputs(tmp_path):
     table = checks_of(verify.run_checks(table_file, rt=later))["thrust_tables"]
     assert (table.status, table.via, table.inputs, table.capture, table.source) == ("verified", "inputs", {"kv": "verified"}, None, "ecalc")
     assert table.note.startswith("read from a calculator (derivation read_calculator), whose readout leaves no page to re-parse: checked through its inputs")
-    # a merged record keeps tables of two sources: the page's three are compared with the page's re-parse alone (constructed: the same
-    # eCalc table added to the T-Motor U8II Pro record of tests/fixtures/ingest/calc_match/tmotor.json, whose page is saved)
+    # a merged record keeps tables of two sources: the page's are compared with the page's re-parse alone (constructed: the same eCalc
+    # table added to the T-Motor U8II Pro record of tests/fixtures/ingest/calc_match/tmotor.json, whose page is saved, its page tables
+    # the two the page gives, one per throttle sweep, CAT-040, where the record holds the earlier read's three)
+    page = fixture_bytes("store.tmotor.com", "product_u8ii_pro_excerpt.html")
+    tm_rt = runtime_at(tmp_path / "tmotor", NoNetwork(), LATER)
+    tm_cap = tm_rt.store.save(TMOTOR_PAGE, page, "text/html; charset=utf-8", 200, {}, fetched_at=datetime(2026, 10, 10, 7, 0, tzinfo=UTC))
     tm = json.loads((CALC_MATCH / "tmotor.json").read_text())
+    read = REGISTRY["tmotor"].parse_specs(CaptureStore.as_raw_capture(tm_cap), page, "motor", "U8II Pro KV100", "T-Motor U8II Pro KV100")
+    own = tm["components"][0]["provenance"]["thrust_tables"]
+    assert len(tm["components"][0]["thrust_tables"]) == 3 and len(read.thrust_tables) == 2
+    tm["components"][0]["thrust_tables"] = [{**t, "provenance": own} for t in read.thrust_tables]
     tm["components"][0]["thrust_tables"].append(with_table["components"][0]["thrust_tables"][0])
     tm["sources"].append(ecalc["sources"][0])
     tm_file = tmp_path / "tmotor_merged.json"
     tm_file.write_text(json.dumps(tm))
-    page = fixture_bytes("store.tmotor.com", "product_u8ii_pro_excerpt.html")
-    tm_rt = runtime_at(tmp_path / "tmotor", NoNetwork(), LATER)
-    tm_rt.store.save(TMOTOR_PAGE, page, "text/html; charset=utf-8", 200, {}, fetched_at=datetime(2026, 10, 10, 7, 0, tzinfo=UTC))
     checks = [c for c in verify.run_checks(tm_file, rt=tm_rt).checks if c.field == "thrust_tables"]
     assert sorted((c.source, c.status, c.via) for c in checks) == [("ecalc", "verified", "inputs"), ("tmotor", "verified", "reparse")]
     comp["kv"] = 110.0  # constructed: the KV it joined on no longer verifies

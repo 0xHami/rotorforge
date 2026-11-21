@@ -60,7 +60,7 @@ def test_tmotor_names_each_product_apart_where_the_store_shares_a_sku():
 def test_tmotor_store_page_parses_through_the_engine():
     cap = RawCapture(url="https://store.tmotor.com/goods.php?id=1197", fetched_at=date(2026, 10, 10), content_type="text/html", sha256="0" * 64, path="/tmp/t.html")
     rec = TMOTOR.parse_specs(cap, fixture_bytes("store.tmotor.com", "product_u8ii_pro_excerpt.html"), "motor", "U8II Pro KV100")
-    assert rec.brand == "T-Motor" and rec.fields["kv"] == 100 and rec.fields["mass_g"] == 287 and len(rec.thrust_tables) == 3 and rec.source.publisher == "T-Motor"
+    assert rec.brand == "T-Motor" and rec.fields["kv"] == 100 and rec.fields["mass_g"] == 287 and len(rec.thrust_tables) == 2 and rec.source.publisher == "T-Motor"
 
 
 def test_tmotor_category_page_discovery(tmp_path):

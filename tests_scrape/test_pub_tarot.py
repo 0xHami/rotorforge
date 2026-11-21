@@ -294,7 +294,7 @@ def test_the_x6_page_gives_every_field_a_frame_requires():
     assert "Rotor specifications: Tarot T-series 1855 higher carbon CW/CCW TL2848" in text_lines(detail_html(fixture_text(FX, PAGES[X6])))
     # what the frame schema has no field for stays unmapped, the power figure the normaliser would file as max_power_w among them
     assert {"Single arm length": "392MM", "Landing gear headroom": "395MM", "Maximum power consumption": "4000W", "Full weight": "2.7KG"}.items() <= rec.unmapped.items()
-    assert "not filed, the frame schema has no field for them: 'Maximum power consumption: 4000W'" in rec.notes
+    assert "kept raw: 'Maximum power consumption' reads as max_power_w, which a frame does not carry" in rec.notes  # the engine's typing keeps it raw
     frame = parse_component(rec.to_component_dict())
     assert isinstance(frame, Frame) and frame.is_sourced({rec.source.id: PublisherClass.MANUFACTURER}) and validate_all([frame]).errors(frame.id) == []
 

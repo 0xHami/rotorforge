@@ -1,0 +1,208 @@
+<!doctype html>
+<!-- excerpt of the capture of https://www.speedybee.com/speedybee-f405-v4-bls-60a-30x30-fc-esc-stack/ saved 2026-11-09 by the acquisition layer (catalog_data/raw/www.speedybee.com/742fee7645f7228b11448780e9afef966fe2217ec103aa44a744e1d93102e59f.html); lines 134, 258 and 391 (the banner's opening header tag, a div it never closes, the closing header tag), 1050 (the description article), 1197 to 1393 (the Specifications section, the flight controller's table and the ESC's), 1404 (the closing article tag), 1735 and 1809 (the footer's opening and closing tags), verbatim; see tests_scrape/fixtures/README.md -->
+<html><head><title>SpeedyBee F405 V4 BLS 60A 30x30 FC&amp;ESC Stack - Speedy Bee</title></head><body>
+        <header class="header" role="banner">
+    <div class="menu-container">
+</header>
+<article class="productView-description"  itemprop="description" >
+<div class="section-Specifications">
+<div class="position-absolute">
+<div id="Parameters" class="Specifications">Specifications</div>
+</div>
+<table class="speedybee-table">
+<tbody>
+<tr style="background-color: #f3f3f3; font-weight: bold;">
+<td width="30%">Product Name</td>
+<td width="70%">SpeedyBee F405 V4 30x30 Flight Controller</td>
+</tr>
+<tr>
+<td>MCU</td>
+<td>STM32F405</td>
+</tr>
+<tr>
+<td>IMU(Gyro)</td>
+<td>ICM42688P</td>
+</tr>
+<tr>
+<td>USB Port Type</td>
+<td>Type-C</td>
+</tr>
+<tr>
+<td>Barometer</td>
+<td>Built-in</td>
+</tr>
+<tr>
+<td>OSD Chip</td>
+<td>AT7456E chip</td>
+</tr>
+<tr>
+<td>BLE Bluetooth</td>
+<td>Supported. Used for Flight Controller configuration <span style="color: #ff0000;">(MSP should be enabled with Baud rate 115200 on UART4)</span></td>
+</tr>
+<tr>
+<td>WIFI</td>
+<td>Not supported</td>
+</tr>
+<tr>
+<td>DJI Air Unit Connection Way</td>
+<td>Two ways supported: 6-pin connector or direct soldering.</td>
+</tr>
+<tr>
+<td>6-pin DJI Air Unit Plug</td>
+<td>Supported. Completely compatible with DJI O3/RunCam Link/Caddx Vista/DJI Air Unit V1, no wire is needed to be changed.</td>
+</tr>
+<tr>
+<td>Blackbox MicroSD Card Slot</td>
+<td>*Betaflight firmware requires the type of the microSD card to be either Standard (SDSC) or High capacity (SDHC) under 32GB, so extended capacity cards (SDXC) are not supported (Many high-speed U3 cards are SDXC). Also the microSD card MUST be formatted with the FAT16 or FAT32 (recommended) format. So, you could use any SD card less than 32GB, but the Betaflight can only recognize 4GB maximum. We suggest you use this <a style="color: #0046f8;" href="https://www.sdcard.org/downloads/formatter_4/" target="_blank">3rd party formatting tool</a> and choose 'Overwrite format' then format your card. Also check out <a style="color: #0046f8;" href="https://github.com/cleanflight/cleanflight/blob/master/docs/Blackbox.md#openlog-serial-data-logger" target="_blank">here</a> for the recommended SD cards or buy the <a style="color: #0046f8;" href="https://www.speedybee.com/8gb-class10-high-speed-microsd-card-for-blackbox-logging-tested-by-speedybee/" target="_blank">tested cards</a> from our store.</td>
+</tr>
+<tr>
+<td>Current Sensor Input</td>
+<td>Supported. For SpeedyBee BLS 60A ESC, please set scale = 400 and Offset = 0.</td>
+</tr>
+<tr>
+<td>Power Input</td>
+<td>3S - 6S Lipo(Through G, BAT pins/pads from the 8-pin connector or 8-pads on the bottom side)</td>
+</tr>
+<tr>
+<td>5V Output</td>
+<td>9 groups of 5V output, four +5V pads and 1 BZ+ pad( used for Buzzer) on front side, and 4x LED 5V pads. The total current load is 3A.</td>
+</tr>
+<tr>
+<td>9V Output</td>
+<td>2 groups of 9V output, one +9V pad on front side and other included in a connector on bottom side. The total current load is 3A.</td>
+</tr>
+<tr>
+<td>3.3V Output</td>
+<td>Supported. Designed for 3.3V-input receivers. Up to 500mA current load.</td>
+</tr>
+<tr>
+<td>4.5V Output</td>
+<td>Supported. Designed for receiver and GPS module even when the FC is powered through the USB port. Up to 1A current load.</td>
+</tr>
+<tr>
+<td>ESC Signal</td>
+<td>M1 - M4 on bottom side and M5-M8 on front side.</td>
+</tr>
+<tr>
+<td>UART</td>
+<td>6 sets(UART1, UART2, UART3, UART4(Dedicated for Bluetooth connection)), UART5 (Dedicated for ESC telemetry),UART6</td>
+</tr>
+<tr>
+<td>ESC Telemetry</td>
+<td>UART R5</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>Supported. SDA &amp; SCL pads on front side. Used for magnetometer, sonar, etc.</td>
+</tr>
+<tr>
+<td>Traditional Betaflight LED Pad</td>
+<td>Supported. 5V, G and LED pads on bottom of the front side. Used for WS2812 LED controlled by Betaflight firmware.</td>
+</tr>
+<tr>
+<td>Buzzer</td>
+<td>BZ+ and BZ- pad used for 5V Buzzer</td>
+</tr>
+<tr>
+<td>BOOT Button</td>
+<td>Supported.<br /> [A]. Press and hold BOOT button and power the FC on at the same time will force the FC to enter DFU mode, this is for firmware flashing when the FC gets bricked.<br /> [B]. When the FC is powered on and in standby mode, the BOOT button can be used to controller the LED strips connected to LED1-LED4 connectors on the bottom side. By default, short-press the BOOT button to cycle the LED displaying mode. Long-press the BOOT button to switch between SpeedyBee-LED mode and BF-LED mode. Under BF-LED mode, all the LED1-LED4 strips will be controlled by Betaflight firmware.</td>
+</tr>
+<tr>
+<td>RSSI Input</td>
+<td>Supported. Named as RS on the front side.</td>
+</tr>
+<tr>
+<td>Smart Port / F.Port</td>
+<td>Not supported</td>
+</tr>
+<tr>
+<td>Supported Flight Controller Firmware</td>
+<td>BetaFlight(Default)</td>
+</tr>
+<tr>
+<td>Firmware Target Name</td>
+<td>SPEEDYBEEF405V4</td>
+</tr>
+<tr>
+<td>Mounting</td>
+<td>30.5 x 30.5mm( 4mm hole diameter)</td>
+</tr>
+<tr>
+<td>Dimension</td>
+<td>41.6(L) x 39.4(W) x 7.8(H)mm</td>
+</tr>
+<tr>
+<td>Weight</td>
+<td>10.5g</td>
+</tr>
+</tbody>
+</table>
+<table class="speedybee-table" style="margin-top: 10px;">
+<tbody>
+<tr style="background-color: #f3f3f3; font-weight: bold;">
+<td width="30%">Product Name</td>
+<td width="70%">SpeedyBee BLS 60A 30x30 4-in-1 ESC</td>
+</tr>
+<tr>
+<td>Firmware</td>
+<td>BLHeli_S J-H-40</td>
+</tr>
+<tr>
+<td>PC Configurator Download Link</td>
+<td><a style="color: #0046f8;" href="https://esc-configurator.com/">https://esc-configurator.com/</a></td>
+</tr>
+<tr>
+<td>Continuous Current</td>
+<td>60A * 4</td>
+</tr>
+<tr>
+<td>Burst Current</td>
+<td>80A(10 sec)</td>
+</tr>
+<tr>
+<td>TVS Protective diode</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>External Capacitor</td>
+<td>1000uF Low ESR Capacitor(In the package)</td>
+</tr>
+<tr>
+<td>ESC Protocol</td>
+<td>DSHOT300/600</td>
+</tr>
+<tr>
+<td>Power Input</td>
+<td>3-6S LiPo</td>
+</tr>
+<tr>
+<td>Power Output</td>
+<td>VBAT</td>
+</tr>
+<tr>
+<td>Current Sensor</td>
+<td>Support (Scale=400 Offset=0)</td>
+</tr>
+<tr>
+<td>ESC Telemetry</td>
+<td>Not supported</td>
+</tr>
+<tr>
+<td>Mounting</td>
+<td>30.5 x 30.5mm( 4mm hole diameter)</td>
+</tr>
+<tr>
+<td>Dimension</td>
+<td>45.6(L) * 44(W) *8mm(H)</td>
+</tr>
+<tr>
+<td>Weight</td>
+<td>23.5g</td>
+</tr>
+</tbody>
+</table>
+</div>
+</article>
+        <footer class="footer" role="contentinfo">
+</footer>
+</body></html>

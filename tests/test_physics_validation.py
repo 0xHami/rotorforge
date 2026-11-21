@@ -49,7 +49,7 @@ def _real_tables() -> list[tuple[str, dict]]:
 
 def test_fallback_model_against_real_published_tables():
     """PHY-002: the momentum-theory fallback with the policy figure-of-merit table and electrical efficiency, against every
-    published point at 40 % throttle and above from two manufacturers' tables (19 tables, 2026-10-10)."""
+    published point at 40 % throttle and above from two manufacturers' tables (18 tables, 2026-10-10)."""
     tables = _real_tables()
     assert len(tables) >= 10
     report = residual_report(tables, Policy())

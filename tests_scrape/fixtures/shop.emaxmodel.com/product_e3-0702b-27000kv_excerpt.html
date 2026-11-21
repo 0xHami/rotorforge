@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- excerpt of a capture saved 2026-11-09 through the acquisition layer: the storefront analytics lines that list the page's one variant with its SKU (without the opening line of their script, which holds the web-pixel loader), the body tag, the product name and the product code and availability lines (the page's own product has one variant and no picker; its description is prose); every other line is verbatim; see tests_scrape/fixtures/README.md -->
+  window.ShopifyAnalytics = window.ShopifyAnalytics || {};
+  window.ShopifyAnalytics.meta = window.ShopifyAnalytics.meta || {};
+  window.ShopifyAnalytics.meta.currency = 'USD';
+  var meta = {"product":{"id":9624446107906,"gid":"gid:\/\/shopify\/Product\/9624446107906","vendor":"Emax","type":"","handle":"emax-e3-series-0702b-27000kv-brushless-motors","variants":[{"id":48477632200962,"price":1692,"name":"EMAX E3 Series 0702B-27000KV Brushless Motors","public_title":null,"sku":"0101096166"}],"remote":false},"page":{"pageType":"product","resourceType":"product","resourceId":9624446107906,"requestId":"663bf9d4-5bcd-4369-8d84-a226dd394f26-1794195703"}};
+  for (var attr in meta) {
+    window.ShopifyAnalytics.meta[attr] = meta[attr];
+  }
+</script>
+<body class=" deco-frame- deco-effect-  templateProduct body-full-width dropdown-menu-type-4 no-box-type-7 sale-new-type-2 body-white body-header-type-30 has-variant-mobile flex-view-4 collection-template- menu-noborder">
+    <h2 class="name no-review">EMAX E3 Series 0702B-27000KV Brushless Motors</h2>
+    <div class="description">
+      <p id="product_sku" class="variant-sku sku_wrapper">
+		<span>Product Code:</span> 
+        <span class="sku" itemprop="sku">0101096166</span>
+      </p>
+      <p class="variation-availability">
+        <span>Availability:</span><span class="stock stock-product-template out-of-stock">Out of stock</span></p>
+    </div>
+</body>
+</html>

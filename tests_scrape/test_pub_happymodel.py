@@ -801,6 +801,7 @@ def test_motor_page_gives_mass_cells_and_shaft_and_its_kv_from_the_model_line():
     assert rec.unmapped["Mode"] == "EX1103 KV11000"  # the line also names the model: it stays raw beside the field
     assert rec.field_note["kv"] == ("kv 11000 as printed in the model line 'Mode: EX1103 KV11000', the one KV the title "
                                     "'Happymodel EX1103 KV11000 brushless motor for Mobula8/Bassline' names")
+    assert not any("from the product name" in n for n in rec.notes)  # the line states it, so the name's KV is not filed
     assert "motor's KV and cells from its model line" in A.note
     page = fixture_text(FX, "product_ex1103-kv11000_excerpt.html")
     assert "Happymodel EX1103 KV11000 Brushless motor Bench data" in page and "<td rowspan=\"9\" width=\"68\">11005</td>" in page

@@ -59,7 +59,7 @@ def cmd_file(a) -> int:
     content = Path(a.path).read_bytes()
     ctype = {".pdf": "application/pdf", ".dat": "text/plain", ".md": "text/markdown"}.get(Path(a.path).suffix.lower(), "text/html")
     cap = RawCapture(url=a.url, fetched_at=date.today(), content_type=ctype, sha256=hashlib.sha256(content).hexdigest(), path=a.path)
-    # one candidate per variant when the page states fields per variant (a Markdown page, `ingest_variants`), else one
+    # one candidate per variant when the page states fields per variant (a Markdown page) or lists several KV variants (an HTML page): `ingest_variants`; else one
     recs = ingest_variants(cap, content, a.category, a.brand, a.mpn, a.publisher, PublisherClass(a.publisher_class), Licence(a.licence), a.name)
     if a.register is not None or a.apply_register:
         try:

@@ -466,8 +466,9 @@ def _phy002_tables() -> list[tuple[str, dict]]:
 
 
 def test_the_validation_join_reads_the_saved_tables_and_pins_the_residuals_by_size_class():
-    """The 31 saved tables join the PHY-002 report beside KDE's and T-Motor's 19, each at the air density its page states (29-30 inHg and
-    70-74 F: 1.178 kg/m^3 at the middle; the manufacturers state none, 1.225). A bench's watts, like a maker's, are supply V x I at the
+    """The 31 saved tables join the PHY-002 report beside KDE's and T-Motor's 18 (the U8II Pro page read as one table per throttle
+    sweep), each at the air density its page states (29-30 inHg and 70-74 F: 1.178 kg/m^3 at the middle; the manufacturers state none,
+    1.225). A bench's watts, like a maker's, are supply V x I at the
     ESC input, the point the table path takes as pack power, so each is compared with the model's pack power (PHY-004). Both paths run
     on the policy's fallback efficiency, motor and ESC together, so the model adds no ESC term of its own (PHY-012). The fallback's
     figure of merit takes each propeller's pitch from its name (PHY-011: the diameter table times the pitch factor, which the UIUC files
@@ -475,7 +476,7 @@ def test_the_validation_join_reads_the_saved_tables_and_pins_the_residuals_by_si
     1.125 (median 0.9, factor 0.779 to 1.069, median 0.915), it lowers the figure of merit of most tables and the fallback asks for more
     power, on the pessimistic side. At 40 % throttle and above (the 50, 75 and 100 % rows): 4 to 6 in, 24 tables of 120 points, 72
     compared: the fallback +32.6 % (p10 +8.3 %, p90 +60.0 %), the coefficient path calibrated from each table +13.0 %; 6 to 8 in, 7
-    tables of 35 points, 21 compared: +23.5 % and +11.3 %; 10 in and over, PHY-002's 19 tables (pitch ratios 0.32 to 0.33, factor 1):
+    tables of 35 points, 21 compared: +23.5 % and +11.3 %; 10 in and over, PHY-002's 18 tables (pitch ratios 0.32 to 0.33, factor 1):
     +6.3 % and +0.6 %. With the unsourced 0.97 ESC efficiency PHY-012 removed, every residual read (1 + r) / 0.97 - 1 of these (+36.7 %,
     +16.5 %, +27.3 %, +14.7 %, +9.6 %, +3.7 %). By the diameter table alone the fallback's classes are +26.1 % (p10 +5.2 %, p90 +42.9 %)
     and +21.9 %, the overall +10.3 % and the bench alone +25.0 % (tests/test_fm_pitch.py pins both).
@@ -494,12 +495,12 @@ def test_the_validation_join_reads_the_saved_tables_and_pins_the_residuals_by_si
         "6 to 8 in": {"tables": 7, "points": 35, "fallback": {"n": 21, "median": 0.235, "median_abs": 0.235, "p10": -0.001, "p90": 0.329},
                       "coefficient": {"n": 21, "median": 0.113, "median_abs": 0.113, "p10": 0.0, "p90": 0.287}},
         "8 to 10 in": empty,
-        "10 in and over": {"tables": 19, "points": 134, "fallback": {"n": 102, "median": 0.063, "median_abs": 0.064, "p10": -0.003, "p90": 0.132},
-                           "coefficient": {"n": 102, "median": 0.006, "median_abs": 0.02, "p10": -0.022, "p90": 0.051}},
+        "10 in and over": {"tables": 18, "points": 134, "fallback": {"n": 102, "median": 0.063, "median_abs": 0.064, "p10": -0.003, "p90": 0.132},
+                           "coefficient": {"n": 102, "median": 0.006, "median_abs": 0.021, "p10": -0.031, "p90": 0.051}},
     }
     assert {t["diameter_in"] for t in report["tables"].values() if t["class"] == "6 to 8 in"} == {6.0}
     assert report["overall"] == {"n": 195, "median": 0.116, "median_abs": 0.116, "p10": 0.005, "p90": 0.442}
-    assert report["coefficient"] == {"n": 195, "median": 0.024, "median_abs": 0.032, "p10": -0.017, "p90": 0.239}
+    assert report["coefficient"] == {"n": 195, "median": 0.023, "median_abs": 0.035, "p10": -0.019, "p90": 0.239}
     alone = residual_report(cases, Policy())
     assert alone["overall"] == {"n": 93, "median": 0.304, "median_abs": 0.304, "p10": 0.078, "p90": 0.557}
     assert alone["coefficient"] == {"n": 93, "median": 0.129, "median_abs": 0.129, "p10": 0.0, "p90": 0.305}

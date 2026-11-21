@@ -127,7 +127,9 @@ def test_a_happymodel_motors_kv_and_cells_come_from_its_model_line():
                   "Happymodel EX1103 KV11000 brushless motor for Mobula8/Bassline")[0]
     assert ex1103.fields["kv"] == 11000.0 and "'Mode: EX1103 KV11000'" in ex1103.field_note["kv"] and held_for(ex1103) == []
     other = read(HAPPYMODEL, "happymodel.cn", "product_ex1105-kv5200_excerpt.html", HM_EX1105, "motor", "EX1105 6000KV", "Happymodel EX1105 KV6000 Brushless motors")[0]
-    assert "kv" not in other.fields
+    assert "kv" not in other.fields  # the engine's KV from the name is withdrawn: the page's model line names another
+    assert ("kv left out: the name 'Happymodel EX1105 KV6000 Brushless motors' names KV 6000 and the model line 'Item Name: 1105 KV5200 3-4S "
+            "Brushless Motor' names KV 5200; which motor the record is, the page does not tell") in other.notes
 
 
 def test_a_cnhl_page_of_another_makers_part_is_held_as_a_reseller_copy():

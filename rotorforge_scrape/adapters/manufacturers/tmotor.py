@@ -3,8 +3,11 @@
 The store (store.tmotor.com) publishes the specification and test tables as HTML on product pages `/product/<slug>.html`,
 listed on category pages (`/categorys/<slug>`) whose `<base href>` is the site root and whose product links are relative
 ('product/<slug>.html'; discovery resolves them against the base, SCR-041); the engine's HTML parser reads them (verified on
-the U8II Pro KV100 page, 2026-10-10). Product titles are the part numbers T-Motor itself uses ("U8II Pro KV100", "NS17x5.8",
-"FLAME 60A 12S"), so the MPN is read from the title, never invented.
+the U8II Pro KV100 page, 2026-10-10). Most motor and propulsion pages list the KV variants of one motor, a specification block
+per KV and test sweeps whose 'Type' cell names the variant (MN805-S: KV120, 150, 170): `parse_many` files one candidate per
+variant through the engine's variant reading (CAT-040). Product titles are the part numbers T-Motor itself uses ("U8II Pro
+KV100", "NS17x5.8", "FLAME 60A 12S"), so the MPN is read from the title, never invented; a variant's MPN is the page's with
+the variant's KV in place of the one it states.
 
 The UAV site (uav-en.tmotor.com) is server-rendered PHPCMS: listing pages (`/Multirotor/Motors/<series>/`) link product
 pages `/<year>/<series>_<mmdd>/<n>.html` with the product name in the anchor's title. A product page's "Parameter" tab holds
@@ -24,7 +27,7 @@ from collections.abc import Callable
 from urllib.parse import urljoin
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
-from rotorforge_engine.catalog.ingest.fetch import ingest_capture
+from rotorforge_engine.catalog.ingest.fetch import ingest_capture, ingest_variants
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
@@ -116,22 +119,35 @@ def propeller_counts(fields: dict, unmapped: dict[str, str], title: str | None) 
     return out, notes
 
 
+def _counted(rec: CandidateRecord, category: str, name: str | None) -> CandidateRecord:
+    """The record with a propeller page's blades and propellers per pack as the page prints them (`propeller_counts`), each with its note;
+    any other part as it is."""
+    if category == "propeller":
+        values, notes = propeller_counts(rec.fields, rec.unmapped, name)
+        for f, v in values.items():
+            rec.fields[f] = v
+            rec.field_note[f] = notes[f]
+    return rec
+
+
 class TMotorAdapter(SourceAdapter):
     def parse_specs(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None) -> CandidateRecord:
         """The engine's parse, and on a propeller page the blades and the propellers per pack the page prints (`propeller_counts`)."""
-        rec = super().parse_specs(cap, content, category, mpn, name)
-        if category == "propeller":
-            values, notes = propeller_counts(rec.fields, rec.unmapped, name)
-            for f, v in values.items():
-                rec.fields[f] = v
-                rec.field_note[f] = notes[f]
-        return rec
+        return _counted(super().parse_specs(cap, content, category, mpn, name), category, name)
 
     def category_of(self, url=None, product_type=None, title=None, tags=()):
         """T-Motor's own words (`keyword_category`: product type, title, the URL's last path segment), else the shared guess (the
         URL's path, `url_text`). Neither reads the host, of a full or a protocol-relative URL, so the 'motor' in store.tmotor.com
         names no part (SCR-052)."""
         return keyword_category(url, product_type, title) or super().category_of(url, product_type, title, tags)
+
+    def parse_many(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None) -> list[CandidateRecord]:
+        """A store page lists the KV variants of one motor (MN805-S: KV120, 150, 170), each with its own specification block and its
+        own test sweeps, the 'Type' cell naming the variant: one candidate per variant through the engine (`ingest_variants`), named
+        by the page's MPN with the variant's KV. A page of one variant, or of a part without a KV, gives the one record `parse_specs`
+        gives. `jobs.refresh_specs` and `jobs.reparse` call this."""
+        return [_counted(r, category, name) for r in ingest_variants(cap, content, category, self.brand or self.publisher, mpn, self.publisher,
+                                                                     self.publisher_class, self.licence, name)]
 
     def mpn_of(self, title, sku=None, handle=None):
         """The code a title, else the handle, prints (its KV name, propeller size or ESC name), else the model code the title opens
@@ -224,7 +240,8 @@ TMOTOR = register(TMotorAdapter(
     licence=Licence.UNKNOWN, route=AccessRoute.HTTP, seeds=tuple(STORE + c for c in MULTIROTOR_CATEGORIES),
     product_url_patterns=(r"store\.tmotor\.com/product/[A-Za-z0-9_.-]+\.html", r"store\.tmotor\.com/goods\.php\?id=\d+"), brand="T-Motor", status="built",
     note="terms silent, robots allowed (CMS, search, goods.php and sort-order paths barred; read 2026-11-07); HTML spec and test tables on the store pages "
-         "(verified 2026-10-10); 20 multirotor category seeds, single-page categories, relative product links under <base href>"))
+         "(verified 2026-10-10); 20 multirotor category seeds, single-page categories, relative product links under <base href>; one candidate per KV "
+         "variant a page lists (parse_many)"))
 
 TMOTOR_UAV = register(TMotorUavAdapter(
     name="tmotor_uav", hosts=("uav-en.tmotor.com",), file_hosts=("en.tmotor.com",), publisher="T-Motor", kind="manufacturer", publisher_class=PublisherClass.MANUFACTURER,

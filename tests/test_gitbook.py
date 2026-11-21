@@ -225,7 +225,8 @@ def test_page_reading_rules_and_the_normaliser_keys():
     pdb = normalise_statements([("Input voltage", "2S-12S"), ("Weight", "20g")], "pdb")
     assert pdb.fields == {"cells_max": 12, "mass_g": 20.0} and pdb.unmapped == {"Input voltage": "2S-12S"}  # a PDB has a maximum cell count and no minimum: the statement stays
     # the keys and values the normaliser learned from the Holybro pages
-    assert canonical_key("FMU Processor") == "mcu" and canonical_key("Accel/Gyro") == "imus" and canonical_key("Barometer") == "has_baro" and canonical_key("IO Processor", "motor") == "io_a"
+    assert canonical_key("FMU Processor") == "mcu" and canonical_key("Accel/Gyro") == "imus" and canonical_key("Barometer") == "has_baro"
+    assert canonical_key("IO Processor", "motor") is None and canonical_key("IO Processor", "flight_controller") is None  # a chip on any part, never a no-load current (CAT-028)
     remark = "ICM-42688-P / BMI088 (BMI055 discontinued due to the end of production of the sensor)"
     assert normalise_record({"Accel/Gyro": remark}, "flight_controller") == ({"imus": ["ICM-42688-P", "BMI088"]}, {"Accel/Gyro": remark})
     assert normalise_record({"Gyro": "ICM42688P, ICM42688P"}, "flight_controller") == ({"imus": ["ICM42688P", "ICM42688P"]}, {})  # two identical sensors are two

@@ -56,7 +56,10 @@ RECEIVERS = ("elrs-915", "r1-v2-mini-d16-3", "2-4ghz-elrs-rx-mini", "2-4ghz-elrs
 FILED = {**{WWW + f"transmitters/{s}/": "radio" for s in HANDSETS}, **{WWW + f"receivers/{s}/": "receiver" for s in RECEIVERS},
          **{WWW + f"{s}/": "radio" for s in ("t22-duo", "t15-duo", "t18-h7")}, P16: "receiver"}
 
-# the eight reads of 2026-11-09 behind the row and the fixtures, in the order made: fixture -> (capture sha256, URL, time of the read)
+# the reads of 2026-11-09 behind the row and the fixtures, in the order made: the eight plain GETs behind the register's row, then the T20-2
+# page the acquisition run saved (its Specification items written as headings, read by the engine's HTML parser, CAT-025):
+# fixture -> (capture sha256, URL, time of the read)
+T20_2 = WWW + "transmitters/t20-2/"
 READS = {
     "robots.txt": ("927482d703b93ce891d8d7121abe56e3a71889408b13ac7c917b4b881403665f", WWW + "robots.txt", "2026-11-09T03:27:35+00:00"),
     "home_excerpt.html": ("350f7298f4a3c9ecfa2775ef64538b99d2863cb5baaaf77b6cd6008c67f035ed", WWW, "2026-11-09T03:28:49+00:00"),
@@ -66,6 +69,7 @@ READS = {
     PAGES[TLITE]: ("049dbf241cf0306a30435602fe2c84267f60827dda5dcb716b953f969ad92ce5", TLITE, "2026-11-09T03:35:01+00:00"),
     PAGES[RXMINI]: ("3b20db52ec8fad1ed8ad2cf978be1f87311905850f4ea44c0e249bc43441aff0", RXMINI, "2026-11-09T03:35:33+00:00"),
     PAGES[P16]: ("f1eb7fb2c1e4eaba3f07a5630a910f257aa3ceaf72cec4eb0320ce56d7d1fd66", P16, "2026-11-09T03:36:05+00:00"),
+    "product_t20-2_excerpt.html": ("402b36d49137e9b40c729807aa250b10531853fe7f1addd5d3d1d21e19c6f16a", T20_2, "2026-11-09T04:25:55+00:00"),
 }
 WHOLE = ("robots.txt", "wp-sitemap.xml", "wp-sitemap-posts-page-1.xml")  # kept byte for byte; the others are excerpts
 
@@ -77,7 +81,7 @@ def capture_name(fixture: str) -> str:
 
 
 def captures_dir() -> Path | None:
-    """The folder that holds the index and the eight captures on this machine (RAW_DIR, else the repository's catalog_data/raw), or None."""
+    """The folder that holds the index and the nine captures on this machine (RAW_DIR, else the repository's catalog_data/raw), or None."""
     for raw in (ScrapeSettings.from_env().raw_dir, REPO_ROOT / "catalog_data" / "raw"):
         folder = raw / "www.jumper-rc.com"
         if (folder / "index.jsonl").is_file() and all((folder / capture_name(n)).is_file() for n in READS):
@@ -261,7 +265,8 @@ def test_the_t15_specification_gives_protocol_mass_and_size():
     assert (rec.name, rec.brand, rec.mpn, rec.category, rec.source.publisher, rec.source.url) == ("Jumper T15", "Jumper", "T15", "radio", "Jumper", T15)
     assert rec.fields == {"mass_g": 481.0, "dims": {"l_mm": 185.0, "w_mm": 175.0, "h_mm": 79.0}, "protocol": "ELRS"}
     assert rec.derivation == Derivation.PARSED_HTML and rec.field_derivation == {"protocol": Derivation.PARSED_HTML} and is_held(rec) is None
-    assert rec.notes == [f"protocol 'ELRS' from '{RF_ROW}'",
+    # the engine's typing names the row it keeps raw (a flight controller's MCU, no field of a radio) before the adapter's notes
+    assert rec.notes == ["kept raw: 'MCU' reads as mcu, which a radio does not carry", f"protocol 'ELRS' from '{RF_ROW}'",
                          (f"bands_mhz not read from '{RF_ROW}': it names 915 MHz and 2400 MHz, which does not say whether one handset transmits on all of "
                           "them or each version on one")]
     # printed rows without a field of the radio schema travel unmapped: the transmit power, and the MCU the normaliser maps on any page
@@ -355,8 +360,8 @@ def test_refresh_writes_the_t15_and_holds_the_three_picture_pages(tmp_path):
 # ---------------------------------------------------------------- the fixtures
 
 def test_the_fixture_folder_and_its_readme_rows():
-    """Eight files, each with its README row naming the capture it is cut from (by sha256) and its own size; the excerpts' passage counts
-    are the rows' own."""
+    """Nine files (the eight reads behind the register's row and the T20-2 page the acquisition run saved), each with its README row
+    naming the capture it is cut from (by sha256) and its own size; the excerpts' passage counts are the rows' own."""
     names = sorted(p.name for p in (FIXTURES / FX).iterdir())
     assert names == sorted(READS)
     rows = {line.split("`")[1]: line for line in (FIXTURES / "README.md").read_text().splitlines() if line.startswith(f"| `{FX}/")}
@@ -367,7 +372,7 @@ def test_the_fixture_folder_and_its_readme_rows():
         assert READS[name][2][11:19] + " UTC" in row, name
         if name not in WHOLE:
             count = fixture_bytes(FX, name).decode("utf-8").count(OMITTED) + 1
-            words = {4: "four", 6: "six", 7: "seven", 8: "eight"}[count]
+            words = {3: "three", 4: "four", 6: "six", 7: "seven", 8: "eight"}[count]
             assert f"{words} verbatim passages" in row or (name == PAGES[RXMINI] and "the same seven passages" in row), name
 
 

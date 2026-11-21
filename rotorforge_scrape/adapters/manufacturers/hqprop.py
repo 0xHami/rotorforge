@@ -1,11 +1,14 @@
 """HQProp (SCR-013, batch B): a UEESHOP-hosted catalogue site. Discovery is the sitemap (379 URLs on 2026-10-10: product pages
 `/<slug>-p<nnnn>.html`, category pages `/c/<slug>`); a product page carries a Product JSON-LD (name, sku = a GTIN-13, brand,
 offer) and its specification as 'Key: value' lines separated by <br> inside `<div class="desc editor_txt">` (Propeller
-Diameter, Pitch, Blades, Material, Weight, Hub Diameter, Hub Thickness, Shaft). The engine's HTML parser reads tables, <dl>
-and <li>/<p> lines, not <br>-separated text in a <div>, so the spec lines give no typed field on the saved page (noted
-below; the engine is not patched from here). Sitemap discovery files no title, so `parse_specs` takes the product name the
-page prints (`product_name`): it states the pack ('(2CW+2CCW)', four propellers) and, where it prints one, the size with
-its decimal points ('HQProp T3.6X3X3 Grey ...' where the slug reads T36X3X3), which the engine files with a note
+Diameter, Pitch, Blades, Material, Weight, Hub Diameter, Hub Thickness, Shaft, Adaptor Rings). The engine's `spec_pairs` reads
+those lines (one line per <br>, the <div>'s own text; a line without a colon or a value is no pair); the option picker above the
+description (Shaft, Color, Ships From) lists a variant's choices and is not read. The pairs go through `html_tables.typed_fields`
+with the normaliser's propeller synonyms (CAT-027): diameter, pitch, blades and material, 'Shaft' as the bore and 'Weight' as one
+propeller's mass (`mass_g_each`); a slash list ('Shaft: 2/1.5/2mm', the bores of a set) is never one figure and stays raw, as do
+the hub lines and 'Adaptor Rings'. Sitemap discovery files no title, so `parse_specs` takes the product name the page prints
+(`product_name`): it states the pack ('(2CW+2CCW)', four propellers) and, where it prints one, the size with its decimal points
+('HQProp T3.6X3X3 Grey ...' where the slug reads T36X3X3), which the engine compares with the size lines and files with a note
 (`normalise.derive_fields`); a product name that names no aircraft part ('Drone Race Gate 5X5') holds the record whatever
 category its frontier entry gives. A record's MPN is HQProp's own model number, which the page prints in
 `<div class="... prod_info_number">` (DP3X4X3V1S-PC; `model_number`): one per product, where the size code is shared by a size's
@@ -105,7 +108,8 @@ HQPROP = register(HQPropAdapter(
     name="hqprop", hosts=("hqprop.com",), publisher="HQProp", kind="manufacturer", publisher_class=PublisherClass.MANUFACTURER, platform="custom",
     licence=Licence.UNKNOWN, route=AccessRoute.HTTP, seeds=("https://hqprop.com/sitemap.xml",),
     product_url_patterns=(r"hqprop\.com/[a-z0-9-]+-p\d{4}\.html$",), brand="HQProp", status="built",
-    note="UEESHOP site; terms: none published (silent), robots allow (register 2026-10-10); parser does not read this layout; fields found: units_per_pack, "
-         "and diameter_in, pitch_in and blades where the product name prints a size, both from the product name parse_specs takes from the page's JSON-LD, "
-         "sitemap discovery filing no title (the page states Propeller Diameter, Pitch, Blades, Material, Weight, Hub Diameter, Hub Thickness, Shaft as 'Key: value' lines separated by <br> "
-         "in a <div>; the model number, e.g. EthixP2-PK-PC, is in div.prod_info_number)"))
+    note="UEESHOP site; terms: none published (silent), robots allow (register 2026-10-10); the spec is 'Key: value' lines separated by <br> in a <div> (Propeller Diameter, "
+         "Pitch, Blades, Material, Weight, Hub Diameter, Hub Thickness, Shaft, Adaptor Rings), read by the engine's spec_pairs and typed with the normaliser's "
+         "propeller synonyms (CAT-027: diameter_in, pitch_in, blades, material, bore_mm from 'Shaft', mass_g_each from 'Weight'); units_per_pack, and the size where "
+         "the product name prints one, from the product name parse_specs takes from the page's JSON-LD, sitemap discovery filing no title; the MPN is the model "
+         "number the page prints in div.prod_info_number (EthixP2-PK-PC), one per product"))

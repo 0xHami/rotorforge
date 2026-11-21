@@ -563,13 +563,13 @@ def _manufacturer_tables() -> list[tuple[str, dict]]:
 
 
 def test_phy002_anchor_is_unchanged():
-    """The 19 manufacturer tables of PHY-002 (24.5 to 30.5 in) all state a pitch, at pitch ratios 0.318 to 0.331: above the 7 in
+    """The 18 manufacturer tables of PHY-002 (24.5 to 30.5 in; the U8II Pro page read as one table per throttle sweep) all state a pitch, at pitch ratios 0.318 to 0.331: above the 7 in
     row, below its 0.4 node, where the factor is exactly 1, so the fallback against them is the same with and without the
     factor, inside the PHY-002 bound. The residuals compare the model's pack power with the tables' watts at the ESC input (PHY-004):
     +6.3 % at the median. The fallback efficiency is motor and ESC together, so since PHY-012 removed the unsourced 0.97 ESC efficiency
     the fallback adds no ESC term of its own; with it the median read +9.6 %, (1 + r) / 0.97 - 1 of +6.3 %."""
     tables = _manufacturer_tables()
-    assert len(tables) == 19
+    assert len(tables) == 18
     prs = [t["prop_pitch_in"] / t["prop_diameter_in"] for _, t in tables]
     assert min(prs) > 0.318 and max(prs) < 0.331 and all(fallback_fm(Policy(), t["prop_diameter_in"], t["prop_pitch_in"]).pitch_factor == 1.0 for _, t in tables)
     now, before = residual_report(tables, Policy()), residual_report(tables, _flat(Policy()))
@@ -601,7 +601,7 @@ def test_the_bench_tables_take_each_propellers_pitch_and_lean_further_to_the_pes
     lowers most tables' figure of merit, and the fallback, pessimistic on the bench by the diameter table alone already, asks for
     more power. By the diameter table alone the report gives SCR-038's tables at the pack (the model's pack power against the bench's
     watts at the ESC input, PHY-004); with the factor the fallback's median moves at 4 to 6 in from +26.1 % to +32.6 %, at 6 to 8 in
-    from +21.9 % to +23.5 %, for the bench alone from +25.0 % to +30.4 % and over all 50 tables from +10.3 % to +11.6 %, and every
+    from +21.9 % to +23.5 %, for the bench alone from +25.0 % to +30.4 % and over all 49 tables from +10.3 % to +11.6 %, and every
     bench table's median stays above zero (+1.9 % to +82.0 %); 10 in and over (PHY-002, factor 1) and the coefficient path, which does
     not read the fallback, are as they were. The fallback efficiency is motor and ESC together, so since PHY-012 removed the unsourced
     0.97 ESC efficiency the fallback adds no ESC term of its own; with it each figure read (1 + r) / 0.97 - 1 of these (+30.0 % to

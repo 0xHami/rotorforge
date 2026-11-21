@@ -18,10 +18,11 @@ the statements it comes from (`derived_from`) and a note that those outputs were
 
 Field policy. `board_page_facts` reads MCU, IMUs, UART and PWM counts from the usual phrasings. The generic key/value parser
 is trusted on these prose pages for mass and dimensions only ("Weight: 59.3g", "Dimensions: 84.8 * 44 * 12.4 mm"): on the
-real Pixhawk 6C page it also reads the prose's "FMU Processor", "Accel/Gyro" and "Barometer" lines (mcu, imus, has_baro), so those
-wait for the maker's spec table (its voltage lines, "Max input voltage: 6V ... 0V to 10V", name no cell count and "32 Bit" is no
-current: the normaliser reads neither). Every candidate notes what was read and what was left out, and the statement behind every
-reading left out stays in `unmapped` with its value.
+real Pixhawk 6C page it also reads the prose's "FMU Processor" and "Barometer" lines (mcu, has_baro; the page's two "Accel/Gyro"
+lines read differently, so it types no IMUs), so those wait for the maker's spec table; the page's electrical lines are port and
+rail ratings ("Max input voltage: 6V ... 0V to 10V") that name no cell count, and "32 Bit" is no current: the normaliser reads
+neither. Every candidate notes what was read and what was left out (a mass or a size the typing gate keeps raw, with its
+reason), and the statement behind every reading left out stays in `unmapped` with its value.
 """
 from __future__ import annotations
 
@@ -31,7 +32,7 @@ from html import unescape
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture, make_source
 from rotorforge_engine.catalog.ingest.firmware_targets import board_page_facts
 from rotorforge_engine.catalog.ingest.html_tables import parse_component_page, spec_pairs
-from rotorforge_engine.catalog.ingest.normalise import normalise_record
+from rotorforge_engine.catalog.ingest.normalise import derive_fields, normalise_record
 from rotorforge_engine.schema.provenance import Derivation, Licence, PublisherClass
 
 # FlightController fields (schema/components.py) a firmware source may fill; anything else the parsers return goes to `unmapped`
@@ -66,7 +67,9 @@ def board_page_candidate(cap: RawCapture, html: str, *, firmware: str, publisher
     fields = {k: v for k, v in facts.items() if k in FC_FIELDS}
     derived = {k: v for k, v in facts.items() if k.endswith("_from")}  # the phrase each count was read from (CAT-028)
     unread = {k: v for k, v in facts.items() if k.endswith("_unread")}  # why a list the page gives stays unread, with its sentence (CAT-048: imus)
-    generic, unmapped, _tables = parse_component_page(body, "flight_controller", brand, mpn, name)
+    typing: list[str] = []
+    typed_from: dict[str, str] = {}
+    generic, unmapped, _tables = parse_component_page(body, "flight_controller", brand, mpn, name, notes=typing, typed_from=typed_from)
     for k in sorted(PROSE_PAGE_FIELDS):
         if k in generic and k not in fields:
             fields[k] = generic[k]
@@ -84,6 +87,12 @@ def board_page_candidate(cap: RawCapture, html: str, *, firmware: str, publisher
     how = f" ({'; '.join(f'{k[:-5]} from {v!r}' for k, v in derived.items())})" if derived else ""
     rec.notes.append(f"{publisher} board page, {'article body' if scoped else 'whole page (article marker not found)'}: board_page_facts read {read}{how}; "
                      f"key/value parser gave {', '.join(k for k in sorted(PROSE_PAGE_FIELDS) if k in generic) or 'no mass or dimensions'}")
+    # the reason a mass or dimension the page states is not filed: the typing gate's (a module's and a baseboard's weights read
+    # differently, a plain weight beside the weight with the cables) and, where the gate names none, the normaliser's (a weight without
+    # the board's own cables, `derive_fields`)
+    kept = [n for n in typing if n.startswith("kept raw: ") and (any(f" {k} " in f" {n} ".replace(",", " ") for k in PROSE_PAGE_FIELDS) or "part's mass" in n)]
+    left = derive_fields("flight_controller", generic, unmapped, None, typed_from).left_out
+    rec.notes += kept + [left[k] for k in sorted(PROSE_PAGE_FIELDS) if k in left and not any(f" {k} " in f" {n} ".replace(",", " ") for n in kept)]
     rec.notes.extend(f"{k.removesuffix('_unread')} not read: {v}" for k, v in unread.items())
     for k, (derived_from, how) in computed.items():
         if k in rec.fields:

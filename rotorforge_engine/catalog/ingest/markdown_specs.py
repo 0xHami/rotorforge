@@ -595,8 +595,10 @@ def heading_setting(heading: str | None) -> tuple[float | None, tuple[float, flo
 
 
 def _section_row(heading: str | None) -> str | None:
-    """The voltage and the propeller a heading states ('Thrust test: 16.8V 5.1x4.6x3' → '16.8V 5.1x4.6x3'), as the single-cell section
-    row `html_tables.thrust_tables` reads; None when it states neither."""
+    """The voltage and the propeller a heading states ('Thrust test: 16.8V 5.1x4.6x3' → '16.8V 5.1x4.6x3 propeller'), as the single-cell
+    section row `html_tables.thrust_tables` reads. The size is named a propeller, as `heading_setting` reads it over a thrust table: the
+    HTML parser reads a bare 'DxP' ('100.8V 120x40') as a propeller only beside that word, so a motor's stator or a box size on an HTML
+    page is never taken for one. None when the heading states neither."""
     if not heading:
         return None
     parts = []
@@ -605,7 +607,7 @@ def _section_row(heading: str | None) -> str | None:
         parts.append(f"{v.group(1)}V")
     p = _PROP.search(heading)
     if p:
-        parts.append(re.sub(r"\s+", "", p.group(0)))
+        parts.append(re.sub(r"\s+", "", p.group(0)) + " propeller")
     return " ".join(parts) or None
 
 

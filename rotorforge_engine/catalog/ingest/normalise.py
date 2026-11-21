@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from dataclasses import field as dc_field
 from decimal import Decimal
 from fractions import Fraction
+from functools import cache
 from typing import NamedTuple
 
 from ...schema.components import CATEGORY_MODEL, Category
@@ -137,12 +138,14 @@ _NOT_THIS = {
     "shaft_mm": ("length",),  # "Shaft Length" is not the shaft diameter
     "stator": ("pole", "poles"),  # "Stator Poles" is a winding count, not a size
     "mass_g": ("rotor inertia",),
+    "io_a": ("processor",),  # "IO Processor: STM32F103" is a chip, not the no-load current (PX4 board pages, 2026-10-10)
     # "UART baudrate: 38400 default" (Matek's GNSS pages) is a line speed, not a UART count; 'UART Interface: 3.3V UART' a logic level
     # (CubePilot, Lumenier) and 'UART-USB Converter for Upgrading Rover: x1' a converter
     "uarts": ("baud", "interface", "converter"),
     "max_prop_in": ("width", "shaft", "hole", "thread"),  # "Max Prop Width: 15mm" (Lumenier, TBS) is a blade's width, no propeller
-    # a motor's 'Prop Shaft (mm): 5', 'Prop adapter shaft: 1.5 mm', 'Prop Adapter Shaft Thread: M5' and KDE's 'Propeller Adapter
-    # (Right-hand): KDEXF-PA823-RH' name the shaft, its thread or the adapter a propeller sits on, never a propeller size
+    # a motor's 'Prop Shaft (mm): 5', EMAX's 'Prop shaft: M5, clockwise thread', 'Prop adapter shaft: 1.5 mm', 'Prop Adapter Shaft Thread:
+    # M5' and KDE's 'Propeller Adapter (Right-hand): KDEXF-PA823-RH' name the shaft, its thread or the adapter a propeller sits on, never a
+    # propeller size
     "prop_range": ("shaft", "adapter", "thread"),
     # a key that names the processor's supply or another thing of it is never the processor: SpeedyBee's 'MCU & Gyro Power: Independent
     # LDO' beside 'MCU: STM32F405', and an ArduPilot board's 'MCU PINS', a PX4 board's 'MCUboot', a TBS module's 'MCU header'
@@ -156,6 +159,7 @@ _WITHOUT_LEADS = re.compile(r"\b(?:excl(?:uding\b|\.|\b)|without\b|w/o|not\s+inc
 _MASS_FIELDS = ("mass_g", "mass_g_each")
 
 
+@cache  # a pure function of the key and the category over constant tables; the HTML route asks it once per statement
 def canonical_key(key: str, category: str | None = None) -> str | None:
     """The schema field a published key names, or None for a key that names none. Assumes the key as printed: case, spacing, a
     trailing colon, footnote marks and a leading 'Approx.' do not change its meaning. The category's own synonyms are read first

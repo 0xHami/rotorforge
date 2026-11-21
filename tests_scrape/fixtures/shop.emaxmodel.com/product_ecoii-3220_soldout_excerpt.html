@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- excerpt of a capture saved 2026-11-09 through the acquisition layer: the storefront analytics lines that list the three variants (500KV, 700KV, 1000KV) with their SKUs (without the opening line of their script, which holds the web-pixel loader), the body tag, the product name, and the product code and availability lines (the product is sold out, so the page carries no product form and no variant picker; its description is pictures); every other line is verbatim; see tests_scrape/fixtures/README.md -->
+  window.ShopifyAnalytics = window.ShopifyAnalytics || {};
+  window.ShopifyAnalytics.meta = window.ShopifyAnalytics.meta || {};
+  window.ShopifyAnalytics.meta.currency = 'USD';
+  var meta = {"product":{"id":9588675379458,"gid":"gid:\/\/shopify\/Product\/9588675379458","vendor":"Emax","type":"","handle":"emax-ecoii-3220-500kv-700kv-1000kv-brushless-drone-motor-for-8-inch-11-inch-fpv-rc-drone-freestyle-parts","variants":[{"id":48348233564418,"price":9238,"name":"EMAX ECOII 3220 500KV\/700KV\/1000KV Brushless Drone Motor for 8 Inch-11 Inch FPV RC Drone Freestyle Parts - 500KV","public_title":"500KV","sku":"0101096173"},{"id":48348233597186,"price":9238,"name":"EMAX ECOII 3220 500KV\/700KV\/1000KV Brushless Drone Motor for 8 Inch-11 Inch FPV RC Drone Freestyle Parts - 700KV","public_title":"700KV","sku":"0101096174"},{"id":48348233629954,"price":9238,"name":"EMAX ECOII 3220 500KV\/700KV\/1000KV Brushless Drone Motor for 8 Inch-11 Inch FPV RC Drone Freestyle Parts - 1000KV","public_title":"1000KV","sku":"0101096175"}],"remote":false},"page":{"pageType":"product","resourceType":"product","resourceId":9588675379458,"requestId":"ccb71924-b786-4da4-ba63-9571223dbde0-1794195800"}};
+  for (var attr in meta) {
+    window.ShopifyAnalytics.meta[attr] = meta[attr];
+  }
+</script>
+<body class=" deco-frame- deco-effect-  templateProduct body-full-width dropdown-menu-type-4 no-box-type-7 sale-new-type-2 body-white body-header-type-30 has-variant-mobile flex-view-4 collection-template- menu-noborder">
+    <h2 class="name no-review">EMAX ECOII 3220 500KV/700KV/1000KV Brushless Drone Motor for 8 Inch-11 Inch FPV RC Drone Freestyle Parts</h2>
+    <div class="description">
+      <p id="product_sku" class="variant-sku sku_wrapper">
+		<span>Product Code:</span> 
+        <span class="sku" itemprop="sku">0101096173</span>
+      </p>
+      <p class="variation-availability">
+        <span>Availability:</span><span class="stock stock-product-template out-of-stock">Out of stock</span></p>
+    </div>
+</body>
+</html>

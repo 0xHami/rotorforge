@@ -56,7 +56,7 @@ def test_normaliser_learned_from_the_kde_page():
 
 def test_first_real_motor_promotes_through_the_pipeline(tmp_path):
     """CAT-011 with CAT-024: the saved T-Motor store page -> candidate carrying its source and the register's terms -> promote ->
-    a sourced motor with its three thrust tables. The live run on 2026-10-10 did the same for the KDE6213XF-108 (page + PDF merged)."""
+    a sourced motor with its two thrust tables, one per propeller sweep. The live run on 2026-10-10 did the same for the KDE6213XF-108 (page + PDF merged)."""
     path = FIX / "tmotor_u8ii_pro_tables.html"
     html = path.read_bytes()
     cap = RawCapture(url="https://store.tmotor.com/goods.php?id=1197", fetched_at=date(2026, 10, 10), content_type="text/html",
@@ -64,7 +64,7 @@ def test_first_real_motor_promotes_through_the_pipeline(tmp_path):
     rec = ingest_capture(cap, html, "motor", "T-Motor", "U8II Pro KV100", "T-Motor", PublisherClass.MANUFACTURER, Licence.UNKNOWN, "T-Motor U8II Pro KV100")
     _apply_rule(rec.source, check_access(cap.url))
     assert rec.fields["kv"] == 100 and rec.fields["cells_min"] == 12 and rec.fields["cells_max"] == 12 and rec.fields["mass_g"] == 287
-    assert len(rec.thrust_tables) == 3 and rec.source.terms.value == "silent" and rec.source.licence.value == "unknown"  # the row quotes no grant (SCR-048)
+    assert len(rec.thrust_tables) == 2 and rec.source.terms.value == "silent" and rec.source.licence.value == "unknown"  # one table per sweep; the row quotes no grant (SCR-048)
     cand = tmp_path / "cand"
     cand.mkdir()
     write_candidates([rec], cand / "tmotor.json")
@@ -73,7 +73,7 @@ def test_first_real_motor_promotes_through_the_pipeline(tmp_path):
     assert ingest_main(["promote", "--candidates", str(cand), "--out", str(tmp_path / "sourced")]) == 0
     cat = Catalogue.load_dir(tmp_path / "sourced")
     m = cat.get(rec.component_id())
-    assert cat.is_sourced(m) and len(m.thrust_tables) == 3 and m.cells_max == 12 and cat.kind == "sourced"
+    assert cat.is_sourced(m) and len(m.thrust_tables) == 2 and m.cells_max == 12 and cat.kind == "sourced"
 
 
 def test_betaflight_unified_targets_give_outputs_uarts_and_sensors():
