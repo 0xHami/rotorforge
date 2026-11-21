@@ -123,6 +123,7 @@ CATEGORY_SYNONYMS: dict[str, dict[str, str]] = {
     # an ESC page's own weight key (KDE's 'ESC Weight: 54 g (84 g with Wires/Bullets)'); on a stack page it weighs one of the two boards
     "esc": {"esc weight": "mass_g"},
 }
+BOARD_MOUNT_CATEGORIES = ("flight_controller", "esc", "stack")  # a board files its one mounting pattern as `mount_mm`
 CATEGORY_FIELDS = {"propeller": {"mass_g": "mass_g_each", "shaft_mm": "bore_mm"}}  # a shared field read on one part: a propeller's weight is one propeller's
 _NOT_THIS_ON = {"bore_mm": ("length",), "pitch_in": ("angle",)}  # "Shaft Length" on a propeller page is not its bore
 _QUALIFIER = re.compile(r"^(?:approx(?:imate(?:ly)?)?\.?|about|est\.)\s*")  # "Approx. Weight" states the weight
@@ -735,6 +736,12 @@ def normalise_record(raw: dict[str, str], category: str | None = None) -> tuple[
     unmapped.update(held)
     if motor:
         _pair_io_voltage(fields, unmapped, io_pair_volts, io_volt_keys)
+    if category in BOARD_MOUNT_CATEGORIES and "mount_patterns" in fields:
+        pats = fields.pop("mount_patterns")
+        if len(pats) == 1 and "mount_mm" not in fields:
+            fields["mount_mm"] = pats[0]  # a board's one mounting pattern is its mount ('Mount pattern: 30.5x30.5mm')
+        else:  # two patterns ('20*20 / 30*30') name no one mount; the lines stay raw
+            unmapped.update({k: v for k, v in raw.items() if canonical_key(k, category) == "mount_patterns"})
     return fields, unmapped
 
 

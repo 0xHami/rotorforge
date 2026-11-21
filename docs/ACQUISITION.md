@@ -264,6 +264,7 @@ pictures held and never transcribed.
 | `no_capture` | no capture of the source |
 | `not_reparsed` | a gate stopped the re-parse, or the parser held, failed or gave no record of the part; the reason is kept |
 | `unknown_source` | the provenance names no known source |
+| `not_a_field` | the provenance names a field the component's category does not carry (an ESC current read on an AIO flight controller's page); nothing of it is served, so nothing differs; the value read is kept |
 
 Thrust tables are compared per source as multisets of tables. A calculator readout and a computed field are checked
 through their inputs (`no_inputs`, `input_not_verified`). A redirected record's capture is found by the URL that served it, and re-parsed with the frontier entry of the URL

@@ -79,6 +79,7 @@ NOT_REPARSED = "not_reparsed"  # a capture is there, the adapter gives no record
 UNKNOWN_SOURCE = "unknown_source"  # the provenance names a source id the catalogue does not carry, or a source without a URL
 INPUT_NOT_VERIFIED = "input_not_verified"  # a computed or calculator field one of whose inputs did not verify
 NO_INPUTS = "no_inputs"  # a calculator readout whose record holds no input read from a document
+NOT_A_FIELD = "not_a_field"  # the provenance names a field the component's category does not carry: nothing is served to check
 GONE = "gone"  # online: the source answers 404 or 410
 BLOCKED = "blocked"  # online: a 403, CAPTCHA or challenge stopped the host
 NOT_REREAD = "not_reread"  # online: refused by the register or robots, no response (from the browser too), paused, an error status, an adapter not built, no browser
@@ -582,6 +583,17 @@ class FieldCheck:
             self.note = f"{self.note}; {text}" if self.note else text
 
 
+def _carries(comp: Mapping, field: str) -> bool:
+    """Whether the component's category model has `field`; True when the category is unknown, so nothing is hidden."""
+    from rotorforge_engine.schema import Category
+    from rotorforge_engine.schema.components import CATEGORY_MODEL
+    try:
+        model = CATEGORY_MODEL[Category(comp.get("category"))]
+    except (KeyError, ValueError):
+        return True
+    return field in model.model_fields
+
+
 def _compare(fc: FieldCheck, comp: Mapping, parsed: Mapping, checked_on: str | None) -> None:
     """The stored value against the re-parsed record's: equal, different (both kept) or absent; the thrust tables of this source as a set."""
     fc.checked_on = checked_on
@@ -595,6 +607,9 @@ def _compare(fc: FieldCheck, comp: Mapping, parsed: Mapping, checked_on: str | N
         fc.status = VERIFIED if same else DIFFERENT
         if not same:
             fc.stored, fc.found = s, f
+        return
+    if not _carries(comp, fc.field):
+        fc.status, fc.found = NOT_A_FIELD, parsed.get(fc.field)  # e.g. an ESC current read on an AIO flight controller's page
         return
     stored, got = comp.get(fc.field), parsed.get(fc.field)
     if got is None or got == [] or got == {}:
