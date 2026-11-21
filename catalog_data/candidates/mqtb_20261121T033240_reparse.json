@@ -1,0 +1,543 @@
+{
+ "written_at": "2026-11-21T03:32:40+00:00",
+ "sources": [
+  {
+   "id": "src-cf3d4b733a",
+   "url": "https://www.miniquadtestbench.com/assets/components/motordata/motorinfo.php?uid=95",
+   "publisher": "miniquadtestbench",
+   "publisher_class": "professional_database",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-07",
+   "title": "MQTB - Motor Data: T-Motor F80 2408 2200kv 4S",
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-MOT-9B000DF4",
+   "category": "motor",
+   "brand": "T-Motor",
+   "mpn": "F80 2408 2200kv",
+   "name": "T-Motor F80 2408 2200kv 4S",
+   "kv": 2200.0,
+   "mass_g": 42.0,
+   "stator_dia_mm": 24.0,
+   "stator_len_mm": 8.0,
+   "thrust_tables": [
+    {
+     "voltage_v": 16.11,
+     "prop_diameter_in": 5.0,
+     "prop_pitch_in": 4.6,
+     "prop_blades": 2,
+     "prop_name": "GemFan 5x4.6BN",
+     "points": [
+      {
+       "throttle_pct": 10.0,
+       "thrust_g": 37.0,
+       "current_a": 1.05,
+       "voltage_v": 16.05,
+       "rpm": 4771.0,
+       "power_w": 17.0,
+       "efficiency_g_w": 2.2
+      },
+      {
+       "throttle_pct": 25.0,
+       "thrust_g": 147.0,
+       "current_a": 2.5,
+       "voltage_v": 16.02,
+       "rpm": 9337.0,
+       "power_w": 40.0,
+       "efficiency_g_w": 3.7
+      },
+      {
+       "throttle_pct": 50.0,
+       "thrust_g": 427.0,
+       "current_a": 7.45,
+       "voltage_v": 15.93,
+       "rpm": 15860.0,
+       "power_w": 119.0,
+       "efficiency_g_w": 3.6
+      },
+      {
+       "throttle_pct": 75.0,
+       "thrust_g": 816.0,
+       "current_a": 16.94,
+       "voltage_v": 15.75,
+       "rpm": 21785.0,
+       "power_w": 267.0,
+       "efficiency_g_w": 3.1
+      },
+      {
+       "throttle_pct": 100.0,
+       "thrust_g": 1310.0,
+       "current_a": 33.24,
+       "voltage_v": 15.45,
+       "rpm": 27787.0,
+       "power_w": 514.0,
+       "efficiency_g_w": 2.6
+      }
+     ],
+     "provenance": {
+      "source_id": "src-cf3d4b733a",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 16.1,
+     "prop_diameter_in": 5.0,
+     "prop_pitch_in": 4.5,
+     "prop_blades": 3,
+     "prop_name": "DAL 5x4.5x3HBN",
+     "points": [
+      {
+       "throttle_pct": 10.0,
+       "thrust_g": 35.0,
+       "current_a": 0.99,
+       "voltage_v": 16.05,
+       "rpm": 4808.0,
+       "power_w": 16.0,
+       "efficiency_g_w": 2.2
+      },
+      {
+       "throttle_pct": 25.0,
+       "thrust_g": 144.0,
+       "current_a": 2.41,
+       "voltage_v": 16.02,
+       "rpm": 9420.0,
+       "power_w": 39.0,
+       "efficiency_g_w": 3.7
+      },
+      {
+       "throttle_pct": 50.0,
+       "thrust_g": 432.0,
+       "current_a": 7.21,
+       "voltage_v": 15.94,
+       "rpm": 16000.0,
+       "power_w": 115.0,
+       "efficiency_g_w": 3.8
+      },
+      {
+       "throttle_pct": 75.0,
+       "thrust_g": 837.0,
+       "current_a": 16.49,
+       "voltage_v": 15.76,
+       "rpm": 22210.0,
+       "power_w": 260.0,
+       "efficiency_g_w": 3.2
+      },
+      {
+       "throttle_pct": 100.0,
+       "thrust_g": 1317.0,
+       "current_a": 31.42,
+       "voltage_v": 15.48,
+       "rpm": 27896.0,
+       "power_w": 486.0,
+       "efficiency_g_w": 2.7
+      }
+     ],
+     "provenance": {
+      "source_id": "src-cf3d4b733a",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 16.09,
+     "prop_diameter_in": 5.0,
+     "prop_pitch_in": 5.0,
+     "prop_blades": 3,
+     "prop_name": "Lumenier Buttercutter 5x5x3",
+     "points": [
+      {
+       "throttle_pct": 10.0,
+       "thrust_g": 27.0,
+       "current_a": 1.01,
+       "voltage_v": 16.05,
+       "rpm": 4853.0,
+       "power_w": 16.0,
+       "efficiency_g_w": 1.7
+      },
+      {
+       "throttle_pct": 25.0,
+       "thrust_g": 121.0,
+       "current_a": 2.19,
+       "voltage_v": 16.03,
+       "rpm": 9528.0,
+       "power_w": 35.0,
+       "efficiency_g_w": 3.5
+      },
+      {
+       "throttle_pct": 50.0,
+       "thrust_g": 388.0,
+       "current_a": 6.4,
+       "voltage_v": 15.95,
+       "rpm": 16272.0,
+       "power_w": 102.0,
+       "efficiency_g_w": 3.8
+      },
+      {
+       "throttle_pct": 75.0,
+       "thrust_g": 795.0,
+       "current_a": 15.01,
+       "voltage_v": 15.79,
+       "rpm": 22603.0,
+       "power_w": 237.0,
+       "efficiency_g_w": 3.4
+      },
+      {
+       "throttle_pct": 100.0,
+       "thrust_g": 1319.0,
+       "current_a": 30.54,
+       "voltage_v": 15.49,
+       "rpm": 28249.0,
+       "power_w": 473.0,
+       "efficiency_g_w": 2.8
+      }
+     ],
+     "provenance": {
+      "source_id": "src-cf3d4b733a",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 16.07,
+     "prop_diameter_in": 5.0,
+     "prop_pitch_in": 4.0,
+     "prop_blades": 4,
+     "prop_name": "HQ 5x4x4",
+     "points": [
+      {
+       "throttle_pct": 10.0,
+       "thrust_g": 39.0,
+       "current_a": 1.06,
+       "voltage_v": 16.05,
+       "rpm": 4792.0,
+       "power_w": 17.0,
+       "efficiency_g_w": 2.3
+      },
+      {
+       "throttle_pct": 25.0,
+       "thrust_g": 157.0,
+       "current_a": 2.46,
+       "voltage_v": 16.02,
+       "rpm": 9363.0,
+       "power_w": 39.0,
+       "efficiency_g_w": 4.0
+      },
+      {
+       "throttle_pct": 50.0,
+       "thrust_g": 448.0,
+       "current_a": 7.29,
+       "voltage_v": 15.93,
+       "rpm": 15736.0,
+       "power_w": 116.0,
+       "efficiency_g_w": 3.9
+      },
+      {
+       "throttle_pct": 75.0,
+       "thrust_g": 852.0,
+       "current_a": 16.76,
+       "voltage_v": 15.76,
+       "rpm": 22221.0,
+       "power_w": 264.0,
+       "efficiency_g_w": 3.2
+      },
+      {
+       "throttle_pct": 100.0,
+       "thrust_g": 1339.0,
+       "current_a": 32.0,
+       "voltage_v": 15.47,
+       "rpm": 28065.0,
+       "power_w": 495.0,
+       "efficiency_g_w": 2.7
+      }
+     ],
+     "provenance": {
+      "source_id": "src-cf3d4b733a",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 16.09,
+     "prop_diameter_in": 5.0,
+     "prop_pitch_in": 4.0,
+     "prop_blades": 6,
+     "prop_name": "HQ 5x4x6",
+     "points": [
+      {
+       "throttle_pct": 10.0,
+       "thrust_g": 42.0,
+       "current_a": 1.1,
+       "voltage_v": 16.05,
+       "rpm": 4898.0,
+       "power_w": 18.0,
+       "efficiency_g_w": 2.4
+      },
+      {
+       "throttle_pct": 25.0,
+       "thrust_g": 167.0,
+       "current_a": 2.67,
+       "voltage_v": 16.02,
+       "rpm": 9241.0,
+       "power_w": 43.0,
+       "efficiency_g_w": 3.9
+      },
+      {
+       "throttle_pct": 50.0,
+       "thrust_g": 490.0,
+       "current_a": 8.28,
+       "voltage_v": 15.92,
+       "rpm": 15353.0,
+       "power_w": 132.0,
+       "efficiency_g_w": 3.7
+      },
+      {
+       "throttle_pct": 75.0,
+       "thrust_g": 945.0,
+       "current_a": 19.92,
+       "voltage_v": 15.7,
+       "rpm": 21237.0,
+       "power_w": 313.0,
+       "efficiency_g_w": 3.0
+      },
+      {
+       "throttle_pct": 100.0,
+       "thrust_g": 1497.0,
+       "current_a": 39.59,
+       "voltage_v": 15.36,
+       "rpm": 26299.0,
+       "power_w": 608.0,
+       "efficiency_g_w": 2.5
+      }
+     ],
+     "provenance": {
+      "source_id": "src-cf3d4b733a",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 16.09,
+     "prop_diameter_in": 6.0,
+     "prop_pitch_in": 4.5,
+     "prop_blades": 2,
+     "prop_name": "HQ 6x4.5",
+     "points": [
+      {
+       "throttle_pct": 10.0,
+       "thrust_g": 48.0,
+       "current_a": 1.1,
+       "voltage_v": 16.06,
+       "rpm": 4741.0,
+       "power_w": 18.0,
+       "efficiency_g_w": 2.7
+      },
+      {
+       "throttle_pct": 25.0,
+       "thrust_g": 195.0,
+       "current_a": 2.78,
+       "voltage_v": 16.03,
+       "rpm": 9190.0,
+       "power_w": 44.0,
+       "efficiency_g_w": 4.4
+      },
+      {
+       "throttle_pct": 50.0,
+       "thrust_g": 554.0,
+       "current_a": 8.66,
+       "voltage_v": 15.93,
+       "rpm": 15343.0,
+       "power_w": 138.0,
+       "efficiency_g_w": 4.0
+      },
+      {
+       "throttle_pct": 75.0,
+       "thrust_g": 1050.0,
+       "current_a": 20.62,
+       "voltage_v": 15.71,
+       "rpm": 21131.0,
+       "power_w": 324.0,
+       "efficiency_g_w": 3.2
+      },
+      {
+       "throttle_pct": 100.0,
+       "thrust_g": 1617.0,
+       "current_a": 40.52,
+       "voltage_v": 15.35,
+       "rpm": 26044.0,
+       "power_w": 622.0,
+       "efficiency_g_w": 2.6
+      }
+     ],
+     "provenance": {
+      "source_id": "src-cf3d4b733a",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 16.08,
+     "prop_diameter_in": 6.0,
+     "prop_pitch_in": 4.0,
+     "prop_blades": 2,
+     "prop_name": "KingKong 6x4",
+     "points": [
+      {
+       "throttle_pct": 10.0,
+       "thrust_g": 39.0,
+       "current_a": 1.06,
+       "voltage_v": 16.06,
+       "rpm": 4775.0,
+       "power_w": 17.0,
+       "efficiency_g_w": 2.3
+      },
+      {
+       "throttle_pct": 25.0,
+       "thrust_g": 160.0,
+       "current_a": 2.52,
+       "voltage_v": 16.03,
+       "rpm": 9325.0,
+       "power_w": 40.0,
+       "efficiency_g_w": 3.9
+      },
+      {
+       "throttle_pct": 50.0,
+       "thrust_g": 497.0,
+       "current_a": 7.76,
+       "voltage_v": 15.94,
+       "rpm": 15720.0,
+       "power_w": 124.0,
+       "efficiency_g_w": 4.0
+      },
+      {
+       "throttle_pct": 75.0,
+       "thrust_g": 1004.0,
+       "current_a": 18.28,
+       "voltage_v": 15.75,
+       "rpm": 21565.0,
+       "power_w": 288.0,
+       "efficiency_g_w": 3.5
+      },
+      {
+       "throttle_pct": 100.0,
+       "thrust_g": 1655.0,
+       "current_a": 37.24,
+       "voltage_v": 15.41,
+       "rpm": 26888.0,
+       "power_w": 574.0,
+       "efficiency_g_w": 2.9
+      }
+     ],
+     "provenance": {
+      "source_id": "src-cf3d4b733a",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    },
+    {
+     "voltage_v": 16.09,
+     "prop_diameter_in": 6.0,
+     "prop_pitch_in": 4.5,
+     "prop_blades": 3,
+     "prop_name": "HQ 6x4.5x3",
+     "points": [
+      {
+       "throttle_pct": 10.0,
+       "thrust_g": 58.0,
+       "current_a": 1.19,
+       "voltage_v": 16.06,
+       "rpm": 4669.0,
+       "power_w": 19.0,
+       "efficiency_g_w": 3.0
+      },
+      {
+       "throttle_pct": 25.0,
+       "thrust_g": 235.0,
+       "current_a": 3.21,
+       "voltage_v": 16.02,
+       "rpm": 8915.0,
+       "power_w": 51.0,
+       "efficiency_g_w": 4.6
+      },
+      {
+       "throttle_pct": 50.0,
+       "thrust_g": 661.0,
+       "current_a": 10.29,
+       "voltage_v": 15.9,
+       "rpm": 14611.0,
+       "power_w": 164.0,
+       "efficiency_g_w": 4.0
+      },
+      {
+       "throttle_pct": 75.0,
+       "thrust_g": 1242.0,
+       "current_a": 25.02,
+       "voltage_v": 15.63,
+       "rpm": 20047.0,
+       "power_w": 391.0,
+       "efficiency_g_w": 3.2
+      },
+      {
+       "throttle_pct": 100.0,
+       "thrust_g": 1887.0,
+       "current_a": 48.3,
+       "voltage_v": 15.21,
+       "rpm": 24343.0,
+       "power_w": 734.0,
+       "efficiency_g_w": 2.6
+      }
+     ],
+     "provenance": {
+      "source_id": "src-cf3d4b733a",
+      "derivation": "parsed_html",
+      "retrieved_at": "2026-11-07"
+     }
+    }
+   ],
+   "provenance": {
+    "kv": {
+     "source_id": "src-cf3d4b733a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "mass_g": {
+     "source_id": "src-cf3d4b733a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "stator_dia_mm": {
+     "source_id": "src-cf3d4b733a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "stator_len_mm": {
+     "source_id": "src-cf3d4b733a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    },
+    "thrust_tables": {
+     "source_id": "src-cf3d4b733a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-07"
+    }
+   },
+   "datasheet_url": "https://www.miniquadtestbench.com/assets/components/motordata/motorinfo.php?uid=95",
+   "notes": "kv 2200 from the page's name 'T-Motor F80 2408 2200kv 4S'; the bench measured 2135 (Tested KV, unmapped); 8 thrust tables, one per propeller, from the page's throttle tables: each point is a row as printed (the 100 % table's averaged columns, whose product is its watts); IDLE at the throttle its chart's microseconds put on the titled tables' line; a table's voltage is the propeller's highest printed (Max(V), the supply at the lightest load), each point keeps its loaded volts; blades from a third factor in the name, two where the name prints diameter x pitch only; unmapped fields: {\"Tested KV\": \"2135kv\", \"test environment\": \"XRotor 40A ESC; Timing: Med-high; Dither: 7; PWM: Damped Light; Venom 60A Power Supply; 2Farad Caps x2 in Series; Custom Datalogger; TI TivaC Launchpad; Allegro ACS758-200B; Voltage Divider; EagleTree eRPM Sensor; Custom Thrust Stand w/ HX711; 4 ms logging rate; Atmospheric Data (Typical); Barometric pressure: 29-30 in; Ambient Temperature: 70-74 deg F; Humidity: 50-60%\", \"test cells\": \"4S\"}",
+   "capture": {
+    "url": "https://www.miniquadtestbench.com/assets/components/motordata/motorinfo.php?uid=95",
+    "sha256": "d3eaaf8530c089716aa44de22d2359decf47830146568d8c5ad370d3b07db003",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.miniquadtestbench.com/d3eaaf8530c089716aa44de22d2359decf47830146568d8c5ad370d3b07db003.html",
+    "fetched_at": "2026-11-07"
+   }
+  }
+ ]
+}

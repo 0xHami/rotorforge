@@ -1,0 +1,525 @@
+{
+ "written_at": "2026-11-21T03:32:46+00:00",
+ "sources": [
+  {
+   "id": "src-d149879eb2",
+   "url": "https://runcam.com/products/runcam-phoenix-2-nite",
+   "publisher": "RunCam",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-bdffdbb8d3",
+   "url": "https://runcam.com/products/runcam-robin-3",
+   "publisher": "RunCam",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-2b05a7271c",
+   "url": "https://runcam.com/products/runcam-racer-nano-4",
+   "publisher": "RunCam",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-37495feff3",
+   "url": "https://runcam.com/products/runcam-phoenix-2-sp",
+   "publisher": "RunCam",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-616a0388ca",
+   "url": "https://runcam.com/products/runcam-phoenix-2-special-edition",
+   "publisher": "RunCam",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-05b42eac2a",
+   "url": "https://runcam.com/products/runcam-nano-4-ntsc-only",
+   "publisher": "RunCam",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-992a1711e5",
+   "url": "https://runcam.com/products/runcam-phoenix-2",
+   "publisher": "RunCam",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-29e80df376",
+   "url": "https://runcam.com/products/runcam-nano-2",
+   "publisher": "RunCam",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "structured",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-CAM-5FF05B59",
+   "category": "camera",
+   "brand": "RunCam",
+   "mpn": "PHOENIX2-NITE",
+   "name": "RunCam Phoenix 2 Nite",
+   "connector": "STANDARD 6-PIN (1.25MM PITCH)",
+   "dims": {
+    "l_mm": 19.0,
+    "w_mm": 19.0,
+    "h_mm": 27.0
+   },
+   "mass_g": 8.0,
+   "system": "analog",
+   "body_width_mm": 19.0,
+   "provenance": {
+    "connector": {
+     "source_id": "src-d149879eb2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-d149879eb2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-d149879eb2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-d149879eb2",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "body_width_mm": {
+     "source_id": "src-d149879eb2",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://runcam.com/products/runcam-phoenix-2-nite",
+   "notes": "system 'analog' from 'Signal System: PAL / NTSC' (NTSC and PAL are the analog television standards); body_width_mm 19 from 'Dimensions: 19\u00d719\u00d727mm' (the first two figures agree: a square face); unmapped fields: {\"Product Name\": \"RunCam Phoenix 2 Nite\", \"Image Sensor\": \"1/2.8\\\" 2MP\", \"Analog Resolution\": \"1500TVL\", \"Lens\": \"M12 (No IR Filter)\", \"FOV\": \"16:9: D125\\u00b0 H107\\u00b0 V56\\u00b0; 4:3: D97\\u00b0 H75\\u00b0 V56\\u00b0\", \"Aspect Ratio\": \"16:9 / 4:3\", \"Low-Light Sensitivity\": \"11390 millivolts/lux-second\", \"Day/Night\": \"B&W (default) / Color\", \"Power Type\": \"External power\", \"Power Input\": \"DC 5\\u201324V\", \"Current\": \"90mA@12V; 250mA@5V\"}",
+   "capture": {
+    "url": "https://runcam.com/products/runcam-phoenix-2-nite",
+    "sha256": "01b3c9f6a6a37cd3dc30a4d59e7ebfd3d70189b06e0f441bec52c15cb0f0a941",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/runcam.com/01b3c9f6a6a37cd3dc30a4d59e7ebfd3d70189b06e0f441bec52c15cb0f0a941.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CAM-A1F54E15",
+   "category": "camera",
+   "brand": "RunCam",
+   "mpn": "ROBIN3-V2",
+   "name": "RunCam Robin 3",
+   "dims": {
+    "l_mm": 19.0,
+    "w_mm": 19.0,
+    "h_mm": 19.0
+   },
+   "mass_g": 5.3,
+   "system": "analog",
+   "shutter": "rolling",
+   "body_width_mm": 19.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-bdffdbb8d3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-bdffdbb8d3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-bdffdbb8d3",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "shutter": {
+     "source_id": "src-bdffdbb8d3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "body_width_mm": {
+     "source_id": "src-bdffdbb8d3",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://runcam.com/products/runcam-robin-3",
+   "notes": "system 'analog' from 'Signal System: NTSC / PAL' (NTSC and PAL are the analog television standards); shutter 'rolling' from 'Shutter: Rolling Shutter'; body_width_mm 19 from 'Dimensions: 19\u00d719\u00d719mm' (the first two figures agree: a square face); unmapped fields: {\"Product Name\": \"RunCam Robin 3\", \"Image Sensor\": \"1/3\\\" CMOS Sensor\", \"Analog Resolution\": \"1200TVL\", \"FOV\": \"D150\\u00b0 H120\\u00b0 V87\\u00b0\", \"Aspect Ratio\": \"4:3\", \"Mirror / Flip\": \"Available\", \"Day/Night\": \"Color / B&W\", \"Power Type\": \"External power\", \"Power Input\": \"DC 5\\u201323V\", \"Current\": \"120mA@5V; 60mA@12V\", \"Menu Control\": \"Cable Control\", \"Housing Material\": \"ABS\"}",
+   "capture": {
+    "url": "https://runcam.com/products/runcam-robin-3",
+    "sha256": "3125bb8d760d187b7a8f0816d20436485722784cc6965d271efeb82bd1be4b4e",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/runcam.com/3125bb8d760d187b7a8f0816d20436485722784cc6965d271efeb82bd1be4b4e.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CAM-9CADBD38",
+   "category": "camera",
+   "brand": "RunCam",
+   "mpn": "RACERNANO4",
+   "name": "RunCam Racer Nano 4",
+   "dims": {
+    "l_mm": 14.0,
+    "w_mm": 14.0,
+    "h_mm": 20.0
+   },
+   "mass_g": 4.5,
+   "system": "analog",
+   "shutter": "rolling",
+   "body_width_mm": 14.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-2b05a7271c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-2b05a7271c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-2b05a7271c",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "shutter": {
+     "source_id": "src-2b05a7271c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "body_width_mm": {
+     "source_id": "src-2b05a7271c",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://runcam.com/products/runcam-racer-nano-4",
+   "notes": "system 'analog' from 'Signal System: NTSC / PAL' (NTSC and PAL are the analog television standards); shutter 'rolling' from 'Shutter: Rolling Shutter'; body_width_mm 14 from 'Dimensions: 14\u00d714\u00d720mm' (the first two figures agree: a square face); unmapped fields: {\"Product Name\": \"RunCam Racer Nano 4\", \"Image Sensor\": \"Super WDR CMOS Sensor\", \"Analog Resolution\": \"1200TVL\", \"FOV\": \"D160\\u00b0 H125\\u00b0 V97\\u00b0\", \"Aspect Ratio\": \"4:3 / Widescreen switchable\", \"Mirror / Flip\": \"Available\", \"WDR\": \"Super WDR\", \"Day/Night\": \"Color\", \"Power Type\": \"External power\", \"Power Input\": \"DC 5\\u201336V\", \"Current\": \"120mA@5V; 70mA@12V\", \"Menu Control\": \"Cable Control\", \"Water / Dust Protection\": \"Sealed, dustproof and waterproof design\", \"Housing Material\": \"ABS\"}",
+   "capture": {
+    "url": "https://runcam.com/products/runcam-racer-nano-4",
+    "sha256": "0bad0bf18b80f97487de783f9e786e8ea57b381e23aec72f0814bc488f352cd7",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/runcam.com/0bad0bf18b80f97487de783f9e786e8ea57b381e23aec72f0814bc488f352cd7.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CAM-6D54F894",
+   "category": "camera",
+   "brand": "RunCam",
+   "mpn": "PHOENIX2-SPV3",
+   "name": "RunCam Phoenix 2 SP V3",
+   "dims": {
+    "l_mm": 19.0,
+    "w_mm": 19.0,
+    "h_mm": 21.0
+   },
+   "mass_g": 7.5,
+   "system": "analog",
+   "shutter": "rolling",
+   "body_width_mm": 19.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-37495feff3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-37495feff3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-37495feff3",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "shutter": {
+     "source_id": "src-37495feff3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "body_width_mm": {
+     "source_id": "src-37495feff3",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://runcam.com/products/runcam-phoenix-2-sp",
+   "notes": "system 'analog' from 'Signal System: NTSC / PAL' (NTSC and PAL are the analog television standards); shutter 'rolling' from 'Shutter: Rolling Shutter'; body_width_mm 19 from 'Dimensions: 19\u00d719\u00d721mm' (the first two figures agree: a square face); unmapped fields: {\"Product Name\": \"RunCam Phoenix 2 SP V3\", \"Image Sensor\": \"1/2.8\\\" Starlight CMOS Sensor\", \"Analog Resolution\": \"1500TVL\", \"FOV\": \"4:3: D155\\u00b0 H122\\u00b0 V92\\u00b0; 16:9: D138\\u00b0 H122\\u00b0 V68\\u00b0\", \"Aspect Ratio\": \"4:3 / 16:9\", \"Mirror / Flip\": \"Available\", \"Low-Light Sensitivity\": \"15000mV/Lux-sec\", \"WDR\": \"Global WDR\", \"Day/Night\": \"Color / B&W\", \"Power Type\": \"External power\", \"Power Input\": \"DC 5\\u201336V\", \"Current\": \"120mA@5V; 220mA@12V\", \"Menu Control\": \"Cable Control\", \"Housi",
+   "capture": {
+    "url": "https://runcam.com/products/runcam-phoenix-2-sp",
+    "sha256": "3545c6973f602bc08ea363a42dc4cd3bc05896facbd5134e8941de2fd530bc22",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/runcam.com/3545c6973f602bc08ea363a42dc4cd3bc05896facbd5134e8941de2fd530bc22.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CAM-3D9033DB",
+   "category": "camera",
+   "brand": "RunCam",
+   "mpn": "PHOENIX-2-SPECIAL-EDITION",
+   "name": "RunCam Phoenix 2 Special Edition",
+   "dims": {
+    "l_mm": 19.0,
+    "w_mm": 19.0,
+    "h_mm": 22.0
+   },
+   "mass_g": 8.6,
+   "system": "analog",
+   "shutter": "rolling",
+   "body_width_mm": 19.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-616a0388ca",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-616a0388ca",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-616a0388ca",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "shutter": {
+     "source_id": "src-616a0388ca",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "body_width_mm": {
+     "source_id": "src-616a0388ca",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://runcam.com/products/runcam-phoenix-2-special-edition",
+   "notes": "system 'analog' from 'Signal System: PAL / NTSC switchable' (NTSC and PAL are the analog television standards); shutter 'rolling' from 'Shutter: Rolling Shutter'; body_width_mm 19 from 'Dimensions: 19\u00d719\u00d722mm' (the first two figures agree: a square face); unmapped fields: {\"Product Name\": \"RunCam Phoenix 2 Special Edition\", \"Image Sensor\": \"1/2\\\" CMOS Sensor\", \"Analog Resolution\": \"1000TVL\", \"FOV\": \"D160\\u00b0 H124\\u00b0 V95\\u00b0\", \"Aperture\": \"F2.4\", \"Aspect Ratio\": \"4:3 / 16:9 switchable\", \"Mirror / Flip\": \"Available\", \"Low-Light Sensitivity\": \"10650mV/Lux-sec\", \"WDR\": \"Global WDR\", \"Day/Night\": \"Color / B&W / EXT / Auto\", \"Power Type\": \"External power\", \"Power Input\": \"DC 5\\u201336V\", \"Current\": \"200mA@5V; 80mA@12V\", \"Menu Control\": \"Cable Control\", \"Housing ",
+   "capture": {
+    "url": "https://runcam.com/products/runcam-phoenix-2-special-edition",
+    "sha256": "3bab364a633b0591bb527de2317043c8e615887c6a34f14516a742e21a7e211d",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/runcam.com/3bab364a633b0591bb527de2317043c8e615887c6a34f14516a742e21a7e211d.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CAM-B47DF72D",
+   "category": "camera",
+   "brand": "RunCam",
+   "mpn": "NANO4-N",
+   "name": "RunCam Nano 4(NTSC ONLY)",
+   "dims": {
+    "l_mm": 14.0,
+    "w_mm": 14.0,
+    "h_mm": 14.0
+   },
+   "mass_g": 2.9,
+   "system": "analog",
+   "body_width_mm": 14.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-05b42eac2a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-05b42eac2a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-05b42eac2a",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "body_width_mm": {
+     "source_id": "src-05b42eac2a",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://runcam.com/products/runcam-nano-4-ntsc-only",
+   "notes": "system 'analog' from 'Signal System: NTSC' (NTSC and PAL are the analog television standards); body_width_mm 14 from 'Dimensions: 14\u00d714\u00d714mm' (the first two figures agree: a square face); unmapped fields: {\"Product Name\": \"RunCam Nano 4(NTSC ONLY)\", \"Image Sensor\": \"1/3\\\" CMOS\", \"Analog Resolution\": \"800TVL\", \"Lens\": \"2.1mm (M8)\", \"FOV\": \"155\\u00b0\", \"S/N Ratio\": \">50dB\", \"Shutter\": \"Auto\", \"AGC\": \"Auto\", \"Low-Light Sensitivity\": \"0.01Lux@1.2F\", \"WDR\": \"D-WDR: Auto\", \"Day/Night\": \"Color\", \"Power Type\": \"External power\", \"Power Input\": \"DC 3.3\\u20135.5V\", \"Current\": \"160mA@5V; 180mA@3.3V\", \"Housing Material\": \"ABS\"}",
+   "capture": {
+    "url": "https://runcam.com/products/runcam-nano-4-ntsc-only",
+    "sha256": "506b7f3e060cb3ef8c51d0b9ab0d33517b6163393b319ae1d1746019cbc5a5fa",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/runcam.com/506b7f3e060cb3ef8c51d0b9ab0d33517b6163393b319ae1d1746019cbc5a5fa.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CAM-A838D378",
+   "category": "camera",
+   "brand": "RunCam",
+   "mpn": "PHOENIX2-SL",
+   "name": "RunCam Phoenix 2",
+   "dims": {
+    "l_mm": 19.0,
+    "w_mm": 19.0,
+    "h_mm": 19.0
+   },
+   "mass_g": 9.0,
+   "system": "analog",
+   "body_width_mm": 19.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-992a1711e5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-992a1711e5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-992a1711e5",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "body_width_mm": {
+     "source_id": "src-992a1711e5",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://runcam.com/products/runcam-phoenix-2",
+   "notes": "system 'analog' from 'Signal System: PAL / NTSC switchable' (NTSC and PAL are the analog television standards); body_width_mm 19 from 'Dimensions: 19mm*19mm*19mm' (the first two figures agree: a square face); unmapped fields: {\"Product Name\": \"RunCam Phoenix 2\", \"Image Sensor\": \"1/2\\\" CMOS Sensor\", \"Analog Resolution\": \"1000TVL\", \"Lens\": \"2.1mm (M12)\", \"FOV\": \"155\\u00b0 (4:3)\", \"Aspect Ratio\": \"4:3 / 16:9 switchable\", \"Mirror / Flip\": \"Available\", \"S/N Ratio\": \">50dB (AGC off)\", \"Shutter\": \"Auto\", \"AGC\": \"Auto\", \"Low-Light Sensitivity\": \"0.001Lux@1.2F\", \"WDR\": \"Global WDR\", \"Day/Night\": \"Color / B&W / EXT / Auto\", \"Power Type\": \"External power\", \"Power Input\": \"DC 5\\u201336V\", \"Current\": \"200mA@5V; 85mA@12V\", \"Menu C",
+   "capture": {
+    "url": "https://runcam.com/products/runcam-phoenix-2",
+    "sha256": "784aeca0cc204621766e7359f72852f60d41f638b56e1f643f807e7a57d9ce2f",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/runcam.com/784aeca0cc204621766e7359f72852f60d41f638b56e1f643f807e7a57d9ce2f.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CAM-10FF9598",
+   "category": "camera",
+   "brand": "RunCam",
+   "mpn": "NANO2V2-BL-L18",
+   "name": "RunCam Nano 2",
+   "dims": {
+    "l_mm": 14.0,
+    "w_mm": 14.0,
+    "h_mm": 16.0
+   },
+   "mass_g": 3.2,
+   "system": "analog",
+   "body_width_mm": 14.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-29e80df376",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-29e80df376",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-29e80df376",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "body_width_mm": {
+     "source_id": "src-29e80df376",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://runcam.com/products/runcam-nano-2",
+   "notes": "system 'analog' from 'Signal System: PAL / NTSC non-switchable' (NTSC and PAL are the analog television standards); body_width_mm 14 from 'Dimensions: 14\u00d714\u00d716mm' (the first two figures agree: a square face); unmapped fields: {\"Product Name\": \"RunCam Nano 2\", \"Image Sensor\": \"1/3\\\" CMOS\", \"Analog Resolution\": \"700TVL\", \"Lens\": \"2.1mm (M8); 1.8mm (M8)\", \"FOV\": \"2.1mm: 155\\u00b0; 1.8mm: 170\\u00b0\", \"S/N Ratio\": \">50dB\", \"Shutter\": \"Auto\", \"AGC\": \"Auto\", \"Low-Light Sensitivity\": \"0.01Lux@1.2F\", \"WDR\": \"D-WDR: Auto\", \"Day/Night\": \"Color\", \"Power Type\": \"External power\", \"Power Input\": \"DC 3\\u20135.5V\", \"Current\": \"110mA@5V; 120mA@3.3V\", \"Housing Material\": \"ABS\"}",
+   "capture": {
+    "url": "https://runcam.com/products/runcam-nano-2",
+    "sha256": "c071fc96f4d306b54a3b7076a49a04819e4afa50c1d4e3f41da8b713d7c7fcfd",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/runcam.com/c071fc96f4d306b54a3b7076a49a04819e4afa50c1d4e3f41da8b713d7c7fcfd.html",
+    "fetched_at": "2026-11-09"
+   }
+  }
+ ]
+}

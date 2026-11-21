@@ -1,0 +1,727 @@
+{
+ "written_at": "2026-11-21T03:30:11+00:00",
+ "sources": [
+  {
+   "id": "src-ed05a136ca",
+   "url": "https://www.isdt.co/a80.html?lang=en",
+   "publisher": "ISDT",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-d0aeff6691",
+   "url": "https://www.isdt.co/f160.html?lang=en",
+   "publisher": "ISDT",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-93a02de9cd",
+   "url": "https://www.isdt.co/x16.html?lang=en",
+   "publisher": "ISDT",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-0d61563f03",
+   "url": "https://www.isdt.co/k2air.html?lang=en",
+   "publisher": "ISDT",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-5d06b72f1e",
+   "url": "https://www.isdt.co/k4.html?lang=en",
+   "publisher": "ISDT",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-082713f0d9",
+   "url": "https://www.isdt.co/k1-2.html?lang=en",
+   "publisher": "ISDT",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-7d73a000ce",
+   "url": "https://www.isdt.co/k2.html?lang=en",
+   "publisher": "ISDT",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-e0962486a0",
+   "url": "https://www.isdt.co/d1-2.html?lang=en",
+   "publisher": "ISDT",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-f113046ba2",
+   "url": "https://www.isdt.co/608pd.html?lang=en",
+   "publisher": "ISDT",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-cfe04bef93",
+   "url": "https://www.isdt.co/cm1620.html?lang=en",
+   "publisher": "ISDT",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-7562488d0b",
+   "url": "https://www.isdt.co/pd60.html?lang=en",
+   "publisher": "ISDT",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-02e0913593",
+   "url": "https://www.isdt.co/p30.html?lang=en",
+   "publisher": "ISDT",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-CHG-67DACB48",
+   "category": "charger",
+   "brand": "ISDT",
+   "mpn": "A80",
+   "name": "A80 1100W Smart Charger",
+   "connector": "XT90",
+   "dims": {
+    "l_mm": 115.0,
+    "w_mm": 110.0,
+    "h_mm": 257.0
+   },
+   "mass_g": 2200.0,
+   "cells_max": 16,
+   "provenance": {
+    "connector": {
+     "source_id": "src-ed05a136ca",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-ed05a136ca",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-ed05a136ca",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-ed05a136ca",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.isdt.co/a80.html?lang=en",
+   "notes": "mass_g 2200 from 'Weight: 2.2 kg' (printed in kilograms); cells_max 16 from 'Supported Battery Types&Cell Count: LiPo/LiFe/LiHv/ULiHv (2-16S)' (the range printed after the chemistries that name LiPo); unmapped fields: {\"Model:\": \"A80\", \"Input Voltage Range:\": \"AC 110-240V ~ 50/60Hz\", \"Rated OutputCurrent:\": \"20A\", \"OperatingPower:\": \"800W @ 110V AC Input 1100W @ 220V AC Input\", \"Output Voltage Range:\": \"10-72V\", \"OperatingTemperature:\": \"0~40\\u2103\", \"AbnormalVoltageAlarm:\": \"Supported\", \"IncorrectCell Count Setting Alarm:\": \"Supported\", \"Charging Current::\": \"0.5-20A\", \"Balancing Current:\": \"1.5A/Cell Max\", \"StorageTemperature:\": \"-20~60\\u2103\", \"Balancing Port Type:\": \"Molex 18 pin\", \"Reverse Polarity Prote",
+   "capture": {
+    "url": "https://www.isdt.co/a80.html?lang=en",
+    "sha256": "5295fa6e562c50afd0df52c85dfe64065cccd9808c72c507156484e17b4f0474",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.isdt.co/5295fa6e562c50afd0df52c85dfe64065cccd9808c72c507156484e17b4f0474.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CHG-4EAC80A2",
+   "category": "charger",
+   "brand": "ISDT",
+   "mpn": "F160",
+   "name": "F160 AC QUAD CHANNEL SMART CHARGER",
+   "dims": {
+    "l_mm": 130.0,
+    "w_mm": 128.0,
+    "h_mm": 41.0
+   },
+   "mass_g": 380.0,
+   "channels": 4,
+   "cells_max": 4,
+   "provenance": {
+    "dims": {
+     "source_id": "src-d0aeff6691",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-d0aeff6691",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-d0aeff6691",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-d0aeff6691",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.isdt.co/f160.html?lang=en",
+   "notes": "channels 4 from 'Charging Current: 0.1~5.0A \u00d74' (the charging current printed per channel, times 4); power_w not filed: 'Maximum Charging Power: 40W \u00d74' gives the charging power per supply or per channel, which the schema's one power_w does not state; cells_max 4 from 'Supported Battery Types and Cell Counts: LiFe, Li-Ion, LiPo, LiHv, ULiHv 1~4S | Pb 2~7S | NiCd/MH 4~12S' (the range printed after the chemistries that name LiPo); unmapped fields: {\"Model No.:\": \"F160\", \"Input Voltage Range:\": \"200-240V~ 50Hz 2.5A (EU); 110-130V~ 60Hz 4A (US)\", \"Output Voltage:\": \"Channel 1: 5-18.5V; Channels 2-4: 2.5-18.5V\", \"Discharging Current:\": \"0.1~1.0A \\u00d74\", \"Maximum Charging Power:\": \"40W \\u00d74\", \"Maximum Discharging Power:\": \"5W \\u00d74\", \"Balancing Current:\": \"0.5A / Cell (Max)\", \"USB Output Power:\": \"5V/2A (only when Channel 1 is idle)\", \"Operating Temperature:\": \"0\\u2103~40\\u2103\", \"Storage Temperature:\": \"-20\\u2103~60\\u2103\"}",
+   "capture": {
+    "url": "https://www.isdt.co/f160.html?lang=en",
+    "sha256": "83f281e27c080b18057dad530826c192c9b72b61b3ebc12c22f626f3cdf1c395",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.isdt.co/83f281e27c080b18057dad530826c192c9b72b61b3ebc12c22f626f3cdf1c395.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CHG-D4779F49",
+   "category": "charger",
+   "brand": "ISDT",
+   "mpn": "X16",
+   "name": "X16 2200W Dual-Channel Smart Charger For 16S Battery Pack",
+   "dims": {
+    "l_mm": 276.0,
+    "w_mm": 246.0,
+    "h_mm": 82.0
+   },
+   "mass_g": 3500.0,
+   "channels": 2,
+   "cells_max": 16,
+   "provenance": {
+    "dims": {
+     "source_id": "src-93a02de9cd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-93a02de9cd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-93a02de9cd",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-93a02de9cd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.isdt.co/x16.html?lang=en",
+   "notes": "mass_g 3500 from 'Weight: About 3.5kg' (printed in kilograms); channels 2 from 'Charging current: 1.0~20.0A \u00d72' (the charging current printed per channel, times 2); power_w not filed: 'Max. charging power: 1100W \u00d72(@220V AC) 800W x2(@110V AC)' gives the charging power per supply or per channel, which the schema's one power_w does not state; cells_max 16 from 'Supported battery types and cell count: LiFe\uff0cLiPo\uff0cLiHv\uff0cULiHv (2~16S)' (the range printed after the chemistries that name LiPo); unmapped fields: {\"Input voltage:\": \"AC 100~240V\", \"Output voltage:\": \"DC 10~72V\", \"Discharging current:\": \"0.5~3.0A \\u00d72\", \"Max. charging power:\": \"1100W \\u00d72(@220V AC) 800W x2(@110V AC)\", \"Max. discharging power:\": \"50W \\u00d72\", \"Balance current:\": \"1.5A/Cell\", \"Abnormal voltage alarm:\": \"Support\", \"Incorrect cell count setting alarm:\": \"Support\", \"Working temperature:\": \"0\\u2103~40\\u2103\", \"Storage temperature:\": \"-20\\u2103~60\\u2103\"}",
+   "capture": {
+    "url": "https://www.isdt.co/x16.html?lang=en",
+    "sha256": "496fe630b96ae2f504486433b6eeb0b4ceb67f49595077ffffd576dd6d973e2c",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.isdt.co/496fe630b96ae2f504486433b6eeb0b4ceb67f49595077ffffd576dd6d973e2c.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CHG-F8E0FC68",
+   "category": "charger",
+   "brand": "ISDT",
+   "mpn": "K2-AIR",
+   "name": "K2 Air DC 1000W/AC 200W Dual-Channel Smart Charger",
+   "dims": {
+    "l_mm": 135.0,
+    "w_mm": 135.0,
+    "h_mm": 64.0
+   },
+   "mass_g": 700.0,
+   "channels": 2,
+   "cells_max": 6,
+   "provenance": {
+    "dims": {
+     "source_id": "src-0d61563f03",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-0d61563f03",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-0d61563f03",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-0d61563f03",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.isdt.co/k2air.html?lang=en",
+   "notes": "channels 2 from 'Charging current: 0.2~20A x2' (the charging current printed per channel, times 2); power_w not filed: 'Max. charging power: AC 200W / DC 500W x2' gives the charging power per supply or per channel, which the schema's one power_w does not state; cells_max 6 from 'Supported battery types and cell count: LiFe, Lilon, LiPo 1~6S, LiHv 1-6S, Pb 1-12S, NiMH/Cd 1-16S' (the range printed after the chemistries that name LiPo); unmapped fields: {\"Input voltage:\": \"AC 100~240V / DC 10~30V\", \"Output voltage:\": \"DC 1~30V\", \"Max. input current:\": \"DC 35A\", \"Discharging current:\": \"0.2~1.5A x2\", \"Balance current:\": \"1.5A/Cell Max\", \"Max. discharging power:\": \"15W x2\", \"Max. charging power:\": \"AC 200W / DC 500W x2\", \"Abnormal voltage alarm:\": \"Support\", \"Incorrect cell count setting alarm:\": \"Support\", \"Parallel charging power and current:\": \"800W/35A\", \"Parallel discharge power and current:\": \"30W/3A\", \"Working temperature:\": \"0~40\\u2103\", ",
+   "capture": {
+    "url": "https://www.isdt.co/k2air.html?lang=en",
+    "sha256": "2fe6c37bcb6493b69a5982846edc92154a072bd21b49befe4b3d605a10949858",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.isdt.co/2fe6c37bcb6493b69a5982846edc92154a072bd21b49befe4b3d605a10949858.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CHG-A3137FD5",
+   "category": "charger",
+   "brand": "ISDT",
+   "mpn": "K4",
+   "name": "K4 DC 1200W/AC 400W Dual-Channel Smart Charger",
+   "dims": {
+    "l_mm": 176.0,
+    "w_mm": 183.0,
+    "h_mm": 57.0
+   },
+   "mass_g": 1230.0,
+   "cells_max": 8,
+   "channels": 2,
+   "provenance": {
+    "dims": {
+     "source_id": "src-5d06b72f1e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-5d06b72f1e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-5d06b72f1e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-5d06b72f1e",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.isdt.co/k4.html?lang=en",
+   "notes": "power_w not filed: 'Max. charging power: AC 400W / DC 600W \u00d72' gives the charging power per supply or per channel, which the schema's one power_w does not state; cells_max 8 from 'Supported battery types and cell count: LiFe,LiIon,LiPo 1~8S\uff1bLiHv,ULiHv 1~7S; Pb 1~14S\uff1bNiMH/Cd 1~18S' (the range printed after the chemistries that name LiPo); channels 2 from 'Charging current: 0.2~20.0A \u00d72' (the charging current printed per channel, times 2); unmapped fields: {\"Model No:\": \"K4\", \"Input voltage:\": \"AC 100~240V / DC 10~34V\", \"Output voltage:\": \"DC 1~34V\", \"Max. input current:\": \"DC 45A\", \"Max. charging power:\": \"AC 400W / DC 600W \\u00d72\", \"Max. Discharging power:\": \"30W \\u00d72\", \"Parallel charging power/current:\": \"800W/35A\", \"Parallel discharging power/current:\": \"60W/3A\", \"Discharging current:\": \"0.2~3.0A \\u00d72\", \"Balance current:\": \"1.5A/Cell Max\", \"Abnormal voltage alarm:\": \"Support\", \"Incorrect cell count setting alarm:\": \"Support\", \"Support W",
+   "capture": {
+    "url": "https://www.isdt.co/k4.html?lang=en",
+    "sha256": "8403a42896ab53b74be641724bb318ffde7751ab07790d2e341a3418583a1834",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.isdt.co/8403a42896ab53b74be641724bb318ffde7751ab07790d2e341a3418583a1834.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CHG-B5B88D4F",
+   "category": "charger",
+   "brand": "ISDT",
+   "mpn": "K1",
+   "name": "K1 DC 500W/AC 100W Dual-Channel Smart Charger",
+   "dims": {
+    "l_mm": 135.0,
+    "w_mm": 115.0,
+    "h_mm": 49.0
+   },
+   "mass_g": 485.0,
+   "channels": 2,
+   "cells_max": 6,
+   "provenance": {
+    "dims": {
+     "source_id": "src-082713f0d9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-082713f0d9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-082713f0d9",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-082713f0d9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.isdt.co/k1-2.html?lang=en",
+   "notes": "channels 2 from 'Charging current: 0.1~10.0A x2' (the charging current printed per channel, times 2); power_w not filed: 'Max. charging power: AC 100W / DC 250W x2' gives the charging power per supply or per channel, which the schema's one power_w does not state; cells_max 6 from 'Supported battery types and cell count: LiFe, Lilon, LiPo, LiHv 1-6S, Pb 1-10S; NiMH/Cd 1-16S' (the range printed after the chemistries that name LiPo); unmapped fields: {\"Input voltage:\": \"AC 100~240V / DC 10~30V\", \"Output voltage:\": \"DC 1~26.4V\", \"Max. input current:\": \"DC 20A\", \"Balance current:\": \"0.5A/Cell Max\", \"Max. charging power:\": \"AC 100W / DC 250W x2\", \"Abnormal voltage alarm:\": \"Support\", \"Incorrect cell count setting alarm:\": \"Support\", \"Working temperature:\": \"0~40\\u2103\", \"Storage temperature:\": \"-20\\u2103~60\\u2103\"}",
+   "capture": {
+    "url": "https://www.isdt.co/k1-2.html?lang=en",
+    "sha256": "bf23b4c458969e2e838c5c21bd2e0a0cdda44a70236278a4fc582c1aec5c3b9d",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.isdt.co/bf23b4c458969e2e838c5c21bd2e0a0cdda44a70236278a4fc582c1aec5c3b9d.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CHG-401E399C",
+   "category": "charger",
+   "brand": "ISDT",
+   "mpn": "K2",
+   "name": "K2 Dual Channel AC200W / DC500Wx2 Smart Charger",
+   "dims": {
+    "l_mm": 135.0,
+    "w_mm": 135.0,
+    "h_mm": 64.0
+   },
+   "mass_g": 700.0,
+   "channels": 2,
+   "cells_max": 6,
+   "provenance": {
+    "dims": {
+     "source_id": "src-7d73a000ce",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-7d73a000ce",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-7d73a000ce",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-7d73a000ce",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.isdt.co/k2.html?lang=en",
+   "notes": "channels 2 from 'Charging current: 0.2~20A x2' (the charging current printed per channel, times 2); power_w not filed: 'Max. charging power: AC 200W / DC 500W x2' gives the charging power per supply or per channel, which the schema's one power_w does not state; cells_max 6 from 'Supported battery types and cell count: LiFe, Lilon, LiPo 1~6S, LiHv 1-6S, Pb 1-12S, NiMH/Cd 1-16S' (the range printed after the chemistries that name LiPo); unmapped fields: {\"Input voltage:\": \"AC 100~240V / DC 10~30V\", \"Output voltage:\": \"DC 1~30V\", \"Max. input current:\": \"DC 35A\", \"Discharging current:\": \"0.2~1.5A x2\", \"Balance current:\": \"1.5A/Cell Max\", \"Max. discharging power:\": \"15W x2\", \"Max. charging power:\": \"AC 200W / DC 500W x2\", \"Abnormal voltage alarm:\": \"Support\", \"Incorrect cell count setting alarm:\": \"Support\", \"Parallel charging power and current:\": \"800W/35A\", \"Parallel discharge power and current:\": \"30W/3A\", \"Working temperature:\": \"0~40\\u2103\", ",
+   "capture": {
+    "url": "https://www.isdt.co/k2.html?lang=en",
+    "sha256": "ae0d2d1dcc566a9c0dd3ca1b13b0cb3fae339f8a50fa26f5ac83b0ace7fa27dc",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.isdt.co/ae0d2d1dcc566a9c0dd3ca1b13b0cb3fae339f8a50fa26f5ac83b0ace7fa27dc.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CHG-D71F654B",
+   "category": "charger",
+   "brand": "ISDT",
+   "mpn": "D1",
+   "name": "D1 DC 250W/AC 100W Smart Charger",
+   "dims": {
+    "l_mm": 126.0,
+    "w_mm": 115.0,
+    "h_mm": 49.0
+   },
+   "mass_g": 460.0,
+   "cells_max": 6,
+   "provenance": {
+    "dims": {
+     "source_id": "src-e0962486a0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-e0962486a0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-e0962486a0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.isdt.co/d1-2.html?lang=en",
+   "notes": "power_w not filed: 'Max. charging power: AC 100W / DC 250W' gives the charging power per supply or per channel, which the schema's one power_w does not state; cells_max 6 from 'Supported battery types and cell count: LiFe, Lilon, LiPo 1~6S, LiHv 1-6S, Pb 1-12S, NiMH, Cd 1-16S' (the range printed after the chemistries that name LiPo); unmapped fields: {\"Input voltage:\": \"AC 100~240V / DC 10~30V\", \"Output voltage:\": \"DC 1~35V\", \"Max. input current:\": \"DC 14A\", \"Charging current:\": \"0.1~10A\", \"Discharging current:\": \"0.1~1.0A\", \"Balance current:\": \"1.5A/Cell Max\", \"Max. discharging power:\": \"15W\", \"Max. charging power:\": \"AC 100W / DC 250W\", \"Abnormal voltage alarm:\": \"support\", \"Incorrect cell count setting alarm:\": \"support\", \"Working temperature:\": \"0~40\\u2103\", \"Storage temperature:\": \"-20\\u2103~60\\u2103\"}",
+   "capture": {
+    "url": "https://www.isdt.co/d1-2.html?lang=en",
+    "sha256": "3ae04aa828e0022d10278fbfc355d0fc37aaf0a1200d28f1d8f1c1f796ac6dfa",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.isdt.co/3ae04aa828e0022d10278fbfc355d0fc37aaf0a1200d28f1d8f1c1f796ac6dfa.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CHG-E8BF1AE0",
+   "category": "charger",
+   "brand": "ISDT",
+   "mpn": "608PD",
+   "name": "608PD Compact 240W Smart Charger With USB-C PD Power Input",
+   "dims": {
+    "l_mm": 72.5,
+    "w_mm": 60.0,
+    "h_mm": 26.6
+   },
+   "mass_g": 85.0,
+   "power_w": 240.0,
+   "cells_max": 6,
+   "provenance": {
+    "dims": {
+     "source_id": "src-f113046ba2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-f113046ba2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "power_w": {
+     "source_id": "src-f113046ba2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-f113046ba2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.isdt.co/608pd.html?lang=en",
+   "notes": "power_w 240 from 'Maximum charging power: 240W/10A'; cells_max 6 from 'Supported Battery Types and Strings: LiFe,LiPo,LiHv(4.35~4.50V)1-6S' (the range printed after the chemistries that name LiPo); unmapped fields: {\"Maximum input current:\": \"DC 10A,USB-C 5A\", \"Input voltage range:\": \"DC 5-30V,USB-C 5-28V\", \"Output voltage range:\": \"DC 3.0-30V\", \"Charging current:\": \"0.5~10.0A\", \"Maximum discharge power:\": \"USB-C 100W/5A\", \"Balance Current:\": \"0.8A/Cell Max\", \"Working temperatur:\": \"0\\u2103 ~40\\u2103\", \"Storage temperature:\": \"-20\\u2103 ~60\\u2103\", \"Abnormal battery voltage alarm:\": \"support\", \"String number setting error alarm:\": \"support\"}",
+   "capture": {
+    "url": "https://www.isdt.co/608pd.html?lang=en",
+    "sha256": "f5d6fc8e6704ee4a3998d2dff9bdedb37c058dd8e875cd16ac66768e0808b5b5",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.isdt.co/f5d6fc8e6704ee4a3998d2dff9bdedb37c058dd8e875cd16ac66768e0808b5b5.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CHG-64E02C70",
+   "category": "charger",
+   "brand": "ISDT",
+   "mpn": "CM1620",
+   "name": "CM1620 Smart Charging Module",
+   "dims": {
+    "l_mm": 105.0,
+    "w_mm": 165.0,
+    "h_mm": 41.0
+   },
+   "mass_g": 636.0,
+   "cells_max": 16,
+   "provenance": {
+    "dims": {
+     "source_id": "src-cfe04bef93",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-cfe04bef93",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-cfe04bef93",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.isdt.co/cm1620.html?lang=en",
+   "notes": "cells_max 16 from 'Supported battery types and cell count: LiHv, LiPo,LiFe 2-16S' (the range printed after the chemistries that name LiPo); unmapped fields: {\"model:\": \"CM1620\", \"Max. input power:\": \"1100W\", \"Max. output power:\": \"1000W\", \"Input voltage:\": \"DC 11~70V\", \"Output voltage:\": \"DC 8~70.4V\", \"Output current:\": \"1~20A\", \"Abnormal voltage alarm:\": \"Support\", \"Incorrect cell count setting alarm:\": \"Support\", \"Working temperature:\": \"0\\u2103~40\\u2103\", \"Storage temperature:\": \"-20\\u2103~60\\u2103\"}",
+   "capture": {
+    "url": "https://www.isdt.co/cm1620.html?lang=en",
+    "sha256": "395e093e70b9ccb3d62da235170647d50ac3a18215fead95acd48f4866793176",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.isdt.co/395e093e70b9ccb3d62da235170647d50ac3a18215fead95acd48f4866793176.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CHG-59CFE65F",
+   "category": "charger",
+   "brand": "ISDT",
+   "mpn": "PD60",
+   "name": "PD60 60W Smart Charger With USB-C PD Power Input",
+   "dims": {
+    "l_mm": 56.0,
+    "w_mm": 85.0,
+    "h_mm": 21.0
+   },
+   "mass_g": 87.0,
+   "power_w": 60.0,
+   "cells_max": 4,
+   "provenance": {
+    "dims": {
+     "source_id": "src-7562488d0b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-7562488d0b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "power_w": {
+     "source_id": "src-7562488d0b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-7562488d0b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.isdt.co/pd60.html?lang=en",
+   "notes": "power_w 60 from 'Max. charging power: 60W'; cells_max 4 from 'Supported battery types and cell count: LiFe, LiPo 1~4S, LiHv 1-4S, NiMH, Cd 1-12S' (the range printed after the chemistries that name LiPo); unmapped fields: {\"Model No:\": \"PD60\", \"Input voltage:\": \"5~20V\", \"Output voltage:\": \"DC 1~20V\", \"Max. input current:\": \"DC 3A\", \"Charging current:\": \"1A/2A/3A/6A\", \"Balance current:\": \"0.5A/Cell Max\", \"Supported Quick-charge:\": \"QC2.0/3.0 PD2.0/3.0 This charger supports fast charge protocol (But 5V/1A adapter input is not supported)\", \"Abnormal voltage alarm:\": \"Support\", \"Incorrect cell count setting alarm:\": \"Support\", \"Working temperature:\": \"0~40\\u2103\", \"Storage temperature:\": \"-20\\u2103~60\\u2103\"}",
+   "capture": {
+    "url": "https://www.isdt.co/pd60.html?lang=en",
+    "sha256": "e118314d8298de81360191c1a12e9612a86417a62f3a5e6908a4421ce5becc36",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.isdt.co/e118314d8298de81360191c1a12e9612a86417a62f3a5e6908a4421ce5becc36.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-CHG-1549BA2F",
+   "category": "charger",
+   "brand": "ISDT",
+   "mpn": "P30",
+   "name": "P30 Dual-Channel 1000W+1000W Smart Charger",
+   "dims": {
+    "l_mm": 110.0,
+    "w_mm": 110.0,
+    "h_mm": 65.0
+   },
+   "mass_g": 730.0,
+   "channels": 2,
+   "cells_max": 8,
+   "provenance": {
+    "dims": {
+     "source_id": "src-02e0913593",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-02e0913593",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-02e0913593",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-02e0913593",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.isdt.co/p30.html?lang=en",
+   "notes": "channels 2 from 'Charging current: 0.2~30A x2' (the charging current printed per channel, times 2); power_w not filed: 'Max. charging power: Single channel Max. 1000W; Whole model Max. 1500W' gives the charging power per supply or per channel, which the schema's one power_w does not state; cells_max 8 from 'Supported battery types and cell count: LiFe, Lilon, LiPo 1~8S, LiHv 1-7S, Pb 1-12S, NiMH, Cd 1-16S' (the range printed after the chemistries that name LiPo); unmapped fields: {\"Input voltage:\": \"DC 10~34V\", \"Output voltage:\": \"DC 1~34V\", \"Max. input current:\": \"60A\", \"Discharging current:\": \"0.2~3.0A x2\", \"Balance current:\": \"1.5A/Cell Max\", \"Max. discharging power:\": \"30W x2\", \"Max. charging power:\": \"Single channel Max. 1000W; Whole model Max. 1500W\", \"Abnormal voltage alarm:\": \"support\", \"Incorrect cell count setting alarm:\": \"support\", \"Output interface:\": \"XT60i\\uff08XT60 compatible\\uff09\", \"Input interface::\": \"XT90i\\uff08XT90 compatible\\uff09\", \"Display:\": \"3.",
+   "capture": {
+    "url": "https://www.isdt.co/p30.html?lang=en",
+    "sha256": "bbbfad37df5084bbc83879ff7428b247e3f360bff77ca1a883fcf51f1bdbdade",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.isdt.co/bbbfad37df5084bbc83879ff7428b247e3f360bff77ca1a883fcf51f1bdbdade.html",
+    "fetched_at": "2026-11-09"
+   }
+  }
+ ]
+}

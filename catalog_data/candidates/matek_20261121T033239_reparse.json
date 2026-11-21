@@ -1,0 +1,503 @@
+{
+ "written_at": "2026-11-21T03:32:39+00:00",
+ "sources": [
+  {
+   "id": "src-2921135f8f",
+   "url": "https://www.mateksys.com/?portfolio=bec20s-pro",
+   "publisher": "Matek Systems",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "none",
+   "robots_override": null
+  },
+  {
+   "id": "src-77b373e9de",
+   "url": "https://www.mateksys.com/?portfolio=m9n-g4-3100",
+   "publisher": "Matek Systems",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "none",
+   "robots_override": null
+  },
+  {
+   "id": "src-1660483469",
+   "url": "https://www.mateksys.com/?portfolio=h7a3-slim-2",
+   "publisher": "Matek Systems",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "none",
+   "robots_override": null
+  },
+  {
+   "id": "src-bac70c477c",
+   "url": "https://www.mateksys.com/?portfolio=m9n-5883",
+   "publisher": "Matek Systems",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "none",
+   "robots_override": null
+  },
+  {
+   "id": "src-2328a88dc8",
+   "url": "https://www.mateksys.com/?portfolio=bec12s-pro",
+   "publisher": "Matek Systems",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "none",
+   "robots_override": null
+  },
+  {
+   "id": "src-d9df4244ad",
+   "url": "https://www.mateksys.com/?portfolio=pdb-hex",
+   "publisher": "Matek Systems",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "none",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-REG-59784AAE",
+   "category": "regulator",
+   "brand": "Matek",
+   "mpn": "BEC20S-PRO",
+   "name": "BEC20S-PRO, 7-85V to 5V/8V/12V-5A",
+   "mass_g": 5.0,
+   "dims": {
+    "l_mm": 35.0,
+    "w_mm": 24.0,
+    "h_mm": 5.5
+   },
+   "input_v_min": 7.0,
+   "input_v_max": 85.0,
+   "output_v": 5.2,
+   "cont_current_a": 5.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-2921135f8f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-2921135f8f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_min": {
+     "source_id": "src-2921135f8f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_max": {
+     "source_id": "src-2921135f8f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "output_v": {
+     "source_id": "src-2921135f8f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-2921135f8f",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.mateksys.com/?portfolio=bec20s-pro",
+   "notes": "mass_g 5 from 'Size & Weight: 35 x 24 x 5.5mm, 5g'; dims 35 x 24 x 5.5 mm from 'Size & Weight: 35 x 24 x 5.5mm, 5g'; input_v_min 7, input_v_max 85 from 'Wide 7V to 85V Operating Input Range with TVS protection'; output_v 5.2 from '3x Output voltage options, 5.2V, 8V or 12V. Default 5.2V.' (the default of the printed options); cont_current_a 5 from 'Supports continuous output current of up to 5A, peak current of 9A.'; unmapped fields: {\"EN pin\": \"if the EN pin is below 0.5 V, Output shutdown.\", \"Standby current\": \"5~10mA\", \"Dropout voltage\": \"2V (Input>=14V is required for stable 12V output)\", \"Pins distance\": \"3.81mm\", \"Packing\": \"1pc/package\"}",
+   "capture": {
+    "url": "https://www.mateksys.com/?portfolio=bec20s-pro",
+    "sha256": "9a10d5a9c6ef9e16cb26b42aa025dd06713bc42768d07151308a7f851ce21fa4",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.mateksys.com/9a10d5a9c6ef9e16cb26b42aa025dd06713bc42768d07151308a7f851ce21fa4.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-GPS-0EC6D040",
+   "category": "gps",
+   "brand": "Matek",
+   "mpn": "M9N-G4-3100",
+   "name": "AP_Periph CAN GNSS, M9N-G4-3100",
+   "dims": {
+    "l_mm": 36.0,
+    "w_mm": 36.0,
+    "h_mm": 12.0
+   },
+   "mass_g": 16.0,
+   "constellations": [
+    "GPS",
+    "GLONASS",
+    "Galileo",
+    "BeiDou"
+   ],
+   "has_compass": true,
+   "provenance": {
+    "dims": {
+     "source_id": "src-77b373e9de",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-77b373e9de",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "constellations": {
+     "source_id": "src-77b373e9de",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "has_compass": {
+     "source_id": "src-77b373e9de",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.mateksys.com/?portfolio=m9n-g4-3100",
+   "notes": "dims 36 x 36 x 12 mm from '36mm*36mm*12mm'; mass_g 16 from '16g'; constellations GPS, GLONASS, Galileo, BeiDou from 'GNSS M9N series (GPS, GLONASS, Galileo and BeiDou )'; has_compass from 'Magnetic Compass RM3100'; unmapped fields: {\"Input voltage range\": \"4.5~5.5V (5V pad/pin)\", \"Power consumption\": \"100mA\", \"Operating Temperatures\": \"-20~80 \\u00b0C\"}",
+   "capture": {
+    "url": "https://www.mateksys.com/?portfolio=m9n-g4-3100",
+    "sha256": "fb9a1adea831dcb65e5368bcf7ba3671812e57b4d65c62679e60e1dd36a5c464",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.mateksys.com/fb9a1adea831dcb65e5368bcf7ba3671812e57b4d65c62679e60e1dd36a5c464.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-669135C5",
+   "category": "flight_controller",
+   "brand": "Matek",
+   "mpn": "H7A3-SLIM",
+   "name": "Flight Controller H7A3-SLIM",
+   "mcu": "STM32H7A3RIT6",
+   "imus": [
+    "ICM42688P"
+   ],
+   "mount_mm": "30.5x30.5",
+   "dims": {
+    "l_mm": 36.0,
+    "w_mm": 36.0,
+    "h_mm": 5.0
+   },
+   "mass_g": 7.0,
+   "cells_min": 2,
+   "cells_max": 8,
+   "has_baro": true,
+   "has_osd": true,
+   "has_blackbox": true,
+   "uarts": 6,
+   "motor_outputs": 11,
+   "can_ports": 1,
+   "bec": [
+    {
+     "voltage_v": 5.0,
+     "current_a": 2.0
+    },
+    {
+     "voltage_v": 9.0,
+     "current_a": 2.0
+    }
+   ],
+   "firmware_support": [
+    "ardupilot"
+   ],
+   "provenance": {
+    "mcu": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "has_baro": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "has_osd": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "has_blackbox": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "motor_outputs": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "can_ports": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "bec": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "firmware_support": {
+     "source_id": "src-1660483469",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.mateksys.com/?portfolio=h7a3-slim-2",
+   "notes": "mcu STM32H7A3RIT6 from 'MCU: STM32H7A3RIT6, 280MHz Cortex-M7, 1.4MB RAM, 2MB Flash' (the part number before the first comma); imus ICM42688P from 'IMU: ICM42688P'; mount_mm 30.5x30.5 from 'Mounting: 30.5 x 30.5mm, \u03a64mm with Grommets \u03a63mm'; dims 36 x 36 x 5 mm from 'Dimensions: 36 x 36 x 5 mm'; mass_g 7 from 'Weight: 7g'; cells_min 2, cells_max 8 from 'Vbat Input: 6~36V (2~8S LiPo)'; has_baro from 'Baro: SPL06-001'; has_osd from 'OSD: AT7456E'; has_blackbox from 'Blackbox: 128MB Flash (1G-bit NAND)'; uarts 6 from '6x Uarts (1,2,3,4, 5, 6) with built-in inversion.'; motor_outputs 11 from '11x PWM outputs'; can_ports 1 from '1x CAN'; bec 5 V 2 A, 9 V 2 A from 'BEC: 5V 2A cont. (Max.3A)', 'BEC: 9V 2A cont. (Max.3A)'; firmware_support ardupilot from 'ArduPilot: MATEKH7A3 (4.6 or newer)'; unmapped fields: {\"ArduPlane\": \"https://firmware.ardupilot.org/Plane/beta/MatekH7A3/\", \"ArduCopter\": \"https://firmware.ardupilot.org/Copter/beta/MatekH7A3/\"}",
+   "capture": {
+    "url": "https://www.mateksys.com/?portfolio=h7a3-slim-2",
+    "sha256": "3d5bf35993267c8dcefe50848c199ac681b26c846e85fd2a2237acf083e235f6",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.mateksys.com/3d5bf35993267c8dcefe50848c199ac681b26c846e85fd2a2237acf083e235f6.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-GPS-0542A523",
+   "category": "gps",
+   "brand": "Matek",
+   "mpn": "M9N-5883",
+   "name": "GNSS & Compass M9N-5883",
+   "dims": {
+    "l_mm": 32.0,
+    "w_mm": 32.0,
+    "h_mm": 10.0
+   },
+   "mass_g": 14.5,
+   "constellations": [
+    "GPS",
+    "GLONASS",
+    "Galileo",
+    "BeiDou"
+   ],
+   "has_compass": true,
+   "interface": "UART",
+   "provenance": {
+    "dims": {
+     "source_id": "src-bac70c477c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-bac70c477c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "constellations": {
+     "source_id": "src-bac70c477c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "has_compass": {
+     "source_id": "src-bac70c477c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "interface": {
+     "source_id": "src-bac70c477c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.mateksys.com/?portfolio=m9n-5883",
+   "notes": "dims 32 x 32 x 10 mm from '32mm*32mm*10mm'; mass_g 14.5 from '14.5g'; constellations GPS, GLONASS, Galileo, BeiDou from 'GNSS NEO-M9N (GPS, GLONASS, Galileo and BeiDou )'; has_compass from 'Magnetic Compass QMC5883L/QMC5883P'; interface UART from 'UART(TX, RX) interface for GNSS NEO-M9N'; unmapped fields: {\"Input voltage range\": \"4~5.5V (5V pad/pin)\", \"Power consumption\": \"50mA\", \"UART baudrate\": \"38400 default\", \"Operating Temperatures\": \"-20~80 \\u00b0C\", \"Ardupilot/Mission Planner\": \"Rotation None.\", \"Troubleshoot GPS related issues\": \"https://www.mateksys.com/?p=5712#tab-id-6\"}",
+   "capture": {
+    "url": "https://www.mateksys.com/?portfolio=m9n-5883",
+    "sha256": "42db391079f6e3ccf6353b75f0390a8027761b3ed09b648b6592ce30af31a050",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.mateksys.com/42db391079f6e3ccf6353b75f0390a8027761b3ed09b648b6592ce30af31a050.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-REG-452062CA",
+   "category": "regulator",
+   "brand": "Matek",
+   "mpn": "BEC12S-PRO",
+   "name": "BEC12S-PRO, 9-55V to 5V/8V/12V-5A",
+   "mass_g": 5.0,
+   "dims": {
+    "l_mm": 35.0,
+    "w_mm": 24.0,
+    "h_mm": 5.5
+   },
+   "input_v_min": 9.0,
+   "input_v_max": 55.0,
+   "output_v": 5.2,
+   "cont_current_a": 5.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-2328a88dc8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-2328a88dc8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_min": {
+     "source_id": "src-2328a88dc8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_max": {
+     "source_id": "src-2328a88dc8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "output_v": {
+     "source_id": "src-2328a88dc8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-2328a88dc8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.mateksys.com/?portfolio=bec12s-pro",
+   "notes": "mass_g 5 from 'Size & Weight: 35 x 24 x 5.5mm, 5g'; dims 35 x 24 x 5.5 mm from 'Size & Weight: 35 x 24 x 5.5mm, 5g'; input_v_min 9, input_v_max 55 from 'Wide 9V to 55V Operating Input Range with TVS protection'; output_v 5.2 from '3x Output voltage options, 5.2V, 8V or 12V. Default 5.2V.' (the default of the printed options); cont_current_a 5 from 'Supports continuous output current of up to 5A, peak current of 9A.'; unmapped fields: {\"Standby current\": \"5~10mA\", \"Dropout voltage\": \"2V (Input>=14V is required for stable 12V output)\", \"Pins distance\": \"3.81mm\", \"Packing\": \"1pc/package\"}",
+   "capture": {
+    "url": "https://www.mateksys.com/?portfolio=bec12s-pro",
+    "sha256": "ca18a4bbabf4872865f998bbcb6032bbac011e033ca6f03f266b6317f7db54ab",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.mateksys.com/ca18a4bbabf4872865f998bbcb6032bbac011e033ca6f03f266b6317f7db54ab.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-PDB-DD943A4E",
+   "category": "pdb",
+   "brand": "Matek",
+   "mpn": "PDB-HEX",
+   "name": "PDB-HEX, 12S compatible",
+   "dims": {
+    "l_mm": 49.0,
+    "w_mm": 40.0,
+    "h_mm": 6.0
+   },
+   "mass_g": 12.0,
+   "cells_max": 12,
+   "cont_current_a": 140.0,
+   "bec": [
+    {
+     "voltage_v": 5.0,
+     "current_a": 5.0
+    }
+   ],
+   "provenance": {
+    "dims": {
+     "source_id": "src-d9df4244ad",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-d9df4244ad",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-d9df4244ad",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-d9df4244ad",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "bec": {
+     "source_id": "src-d9df4244ad",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.mateksys.com/?portfolio=pdb-hex",
+   "notes": "dims 49 x 40 x 6 mm from 'Dimensions: 49 x 40 x 6 mm'; mass_g 12 from 'Weight: 12g'; cells_max 12 from 'Input voltage range: 6~60V (2~12S LiPo)'; cont_current_a 140 from 'PDB/current sense resistor: 140A cont, 264A burst.'; bec 5 V 5 A from 'Vx= 5V by default, Continuous 5 Amps' (the default setting; a jumper setting replaces it); unmapped fields: {\"ESC power pads\": \"60A cont. 100A burst\", \"Current Senor\": \"264A, 3.3V ADC\", \"Vbat\": \"Battery voltage\", \"Curr\": \"current signal\", \"Tlm\": \"Duplicates Tlm pads for ESC telemetry\", \"Vx\": \"Regulator output\", \"Mounting\": \"30.5 x 30.5mm, 20 x 20mm, \\u03a63mm\"}",
+   "capture": {
+    "url": "https://www.mateksys.com/?portfolio=pdb-hex",
+    "sha256": "0357223eeafd747c36f9f0fe2de212ef230878cffd480e6b8f1a0907264bbbb0",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.mateksys.com/0357223eeafd747c36f9f0fe2de212ef230878cffd480e6b8f1a0907264bbbb0.html",
+    "fetched_at": "2026-11-09"
+   }
+  }
+ ]
+}

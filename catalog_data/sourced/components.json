@@ -31139,7 +31139,7 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "mass_g left out: 'Weight: 2-3g' prints a range of weights, no one weight (a part's mass is never picked from the range); category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (MMCX) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0741587433415 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"85mm, 3.3 in\"}",
+  "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (MMCX) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0741587433415 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"85mm, 3.3 in\"}",
   "gtin": "0741587433415",
   "sku_aliases": [],
   "connector": "MMCX",
@@ -31424,7 +31424,7 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "mass_g left out: 'Weight: 2-3g' prints a range of weights, no one weight (a part's mass is never picked from the range); category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (U.FL) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0741587433422 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"100mm, 4 in\", \"Dimensions\": \"PDF\"}",
+  "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (U.FL) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0741587433422 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"100mm, 4 in\", \"Dimensions\": \"PDF\"}",
   "gtin": "0741587433422",
   "sku_aliases": [],
   "connector": "U.FL",
@@ -31481,7 +31481,7 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "mass_g left out: 'Weight: 2-3g' prints a range of weights, no one weight (a part's mass is never picked from the range); category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation LHCP ('Polarization: LHCP'); band_mhz 5800 (printed: the product name 'TBS TRIUMPH PRO (LHCP MMCX 90\u00b0) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0766234647311 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"85mm, 3.3 in\"}",
+  "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation LHCP ('Polarization: LHCP'); band_mhz 5800 (printed: the product name 'TBS TRIUMPH PRO (LHCP MMCX 90\u00b0) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0766234647311 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"85mm, 3.3 in\"}",
   "gtin": "0766234647311",
   "sku_aliases": [],
   "connector": "MMCX (90\u00ba ANGLE)",
@@ -31538,7 +31538,7 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "mass_g left out: 'Weight: 2-3g' prints a range of weights, no one weight (a part's mass is never picked from the range); category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation LHCP ('Polarization: LHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (LHCP MMCX) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0766234647304 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"85mm, 3.3 in\"}",
+  "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation LHCP ('Polarization: LHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (LHCP MMCX) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0766234647304 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"85mm, 3.3 in\"}",
   "gtin": "0766234647304",
   "sku_aliases": [],
   "connector": "MMCX (STRAIGHT)",
@@ -31709,7 +31709,7 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "mass_g left out: 'Weight: 2-3g' prints a range of weights, no one weight (a part's mass is never picked from the range); category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation LHCP ('Polarization: LHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (LHCP U.FL) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0766234647298 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"85mm, 3.3 in\"}",
+  "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation LHCP ('Polarization: LHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (LHCP U.FL) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0766234647298 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"85mm, 3.3 in\"}",
   "gtin": "0766234647298",
   "sku_aliases": [],
   "connector": "U.FL",
@@ -48448,14 +48448,14 @@
     "note": null,
     "derived_from": []
    },
-   "mount_patterns": {
+   "mass_g": {
     "source_id": "src-592711934c",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
     "note": null,
     "derived_from": []
    },
-   "mass_g": {
+   "mount_mm": {
     "source_id": "src-592711934c",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
@@ -48470,7 +48470,7 @@
   "notes": "Named from the page: MPN 202010028186 from the JSON-LD Product mpn; unmapped fields: {\"Barometer\": \"DPS310\", \"OSD Chip\": \"AT7456E\", \"Flash\": \"32MB (Blackbox flash)\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Firmware target\": \"IFLIGHT_BLITZ_ATF435\", \"Dimensions\": \"36.5*35 mm\", \"BEC\": \"5V 2.5A / 9V 2A\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
   "gtin": null,
   "sku_aliases": [],
-  "mount_mm": null,
+  "mount_mm": "30.5x30.5",
   "mcu": "AT32F435RGT7",
   "imus": [
    "ICM42688"
@@ -48533,14 +48533,14 @@
     "note": null,
     "derived_from": []
    },
-   "mount_patterns": {
+   "mass_g": {
     "source_id": "src-55db07770e",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
     "note": null,
     "derived_from": []
    },
-   "mass_g": {
+   "mount_mm": {
     "source_id": "src-55db07770e",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
@@ -48555,7 +48555,7 @@
   "notes": "Named from the page: MPN 202010039258 from the JSON-LD Product mpn; unmapped fields: {\"Barometer\": \"DPS310\", \"OSD Chip\": \"AT7456E\", \"Flash\": \"32MB (Blackbox flash)\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Firmware target\": \"IFRC-IFLIGHT_BLITZ_F722\", \"Dimensions\": \"36.5*35 mm\", \"BEC\": \"5V 2.5A / 9V 2A\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
   "gtin": null,
   "sku_aliases": [],
-  "mount_mm": null,
+  "mount_mm": "30.5x30.5",
   "mcu": "STM32 F722",
   "imus": [
    "ICM42688"
@@ -48611,14 +48611,14 @@
     "note": null,
     "derived_from": []
    },
-   "mount_patterns": {
+   "mass_g": {
     "source_id": "src-bb8b17904c",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
     "note": null,
     "derived_from": []
    },
-   "mass_g": {
+   "mount_mm": {
     "source_id": "src-bb8b17904c",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
@@ -48633,7 +48633,7 @@
   "notes": "merged from 2 documents: https://shop.iflight.com/BLITZ-F745-Flight-Controller-Pro2141; https://shop.iflight.com/index.php?route=product/product&product_id=2155; unmapped fields: {\"Barometer\": \"DPS310\", \"OSD Chip\": \"AT7456E\", \"Flash\": \"32MB (Blackbox flash)\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Dimensions\": \"36.5*35 mm\", \"BEC\": \"Output 5V 2.5A continuous output current, 3A peak current (15 seconds)\", \"BF Firmware target\": \"IFLIGHT_BLITZ_F7_AIO\", \"Ardupilot Firmware\": \"BlitzF745\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}; Named from the page: category stack from the JSON-LD Product name, MPN BLITZ F745 from the JSON-LD Product name",
   "gtin": null,
   "sku_aliases": [],
-  "mount_mm": null,
+  "mount_mm": "30.5x30.5",
   "mcu": "STM32F745",
   "imus": [
    "ICM42688"
@@ -48707,13 +48707,6 @@
     "note": null,
     "derived_from": []
    },
-   "mount_patterns": {
-    "source_id": "src-cfe04c04fe",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
    "dims": {
     "source_id": "src-cfe04c04fe",
     "derivation": "parsed_html",
@@ -48722,6 +48715,13 @@
     "derived_from": []
    },
    "mass_g": {
+    "source_id": "src-cfe04c04fe",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mount_mm": {
     "source_id": "src-cfe04c04fe",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
@@ -48736,7 +48736,7 @@
   "notes": "Named from the page: MPN 202010041914 from the JSON-LD Product mpn; unmapped fields: {\"Product Name\": \"BLITZ H7 Pro Flight Controller\", \"Baro\": \"DPS310\", \"OSD\": \"AT7456E\", \"Blackbox\": \"SD Card\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"BEC\": \"5V 3A,12V 2.5A\", \"BF Firmware target\": \"IFLIGHT_BLITZ_H7_PRO\", \"INAV Firmware\": \"IFLIGHT_BLITZ_H7_PRO\", \"Ardupilot Firmware\": \"BlitzH743Pro\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
   "gtin": null,
   "sku_aliases": [],
-  "mount_mm": null,
+  "mount_mm": "35x35",
   "mcu": "STM32H743",
   "imus": [
    "ICM42688"
@@ -48877,13 +48877,6 @@
     "note": null,
     "derived_from": []
    },
-   "mount_patterns": {
-    "source_id": "src-7b7fa02847",
-    "derivation": "parsed_html",
-    "retrieved_at": "2026-11-07",
-    "note": null,
-    "derived_from": []
-   },
    "mount_screw": {
     "source_id": "src-7b7fa02847",
     "derivation": "parsed_html",
@@ -48892,6 +48885,13 @@
     "derived_from": []
    },
    "mass_g": {
+    "source_id": "src-7b7fa02847",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mount_mm": {
     "source_id": "src-7b7fa02847",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
@@ -48906,7 +48906,7 @@
   "notes": "Named from the page: MPN 202010038724 from the JSON-LD Product mpn; unmapped fields: {\"Barometer\": \"DPS310\", \"OSD Chip\": \"AT7456\", \"Flash\": \"8MB (Blackbox flash)\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Firmware target\": \"IFRC-IFLIGHT_BLITZ_F722\", \"Dimensions\": \"30.5x27 mm\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
   "gtin": null,
   "sku_aliases": [],
-  "mount_mm": null,
+  "mount_mm": "20x20",
   "mcu": "STM32 F722",
   "imus": [
    "ICM42688"
@@ -48969,14 +48969,14 @@
     "note": null,
     "derived_from": []
    },
-   "mount_patterns": {
+   "mass_g": {
     "source_id": "src-92b4de732d",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
     "note": null,
     "derived_from": []
    },
-   "mass_g": {
+   "mount_mm": {
     "source_id": "src-92b4de732d",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
@@ -48991,7 +48991,7 @@
   "notes": "unmapped fields: {\"Barometer\": \"DPS310\", \"OSD Chip\": \"AT7456E\", \"Flash\": \"16MB (Blackbox flash)\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Dimensions\": \"30.5*27 mm\", \"BEC\": \"Output 5V 2.5A continuous output current, 3A peak current (15 seconds)\", \"BF Firmware target\": \"IFLIGHT_BLITZ_F7_AIO\", \"Ardupilot Firmware\": \"BLitzMiniF745\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
   "gtin": null,
   "sku_aliases": [],
-  "mount_mm": null,
+  "mount_mm": "20x20",
   "mcu": "STM32F745",
   "imus": [
    "ICM42688"
@@ -49047,14 +49047,14 @@
     "note": null,
     "derived_from": []
    },
-   "mount_patterns": {
+   "mass_g": {
     "source_id": "src-eb0143428f",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
     "note": null,
     "derived_from": []
    },
-   "mass_g": {
+   "mount_mm": {
     "source_id": "src-eb0143428f",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
@@ -49069,7 +49069,7 @@
   "notes": "Named from the page: MPN 202010046039 from the JSON-LD Product mpn; unmapped fields: {\"Baro\": \"SPL06-003\", \"OSD\": \"AT7456E\", \"BlackBox\": \"MicroSD card\", \"Beeper pad\": \"Yes\", \"Dimensions\": \"36.9*52mm\", \"INAV Firmware\": \"IFLIGHT_BLITZ_H7_WING\", \"Ardupilot Firmware\": \"BlitzWingH743\", \"BEC\": \"5V 2.5A / 9V 2.5A / 5-8.4V 6A\", \"PDB current resistance\": \"100A continuous, 160A peak (10 seconds)\", \"Power (continuous)\": \"33.6V*100A\\uff1d3360W\", \"Power (peak)\": \"33.6*160A=5376W\", \"Current measurement range\": \"0-176A\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
   "gtin": null,
   "sku_aliases": [],
-  "mount_mm": null,
+  "mount_mm": "30.5x30.5",
   "mcu": "STM32H743",
   "imus": [
    "ICM42688P"
@@ -49146,14 +49146,14 @@
     "note": null,
     "derived_from": []
    },
-   "mount_patterns": {
+   "mass_g": {
     "source_id": "src-fac5e90b77",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
     "note": null,
     "derived_from": []
    },
-   "mass_g": {
+   "mount_mm": {
     "source_id": "src-fac5e90b77",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
@@ -49168,7 +49168,7 @@
   "notes": "Named from the page: MPN 202010037857 from the JSON-LD Product mpn; unmapped fields: {\"Barometer\": \"SPA06-003\", \"OSD Chip\": \"AT7456E (LGA)\", \"Flash\": \"32MB (Blackbox flash)\", \"VTX protocol\": \"support DJI MSP/Smartaudio/IRCTramp/HDZero\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Betaflight Firmware target\": \"IFLIGHT_BLITZ_F722\", \"Dimensions\": \"37.5*37.5mm\\u00b11\", \"BEC\": \"5V 2.5A, 12V 2A (12V with VTX switch)\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
   "gtin": null,
   "sku_aliases": [],
-  "mount_mm": null,
+  "mount_mm": "30.5x30.5",
   "mcu": "STM32F722RET6",
   "imus": [
    "ICM42688"
@@ -49245,14 +49245,14 @@
     "note": null,
     "derived_from": []
    },
-   "mount_patterns": {
+   "mass_g": {
     "source_id": "src-6f57a2b4c1",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
     "note": null,
     "derived_from": []
    },
-   "mass_g": {
+   "mount_mm": {
     "source_id": "src-6f57a2b4c1",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
@@ -49267,7 +49267,7 @@
   "notes": "Named from the page: MPN 202010039227 from the JSON-LD Product mpn; unmapped fields: {\"Barometer\": \"SPA06-003\", \"OSD Chip\": \"AT7456E\\uff08LGA\\uff09\", \"Flash\": \"32MB (Blackbox flash)\", \"VTX protocol\": \"support DJI MSP/Smartaudio/IRCTramp/HDZero\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Betaflight Firmware target\": \"IFLIGHT_BLITZ_F722\", \"Dimensions\": \"27*30.6mm\\u00b11\", \"BEC\": \"5V 2.5A, 12V 2A (12V with VTX switch)\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
   "gtin": null,
   "sku_aliases": [],
-  "mount_mm": null,
+  "mount_mm": "20x20",
   "mcu": "STM32F722RET6",
   "imus": [
    "ICM42688"
@@ -49341,14 +49341,14 @@
     "note": null,
     "derived_from": []
    },
-   "mount_patterns": {
+   "mass_g": {
     "source_id": "src-1fc87c3938",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
     "note": null,
     "derived_from": []
    },
-   "mass_g": {
+   "mount_mm": {
     "source_id": "src-1fc87c3938",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
@@ -49377,7 +49377,7 @@
   "notes": "merged from 2 documents: https://shop.iflight.com/Borg-H7-Flight-Controller-Pro3832; https://shop.iflight.com/Borg-H7-Pro-Flight-Controller-Pro4005; unmapped fields: {\"Gyro\": \"ICM42688*2\", \"Barometer\": \"SPA06-003\", \"OSD Chip\": \"AT7456E\\uff08LGA\\uff09\", \"Flash\": \"32MB (Blackbox flash)\", \"VTX protocol\": \"support DJI MSP/Smartaudio/IRCTramp/HDZero\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Betaflight Firmware target\": \"IFLIGHT_BORG_H7\", \"Dimensions\": \"37.5x37.5mm\\u00b11\", \"BEC\": \"5V 2.5A, 12V 2A (12V with VTX switch)\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}; unmapped fields: {\"Product Name\": \"Borg H7 Pro Flight Controller\", \"Baro\": \"SPA06-003\", \"OSD\": \"AT7456E\", \"Blackbox\": \"32 GB SD memory card\", \"VTX protocol\": \"DJIMSP / Smartaudio / IRC Tramp / HDZero VTX protocol supported\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"BEC\": \"5V 2.5A,12V 2A (12V with VTX switch)\", \"Betaflight Firmware target\": \"IFLIGHT_BORG_H7\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
   "gtin": null,
   "sku_aliases": [],
-  "mount_mm": null,
+  "mount_mm": "30.5x30.5",
   "mcu": "STM32H743VIH6",
   "imus": [
    "ICM42688"
@@ -49447,14 +49447,14 @@
     "note": null,
     "derived_from": []
    },
-   "mount_patterns": {
+   "mass_g": {
     "source_id": "src-536d77d1d5",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
     "note": null,
     "derived_from": []
    },
-   "mass_g": {
+   "mount_mm": {
     "source_id": "src-536d77d1d5",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
@@ -49469,7 +49469,7 @@
   "notes": "Named from the page: MPN 202010036140 from the JSON-LD Product mpn; unmapped fields: {\"OSD Chip\": \"AT7456E\\uff08LGA\\uff09\", \"Flash\": \"16MB (Blackbox flash)\", \"VTX protocol\": \"support DJI MSP/Smartaudio/IRCTramp/HDZero\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Betaflight Firmware target\": \"IFLIGHT_BLITZ_F722\", \"Dimensions\": \"34*28.5mm\\u00b11\", \"BEC\": \"5V 2.5A, 12V 2A (12V with VTX switch) SMD Receiver Specifications\", \"RF\": \"SX1281\", \"Receiver Type\": \"2.4GHz\", \"Telemetry power\": \"17mW (12.3dBm)\", \"LNA\": \"No\", \"Lua Script\": \"iFlight 2.4GHz Nano\", \"TCXO\": \"Yes\", \"Firmware\": ",
   "gtin": null,
   "sku_aliases": [],
-  "mount_mm": null,
+  "mount_mm": "20x20",
   "mcu": "STM32F722RET6",
   "imus": [
    "ICM42688"
@@ -49539,14 +49539,14 @@
     "note": null,
     "derived_from": []
    },
-   "mount_patterns": {
+   "mass_g": {
     "source_id": "src-3249d3251e",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
     "note": null,
     "derived_from": []
    },
-   "mass_g": {
+   "mount_mm": {
     "source_id": "src-3249d3251e",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
@@ -49561,7 +49561,7 @@
   "notes": "unmapped fields: {\"OSD Chip\": \"AT7456E\\uff08LGA\\uff09\", \"Flash\": \"32MB (Blackbox flash)\", \"VTX protocol\": \"support DJI MSP/Smartaudio/IRCTramp/HDZero\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"Betaflight Firmware target\": \"IFLIGHT_BORG_Mini_H7\", \"Dimensions\": \"36*27mm\\u00b11\", \"BEC\": \"5V 2.5A, 12V 2A (12V with VTX switch) SMD Receiver Specifications\", \"RF\": \"SX1281\", \"Receiver Type\": \"2.4GHz\", \"Telemetry power\": \"100mW (20dBm)\", \"LNA\": \"YES\", \"Lua Script\": \"iFlight 2400 RX\", \"TCXO\": \"Yes\", \"Firmware\": \"iFl",
   "gtin": null,
   "sku_aliases": [],
-  "mount_mm": null,
+  "mount_mm": "20x20",
   "mcu": "STM32H743VIH6",
   "imus": [
    "ICM42688"
@@ -50786,14 +50786,14 @@
     "note": null,
     "derived_from": []
    },
-   "mount_patterns": {
+   "mass_g": {
     "source_id": "src-fde2c8e10f",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
     "note": null,
     "derived_from": []
    },
-   "mass_g": {
+   "mount_mm": {
     "source_id": "src-fde2c8e10f",
     "derivation": "parsed_html",
     "retrieved_at": "2026-11-07",
@@ -50808,7 +50808,7 @@
   "notes": "Named from the page: MPN 202010044013 from the JSON-LD Product mpn; unmapped fields: {\"Barometer\": \"SPL06-001\", \"OSD Chip\": \"No\", \"Flash\": \"512MB (Blackbox flash)\", \"LED controller\": \"Yes\", \"Beeper pad\": \"Yes\", \"BF Firmware\": \"2RAW_THUNDER_H7\", \"INAV Firmware\": \"2RAW_THUNDER_H7\", \"Dimensions\": \"42*42 mm\", \"BEC\": \"5V 1.5A / 10V 1.5A (Burst: 2A/120s)\", \"Email\": \"support@iflight.com\", \"Tel\": \"+86 752-3866-695\"}",
   "gtin": null,
   "sku_aliases": [],
-  "mount_mm": null,
+  "mount_mm": "30.5x30.5",
   "mcu": "STM32H743",
   "imus": [
    "ICM42688P"
