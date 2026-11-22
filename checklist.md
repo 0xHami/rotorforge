@@ -153,23 +153,14 @@ updated and its entry removed from docs/TODO.md.
 - [x] ENG-146 A missing mass, power or motor current never counts as zero
   - **Result:** the gate asks an ESC for `mass_g` and a propeller for `mass_g_each` or `mass_g` (`REQUIRED_ANY_FIELDS`); `assemble` raises `MissingFigure` for a part mass past the gate and the search skips the option, naming it; the hardware mass uses the lead current (else the ESC rating); a load without a draw and a fibre kit without an airborne unit get UNVERIFIED proofs; a motor without a rating has an unverified thermal check the Monte Carlo does not sample. 78 propellers and 3 ESCs left the served builds; the fibre reference builds moved from KDE blades at 0 g (10,559 g) to APC 22x13 (8,345 g). Tests: `tests/test_evidence.py` (four rewritten), `tests/test_normalise.py`, `tests/test_uiuc_sweep.py`, `tests_scrape/test_prop_counts.py`, `test_required_fields.py`, `test_uiuc_sizes.py`.
 
-- [ ] ENG-147 A refusal stores its nearest build's derived margins
-  - **Goal:** A refusal's `margins.derived` are its nearest build's, so the mission minutes, thermal fraction and reserve it shows belong to the build it names.
-  - **Code:** `rotorforge_engine/engine.py:288` `Engine.build`; `rotorforge_engine/engine.py:572` `Engine._refuse`; `rotorforge_engine/engine.py:717` `Engine.feasibility`; `rotorforge_engine/outputs/evidence.py:3263` `STORED_DERIVED_REFUSAL`
-  - **Do:** First move the nearest's choice from `_refuse` into `Engine._nearest`, then set `margins.derived` from it in `build`; update `STORED_DERIVED_REFUSAL` and `tests/test_evidence.py` lines 2293 to 2300; fix `feasibility`'s comment (line 736).
-  - **Test:** New test in `tests/test_lifetime.py`: the fibre_human 5 kg, 15 km, fibre 20 km, moderate request is a Refusal whose `margins.derived` equal its nearest candidate's at its own cruise speed (37.5 mission minutes, not 11.8).
-  - **Doc:** docs/ENGINE.md "Search and engine", the `Engine.build` and `_refuse` bullet
+- [x] ENG-147 A refusal stores its nearest build's derived margins
+  - **Result:** `Engine._nearest` (with `_failures`, `_checked`) picks the refusal's nearest build, and `build` stores its `derived` margins at its own cruise speed (37.5 mission minutes, not the first candidate's 11.8); `feasibility`'s comment says whose margins it shows. Tests: `tests/test_lifetime.py::test_a_refusal_stores_its_nearest_builds_derived_margins`, the refusal bundle test in `tests/test_evidence.py`.
 
 - [x] ENG-148 Two engine comments say what the code does
   - **Result:** `Check.ratio` and `Check.margin` state value / limit, limit / value and the pack-power form; docs/ENGINE.md's `evaluate` bullet gives both formulas.
 
-- [ ] ENG-149 A fibre spool covers the mission
-  - **Goal:** A fibre build's spool covers the mission and its reported range names what governs; with no spool long enough it is refused with both distances, and the envelope invents no spool.
-  - **Code:** `rotorforge_engine/optimise/avionics.py:157` `plan_avionics()`; `rotorforge_engine/compat/rules.py:111` `proofs()`; `rotorforge_engine/optimise/search.py:209` `evaluate()`; `rotorforge_engine/engine.py:717` `Engine.feasibility`; `rotorforge_engine/confidence/montecarlo.py:31` `evaluate()`
-  - **Decide first:** Does the spool cover `range_km` too? Recommended, in DECISIONS.md section 2 (Range): the spool covers the larger of `fibre_length_km` and `range_km`, and the range is the lower of energy range and spool.
-  - **Do:** In `plan_avionics` size kits by `max(fibre_length_km, range_km)`, taking the longest when none reaches so its proof FAILs; bound the range by the spool in `search.evaluate`; then approve the fibre goldens with `pytest tests/test_golden.py --update-golden`.
-  - **Test:** `tests/test_proofs_explicit.py`: {fibre_human, 1 kg, 15 km, fibre 10 km, calm} is refused naming 15 and 10 km without RF-FIB-S20 and reads 20.0 km, spool governing, with it; without RF-FIB-S10 and S20 the envelope is at most 5.0 km.
-  - **Doc:** docs/ENGINE.md "Assembly, proofs, avionics, reliability" and "Search and engine" (`feasibility`)
+- [x] ENG-149 A fibre spool covers the mission
+  - **Result:** the plan sizes the spool by the farther of `fibre_length_km` and `range_km` (else the longest, whose proof fails naming both, and the refusal leads with it); the range is the lower of energy and spool, the performance notes naming which governs, the Monte Carlo bounded too; the envelope probes the longest spool. The fibre goldens now read 10.0 km on their 10 km spool and take the 10,000 mAh pack. Test: `tests/test_proofs_explicit.py::test_a_fibre_spool_covers_the_mission_and_bounds_the_range`.
 
 - [ ] ENG-150 A PDB is proved against the pack
   - **Goal:** A build with a PDB carries one rated for its pack's cells and current, proved by 'PDB to battery' and 'Current to PDB', and counts its BECs as rails only when both pass.

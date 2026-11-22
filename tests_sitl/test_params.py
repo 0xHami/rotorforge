@@ -110,7 +110,8 @@ def test_frame_json_from_hexa_build(fibre_hexa, hexa_params):
     fj = frame_json_from_build(build, hexa_params)
     assert fj.model == "hexax" and fj.values["num_motors"] == 6
     assert fj.values["mass"] == pytest.approx(build.performance.auw_g / 1000, rel=1e-3)
-    assert fj.values["battCapacityAh"] == pytest.approx(22.0)
+    assert fj.values["battCapacityAh"] == pytest.approx(20.0)  # two 10000 mAh packs in parallel: the bank, never one pack
+    assert hexa_params["BATT_CAPACITY"] == 20000
 
 
 def test_frame_json_copies_motor_params_from_the_file(autonomous, autonomous_params):

@@ -19,6 +19,7 @@ from rotorforge_engine.outputs import bom
 from rotorforge_engine.schema import Build, Objective, Refusal
 
 FIBRE = dict(control_system="fibre_human", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate")
+FIBRE_TIE = dict(control_system="fibre_human", payload_kg=4, range_km=12, fibre_length_km=12, wind="calm")  # a near tie the ranking decides
 NOM = {"twr_derated": 2.2, "hover_min": 21.0, "cruise_min": 25.0, "range_km": 12.0, "climb_ms": 8.0,
        "hover_current_fraction": 0.3, "policy_mass_share": 0.1, "parasite_share": 0.3, "avionics_power_share": 0.05, "hover_duty": 0.5}
 REQ = {"min_twr": 2.1, "endurance_min": 20.0, "range_km": 10.0, "min_climb_ms": 3.0, "hover_current_fraction_max": 0.6, "auw_g": 5000, "max_duty": 0.8}
@@ -377,12 +378,12 @@ def test_the_default_seed_is_the_policys():
 
 
 def test_every_tied_build_is_an_alternative_whatever_the_count_asked():
-    """A near tie the build won is always shown: the fibre golden asked for no alternatives (alternatives=0) still lists the tied
-    12S 10000 mAh x2 build with its near-tie why-not (beside the best build of the other layout and the cheapest, which the diversity
-    rule keeps too)."""
+    """A near tie the build won is always shown: the 4 kg, 12 km fibre request asked for no alternatives (alternatives=0) still lists
+    the tied 12S 10000 mAh x2 build with its near-tie why-not (beside the best build of the other layout and the cheapest, which the
+    diversity rule keeps too)."""
     from rotorforge_engine import Engine
 
-    b = Engine(synthetic_catalogue(), Policy()).build(RequirementSet(**FIBRE), alternatives=0)
+    b = Engine(synthetic_catalogue(), Policy()).build(RequirementSet(**FIBRE_TIE), alternatives=0)
     assert isinstance(b, Build)
     tied = [a for a in b.alternatives if a.why_not_chosen.startswith("a near tie")]
     assert [(a.selection["roles"]["battery"], a.selection["packs_parallel"]) for a in tied] == [("RF-BAT-S12S10000", 2)]
@@ -458,10 +459,11 @@ def test_a_field_no_aircraft_figure_reads_never_changes_the_aircraft(engine, fie
 
 def test_the_fibre_requests_fly_one_aircraft_and_name_its_tie(engine):
     """ENG-145, DECISIONS.md sections 2 and 5: fibre_human, fibre_ai_ground (the same aircraft, another ground kit) and fibre_human
-    with sorties_per_day=2 return the same aircraft, the hexa on 12S 22000 mAh with 80 A ESCs, from the near tie with 12S 10000 mAh
-    x2 on 60 A ESCs (0.5516 against the top score 0.5544, within 0.0061): the smallest capability margins decide, the build's
-    thrust-to-weight +2.2 % against the other's range +1.4 %. The build names the tie and the tied alternative shows it."""
-    base = dict(payload_kg=3, range_km=10, fibre_length_km=10)
+    with sorties_per_day=2 return the same aircraft. On 4 kg over 12 km in calm air it is the hexa on one 12S 16000 mAh pack with 60 A
+    HV ESCs, from the near tie with 12S 10000 mAh x2 (0.6237 against the top score 0.6246, within 0.0058): the smallest capability
+    margins decide, the build's thrust-to-weight +10.4 % against the other's +4.2 %. The build names the tie and the tied alternative
+    shows it."""
+    base = dict(payload_kg=4, range_km=12, fibre_length_km=12, wind="calm")
     reqs = [RequirementSet(control_system="fibre_human", **base), RequirementSet(control_system="fibre_ai_ground", **base),
             RequirementSet(control_system="fibre_human", sorties_per_day=2, **base)]
     builds = [engine.build(r) for r in reqs]
@@ -469,16 +471,20 @@ def test_the_fibre_requests_fly_one_aircraft_and_name_its_tie(engine):
     air = {(tuple(sorted((pt.role, pt.component_id) for pt in b.parts if pt.bucket == "aircraft")), b.selection["packs_parallel"]) for b in builds}
     assert len(air) == 1 and {b.performance.auw_g for b in builds} == {builds[0].performance.auw_g}
     b = builds[0]
-    assert (b.selection["roles"]["battery"], b.selection["roles"]["esc"], b.selection["packs_parallel"]) == ("RF-BAT-S12S22000", "RF-ESC-S80HV", 1)
+    assert (b.selection["roles"]["battery"], b.selection["roles"]["esc"], b.selection["packs_parallel"]) == ("RF-BAT-S12S16000", "RF-ESC-S60HV", 1)
     note = next(x for x in b.warnings if x.startswith("near tie: 2 candidates score within the confidence term's sampling error of the top score"))
     assert ("ranked by the margins of the capability checks they all carry (climb, cruise authority, motor thermal, range, thrust-to-weight), then mass, then "
-            "cost (decided by the smallest capability margins: this build's thrust-to-weight +2.2 % against the next one's range +1.4 %)") in note
+            "cost (decided by thrust-to-weight: this build's +10.4 % against the next one's +4.2 %)") in note
     assert "1.96 standard errors at 2000 samples" in note  # the note names both builds' deciding margins, not the leader's alone
     alt = next(a for a in b.alternatives if a.why_not_chosen.startswith("a near tie"))
     assert (alt.selection["roles"]["battery"], alt.selection["packs_parallel"]) == ("RF-BAT-S12S10000", 2)
-    assert alt.why_not_chosen == ("a near tie: it has the top score, 0.5544, and the build's 0.5516 lies within 0.0061 of it, the confidence term's sampling "
-                                  "error, so the tie is ranked by the smallest capability margins: the build's thrust-to-weight +2.2 % against this one's range "
-                                  "+1.4 %")
+    assert alt.why_not_chosen == ("a near tie: it has the top score, 0.6246, and the build's 0.6237 lies within 0.0058 of it, the confidence term's sampling "
+                                  "error, so the tie is ranked by thrust-to-weight: the build's +10.4 % against this one's +4.2 %")
+    # the 3 kg, 10 km request, on its 10 km spool, has no tie left: the range past the spool earns nothing (ENG-149), so the 22000 mAh pack
+    # the tie once kept is an alternative on cost
+    three = engine.build(RequirementSet(control_system="fibre_human", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate"))
+    assert isinstance(three, Build) and not any(w.startswith("near tie") for w in three.warnings)
+    assert [a.why_not_chosen for a in three.alternatives if a.selection["roles"].get("battery") == "RF-BAT-S12S22000"] == ["cost $3,750 vs $3,495"]
     trainer = engine.build(RequirementSet(control_system="radio_fpv", prop_size_in=3, wind="calm"))  # the pack ENG-145 was filed on: no tie left
     assert isinstance(trainer, Build) and trainer.selection["roles"]["battery"] == "RF-BAT-S4S850" and not any(w.startswith("near tie") for w in trainer.warnings)
 

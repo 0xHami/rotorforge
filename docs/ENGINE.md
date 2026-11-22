@@ -250,7 +250,7 @@ A build stored without these figures is read with the ones its stored selection 
   ESC and FC; the rating current to ESC headroom; the full-throttle thrust (UNVERIFIED where nothing bounds the figure's
   current); motor outputs and ESC channels ≥ rotors (a count the catalogue does not hold, an output count or a stack ESC's channels, is UNVERIFIED, never a pass; the search plans no standalone ESC that states no channel count); pack discharge, the pack's full-throttle current against its burst
   (WARN) and connector; hover current to the motor's derived thermal fraction; control system to firmware; camera to
-  VTX, antenna to VTX, VTX to pack, camera to fibre kit input, fibre kit to FC, fibre length to mission,
+  VTX, antenna to VTX, VTX to pack, camera to fibre kit input, fibre kit to FC, fibre length to mission (the spool against the farther of the fibre length asked and the farthest point; the plan takes the shortest spool that covers it, else the longest, whose proof fails naming both),
   release rating to cargo, cameras to compute CSI ports; regulated rails; UART budget (a GPS counts by its interface; a part on the board, or a GPS whose interface or CAN port is unsettled, counts only as far as the ports allow, else UNVERIFIED with the reason); GPS to flight controller by its interface (a UART by the controller's count, a CAN port by its count and a firmware that drives a CAN GPS, ArduPilot or PX4, never Betaflight; an absent interface, count or listed firmware is UNVERIFIED); a part the build takes from its stack that a swapped stack lacks (FAIL); the board's supply for its own receiver and VTX (UNVERIFIED with their draw); battery to frame bay;
   frame take-off rating; each load without a stated draw ('Power draw of the receiver') and a fibre kit's airborne unit without a stated mass
   or draw, UNVERIFIED; receiver to handset protocol and band, or one closed link by its name (case and spacing aside); camera to a closed link's air unit by its video input; the handset's own screen when a closed link carries the video (OK with the stated screen, UNVERIFIED without); goggles or monitor to video system or fibre
@@ -289,7 +289,9 @@ A build stored without these figures is read with the ones its stored selection 
   a battery are those whose continuous rating carries the rating current on that pack with the derived ESC headroom,
   the figure the proof reads. Pins: `prop_size_in` within ±0.3 in below 13 in and ±1 in from 13 in; cells; layout.
 - `evaluate`: assembly, cruise speed, derived margins at that speed, simulation, checks with a margin to
-  the limit each, cost in three buckets, reliability, proofs, confidence, warnings. A check's `ratio` is value / limit
+  the limit each, cost in three buckets, reliability, proofs, confidence, warnings. A fibre build's range is the lower of
+  its energy range and its spool, the performance notes naming which governs, and every confidence sample is bounded by the
+  spool too (`range_cap_km`). A check's `ratio` is value / limit
   for a lower bound, limit / value for an upper bound, 1 or 0 for `pack_power`, passing at 1 or more; its `margin` is
   ratio - 1. Feasible = every check
   OK, no FAIL proof, confidence not refused. Each bucket keeps its item count and the parts without a price
@@ -324,12 +326,12 @@ A build stored without these figures is read with the ones its stored selection 
   included, its why-not naming the deciding check with both figures, written with the decimals their difference needs.
 - `Engine.build`: missing fields and bad overrides give `Refusal(inputs)`; the effective policy is the
   profile plus overrides; the result carries `margins`, `run`, `requirement`, `selection`, `score_terms`
-  and diverse alternatives. `_refuse`: the nearest candidate by its failing checks and proofs alone, never the sampled
+  and diverse alternatives. `_refuse`: the nearest candidate (`_nearest`) by its failing checks and proofs alone, never the sampled
   confidence (fewest failures, then the best ratio among them; a short link orders none): a candidate that fails only the
   confidence comes first, ordered as a tie is (the capability margins, then mass, then cost), and gives a confidence refusal
-  naming the highest confidence of any candidate that passes every check and proof; the constraint by priority, `passes_under_profile` from a re-run under the less
+  naming the highest confidence of any candidate that passes every check and proof; the constraint by priority (a fibre spool shorter than the farthest point before the range it bounds); the refusal's `margins.derived` are its nearest build's, at that build's own cruise speed; `passes_under_profile` from a re-run under the less
   conservative profiles, pins in `what_to_relax`. A compatibility refusal carries the failing proof's figures (asked: the interface and its requirement; possible: the parts, the result and the margin); a CAN GPS refused because the build's firmware has no CAN driver adds a GPS on a UART and `needs_gps` to what to relax. `feasibility`: max payload, max range and endurance among lifters,
-  min cost, feasible layouts and prop sizes, missing fields. `reevaluate`: the stored selection with parts swapped by
+  min cost, feasible layouts and prop sizes, missing fields; a fibre request without a fibre length is probed on the catalogue's longest spool, never an assumed one. `reevaluate`: the stored selection with parts swapped by
   role, evaluated without a search; a swap that breaks a check is a refusal. `run_meta`: run id = sha256(request,
   policy hash, catalogue hash, engine version); the Monte Carlo seed is the policy's `monte_carlo_seed`, the same for
   every request and candidate, so a field no aircraft figure reads (sorties per day, quantity, technicians) never
@@ -341,7 +343,7 @@ A build stored without these figures is read with the ones its stored selection 
 | Module | Produces |
 |---|---|
 | `bom.py` | `bom(build, quantity, SparesPolicy)`: three buckets, per-aircraft and total units, batteries from the sortie schedule (`packs_needed`), props as consumables, unpriced parts listed |
-| `firmware.py` | ArduPilot parameters (frame, battery from cells and reserve, motor seeds, failsafe = land, EK3 sources for GPS-denied autonomy, `WPNAV_SPEED`, `ANGLE_MAX` from the derated margin, `RNGFND1_MAX/MIN` from the rangefinder, `FS_GCS_ENABLE 5` with a companion); PX4 parameters when the controller runs only PX4; Betaflight CLI (voltages, DShot, failsafe, `serialrx_provider` from the receiver's printed output protocol (a comment when none is printed or Betaflight has no such provider), HEXX or QUADX mixer, `resource MOTOR n` from the target's pins); bench steps by class |
+| `firmware.py` | ArduPilot parameters (frame, battery from cells and reserve, `BATT_CAPACITY` the whole bank of packs in parallel, motor seeds, failsafe = land, EK3 sources for GPS-denied autonomy, `WPNAV_SPEED`, `ANGLE_MAX` from the derated margin, `RNGFND1_MAX/MIN` from the rangefinder, `FS_GCS_ENABLE 5` with a companion); PX4 parameters when the controller runs only PX4; Betaflight CLI (voltages, DShot, failsafe, `serialrx_provider` from the receiver's printed output protocol (a comment when none is printed or Betaflight has no such provider), HEXX or QUADX mixer, `resource MOTOR n` from the target's pins); bench steps by class |
 | `wiring.py` | wiring rows with gauge from each run's current (`pack_lead_current` for the pack leads) and the connector; the receiver row in its printed output protocol; a closed link's camera to its air unit; the GPS on the port its interface takes on this controller and firmware (UART, with I2C for a compass; CAN with the firmware's driver), with the reason when the port is not proved; `live_build` gives a stored build the full-throttle figures it lacks from its stored selection; `wiring_svg` |
 | `placement.py` | `placement()`: every item's size, position, role and component id from the policy fractions, the geometry and the catalogue dimensions, each labelled in words ("Power distribution board", never a role key); the engine's own CG; top and side SVG with dimensions. The drawn outputs follow the pages' copy rules: no arrow, bullet, dash or ellipsis glyph (a wiring row reads "from to to", a long legend "and N more") |
 | `visual.py`, `models.py`, `glb.py` | the scene JSON from `placement()`, the self-contained three.js page with two-column callouts and a legend; the manufacturer model store `catalog_data/models/index.json` (glTF, licence per file); GLB export through trimesh |

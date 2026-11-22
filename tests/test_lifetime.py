@@ -68,3 +68,18 @@ def test_cruise_authority_is_a_real_check(engine):
         assert "cruise" in explain_refusal(r) or r.constraint != "cruise_authority"
     else:
         assert r.performance.cruise_authority >= 1.3
+
+
+def test_a_refusal_stores_its_nearest_builds_derived_margins(engine):
+    """ENG-147: a refusal's margins.derived are its nearest build's, at that build's own cruise speed, so the mission minutes, thermal
+    fraction and reserve it shows belong to the build it names: {fibre_human, 5 kg, 15 km, fibre 20 km, moderate} is refused on range
+    and stores its nearest build's 37.5 mission minutes, never the 11.8 of the first candidate the search evaluated."""
+    from rotorforge_engine.outputs import evidence as ev
+
+    req = RequirementSet(control_system="fibre_human", payload_kg=5, range_km=15, fibre_length_km=20, wind="moderate")
+    r = engine.build(req)
+    assert isinstance(r, Refusal) and r.constraint == "range" and r.nearest_feasible is not None
+    cand, _rebuilt, eff = ev.reevaluate_selection(engine.cat, engine.policy, req, r.nearest_feasible.selection, r.run.seed)
+    assert r.margins.derived == derive(req, eff, cruise_speed_kmh=cand.cruise_speed_ms * 3.6).as_dict()
+    assert r.margins.derived["mission_minutes"] == 37.5
+

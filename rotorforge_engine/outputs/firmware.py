@@ -17,11 +17,13 @@ PX4_AIRFRAMES = {4: 4001, 6: 6001}  # SYS_AUTOSTART: Generic Quadcopter X, Gener
 
 
 def _capacity_mah(build: Build) -> int:
+    """The capacity the battery monitor counts down from: one pack's mAh (as the battery line states it) times the packs flown in
+    parallel (the line's quantity), so two 10000 mAh packs are 20000 mAh; 0 when the line states no capacity."""
     bat = next((pt for pt in build.parts if pt.role == "battery"), None)
     if bat and bat.why:
         m = re.search(r"(\d+) mAh", bat.why)
         if m:
-            return int(m.group(1))
+            return int(m.group(1)) * max(1, int(bat.quantity or 1))
     return 0
 
 

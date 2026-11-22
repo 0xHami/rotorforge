@@ -2184,17 +2184,17 @@ def test_the_saved_simulator_report_joins_the_build_it_flew(cat, default_policy)
     """The report joins the build it flew (the saved Build), and the evidence mirror of the harness's frame-model derivation equals
     the harness's own on that build and on the engine's build of profile 04 today. Today's build is another aircraft: the ESC check
     reads the full-throttle current at full charge on the build's own propeller (PHY-012), the SX6 powertrain the report flew draws
-    more than its integrated 60 A ESC carries with the policy headroom, and the search takes the 28 in S8012-100 with a separate 80 A
-    HV ESC on the same 12S 22000 mAh pack (a near tie with the 10000 mAh pair and 60 A ESCs, ranked by the requirement margins,
-    ENG-145), where the report flew the 23 in SX6; its frame model differs in mass, diagonal_size, disc_area, refCurrent and
-    hoverThrOut and the report does not join it: the bundle names the keys."""
+    more than its integrated 60 A ESC carries with the policy headroom, and the search takes the 28 in S8012-100 with separate 60 A
+    HV ESCs on two 12S 10000 mAh packs in parallel (the range past the 10 km spool earns nothing, ENG-149, so the 22000 mAh pack the
+    report flew no longer leads), where the report flew the 23 in SX6; its frame model differs and the report does not join it: the
+    bundle names the keys."""
     build = Build.model_validate(json.loads(SITL_BUILD.read_text()))
     req = _req(PROFILES[3])
     fresh = Engine(cat, default_policy).build(req)
     assert isinstance(fresh, Build) and build.selection["roles"]["battery"] == "RF-BAT-S12S22000" and build.selection.get("packs_parallel", 1) == 1
-    assert (fresh.selection["roles"]["battery"], fresh.selection["packs_parallel"]) == ("RF-BAT-S12S22000", 1)
+    assert (fresh.selection["roles"]["battery"], fresh.selection["packs_parallel"]) == ("RF-BAT-S12S10000", 2)
     assert build.selection["roles"]["powertrain"] == "RF-PWT-SX6" and "powertrain" not in fresh.selection["roles"]
-    assert (fresh.selection["roles"]["motor"], fresh.selection["roles"]["esc"], fresh.selection["roles"]["propeller"]) == ("RF-MOT-S8012-100", "RF-ESC-S80HV", "RF-PRP-S2892")
+    assert (fresh.selection["roles"]["motor"], fresh.selection["roles"]["esc"], fresh.selection["roles"]["propeller"]) == ("RF-MOT-S8012-100", "RF-ESC-S60HV", "RF-PRP-S2892")
     cand, _rebuilt, _eff = ev.reevaluate_selection(cat, default_policy, req, build.selection, build.run.seed)
     esc = next(p for p in cand.proofs if p.interface == "Motor current to ESC")
     assert esc.state == ProofState.FAIL and cand.asm.motor_max_current_a * (1.0 + default_policy.esc_headroom) > 60.0  # the flown selection, evaluated today
@@ -2276,14 +2276,12 @@ def test_a_refusals_bundle_carries_its_numbers(cat, default_policy):
     perf = {f["figure"]: f["value"] for f in near["performance"]}
     assert (perf["range_km"], perf["auw_g"], perf["hover_min"]) == (r.nearest_feasible.range_km, r.nearest_feasible.auw_g, r.nearest_feasible.hover_min)
     assert b["run"]["recomputed_equal"] is True and b["margins"]["values"] and all(v["recomputed_equal"] for v in b["margins"]["values"])
-    # Engine.build stores, on a refusal, the derived margins of the first candidate the search evaluated; the nearest build flies its
-    # own cruise speed, so its mission minutes (and the thermal origin built on them) are not the stored ones: listed with both values
+    # Engine.build stores, on a refusal, the derived margins of its nearest build at that build's own cruise speed (ENG-147), so every
+    # stored value is the nearest's own and nothing is listed as not reproduced
     cand, _rebuilt, eff = ev.reevaluate_selection(cat, default_policy, req, r.nearest_feasible.selection, r.run.seed)
     own = margins_mod.derive(req, eff, cruise_speed_kmh=cand.cruise_speed_ms * 3.6).as_dict()
-    stored = r.margins.derived
-    assert [k for k in stored if stored[k] != own[k]] == ["thermal_origin", "mission_minutes"] and stored["mission_minutes"] < own["mission_minutes"]
-    assert [(u["name"], u["value"]) for u in b["not_reproduced"]] == [("thermal_origin", stored["thermal_origin"]), ("mission_minutes", stored["mission_minutes"])]
-    assert all(row["computation"] == ev.STORED_DERIVED_REFUSAL for row in b["margins"]["derived"])
+    assert r.margins.derived == own and b["not_reproduced"] == []
+    assert all(row["computation"] == ev.STORED_DERIVED_REFUSAL and row["recomputed_equal"] for row in b["margins"]["derived"])
     md = ev.to_markdown(b)
     assert f"Possible: {r.possible}." in md and "### Nearest build" in md and "The refusal's summary of this build equals the selection evaluated again." in md
 

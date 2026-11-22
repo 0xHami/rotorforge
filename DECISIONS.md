@@ -35,6 +35,10 @@ The rules the system is built to. Decided with the owner; change a decision here
 - Range: round trip by default, one way for fibre. `return_empty` (off by default) flies the return leg
   without the cargo. Reserve at landing defaults to 10 %, user-adjustable; the landing cell voltage it
   implies is shown.
+- A fibre spool covers the larger of the fibre length asked and the farthest point (`range_km`); with no
+  spool that long the longest is proved and fails, naming both distances. A fibre build's range is the
+  lower of its energy range and its spool, and the result names which governs. With no fibre length
+  asked, the feasibility envelope is bounded by the catalogue's longest spool, never an assumed one.
 - Motor-out tolerance is a requirement field; when set it forces hexa, the matching firmware and the
   motor-out thrust check (four of six rotors against `motor_out_twr`).
 - Environment: temperature and operating altitude are inputs (defaults 25 °C, sea level). Ceiling

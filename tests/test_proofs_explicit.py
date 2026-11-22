@@ -100,3 +100,31 @@ def test_a_motor_that_states_only_its_largest_propeller_turns_any_propeller_up_t
     for d, first in ((5, ProofState.OK), (7, ProofState.OK), (9, ProofState.FAIL)):
         got = [(x.interface, x.state) for x in prop_size_proofs(kde, props[d])]
         assert got == [("Propeller size to motor", first), ("Propeller size to motor, smallest", ProofState.UNVERIFIED)], d
+
+
+def test_a_fibre_spool_covers_the_mission_and_bounds_the_range():
+    """ENG-149: the spool covers the larger of the fibre length asked and the farthest point (range_km). {fibre_human, 1 kg, 15 km,
+    fibre 10 km, calm} without the 20 km kit takes the longest spool, whose proof FAILs, so it is refused naming 15 and 10 km; with it
+    the build carries the 20 km spool, and its range is the lower of the pack's energy and the spool, here the energy's 19.2 km. Asked
+    8 km on a 5 km fibre length, the plan takes the 10 km spool and the range reads 10.0 km, the spool governing. A blank fibre length
+    bounds the feasibility envelope by the catalogue's spools: with only the 5 km kit, at most 5.0 km."""
+    req = RequirementSet(control_system="fibre_human", payload_kg=1, range_km=15, fibre_length_km=10, wind="calm")
+    short = synthetic_catalogue()
+    short.remove_component("RF-FIB-S20")
+    r = Engine(short, Policy()).build(req)
+    assert isinstance(r, Refusal) and r.constraint == "compatibility: Fibre length to mission"
+    assert "15 km" in r.asked and "10 km" in r.possible
+    b = Engine(synthetic_catalogue(), Policy()).build(req)
+    assert isinstance(b, Build) and b.selection["avionics"]["fibre_kit"] == "RF-FIB-S20" and 15.0 <= b.performance.range_km < 20.0
+    assert any(n.startswith(f"range {b.performance.range_km:.1f} km: the pack's energy governs (the spool is 20 km)") for n in b.performance.notes)
+    proof = next(p for p in b.proofs if p.interface == "Fibre length to mission")
+    assert proof.state is ProofState.OK and proof.requirement.startswith("15 km, the farther of the fibre length asked (10 km)")
+    far = Engine(synthetic_catalogue(), Policy()).build(RequirementSet(control_system="fibre_human", payload_kg=1, range_km=8, fibre_length_km=5, wind="calm"))
+    assert isinstance(far, Build) and far.selection["avionics"]["fibre_kit"] == "RF-FIB-S10" and far.performance.range_km == 10.0
+    assert any(n.startswith("range 10.0 km: the 10 km spool governs (the pack's energy reaches ") for n in far.performance.notes)
+    five = synthetic_catalogue()
+    five.remove_component("RF-FIB-S10")
+    five.remove_component("RF-FIB-S20")
+    env = Engine(five, Policy()).feasibility(RequirementSet(control_system="fibre_human", payload_kg=1, wind="calm"))
+    assert env.max_range_km is not None and env.max_range_km <= 5.0
+

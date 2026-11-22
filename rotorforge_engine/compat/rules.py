@@ -347,10 +347,14 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
         if kit.control_out:
             out.append(_p("Fibre kit to flight controller", f"kit emits {', '.join(kit.control_out)}", "flight controller serial receiver input",
                           ProofState.OK, "Standard RC protocol", "configure the FC's receiver input to match"))
-        need_km = req.fibre_length_km or 0.0
-        ok = kit.length_m / 1000.0 >= need_km
-        out.append(_p("Fibre length to mission", f"{need_km:g} km", f"{kit.length_m/1000:g} km spool",
-                      ProofState.OK if ok else ProofState.FAIL, "Long enough" if ok else "Spool too short"))
+        # the spool covers the farther of the fibre length asked and the farthest point (ENG-149)
+        fibre_km, far_km = req.fibre_length_km or 0.0, req.range_km or 0.0
+        need_km, kit_km = max(fibre_km, far_km), kit.length_m / 1000.0
+        ok = kit_km >= need_km
+        asked = (f"{need_km:g} km, the farther of the fibre length asked ({fibre_km:g} km) and the farthest point ({far_km:g} km)"
+                 if fibre_km and far_km and fibre_km != far_km else f"{need_km:g} km")
+        out.append(_p("Fibre length to mission", asked, f"{kit_km:g} km spool", ProofState.OK if ok else ProofState.FAIL,
+                      "Long enough" if ok else "Spool too short", None if ok else f"{need_km - kit_km:g} km short"))
         # 18b monitor to the ground unit's video output (ENG-072)
         mon = gk.get("monitor")
         if mon is not None:

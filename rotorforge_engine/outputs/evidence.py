@@ -3253,9 +3253,9 @@ def simulator_cross_check(build: Build | None, report: LoadedFile | None) -> dic
 STORED_DERIVED = ("Engine.build stores margins.derive's values for this request at the cruise speed of the candidate it returns (MarginsUsed.derived, "
                   "DerivedMargins.as_dict: thermal_fraction_max and ambient_derate to 3 decimals, mission_minutes to 1); derived_margins gives each "
                   "one's computation and policy values")
-STORED_DERIVED_REFUSAL = ("On a refusal Engine.build stores margins.derive's values at the cruise speed of the first candidate the search evaluated, "
-                          "Engine.reevaluate those of the candidate it evaluated (MarginsUsed.derived); compared here with the nearest build's own "
-                          "(derived_margins), which flies its own cruise speed")
+STORED_DERIVED_REFUSAL = ("On a refusal Engine.build stores margins.derive's values at the cruise speed of the nearest build it names (Engine._nearest, "
+                          "ENG-147), Engine.reevaluate those of the candidate it evaluated (MarginsUsed.derived); compared here with the nearest build's own "
+                          "(derived_margins)")
 
 
 def margins_section(base: Policy, req: RequirementSet, result: Build | Refusal, dm: margins_mod.DerivedMargins | None) -> dict | None:

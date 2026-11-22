@@ -38,7 +38,8 @@ def evaluate(
     """
     nominal keys: twr_derated, hover_min, cruise_min, range_km, climb_ms, hover_current_fraction (absent when the motor states no
                   current rating: no thermal check is sampled, never one that passes on no data, ENG-146),
-                  policy_mass_share (share of AUW that is policy-estimated), parasite_share (of cruise power)
+                  policy_mass_share (share of AUW that is policy-estimated), parasite_share (of cruise power),
+                  range_cap_km (optional: a fibre aircraft's spool, which bounds the range of every sample)
     uncertainties keys (relative 1-sigma): thrust, power, capacity, hardware_mass, frame_mass, cd_a, avionics_w
     requirements keys: min_twr, endurance_min (optional), range_km (optional), min_climb_ms (0: no climb check),
                        hover_current_fraction_max, sub_250 (optional, 1/0), auw_g (nominal), max_duty (optional)
@@ -71,6 +72,8 @@ def evaluate(
     hover_min = nominal["hover_min"] * capacity / hover_power_factor
     cruise_min = nominal["cruise_min"] * capacity / cruise_power_factor
     range_km = nominal["range_km"] * cruise_min / max(nominal["cruise_min"], 1e-9)
+    if nominal.get("range_cap_km"):  # a fibre aircraft's spool bounds every sample's range (ENG-149)
+        range_km = np.minimum(range_km, nominal["range_cap_km"])
     climb = nominal["climb_ms"] * np.clip((twr - 1.0) / max(nominal["twr_derated"] - 1.0, 1e-6), 0.0, None)
     hcf = nominal.get("hover_current_fraction")
     auw = requirements.get("auw_g", 0.0) * mass_factor

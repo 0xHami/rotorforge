@@ -45,6 +45,7 @@ from ..schema import (
     Category,
     ConfidenceBreakdown,
     ControlSystem,
+    FibreKit,
     FlightController,
     Frame,
     Layout,
@@ -127,6 +128,7 @@ class Candidate:
     # per bucket (aircraft, ground_kit, fleet): how many priced items it holds, and the parts in it without a price (ENG-159)
     cost_items: dict[str, int] = field(default_factory=dict)
     unpriced: dict[str, list[str]] = field(default_factory=dict)
+    range_notes: list[str] = field(default_factory=list)  # which governs a fibre build's range, its energy or its spool (ENG-149)
 
     def cost_known(self, bucket: str) -> bool:
         """Whether the bucket's cost rests on at least one price: a bucket of parts none of which has a price has no cost (None), a
@@ -238,6 +240,17 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
     policy = margins_mod.apply(policy, dm, wind)  # derived floors for this request; physics untouched
     mission = simulate(ac, policy, req.altitude_m, req.temperature_c, v_cruise, policy.wind_ms(wind), bool(req.one_way), dm.reserve_pct,
                        return_empty=bool(req.return_empty))
+    # a fibre aircraft flies no farther than its spool (ENG-149): the range is the lower of the energy range and the spool, named
+    spool = next((k for k in sel.avionics.values() if isinstance(k, FibreKit)), None)
+    energy_range_km = mission.range_km
+    range_notes: list[str] = []
+    if spool is not None:
+        spool_km = spool.length_m / 1000.0
+        if energy_range_km > spool_km:
+            range_notes.append(f"range {spool_km:.1f} km: the {spool_km:g} km spool governs (the pack's energy reaches {energy_range_km:.1f} km)")
+            mission = replace(mission, range_km=spool_km)
+        else:
+            range_notes.append(f"range {energy_range_km:.1f} km: the pack's energy governs (the spool is {spool_km:g} km)")
     v_pol = twr_voltage(ac, policy)
     ft = full_throttle(ac, rho, v_pol)  # PHY-012: the one full-throttle point at the loaded pack, read by every check below
     twr_d, twr_p, _ = thrust_to_weight(ac, policy, rho, ft)
@@ -381,13 +394,15 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
     parasite_share = min(0.9, drag * (v_cruise + policy.wind_ms(wind)) / max(p_cruise, 1e-9))
     nominal = {
         "twr_derated": twr_d, "hover_min": mission.hover_min if math.isfinite(mission.hover_min) else 0.0,
-        "cruise_min": mission.cruise_min if math.isfinite(mission.cruise_min) else 0.0, "range_km": mission.range_km,
+        "cruise_min": mission.cruise_min if math.isfinite(mission.cruise_min) else 0.0, "range_km": energy_range_km,
         "climb_ms": climb, "policy_mass_share": policy_mass / max(ac.takeoff_mass_g, 1e-9), "parasite_share": parasite_share,
         "avionics_power_share": ac.continuous_w / max(hs.pack_w, 1e-9), "hover_duty": hs.duty or 0.0,
         "cruise_authority": cruise_auth, "cruise_drag_share": drag_n / max(t_cruise_req, 1e-9),
     }
     if sel.motor_spec.max_current_a:  # without a rating no thermal check is sampled (ENG-146)
         nominal["hover_current_fraction"] = hs.pack_current_a / sel.rotors / sel.motor_spec.max_current_a
+    if spool is not None:  # every sample flies no farther than the spool (ENG-149)
+        nominal["range_cap_km"] = spool.length_m / 1000.0
     unc = dict(asm.uncertainties)
     unc["power"] = mission.uncertainty
     reqs = {"min_twr": mt, "endurance_min": req.endurance_min or 0.0, "range_km": req.range_km or 0.0,
@@ -408,6 +423,7 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
                      twr_d, twr_p, climb, ceiling, maxpay, 0.0, warnings, dm.as_dict(), cruise_auth, dm.mission_minutes,
                      v_cruise, v_origin, speed_notes, tip[0], tip[1], full_throttle=ft)
     cand.cost_workshop = cost_workshop  # WSH-014: the shop priced for this candidate when the budget scope asks for it
+    cand.range_notes = range_notes
     cand.cost_items = {"aircraft": len(items_air), "ground_kit": len(sel.ground_kit), "fleet": len(sel.fleet)}
     cand.unpriced = {"aircraft": unk_air, "ground_kit": list(unk_g), "fleet": list(unk_f)}
     return cand

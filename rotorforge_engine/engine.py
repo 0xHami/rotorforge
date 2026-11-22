@@ -35,8 +35,10 @@ from .roles import role_words
 from .schema import (
     Build,
     BuildSummary,
+    Category,
     ControlSystem,
     Feasibility,
+    FibreKit,
     Layout,
     MarginsUsed,
     Objective,
@@ -213,6 +215,48 @@ def _tie_words(a: Candidate, b: Candidate, checks: list[str], mine: str = "the b
     return "the order found: the capability margins, the mass and the cost are equal"
 
 
+# The order a refusal names a candidate's failures in. Thrust comes first: when the aircraft cannot lift the mass, every other failure
+# is a consequence. A fibre spool shorter than the farthest point comes before the range, which it bounds (ENG-149).
+_FAILURE_ORDER: dict[str, float] = {"thrust_to_weight": 0, "pack_power": 1, "motor_out": 2, "cruise_authority": 3, "range": 4, "link_range": 4.5,
+                                    "endurance": 5, "budget": 6, "sub_250g": 7, "max_dimension": 8, "pack_fraction": 9, "motor_thermal": 10,
+                                    "throttle_headroom": 11, "climb": 12}
+
+
+def _failures(c: Candidate, req: RequirementSet, pol: Policy) -> list[tuple[float, float, str]]:
+    """A candidate's failing checks, proofs, short radio links and refused confidence as (order, ratio, name), sorted (`_FAILURE_ORDER`)."""
+    bad: list[tuple[float, float, str]] = [(_FAILURE_ORDER.get(k.name, 20), k.ratio, k.name) for k in c.checks if not k.ok]
+    bad += [(3.9 if p.interface == "Fibre length to mission" else 15, 0.5, f"compatibility: {p.interface}") for p in c.proofs
+            if p.state == ProofState.FAIL and not is_link_proof(p)]
+    if any(p.state == ProofState.FAIL and is_link_proof(p) for p in c.proofs):  # PHY-014: a radio link short of the farthest point, by its reach
+        bad += [(_FAILURE_ORDER["link_range"], lc.ratio, "link_range") for lc in failing_links(c.sel.avionics_in_use(), c.sel.ground_kit, req, pol)]
+    if c.confidence.refused:
+        bad.append((16, c.confidence.score / max(pol.confidence_refuse_below, 1e-9), "confidence"))
+    return sorted(bad)
+
+
+def _checked(c: Candidate, req: RequirementSet, pol: Policy) -> list[tuple[float, float, str]]:
+    """The candidate's failing checks and proofs, without the sampled confidence (ENG-145: no choice rests on the Monte Carlo sample)."""
+    return [x for x in _failures(c, req, pol) if x[2] != "confidence"]
+
+
+def _nearest(cands: list[Candidate], req: RequirementSet, pol: Policy) -> Candidate:
+    """The candidate a refusal names as its nearest build: one whose only failure is the sampled confidence before all, the nearest of
+    those by the capability margins, then mass, then cost (search.tie_key), never by the sample; otherwise the one with the fewest
+    failing checks and proofs, then the least bad of them. A refusal's constraint, its summary and its derived margins are this
+    candidate's (ENG-147). Assumes `cands` is not empty."""
+    def closeness(c: Candidate) -> tuple[float, float]:
+        f = _checked(c, req, pol)
+        # every candidate of a search carries the same radios, so a short link ranks none above another; the airframe's failures do
+        ratios = [r for _, r, n in f if n != "link_range"] or [r for _, r, _ in f]
+        return (-len(f), min(ratios, default=1.0))
+
+    sampled_only = [c for c in cands if not _checked(c, req, pol)]  # every check and proof passes; only the sampled confidence falls short
+    if sampled_only:
+        checks = tie_checks(sampled_only)
+        return min(sampled_only, key=lambda c: tie_key(c, checks))
+    return max(cands, key=closeness)
+
+
 def _budget_note(c: Candidate) -> list[str]:
     """The build's notes on the checks it could not prove: a budget (ENG-159), the priced subtotal within the budget and how many
     parts in the budget's scope have no price; the motor's thermal check (ENG-146), when the motor states no current rating; none
@@ -327,8 +371,8 @@ class Engine:
         ranked = rank(cands, pol, req.objective, req.mission_class.value, req.endurance_min, req.range_km)
         if not ranked:
             r = self._refuse(req, cands, skipped, pol)
-            if cands:
-                margins.derived = cands[0].derived
+            if cands:  # the margins of the build the refusal names, at its own cruise speed (ENG-147)
+                margins.derived = _nearest(cands, req, pol).derived
             r.margins = margins
             r.run = meta
             r.passes_under_profile = self._passes_under(req, r, pol)
@@ -536,7 +580,7 @@ class Engine:
             folded = [s.frame.folded_dims.l_mm, s.frame.folded_dims.w_mm, s.frame.folded_dims.h_mm]
         life_packs = packs_over_life(req.design_life_flights, s.battery.cycle_life)
         notes = [f"propulsion figures from: {c.asm.rotor_source}",
-                 f"thrust derate {pol.thrust_derate:g}; thrust-to-weight floor {pol.min_twr(req.wind.value):g} in {req.wind.value} wind"] + hs.notes + list(c.speed_notes)
+                 f"thrust derate {pol.thrust_derate:g}; thrust-to-weight floor {pol.min_twr(req.wind.value):g} in {req.wind.value} wind"] + hs.notes + list(c.speed_notes) + list(c.range_notes)
         origin = {"table": "the matched thrust table", "published": "the published maximum", "model": "the coefficient model"}.get(ft.source, ft.source)
         notes += [f"full-throttle thrust {ft.thrust_per_rotor_n / 9.80665 * 1000.0:.0f} g per rotor from {origin}, {ft.rpm or 0.0:.0f} rpm ({ft.rpm_source.replace('_', ' ')})"] + ft.notes
         if ac.rotor.esc_note:  # where the ESC resistance came from (the record or eCalc's class), PHY-012
@@ -624,40 +668,9 @@ class Engine:
             return Refusal(constraint="catalogue", asked=f"{_article(CONTROL_LABELS.get(cs, cs))} build",
                            possible="Nothing: the catalogue holds no complete combination for this request",
                            reason="; ".join(said[:6]) or "No candidate combination", what_to_relax=relax)
-        # nearest: the candidate with the fewest failing checks and proofs, then the least bad of them; one whose only failure is the
-        # sampled confidence before all. The constraint is its first failure in this order. Thrust comes first: when the aircraft cannot
-        # lift the mass, every other failure is a consequence.
-        order: dict[str, float] = {"thrust_to_weight": 0, "pack_power": 1, "motor_out": 2, "cruise_authority": 3, "range": 4, "link_range": 4.5, "endurance": 5, "budget": 6,
-                                   "sub_250g": 7, "max_dimension": 8, "pack_fraction": 9, "motor_thermal": 10, "throttle_headroom": 11, "climb": 12}
-
-        def failures(c: Candidate) -> list[tuple[float, float, str]]:
-            bad: list[tuple[float, float, str]] = [(order.get(k.name, 20), k.ratio, k.name) for k in c.checks if not k.ok]
-            bad += [(15, 0.5, f"compatibility: {p.interface}") for p in c.proofs if p.state == ProofState.FAIL and not is_link_proof(p)]
-            if any(p.state == ProofState.FAIL and is_link_proof(p) for p in c.proofs):  # PHY-014: a radio link short of the farthest point, by its reach
-                bad += [(order["link_range"], lc.ratio, "link_range") for lc in failing_links(c.sel.avionics_in_use(), c.sel.ground_kit, req, pol)]
-            if c.confidence.refused:
-                bad.append((16, c.confidence.score / max(pol.confidence_refuse_below, 1e-9), "confidence"))
-            return sorted(bad)
-
-        def checked(c: Candidate) -> list[tuple[float, float, str]]:
-            """The candidate's failing checks and proofs, without the sampled confidence (ENG-145: no choice rests on the Monte Carlo
-            sample)."""
-            return [x for x in failures(c) if x[2] != "confidence"]
-
-        def closeness(c: Candidate) -> tuple[float, float]:
-            f = checked(c)
-            # every candidate of a search carries the same radios, so a short link ranks none above another; the airframe's failures do
-            ratios = [r for _, r, n in f if n != "link_range"] or [r for _, r, _ in f]
-            return (-len(f), min(ratios, default=1.0))
-
-        sampled_only = [c for c in cands if not checked(c)]  # every check and proof passes; only the sampled confidence falls short
-        if sampled_only:  # the nearest of all, ordered by the capability margins, then mass, then cost (search.tie_key), never by the sample
-            checks = tie_checks(sampled_only)
-            nearest = min(sampled_only, key=lambda c: tie_key(c, checks))
-        else:
-            nearest = max(cands, key=closeness)
+        nearest = _nearest(cands, req, pol)
         # the constraint and what to relax are the nearest's failing checks and proofs; the confidence only where nothing else fails
-        near_fails = checked(nearest) or failures(nearest)
+        near_fails = _checked(nearest, req, pol) or _failures(nearest, req, pol)
         name = near_fails[0][2] if near_fails else "unknown"
         failed_names = [n for _, _, n in near_fails]
         mt = pol.min_twr(req.wind.value)
@@ -729,6 +742,7 @@ class Engine:
                            reason=f"every combination that meets the mission costs more than the budget with {scope_text} in scope", nearest_feasible=_summary(nearest),
                            what_to_relax=["budget", "objective: cheap", "quantity"] + (["budget_scope.workshop"] if scope.workshop else []))
         if name == "confidence":  # the nearest passes every check and proof: the sampled confidence alone falls under the floor
+            sampled_only = [c for c in cands if not _checked(c, req, pol)]  # every check and proof passes; only the sample falls short
             top = max((c.confidence.score for c in sampled_only), default=nearest.confidence.score)
             return Refusal(constraint="confidence", asked=f"confidence of at least {pol.confidence_refuse_below * 100:.0f} %",
                            possible=f"{top * 100:.1f} % is the highest confidence of any combination that passes every requirement check and compatibility proof",
@@ -753,8 +767,10 @@ class Engine:
             env.notes.append("choose a control system first; it decides what the aircraft must carry")
             return env
         probe = req.model_copy(update={"range_km": None, "endurance_min": None, "budget_usd": None})
-        if probe.is_fibre() and probe.fibre_length_km is None:
-            probe = probe.model_copy(update={"fibre_length_km": 1.0})
+        if probe.is_fibre() and probe.fibre_length_km is None:  # bounded by the catalogue's longest spool, never an assumed one (ENG-149)
+            spools = [k.length_m for k in self.cat.of(Category.FIBRE_KIT) if isinstance(k, FibreKit)]
+            if spools:
+                probe = probe.model_copy(update={"fibre_length_km": max(spools) / 1000.0})
         try:
             pol = self.effective_policy(req)
         except ValueError as e:
@@ -766,7 +782,9 @@ class Engine:
         if not cands:
             env.notes += sorted(set(skipped))[:5]
             return env
-        env.margins.derived = cands[0].derived  # the lifetime-derived floors for these inputs (same for every candidate)
+        # the lifetime-derived margins of the first candidate the search evaluated, at its own cruise speed: the floors that do not
+        # depend on the cruise speed are every candidate's, the mission minutes and what rests on them that candidate's alone
+        env.margins.derived = cands[0].derived
         lifters = [c for c in cands if all(k.ok for k in c.checks if k.name == "thrust_to_weight") and not any(p.state == ProofState.FAIL for p in c.proofs)]
         env.max_payload_g = max((c.max_payload_g for c in cands), default=None)
         if lifters:

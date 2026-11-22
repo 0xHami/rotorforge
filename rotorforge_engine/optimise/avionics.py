@@ -385,10 +385,14 @@ def plan_avionics(cat: Catalogue, req: RequirementSet, policy: Policy, rotors: i
         explain_unpaired()
 
     elif cs in (ControlSystem.FIBRE_HUMAN, ControlSystem.FIBRE_AI_GROUND):
-        need_m = (req.fibre_length_km or 0.0) * 1000.0
-        kits = [k for k in cat.of(Category.FIBRE_KIT) if isinstance(k, FibreKit) and k.length_m >= need_m]
-        kits.sort(key=lambda k: k.length_m)  # shortest sufficient spool is lightest
-        kit = want("fibre_kit", kits[:3] if kits else [])
+        # the spool covers the farther of the fibre length asked and the farthest point (ENG-149, DECISIONS.md section 2); with no spool
+        # that long the longest is planned, so its proof fails naming both distances
+        need_m = max(req.fibre_length_km or 0.0, req.range_km or 0.0) * 1000.0
+        spools = [k for k in cat.of(Category.FIBRE_KIT) if isinstance(k, FibreKit)]
+        kits = sorted((k for k in spools if k.length_m >= need_m), key=lambda k: k.length_m)  # shortest sufficient spool is lightest
+        if not kits and spools:
+            kits = [max(spools, key=lambda k: k.length_m)]
+        kit = want("fibre_kit", kits[:3])
         if isinstance(kit, FibreKit):
             accepts = {x.upper() for x in kit.video_in}
             if "CVBS" in accepts or not accepts:

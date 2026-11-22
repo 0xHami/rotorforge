@@ -16,6 +16,8 @@ def test_outputs_for_a_cargo_build(engine, cat, policy, tmp_path):
     assert not props or props[0].spares_per_aircraft > 0
     params = ardupilot_params(b, req)
     assert params["FRAME_CLASS"] == 2 and params["BATT_LOW_VOLT"] == round(b.performance.cells * 3.5, 1)
+    pack = next(p for p in b.parts if p.role == "battery")
+    assert b.selection["packs_parallel"] == pack.quantity == 2 and params["BATT_CAPACITY"] == 2 * 10000  # the parallel bank, never one pack
     assert params["FS_THR_ENABLE"] == 3  # land, never RTL without GPS
     w = wiring(b, req, policy)
     assert any("fibre" in x.to.lower() or "fibre" in x.frm.lower() for x in w)
