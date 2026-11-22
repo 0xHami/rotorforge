@@ -137,39 +137,11 @@ updated and its entry removed from docs/TODO.md.
 
 ### Engine
 
-- [ ] ENG-139 An autonomous build's cruise speed checked against the optical-flow navigation limit
-  - **Goal:** An `autonomous_onboard` build cruising above EKF3's optical-flow limit carries a WARN proof naming the rangefinder range or velocity source that would allow its speed.
-  - **Code:** `rotorforge_engine/outputs/guide.py:94` `EK3_FLOW_MAX_DEFAULT_RAD_S`; `rotorforge_engine/outputs/guide.py:97` `flow_navigation_limits()`; `rotorforge_engine/compat/rules.py:111` `proofs()`; `rotorforge_engine/optimise/search.py:209` `evaluate()`; `rotorforge_engine/outputs/evidence.py:425` `PROOF_FIELDS`
-  - **Do:** Move `flow_navigation_limits()` and its constant into `compat/rules.py` first (the guide imports them), pass `v_cruise` to `proofs()` as `cruise_speed_ms`, then approve the two autonomous goldens with `pytest tests/test_golden.py --update-golden`.
-  - **Test:** New test in `tests/test_proofs_explicit.py`: `AUTO` at `cruise_speed_kmh=60` gives "Optical-flow navigation speed" WARN naming 11.1 m/s and a 17.3 m rangefinder, GPS or visual odometry; at 35 km/h OK; without `range_m` UNVERIFIED.
-  - **Doc:** docs/ENGINE.md "Assembly, proofs, avionics, reliability", the proofs bullet
+- [x] ENG-139 An autonomous build's cruise speed checked against the optical-flow navigation limit
+  - **Result:** `flow_navigation_limits` and its constant moved into `compat/rules.py` (the guide imports them); `flow_speed_proof` adds 'Optical-flow navigation speed' at the search's cruise speed: OK inside the limit, WARN above it naming the limit and the rangefinder range or velocity source that would allow the speed, UNVERIFIED without a range. Both autonomous goldens now carry the WARN (they cruise above the 12 m rangefinder's 11.1 m/s). Test: `tests/test_proofs_explicit.py`.
 
-- [ ] ENG-144 A rangefinder or optical-flow sensor proved against the flight controller's printed interface list
-  - **Goal:** A rangefinder or optical-flow sensor is counted and proved by its printed interfaces: a TTL UART takes a UART, CAN without UART a CAN port, I2C alone an I2C bus, else UNVERIFIED.
-  - **Code:** `rotorforge_engine/electrical/sizing.py:176` `port_kinds()`; `rotorforge_engine/electrical/sizing.py:240` `gps_port()`; `rotorforge_engine/compat/rules.py:111` `proofs()`; `rotorforge_engine/outputs/evidence.py:425` `PROOF_FIELDS`; `rotorforge_engine/schema/components.py:284` `FlightController`
-  - **Test:** `tests/test_avionics_links.py`: every saved Benewake row naming UART gives UART, CAN for 'CAN, RS-485' (FAIL at 0 ports), UNVERIFIED for 'RS-232'; profile 06 with RF-SEN-SRF at 'UART, I/O, I²C' carries an OK rangefinder proof.
-  - **Doc:** docs/ENGINE.md "Assembly, proofs, avionics, reliability", the proofs bullet
-
-- [x] ENG-146 A missing mass, power or motor current never counts as zero
-  - **Result:** the gate asks an ESC for `mass_g` and a propeller for `mass_g_each` or `mass_g` (`REQUIRED_ANY_FIELDS`); `assemble` raises `MissingFigure` for a part mass past the gate and the search skips the option, naming it; the hardware mass uses the lead current (else the ESC rating); a load without a draw and a fibre kit without an airborne unit get UNVERIFIED proofs; a motor without a rating has an unverified thermal check the Monte Carlo does not sample. 78 propellers and 3 ESCs left the served builds; the fibre reference builds moved from KDE blades at 0 g (10,559 g) to APC 22x13 (8,345 g). Tests: `tests/test_evidence.py` (four rewritten), `tests/test_normalise.py`, `tests/test_uiuc_sweep.py`, `tests_scrape/test_prop_counts.py`, `test_required_fields.py`, `test_uiuc_sizes.py`.
-
-- [x] ENG-147 A refusal stores its nearest build's derived margins
-  - **Result:** `Engine._nearest` (with `_failures`, `_checked`) picks the refusal's nearest build, and `build` stores its `derived` margins at its own cruise speed (37.5 mission minutes, not the first candidate's 11.8); `feasibility`'s comment says whose margins it shows. Tests: `tests/test_lifetime.py::test_a_refusal_stores_its_nearest_builds_derived_margins`, the refusal bundle test in `tests/test_evidence.py`.
-
-- [x] ENG-148 Two engine comments say what the code does
-  - **Result:** `Check.ratio` and `Check.margin` state value / limit, limit / value and the pack-power form; docs/ENGINE.md's `evaluate` bullet gives both formulas.
-
-- [x] ENG-149 A fibre spool covers the mission
-  - **Result:** the plan sizes the spool by the farther of `fibre_length_km` and `range_km` (else the longest, whose proof fails naming both, and the refusal leads with it); the range is the lower of energy and spool, the performance notes naming which governs, the Monte Carlo bounded too; the envelope probes the longest spool. The fibre goldens now read 10.0 km on their 10 km spool and take the 10,000 mAh pack. Test: `tests/test_proofs_explicit.py::test_a_fibre_spool_covers_the_mission_and_bounds_the_range`.
-
-- [x] ENG-150 A PDB is proved against the pack
-  - **Result:** `avionics.pick_pdb` picks per candidate a PDB rated for the pack's cells; 'PDB to battery' and 'Current to PDB' (new policy `pdb_cont_margin`, 1.5 / 1.3 / 1.1, version 14; full throttle within `connector_peak_factor`) prove it, and its BECs count only when both pass; a swap refusal leads with the failing proof's figures. Both fibre goldens now carry the 14S 200 A PDB, proofs OK. Test: `tests/test_electrical_round.py::test_a_pdb_is_proved_against_the_pack`.
-
-- [x] ENG-151 Every load's supply voltage proved across the pack's charge window
-  - **Result:** `electrical.pack_window` (the record's empty and full cell, else the chemistry's OCV curve), `range_holds` (exact; a missing bound decides nothing on its side) and `rail_assignment` (pack, output, unmet or unproved) drive the regulator planner, the regulator proof and a new 'Supply for the ...' proof per load; the 0.3 V tolerances, the 4.2 V a cell and the nominal-voltage judgments are gone (firmware and guide read the same window). The goldens gain the supply proofs: VTXs OK, receivers, cameras and sensors that state no input range UNVERIFIED. Tests: three in `tests/test_electrical_round.py`.
-
-- [x] ENG-152 Every load's power on a rail's budget
-  - **Result:** `electrical.assign_outputs` puts each load on one named output with its own budget (no pooling); `loads_of` counts the computer at its maximum plus the cameras it feeds, the fibre kit's airborne unit, and the release servo at its voltage with its stall current; a load without a draw leaves its output's budget UNVERIFIED; regulators are sized on those currents. The fibre builds run the kit on the PDB's 12 V output (OK) and show a WARN for the 6 V servo no fixture output feeds; the autonomous builds and a fibre quad now carry the 12 V regulator their computer or kit needs. Tests: three in `tests/test_electrical_round.py`; the acceptance strong-wind case accepts the range refusal the heavier quads now give.
+- [x] ENG-144 A rangefinder or optical-flow sensor proved against the flight controller's printed interface list
+  - **Result:** `electrical.sensor_port` reads the printed interfaces ('I²C' read as I2C): a UART when printed (counted in the serial ports proof), CAN when printed without a UART (judged as a GPS's), I2C alone or RS-232 or RS-485 alone UNVERIFIED; each sensor gets a 'Rangefinder to flight controller' or 'Optical-flow sensor to flight controller' proof. The autonomous goldens carry both, OK. Tests: two in `tests/test_avionics_links.py` on the served Benewake interfaces.
 
 - [ ] ENG-153 Every interface proof compares field with field
   - **Goal:** Each compatibility proof compares every field on both parts (a refuted one FAILs, an absent one is UNVERIFIED), with connector families and RF bands from sourced policy tables.

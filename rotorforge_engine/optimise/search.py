@@ -386,7 +386,7 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
 
     # ---- proofs (tip Mach computed once here from the full-throttle point's rpm and shared with the result, ENG-034, PHY-012)
     tip = ac.rotor.tip_mach(rho, v_pol, speed_of_sound_ms(req.temperature_c), (ft.rpm or 0.0, ft.rpm_source))
-    prf = compat_proofs(asm, req, policy, rho, tip_mach=tip, ft=ft)
+    prf = compat_proofs(asm, req, policy, rho, tip_mach=tip, ft=ft, cruise_speed_ms=v_cruise)
 
     # ---- confidence
     policy_mass = sum(m.mass_g for m in asm.mass_table if m.provenance == "policy")

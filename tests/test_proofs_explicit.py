@@ -128,3 +128,23 @@ def test_a_fibre_spool_covers_the_mission_and_bounds_the_range():
     env = Engine(five, Policy()).feasibility(RequirementSet(control_system="fibre_human", payload_kg=1, wind="calm"))
     assert env.max_range_km is not None and env.max_range_km <= 5.0
 
+
+
+def test_an_autonomous_cruise_above_the_optical_flow_limit_warns_with_what_would_allow_it():
+    """ENG-139: under flow-only navigation ArduPilot's EKF3 holds the height to 0.7 x the rangefinder's range - 1 m and the ground
+    speed to (EK3_FLOW_MAX - 1) x that height. With the 12 m rangefinder that is 7.4 m and 11.1 m/s: at 60 km/h the build carries a
+    WARN naming the 11.1 m/s and what would allow its speed (a 17.3 m rangefinder, or a GPS or visual-odometry velocity source); at
+    35 km/h the proof is OK; a rangefinder stating no range leaves it UNVERIFIED."""
+    fast = Engine(synthetic_catalogue(), Policy()).build(RequirementSet(**AUTO, cruise_speed_kmh=60))
+    assert isinstance(fast, Build)
+    proof = next(p for p in fast.proofs if p.interface == "Optical-flow navigation speed")
+    assert proof.state is ProofState.WARN and "11.1 m/s" in proof.chosen
+    assert "17.3 m" in proof.margin and "GPS or visual-odometry" in proof.margin
+    slow = Engine(synthetic_catalogue(), Policy()).build(RequirementSet(**AUTO, cruise_speed_kmh=35))
+    assert isinstance(slow, Build) and next(p for p in slow.proofs if p.interface == "Optical-flow navigation speed").state is ProofState.OK
+    blind = synthetic_catalogue()
+    rf = blind.get(slow.selection["avionics"]["rangefinder"])
+    rf.range_m = None
+    rf.provenance.pop("range_m", None)
+    b = Engine(blind, Policy()).build(RequirementSet(**AUTO, cruise_speed_kmh=35))
+    assert isinstance(b, Build) and next(p for p in b.proofs if p.interface == "Optical-flow navigation speed").state is ProofState.UNVERIFIED

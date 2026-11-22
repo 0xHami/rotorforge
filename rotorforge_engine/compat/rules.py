@@ -23,6 +23,7 @@ from ..electrical import (
     pack_window,
     range_holds,
     range_words,
+    sensor_port,
     uart_check,
 )
 from ..physics import FullThrottle, full_throttle, hover_state, speed_of_sound_ms, twr_voltage
@@ -113,8 +114,42 @@ def _closed_link_proof(rx: ComponentBase, radio: ComponentBase) -> Proof:
               "Same closed link" if same else "Different links", why)
 
 
+EK3_FLOW_MAX_DEFAULT_RAD_S = 2.5  # ArduPilot EKF3 default; ground speed under optical-flow navigation is limited to (EK3_FLOW_MAX - 1) x height
+
+
+def flow_navigation_limits(rangefinder_range_m: float, ek3_flow_max: float = EK3_FLOW_MAX_DEFAULT_RAD_S) -> tuple[float, float]:
+    """(height ceiling m, ground-speed ceiling m/s) ArduPilot's EKF3 imposes under optical-flow navigation: 0.7 x rangefinder range - 1 m,
+    and (EK3_FLOW_MAX - 1) x that height (observed in the SITL harness, docs/SERVICE.md). Firmware behaviour, not a margin."""
+    ceiling = max(0.0, 0.7 * rangefinder_range_m - 1.0)
+    return ceiling, max(0.0, (ek3_flow_max - 1.0) * ceiling)
+
+
+def flow_speed_proof(asm: Assembled, cruise_speed_ms: float) -> Proof | None:
+    """ENG-139: an onboard-autonomy build that navigates on optical flow (an optical-flow sensor and no GPS) against EKF3's limit at
+    its rangefinder's range: OK inside it, WARN above it naming the limit and what would allow the speed (the rangefinder range that
+    raises the limit, or a GPS or visual-odometry velocity source), UNVERIFIED when no rangefinder range is in the catalogue. None
+    for a build that does not navigate on flow."""
+    av = asm.sel.avionics
+    if "optical_flow" not in av or "gps" in av:
+        return None
+    rf = av.get("rangefinder")
+    range_m = getattr(rf, "range_m", None) if rf is not None else None
+    asked = f"cruise {cruise_speed_ms:.1f} m/s ({cruise_speed_ms * 3.6:.0f} km/h) under optical-flow navigation"
+    if rf is None or not range_m:
+        return _p("Optical-flow navigation speed", asked, f"{rf.name}: range not in the catalogue" if rf is not None else "no rangefinder in the build",
+                  ProofState.UNVERIFIED, "Cannot verify", "the flow limit rests on the rangefinder's range, which the catalogue does not hold")
+    ceiling, v_max = flow_navigation_limits(range_m)
+    chosen = f"{rf.name}: {range_m:g} m range, so height up to {ceiling:.1f} m and ground speed up to {v_max:.1f} m/s"
+    if cruise_speed_ms <= v_max + 1e-9:
+        return _p("Optical-flow navigation speed", asked, chosen, ProofState.OK, "Inside the flow limit")
+    need_m = (cruise_speed_ms / (EK3_FLOW_MAX_DEFAULT_RAD_S - 1.0) + 1.0) / 0.7
+    return _p("Optical-flow navigation speed", asked, chosen, ProofState.WARN, "Cruise speed above the flow limit",
+              f"flow-only navigation holds it to {v_max:.1f} m/s; reaching the cruise speed needs a rangefinder of at least {need_m:.1f} m range, "
+              "or a GPS or visual-odometry velocity source")
+
+
 def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_mach: tuple[float, str] | None = None,
-           ft: FullThrottle | None = None) -> list[Proof]:
+           ft: FullThrottle | None = None, cruise_speed_ms: float | None = None) -> list[Proof]:
     """All interface proofs for an assembled candidate. `tip_mach` (mach, source) and `ft`, the candidate's full-throttle point
     (`physics.full_throttle` at the policy voltage, PHY-012), are passed in when the caller already computed them (ENG-034);
     otherwise they are computed here from the rotor unit at the request's temperature."""
@@ -569,9 +604,18 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
                 maybe["GPS"] = gps_why
         if comp is not None:
             needs.append("MAVLink to computer")
-        for r in ("rangefinder", "optical_flow"):
-            if r in av and (getattr(av[r], "interface", "") or "").upper() == "UART":
-                needs.append(r)
+        for sensor_role in ("rangefinder", "optical_flow"):  # each by the port its printed interfaces name (ENG-144)
+            if sensor_role not in av:
+                continue
+            iface = getattr(av[sensor_role], "interface", None)
+            port, pstate, why = sensor_port(iface, fc.uarts, fc.can_ports, firmware, listed)
+            if port == "UART":
+                needs.append(sensor_role)
+            words = "Rangefinder" if sensor_role == "rangefinder" else "Optical-flow sensor"
+            out.append(_p(f"{words} to flight controller", f"{av[sensor_role].name}: {iface or 'interface not in the catalogue'}",
+                          f"{fc.name}: {port or 'no port'} ({fc.uarts if fc.uarts is not None else 'n/a'} UARTs, {fc.can_ports if fc.can_ports is not None else 'n/a'} CAN)",
+                          {"ok": ProofState.OK, "fail": ProofState.FAIL}.get(pstate, ProofState.UNVERIFIED),
+                          {"ok": "Takes a port", "fail": "No port for it"}.get(pstate, "Cannot verify"), why))
         if isinstance(kit, FibreKit):
             needs.append("fibre kit control")
         c = uart_check(fc.uarts, len(needs), needs)
@@ -681,4 +725,9 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
     if gps is not None:
         out.append(_p("GPS / compass placement", f"compass at least {policy.compass_standoff_mm:g} mm from pack leads and ESCs", gps.name,
                       ProofState.WARN, "Mount on a mast", f"keep {policy.compass_standoff_mm:g} mm from the pack leads and ESCs; run the compass calibration after mounting"))
+    # 32 the cruise speed under optical-flow navigation (ENG-139), at the speed the search chose
+    if cruise_speed_ms is not None:
+        flow = flow_speed_proof(asm, cruise_speed_ms)
+        if flow is not None:
+            out.append(flow)
     return out

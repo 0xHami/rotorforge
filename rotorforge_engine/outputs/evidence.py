@@ -439,6 +439,9 @@ PROOF_FIELDS: dict[str, tuple[tuple[str, str], ...]] = {
                               ("motor", "max_current_a")),
     "Battery connector": (("battery", "connector"),),
     "PDB to battery": (("battery", "cells"), ("pdb", "cells_max")),  # ENG-150
+    "Optical-flow navigation speed": (("rangefinder", "range_m"),),  # ENG-139
+    "Rangefinder to flight controller": (("rangefinder", "interface"), ("flight_controller", "uarts"), ("flight_controller", "can_ports")),  # ENG-144
+    "Optical-flow sensor to flight controller": (("optical_flow", "interface"), ("flight_controller", "uarts"), ("flight_controller", "can_ports")),
     "Current to PDB": (("pdb", "cont_current_a"),),
     "Hover current to motor rating": (("motor", "max_current_a"),),
     "Onboard computer to flight controller": (("flight_controller", "offboard_capable"), ("flight_controller", "firmware_support")),

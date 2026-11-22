@@ -352,8 +352,8 @@ def port_kinds(interface: str | None) -> list[str]:
         word = token.strip()
         if not word:
             continue
-        key = re.sub(r"[\s_-]", "", word.lower())
-        kind = "UART" if key in _UART_NAMES else ("CAN" if key in _CAN_NAMES else word.upper())
+        key = re.sub(r"[\s_-]", "", word.lower()).replace("²", "2")
+        kind = "UART" if key in _UART_NAMES else ("CAN" if key in _CAN_NAMES else ("I2C" if key == "i2c" else word.upper()))
         if kind not in out:
             out.append(kind)
     return out
@@ -382,6 +382,28 @@ def _uart_port(uarts: int | None) -> tuple[str, str]:
     if uarts < 1:
         return "fail", "the controller states no UART"
     return "ok", "a UART, counted in the serial ports proof"
+
+
+def sensor_port(interface: str | None, uarts: int | None, can_ports: int | None, firmware: str | None,
+                listed: bool = True) -> tuple[str | None, str, str]:
+    """The flight-controller port a rangefinder or optical-flow sensor takes by the interfaces it prints (ENG-144), as (port, state,
+    why), state 'ok', 'fail' or 'unverified': a UART when it prints one (TTL serial; the controller's UART count, the budget the
+    serial ports proof's); a CAN port when it prints CAN and no UART (the controller's CAN count and a firmware that drives a CAN
+    device, as a GPS's is judged); an I2C bus when it prints I2C alone, which stays unverified since the controller schema counts
+    no I2C buses; anything else (RS-232 or RS-485 alone, which a controller's TTL UART does not take) unverified, naming what it
+    prints. An absent interface is unverified."""
+    kinds = port_kinds(interface)
+    if not kinds:
+        return None, "unverified", "the sensor's interface is not in the catalogue"
+    if "UART" in kinds:
+        state, why = _uart_port(uarts)
+        return "UART", state, why
+    if "CAN" in kinds:
+        state, why = _can_port(can_ports, firmware, listed)
+        return "CAN", state, why
+    if "I2C" in kinds:
+        return "I2C", "unverified", "an I2C bus: the controller schema counts no I2C buses"
+    return kinds[0], "unverified", f"it prints {interface}, which a flight controller's TTL UART does not take without a converter"
 
 
 def _can_port(can_ports: int | None, firmware: str | None, listed: bool = True) -> tuple[str, str]:

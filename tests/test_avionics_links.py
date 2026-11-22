@@ -1031,3 +1031,40 @@ def test_a_stack_whose_controller_states_no_source_is_not_sourced():
     cat._of_cache.clear()
     assert not cat.is_sourced(stack) and "fc.uarts" in stack.unsourced_fields(cat.publisher_of)
     assert stack.id not in {c.id for c in cat.of(Category.STACK)}
+
+
+def test_a_rangefinder_or_flow_sensor_takes_the_port_its_printed_interfaces_name():
+    """ENG-144: a rangefinder or optical-flow sensor takes a UART when it prints one (TTL serial), a CAN port when it prints CAN and no
+    UART (judged on the controller's CAN count and firmware, as a GPS is), and nothing provable otherwise: an I2C bus the controller
+    schema counts no ports of, or RS-232 or RS-485 alone, which a flight controller's TTL UART does not take, are UNVERIFIED. The
+    interfaces are those the served Benewake records print."""
+    from rotorforge_engine.electrical import sensor_port
+
+    for printed in ("UART", "UART, CAN", "UART, CAN, RS-232, RS-485", "UART, I/O, I²C", "UART, I²C", "UART, RS-485, I/O, I²C"):
+        assert sensor_port(printed, 6, 2, "ardupilot")[:2] == ("UART", "ok"), printed
+    assert sensor_port("UART", 0, 2, "ardupilot")[:2] == ("UART", "fail")
+    assert sensor_port("CAN, RS-485", 6, 1, "ardupilot")[:2] == ("CAN", "ok")
+    assert sensor_port("CAN, RS-485", 6, 0, "ardupilot")[:2] == ("CAN", "fail")
+    assert sensor_port("RS-232", 6, 2, "ardupilot")[1] == "unverified" and "RS-232" in sensor_port("RS-232", 6, 2, "ardupilot")[2]
+    assert sensor_port("I²C", 6, 2, "ardupilot")[:2] == ("I2C", "unverified")
+    assert sensor_port(None, 6, 2, "ardupilot")[1] == "unverified"
+
+
+def test_the_autonomous_build_proves_its_rangefinder_port():
+    """Profile 06's synthetic rangefinder printed as 'UART, I/O, I²C' takes a UART: its port proof is OK and the serial ports proof counts
+    it; printed as RS-232 alone, the port proof is UNVERIFIED and no UART is counted for it."""
+    cat = synthetic_catalogue()
+    req = RequirementSet(control_system="autonomous_onboard", range_km=1, endurance_min=15, wind="moderate")
+    first = Engine(cat, Policy()).build(req)
+    assert isinstance(first, Build)
+    rf = cat.get(first.selection["avionics"]["rangefinder"])
+    rf.interface = "UART, I/O, I²C"
+    b = Engine(cat, Policy()).build(req)
+    assert isinstance(b, Build)
+    proof = next(p for p in b.proofs if p.interface == "Rangefinder to flight controller")
+    assert proof.state is ProofState.OK and "UART" in proof.chosen
+    assert "rangefinder" in next(p for p in b.proofs if p.interface == "Serial ports").requirement
+    rf.interface = "RS-232"
+    c = Engine(cat, Policy()).build(req)
+    assert isinstance(c, Build) and next(p for p in c.proofs if p.interface == "Rangefinder to flight controller").state is ProofState.UNVERIFIED
+    assert "rangefinder" not in next(p for p in c.proofs if p.interface == "Serial ports").requirement

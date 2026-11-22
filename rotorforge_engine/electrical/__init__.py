@@ -25,6 +25,7 @@ from .sizing import (  # noqa: F401
     rail_assignment,
     range_holds,
     range_words,
+    sensor_port,
     uart_check,
     wire_awg_for_current,
 )
