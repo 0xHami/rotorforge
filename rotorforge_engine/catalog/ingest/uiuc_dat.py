@@ -458,16 +458,18 @@ def static_records(root: str | Path) -> tuple[list[dict], list[dict]]:
 
 def catalogue_readiness(records: list[dict], retrieved: date) -> dict:
     """Which static records could enter the catalogue as propellers: how many state each of the propeller's required fields
-    (`REQUIRED_FIELDS`) and all of them, and what the schema says when each is filed as the adapter would file it (a candidate
+    (`REQUIRED_FIELDS`), one of each required group (its mass, `REQUIRED_ANY_FIELDS`) and all of them, and what the schema says when each is filed as the adapter would file it (a candidate
     citing the archive member, publisher class professional_database, derivation parsed_dat, with its stated size, blade count,
     ct0 and cp0 and nothing else): refused by the schema (a required field it cannot default, keyed by field), or parsed and then
     sourced or not (`is_sourced`) with the fields the gate finds without provenance."""
     from pydantic import ValidationError
 
-    from ...schema.components import REQUIRED_FIELDS, Category, parse_component
+    from ...schema.components import REQUIRED_FIELDS, Category, parse_component, required_any_for
 
     required = list(REQUIRED_FIELDS[Category.PROPELLER])
+    groups = required_any_for(Category.PROPELLER)
     stating = {k: sum(r.get(k) is not None for r in records) for k in required}
+    stating_one_of = {" or ".join(g): sum(any(r.get(k) is not None for k in g) for r in records) for g in groups}
     refuses: dict[str, int] = {}
     unsourced: dict[str, int] = {}
     parsed = sourced = 0
@@ -489,8 +491,9 @@ def catalogue_readiness(records: list[dict], retrieved: date) -> dict:
         sourced += comp.is_sourced(pub)
         for k in comp.unsourced_fields(pub):
             unsourced[k] = unsourced.get(k, 0) + 1
-    return {"required": required, "records": len(records), "stating": stating, "stating_all_required": sum(all(r.get(k) is not None for k in required) for r in records),
-            "schema_refuses": refuses, "parsed": parsed, "sourced": sourced, "unsourced_fields": unsourced}
+    states_all = sum(all(r.get(k) is not None for k in required) and all(any(r.get(k) is not None for k in g) for g in groups) for r in records)
+    return {"required": required, "required_one_of": [list(g) for g in groups], "records": len(records), "stating": stating, "stating_one_of": stating_one_of,
+            "stating_all_required": states_all, "schema_refuses": refuses, "parsed": parsed, "sourced": sourced, "unsourced_fields": unsourced}
 
 
 # --- propeller candidates sized by the volume page: one crawled file, or every static file of the saved zip (CAT-039) ---------
@@ -651,14 +654,15 @@ def archive_candidates(zip_path: str | Path, rule: AccessRule, retrieved: date, 
 
 def promotion_readiness(records: list[CandidateRecord]) -> dict:
     """What `promote` would do with these propeller candidates alone: how many records state each of the propeller's required
-    fields (`REQUIRED_FIELDS`) and all of them; then the records merged by brand and MPN as promote merges them, each checked as
+    fields (`REQUIRED_FIELDS`), one of each required group (its mass, `REQUIRED_ANY_FIELDS`) and all of them; then the records merged by brand and MPN as promote merges them, each checked as
     promote checks it (sourced against the records' own sources, no validation error): how many components, how many flagged as a
     source conflict, how many would promote, and per field and per validation check how many components fail it."""
-    from ...schema.components import REQUIRED_FIELDS, Category, parse_component
+    from ...schema.components import REQUIRED_FIELDS, Category, parse_component, required_any_for
     from ..validate import validate_all
     from .merge import merge_candidates
 
     required = list(REQUIRED_FIELDS[Category.PROPELLER])
+    groups = required_any_for(Category.PROPELLER)
     pub = {r.source.id: r.source.publisher_class for r in records if r.source is not None}
     merged, conflicts = merge_candidates([r.to_component_dict() for r in records], pub)
     promote = 0
@@ -672,6 +676,12 @@ def promotion_readiness(records: list[CandidateRecord]) -> dict:
             unsourced[k] = unsourced.get(k, 0) + 1
         for f in errs:
             errors[f.check] = errors.get(f.check, 0) + 1
-    return {"required": required, "records": len(records), "stating": {k: sum(r.fields.get(k) is not None for r in records) for k in required},
-            "stating_all_required": sum(all(r.fields.get(k) is not None for k in required) for r in records), "components": len(merged),
+    def states(r: CandidateRecord, k: str) -> bool:
+        return r.fields.get(k) is not None
+
+    return {"required": required, "required_one_of": [list(g) for g in groups], "records": len(records),
+            "stating": {k: sum(states(r, k) for r in records) for k in required},
+            "stating_one_of": {" or ".join(g): sum(any(states(r, k) for k in g) for r in records) for g in groups},
+            "stating_all_required": sum(all(states(r, k) for k in required) and all(any(states(r, k) for k in g) for g in groups) for r in records),
+            "components": len(merged),
             "source_conflicts": len({c.component_id for c in conflicts}), "promote": promote, "unsourced_fields": unsourced, "validation_errors": errors}

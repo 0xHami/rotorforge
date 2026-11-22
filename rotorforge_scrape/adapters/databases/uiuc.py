@@ -33,9 +33,9 @@ file the page links, a size line it no longer states above the link included (`j
 line its page has since dropped from above the link. A propeller has one static file and several sweeps at different RPM:
 merged, its record keeps the curves of the first sweep in candidates order, whose provenance names that file and so its RPM
 (nothing in the engine reads the curves yet). UIUC publishes no mass, mount, bore, material or pack count, and no pack count is
-assumed (DECISIONS.md section 6), so a record that states its blades (the DA4022 3b and 4b infixes, Micro Invent's '2-Blade' line)
-promotes alone and one that states none is held for them; no UIUC record joins the maker's propeller it measured yet, which needs the
-maker's part number as an alias of UIUC's key (CAT-043). Volume 1 (read 2026-11-07) lists 139 propellers in 1,114 files under nine brand headings. The
+assumed (DECISIONS.md section 6); a propeller states its mass to be sourced (ENG-146), so no UIUC record promotes alone, and one that
+states no blades (the DA4022 3b and 4b infixes and Micro Invent's '2-Blade' line state them) would be held for them too. No UIUC record
+joins the maker's propeller it measured yet, which needs the maker's part number as an alias of UIUC's key (CAT-043). Volume 1 (read 2026-11-07) lists 139 propellers in 1,114 files under nine brand headings. The
 whole database is one zip (`BULK_ZIP`); its saved capture enters the candidates without crawling a file
 (`scripts/uiuc_candidates.py`)."""
 from __future__ import annotations

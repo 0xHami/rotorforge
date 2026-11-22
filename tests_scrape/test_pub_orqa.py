@@ -440,7 +440,7 @@ def test_the_h7_wingcore_page_files_a_sourced_flight_controller():
 
 def test_required_and_filed_fields_follow_the_schema():
     assert required("goggles") == ["protocol"] and required("radio") == ["protocol"] and required("flight_controller") == ["mass_g"]
-    assert required("esc") == ["cont_current_a", "channels"] and required("stack") == ["fc", "esc", "mass_g"]
+    assert required("esc") == ["cont_current_a", "channels", "mass_g"] and required("stack") == ["fc", "esc", "mass_g"]
     # a GroundItem's cells figures are a charger's: filed on a charger, never on goggles or a handset; other models keep theirs
     assert {"cells_min", "cells_max"} & filed_fields("goggles") == set() and "cells_max" not in filed_fields("radio") and "cells_max" in filed_fields("charger")
     assert {"cells_min", "cells_max", "uarts", "mass_g"} <= filed_fields("flight_controller") and {"protocol", "video_systems"} <= filed_fields("goggles")

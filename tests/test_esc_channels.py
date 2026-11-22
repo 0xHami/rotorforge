@@ -25,13 +25,13 @@ def _prov(*fields: str) -> dict:
 
 def test_an_esc_without_a_stated_count_has_none_and_is_held_as_missing_it():
     rec = {"id": "RF-ESC-TEST0002", "category": "esc", "brand": "Synthetic", "mpn": "E40", "name": "Synthetic 40 A ESC", "cont_current_a": 40.0,
-           "provenance": _prov("cont_current_a")}
+           "mass_g": 30.0, "provenance": _prov("cont_current_a", "mass_g")}
     esc = parse_component(rec)
     assert isinstance(esc, ESC) and esc.channels is None and "channels" not in esc.spec_fields() and esc.unsourced_fields(PUB) == []
     assert gate(rec, PUB)[1] == ["missing required field 'channels'"]
-    stated = {**rec, "channels": 4, "provenance": _prov("cont_current_a", "channels")}
+    stated = {**rec, "channels": 4, "provenance": _prov("cont_current_a", "channels", "mass_g")}
     assert gate(stated, PUB)[1] == []
-    assert gate({**stated, "provenance": _prov("cont_current_a")}, PUB)[1] == ["unsourced field 'channels'"]  # a count filed without a source
+    assert gate({**stated, "provenance": _prov("cont_current_a", "mass_g")}, PUB)[1] == ["unsourced field 'channels'"]  # a count filed without a source
 
 
 def _stack_selection(cat, stack, fc=None) -> Selection:

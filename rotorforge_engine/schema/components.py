@@ -152,11 +152,14 @@ class ComponentBase(BaseModel):
         return required_for(self.category)
 
     def is_sourced(self, publisher_of: dict[str, PublisherClass]) -> bool:
-        """Sourced = the record's minimum fields are present and every present field is reliably sourced."""
+        """Sourced = the record's minimum fields are present (each of `required_fields`, one of each `required_any_for` group) and
+        every present field is reliably sourced."""
         present = self.spec_fields()
         for req in self.required_fields():
             if req not in present:
                 return False
+        if any(not any(f in present for f in group) for group in required_any_for(self.category)):
+            return False
         return not self.unsourced_fields(publisher_of)
 
 
@@ -165,7 +168,7 @@ REQUIRED_FIELDS: dict[Category, list[str]] = {
     Category.MOTOR: ["kv", "mass_g", "cells_min", "cells_max"],
     Category.PROPELLER: ["diameter_in", "pitch_in", "blades"],
     Category.POWERTRAIN: ["mass_g", "cells_min", "cells_max"],
-    Category.ESC: ["cont_current_a", "channels"],
+    Category.ESC: ["cont_current_a", "channels", "mass_g"],
     Category.FLIGHT_CONTROLLER: ["mass_g"],
     Category.STACK: ["mass_g"],
     Category.FRAME: ["arms", "wheelbase_mm", "max_prop_in", "mass_g"],
@@ -188,6 +191,18 @@ REQUIRED_FIELDS: dict[Category, list[str]] = {
     Category.MISC: ["mass_g"],
     Category.TOOL: [],  # by subtype: TOOL_REQUIRED_FIELDS (Tool.is_sourced)
 }
+
+
+# Field groups of which a record must carry one (sourced) before it may take part in a build (ENG-146): a propeller states its mass
+# per propeller (`mass_g_each`) or as listed (`mass_g`), and the mass table reads either; no part that flies counts a mass as zero.
+REQUIRED_ANY_FIELDS: dict[Category, list[tuple[str, ...]]] = {
+    Category.PROPELLER: [("mass_g_each", "mass_g")],
+}
+
+
+def required_any_for(category: Category) -> list[tuple[str, ...]]:
+    """The field groups of `category` of which the sourced gate requires one each (`REQUIRED_ANY_FIELDS`)."""
+    return list(REQUIRED_ANY_FIELDS.get(category, []))
 
 
 def required_for(category: Category, closed_link: bool = False) -> list[str]:

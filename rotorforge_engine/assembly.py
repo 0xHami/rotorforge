@@ -190,6 +190,35 @@ class Assembled:
     rating: RatingCurrent | None = None
     # the pack's current at full throttle the pack leads are sized for (`lead_current`, performance.pack_full_throttle_current)
     pack_current: PackCurrent | None = None
+    # the current per rotor the wiring and hardware mass is sized on: the current the leads are sized for (`lead_current`: the rating
+    # current, else the ESC's continuous rating per channel), never 0 A (ENG-146), with its source ('rating', 'part_throttle', 'esc_rating')
+    hardware_current_a: float = 0.0
+    hardware_current_source: str = "rating"
+    # figures the build would count that no record states, each (role, part name, field): a load's draw, a fibre kit's airborne unit;
+    # none counts as a number of its own, and the proofs make each UNVERIFIED (compat.rules.proofs, ENG-146)
+    unstated: list[tuple[str, str, str]] = field(default_factory=list)
+
+
+class MissingFigure(ValueError):
+    """A part mass the build counts that the part's record does not state (ENG-146): the selection is not assembled, never with the
+    mass taken as zero. The sourced gate requires every such mass (REQUIRED_FIELDS, REQUIRED_ANY_FIELDS), so only a record past the
+    gate (a test catalogue that admits unsourced records) raises it; the search skips the option with the reason."""
+
+    def __init__(self, part: str, field_name: str, words: str = "mass"):
+        super().__init__(f"{part} states no {words}")
+        self.part, self.field_name = part, field_name
+
+
+def _stated_mass(value: float | None, part: str, field_name: str = "mass_g") -> float:
+    """A part's stated mass in grams; `MissingFigure` when the record states none."""
+    if value is None:
+        raise MissingFigure(part, field_name)
+    return float(value)
+
+
+def prop_mass_g(prop: Propeller) -> float:
+    """One propeller's mass: `mass_g_each`, else `mass_g` (the mass table reads either); `MissingFigure` when it states neither."""
+    return float(prop.mass_g_each) if prop.mass_g_each is not None else _stated_mass(prop.mass_g, f"propeller {prop.name}", "mass_g_each or mass_g")
 
 
 # Rotor units are expensive to build (table matching, coefficient calibration) and identical for the same
@@ -364,7 +393,7 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
     # ---- geometry
     if sel.frame is not None:
         geo = geometry_for(prop.diameter_in, n, sel.frame.wheelbase_mm, policy.tip_clearance_fraction, policy.tip_clearance_min_mm)
-        frame_mass = sel.frame.mass_g or 0.0
+        frame_mass = _stated_mass(sel.frame.mass_g, f"frame {sel.frame.name}")
         frame_item = MassItem(item=f"frame {sel.frame.name}", mass_g=frame_mass, provenance="spec")
     else:
         geo = geometry_for(prop.diameter_in, n, None, policy.tip_clearance_fraction, policy.tip_clearance_min_mm)
@@ -395,53 +424,73 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
     rating = rating_for(motor, prop, ru, pack, n, policy, rho)
     mmc = rating.current_a
 
-    # ---- masses
+    # ---- masses: no part's mass counts as zero (ENG-146); the sourced gate requires each, and a record past it stops the selection
     mt: list[MassItem] = [frame_item]
     if sel.powertrain:
-        mt.append(MassItem(item=f"{n} x powertrain {sel.powertrain.name}", mass_g=(sel.powertrain.mass_g or 0.0) * n, provenance="spec"))
-        motors_g = (sel.powertrain.mass_g or 0.0) * n
+        motors_g = _stated_mass(sel.powertrain.mass_g, f"powertrain {sel.powertrain.name}") * n
+        mt.append(MassItem(item=f"{n} x powertrain {sel.powertrain.name}", mass_g=motors_g, provenance="spec"))
         escs_g = 0.0
     else:
-        motors_g = (motor.mass_g or 0.0) * n
+        motors_g = _stated_mass(motor.mass_g, f"motor {motor.name}") * n
         mt.append(MassItem(item=f"{n} x motor {motor.name}", mass_g=motors_g, provenance="spec"))
         if sel.stack:
-            escs_g = sel.stack.mass_g or 0.0
+            escs_g = _stated_mass(sel.stack.mass_g, f"stack {sel.stack.name}")
             mt.append(MassItem(item=f"stack {sel.stack.name}", mass_g=escs_g, provenance="spec"))
         else:
-            escs_g = (sel.esc.mass_g or 0.0) * sel.esc_units if sel.esc else 0.0
+            escs_g = _stated_mass(sel.esc.mass_g, f"ESC {sel.esc.name}") * sel.esc_units if sel.esc else 0.0
             mt.append(MassItem(item=f"{sel.esc_units} x ESC {sel.esc.name if sel.esc else ''}", mass_g=escs_g, provenance="spec"))
             if sel.fc:
-                mt.append(MassItem(item=f"flight controller {sel.fc.name}", mass_g=sel.fc.mass_g or 0.0, provenance="spec"))
-        mt.append(MassItem(item=f"{n} x propeller {prop.name}", mass_g=(prop.mass_g_each or prop.mass_g or 0.0) * n, provenance="spec"))
+                mt.append(MassItem(item=f"flight controller {sel.fc.name}", mass_g=_stated_mass(sel.fc.mass_g, f"flight controller {sel.fc.name}"), provenance="spec"))
+        mt.append(MassItem(item=f"{n} x propeller {prop.name}", mass_g=prop_mass_g(prop) * n, provenance="spec"))
     if sel.powertrain and sel.powertrain.prop is None:  # integrated unit sold without a propeller: the catalogue prop is added (ENG-063)
-        mt.append(MassItem(item=f"{n} x propeller {prop.name}", mass_g=(prop.mass_g_each or prop.mass_g or 0.0) * n, provenance="spec"))
+        mt.append(MassItem(item=f"{n} x propeller {prop.name}", mass_g=prop_mass_g(prop) * n, provenance="spec"))
     if sel.powertrain and sel.fc:
-        mt.append(MassItem(item=f"flight controller {sel.fc.name}", mass_g=sel.fc.mass_g or 0.0, provenance="spec"))
-    mt.append(MassItem(item=f"{sel.packs_parallel} x battery {bat.name}", mass_g=(bat.mass_g or 0.0) * sel.packs_parallel, provenance="spec"))
+        mt.append(MassItem(item=f"flight controller {sel.fc.name}", mass_g=_stated_mass(sel.fc.mass_g, f"flight controller {sel.fc.name}"), provenance="spec"))
+    bat_g = _stated_mass(bat.mass_g, f"battery {bat.name}") * sel.packs_parallel
+    mt.append(MassItem(item=f"{sel.packs_parallel} x battery {bat.name}", mass_g=bat_g, provenance="spec"))
 
+    # continuous loads: each part's stated draw; one that states none adds nothing of its own beyond the policy's overhead for small
+    # avionics, and is named so the proofs make its supply UNVERIFIED (ENG-146)
     avionics_w = policy.avionics_overhead_w
     compute_w = 0.0
     fibre_mass = 0.0
     fibre_g_per_m = 0.0
+    unstated: list[tuple[str, str, str]] = []
     for role, comp in sel.avionics.items():
-        m = comp.mass_g or 0.0
         if isinstance(comp, FibreKit):
             fibre_g_per_m = comp.fibre_g_per_m or (comp.spool_mass_g / comp.length_m)
             fibre_mass = comp.length_m * fibre_g_per_m
             canister = max(0.0, comp.spool_mass_g - fibre_mass) + (comp.airborne_unit_mass_g or 0.0)
             mt.append(MassItem(item=f"fibre spool canister + airborne unit ({comp.name})", mass_g=canister, provenance="spec"))
+            if comp.airborne_unit_mass_g is None:
+                unstated.append((role, comp.name, "airborne_unit_mass_g"))
+            if comp.airborne_power_w is None:
+                unstated.append((role, comp.name, "airborne_power_w"))
             avionics_w += comp.airborne_power_w or 0.0
             continue
-        mt.append(MassItem(item=f"{role} {comp.name}", mass_g=m, provenance="spec"))
-        pw = getattr(comp, "power_w", None) or getattr(comp, "power_w_typ", None) or 0.0
+        mt.append(MassItem(item=f"{role} {comp.name}", mass_g=_stated_mass(comp.mass_g, f"{role} {comp.name}"), provenance="spec"))
+        fields = type(comp).model_fields
+        name = "power_w" if "power_w" in fields else ("power_w_typ" if "power_w_typ" in fields else None)
+        if name is None:  # a part with no power figure in its schema (an antenna, a release, a PDB, a regulator) draws through another part
+            continue
+        pw = getattr(comp, name, None)
+        if pw is None:
+            unstated.append((role, comp.name, name))
+            continue
         if comp.category == Category.COMPUTE:
             compute_w += pw
         else:
             avionics_w += pw
-    for comp in sel.integrated_parts().values():  # ENG-140: a receiver or VTX on the board weighs in the stack and draws from the pack
-        avionics_w += getattr(comp, "power_w", None) or 0.0
-    i_max_est = (mmc or 0.0) * n
-    hw = hardware_mass_g(frame_mass, motors_g, escs_g, i_max_est, policy)
+    for role, comp in sel.integrated_parts().items():  # ENG-140: a receiver or VTX on the board weighs in the stack and draws from the pack
+        pw = getattr(comp, "power_w", None)
+        if pw is None:
+            unstated.append((role, comp.name, "power_w"))
+        avionics_w += pw or 0.0
+    # the wiring and hardware mass is sized on the current the leads are sized for, never 0 A (ENG-146)
+    i_lead, lead_src, lead_words = lead_current(sel.esc_spec, rating)
+    if i_lead is None:
+        raise MissingFigure(f"motor {motor.name}", "motor_max_current_a", "full-throttle current, and no ESC rating bounds one")
+    hw = hardware_mass_g(frame_mass, motors_g, escs_g, i_lead * n, policy)
     mt.append(MassItem(item="wiring, connectors, hardware", mass_g=hw, provenance="policy"))
     unc["hardware_mass"] = policy.fallback_uncertainty
     empty = sum(x.mass_g for x in mt)
@@ -456,13 +505,14 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
                   cd_a_m2=cda, wheelbase_mm=geo.wheelbase_mm, prop_in=prop.diameter_in)
     if mmc is None:
         notes.append("motor maximum current unknown: ESC headroom cannot be verified")
-    i_lead, lead_src, lead_words = lead_current(sel.esc_spec, rating)
-    pack_current = None if i_lead is None else pack_full_throttle_current(i_lead, lead_src, lead_words, n, pack, ac.continuous_w)
-    cg = cg_for(sel, geo, policy, bat_mass_g=(bat.mass_g or 0.0) * sel.packs_parallel, cargo_g=req.payload_kg * 1000.0,
-                fibre_mass_g=fibre_mass, hw_mass_g=hw, centred_mass_g=frame_mass + motors_g + escs_g + ((prop.mass_g_each or prop.mass_g or 0.0) * n if not sel.powertrain else 0.0)
-                + ((sel.fc.mass_g or 0.0) if (sel.fc and not sel.stack) else 0.0))
+    if lead_src == "esc_rating":
+        notes.append(f"wiring and hardware mass sized on {lead_words}: nothing gives the motor's full-throttle current")
+    pack_current = pack_full_throttle_current(i_lead, lead_src, lead_words, n, pack, ac.continuous_w)
+    cg = cg_for(sel, geo, policy, bat_mass_g=bat_g, cargo_g=req.payload_kg * 1000.0,
+                fibre_mass_g=fibre_mass, hw_mass_g=hw, centred_mass_g=frame_mass + motors_g + escs_g + (prop_mass_g(prop) * n if not sel.powertrain else 0.0)
+                + (_stated_mass(sel.fc.mass_g, f"flight controller {sel.fc.name}") if (sel.fc and not sel.stack) else 0.0))
     return Assembled(sel, ac, geo, mt, (ru.table and "table") or ("model" if (ru.prop.ct0 and ru.prop.cp0 and ru.motor.has_dc_model) else "fallback"),
-                     mmc or 0.0, notes, unc, cg, rating, pack_current)
+                     mmc or 0.0, notes, unc, cg, rating, pack_current, hardware_current_a=i_lead, hardware_current_source=lead_src, unstated=unstated)
 
 
 _FORWARD_ROLES = ("compute", "camera", "cam_down", "cam_fwd", "vtx", "dev_vtx", "dev_camera", "rangefinder", "optical_flow")

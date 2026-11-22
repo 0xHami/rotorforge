@@ -73,6 +73,7 @@ from ...schema.components import (
     ThrustTable,
     Tool,
     parse_component,
+    required_any_for,
 )
 from ...schema.provenance import FieldProvenance, PublisherClass, Source, synthetic_citations
 from ..validate import Finding, validate_all
@@ -571,6 +572,8 @@ def gate(record: Mapping[str, Any], publisher_of: Mapping[str, PublisherClass],
     fixture = synthetic_reason(comp.model_dump(mode="json"), sources)
     reasons = ([fixture] if fixture else []) + (
         [f"missing required field '{m}'" for m in required_fields(comp) if m not in present]
+        + [f"missing required field {' or '.join(repr(f) for f in group)}" for group in required_any_for(comp.category)
+           if not any(f in present for f in group)]
         + [f"unsourced field '{u}'" for u in comp.unsourced_fields(pub)]
         + [f"validation error: {f.detail}" for f in errors])
     if not reasons and not comp.is_sourced(pub):  # a category rule the lists above do not spell out

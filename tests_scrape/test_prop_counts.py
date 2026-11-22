@@ -19,10 +19,11 @@ def test_kdes_includes_statement_gives_the_blades_the_pack_and_the_size() -> Non
     assert {f: dp.fields.get(f) for f in ("blades", "units_per_pack", "diameter_in", "pitch_in")} == {
         "blades": 2, "units_per_pack": 2, "diameter_in": 12.5, "pitch_in": 4.3}
     assert dp.field_note["blades"].startswith("blades 2 as printed in the page's statement 'Includes: Two (2) KDE Direct Propeller Blades")
-    assert held_for(dp) == []
+    assert held_for(dp) == ["missing required field 'mass_g_each' or 'mass_g'"]  # a blade's weight is no propeller's mass (CAT-027, ENG-146)
     tp = read(KDE, "kdedirect.com", "product_kde-cf125-tp_excerpt.html", KDE_TP, "propeller", "KDE-CF125-TP",
               'KDE-CF125-TP Propeller Blades, 12.5" x 4.3, Triple-Edition Series (CW/CCW Set)')[0]
     assert (tp.fields.get("blades"), tp.fields.get("units_per_pack")) == (3, 2)
+    assert held_for(tp) == ["missing required field 'mass_g_each' or 'mass_g'"]  # a blade's weight is no propeller's mass (CAT-027, ENG-146)
 
 
 def test_an_includes_statement_that_disagrees_or_repeats_a_direction_gives_nothing() -> None:
@@ -38,7 +39,9 @@ def test_tmotors_series_line_and_pieces_per_pair_give_the_blades_and_the_pack() 
                "G27*8.8 UAV Propellers 4PCS/Pair – Carbon Fiber Glossy")[0]
     assert (g27.fields.get("diameter_in"), g27.fields.get("pitch_in"), g27.fields.get("blades"), g27.fields.get("units_per_pack")) == (27.0, 8.8, 2, 2)
     assert g27.field_note["blades"] == "blades 2 as printed in 'T-MOTOR Series: 2blades-separated'"
-    assert held_for(g27) == []
+    # its 'Weight(Single Blade)' weighs one blade, no propeller (CAT-027), so the part is held for its mass (ENG-146)
+    assert "mass_g_each" not in g27.fields and "mass_g" not in g27.fields
+    assert held_for(g27) == ["missing required field 'mass_g_each' or 'mass_g'"]
 
 
 def test_tmotor_reads_no_pack_whose_pieces_are_not_the_pairs_blades() -> None:

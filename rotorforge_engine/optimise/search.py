@@ -14,7 +14,7 @@ from statistics import median
 from typing import Any
 
 from .. import margins as margins_mod
-from ..assembly import Assembled, Selection, assemble, build_pack, build_rotor_unit, rating_for
+from ..assembly import Assembled, MissingFigure, Selection, assemble, build_pack, build_rotor_unit, rating_for
 from ..catalog.store import Catalogue
 from ..compat import proofs as compat_proofs
 from ..compat.links import LINK_INTERFACES
@@ -272,6 +272,9 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
     if sel.motor_spec.max_current_a:
         frac = hs.pack_current_a / sel.rotors / sel.motor_spec.max_current_a
         checks.append(Check("motor_thermal", frac <= policy.hover_current_fraction_max, f"hover under {policy.hover_current_fraction_max*100:.0f} % of motor rating ({dm.thermal_origin.split(':')[0]})", f"{frac*100:.0f} %", policy.hover_current_fraction_max / max(frac, 1e-9)))
+    else:  # no current rating: the check is not proved either way, named in the warnings, and the Monte Carlo does not sample it (ENG-146)
+        checks.append(Check("motor_thermal", True, f"hover under {policy.hover_current_fraction_max*100:.0f} % of motor rating ({dm.thermal_origin.split(':')[0]})",
+                            f"{sel.motor_spec.name} states no current rating", 1.0, unverified=True))
     if hs.duty is not None:
         checks.append(Check("throttle_headroom", hs.duty <= policy.max_duty_hover, f"hover duty under {policy.max_duty_hover:.2f}", f"{hs.duty:.2f}", policy.max_duty_hover / max(hs.duty, 1e-9)))
     if req.sub_250g:
@@ -379,11 +382,12 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
     nominal = {
         "twr_derated": twr_d, "hover_min": mission.hover_min if math.isfinite(mission.hover_min) else 0.0,
         "cruise_min": mission.cruise_min if math.isfinite(mission.cruise_min) else 0.0, "range_km": mission.range_km,
-        "climb_ms": climb, "hover_current_fraction": (hs.pack_current_a / sel.rotors / sel.motor_spec.max_current_a) if sel.motor_spec.max_current_a else 0.0,
-        "policy_mass_share": policy_mass / max(ac.takeoff_mass_g, 1e-9), "parasite_share": parasite_share,
+        "climb_ms": climb, "policy_mass_share": policy_mass / max(ac.takeoff_mass_g, 1e-9), "parasite_share": parasite_share,
         "avionics_power_share": ac.continuous_w / max(hs.pack_w, 1e-9), "hover_duty": hs.duty or 0.0,
         "cruise_authority": cruise_auth, "cruise_drag_share": drag_n / max(t_cruise_req, 1e-9),
     }
+    if sel.motor_spec.max_current_a:  # without a rating no thermal check is sampled (ENG-146)
+        nominal["hover_current_fraction"] = hs.pack_current_a / sel.rotors / sel.motor_spec.max_current_a
     unc = dict(asm.uncertainties)
     unc["power"] = mission.uncertainty
     reqs = {"min_twr": mt, "endurance_min": req.endurance_min or 0.0, "range_km": req.range_km or 0.0,
@@ -815,7 +819,11 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                                         esc=esc, fc=fc, stack=stack, powertrain=pt, frame=frame,
                                         avionics=dict(opt_plan.aircraft), ground_kit=dict(opt_plan.ground_kit), integrated=tuple(opt_plan.integrated))
                         fin_notes = finish_selection(cat, policy, req, sel)
-                        asm_quick = assemble(cat, sel, req, policy, rho)
+                        try:
+                            asm_quick = assemble(cat, sel, req, policy, rho)
+                        except MissingFigure as e:  # a record past the sourced gate lacks a mass the build counts: never taken as zero (ENG-146)
+                            skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name}: {e}")
+                            continue
                         t_max_n = screen_thrust_n(asm_quick.aircraft, policy, rho)
                         w_n = asm_quick.aircraft.takeoff_mass_g / 1000.0 * G
                         if t_max_n <= 0:  # no figure measured on this propeller and no coefficient model: no pack gives thrust either

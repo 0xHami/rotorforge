@@ -1653,18 +1653,27 @@
    "pitch_in",
    "blades"
   ],
+  "required_one_of": [
+   [
+    "mass_g_each",
+    "mass_g"
+   ]
+  ],
   "records": 262,
   "stating": {
    "diameter_in": 262,
    "pitch_in": 248,
    "blades": 33
   },
-  "stating_all_required": 29,
+  "stating_one_of": {
+   "mass_g_each or mass_g": 0
+  },
+  "stating_all_required": 0,
   "schema_refuses": {
    "pitch_in": 14
   },
   "parsed": 248,
-  "sourced": 29,
+  "sourced": 0,
   "unsourced_fields": {
    "blades": 219
   }

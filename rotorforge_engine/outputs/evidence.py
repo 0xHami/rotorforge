@@ -93,6 +93,7 @@ from ..physics.propeller import calibrate_from_table, fallback_fm, pitch_factor,
 from ..physics.rotor import TABLE_RHO, FigurePoint, published_maximum
 from ..physics.validation import DIAMETER_CLASSES
 from ..policy import Policy
+from ..roles import role_of_words
 from ..schema import Build, ConfidenceBreakdown, FibreKit, MassItem, Part, Proof, ProofState, Refusal, RequirementSet
 from ..schema.components import Battery, ComponentBase, Motor, Powertrain, Propeller, Stack, ThrustTable
 from ..schema.provenance import _BASE_UNCERTAINTY, _DERIVATION_PENALTY, FieldProvenance, PublisherClass, is_reliable, relative_uncertainty
@@ -494,6 +495,13 @@ def proof_fields(interface: str) -> tuple[tuple[str, str], ...] | None:
     """The (role, field) pairs an interface compares; None for an interface this table does not know."""
     if interface in PROOF_FIELDS:
         return PROOF_FIELDS[interface]
+    if interface == "Fibre airborne unit mass":  # ENG-146: a kit that states no airborne unit
+        return (("fibre_kit", "airborne_unit_mass_g"),)
+    if interface == "Fibre airborne unit power":
+        return (("fibre_kit", "airborne_power_w"),)
+    if interface.startswith("Power draw of the "):  # ENG-146: a load that states no draw, by its role's words (roles.role_words)
+        role = role_of_words(interface.removeprefix("Power draw of the "))
+        return ((role, "power_w_typ" if role == "compute" else "power_w"),)
     if interface.startswith("Power for "):
         role = interface.removeprefix("Power for ")
         return ((role, "input_v_min"), (role, "input_v_max"), (role, "cells_max"))
@@ -939,20 +947,19 @@ def _derived_refs(ctx: _Ctx, keys: Iterable[str]) -> list[dict]:
 
 # --------------------------------------------------------------------------------------------------------------- field references
 ABSENT_NOTE = "not in the record: the record states no value for this field"
-# What the engine uses in place of an absent mass, power or motor current: zero. An entry that reads such a field lists it under
-# its own `absent_as_zero`, and the bundle gathers those entries (absent_as_zero): the engine's number leaves out a figure no record
-# states. The motor's full-throttle current for the ratings is physics/performance.py rating_current's (the figures measured on the
-# build's propeller and the coefficient model, at full charge), else its max_current_a; the Monte Carlo's thermal check reads
-# max_current_a alone (optimise/search.py evaluate).
-ZERO_MASS = "counts 0 g: assembly.assemble adds no mass for a figure the record does not state"
-ZERO_POWER = "counts 0 W: assembly.assemble adds no power to the continuous loads for a figure the record does not state"
-ZERO_CURRENT = "counts 0 A: assembly.assemble adds no per-amp hardware mass for a full-throttle current nothing gives"
-ZERO_FRACTION = ("counts a hover current fraction of 0: search.evaluate gives the Monte Carlo a nominal hover_current_fraction of 0 for a motor that states "
-                 "no max_current_a, so the Monte Carlo's motor_thermal check passes in every sample")
-ZERO_IN_PLACE = frozenset({ZERO_MASS, ZERO_POWER, ZERO_CURRENT, ZERO_FRACTION})
+# What the engine leaves out where no record states a figure (ENG-146): a part's mass never (the sourced gate requires it, and
+# assembly.assemble refuses a selection without it), a load's draw beyond the policy's small-avionics overhead, and a fibre kit's
+# airborne unit; the build carries an UNVERIFIED proof for each of the last two. An entry that reads such a field lists it under its
+# own `absent_as_zero`, and the bundle gathers those entries (absent_as_zero): the engine's number leaves out a figure no record states.
+# A motor without a current rating gives the Monte Carlo no thermal check to sample (optimise/search.py evaluate), and the wiring and
+# hardware mass takes the current the leads are sized for (assembly.lead_current), so neither counts a zero.
+ZERO_MASS = "counts 0 g: assembly.assemble adds no mass for a figure the record does not state; the build's UNVERIFIED proof names it"
+ZERO_POWER = ("counts 0 W: assembly.assemble adds no power of its own to the continuous loads for a figure the record does not state, the policy's "
+              "avionics_overhead_w standing for small avionics; the build's UNVERIFIED proof names it")
+ZERO_IN_PLACE = frozenset({ZERO_MASS, ZERO_POWER})
 MOTOR_CURRENT_UNKNOWN = ("none: no figure measured on this propeller states a current, no coefficient model gives one and the record states no max_current_a, "
                          "so the full-throttle current for the ratings is not known (physics/performance.py rating_current): the Motor current to ESC proof is "
-                         "UNVERIFIED, and the wiring and hardware line of the mass table counts 0 A for it")
+                         "UNVERIFIED, and the leads and the wiring and hardware mass are sized on the ESC's continuous rating per channel")
 FIBRE_G_PER_M_IN_PLACE = "spool_mass_g / length_m: the whole spool counted as fibre (assembly.assemble)"
 
 
@@ -1712,6 +1719,23 @@ def rating_current_block(ctx: _Ctx) -> tuple[dict, list[FieldSpec], list[PolicyK
     return e, specs, keys
 
 
+def lead_current_restated(ctx: _Ctx, rating: Mapping[str, Any]) -> tuple[float | None, str, list[FieldSpec]]:
+    """The current per rotor the leads and the wiring and hardware mass are sized for (assembly.lead_current), restated apart from the
+    engine from `rating_current_block`'s rating (`rating`): the rating current; where a part-throttle lower limit holds the rating, the
+    larger of it and the ESC record's cont_current_a; where nothing gives one, the ESC record's cont_current_a. Returns (current, its
+    source in words, the fields it reads)."""
+    esc = ctx.cand.sel.esc_spec
+    if rating.get("value") is not None and rating.get("from") == "part_throttle" and esc is not None and rating.get("formula_value") is not None:
+        return (max(rating["formula_value"], esc.cont_current_a),
+                ("part_throttle: the larger of the lower limit a point measured below full throttle sets and the ESC record's cont_current_a, "
+                 "nothing giving an upper estimate of the motor's full-throttle current"), [("esc", "cont_current_a")])
+    if rating.get("value") is not None:
+        return rating.get("formula_value"), "rating: the full-throttle current for the ratings (rating_current)", []
+    if esc is not None:
+        return esc.cont_current_a, "esc_rating: the ESC record's cont_current_a, nothing giving the motor's full-throttle current", [("esc", "cont_current_a")]
+    return None, "none: no full-throttle current and no ESC rating", []
+
+
 def pack_current_block(ctx: _Ctx, rating: Mapping[str, Any]) -> tuple[dict, list[FieldSpec], list[PolicyKey]]:
     """The pack's current at full throttle the pack leads are sized for (Performance.pack_full_throttle_current_a; assembly.lead_current,
     physics/performance.py pack_full_throttle_current), restated apart from the engine: the current per rotor i, the rating current as
@@ -1722,22 +1746,8 @@ def pack_current_block(ctx: _Ctx, rating: Mapping[str, Any]) -> tuple[dict, list
     sel, asm = ctx.cand.sel, ctx.cand.asm
     pack, n, pc = asm.aircraft.pack, sel.rotors, asm.pack_current
     v_full, r = pack.ocv(1.0), pack.r_pack_ohm
-    specs: list[FieldSpec] = []
     keys: list[PolicyKey] = ["avionics_overhead_w"]
-    esc = sel.esc_spec
-    i_rotor: float | None
-    if rating.get("value") is not None and rating.get("from") == "part_throttle" and esc is not None and rating.get("formula_value") is not None:
-        i_rotor = max(rating["formula_value"], esc.cont_current_a)
-        frm = ("part_throttle: the larger of the lower limit a point measured below full throttle sets and the ESC record's cont_current_a, "
-               "nothing giving an upper estimate of the motor's full-throttle current")
-        specs.append(("esc", "cont_current_a"))
-    elif rating.get("value") is not None:
-        i_rotor, frm = rating.get("formula_value"), "rating: the full-throttle current for the ratings (rating_current)"
-    elif esc is not None:
-        i_rotor, frm = esc.cont_current_a, "esc_rating: the ESC record's cont_current_a, nothing giving the motor's full-throttle current"
-        specs.append(("esc", "cont_current_a"))
-    else:
-        i_rotor, frm = None, "none: no full-throttle current and no ESC rating"
+    i_rotor, frm, specs = lead_current_restated(ctx, rating)
     p_c = ctx.used.avionics_overhead_w
     for comp in [*sel.avionics.values(), *sel.integrated_parts().values()]:
         p_c += (comp.airborne_power_w or 0.0) if isinstance(comp, FibreKit) else (getattr(comp, "power_w", None) or getattr(comp, "power_w_typ", None) or 0.0)
@@ -2135,11 +2145,10 @@ def frame_spec_mass_g(ctx: _Ctx) -> float:
 def hardware_entry(ctx: _Ctx) -> dict[str, Any]:
     """What the wiring and hardware line reads (assembly.assemble through electrical.hardware_mass_g): its policy values (with a
     frame specification's, whose mass the fraction multiplies), the part fields of each term (the frame's, the motors' and the
-    ESCs' masses the fraction multiplies, and the motor's maximum current:
-    the full-throttle current per motor the ratings read, Performance.motor_max_current_a, restated as rating_current_block gives
-    it), each term's figure (`terms`) and the formula evaluated on the record's figures (`formula_value`). A mass the record does
-    not state counts 0 g and a current nothing gives counts 0 A, as assembly.assemble counts them, and the field is marked so: the
-    line lists it under `absent_as_zero`."""
+    ESCs' masses the fraction multiplies, and the current per motor: the current the leads are sized for, assembly.lead_current,
+    restated by lead_current_restated from the rating rating_current_block gives), each term's figure (`terms`) and the formula
+    evaluated on the record's figures (`formula_value`). No term counts a zero (ENG-146): every mass is required, and where nothing
+    gives the motor's full-throttle current the ESC's continuous rating stands for it."""
     sel, u = ctx.cand.sel, ctx.used
     n, motor = sel.rotors, sel.motor_spec
     specs: list[FieldSpec] = []
@@ -2164,21 +2173,20 @@ def hardware_entry(ctx: _Ctx) -> dict[str, Any]:
             specs.append(("esc", "mass_g", ZERO_MASS))
             escs_g, parts_text = sel.esc_units * (sel.esc.mass_g or 0.0), parts_text + f" + {sel.esc_units} x the ESC's mass_g"
     rating, _rating_specs, _rating_keys = rating_current_block(ctx)
-    per_motor = rating["formula_value"]
-    if rating["candidates"]:
+    per_motor, frm, lead_specs = lead_current_restated(ctx, rating)
+    specs += lead_specs
+    if rating["candidates"] and rating.get("from") != "part_throttle":
         current_text = ("the full-throttle current per motor the ratings read (Performance.motor_max_current_a, physics/performance.py rating_current; "
                         "rating_current): " + ("the motor's rated max_current_a, the larger of it and the coefficient model's, no figure measured at full "
                                                "throttle on this propeller stating a current" if rating["from"] == "motor_rating" else
                                                "the figures measured at full throttle on this propeller and the coefficient model at full charge"))
     else:
-        specs.append(("motor", "max_current_a", ZERO_CURRENT))
-        current_text = ("not known: nothing measured at full throttle on this propeller or modelled gives a current and the record states no max_current_a, "
-                        "so assembly.assemble counts 0 A")
+        current_text = frm
     amps = n * (per_motor or 0.0)
     e: dict[str, Any] = {
-        "computation": ("hardware_mass_fixed_g + hardware_mass_fraction x (frame + motors + ESCs) + hardware_mass_per_amp_g x rotors x the motor's maximum current "
-                        f"(electrical.hardware_mass_g as assembly.assemble calls it); frame: {frame_text}; motors and ESCs: {parts_text}; the motor's maximum "
-                        f"current: {current_text}"),
+        "computation": ("hardware_mass_fixed_g + hardware_mass_fraction x (frame + motors + ESCs) + hardware_mass_per_amp_g x rotors x the current per motor "
+                        f"the leads are sized for (electrical.hardware_mass_g as assembly.assemble calls it, assembly.lead_current); frame: {frame_text}; motors "
+                        f"and ESCs: {parts_text}; the current per motor: {current_text}"),
         "policy": _policies(ctx, keys, "mass table: wiring and hardware"),
         "fields": _refs(ctx, specs),
     }
@@ -2498,32 +2506,17 @@ def confidence_figures(seed: int | None, policy_seed: int | None = None) -> dict
     }
 
 
-def thermal_zero_ref(ctx: _Ctx, build: Build) -> dict | None:
-    """The motor's max_current_a, marked absent with ZERO_FRACTION in its place, when the Monte Carlo modelled its motor_thermal
-    check (the stored confidence names it) on a motor that states no max_current_a: search.evaluate then gives it a nominal hover
-    current fraction of 0, so every sample passes that check. None otherwise."""
-    if ctx.cand.sel.motor_spec.max_current_a or "motor_thermal" not in build.confidence.pass_fraction_by_check:
-        return None
-    ref = field_ref(ctx, "motor", "max_current_a", ZERO_FRACTION)
-    return ref if ref is not None and ref.get("absent") else None
-
-
 def confidence_section(ctx: _Ctx, build: Build, recomputed: ConfidenceBreakdown | None = None) -> dict:
     """The build's ConfidenceBreakdown, each field with its own computation (or policy key), where each input uncertainty comes
     from (the engine's own values for this selection), and the policy values the Monte Carlo read. Given the confidence of the
     selection evaluated again with the run's seed, each field carries `recomputed_equal`; without a run the seed is not known and
-    nothing is compared. The score and the per-check figures list the motor's max_current_a under `absent_as_zero` when the
-    Monte Carlo's thermal check counted it as a hover current fraction of 0 (thermal_zero_ref)."""
+    nothing is compared. A motor that states no current rating has no thermal check in the samples (ENG-146)."""
     seed = build.run.seed if build.run is not None else None
     stored = build.confidence.model_dump(mode="json")
     again = recomputed.model_dump(mode="json") if recomputed is not None and seed is not None else None
-    thermal = thermal_zero_ref(ctx, build)
     d: dict[str, Any] = {}
     for key, how in confidence_figures(seed, ctx.eff.monte_carlo_seed).items():
         e: dict[str, Any] = {"value": stored.get(key), **how}
-        if thermal is not None and key in ("score", "pass_fraction_by_check", "sigma_margin_by_check"):
-            e["fields"] = [thermal]
-            e["absent_as_zero"] = [thermal["field"]]
         if again is not None and key != "inputs_uncertainty":  # the inputs are compared one by one in inputs_uncertainty_from
             e["recomputed_equal"] = _equal(stored.get(key), again.get(key))
             if not e["recomputed_equal"]:

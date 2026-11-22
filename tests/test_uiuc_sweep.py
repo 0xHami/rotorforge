@@ -632,16 +632,17 @@ def test_sweep_script_stops_when_the_capture_is_not_what_its_row_records(tmp_pat
 
 
 def test_catalogue_readiness_against_the_required_propeller_fields(subset):
-    """Which UIUC records could enter the catalogue: the propeller's required fields (diameter, pitch, blades) as stated, and the
-    schema's gate on the record filed as a candidate with every stated field cited to UIUC. A record without a pitch is refused
-    by the schema; the rest parse, and the three that state their blades are sourced: no pack count is assumed (DECISIONS.md section 6),
-    and the blade count is mostly not stated."""
+    """Which UIUC records could enter the catalogue: the propeller's required fields (diameter, pitch, blades) and its mass
+    (`mass_g_each` or `mass_g`, ENG-146) as stated, and the schema's gate on the record filed as a candidate with every stated field
+    cited to UIUC. A record without a pitch is refused by the schema; the rest parse, and none is sourced alone: a wind-tunnel file
+    states no propeller's mass, so its figures enter a build only joined to the maker's propeller (CAT-043). No pack count is assumed
+    (DECISIONS.md section 6), and the blade count is mostly not stated."""
     records, _ = subset
     r = catalogue_readiness(records, date(2026, 11, 7))
-    assert r["required"] == ["diameter_in", "pitch_in", "blades"]
-    assert r["records"] == 12 and r["stating"] == {"diameter_in": 12, "pitch_in": 11, "blades": 3} and r["stating_all_required"] == 3
-    assert r["schema_refuses"] == {"pitch_in": 1} and r["parsed"] == 11
-    assert r["sourced"] == 3 and r["unsourced_fields"] == {"blades": 8}
+    assert r["required"] == ["diameter_in", "pitch_in", "blades"] and r["required_one_of"] == [["mass_g_each", "mass_g"]]
+    assert r["records"] == 12 and r["stating"] == {"diameter_in": 12, "pitch_in": 11, "blades": 3} and r["stating_one_of"] == {"mass_g_each or mass_g": 0}
+    assert r["stating_all_required"] == 0 and r["schema_refuses"] == {"pitch_in": 1} and r["parsed"] == 11
+    assert r["sourced"] == 0 and r["unsourced_fields"] == {"blades": 8}
 
 
 # The subset's report (twelve files, policy version 7), computed once by the code above and kept as the expected result. The
@@ -762,7 +763,7 @@ WHOLE_BY_PITCH = [{"band": "under 0.5", "files": 45, "fm_measured": 0.569, "fall
                   {"band": "0.5 to 0.75", "files": 119, "fm_measured": 0.607, "fallback_median": 0.043, "fallback_median_diameter_only": 0.035},
                   {"band": "0.75 to 1.0", "files": 69, "fm_measured": 0.49, "fallback_median": 0.03, "fallback_median_diameter_only": -0.128},
                   {"band": "1.0 and over", "files": 15, "fm_measured": 0.285, "fallback_median": -0.045, "fallback_median_diameter_only": -0.509}]
-WHOLE_CATALOGUE = {"required": ["diameter_in", "pitch_in", "blades"], "records": 262, "stating": {"diameter_in": 262, "pitch_in": 248, "blades": 33}, "stating_all_required": 29, "schema_refuses": {"pitch_in": 14}, "parsed": 248, "sourced": 29, "unsourced_fields": {"blades": 219}}
+WHOLE_CATALOGUE = {"required": ["diameter_in", "pitch_in", "blades"], "required_one_of": [["mass_g_each", "mass_g"]], "records": 262, "stating": {"diameter_in": 262, "pitch_in": 248, "blades": 33}, "stating_one_of": {"mass_g_each or mass_g": 0}, "stating_all_required": 0, "schema_refuses": {"pitch_in": 14}, "parsed": 248, "sourced": 0, "unsourced_fields": {"blades": 219}}
 # Every value of the saved report: the sha256 of each top-level block as compact JSON in the report's key order (_digest), taken
 # from the report scripts/uiuc_sweep.py builds byte for byte from the capture of 2026-11-07 (sha256 ARCHIVE_SHA256).
 REPORT_SHA256 = {
@@ -778,7 +779,7 @@ REPORT_SHA256 = {
     "measured_fm_by_class": "b17afe5ef08bed9bfc56022b1132251fed65e7ef17f259664a6fee7e8a533c1b",
     "measured_fm_by_pitch_ratio": "156a5c7543133ccefb2a312072432f6e2f9ef781ca5afe47e920bafdbda6c1ca",
     "pitch_factor_fit": "49afe597167cb16673156dda1b18f3103569c8614cdb7fd1e9171ace161d9157",
-    "catalogue": "a0a2bc8374ea67c539b7c483647c9d23fd175033ae84c86125d489293b60acfa",
+    "catalogue": "e9b2e6ab82297f13036142a1e52281a3f532b25d551815f3956641c987c76324",
     "records": "17a23672fb7b4ee7c5242eceb15d83e0e3cd11d65887fcf672174b2fe7af7665",
     "excluded": "3832b55dd3165749b352831f2aea1afb7e67fc539fa26e1fbf2a66c70831612c",
 }

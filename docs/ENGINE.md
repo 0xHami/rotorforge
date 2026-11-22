@@ -153,7 +153,9 @@ Radio links: FSPL(dB) = 20 log10(d / m) + 20 log10(f / Hz) − 147.55; received 
   `margins.apply` copies the policy with those floors; the physics constants are untouched.
 - Confidence: 2,000 samples of thrust and power (correlated by `thrust_power_correlation`), capacity,
   policy masses (20 %), CdA (30 %), avionics (10 %); re-derived TWR, times, range, climb, hover fraction,
-  cruise authority; the pass fraction is the score, with a sigma margin per check and the dominant inputs.
+  cruise authority; the pass fraction is the score, with a sigma margin per check and the dominant inputs. A motor
+  that states no current rating has an unverified `motor_thermal` check (named in the warnings) and no thermal check
+  in the samples, never one that passes on no data (ENG-146).
   Every request and every candidate draws the same samples, from the policy's `monte_carlo_seed` (7), which the
   run metadata records.
 
@@ -237,7 +239,11 @@ A build stored without these figures is read with the ones its stored selection 
   calibrated coefficients and the ESC channel's series resistance, the rating current and the pack's full-throttle
   current, the pack model, drag area and CG; a frame spec (mass from policy, reliability 0) when no frame fits; an
   integrated powertrain without a prop is paired with every catalogue prop in range; dual-channel ESCs count
-  ceil(rotors / channels) units; a 4-in-1 is refused for six rotors. A stack's own receiver and VTX (`Stack.receiver`, `Stack.vtx`) weigh in the stack and draw from the pack; the build lists them as no parts of their own (`selection['integrated']`, written only when there is one). The build's firmware (`firmware_for`): ArduPilot for an onboard autonomous mission, a hexa or motor-out tolerance (else PX4, else the first listed), otherwise Betaflight (else the first listed), the mission's own when the controller lists none; the proofs, the GPS pick, the wiring and `Build.firmware` read this one rule.
+  ceil(rotors / channels) units; a 4-in-1 is refused for six rotors. No figure counts as zero because no record states it
+  (ENG-146): a part's mass is required (a record past the gate raises `MissingFigure`, and the search skips the option, naming
+  the part); the wiring and hardware mass takes the current the leads are sized for (`lead_current`: the rating current, else
+  the ESC's continuous rating per channel); a load without a stated draw adds nothing beyond `avionics_overhead_w` and a fibre
+  kit without a stated airborne unit adds no mass or draw for it, each listed in `Assembled.unstated`. A stack's own receiver and VTX (`Stack.receiver`, `Stack.vtx`) weigh in the stack and draw from the pack; the build lists them as no parts of their own (`selection['integrated']`, written only when there is one). The build's firmware (`firmware_for`): ArduPilot for an onboard autonomous mission, a hexa or motor-out tolerance (else PX4, else the first listed), otherwise Betaflight (else the first listed), the mission's own when the controller lists none; the proofs, the GPS pick, the wiring and `Build.firmware` read this one rule.
 - Proofs (`OK` / `FAIL` / `WARN` / `UNVERIFIED`): motor bolt pattern to arms; prop mount to motor; prop size
   in the motor's range, up to a maximum the page states alone (the smallest size then UNVERIFIED, 'Propeller size to
   motor, smallest', never FAIL), or in a table; prop to frame max and tip clearance; FC mount to frame; cells to motor,
@@ -246,7 +252,8 @@ A build stored without these figures is read with the ones its stored selection 
   (WARN) and connector; hover current to the motor's derived thermal fraction; control system to firmware; camera to
   VTX, antenna to VTX, VTX to pack, camera to fibre kit input, fibre kit to FC, fibre length to mission,
   release rating to cargo, cameras to compute CSI ports; regulated rails; UART budget (a GPS counts by its interface; a part on the board, or a GPS whose interface or CAN port is unsettled, counts only as far as the ports allow, else UNVERIFIED with the reason); GPS to flight controller by its interface (a UART by the controller's count, a CAN port by its count and a firmware that drives a CAN GPS, ArduPilot or PX4, never Betaflight; an absent interface, count or listed firmware is UNVERIFIED); a part the build takes from its stack that a swapped stack lacks (FAIL); the board's supply for its own receiver and VTX (UNVERIFIED with their draw); battery to frame bay;
-  frame take-off rating; receiver to handset protocol and band, or one closed link by its name (case and spacing aside); camera to a closed link's air unit by its video input; the handset's own screen when a closed link carries the video (OK with the stated screen, UNVERIFIED without); goggles or monitor to video system or fibre
+  frame take-off rating; each load without a stated draw ('Power draw of the receiver') and a fibre kit's airborne unit without a stated mass
+  or draw, UNVERIFIED; receiver to handset protocol and band, or one closed link by its name (case and spacing aside); camera to a closed link's air unit by its video input; the handset's own screen when a closed link carries the video (OK with the stated screen, UNVERIFIED without); goggles or monitor to video system or fibre
   ground unit; cargo to bay and gear; regulator to load and pack; tip Mach at the full-throttle rpm, its source named
   (WARN); CG (WARN); charger to pack cells and connector; GPS and compass placement (WARN); camera body to the frame cage (WARN with the
   millimetres over and the printed-mount remedy); each RF link the mission flies on, at its farthest point (control radio to receiver and VTX through its antenna to goggles on `radio_fpv`, one link for control and video when a closed link carries the video, the RF backup on fibre): OK with the reach and the need, FAIL with both, UNVERIFIED naming each
@@ -345,9 +352,9 @@ A build stored without these figures is read with the ones its stored selection 
 
 Evidence bundle: every number names its source (URL, path or source id), a policy key or the computation that produced
 it. `unexplained` lists a number that names none; `not_reproduced` every comparison with the engine or a stated formula
-that does not come out equal, with both values; `absent_as_zero` every entry whose engine number counts a figure no
-record states as zero (a part's mass, an avionics part's power, the rating current in the hardware line and the Monte
-Carlo's thermal check, ENG-146). A bundle with any such entry is never called fully sourced, and the CLI exits 1.
+that does not come out equal, with both values; `absent_as_zero` every entry whose engine number leaves out a figure no
+record states (a load's draw beyond the policy overhead, a fibre kit's airborne unit, each also an UNVERIFIED proof of the
+build; ENG-146). A bundle with any such entry is never called fully sourced, and the CLI exits 1.
 
 | Part | Content |
 |---|---|

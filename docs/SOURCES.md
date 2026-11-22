@@ -8,25 +8,25 @@ only be nice to have, and what each takes.
 
 | Source | Gives Rotorforge |
 |---|---|
-| 21 makers' sites (table below) | the specs of the 1,560 parts builds use |
+| 21 makers' sites (table below) | the specs of the 1,479 parts builds use |
 | Anthropic API, key set | the Mode 3 chat, the written explanations, spec tables published only as pictures |
 | eCalc, membership held | motor figures some makers do not print; a second opinion on the physics |
 | UIUC propeller data, miniquadtestbench, APC performance data | checks of the propeller and motor physics |
 | Betaflight, ArduPilot and PX4 board lists | flight controller ports and outputs |
 | ECB exchange rates | conversion of prices quoted in another currency |
-| Prices from KDE Direct, APC, CNHL (its US warehouse), Lumenier, T-Motor and iFlight | prices for 961 parts, read from the store pages saved 7 to 21 November 2026; 871 of them were in stock when read |
+| Prices from KDE Direct, APC, CNHL (its US warehouse), Lumenier, T-Motor and iFlight | prices for 938 of those parts, read from the store pages saved 7 to 21 November 2026; 848 of them were in stock when read |
 
 | Maker | Parts | Maker | Parts |
 |---|---|---|---|
 | APC | 716 propellers | RadioLink | 18 receivers, flight controllers, radios |
-| HQProp | 291 propellers | Benewake | 16 rangefinders |
-| T-Motor | 91 motors, 22 propellers | ISDT | 12 chargers |
+| HQProp | 260 propellers | Benewake | 16 rangefinders |
+| T-Motor | 91 motors | ISDT | 12 chargers |
 | CNHL | 102 batteries | SIYI | 9 cameras, radios, flight controllers |
-| Lumenier | 61 antennas, fibre kits, ESCs, batteries, motors, flight controllers | SpeedyBee | 9 flight controllers, ESCs, motors |
-| iFlight | 57 batteries, motors, flight controllers, propellers | RunCam | 8 cameras |
-| KDE Direct | 36 motors, 15 propellers | Matek | 6 regulators, GPS, flight controller, PDB |
-| Team BlackSheep | 42 antennas, VTX, radios, propellers and more | Tarot | 4 cargo releases, 1 frame |
-| EMAX | 29 propellers, motors | CubePilot | 5 radios, receivers, GPS |
+| Lumenier | 60 antennas, fibre kits, ESCs, batteries, motors, flight controllers | SpeedyBee | 9 flight controllers, ESCs, motors |
+| iFlight | 55 batteries, motors, flight controllers, propellers | RunCam | 8 cameras |
+| KDE Direct | 36 motors | Matek | 6 regulators, GPS, flight controller, PDB |
+| Team BlackSheep | 40 antennas, VTX, radios, propellers and more | Tarot | 4 cargo releases, 1 frame |
+| EMAX | 21 propellers, motors | CubePilot | 5 radios, receivers, GPS |
 | Happymodel | 5 motors, ESC | Jumper | 3 radios |
 | Orqa | 2 goggles, flight controller | | |
 
@@ -34,8 +34,9 @@ only be nice to have, and what each takes.
 
 | Need | Why | What it takes |
 |---|---|---|
-| Prices from HQProp's and Team BlackSheep's own stores | 599 parts still have no price, and HQProp's 291 propellers are most of them. | Their saved pages say nothing about shipping to the US: each store's shipping policy page is read first, then its prices, on the KRC machine. |
+| Prices from HQProp's and Team BlackSheep's own stores | 541 parts still have no price, and HQProp's 260 propellers are most of them. | Their saved pages say nothing about shipping to the US: each store's shipping policy page is read first, then its prices, on the KRC machine. |
 | Fresh prices | Today's prices are as old as the saved pages (7 to 21 November 2026), and 90 listed parts were out of stock then. | You run the price job on the KRC machine and install its nightly timer. |
+| The mass of 78 propellers and 3 ESCs | Their pages state no weight, so builds leave them out: 31 HQProp, 22 T-Motor, 15 KDE Direct, 8 EMAX and 2 iFlight propellers, Lumenier's Siege 100A and TBS's Lucid 6S and 8S ESCs. KDE's and T-Motor's pages weigh one blade, not the propeller. | KDE: code that adds the blade adapter KDE sells apart to the blades, from the adapter's own page. The others: the makers' pages print none, so each maker's datasheet is needed. |
 | Pack sizes for APC's propellers | APC's 655 priced propellers state no pack size, so their price shows in the catalogue but cannot count in a build's cost. | Code: read the pack size where APC's pages state it. |
 | An onboard computer: NVIDIA Jetson or Raspberry Pi 5 | The autonomous drone cannot be built without one. | NVIDIA's terms forbid reading or copying its site, so it needs NVIDIA's written permission. For Raspberry Pi, you read raspberrypi.com's terms in a browser and, if they allow it, save the Raspberry Pi 5 product brief; filing a hand-saved document still needs code. |
 | Two global-shutter cameras: Arducam or the Raspberry Pi camera | The autonomous drone needs them. | Arducam blocks every program from its site, so it needs Arducam's permission; or use the Raspberry Pi camera, as above. |

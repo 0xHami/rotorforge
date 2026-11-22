@@ -318,21 +318,22 @@ def test_the_saved_zip_enters_the_candidates_without_a_request(tmp_path):
         assert {p.source_id for p in comp.provenance.values()} == {by_url[c["datasheet_url"]].id} and set(comp.provenance) >= {"diameter_in", "pitch_in", "ct0", "cp0"}
         assert {p.derivation.value for p in comp.provenance.values()} == {"parsed_dat"} and c["capture"]["sha256"] == sha and c["notes"].startswith(cite)
         assert "units_per_pack" not in comp.unsourced_fields(pub)  # no pack count is assumed (DECISIONS.md section 6)
-        assert comp.is_sourced(pub) == ("blades" in comp.provenance)  # a record that states its blades stands alone
+        assert not comp.is_sourced(pub)  # a wind-tunnel file states no propeller's mass: no record stands alone (ENG-146), blades or not
 
 
 def test_what_promote_would_do_with_the_uiuc_records_alone(tmp_path):
-    """Against the propeller's required fields (diameter, pitch, blades): all 21 records state a size, five a blade count (the
-    DA4022 3b and 4b infixes, the Micro Invent '2-Blade' line, the volume 4 introduction). Merged as promote merges them, the two
-    GWS 5x4.3 specimens are one component whose coefficients disagree (a source conflict); the five that state their blades promote,
-    since no pack count is assumed (DECISIONS.md section 6), and the fifteen without a blade count are held for it."""
+    """Against the propeller's required fields (diameter, pitch, blades) and its mass (mass_g_each or mass_g, ENG-146): all 21 records
+    state a size, five a blade count (the DA4022 3b and 4b infixes, the Micro Invent '2-Blade' line, the volume 4 introduction), none a
+    mass. Merged as promote merges them, the two GWS 5x4.3 specimens are one component whose coefficients disagree (a source conflict);
+    none promotes alone, since a wind-tunnel file weighs no propeller (its figures join the maker's propeller, CAT-043), and the fifteen
+    without a blade count would be held for it too (no pack count is assumed, DECISIONS.md section 6)."""
     zpath = tmp_path / "UIUC-propDB.zip"
     build_zip(zpath)
     records, _ = archive_candidates(zpath, check_access(ARCHIVE_URL, load_register()), RETRIEVED)
     r = promotion_readiness(records)
-    assert r["required"] == ["diameter_in", "pitch_in", "blades"] and r["records"] == 21
-    assert r["stating"] == {"diameter_in": 21, "pitch_in": 21, "blades": 5} and r["stating_all_required"] == 5
-    assert r["components"] == 20 and r["source_conflicts"] == 1 and r["promote"] == 5
+    assert r["required"] == ["diameter_in", "pitch_in", "blades"] and r["required_one_of"] == [["mass_g_each", "mass_g"]] and r["records"] == 21
+    assert r["stating"] == {"diameter_in": 21, "pitch_in": 21, "blades": 5} and r["stating_one_of"] == {"mass_g_each or mass_g": 0}
+    assert r["stating_all_required"] == 0 and r["components"] == 20 and r["source_conflicts"] == 1 and r["promote"] == 0
     assert r["unsourced_fields"] == {"blades": 15} and r["validation_errors"] == {}
 
 
@@ -365,7 +366,7 @@ def test_the_script_reads_the_newest_capture_and_writes_the_candidates_file(tmp_
     summary = json.loads(capsys.readouterr().out)
     assert summary["capture"]["sha256"] == sha and summary["candidates"] == 21 and summary["candidates_file"] == str(out)
     assert summary["held"] == 2 and summary["held_by_reason"] == {"not linked from its volume page": 1, CFNQ_HELD: 1}
-    assert summary["promotion"]["promote"] == 5 and summary["promotion"]["stating_all_required"] == 5
+    assert summary["promotion"]["promote"] == 0 and summary["promotion"]["stating_all_required"] == 0  # no file weighs its propeller (ENG-146)
     sources, comps = read_candidates(out)
     assert len(comps) == 21 and len(sources) == 21 and all(c["notes"].startswith("cite as: " + citation(RETRIEVED)) for c in comps)
     (host / f"{sha}.zip").write_bytes(b"not the capture")

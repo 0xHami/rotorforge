@@ -76,9 +76,9 @@ def live_build(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue
     eng = Engine(cat, policy)
     try:
         sel = eng._selection_from(dict(build.selection), {})
-    except (KeyError, ValueError):  # a stored part the catalogue no longer holds
+        asm = assemble(cat, sel, req, eng.effective_policy(req), air_density(req.altitude_m, req.temperature_c))
+    except (KeyError, ValueError):  # a stored part the catalogue no longer holds, or one without a mass the build counts (MissingFigure)
         return build
-    asm = assemble(cat, sel, req, eng.effective_policy(req), air_density(req.altitude_m, req.temperature_c))
     rated = asm.rating is not None and asm.rating.current_a is not None
     live = {"motor_max_current_a": asm.rating.current_a if asm.rating is not None else None,
             "motor_max_current_source": asm.rating.source if rated and asm.rating is not None else None,

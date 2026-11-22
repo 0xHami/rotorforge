@@ -24,6 +24,7 @@ from ..electrical import (
 )
 from ..physics import FullThrottle, full_throttle, hover_state, speed_of_sound_ms, twr_voltage
 from ..policy import Policy
+from ..roles import role_words
 from ..schema import (
     RECEIVER_MODELS,
     VTX,
@@ -435,6 +436,20 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
     for c in bec_check(rails, becs, policy):
         out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if c.ok else ProofState.WARN,
                       "Rail can feed it" if c.ok else "Add a dedicated regulator for this rail", c.margin or None))
+    # 31 a figure no record states counts no number of its own (ENG-146): a load's draw (the pack power counts only the policy's
+    # overhead for small avionics in its place, and no rail budget holds it) and a fibre kit's airborne unit (the mass table carries
+    # the canister alone, the pack power no draw for it); each is UNVERIFIED, never a silent pass (rule 5)
+    for role, name, field_name in asm.unstated:
+        if field_name == "airborne_unit_mass_g":
+            out.append(_p("Fibre airborne unit mass", f"{name}: the mass of the airborne unit", "not in the catalogue: the mass table carries the canister alone",
+                          ProofState.UNVERIFIED, "Cannot verify", "weigh the airborne unit or find its mass in the kit's documentation before ordering"))
+        elif field_name == "airborne_power_w":
+            out.append(_p("Fibre airborne unit power", f"{name}: the airborne unit's power draw", "not in the catalogue: the pack power and no rail budget hold it",
+                          ProofState.UNVERIFIED, "Cannot verify", "find the airborne unit's draw and input range in the kit's documentation before ordering"))
+        else:
+            out.append(_p(f"Power draw of the {role_words(role)}", f"{name}: its power draw",
+                          f"not in the catalogue: the pack power counts only the policy's {policy.avionics_overhead_w:g} W overhead for small avionics, and no rail budget holds it",
+                          ProofState.UNVERIFIED, "Cannot verify", "find the part's draw in its manual and the rail that feeds it before ordering"))
     # 30 the receiver and VTX on the stack (ENG-140) draw from the board's own supply: their draw is in the pack power, but which supply
     # feeds them and its rating are not in the catalogue, so the board's capacity for them is UNVERIFIED, never a silent pass (rule 5)
     on_board = sel.integrated_parts()

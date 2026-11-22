@@ -13,7 +13,7 @@ How to work an item:
 4. Done: the tests pass, the item is gone from `docs/TODO.md`, the doc describes the result, the box here is ticked,
    main is pushed.
 5. Never read `.env`. Scraper commands run only on the KRC machine, by the owner.
-6. New IDs take the next number. Highest used: CAT-067, DAT-030, DEP-009, ENG-159, GAT-015, LLM-012, OUT-027,
+6. New IDs take the next number. Highest used: CAT-068, DAT-030, DEP-009, ENG-159, GAT-015, LLM-012, OUT-027,
    PHY-031, SCR-066, TST-012, WEB-029, WSH-014.
 
 ## 1. Prices
@@ -150,13 +150,8 @@ updated and its entry removed from docs/TODO.md.
   - **Test:** `tests/test_avionics_links.py`: every saved Benewake row naming UART gives UART, CAN for 'CAN, RS-485' (FAIL at 0 ports), UNVERIFIED for 'RS-232'; profile 06 with RF-SEN-SRF at 'UART, I/O, I²C' carries an OK rangefinder proof.
   - **Doc:** docs/ENGINE.md "Assembly, proofs, avionics, reliability", the proofs bullet
 
-- [ ] ENG-146 A missing mass, power or motor current never counts as zero
-  - **Goal:** No build counts an absent figure as zero: a part without its mass is not sourced, and an absent draw, motor rating or full-throttle current gives an UNVERIFIED proof naming it.
-  - **Code:** `rotorforge_engine/schema/components.py:164` `REQUIRED_FIELDS`; `rotorforge_engine/catalog/ingest/promote.py:557` `gate()`; `rotorforge_engine/assembly.py:356` `assemble()`; `rotorforge_engine/electrical/sizing.py:137` `loads_of()`; `rotorforge_engine/confidence/montecarlo.py:31` `evaluate()`
-  - **Decide first:** Which fields the gate requires. Recommended, in DECISIONS.md section 6: ESC `mass_g` and a propeller's `mass_g` or `mass_g_each`, not power (it would empty radio_fpv and fibre builds); an absent draw is UNVERIFIED.
-  - **Do:** With the gate change, update its pinning tests: `tests/test_normalise.py:1104`, `tests/test_uiuc_sweep.py:641` and `tests/test_uiuc_sweep.py:394` (rebuild the `catalogue` block of `catalog_data/reports/validation_uiuc_2026-11-07.json` from its records).
-  - **Test:** Rewrite the four zero-pinning tests in `tests/test_evidence.py` (:1178, :1290, :1643, :1706) and extend `tests/test_proofs_explicit.py`: a missing figure gives an UNVERIFIED proof or a refusal, never 0 g, 0 W, 0 A or a pass fraction of 1.
-  - **Doc:** docs/DATA.md "Components"; docs/ENGINE.md "Assembly, proofs, avionics, reliability" and "Outputs"
+- [x] ENG-146 A missing mass, power or motor current never counts as zero
+  - **Result:** the gate asks an ESC for `mass_g` and a propeller for `mass_g_each` or `mass_g` (`REQUIRED_ANY_FIELDS`); `assemble` raises `MissingFigure` for a part mass past the gate and the search skips the option, naming it; the hardware mass uses the lead current (else the ESC rating); a load without a draw and a fibre kit without an airborne unit get UNVERIFIED proofs; a motor without a rating has an unverified thermal check the Monte Carlo does not sample. 78 propellers and 3 ESCs left the served builds; the fibre reference builds moved from KDE blades at 0 g (10,559 g) to APC 22x13 (8,345 g). Tests: `tests/test_evidence.py` (four rewritten), `tests/test_normalise.py`, `tests/test_uiuc_sweep.py`, `tests_scrape/test_prop_counts.py`, `test_required_fields.py`, `test_uiuc_sizes.py`.
 
 - [ ] ENG-147 A refusal stores its nearest build's derived margins
   - **Goal:** A refusal's `margins.derived` are its nearest build's, so the mission minutes, thermal fraction and reserve it shows belong to the build it names.
@@ -165,12 +160,8 @@ updated and its entry removed from docs/TODO.md.
   - **Test:** New test in `tests/test_lifetime.py`: the fibre_human 5 kg, 15 km, fibre 20 km, moderate request is a Refusal whose `margins.derived` equal its nearest candidate's at its own cruise speed (37.5 mission minutes, not 11.8).
   - **Doc:** docs/ENGINE.md "Search and engine", the `Engine.build` and `_refuse` bullet
 
-- [ ] ENG-148 Two engine comments say what the code does
-  - **Goal:** The comments say `Check.ratio` is value / limit (lower bound), limit / value (upper bound), 1 or 0 for `pack_power`, passing at 1 or more, and `Check.margin` is ratio - 1.
-  - **Code:** `rotorforge_engine/optimise/search.py:78` `Check.ratio`; `rotorforge_engine/optimise/search.py:81` `Check.margin`; `rotorforge_engine/outputs/evidence.py:2267` `MARGIN_FORMULAS`
-  - **Status:** Half done: the `RotorUnit.max_rpm` and `_fallback_rpm` comments in `rotorforge_engine/physics/rotor.py` already match the code; only the two `Check` comments remain.
-  - **Test:** None new: `tests/test_evidence.py:315` `test_each_check_margin_states_the_formula_search_evaluate_uses` checks every stored margin against `MARGIN_FORMULAS` and keeps passing.
-  - **Doc:** docs/ENGINE.md "Search and engine", the `evaluate` bullet: give the two formulas
+- [x] ENG-148 Two engine comments say what the code does
+  - **Result:** `Check.ratio` and `Check.margin` state value / limit, limit / value and the pack-power form; docs/ENGINE.md's `evaluate` bullet gives both formulas.
 
 - [ ] ENG-149 A fibre spool covers the mission
   - **Goal:** A fibre build's spool covers the mission and its reported range names what governs; with no spool long enough it is refused with both distances, and the envelope invents no spool.
@@ -496,6 +487,12 @@ updated and its entry removed from docs/TODO.md.
   - **Test:** Beside `tests_scrape/test_manufacturers_a.py:73`: `IFLIGHT.table_images` lists XING2 2207's pictures, a test transcriber gives `extracted_image` tables; `tests/test_search_round.py`, `tests/test_acceptance.py` name motors without evidence.
   - **Doc:** docs/ACQUISITION.md "Gated sources" (the picture route); `docs/ENGINE.md` "Search and engine"
   - **Needs:** `ANTHROPIC_API_KEY` on the KRC machine (the `anthropic_api` gate), and that machine to fetch the pictures and run the validation.
+
+- [ ] CAT-068 A KDE blade propeller's mass is its blades and its adapter
+  - **Goal:** KDE's 15 propellers enter builds with blades x blade weight + the adapter's mass, and the adapter is a line of the parts list.
+  - **Code:** `rotorforge_scrape/adapters/manufacturers/kde.py` `KDEAdapter.parse_specs` (blades from 'Includes:'), `TITLE_CATEGORY` (adapters held as accessories); `rotorforge_engine/assembly.py` `prop_mass_g`.
+  - **Test:** the saved KDE-CF125-DP page and its adapter's page give a sourced propeller of 2 x 10.1 g plus the adapter's stated mass; a build on it lists the adapter.
+  - **Doc:** DECISIONS.md section 6 (a blade's weight is no propeller's mass); docs/DATA.md "Components".
 
 - [ ] DAT-029 Startup reconciliation between the sourced directory and the database
   - **Goal:** After a restart the service serves what its last promote decided, and a promote pass never throws away evidence the database never saw, so a withdrawn part stays withdrawn.

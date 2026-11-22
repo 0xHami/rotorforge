@@ -31,6 +31,7 @@ from .physics import (
     stand_thrust,
 )
 from .policy import Policy
+from .roles import role_words
 from .schema import (
     Build,
     BuildSummary,
@@ -53,10 +54,6 @@ from .version import __version__
 # the words a refusal names a control system and an avionics role by, never their identifiers (docs/SERVICE.md: professional wording)
 CONTROL_LABELS = {"radio_fpv": "radio FPV", "fibre_human": "fibre-optic, human pilot", "fibre_ai_ground": "fibre-optic, AI ground station",
                   "autonomous_onboard": "autonomous, onboard computer"}
-ROLE_LABELS = {"ground_computer": "ground computer", "compute": "onboard computer", "cam_down": "downward camera", "cam_fwd": "forward camera",
-               "optical_flow": "optical-flow sensor", "rangefinder": "rangefinder", "input_bridge": "video input bridge", "monitor": "monitor",
-               "goggles": "goggles", "pdb": "power distribution board", "fibre_kit": "fibre-optic kit", "receiver": "receiver",
-               "vtx": "video transmitter", "camera": "camera", "antenna": "antenna", "radio": "handset", "gps": "GPS", "release": "payload release"}
 
 
 def _joined(names: list[str], conjunction: str = "or") -> str:
@@ -217,10 +214,18 @@ def _tie_words(a: Candidate, b: Candidate, checks: list[str], mine: str = "the b
 
 
 def _budget_note(c: Candidate) -> list[str]:
-    """The build's note on a budget it could not prove (ENG-159): the priced subtotal within the budget and how many parts in the
-    budget's scope have no price; none when the budget is proved or not asked."""
-    return [f"budget unverified: {k.got}, against a budget of {k.asked}; the budget holds only if the parts without a price fit the rest"
-            for k in c.checks if k.name == "budget" and k.unverified]
+    """The build's notes on the checks it could not prove: a budget (ENG-159), the priced subtotal within the budget and how many
+    parts in the budget's scope have no price; the motor's thermal check (ENG-146), when the motor states no current rating; none
+    when every check is proved."""
+    out: list[str] = []
+    for k in c.checks:
+        if not k.unverified:
+            continue
+        if k.name == "budget":
+            out.append(f"budget unverified: {k.got}, against a budget of {k.asked}; the budget holds only if the parts without a price fit the rest")
+        elif k.name == "motor_thermal":
+            out.append(f"motor thermal unverified: {k.got}, so its hover current is not proved against one; the confidence does not sample it")
+    return out
 
 
 def _tie_note(c: Candidate) -> list[str]:
@@ -608,7 +613,7 @@ class Engine:
             cs = req.control_system.value if req.control_system is not None else "the control system"
             stopping = [p for p in plans if p.missing and f"{cs}: {p.why_missing()}" in skipped]
             relax = list(dict.fromkeys(x for p in (stopping or plans) for x in p.relax))
-            absent = list(dict.fromkeys(ROLE_LABELS.get(r, r.replace("_", " ")) for p in stopping for r in p.missing if r not in p.unpaired))
+            absent = list(dict.fromkeys(role_words(r) for p in stopping for r in p.missing if r not in p.unpaired))
             unpaired = list(dict.fromkeys(p.unpaired[r] for p in stopping for r in p.missing if r in p.unpaired))
             if not (relax and stopping and all(r in p.unpaired for p in stopping for r in p.missing)):
                 relax.append(f"add {_joined(absent, 'and')} to the catalogue" if absent else "add the parts the reason names to the catalogue")

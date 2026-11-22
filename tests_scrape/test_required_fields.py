@@ -76,7 +76,8 @@ def test_an_escs_current_keys_read_as_its_maker_prints_them():
 def test_an_escs_channel_count_is_the_count_its_current_lines_print():
     """A 4-in-1 board's current lines print the count beside the per-channel figure: SpeedyBee's 'Continuous Current: 60A * 4',
     Lumenier's '100A x4 ch' on both its lines, TBS's 'Rated current: 60A x 4, 300 seconds' beside 'Peak Current: 70A x 4, 60 seconds',
-    Happymodel's 'Con. Current: 15A*4'. Each record files 4 channels, stated, its provenance note quoting the lines, and promotes. A page
+    Happymodel's 'Con. Current: 15A*4'. Each record files 4 channels, stated, its provenance note quoting the lines, and promotes, but
+    TBS's, whose page prints no weight: an ESC states its mass to be sourced (ENG-146), so it is held for it. A page
     that prints no count (the Borg 60's 'Max. Continuous Current: 60A') states none, whatever its name says; lines that print different
     counts state none either (synthetic forms, no saved page prints them)."""
     sb = read(SPEEDYBEE, "speedybee.com", "product_speedybee-bls-60a-30x30-4-in-1-esc_excerpt.html", SB_60A, "esc", "BLS-60A-30X30-4-IN-1-ESC")[0]
@@ -91,7 +92,7 @@ def test_an_escs_channel_count_is_the_count_its_current_lines_print():
         prov = rec.to_component_dict()["provenance"]["channels"]
         assert (rec.fields["channels"], rec.fields["cont_current_a"]) == (4, amps), rec.mpn
         assert (prov["derivation"], prov["note"]) == ("stated", note) and note in rec.notes
-        assert is_held(rec) is None and held_for(rec) == [], rec.mpn
+        assert is_held(rec) is None and held_for(rec) == ([] if rec is not tbs else ["missing required field 'mass_g'"]), rec.mpn
     borg = read(IFLIGHT, "shop.iflight.com", "product_borg-60-esc_excerpt.html", IF_BORG60, "esc", "202020022489", "Borg 60 ESC")[0]
     assert "channels" not in borg.fields
     d = derive_fields("esc", {}, {}, None, {"Continuous Current": "60A x 4", "Peak Current": "80A x 2"})

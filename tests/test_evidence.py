@@ -1175,12 +1175,13 @@ def test_a_field_the_record_does_not_state_is_absent_never_unsourced(six, cat, t
     assert "default_ir_mohm_per_cell" not in {p["policy_key"] for p in hover["policy"]} and b["unexplained"] == []
 
 
-def test_a_part_without_a_mass_counts_none_and_the_bundle_says_the_build_is_not_fully_sourced(tmp_path, default_policy, capsys):
-    """The gate does not ask a propeller for its mass: the fixture's 3-inch propeller without mass_g and mass_g_each counts no
-    mass (assembly.assemble). Its mass line says so, with the field absent, what stands in for it (zero) and no formula to check;
-    the bundle lists the line under absent_as_zero beside the unexplained numbers, its summary names the field and never says every
-    number is sourced, and the CLI exits 1. The same holds for an avionics part whose record states no power (the continuous loads
-    of hover and cruise power count it as zero)."""
+def test_a_part_without_a_mass_never_enters_a_build_and_a_load_without_a_draw_is_unverified(tmp_path, default_policy):
+    """ENG-146: the gate asks a propeller for its mass (mass_g_each or mass_g), so the fixture's 3-inch propeller without either is
+    not sourced and profile 01, which only it fits, is refused, never built on a 0 g line; past the gate (a test catalogue that admits
+    unsourced records) the search skips it and the refusal names the part and its missing mass. An avionics part whose record states
+    no power draw builds with an UNVERIFIED proof naming it, the pack power counting only the policy's small-avionics overhead in its
+    place, and the bundle lists the absent draw under absent_as_zero for the figures that read it, so its summary never says every
+    number is sourced."""
     def drop(c):
         for k in ("mass_g", "mass_g_each"):
             c["RF-PRP-S3025"].pop(k, None)
@@ -1189,30 +1190,22 @@ def test_a_part_without_a_mass_counts_none_and_the_bundle_says_the_build_is_not_
     d = _fixture_dir(tmp_path / "cat", drop)
     cat = Catalogue.load_dir(d)
     req = _req(PROFILES[0])
-    build = Engine(cat, default_policy).build(req)
-    assert isinstance(build, Build) and build.selection["roles"]["propeller"] == "RF-PRP-S3025"
-    b = _bundle(build, cat, default_policy, req, PROFILES[0])
-    line = next(m for m in b["build"]["mass_table"] if m.get("role") == "propeller")
-    assert line["mass_g"] == 0.0 and line["fields"] == [{"field": "propeller.mass_g", "component_id": "RF-PRP-S3025", "absent": True, "note": ev.ABSENT_NOTE,
-                                                         "in_place": ev.ZERO_MASS}]
-    assert line["computation"] == "4 x the propeller's mass_g; the record states no mass_g, so assembly.assemble counts no mass for this line"
-    assert line["absent_as_zero"] == ["propeller.mass_g"] and "formula_equal" not in line and line["recomputed_equal"] is True
-    k = b["build"]["mass_table"].index(line)
-    assert b["absent_as_zero"] == [{"path": f"$.build.mass_table[{k}]", "name": line["item"], "fields": ["propeller.mass_g"]}]
-    assert b["unexplained"] == [] and b["not_reproduced"] == []
-    assert "every number names its source" not in b["summary"]
-    assert b["summary"].endswith("; 1 figure(s) no record states count as zero (propeller.mass_g), so the figures that read them are not fully sourced")
-    assert "## Absent figures counted as zero" in ev.to_markdown(b) and f"| $.build.mass_table[{k}] |" in ev.to_markdown(b)
-    assert ev.main(["--profile", str(PROFILES[0]), "--catalogue", str(d), "--policy", str(POLICY_FILE), "--out", str(tmp_path / "out")]) == 1
-    assert "count as zero" in capsys.readouterr().out
+    assert not cat.is_sourced(cat.get("RF-PRP-S3025"))
+    r = Engine(cat, default_policy).build(req)
+    assert isinstance(r, Refusal) and r.constraint == "catalogue"
+    r = Engine(Catalogue.load_dir(d, allow_unsourced=True), default_policy).build(req)
+    assert isinstance(r, Refusal) and "propeller Synthetic 3x2.5x3 (T-mount) states no mass" in r.reason
 
-    def quiet(c):  # a receiver whose record states no power: the continuous loads count it as zero
+    def quiet(c):  # a receiver whose record states no power
         c["RF-RX-SELRS24"].pop("power_w")
         c["RF-RX-SELRS24"]["provenance"].pop("power_w")
 
     cat = Catalogue.load_dir(_fixture_dir(tmp_path / "cat2", quiet))
     build = Engine(cat, default_policy).build(req)
     assert isinstance(build, Build) and build.selection["avionics"]["receiver"] == "RF-RX-SELRS24"
+    proof = next(p for p in build.proofs if p.interface == "Power draw of the receiver")
+    assert proof.state is ProofState.UNVERIFIED and proof.requirement.endswith(": its power draw")
+    assert f"the policy's {default_policy.avionics_overhead_w:g} W overhead for small avionics" in proof.chosen
     b = _bundle(build, cat, default_policy, req, PROFILES[0])
     zero = {z["name"]: z["fields"] for z in b["absent_as_zero"]}
     assert zero == {"hover_power_w": ["receiver.power_w"], "pack_full_throttle_current_a": ["receiver.power_w"], "cruise_power_w": ["receiver.power_w"]}
@@ -1287,13 +1280,13 @@ def _no_motor_current(c):
             q["current_a"] = q["power_w"] = None
 
 
-def test_a_motor_current_no_record_or_table_states_counts_0_a_and_the_build_is_not_fully_sourced(tmp_path, default_policy, capsys):
-    """The 1404 motor with nothing that gives its full-throttle current (no max_current_a, no coefficient model, no current with its
-    tables' points) still builds profile 01: the Motor current to ESC proof is UNVERIFIED, so is the Full-throttle thrust proof (the
-    published maximum states no current and nothing bounds one, so its thrust is taken at the unloaded pack, an estimate), and
-    assembly.assemble adds no per-amp hardware mass. The wiring and hardware line names the absent field with 0 A in its place, its 0 A
-    term and its formula, and lists the field under absent_as_zero; so do the confidence figures (the Monte Carlo's thermal check reads
-    max_current_a). The summary never says every number is sourced and the CLI exits 1."""
+def test_a_motor_current_no_record_or_table_states_sizes_the_hardware_on_the_escs_rating(tmp_path, default_policy):
+    """ENG-146: the 1404 motor with nothing that gives its full-throttle current (no max_current_a, no coefficient model, no current with
+    its tables' points) still builds profile 01: the Motor current to ESC proof is UNVERIFIED, so is the Full-throttle thrust proof (the
+    published maximum states no current and nothing bounds one, so its thrust is taken at the unloaded pack, an estimate). The wiring
+    and hardware mass is sized on the current the leads are sized for, the stack's continuous rating per channel, never 0 A: the line
+    names the ESC's rating, its terms carry four times it and its formula gives the line. The thermal check is unverified (the motor
+    states no rating) and the Monte Carlo samples none, so no figure counts as zero and the bundle lists none."""
     d = _fixture_dir(tmp_path / "cat", _no_motor_current)
     cat = Catalogue.load_dir(d)
     req = _req(PROFILES[0])
@@ -1302,28 +1295,25 @@ def test_a_motor_current_no_record_or_table_states_counts_0_a_and_the_build_is_n
     assert next(p for p in build.proofs if p.interface == "Motor current to ESC").state == ProofState.UNVERIFIED
     thrust = next(p for p in build.proofs if p.interface == "Full-throttle thrust")
     assert thrust.state == ProofState.UNVERIFIED and thrust.chosen.startswith("published maximum ") and "an estimate, not a lower bound" in thrust.margin
+    thermal = next(k for k in build.requirement_checks if k["check"] == "motor_thermal")
+    assert thermal["ok"] and thermal["unverified"] and thermal["got"] == f"{cat.get('RF-MOT-S1404').name} states no current rating"
+    assert "motor_thermal" not in build.confidence.pass_fraction_by_check and any(w.startswith("motor thermal unverified: ") for w in build.warnings)
     b = _bundle(build, cat, default_policy, req, PROFILES[0])
-    k, line = _hardware(b)
+    _k, line = _hardware(b)
     roles = build.selection["roles"]
+    esc_a = cat.get(roles["stack"]).esc.cont_current_a
     parts_g = cat.get(roles["frame"]).mass_g + 4 * cat.get("RF-MOT-S1404").mass_g + cat.get(roles["stack"]).mass_g
     assert line["terms"] == {"frame_g": cat.get(roles["frame"]).mass_g, "motors_g": 4 * cat.get("RF-MOT-S1404").mass_g, "escs_g": cat.get(roles["stack"]).mass_g,
-                             "max_pack_current_a": 0.0}
-    assert line["mass_g"] == pytest.approx(default_policy.hardware_mass_fixed_g + default_policy.hardware_mass_fraction * parts_g, rel=1e-12)
-    assert line["formula_equal"] is True and "rating_current" not in line and line["recomputed_equal"] is True
-    assert {"field": "motor.max_current_a", "component_id": "RF-MOT-S1404", "absent": True, "note": ev.ABSENT_NOTE, "in_place": ev.ZERO_CURRENT} in line["fields"]
-    assert line["absent_as_zero"] == ["motor.max_current_a"] and line["computation"].endswith("the record states no max_current_a, so assembly.assemble counts 0 A")
+                             "max_pack_current_a": 4 * esc_a}
+    assert line["mass_g"] == pytest.approx(default_policy.hardware_mass_fixed_g + default_policy.hardware_mass_fraction * parts_g
+                                           + default_policy.hardware_mass_per_amp_g * 4 * esc_a, rel=1e-12)
+    assert line["formula_equal"] is True and line["recomputed_equal"] is True and "absent_as_zero" not in line
+    assert line["computation"].endswith("esc_rating: the ESC record's cont_current_a, nothing giving the motor's full-throttle current")
+    assert any(f["field"] == "stack.esc.cont_current_a" and f.get("value") == esc_a for f in line["fields"])  # the stack's own ESC, read under the stack
     mmc = next(f for f in b["build"]["performance"] if f["figure"] == "motor_max_current_a")
     assert mmc["value"] is None and next(f for f in mmc["fields"] if f["field"] == "motor.max_current_a")["in_place"] == ev.MOTOR_CURRENT_UNKNOWN
     assert mmc["computation"]["rating"]["candidates"] == [] and mmc["computation"]["rating"]["formula_value"] is None
-    assert b["absent_as_zero"] == [{"path": f"$.build.mass_table[{k}]", "name": HARDWARE, "fields": ["motor.max_current_a"]},
-                                   {"path": "$.build.confidence.score", "name": "score", "fields": ["motor.max_current_a"]},
-                                   {"path": "$.build.confidence.pass_fraction_by_check", "name": "pass_fraction_by_check", "fields": ["motor.max_current_a"]},
-                                   {"path": "$.build.confidence.sigma_margin_by_check", "name": "sigma_margin_by_check", "fields": ["motor.max_current_a"]}]
-    assert b["unexplained"] == [] and b["not_reproduced"] == []
-    assert "every number names its source" not in b["summary"] and "count as zero (motor.max_current_a)" in b["summary"]
-    assert f"| $.build.mass_table[{k}] | {HARDWARE} | motor.max_current_a |" in ev.to_markdown(b)
-    assert ev.main(["--profile", str(PROFILES[0]), "--catalogue", str(d), "--policy", str(POLICY_FILE), "--out", str(tmp_path / "out")]) == 1
-    assert "count as zero (motor.max_current_a)" in capsys.readouterr().out
+    assert b["absent_as_zero"] == [] and b["unexplained"] == [] and b["not_reproduced"] == []
 
 
 def test_with_no_full_throttle_current_the_leads_carry_the_escs_rating(tmp_path, default_policy):
@@ -1371,9 +1361,10 @@ def test_with_no_full_throttle_current_the_leads_carry_the_escs_rating(tmp_path,
 
 
 def test_a_pack_limited_full_throttle_on_the_escs_rating_says_so(tmp_path, default_policy):
-    """The profile-01 build whose 1404 motor states no current: its pack's full-throttle current, 140.86 A, rests on the stack's 35 A
-    continuous rating per channel (nothing gives the motor's). On a pack stated at a 50 C burst (75 A, test-only) the Full-throttle
-    current proof warns that the pack limits full throttle and names that rating as what the current rests on."""
+    """The profile-01 build whose 1404 motor states no current: its pack's full-throttle current, 140.91 A, rests on the stack's 35 A
+    continuous rating per channel (nothing gives the motor's; the wiring and hardware mass is sized on it too, ENG-146, so the build
+    takes the 850 mAh pack). On a pack stated at a 50 C burst (42 A, test-only) the Full-throttle current proof warns that the pack
+    limits full throttle and names that rating as what the current rests on."""
     import dataclasses
 
     from rotorforge_engine.assembly import assemble
@@ -1383,14 +1374,14 @@ def test_a_pack_limited_full_throttle_on_the_escs_rating_says_so(tmp_path, defau
     req = _req(PROFILES[0])
     eng = Engine(cat, default_policy)
     build = eng.build(req)
-    assert isinstance(build, Build) and round(build.performance.pack_full_throttle_current_a, 2) == 140.86
+    assert isinstance(build, Build) and round(build.performance.pack_full_throttle_current_a, 2) == 140.91 and build.selection["roles"]["battery"] == "RF-BAT-S4S850"
     pol = eng.effective_policy(req)
     rho = air_density(req.altitude_m, req.temperature_c)
     asm = assemble(cat, eng._selection_from(dict(build.selection), {}), req, pol, rho)
     assert asm.pack_current.source == "esc_rating"
     weak = dataclasses.replace(asm, sel=dataclasses.replace(asm.sel, battery=asm.sel.battery.model_copy(update={"c_rating_burst": 50.0})))
     proof = next(p for p in compat_proofs(weak, req, pol, rho) if p.interface == "Full-throttle current")
-    assert proof.state == ProofState.WARN and proof.chosen == "pack burst 75 A"
+    assert proof.state == ProofState.WARN and proof.chosen == "pack burst 42 A"
     assert proof.requirement == ("motors can pull 141 A at full throttle (every motor at the ESC's continuous rating per channel: nothing gives the motor's "
                                  "full-throttle current)")
 
@@ -1503,7 +1494,7 @@ def test_points_measured_below_full_throttle_are_written_out_as_lower_bounds(tmp
     assert phase.current_a == max(18.543242503988584, esc_rec.cont_current_a) == esc_rec.cont_current_a == 40.0  # the motor draws 38.81 A unmodified
     assert f"the larger of the 19 A lower limit a point measured below full throttle sets and the {esc_rec.name}'s 40 A continuous rating" in phase.note
     pack_lead = wiring(build, req, default_policy, cat)[0]  # the pack lead names what every motor's current rests on
-    assert (pack_lead.gauge, pack_lead.note.split("; ")[0]) == ("10 AWG", (f"sized for 3 A hover x 1.5 and 160 A full throttle / 3, every motor at the larger "
+    assert (pack_lead.gauge, pack_lead.note.split("; ")[0]) == ("10 AWG", (f"sized for 4 A hover x 1.5 and 160 A full throttle / 3, every motor at the larger "
                                                                           f"of the 19 A lower limit a point measured below full throttle sets and the "
                                                                           f"{esc_rec.name}'s 40 A continuous rating per channel"))
     no_esc = Catalogue.load_dir(_fixture_dir(tmp_path / "c_no_esc", rated_15))
@@ -1640,13 +1631,11 @@ def test_a_lower_limit_with_no_rating_candidate_holds_the_rating(tmp_path, defau
     assert (proof.state, proof.margin) == (ProofState.FAIL, "ESC is 8.2 A short of the policy headroom")  # 18.54 A x 1.25 = 23.2 A against 15 A
 
 
-def test_a_motor_without_max_current_a_passes_the_monte_carlo_thermal_check_in_every_sample_and_is_listed(six, tmp_path, default_policy, capsys):
-    """The 1404 motor without max_current_a keeps its tables: the wiring and hardware line takes the full-throttle current the ratings
-    read (the 14.8 V table's top point and the coefficient model) and counts nothing as zero, but search.evaluate gives the Monte Carlo a
-    hover current fraction of 0, so its motor_thermal check
-    passes in every sample (pass fraction 1, sigma margin written as 99). The score and the per-check figures name the absent field
-    with that in its place and list it under absent_as_zero; the summary never says every number is sourced and the CLI exits 1.
-    With the stated 16 A (profile 01 of the six) no confidence figure lists anything."""
+def test_a_motor_without_max_current_a_has_an_unverified_thermal_check_the_monte_carlo_does_not_sample(six, tmp_path, default_policy):
+    """ENG-146: the 1404 motor without max_current_a keeps its tables: the wiring and hardware line takes the full-throttle current the
+    ratings read (the 14.8 V table's top point and the coefficient model) and counts nothing as zero. Its thermal check is unverified,
+    named in the warnings, and the Monte Carlo samples no thermal check, never one that passes on no data; so no confidence figure lists
+    an absent field. With the stated 16 A (profile 01 of the six) the thermal check is proved and sampled."""
     def drop(c):
         c["RF-MOT-S1404"].pop("max_current_a")
         c["RF-MOT-S1404"]["provenance"].pop("max_current_a")
@@ -1656,22 +1645,20 @@ def test_a_motor_without_max_current_a_passes_the_monte_carlo_thermal_check_in_e
     req = _req(PROFILES[0])
     build = Engine(cat, default_policy).build(req)
     assert isinstance(build, Build) and build.selection["roles"]["motor"] == "RF-MOT-S1404"
-    assert build.confidence.pass_fraction_by_check["motor_thermal"] == 1.0 and build.confidence.sigma_margin_by_check["motor_thermal"] == 99.0
+    thermal = next(k for k in build.requirement_checks if k["check"] == "motor_thermal")
+    assert thermal["ok"] and thermal["unverified"] and thermal["margin"] == 0.0
+    assert "motor_thermal" not in build.confidence.pass_fraction_by_check and "motor_thermal" not in build.confidence.sigma_margin_by_check
+    assert any(w.startswith("motor thermal unverified: ") for w in build.warnings)
     b = _bundle(build, cat, default_policy, req, PROFILES[0])
     _k, line = _hardware(b)
     assert [c["table"]["field"] for c in line["rating_current"]["candidates"] if "table" in c] == ["motor.thrust_tables[0]"]
     assert "absent_as_zero" not in line and line["formula_equal"] is True
-    ref = {"field": "motor.max_current_a", "component_id": "RF-MOT-S1404", "absent": True, "note": ev.ABSENT_NOTE, "in_place": ev.ZERO_FRACTION}
     conf = b["build"]["confidence"]
-    for key in ("score", "pass_fraction_by_check", "sigma_margin_by_check"):
-        assert conf[key]["fields"] == [ref] and conf[key]["absent_as_zero"] == ["motor.max_current_a"] and conf[key]["recomputed_equal"] is True, key
-    assert all("absent_as_zero" not in conf[key] for key in ("samples", "dominant_inputs", "inputs_uncertainty", "flagged", "refused", "thrust_power_correlation"))
-    assert [z["path"] for z in b["absent_as_zero"]] == ["$.build.confidence.score", "$.build.confidence.pass_fraction_by_check", "$.build.confidence.sigma_margin_by_check"]
-    assert b["unexplained"] == [] and b["not_reproduced"] == [] and "every number names its source" not in b["summary"]
-    assert ev.main(["--profile", str(PROFILES[0]), "--catalogue", str(d), "--policy", str(POLICY_FILE), "--out", str(tmp_path / "out")]) == 1
-    assert "count as zero (motor.max_current_a)" in capsys.readouterr().out
+    assert all("absent_as_zero" not in conf[key] for key in conf) and conf["pass_fraction_by_check"]["recomputed_equal"] is True
+    assert b["absent_as_zero"] == [] and b["unexplained"] == [] and b["not_reproduced"] == []
     _req_, stated, sb = six["01-3-inch-trainer"]
     assert stated.confidence.pass_fraction_by_check["motor_thermal"] == 1.0 and stated.confidence.sigma_margin_by_check["motor_thermal"] < 99.0
+    assert not next(k for k in stated.requirement_checks if k["check"] == "motor_thermal")["unverified"]
     assert all("fields" not in sb["build"]["confidence"][key] for key in ("score", "pass_fraction_by_check", "sigma_margin_by_check"))
 
 
@@ -1703,26 +1690,25 @@ def test_a_mass_formula_the_engine_no_longer_runs_is_listed_as_not_reproduced(si
                     (f"$.build.mass_table[{j}]", line["item"], stored + 1.0, line["formula_value"])]  # against the policy formula
 
 
-def test_an_esc_without_a_mass_counts_none_in_its_line_and_in_the_hardware_fraction(tmp_path, default_policy):
-    """The gate asks a standalone ESC for no mass: the 50 A 4-in-1 without mass_g counts 0 g in its own line and in the wiring and
-    hardware line's fraction term (escs_g 0), and both lines list esc.mass_g under absent_as_zero."""
+def test_an_esc_without_a_mass_is_not_sourced_and_never_counts_0_g(tmp_path, default_policy):
+    """ENG-146: the gate asks a standalone ESC for its mass. The 50 A 4-in-1 without mass_g is not sourced, so profile 02 builds on
+    another ESC and no line counts 0 g for it; past the gate (a test catalogue that admits unsourced records) the search skips every
+    option on it, naming the part, so the build is the same."""
     def drop(c):
         c["RF-ESC-S50x4"].pop("mass_g")
         c["RF-ESC-S50x4"]["provenance"].pop("mass_g")
 
-    cat = Catalogue.load_dir(_fixture_dir(tmp_path / "cat", drop))
+    d = _fixture_dir(tmp_path / "cat", drop)
+    cat = Catalogue.load_dir(d)
+    assert not cat.is_sourced(cat.get("RF-ESC-S50x4"))
     req = _req(PROFILES[1])
     build = Engine(cat, default_policy).build(req)
-    assert isinstance(build, Build) and build.selection["roles"]["esc"] == "RF-ESC-S50x4"
+    assert isinstance(build, Build) and build.selection["roles"].get("esc") != "RF-ESC-S50x4"
+    assert all(m.mass_g > 0.0 for m in build.mass_table)
     b = _bundle(build, cat, default_policy, req, PROFILES[1])
-    k, line = _hardware(b)
-    j, esc = next((j, m) for j, m in enumerate(b["build"]["mass_table"]) if m.get("role") == "esc")
-    assert esc["mass_g"] == 0.0 and esc["absent_as_zero"] == ["esc.mass_g"]
-    assert line["terms"]["escs_g"] == 0.0 and line["formula_equal"] is True and line["absent_as_zero"] == ["esc.mass_g"]
-    assert {"field": "esc.mass_g", "component_id": "RF-ESC-S50x4", "absent": True, "note": ev.ABSENT_NOTE, "in_place": ev.ZERO_MASS} in line["fields"]
-    assert b["absent_as_zero"] == [{"path": f"$.build.mass_table[{j}]", "name": esc["item"], "fields": ["esc.mass_g"]},
-                                   {"path": f"$.build.mass_table[{k}]", "name": HARDWARE, "fields": ["esc.mass_g"]}]
-    assert "every number names its source" not in b["summary"]
+    assert b["absent_as_zero"] == [] and b["unexplained"] == []
+    past = Engine(Catalogue.load_dir(d, allow_unsourced=True), default_policy).build(req)
+    assert isinstance(past, Build) and past.selection["roles"] == build.selection["roles"] and all(m.mass_g > 0.0 for m in past.mass_table)
 
 
 def test_without_a_run_the_reevaluation_keeps_evaluate_s_own_seed(six, cat, default_policy, monkeypatch):

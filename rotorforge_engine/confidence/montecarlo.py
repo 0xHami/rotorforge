@@ -36,7 +36,8 @@ def evaluate(
     seed: int = 7,
 ) -> ConfidenceBreakdown:
     """
-    nominal keys: twr_derated, hover_min, cruise_min, range_km, climb_ms, hover_current_fraction,
+    nominal keys: twr_derated, hover_min, cruise_min, range_km, climb_ms, hover_current_fraction (absent when the motor states no
+                  current rating: no thermal check is sampled, never one that passes on no data, ENG-146),
                   policy_mass_share (share of AUW that is policy-estimated), parasite_share (of cruise power)
     uncertainties keys (relative 1-sigma): thrust, power, capacity, hardware_mass, frame_mass, cd_a, avionics_w
     requirements keys: min_twr, endurance_min (optional), range_km (optional), min_climb_ms (0: no climb check),
@@ -71,7 +72,7 @@ def evaluate(
     cruise_min = nominal["cruise_min"] * capacity / cruise_power_factor
     range_km = nominal["range_km"] * cruise_min / max(nominal["cruise_min"], 1e-9)
     climb = nominal["climb_ms"] * np.clip((twr - 1.0) / max(nominal["twr_derated"] - 1.0, 1e-6), 0.0, None)
-    hover_frac = nominal["hover_current_fraction"] * power * mass_factor**1.5
+    hcf = nominal.get("hover_current_fraction")
     auw = requirements.get("auw_g", 0.0) * mass_factor
 
     checks: dict[str, np.ndarray] = {"thrust_to_weight": twr >= requirements["min_twr"]}
@@ -91,8 +92,10 @@ def evaluate(
     if requirements.get("min_climb_ms"):  # a floor of 0 asks no climb (search.evaluate carries no climb check either)
         checks["climb"] = climb >= requirements["min_climb_ms"]
         margins["climb"] = _sigma_margin(climb, requirements["min_climb_ms"], True)
-    checks["motor_thermal"] = hover_frac <= requirements["hover_current_fraction_max"]
-    margins["motor_thermal"] = _sigma_margin(hover_frac, requirements["hover_current_fraction_max"], False)
+    if hcf is not None:
+        hover_frac = hcf * power * mass_factor**1.5
+        checks["motor_thermal"] = hover_frac <= requirements["hover_current_fraction_max"]
+        margins["motor_thermal"] = _sigma_margin(hover_frac, requirements["hover_current_fraction_max"], False)
     if requirements.get("sub_250"):
         checks["sub_250g"] = auw < 250.0
         margins["sub_250g"] = _sigma_margin(auw, 250.0, False)

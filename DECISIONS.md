@@ -148,6 +148,15 @@ The rules the system is built to. Decided with the owner; change a decision here
   weight the page states for the part. A weight without its cables or with its packing is no part's
   mass; it stays beside the record, named. The policy's hardware mass covers wiring added to the parts,
   never a part's own leads. A calculator mass equal to any weight the page states is no conflict.
+- No figure a build counts is zero because no record states it. Every part that flies states its mass to be
+  sourced (an ESC its `mass_g`, a propeller its `mass_g` or `mass_g_each`); power is not required, since most
+  controllers, receivers and cameras print none. A load that states no draw carries an UNVERIFIED power proof
+  naming it, and the pack power counts only the policy's small-avionics overhead for it. A motor that states no
+  current rating carries an unverified thermal check that the Monte Carlo does not sample. The wiring and
+  hardware mass takes the current the leads are sized for: the rating current, else the ESC's continuous rating.
+- A propeller's mass is the mass of one propeller as it flies. A blade's weight is none: KDE's 'Weight: 10.1 g/blade'
+  weighs one blade of a propeller that mounts on an adapter sold apart, and T-Motor's 'Weight(Single Blade)' one
+  blade; such a propeller is held for its mass until the page states it.
 - A field holds the page's statement of what the field means: a controller's `motor_outputs` counts the
   outputs the page names for motors (its '8 motor outputs' beside '9x PWM outputs (8 motor, 1 LED)'), never
   an LED or servo output beside them; a total the page does not split is read as stated; two different

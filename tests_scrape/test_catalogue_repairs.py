@@ -52,9 +52,10 @@ def test_a_per3_file_saved_as_text_goes_to_the_dat_parser_by_its_urls_suffix(tmp
     assert rec.fields["ct0"] > 0 and rec.fields["cp0"] > 0
     assert rec.field_note["diameter_in"] == "diameter_in 10.5, pitch_in 4.5 as printed in the PER3 header '10.5x4.5' (105x45.dat)"
     assert NO_BLADES in rec.notes
-    # no blade or pack count is assumed: the schema's two blades and one per pack carry no source, so promote holds the record (CAT-027)
+    # no blade or pack count is assumed: the schema's two blades and one per pack carry no source, so promote holds the record (CAT-027);
+    # a performance file states no mass either, so the record promotes only merged with the maker's propeller (ENG-146)
     comp, reasons, _warnings = gate(rec.to_component_dict(), {rec.source.id: PublisherClass.MANUFACTURER})
-    assert comp is not None and reasons == ["unsourced field 'blades'"]  # the file states no blades; no pack count is assumed
+    assert comp is not None and reasons == ["missing required field 'mass_g_each' or 'mass_g'", "unsourced field 'blades'"]
 
 
 def test_a_per3_header_that_names_another_file_holds_the_record(tmp_path):
