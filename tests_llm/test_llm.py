@@ -57,7 +57,8 @@ def test_tool_definitions_come_from_the_requirement_schema():
     assert all("description" in d and "input_schema" in d for d in defs)
     compact = {f["name"]: f for f in compact_schema()}
     assert compact["control_system"]["enum"] == ["radio_fpv", "fibre_human", "fibre_ai_ground", "autonomous_onboard"]
-    assert "cargo" in compact["payload_kg"]["description"].lower() and compact["reserve_pct"]["maximum"] == 50
+    assert "cargo" in compact["payload_kg"]["description"].lower() and compact["reserve_pct"]["exclusiveMaximum"] == 100 and "maximum" not in compact["reserve_pct"]
+    assert (compact["hover_share"]["minimum"], compact["hover_share"]["exclusiveMaximum"]) == (0, 1)  # an optional field's bounds sit in its anyOf
 
 
 # ----------------------------------------------------------------------------- LLM-002

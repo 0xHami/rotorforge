@@ -83,3 +83,23 @@ def test_a_refusal_stores_its_nearest_builds_derived_margins(engine):
     assert r.margins.derived == derive(req, eff, cruise_speed_kmh=cand.cruise_speed_ms * 3.6).as_dict()
     assert r.margins.derived["mission_minutes"] == 37.5
 
+
+
+def test_the_reserve_has_no_cap_and_its_default_is_the_policys():
+    """ENG-158: a reserve is any share under the whole pack (60 % is accepted, 100 % is not a reserve); left empty it is the policy's
+    reserve_pct_default, which the derived margins name; a mission with neither range nor endurance flies the policy's
+    mission_minutes_default; the hover share is a share under 1, never clamped."""
+    import pytest
+    from pydantic import ValidationError
+
+    pol = Policy()
+    req = RequirementSet(control_system="fibre_human", payload_kg=1, range_km=2, fibre_length_km=2, reserve_pct=60)
+    assert req.reserve_pct == 60 and derive(req, pol).reserve_pct == 60
+    with pytest.raises(ValidationError):
+        RequirementSet(control_system="fibre_human", payload_kg=1, range_km=2, fibre_length_km=2, reserve_pct=100)
+    plain = RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm")
+    assert derive(plain, pol).reserve_pct == pol.reserve_pct_default
+    assert estimate_mission_minutes(plain, pol, 0.2) == pol.mission_minutes_default
+    busy = RequirementSet(control_system="fibre_human", payload_kg=1, range_km=2, fibre_length_km=2, hover_share=0.95)
+    legs = 1.0 if busy.one_way else 2.0
+    assert estimate_mission_minutes(busy, pol, 0.95, 60.0) == pytest.approx(2 / 60 * 60 * legs / (1 - 0.95))

@@ -150,7 +150,8 @@ Radio links: FSPL(dB) = 20 log10(d / m) + 20 log10(f / Hz) − 147.55; received 
   ambient above `motor_rating_reference_c` derates the allowed fraction by `motor_thermal_derate_per_10c`;
   hover share below `hover_share_threshold` without a precision landing uses `min_twr_transit`; every
   mission needs cruise authority `N T_ft derate / sqrt(W² + D²)` at cruise + gust ≥ `min_cruise_authority`.
-  Mission minutes = endurance, else range / speed (× 2 round trip) / (1 − hover share), else 15.
+  Mission minutes = endurance, else range / speed (× 2 round trip) / (1 − hover share, a share under 1, never clamped), else
+  the policy's `mission_minutes_default`. A request that names no reserve lands at the policy's `reserve_pct_default`.
   `margins.apply` copies the policy with those floors; the physics constants are untouched.
 - Confidence: 2,000 samples of thrust and power (correlated by `thrust_power_correlation`), capacity,
   policy masses (20 %), CdA (30 %), avionics (10 %); re-derived TWR, times, range, climb, hover fraction,
@@ -237,7 +238,8 @@ current x (1 + `bec_headroom`); one no output can carry, or none is in range of,
 (`loads_of`): each part's stated draw; an onboard computer at its maximum draw plus the cameras it feeds over CSI or USB, which are
 no loads of their own; a fibre kit's airborne unit at its `airborne_power_w`; a release servo at its stated voltage with its stall
 current as a momentary load. A load that states no draw makes its output's budget UNVERIFIED.
-Wire gauge per run comes from that run's current (`outputs/wiring.py`): the pack leads from the larger of the hover current ×
+Wire gauge per run comes from that run's current (`outputs/wiring.py`; `conductor_for_current`: the thinnest single wire of the AWG
+table, 30 to 4/0, that carries it at `wire_current_density_a_per_mm2`, else parallel runs of 4/0, with no ceiling): the pack leads from the larger of the hover current ×
 `connector_cont_margin` and the pack's full-throttle current / `connector_peak_factor`, unverified without one; the
 distribution and motor leads from the rating current (where a part-throttle lower limit holds it, the larger of it and the
 ESC's continuous rating per channel), else from the ESC's continuous rating per channel, named so, else n/a and unverified.

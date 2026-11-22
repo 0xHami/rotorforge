@@ -1745,7 +1745,7 @@ def test_a_single_flight_aircraft_records_the_margins_it_releases(cat, default_p
     b = _bundle(build, cat, default_policy, req)
     rows = {r["key"]: r for r in b["derived_margins"]}
     assert rows["single_flight"]["value"] is True and rows["pack_reused"]["value"] is False
-    assert rows["reserve_pct"]["value"] == 3.0 and [p["policy_key"] for p in rows["reserve_pct"]["policy"]] == ["single_flight_reserve_pct"]
+    assert rows["reserve_pct"]["value"] == 3.0 and [p["policy_key"] for p in rows["reserve_pct"]["policy"]] == ["single_flight_reserve_pct", "reserve_pct_default"]
     assert rows["esc_headroom"]["value"] == 0.05 and [p["policy_key"] for p in rows["esc_headroom"]["policy"]] == ["esc_headroom", "esc_headroom_single_flight"]
     assert rows["thermal_fraction_max"]["origin"].startswith("single flight of ~15 min: per-flight heat only")
     assert "motor_thermal_time_constant_s" not in {p["policy_key"] for p in rows["thermal_fraction_max"]["policy"]}

@@ -168398,5 +168398,212 @@
   "camera_interface": null,
   "antenna_gain_dbi": null,
   "max_range_km": null
+ },
+ {
+  "id": "RF-MOT-B41DFB90",
+  "category": "motor",
+  "brand": "iFlight",
+  "mpn": "204020012894 22000KV",
+  "name": "XING NANO 0803 Motor (w/Plug) 22000KV",
+  "mass_g": 2.1,
+  "dims": null,
+  "provenance": {
+   "cells_min": {
+    "source_id": "src-14cbccceca",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-14cbccceca",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "rm_ohm": {
+    "source_id": "src-14cbccceca",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mount_patterns": {
+    "source_id": "src-14cbccceca",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "shaft_mm": {
+    "source_id": "src-14cbccceca",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "kv": {
+    "source_id": "src-14cbccceca",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "max_current_a": {
+    "source_id": "src-14cbccceca",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "max_power_w": {
+    "source_id": "src-14cbccceca",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-14cbccceca",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://shop.iflight.com/XING-NANO-0803-FPV-NextGen-Motor-with-Plug-Pro1661",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "Named from the page: MPN 204020012894 from the JSON-LD Product mpn; one of 2 KV variants on the page (17000KV, 22000KV): the values stated for 22000KV and the values the page states for all; unmapped fields: {\"Model\": \"XING NANO 0803\", \"Dimension\": \"\\u042410.8*14.4mm\", \"Rotor Specifications\": \"Segmented Bell\", \"Shaft Protruding Length\": \"5.5mm\", \"Magnet\": \"N52H Curved\", \"Configuration\": \"9N12P\", \"Bearing Type\": \"NSK\", \"Winding\": \"Single Strand copper winding\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "kv": 22000.0,
+  "rm_ohm": 0.058,
+  "io_a": null,
+  "io_at_v": null,
+  "max_current_a": 5.81,
+  "max_power_w": 23.2,
+  "cells_min": 1,
+  "cells_max": 1,
+  "stator_dia_mm": null,
+  "stator_len_mm": null,
+  "shaft_mm": 1.0,
+  "mount_patterns": [
+   "6x6"
+  ],
+  "mount_screw": null,
+  "prop_mount": null,
+  "prop_min_in": null,
+  "prop_max_in": null,
+  "max_altitude_m": null,
+  "thrust_tables": []
+ },
+ {
+  "id": "RF-MOT-D5E707FE",
+  "category": "motor",
+  "brand": "T-Motor",
+  "mpn": "U15XXL KV29",
+  "name": "U15XXL KV29 Motor for Manned Aircraft & 100kg Heavy-Lift Drone",
+  "mass_g": 5130.0,
+  "dims": null,
+  "provenance": {
+   "rm_ohm": {
+    "source_id": "src-a29ea65e8e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "shaft_mm": {
+    "source_id": "src-a29ea65e8e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-a29ea65e8e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-a29ea65e8e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "io_a": {
+    "source_id": "src-a29ea65e8e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "max_current_a": {
+    "source_id": "src-a29ea65e8e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "max_power_w": {
+    "source_id": "src-a29ea65e8e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-a29ea65e8e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "io_at_v": {
+    "source_id": "src-a29ea65e8e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "kv": {
+    "source_id": "src-a29ea65e8e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/u15xxl-manned-aircraft-uav-motor.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "Named from the page: MPN U15XXL KV29 from the JSON-LD Product name; kv 29 from the row 'Motor Item: U15XXL KV29'; unmapped fields: {\"Motor Item\": \"U15XXL KV29\", \"Motor Dimensions\": \"\\u03a6151.5*106mm\", \"Lead\": \"Enameled Wire200mm\", \"Configuration\": \"36N42P\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "kv": 29.0,
+  "rm_ohm": 0.02,
+  "io_a": 3.3,
+  "io_at_v": 10.0,
+  "max_current_a": 210.0,
+  "max_power_w": 4971.0,
+  "cells_min": 24,
+  "cells_max": 24,
+  "stator_dia_mm": null,
+  "stator_len_mm": null,
+  "shaft_mm": 25.0,
+  "mount_patterns": [],
+  "mount_screw": null,
+  "prop_mount": null,
+  "prop_min_in": null,
+  "prop_max_in": null,
+  "max_altitude_m": null,
+  "thrust_tables": []
  }
 ]

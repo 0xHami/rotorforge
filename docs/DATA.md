@@ -66,7 +66,7 @@ price. `FailureReport(component_id, count, source)`.
 ## Requirements and results
 
 `RequirementSet`: control_system, mission_class (derived), layout, payload_kg, cargo_dims, range_km, endurance_min,
-one_way (derived), cruise_speed_kmh, wind, motor_out_tolerance, reserve_pct, fibre_length_km, sub_250g, video_system,
+one_way (derived), cruise_speed_kmh, wind, motor_out_tolerance, reserve_pct (any share under 100 %, the policy's reserve_pct_default when empty), fibre_length_km, sub_250g, video_system,
 needs_gps, ip_rated, altitude_m, temperature_c, prop_size_in, cells, max_dimension_mm, design_life_flights,
 pack_reused, hover_share, precision_landing, gust_ms, margin_profile, margin_overrides, return_empty, dev_video,
 objective, budget_usd, budget_scope, quantity, sorties_per_day, technicians; `missing_fields()`, `schema_for_llm()`.
@@ -92,12 +92,14 @@ null the same way (ENG-159).
   `is_sourced`, `of(category)`, `get`, `unit_price`, `best_listing`, `listing_freshness`, `paid_sources`,
   `licence_audit`, `public_view` (drops private-use and paid sources), `remove_component`, `hash` (sha256 over
   components and listings, cached), `stats`, `kind` (`sourced` or `synthetic_fixture`).
-- `validate.py`: motors (KV and mass ranges, cells order, power against V·I, Rm units, monotonic tables,
-  thrust per mass 3 to 80, the momentum-theory ceiling that flags an electrical FM above 0.80 as an optimistic
+- `validate.py`: an error holds a part only for a physics bound or a unit mix-up; a figure outside the usual range warns and never
+  holds it (ENG-158). Motors (KV above 0, a usual KV under 20,000 and mass 1 to 5000 g as warnings, cells order, power against V·I,
+  Rm units, monotonic tables, thrust per mass 3 to 80 as a warning, the momentum-theory ceiling that flags an electrical FM above 0.80 as an optimistic
   published figure, RPM ≤ KV·V, table prop against the stated range); propellers (pitch ratio 0.15 to 2.0, a misread unit rather than a real propeller: APC's 6x10E is 1.67,
   ct0 0.04 to 0.40, cp0 0.01 to 0.30, implied FM 0.25 to 0.85, one propeller's mass 0.03 to 1.5 g times its diameter in inches squared, no size bound); batteries (cells, energy density per
-  chemistry, marketing C ratings, burst ≥ continuous); frames (arms, overlap floor, mass band); cross-source
-  disagreement above 8 % sets `source_conflict`.
+  chemistry, marketing C ratings, burst ≥ continuous; at least one cell, more than 30 a warning); frames (arms, overlap floor, mass
+  band); two sources' figures set `source_conflict` when the spans they stand for at their printed precision share no point ('30'
+  and '30.4' g agree, '30' and '31' g do not).
 - `access.py`: `load_register`, `check_access`, `AccessDenied`, `rule_for_url` (the row of a URL's host, else of its nearest
   parent domain), `licence_from_register` and `with_register_licence` (a source's licence from its row when a catalogue registers
   it, docs/ACQUISITION.md): the access and cost register `catalog_data/access_register.json`, one row per publisher host.

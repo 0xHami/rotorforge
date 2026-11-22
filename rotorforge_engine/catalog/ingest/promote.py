@@ -699,7 +699,7 @@ def twin_reasons(outcomes: Sequence[Outcome]) -> dict[int, list[str]]:
     return out
 
 
-def plan_promotion(records: Sequence[Any], publisher_of: Mapping[str, PublisherClass], tolerance: float = 0.08,
+def plan_promotion(records: Sequence[Any], publisher_of: Mapping[str, PublisherClass],
                    origins: Sequence[Origin] | None = None, makers: Makers | None = None, sources: Mapping[str, Source] | None = None) -> PromotionPlan:
     """The promote plan over `records` (component dicts as candidates files and candidate rows hold them, with their `capture`,
     in arrival order: file name order for the file promote, row order for the database).
@@ -708,8 +708,8 @@ def plan_promotion(records: Sequence[Any], publisher_of: Mapping[str, PublisherC
     only a newer capture supersedes. Assumes `publisher_of` names the publisher class of every source the records cite (a record
     citing an unknown source is unsourced by definition) and `sources`, when given, the sources themselves: a merged record that
     cites the synthetic test fixture's source is held with that reason (`synthetic_reason`; the fixture's id is known without them).
-    The records are not changed. `tolerance` is the cross-source disagreement that sets `source_conflict` (8 %,
-    `validate.cross_source_conflicts`). `makers` are the access register's makers and firmware projects (`maker_reasons`); by default
+    The records are not changed. Two sources' figures set `source_conflict` when they disagree at their printed precision
+    (`validate.cross_source_conflicts`, ENG-158). `makers` are the access register's makers and firmware projects (`maker_reasons`); by default
     those of the repository's register."""
     pub = dict(publisher_of)
     known = makers if makers is not None else repository_makers()
@@ -732,8 +732,8 @@ def plan_promotion(records: Sequence[Any], publisher_of: Mapping[str, PublisherC
     rest_idx = [i for i in order if not is_calculator_record(records[i])]
     # the merge and the join read component fields alone: a key the file format or the database adds is never a field to merge
     fields = {i: strip_ingest_keys(records[i]) for i in order}
-    merged, conflicts = merge_candidates([fields[i] for i in rest_idx], pub, tolerance)
-    joined, report = apply_calculator_records(merged, [fields[i] for i in calc_idx], pub, tolerance)
+    merged, conflicts = merge_candidates([fields[i] for i in rest_idx], pub)
+    joined, report = apply_calculator_records(merged, [fields[i] for i in calc_idx], pub)
 
     documents: dict[tuple[str, str], list[int]] = {}
     for i in rest_idx:

@@ -348,3 +348,17 @@ def test_promote_merges_calculator_records_and_the_audit_lists_the_private_use_s
     assert "RF-MOT-85667943" not in cat.public_view().components and "RF-MOT-19BB52C3" in cat.public_view().components
     assert ingest_main(["audit", "--catalogue", str(tmp_path / "sourced")]) == 0
     assert f"RF-MOT-85667943: private_use:{ECALC_SOURCE}" in capsys.readouterr().out
+
+
+def test_two_sources_agreeing_to_their_printed_precision_are_no_conflict():
+    """ENG-158: two sources conflict only when the spans their figures stand for do not overlap (a figure printed to one place stands
+    for half its last digit either side): '30' g and '30.4' g agree, '30' g and '31' g do not, and 100 g against 107 g conflicts
+    though it is inside the old 8 % tolerance."""
+    from rotorforge_engine.catalog.validate import cross_source_conflicts
+
+    def rec(src, mass):
+        return {"id": "RF-ESC-TEST0001", "category": "esc", "brand": "Test", "mpn": "E1", "mass_g": mass, "datasheet_url": f"https://example.invalid/{src}"}
+
+    assert cross_source_conflicts([rec("a", 30), rec("b", 30.4)]) == []
+    assert [f.check for f in cross_source_conflicts([rec("a", 30), rec("b", 31)])] == ["source_conflict"]
+    assert [f.check for f in cross_source_conflicts([rec("a", 100), rec("b", 107)])] == ["source_conflict"]

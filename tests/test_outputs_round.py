@@ -215,7 +215,7 @@ def test_px4_parameters_when_the_flight_controller_runs_px4_only(policy):
     assert isinstance(b, Build) and b.firmware == "px4"
     params = px4_params(b, FIBRE)
     assert params["SYS_AUTOSTART"] == 6001 and params["BAT1_N_CELLS"] == b.performance.cells and params["COM_LOW_BAT_ACT"] == 3 and params["NAV_RCL_ACT"] == 3
-    assert params["BAT_CRIT_THR"] == round(FIBRE.reserve_pct / 100, 2) and params["MPC_XY_CRUISE"] == round(b.performance.cruise_speed_kmh / 3.6, 1)
+    assert params["BAT_CRIT_THR"] == round(float(b.margins.derived["reserve_pct"]) / 100, 2) and params["MPC_XY_CRUISE"] == round(b.performance.cruise_speed_kmh / 3.6, 1)
     fp = firmware_params(b, FIBRE, cat)
     assert fp["firmware"] == "px4" and fp["params"]["MPC_THR_HOVER"] > 0 and fp["cli"] is None
     md = guide_markdown(b, FIBRE, policy, cat)

@@ -48,16 +48,19 @@ class DerivedMargins:
 
 
 def estimate_mission_minutes(req: RequirementSet, policy: Policy, hover_share: float, cruise_speed_kmh: float | None = None) -> float:
-    """Time in the air implied by the request: transit from range and cruise speed, plus the hover share.
+    """Time in the air implied by the request: transit from range and cruise speed over the share of the mission not spent at hover
+    (a share under 1, never clamped), else the policy's mission_minutes_default.
 
     `cruise_speed_kmh` is the speed the build actually flies (user, range-optimal or class default)."""
     if req.endurance_min:
         return float(req.endurance_min)
     v = cruise_speed_kmh or req.cruise_speed_kmh or policy.cruise_speed_kmh_default[req.mission_class.value]
     if req.range_km:
+        if hover_share >= 1.0:
+            raise ValueError(f"a hover share of {hover_share:g} leaves no transit: the share is of the whole mission, under 1")
         transit = req.range_km / max(v, 1e-9) * 60.0 * (1.0 if req.one_way else 2.0)
-        return transit / max(1.0 - min(hover_share, 0.9), 0.1)
-    return 15.0
+        return transit / (1.0 - hover_share)
+    return policy.mission_minutes_default
 
 
 def thermal_fraction(minutes: float, policy: Policy) -> float:
@@ -96,11 +99,12 @@ def derive(req: RequirementSet, policy: Policy, cruise_speed_kmh: float | None =
     minutes = estimate_mission_minutes(req, policy, hover_share, cruise_speed_kmh)
 
     # reserve: the user's number if set; otherwise the single-flight default when the pack is not reused
+    asked = req.reserve_pct if req.reserve_pct is not None else policy.reserve_pct_default  # the policy's default when none is asked (ENG-158)
     if req.reserve_was_set() or reused:
-        reserve = req.reserve_pct
+        reserve = asked
     else:
         reserve = policy.single_flight_reserve_pct
-        notes.append(f"pack not reused: landing reserve {reserve:g} % (policy single_flight_reserve_pct) instead of {req.reserve_pct:g} %")
+        notes.append(f"pack not reused: landing reserve {reserve:g} % (policy single_flight_reserve_pct) instead of {asked:g} %")
 
     # hover floor: the profile's wind floor when the mission hovers; the transit floor when it does not
     wind_floor = policy.min_twr(req.wind.value)

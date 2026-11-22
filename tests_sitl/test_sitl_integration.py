@@ -110,7 +110,7 @@ def test_battery_failsafe_trips_at_the_configured_reserve(autonomous_report, hex
     for r, (build, req) in ((autonomous_report, autonomous), (hexa_report, fibre_hexa)):
         assert r.failsafe_mode == "LAND"
         low_v = r.battery_low_volt
-        reserve_pct = req.reserve_pct
+        reserve_pct = float(build.margins.derived["reserve_pct"])  # the reserve the build derived, the policy's default when none is asked
         voltage_trip = r.failsafe_voltage_v is not None and low_v is not None and r.failsafe_voltage_v <= low_v + 0.3
         capacity_trip = r.failsafe_remaining_pct is not None and abs(r.failsafe_remaining_pct - reserve_pct) <= 5.0
         assert voltage_trip or capacity_trip, (r.failsafe_trigger, r.failsafe_remaining_pct, r.failsafe_voltage_v, low_v, reserve_pct)

@@ -6,7 +6,7 @@ provenance is best (publisher class first — measured, then professional databa
 manufacturer — minus a penalty for image transcription, calculator read-outs and computed
 values), keeps per-field provenance pointing at the winning document, concatenates thrust
 tables and the documents' notes (a repeated note once, so a publisher's citation survives),
-and flags numeric disagreement beyond the tolerance as a source conflict so the part
+and flags numeric disagreement at the figures' printed precision as a source conflict so the part
 stays out of "best reliable" until the data resolves it.
 """
 from __future__ import annotations
@@ -59,7 +59,7 @@ def _cites_only_unreliable(record: Mapping, publisher_of: Mapping[str, Publisher
     return bool(known) and not any(is_reliable(pc) for pc in known)
 
 
-def merge_candidates(records: list[dict], publisher_of: Mapping[str, PublisherClass], tolerance: float = 0.08) -> tuple[list[dict], list[Finding]]:
+def merge_candidates(records: list[dict], publisher_of: Mapping[str, PublisherClass]) -> tuple[list[dict], list[Finding]]:
     """(merged records, conflict findings). Records of different parts pass through unchanged. An unsourced record joins no part's
     merge or conflict check (CAT-049): where a part has another record, one that cites only unreliable sources (a contractor's) is
     left out; a part with nothing else keeps it, and the gate holds it."""
@@ -68,7 +68,7 @@ def merge_candidates(records: list[dict], publisher_of: Mapping[str, PublisherCl
         groups.setdefault(part_key(r), []).append(r)
     for pk, recs in groups.items():
         groups[pk] = [r for r in recs if not _cites_only_unreliable(r, publisher_of)] or recs
-    conflicts = cross_source_conflicts([r for recs in groups.values() for r in recs], tolerance)
+    conflicts = cross_source_conflicts([r for recs in groups.values() for r in recs])
     conflicted_ids = {c.component_id for c in conflicts}
     out: list[dict] = []
     for recs in groups.values():

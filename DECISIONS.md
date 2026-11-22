@@ -183,7 +183,9 @@ The rules the system is built to. Decided with the owner; change a decision here
   cross-source agreement, each stated field's printed text found in its saved capture and read again to
   the same value, the category named by the part's own page, one record per part. A part that fails the
   evidence, category or duplicate check is held at promote with the reason; a conflict keeps a part out
-  of "best reliable" until the data resolves it.
+  of "best reliable" until the data resolves it. Plausibility ranges warn and never hold a part; only a
+  physics bound or a unit mix-up is an error. Two sources conflict only when their figures disagree at
+  the precision they are printed to (the spans the figures stand for share no point).
 - Calibration comes from independent benches; the thrust-stand import format exists for KRC's own data.
 - Tyto Robotics is not a source: human-gated access and user-uploaded data.
 - The service serves `catalog_data/sourced` or nothing. The synthetic fixture is test data and never

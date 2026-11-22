@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from ..assembly import assemble, firmware_for, lists_firmware
 from ..catalog.store import Catalogue
-from ..electrical import connector_for_current, firmware_name, gps_port, wire_awg_for_current
+from ..electrical import conductor_words, connector_for_current, firmware_name, gps_port
 from ..physics import air_density, stand_thrust
 from ..policy import Policy
 from ..schema import ESC, AirUnit, Build, Camera, FlightController, RequirementSet, Stack, camera_output, takes_camera
@@ -33,7 +33,7 @@ class Wire:
 
 
 def _awg(current_a: float | None, policy: Policy) -> str:
-    return "n/a" if current_a is None else f"{wire_awg_for_current(current_a, policy)} AWG"
+    return "n/a" if current_a is None else conductor_words(current_a, policy)  # parallel runs past the thickest single wire (ENG-158)
 
 
 def esc_record(build: Build, cat: Catalogue | None) -> ESC | None:

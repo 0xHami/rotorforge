@@ -64,8 +64,10 @@ def pack_settings(build: Build, req: RequirementSet, cat: Catalogue | None = Non
     src.update(window_src)  # the same window every supply proof reads (electrical.cell_window, ENG-151)
     src["low_cell_v"] = "the build's loaded landing cell voltage at its reserve (Performance.landing_cell_v)"
     derived = build.margins.derived if build.margins is not None else {}
-    reserve = float(derived["reserve_pct"]) if "reserve_pct" in derived else float(req.reserve_pct)
-    src["reserve_pct"] = "the build's derived landing reserve (margins.derived)" if "reserve_pct" in derived else "the request's reserve_pct"
+    asked = req.reserve_pct if req.reserve_pct is not None else pol.reserve_pct_default
+    reserve = float(derived["reserve_pct"]) if "reserve_pct" in derived else float(asked)
+    src["reserve_pct"] = ("the build's derived landing reserve (margins.derived)" if "reserve_pct" in derived
+                          else "the request's reserve_pct" if req.reserve_pct is not None else "the policy's reserve_pct_default")
     return PackSettings(p.cells, capacity, full, empty, float(p.landing_cell_v), reserve, src)
 
 

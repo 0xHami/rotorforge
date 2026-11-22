@@ -8,7 +8,7 @@ only be nice to have, and what each takes.
 
 | Source | Gives Rotorforge |
 |---|---|
-| 21 makers' sites (table below) | the specs of the 1,480 parts builds use |
+| 21 makers' sites (table below) | the specs of the 1,482 parts builds use |
 | Anthropic API, key set | the Mode 3 chat, the written explanations, spec tables published only as pictures |
 | eCalc, membership held | motor figures some makers do not print; a second opinion on the physics |
 | UIUC propeller data, miniquadtestbench, APC performance data | checks of the propeller and motor physics |
@@ -20,10 +20,10 @@ only be nice to have, and what each takes.
 |---|---|---|---|
 | APC | 716 propellers | RadioLink | 18 receivers, flight controllers, radios |
 | HQProp | 260 propellers | Benewake | 16 rangefinders |
-| T-Motor | 91 motors | ISDT | 12 chargers |
+| T-Motor | 92 motors | ISDT | 12 chargers |
 | CNHL | 102 batteries | SIYI | 9 cameras, radios, flight controllers |
 | Lumenier | 60 antennas, fibre kits, ESCs, batteries, motors, flight controllers | SpeedyBee | 9 flight controllers, ESCs, motors |
-| iFlight | 55 batteries, motors, flight controllers, propellers | RunCam | 8 cameras |
+| iFlight | 56 batteries, motors, flight controllers, propellers | RunCam | 8 cameras |
 | KDE Direct | 36 motors | Matek | 6 regulators, GPS, flight controller, PDB |
 | Team BlackSheep | 41 antennas, VTX, radios, propellers and more | Tarot | 4 cargo releases, 1 frame |
 | EMAX | 21 propellers, motors | CubePilot | 5 radios, receivers, GPS |

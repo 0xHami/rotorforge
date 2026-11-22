@@ -45,3 +45,17 @@ def test_esc_headroom_policy():
     pol = Policy()
     assert esc_check(36, 50, pol).ok  # 50 >= 36 * 1.25
     assert not esc_check(36, 40, pol).ok
+
+
+def test_conductors_size_without_a_ceiling():
+    """ENG-158: a conductor carries any current at the policy's density (CLAUDE.md section 2: no caps): the thinnest single wire of the
+    AWG table that carries it, else parallel runs of the thickest. A 450 A run gets at least 34.6 mm² (450 A / 13 A per mm²), and
+    2000 A parallel runs of 4/0 AWG of at least the section it needs."""
+    from rotorforge_engine.electrical import awg_label, conductor_for_current
+
+    pol = Policy()
+    awg, n, mm2 = conductor_for_current(450.0, pol)
+    assert n * 1 >= 1 and mm2 >= 450.0 / pol.wire_current_density_a_per_mm2 >= 34.6 and awg_label(awg) == "1"
+    awg, n, mm2 = conductor_for_current(2000.0, pol)
+    assert awg_label(awg) == "4/0" and n > 1 and mm2 >= 2000.0 / pol.wire_current_density_a_per_mm2
+    assert wire_awg_for_current(100.0, pol) == 8  # the policy's own example: 100 A gives 8 AWG

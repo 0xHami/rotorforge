@@ -177,12 +177,8 @@ updated and its entry removed from docs/TODO.md.
   - **Test:** `tests/test_confidence.py`: the 7 in build samples `power` at 0.08, not 0.17, and each `inputs_uncertainty` entry names its key or provenance; `tests/test_physics.py`: a fallback-efficiency cp0 carries `fallback_uncertainty` 0.20.
   - **Doc:** docs/ENGINE.md "Margins and checks" and "Physics"; docs/DATA.md "Provenance"
 
-- [ ] ENG-158 No caps in the engine
-  - **Goal:** Only physics caps an engine or intake figure: validation holds a part only for physics or unit errors, conductors fit any current, reserve and mission defaults are policy values.
-  - **Code:** `rotorforge_engine/catalog/validate.py:51` `validate_motor`; `rotorforge_engine/catalog/validate.py:172` `cross_source_conflicts`; `rotorforge_engine/electrical/sizing.py:23` `wire_awg_for_current`; `rotorforge_engine/schema/requirements.py:88` `reserve_pct`; `rotorforge_engine/margins.py:50` `estimate_mission_minutes`
-  - **Decide first:** When two sources conflict. Recommended, in DECISIONS.md section 6: only when their printed spans (`normalise.printed_span`) do not overlap, replacing the 8 % tolerance.
-  - **Test:** `tests/test_geometry_electrical.py`: 450 A gets 34.6 mm² or more; `tests/test_ingest.py`: a 25000 KV motor passes the gate; `tests/test_lifetime.py`: `reserve_pct=60` is accepted; `tests/test_calc_match.py`: '30' and '30.4' g agree.
-  - **Doc:** docs/DATA.md validation, ingestion, requirements; docs/ENGINE.md wire gauge, mission minutes
+- [x] ENG-158 No caps in the engine
+  - **Result:** the validator keeps errors for physics bounds and unit mix-ups (KV 0, mass 0, cells 0, Rm units) and makes KV above 20,000, motor mass, thrust per mass and cells above 30 warnings; `conductor_for_current` sizes any current (the AWG table to 4/0, then parallel runs); the reserve is any share under 100 % with the policy's `reserve_pct_default`, the mission default `mission_minutes_default` (policy version 15); the hover share is never clamped; conflicts compare at printed precision, the 8 % tolerance gone. The model's compact schema now carries optional fields' bounds, and the form shows exclusive maximums. Tests: `test_geometry_electrical.py`, `test_ingest.py`, `test_lifetime.py`, `test_calc_match.py`, `tests_llm/test_llm.py`, the form test in `tests_web`.
 
 ### Physics
 

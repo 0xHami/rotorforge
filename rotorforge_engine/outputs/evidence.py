@@ -899,9 +899,10 @@ def derived_section(ctx: _Ctx) -> list[dict]:
     if req.reserve_was_set():
         row("reserve_pct", dm.reserve_pct, "Requirement reserve_pct as stated")
     elif dm.pack_reused:
-        row("reserve_pct", dm.reserve_pct, "Requirement default reserve_pct: the pack is reused, so the stated or default reserve applies")
+        row("reserve_pct", dm.reserve_pct, "Policy reserve_pct_default: the request names no reserve and the pack is reused", ["reserve_pct_default"])
     else:
-        row("reserve_pct", dm.reserve_pct, "Policy single_flight_reserve_pct: the pack is not reused", ["single_flight_reserve_pct"])
+        row("reserve_pct", dm.reserve_pct, "Policy single_flight_reserve_pct: the pack is not reused (in place of the policy's reserve_pct_default)",
+            ["single_flight_reserve_pct", "reserve_pct_default"])
     transit = "transit" in dm.hover_floor_origin
     row("hover_floor", dm.hover_floor, "The profile's thrust-to-weight floor for the wind, or the transit floor for a mission with little hovering and no precision landing",
         [f"min_twr_{wind}", "hover_share_threshold"] + (["min_twr_transit"] if transit else []), dm.hover_floor_origin)
@@ -928,8 +929,8 @@ def derived_section(ctx: _Ctx) -> list[dict]:
     elif req.range_km:
         row("mission_minutes", dm.mission_minutes, "Range over the cruise speed the build flies (twice for a round trip), over one minus the hover share (margins.estimate_mission_minutes)")
     else:
-        row("mission_minutes", dm.mission_minutes, f"{dm.mission_minutes:g} min: the time margins.estimate_mission_minutes assumes when the request states neither "
-            "endurance nor range")
+        row("mission_minutes", dm.mission_minutes, f"{dm.mission_minutes:g} min: the policy's mission_minutes_default, which margins.estimate_mission_minutes "
+            "takes when the request states neither endurance nor range", ["mission_minutes_default"])
     row("ambient_derate", dm.ambient_derate, "1 - motor_thermal_derate_per_10c x max(0, temperature - motor_rating_reference_c) / 10",
         ["motor_thermal_derate_per_10c", "motor_rating_reference_c"])
     return rows

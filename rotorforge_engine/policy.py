@@ -71,6 +71,8 @@ class Policy(BaseModel):
     min_climb_rate_ms: float = Field(3.0, description="Minimum vertical climb rate the build must show at mission mass.")
     ceiling_twr: float = Field(1.3, description="Thrust-to-weight on derated thrust that defines the service ceiling.")
     max_duty_hover: float = Field(0.80, description="ESC duty (throttle) at hover must stay below this so full throttle keeps authority.")
+    reserve_pct_default: float = Field(10.0, description="Battery remaining at landing when the request names no reserve, percent of capacity (ENG-158).")
+    mission_minutes_default: float = Field(15.0, description="Mission minutes the derived margins assume when the request names neither range nor endurance (ENG-158).")
     angle_max_tilt_fraction: float = Field(0.80, description="ArduPilot ANGLE_MAX as a fraction of the tilt at which the derated thrust just holds level "
                                                              "flight, so the steepest lean keeps thrust to climb and to correct (OUT-025).")
 

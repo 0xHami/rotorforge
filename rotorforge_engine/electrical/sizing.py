@@ -1,14 +1,39 @@
 """Electrical sizing: ESC headroom, pack discharge margin, wire gauge, connector class, BEC and UART budgets."""
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 
 from ..policy import Policy
 
 # AWG -> cross-section mm^2 (silicone wire sizes common in this field)
+# copper section of each American Wire Gauge, mm² (ASTM B258); 0 is 1/0, -1 2/0, -2 3/0 and -3 4/0, so a thicker wire is a smaller number
 AWG_MM2 = {30: 0.051, 28: 0.081, 26: 0.129, 24: 0.205, 22: 0.326, 20: 0.518, 18: 0.823,
-           16: 1.31, 14: 2.08, 12: 3.31, 10: 5.26, 8: 8.37, 6: 13.3, 4: 21.2}
+           16: 1.31, 14: 2.08, 12: 3.31, 10: 5.26, 8: 8.37, 6: 13.3, 4: 21.2, 2: 33.6, 1: 42.4, 0: 53.5, -1: 67.4, -2: 85.0, -3: 107.2}
+
+
+def awg_label(awg: int) -> str:
+    """The gauge as it is written: '8' for 8 AWG, '1/0' for 0, '4/0' for -3."""
+    return f"{1 - awg}/0" if awg <= 0 else str(awg)
+
+
+def conductor_for_current(current_a: float, policy: Policy) -> tuple[int, int, float]:
+    """(gauge, conductors in parallel, copper section mm²) that carry the current at the policy's density (ENG-158, CLAUDE.md section 2:
+    no caps): the thinnest single wire of `AWG_MM2` that carries it, else parallel runs of the thickest, as many as the section needs."""
+    need_mm2 = current_a / policy.wire_current_density_a_per_mm2
+    for awg in sorted(AWG_MM2, reverse=True):  # thin to thick
+        if AWG_MM2[awg] >= need_mm2:
+            return awg, 1, AWG_MM2[awg]
+    thick = min(AWG_MM2)
+    runs = math.ceil(need_mm2 / AWG_MM2[thick])
+    return thick, runs, runs * AWG_MM2[thick]
+
+
+def conductor_words(current_a: float, policy: Policy) -> str:
+    """A conductor in words: '8 AWG', or '3 x 4/0 AWG in parallel (321.6 mm²)' past the thickest single wire."""
+    awg, runs, mm2 = conductor_for_current(current_a, policy)
+    return f"{awg_label(awg)} AWG" if runs == 1 else f"{runs} x {awg_label(awg)} AWG in parallel ({mm2:.1f} mm²)"
 
 
 @dataclass
@@ -21,11 +46,9 @@ class ElectricalCheck:
 
 
 def wire_awg_for_current(current_a: float, policy: Policy) -> int:
-    need_mm2 = current_a / policy.wire_current_density_a_per_mm2
-    for awg in sorted(AWG_MM2, reverse=True):  # thin to thick
-        if AWG_MM2[awg] >= need_mm2:
-            return awg
-    return 4
+    """The gauge of the conductor that carries the current (`conductor_for_current`); past the thickest single wire, the gauge of the
+    parallel runs."""
+    return conductor_for_current(current_a, policy)[0]
 
 
 def connector_for_current(current_a: float, policy: Policy) -> str:

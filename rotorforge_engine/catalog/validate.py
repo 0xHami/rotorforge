@@ -49,10 +49,16 @@ class ValidationReport:
 
 
 def validate_motor(m: Motor, rep: ValidationReport) -> None:
-    if m.kv <= 0 or m.kv > 20000:
-        rep.add(m.id, "error", "kv_range", f"KV {m.kv} is outside any real motor")
-    if m.mass_g is not None and (m.mass_g < 1 or m.mass_g > 5000):
-        rep.add(m.id, "error", "mass_range", f"mass {m.mass_g} g is implausible for a multirotor motor")
+    """Physics bounds and unit mix-ups are errors that hold the part; a figure outside the usual range for a multirotor motor warns
+    and never holds it (ENG-158, CLAUDE.md section 2: no caps)."""
+    if m.kv <= 0:
+        rep.add(m.id, "error", "kv_range", f"KV {m.kv} is not a motor constant")
+    elif m.kv > 20000:
+        rep.add(m.id, "warn", "kv_range", f"KV {m.kv} is above the usual multirotor range; check the page")
+    if m.mass_g is not None and m.mass_g <= 0:
+        rep.add(m.id, "error", "mass_range", f"mass {m.mass_g} g is no mass")
+    elif m.mass_g is not None and (m.mass_g < 1 or m.mass_g > 5000):
+        rep.add(m.id, "warn", "mass_range", f"mass {m.mass_g} g is outside the usual multirotor motor range; check the page")
     if m.cells_min and m.cells_max and m.cells_min > m.cells_max:
         rep.add(m.id, "error", "cells_order", "cells_min exceeds cells_max")
     if m.max_power_w and m.max_current_a and m.cells_max:
@@ -71,7 +77,7 @@ def validate_motor(m: Motor, rep: ValidationReport) -> None:
         if m.mass_g:
             ratio = pts[-1].thrust_g / m.mass_g
             if ratio < 3 or ratio > 80:
-                rep.add(m.id, "error", "thrust_to_motor_mass", f"max thrust / motor mass = {ratio:.1f}; outside 3-80")
+                rep.add(m.id, "warn", "thrust_to_motor_mass", f"max thrust / motor mass = {ratio:.1f}; outside the usual 3-80")
         # momentum-theory ceiling: implied figure of merit must stay below ~0.85
         d_m = t.prop_diameter_in * 0.0254
         area = math.pi * (d_m / 2) ** 2
@@ -118,8 +124,10 @@ def validate_propeller(p: Propeller, rep: ValidationReport) -> None:
 
 
 def validate_battery(b: Battery, rep: ValidationReport) -> None:
-    if b.cells < 1 or b.cells > 30:
-        rep.add(b.id, "error", "cells_range", f"{b.cells}S")
+    if b.cells < 1:
+        rep.add(b.id, "error", "cells_range", f"{b.cells}S is no pack")
+    elif b.cells > 30:
+        rep.add(b.id, "warn", "cells_range", f"{b.cells}S is above the usual multirotor range; check the page")
     if b.mass_g:
         v = b.cells * {"lipo": 3.7, "lihv": 3.8, "liion": 3.6, "semisolid": 3.7, "life": 3.2}[b.chemistry]
         wh_kg = b.capacity_mah / 1000 * v / (b.mass_g / 1000)
@@ -169,12 +177,14 @@ def _calculator_masses_cleared(recs: list[dict], fld: str) -> set[int]:
     return cleared
 
 
-def cross_source_conflicts(records: list[dict], tolerance: float = 0.08) -> list[Finding]:
-    """Same brand+mpn from different sources: flag numeric fields that disagree beyond tolerance, field by field in name order, so
-    the promote and nightly reports read the same on every run. A calculator's mass equal, at printed precision, to a weight the
+def cross_source_conflicts(records: list[dict]) -> list[Finding]:
+    """Same brand+mpn from different sources: flag numeric fields whose figures disagree at their printed precision (ENG-158: the
+    spans the figures stand for, half their last digit either side, `normalise.printed_span`, share no point; '30' and '30.4' g agree,
+    '30' and '31' g do not), field by field in name order, so the promote and nightly reports read the same on every run. A calculator's mass equal, at printed precision, to a weight the
     other record's page states (its mass's note lists them) is no conflict (DECISIONS.md section 6: eCalc's 29 g beside KDE's 42 g with
     the wires is the page's 29 g without them); every other comparison is as stated."""
     from .ingest.base import identity_text  # the part as the merge groups it (`merge.part_key`)
+    from .ingest.normalise import plain_figure, printed_span
 
     by_key: dict[tuple, list[dict]] = {}
     for r in records:
@@ -191,8 +201,9 @@ def cross_source_conflicts(records: list[dict], tolerance: float = 0.08) -> list
             vals = [(r[fld], r.get("datasheet_url")) for i, r in enumerate(recs) if isinstance(r.get(fld), (int, float)) and i not in cleared]
             if len(vals) < 2:
                 continue
-            lo, hi = min(v for v, _ in vals), max(v for v, _ in vals)
-            if lo and abs(hi - lo) / abs(lo) > tolerance:
+            spans = [printed_span(plain_figure(v)) for v, _ in vals]
+            if max(a for a, _ in spans) >= min(b for _, b in spans):  # no point every figure's span holds
+                lo, hi = min(v for v, _ in vals), max(v for v, _ in vals)
                 out.append(Finding(recs[0].get("id", str(key)), "warn", "source_conflict", f"{fld}: {lo} vs {hi} across {len(vals)} sources"))
     return out
 

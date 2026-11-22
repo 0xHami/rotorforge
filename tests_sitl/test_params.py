@@ -147,7 +147,7 @@ def test_overlay_autonomous_swaps_sensor_drivers_and_keeps_reserve(autonomous, a
     assert cap == round(autonomous_params["BATT_CAPACITY"] * 0.1) and low == round(autonomous_params["BATT_LOW_MAH"] * 0.1)
     assert 0 < cap < autonomous_params["BATT_CAPACITY"]
     assert low / cap == pytest.approx(autonomous_params["BATT_LOW_MAH"] / autonomous_params["BATT_CAPACITY"], abs=0.002)
-    assert low / cap == pytest.approx(req.reserve_pct / 100, abs=0.002)
+    assert low / cap == pytest.approx(float(build.margins.derived["reserve_pct"]) / 100, abs=0.002)  # the build's derived reserve
     assert ov.values["WPNAV_SPEED"] == round(build.performance.cruise_speed_kmh / 3.6 * 100)
     assert set(ov.reasons) <= set(ov.values) | {"BATT_CAPACITY", "FLOW_TYPE", "RNGFND1_TYPE", "WPNAV_SPEED", "EK3_SRC1_POSXY"}
     for key in ("FLOW_TYPE", "RNGFND1_TYPE", "BATT_CAPACITY", "WPNAV_SPEED"):

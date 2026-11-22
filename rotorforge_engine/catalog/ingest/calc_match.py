@@ -22,7 +22,7 @@ Names never choose between candidates: two catalogue motors on one key leave the
 and a contradiction vetoes a single candidate. No similarity score, no language model: equal strings and equal numbers only.
 
 The merge keeps the manufacturer record and its id: fields it lacks join with the calculator's provenance, fields both carry
-keep the manufacturer value, and a disagreement above the tolerance sets `source_conflict` through the cross-source rule
+keep the manufacturer value, and a disagreement at the figures' printed precision sets `source_conflict` through the cross-source rule
 (`validate.cross_source_conflicts`). Io and its test voltage join only as the calculator's own pair, never one beside the
 other source's partner (`PAIRED_FIELDS`). `promote` runs `apply_calculator_records` after `merge_candidates`; a calculator
 record that matches nothing is not promoted alone and the run report says why.
@@ -382,13 +382,13 @@ def _held_pairs(manufacturer: Mapping[str, Any], calculator: Mapping[str, Any]) 
     return held
 
 
-def merge_calculator(manufacturer: Mapping[str, Any], calculator: Mapping[str, Any], tolerance: float = 0.08) -> tuple[dict, Joined]:
+def merge_calculator(manufacturer: Mapping[str, Any], calculator: Mapping[str, Any]) -> tuple[dict, Joined]:
     """The manufacturer record, under its own id, with the calculator's fields it lacks.
 
     A joined field carries the calculator's FieldProvenance (source, derivation read_calculator, date) with a note naming the
     calculator entry; a field both records carry keeps the manufacturer's value and provenance. The fields of a pair (io_a with
     io_at_v) join only together from the calculator: when the manufacturer states a member, the calculator's others are held back,
-    and a voltage without the calculator's Io is held back too. Numeric disagreement above the tolerance on a shared field sets
+    and a voltage without the calculator's Io is held back too. Numeric disagreement at printed precision on a shared field sets
     `source_conflict` (`cross_source_conflicts`). Inputs are not changed."""
     merged = deepcopy(dict(manufacturer))
     prov: dict[str, Any] = dict(merged.get("provenance") or {})
@@ -411,7 +411,7 @@ def merge_calculator(manufacturer: Mapping[str, Any], calculator: Mapping[str, A
         joined.append(k)
     merged["provenance"] = prov
     same_part = {**dict(calculator), "id": manufacturer.get("id"), "brand": manufacturer.get("brand"), "mpn": manufacturer.get("mpn")}
-    conflicts = cross_source_conflicts([dict(manufacturer), same_part], tolerance)
+    conflicts = cross_source_conflicts([dict(manufacturer), same_part])
     merged["source_conflict"] = bool(manufacturer.get("source_conflict") or calculator.get("source_conflict") or conflicts)
     note = f"calculator entry {label} joined: {', '.join(joined) or 'no field'}" + (f"; held back: {', '.join(held_back)}" if held_back else "")
     merged["notes"] = "; ".join(n for n in (manufacturer.get("notes"), note) if n)
@@ -419,8 +419,7 @@ def merge_calculator(manufacturer: Mapping[str, Any], calculator: Mapping[str, A
                           manufacturer_key=part_key(manufacturer), calculator_key=part_key(calculator))
 
 
-def apply_calculator_records(records: list[dict], calculator_records: list[dict], publisher_of: Mapping[str, PublisherClass],
-                             tolerance: float = 0.08) -> tuple[list[dict], CalcReport]:
+def apply_calculator_records(records: list[dict], calculator_records: list[dict], publisher_of: Mapping[str, PublisherClass]) -> tuple[list[dict], CalcReport]:
     """Merge the calculator records into the manufacturer motors among `records` (the other candidates, already merged per
     part by `merge_candidates`). Reads of one calculator entry are first merged with each other, the newest read winning a tie.
     Returns `records` with each matched manufacturer record replaced by its merged form, in the same order, and the report:
@@ -429,13 +428,13 @@ def apply_calculator_records(records: list[dict], calculator_records: list[dict]
     if not calculator_records:
         return list(records), report
     newest_first = sorted(calculator_records, key=read_date, reverse=True)
-    calc, calc_conflicts = merge_candidates(newest_first, publisher_of, tolerance)
+    calc, calc_conflicts = merge_candidates(newest_first, publisher_of)
     report.conflicts.extend(calc_conflicts)
     result = match(calc, manufacturer_motors(records, publisher_of))
     report.unmatched = result.unmatched
     replaced: dict[int, dict] = {}
     for pair in result.matched:
-        merged, joined = merge_calculator(pair.manufacturer, pair.calculator, tolerance)
+        merged, joined = merge_calculator(pair.manufacturer, pair.calculator)
         replaced[id(pair.manufacturer)] = merged
         report.joined.append(joined)
         report.conflicts.extend(joined.conflicts)

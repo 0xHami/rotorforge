@@ -198,3 +198,22 @@ def test_ingest_capture_reads_table_pictures_through_an_injected_transcriber(tmp
     assert comp.thrust_tables[0].points[1].thrust_g == 6605 and comp.provenance["thrust_tables"].derivation == Derivation.EXTRACTED_IMAGE
     held = ingest_capture(cap, page.read_bytes(), "motor", "T-Motor", "MN601-S", "T-Motor", PublisherClass.MANUFACTURER, table_images=["/x/table.jpg"])
     assert is_held(held) == "1 table images need the gated image transcription (ANTHROPIC_API_KEY, docs/SOURCES.md anthropic_api)" and held.thrust_tables == []
+
+
+def test_a_plausibility_range_warns_and_never_holds_a_part():
+    """ENG-158: the validator holds a part only for a physics bound or a unit mix-up; a figure outside the usual range warns. A motor
+    at 25000 KV and one of 6 kg validate with warnings and no error; a KV of 0 is an error."""
+    from rotorforge_engine.catalog.validate import validate_all
+    from rotorforge_engine.schema import Category, Motor
+
+    def motor(**kw):
+        return Motor(id="RF-MOT-TEST25K", category=Category.MOTOR, brand="Test", mpn="25K", name="Test 25000 KV", cells_min=1, cells_max=2, **kw)
+
+    fast = motor(kv=25000.0, mass_g=2.0)
+    rep = validate_all([fast])
+    assert not rep.errors(fast.id) and "kv_range" in {f.check for f in rep.findings if f.severity == "warn"}
+    heavy = motor(kv=60.0, mass_g=6000.0)
+    rep = validate_all([heavy])
+    assert not rep.errors(heavy.id) and "mass_range" in {f.check for f in rep.findings if f.severity == "warn"}
+    zero = motor(kv=0.0, mass_g=50.0)
+    assert "kv_range" in {f.check for f in validate_all([zero]).errors(zero.id)}

@@ -85,7 +85,7 @@ class RequirementSet(BaseModel):
     cruise_speed_kmh: float | None = Field(None, gt=0, description="Cruise speed. The engine's default for the mission class when left empty.")
     wind: Wind = Field(Wind.MODERATE, description="Wind the aircraft must work in; sets the thrust margin.")
     motor_out_tolerance: bool = Field(False, description="Must survive one motor failure. Forces hexa.")
-    reserve_pct: float = Field(10.0, ge=0, le=50, description="Battery remaining at landing, percent.")
+    reserve_pct: float | None = Field(None, ge=0, lt=100, description="Battery remaining at landing, percent: any share under the whole pack. The policy's reserve_pct_default when left empty.")
     fibre_length_km: float | None = Field(None, gt=0, description="Spool length for fibre control systems.")
     sub_250g: bool = Field(False, description="All-up mass must stay under 250 g.")
     video_system: VideoSystem = Field(VideoSystem.AUTO, description="Analog, digital, or the engine's choice.")
@@ -105,7 +105,7 @@ class RequirementSet(BaseModel):
     # --- design lifetime and mission profile (margins are derived from these) ----------
     design_life_flights: int | None = Field(None, ge=1, description="How many flights the airframe must survive. Empty means reusable for years (the default); 1 means a single-flight aircraft: cumulative heat and pack cycle life stop mattering and the margins that protect them are released.")
     pack_reused: bool | None = Field(None, description="Whether the pack is recharged and flown again. Off by default for a single-flight aircraft, on otherwise. A pack that is never recharged can be run to a lower reserve.")
-    hover_share: float | None = Field(None, ge=0, le=1, description="Share of the mission flown at hover or low speed. The mission class sets it when left empty. A transit mission (small share, no precision landing) needs take-off and cruise authority, not gusty-hover authority.")
+    hover_share: float | None = Field(None, ge=0, lt=1, description="Share of the mission flown at hover or low speed. The mission class sets it when left empty. A transit mission (small share, no precision landing) needs take-off and cruise authority, not gusty-hover authority.")
     precision_landing: bool = Field(True, description="The mission ends with a controlled hover and landing on a target. Turn it off when the aircraft releases at speed or lands without precision.")
     gust_ms: float | None = Field(None, ge=0, description="Gust airspeed added to cruise for the cruise-authority check. When left empty: the wind speed times the policy gust factor.")
 
@@ -149,7 +149,8 @@ class RequirementSet(BaseModel):
         return self.design_life_flights == 1
 
     def reserve_was_set(self) -> bool:
-        return "reserve_pct" in self.model_fields_set
+        """Whether the request names a reserve (else the policy's reserve_pct_default stands, or the single-flight reserve)."""
+        return self.reserve_pct is not None
 
     def is_fibre(self) -> bool:
         return self.control_system in (ControlSystem.FIBRE_HUMAN, ControlSystem.FIBRE_AI_GROUND)

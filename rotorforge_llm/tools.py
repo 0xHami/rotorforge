@@ -64,9 +64,10 @@ def compact_schema() -> list[dict[str, Any]]:
         entry = {"name": name, "type": typ or "object", "description": p.get("description", "")}
         if enum:
             entry["enum"] = enum
-        for k in ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"):
-            if k in p:
-                entry[k] = p[k]
+        for k in ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"):  # an optional field holds its bounds in its anyOf variant
+            found = next((v[k] for v in [p, *p.get("anyOf", [])] if k in v), None)
+            if found is not None:
+                entry[k] = found
         if "default" in p:
             entry["default"] = p["default"]
         out.append(entry)

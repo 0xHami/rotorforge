@@ -71,7 +71,8 @@ def test_requirement_form_shows_every_field(page: Page, base_url: str):
     options = control.get_by_role("option").all_inner_texts()
     assert {o.strip().lower().replace(" ", "_") for o in options} >= {"radio_fpv", "fibre_human", "fibre_ai_ground", "autonomous_onboard"}  # labels are sentence case, values the identifiers
     expect(page.get_by_label("Wind", exact=True)).to_have_value("moderate")
-    expect(page.get_by_label("Reserve (%)", exact=True)).to_have_attribute("max", "50")
+    expect(page.get_by_label("Reserve (%)", exact=True)).to_have_attribute("max", "100")  # any share under the whole pack (ENG-158)
+    assert "Range: at least 0, less than 100." in page.get_by_test_id("requirement-form").inner_text()
     payload.fill("3")
     expect(page.get_by_test_id("imperial-hint").first).to_contain_text("lb")
 

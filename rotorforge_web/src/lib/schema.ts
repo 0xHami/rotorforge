@@ -15,6 +15,7 @@ export interface FieldSpec {
   min?: number;
   max?: number;
   exclusiveMin?: number;
+  exclusiveMax?: number;
   choices?: string[];
   unit?: string; // metric unit shown after the label
   /** nested object properties (cargo_dims, budget_scope) */
@@ -34,6 +35,7 @@ interface JsonSchema {
   minimum?: number;
   maximum?: number;
   exclusiveMinimum?: number;
+  exclusiveMaximum?: number;
   properties?: Record<string, JsonSchema>;
   required?: string[];
   additionalProperties?: unknown;
@@ -135,7 +137,7 @@ function toSpec(name: string, raw: JsonSchema, spec: OpenApi, required: boolean)
   }
   const t = Array.isArray(s.type) ? s.type.find((x) => x !== "null") : s.type;
   if (t === "number" || t === "integer") {
-    return { ...base, kind: t, min: s.minimum, max: s.maximum, exclusiveMin: s.exclusiveMinimum };
+    return { ...base, kind: t, min: s.minimum, max: s.maximum, exclusiveMin: s.exclusiveMinimum, exclusiveMax: s.exclusiveMaximum };
   }
   if (t === "boolean") return { ...base, kind: "boolean" };
   if (t === "object") {

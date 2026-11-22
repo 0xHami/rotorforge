@@ -114,6 +114,7 @@ function rangeText(f: FieldSpec): string | null {
   if (f.min !== undefined) parts.push(`at least ${f.min}`);
   else if (f.exclusiveMin !== undefined) parts.push(`more than ${f.exclusiveMin}`);
   if (f.max !== undefined) parts.push(`at most ${f.max}`);
+  else if (f.exclusiveMax !== undefined) parts.push(`less than ${f.exclusiveMax}`);
   else if (parts.length) parts.push("no upper cap");
   return parts.length ? `Range: ${parts.join(", ")}.` : null;
 }
@@ -156,7 +157,7 @@ function rangeText(f: FieldSpec): string | null {
                 :aria-describedby="`${id(f.name)}-help`"
                 :aria-invalid="invalid[f.name] ? 'true' : undefined"
                 :min="minOf(f)"
-                :max="f.max"
+                :max="f.max ?? f.exclusiveMax"
                 :step="step(f)"
                 :placeholder="defaultText(f)"
                 :value="(current(f.name) as number | undefined) ?? ''"
