@@ -455,8 +455,9 @@ class Engine:
         hs = hover_state(c.asm.aircraft, rho)
         parts: list[Part] = []
 
-        def part(role: str, comp, qty: float, bucket: str = "aircraft", why: str | None = None) -> None:
-            price = cat.unit_price(comp.id)
+        def part(role: str, comp, qty: float, bucket: str = "aircraft", why: str | None = None, priced: bool = True) -> None:
+            # a line whose count the listings cannot be priced in is unpriced, as the cost leaves it (`search.evaluate`)
+            price = cat.unit_price(comp.id) if priced else None
             summ = cat.summary(comp.id)
             best = cat.best_listing(comp.id)
             parts.append(Part(role=role, component_id=comp.id, name=comp.name, quantity=qty, unit_price_usd=price,
@@ -487,7 +488,8 @@ class Engine:
         if not (s.powertrain and s.powertrain.prop is not None):
             packs = s.rotors / s.prop.units_per_pack if s.prop.units_per_pack else s.rotors
             part("propeller", s.prop, packs, why=f"{s.prop.diameter_in:g} x {s.prop.pitch_in:g} x {s.prop.blades}"
-                 + ("" if s.prop.units_per_pack else f"; {s.rotors} propellers: the page states no pack size"))
+                 + ("" if s.prop.units_per_pack else f"; {s.rotors} propellers: the page states no pack size, so the line is unpriced"),
+                 priced=bool(s.prop.units_per_pack))
         part("battery", s.battery, s.packs_parallel, why=f"{s.battery.cells}S {s.battery.capacity_mah:.0f} mAh {s.battery.chemistry}" + (" x2 in parallel" if s.packs_parallel > 1 else ""))
         for role, comp in s.avionics.items():
             part(role, comp, 1)

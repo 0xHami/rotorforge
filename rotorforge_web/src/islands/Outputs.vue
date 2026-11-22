@@ -6,7 +6,7 @@ import { BookOpen, Cable, ClipboardList, Cpu, Download, ExternalLink, Hammer, Tr
 import { computed, onMounted, ref, watch, type Component } from "vue";
 
 import { api, errorMessage } from "../lib/api";
-import { firmwareLabel, noteSentence, roleLabel, sentence } from "../lib/labels";
+import { firmwareLabel, noteSentence, roleLabel, sentence, storeLabel } from "../lib/labels";
 import { useRun } from "../lib/run";
 import { isBuild, type BomLine, type BomTotals } from "../lib/types";
 import { costTotal, num, usd } from "../lib/units";
@@ -260,7 +260,7 @@ const guideUrl = computed(() => `/api/builds/${encodeURIComponent(props.run_id)}
                   <td class="font-medium" :title="l.role">{{ roleLabel(l.role) }}</td>
                   <td>
                     {{ l.name }}
-                    <a v-if="l.url" :href="l.url" target="_blank" rel="noopener noreferrer" class="rf-link mt-0.5 flex items-center gap-1 text-xs">{{ l.store ?? "Store" }}<ExternalLink class="h-4 w-4" aria-hidden="true" /></a>
+                    <a v-if="l.url" :href="l.url" target="_blank" rel="noopener noreferrer" class="rf-link mt-0.5 flex items-center gap-1 text-xs">{{ storeLabel(l.store) || "Store" }}<ExternalLink class="h-4 w-4" aria-hidden="true" /></a>
                   </td>
                   <td class="text-right tabular-nums">{{ num(l.per_aircraft, 1) }}</td>
                   <td class="text-right tabular-nums">{{ num(l.spares_per_aircraft, 1) }}</td>

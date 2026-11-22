@@ -14,6 +14,7 @@ only be nice to have, and what each takes.
 | UIUC propeller data, miniquadtestbench, APC performance data | checks of the propeller and motor physics |
 | Betaflight, ArduPilot and PX4 board lists | flight controller ports and outputs |
 | ECB exchange rates | conversion of prices quoted in another currency |
+| Prices from KDE Direct, APC, CNHL (its US warehouse) and Lumenier | prices for 874 parts, read from the store pages saved 7 to 21 November 2026 |
 
 | Maker | Parts | Maker | Parts |
 |---|---|---|---|
@@ -33,7 +34,9 @@ only be nice to have, and what each takes.
 
 | Need | Why | What it takes |
 |---|---|---|
-| Prices from the makers' own stores: KDE Direct first, then APC, HQProp, T-Motor, CNHL, Lumenier, iFlight and Team BlackSheep | No build has a price today. These stores sell 1,433 of the 1,560 parts and need no account. | Code first: fix how propeller pack counts are read, and teach Rotorforge to read these stores. Then you run the price job on the KRC machine and install its nightly timer. |
+| Prices from HQProp, T-Motor, iFlight and Team BlackSheep's own stores | 686 parts still have no price, and these four stores sell about 500 of them. | Code: read each store's shipping policy first (they ship from abroad), then its prices. Then you run the price job on the KRC machine. |
+| Fresh prices | Today's prices are as old as the saved pages (7 to 21 November 2026). | Code: a failed price night must show as failed. Then you run the price job on the KRC machine and install its nightly timer. |
+| Pack sizes for APC's propellers | APC's 655 priced propellers state no pack size, so their price shows in the catalogue but cannot count in a build's cost. | Code: read the pack size where APC's pages state it. |
 | An onboard computer: NVIDIA Jetson or Raspberry Pi 5 | The autonomous drone cannot be built without one. | NVIDIA's terms forbid reading or copying its site, so it needs NVIDIA's written permission. For Raspberry Pi, you read raspberrypi.com's terms in a browser and, if they allow it, save the Raspberry Pi 5 product brief; filing a hand-saved document still needs code. |
 | Two global-shutter cameras: Arducam or the Raspberry Pi camera | The autonomous drone needs them. | Arducam blocks every program from its site, so it needs Arducam's permission; or use the Raspberry Pi camera, as above. |
 | An optical-flow sensor | The autonomous drone needs one. | No maker of a current sensor is known yet (Matek's only one is discontinued): someone has to find one. |

@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, CircleCheck, CircleX, Search } from "lucide-
 import { computed, onMounted, ref, watch } from "vue";
 
 import { api, errorMessage } from "../lib/api";
-import { sentence } from "../lib/labels";
+import { sentence, storeLabel } from "../lib/labels";
 import { massPrimary, num, usd } from "../lib/units";
 import { debounce } from "../lib/ws";
 
@@ -183,7 +183,7 @@ function price(x: number | null): string {
             <td>{{ c.mass_g === null ? "n/a" : massPrimary(c.mass_g) }}</td>
             <td>
               <span class="font-semibold">{{ price(c.best_price_usd) }}</span>
-              <div v-if="c.best_store" class="text-xs text-muted">{{ c.best_store }}<template v-if="c.newest_price_date">, {{ c.newest_price_date }}</template></div>
+              <div v-if="c.best_store" class="text-xs text-muted">{{ storeLabel(c.best_store) }}<template v-if="c.newest_price_date">, {{ c.newest_price_date }}</template></div>
             </td>
             <td>{{ c.seller_count }}</td>
             <td>{{ c.weighted_rating === null ? "n/a" : `${num(c.weighted_rating, 1)} (${c.review_count})` }}</td>

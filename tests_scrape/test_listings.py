@@ -69,6 +69,10 @@ def test_opengraph_and_selector_paths_and_the_order():
     ("KDE-CF155-DP Propeller Blades (CW/CCW Pair)", 2, True), ("Set of 4 motors", 4, True), ("Props 4-Pack", 4, True), ("2pcs ESC", 2, True), ("Motor x4", 4, True),
     ("10x4.5 propeller", 1, False), ("2 CW + 2 CCW props", 4, True), ("3 pairs of blades", 6, True), ("Qty: 10", 10, True), ("Twin pack", 2, True), ("Two pcs", 2, True),
     ("KDE6213XF-108 Brushless Motor", 1, False), ("Battery 6S 22000mAh", 1, False), (None, 1, False),
+    # a size is no count, nor is a part bundled with the listing (SCR-065): the pitch's 8 in '24.5" x 8.1' sells no 8 pieces
+    ('KDE-CF245-TP Propeller Blades, 24.5" x 8.1, Triple-Edition Series (CW/CCW Set)', 1, False),
+    ('KDE-CF125-DP Propeller Blades, 12.5" x 4.3, Dual-Edition Series (CW/CCW Pair)', 2, True), ("KDE-CF125-DP & 2x KDE-DPA-ML", 1, False),
+    ('24.5" x 8.1 propeller', 1, False), ("HQ MacroQuad Prop 10X4.5X3(2CCW+2CW) Black", 4, True),
 ])
 def test_units_from_text(text, units, inferred):
     n, matched = units_from_text(text)
@@ -145,6 +149,59 @@ def test_match_thresholds_methods_and_ambiguity():
     m = match(c, [*comps, dup])
     assert not m.attached and m.reason.startswith("ambiguous") and len(m.considered) == 2
     assert not match(ex.ListingCandidate(store="s", url="u", title="Unrelated thing"), comps).attached
+
+
+def test_part_numbers_match_as_whole_codes_and_store_skus_only_when_equal():
+    """SCR-066: a store SKU names the part only when it equals the MPN, a contradicting brand always excludes, an MPN counts in a
+    title only as a whole code (never inside a longer code or a longer number), and an identifier beats a title-only rival."""
+    lumenier = comp("RF-ANT-aaaaaaaa", "antenna", "Lumenier", "10056")
+    e, ep, short = comp("RF-PRP-e", "propeller", "APC", "55X45E"), comp("RF-PRP-ep", "propeller", "APC", "55X45EP"), comp("RF-PRP-s", "propeller", "APC", "475X4")
+    ec = comp("RF-PRP-ec", "propeller", "APC", "475X45EC")
+    comps = [lumenier, e, ep, short, ec]
+    # T-Motor's SKU AWD11010056 contains Lumenier's part number 10056 and names another part
+    assert not match(ex.ListingCandidate(store="tmotor", url="u", title="MN501-S KV240", brand="T-Motor", sku="AWD11010056"), comps).attached
+    # each APC code attaches to its own part: '55X45E' sits inside '5.5x4.5EP' and '475X4' inside '4.75x4.5EC', so neither is a runner-up
+    for title, want in (("5.5x4.5EP", "RF-PRP-ep"), ("5.5x4.5E", "RF-PRP-e"), ("4.75x4.5EC", "RF-PRP-ec")):
+        m = match(ex.ListingCandidate(store="apc", url="u", title=title), comps)
+        assert m.attached and m.component_id == want, (title, m.reason)
+        assert all(c.score < 0.85 for c in m.considered[1:])
+    # a barcode match is not made ambiguous by a part whose only evidence is the title
+    tango = comp("RF-RAD-tango", "radio", "Team BlackSheep", "TBS-TANGO2PRO", gtin="0012345678905")
+    tracer = comp("RF-RX-tracer", "radio", "Team BlackSheep", "TANGO2")
+    m = match(ex.ListingCandidate(store="tbs", url="u", title="TBS Tango2 radio", barcode="0012345678905"), [tango, tracer])
+    assert m.attached and m.component_id == "RF-RAD-tango" and m.method == "identifier"
+
+
+def test_saved_apc_feed_attaches_each_propeller_to_its_own_part():
+    """The APC store feed through the store adapter, matched against the sourced catalogue: each code to its own part (SCR-066)."""
+    from rotorforge_scrape.adapters.stores import APC_STORE
+
+    cat = Catalogue.load_dir(REPO_ROOT / "catalog_data" / "sourced")
+    comps = list(cat.components.values())
+    cands = APC_STORE.listings_from_products(APC_STORE.products(fixture_bytes("apcprop.com", "store_products_search_5x4.5.json")), date(2026, 11, 21))
+    by_mpn = {c.mpn: c.id for c in comps if c.brand == "APC"}
+    for cand in cands:
+        m = match(cand, comps)
+        assert m.attached and m.component_id == by_mpn[cand.mpn], (cand.title, m.reason)
+        assert cand.price is not None and cand.price < 10 and cand.currency == "USD"  # the Store API's minor units read as dollars
+
+
+def test_a_propeller_listing_counts_packs():
+    """SCR-065: a propeller is counted in packs, so its listing's units are packs (DECISIONS.md section 6)."""
+    from rotorforge_scrape.listings.writer import listing_packs
+
+    assert listing_packs(2, True, 2) == (1, None)  # '(CW/CCW Pair)' of a pair: one pack
+    assert listing_packs(1, False, 2) == (1, None)  # no count stated: one pack
+    assert listing_packs(4, True, 2) == (2, None)
+    n, why = listing_packs(3, True, 2)
+    assert n is None and "no whole number of packs" in (why or "")
+    assert listing_packs(4, True, None) == (4, None)  # a part without a pack size counts the listing's units
+    pair = ex.ListingCandidate(store="kde_store", url="u", title="KDE-CF125-DP Propeller Blades, 12.5\" x 4.3 (CW/CCW Pair)", price=95.0, units=2,
+                               units_inferred=True, retrieved_at=date(2026, 11, 7))
+    listing, _ = to_listing(pair, MatchResult("RF-PRP-aaaaaaaa", "brand_mpn", 0.95), None, ShippingRule(ships_from="US"), pack=2)
+    assert listing is not None and listing.units_per_listing == 1 and listing.price_usd == 95.0
+    odd = ex.ListingCandidate(store="s", url="u", title="Props x3", price=9.0, units=3, units_inferred=True, retrieved_at=date(2026, 11, 7))
+    assert to_listing(odd, MatchResult("RF-PRP-aaaaaaaa", "title", 0.85), None, None, pack=2)[0] is None
 
 
 def test_the_listing_matcher_shares_the_engines_brand_aliases():

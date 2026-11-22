@@ -5,7 +5,7 @@ import { CircleCheck, CircleX, ExternalLink, TriangleAlert } from "lucide-vue-ne
 import { computed, onMounted, ref } from "vue";
 
 import { api, errorMessage } from "../lib/api";
-import { fieldLabel, humanize, sentence } from "../lib/labels";
+import { fieldLabel, humanize, sentence, storeLabel } from "../lib/labels";
 import { massPrimary, num, usd } from "../lib/units";
 
 interface Provenance {
@@ -144,7 +144,7 @@ const thrustTables = computed(() => (detail.value?.component.thrust_tables as Ar
           <div class="rounded-lg bg-surface-2 p-3">
             <dt class="rf-tile-label">Best price</dt>
             <dd class="mt-1 font-semibold">{{ price(detail.summary.best_price_usd) }}</dd>
-            <dd v-if="detail.summary.best_store" class="text-xs text-muted">{{ detail.summary.best_store }}, {{ detail.summary.newest_retrieved_at }}</dd>
+            <dd v-if="detail.summary.best_store" class="text-xs text-muted">{{ storeLabel(String(detail.summary.best_store)) }}, {{ detail.summary.newest_retrieved_at }}</dd>
           </div>
           <div class="rounded-lg bg-surface-2 p-3">
             <dt class="rf-tile-label">Sellers</dt>
@@ -251,7 +251,7 @@ const thrustTables = computed(() => (detail.value?.component.thrust_tables as Ar
               <tr v-for="(l, i) in detail.listings" :key="i">
                 <td>
                   <a :href="l.url" target="_blank" rel="noopener noreferrer" class="rf-link inline-flex items-center gap-1"
-                    >{{ l.store }}<ExternalLink class="h-4 w-4 shrink-0" aria-hidden="true"
+                    >{{ storeLabel(l.store) }}<ExternalLink class="h-4 w-4 shrink-0" aria-hidden="true"
                   /></a>
                 </td>
                 <td class="font-semibold">

@@ -18,41 +18,41 @@ How to work an item:
 
 ## 1. Prices
 
-No build shows a price: no listing is loaded (`catalog_data/sourced/listings.json` is empty). What each store would
-price is in docs/SOURCES.md. The items run in this order.
+874 of the 1,560 parts carry a price, read from the saved pages of KDE Direct, APC, CNHL (its US warehouse) and
+Lumenier with `python -m rotorforge_scrape.cli listings --saved`, then loaded with `python -m
+rotorforge_engine.catalog.ingest.cli listings --catalogue catalog_data/sourced --lines
+catalog_data/listings/listings_latest.jsonl`. What is still missing is in docs/SOURCES.md. The items run in this order.
 
-- [ ] New, file as SCR-065: a size is no count and a propeller listing counts packs; then the owner runs the KDE Direct listings
-  - **Goal:** KDE's 51 parts carry a correct dated price; the 24.5 in quad's propellers price at $395 a set, not $98.75.
-  - **Code:** `rotorforge_scrape/listings/variants.py:15` (reads `x 8` in `24.5" x 8.1` as a count of 8); `rotorforge_scrape/listings/writer.py:28` `to_listing()`; `rotorforge_scrape/jobs.py:1013` (the `to_listing()` call); `rotorforge_scrape/adapters/stores/__init__.py:17` `KDE_STORE` (policy URL `/pages/shipping`; KDE's pages link `/pages/shipping-policy`).
-  - **Do:** fix the count and the pack rule, then on the KRC machine: `python -m rotorforge_scrape.cli listings --store kde_store --force`, then `python -m rotorforge_engine.catalog.ingest.cli listings --catalogue catalog_data/sourced --lines catalog_data/listings/listings_latest.jsonl`, restart the app, commit `catalog_data/sourced/listings.json`.
-  - **Test:** `tests_scrape/test_listings.py:68` `test_units_from_text`: "12.5" x 4.3 ... (CW/CCW Pair)" gives 2 and "& 2x KDE-DPA-ML" gives no count; once loaded, KDE-CF125-DP's `Catalogue.unit_price()` is 95.0 (today 23.75).
-  - **Doc:** docs/ACQUISITION.md "Listings"; DECISIONS.md section 7, the units line.
-  - **Needs:** the owner on the KRC machine for the run.
+- [ ] ENG-159 An unpriced cost is never $0, and a budget never passes on parts without a price
+  - **Goal:** a cost with a missing price reads unpriced everywhere (API, BOM, CSV, explanations, Mode 3), and a budget is never passed on a missing price.
+  - **Code:** `rotorforge_engine/optimise/search.py:139` `_cost_of()`; `search.py:314` (the budget check sums priced parts only); `search.py:96` `cost_unknown_parts` (collected, never read); `rotorforge_engine/schema/results.py:155` (plain float cost fields); `rotorforge_engine/outputs/bom.py:92` (totals 0 when nothing is priced).
+  - **Status:** now that some parts are priced, a build's cost and its budget check sum the priced parts only. The pages, the template explanation and the propeller line without a pack size already say unpriced; the API, the BOM CSV (`rotorforge_web/src/islands/Outputs.vue:96`), the model's input (`rotorforge_llm/explain.py:34`) and the stand-in's relay (`rotorforge_llm/client.py:351`) still say $0.
+  - **Decide first:** what a budget does when a part in its scope has no price. Recommended: refuse, with the priced subtotal and the parts without a price.
+  - **Test:** new `tests/test_unpriced.py` on the synthetic fixture with its listings removed: cost fields null, BOM totals null, a budget not passed at $0, the model's input says unpriced.
+  - **Doc:** DECISIONS.md section 5; docs/ENGINE.md (the checks, `explain.py`); docs/DATA.md (`Build`).
 
-- [ ] New, file as DEP-009: a failed scrape night exits 1; then the owner installs the timers
+- [ ] SCR-066 Prices from the other maker stores and live routes for the saved-only ones
+  - **Goal:** HQProp, the T-Motor store, iFlight and Team BlackSheep feed dated USD listings, each with a ships-to-US rule from its own shipping-policy page, and APC, CNHL and Lumenier refresh live.
+  - **Code:** `rotorforge_scrape/adapters/stores/__init__.py:50` `APC_STORE`, `:53` `CNHL_STORE`, `:57` `LUMENIER_STORE` (saved-only: no seeds); `rotorforge_scrape/adapters/stores/shopify.py:104` `WooCommerceStore`, `:121` `PageStore`; `rotorforge_scrape/jobs.py:950` `refresh_listings()` (reads Shopify stores with seeds only); `rotorforge_scrape/jobs.py:1059` `listings_from_captures()`.
+  - **Status:** the pack count and the matcher are fixed, and KDE, APC, CNHL and Lumenier are priced from saved pages.
+  - **Do:** save each store's shipping-policy page on the KRC machine and file its rule; add the four stores; give the saved-only stores seeds once a page-route and a WooCommerce refresh exist (APC's linked terms page read first).
+  - **Test:** store refreshes in `tests_scrape/test_jobs_cli.py` on saved excerpts and saved policy pages give USD listings with `policy_url`, `ships_to_us` and `ships_from` as the page states; a store whose policy states no US delivery gives none.
+  - **Doc:** docs/ACQUISITION.md "Listings"; docs/SOURCES.md.
+  - **Needs:** the KRC machine for the policy pages and the live runs.
+
+- [ ] DEP-009 A failed scrape night exits 1; then the owner installs the timers
   - **Goal:** listings and exchange rates refresh every night by themselves, and a failed night shows as a failed unit.
   - **Code:** `scripts/jobs.py:101` `job_scrape()` (returns 0 whatever the report holds); `deploy/scrape-host/setup.sh:89` (installs the units); `deploy/systemd/rotorforge-listings.timer:1` (says the job checks the night window; none does).
-  - **Do:** make `job_scrape()` return 1 on a store error, a paused host or an fx error; then on the KRC machine `deploy/scrape-host/setup.sh --jobs "listings fx"` and `loginctl enable-linger $USER`. The timers fill `catalog_data/listings/` only; load them into the served catalogue as in SCR-065.
+  - **Do:** make `job_scrape()` return 1 on a store error, a paused host or an fx error; then on the KRC machine `deploy/scrape-host/setup.sh --jobs "listings fx"` and `loginctl enable-linger $USER`. The timers fill `catalog_data/listings/` only; load them into the served catalogue with the ingest `listings` command above.
   - **Test:** `tests_deploy/test_jobs.py:146`: a report with a store error, a paused host or an fx error makes `jobs.main` return 1; a clean report returns 0.
   - **Doc:** `deploy/scrape-host/README.md` (the timers); `deploy/systemd/README.md` (the exit codes).
   - **Needs:** the owner on the KRC machine for the install.
 
-- [ ] New, file as SCR-066: listing routes for the seven other maker stores
-  - **Goal:** APC, HQProp, the T-Motor store, CNHL, Lumenier, iFlight and Team BlackSheep feed dated USD listings, each with a ships-to-US rule from its own policy page.
-  - **Code:** `rotorforge_scrape/jobs.py:971` (`refresh_listings()` reads Shopify stores only); `rotorforge_scrape/listings/extract.py:162` `extract()`; `rotorforge_scrape/platforms.py:81` `woocommerce_products()`; `rotorforge_scrape/listings/match.py:79`, `:82`, `:114` (the three matcher defects).
-  - **Status:** the price readers exist for all seven; the matcher attaches T-Motor and iFlight listings to Lumenier parts 10056 and 10054, leaves 480 APC products ambiguous and loses 8 TBS barcode matches.
-  - **Do:** fix the matcher first (a store SKU counts only when it equals the part number; a longer code is no runner-up; a barcode match beats a title-only one); then a page-route store for HQProp, T-Motor, Lumenier, iFlight and TBS, a WooCommerce store for APC, and CNHL through `shopify_store()`.
-  - **Test:** `tests_scrape/test_listings.py:118`: APC 5.5x4.5EP attaches to its part, the TBS Tango 2 Pro attaches by barcode, T-Motor SKU AWD11010056 attaches to no Lumenier part; store refreshes in `tests_scrape/test_jobs_cli.py` on the saved excerpts give USD listings with `policy_url` and `ships_to_us`.
-  - **Doc:** docs/ACQUISITION.md "Listings"; DECISIONS.md section 7 (matching); docs/SOURCES.md (move the stores to "What Rotorforge has").
-  - **Needs:** the KRC machine for the policy pages and the live runs.
-
-- [ ] New, file as ENG-159: an unpriced cost is never $0, and a budget never passes on parts without a price
-  - **Goal:** a cost with a missing price reads unpriced everywhere (API, BOM, CSV, explanations, Mode 3), and a budget is never passed on a missing price.
-  - **Code:** `rotorforge_engine/optimise/search.py:139` `_cost_of()`; `search.py:314` (the budget check sums priced parts only); `search.py:96` `cost_unknown_parts` (collected, never read); `rotorforge_engine/schema/results.py:155` (plain float cost fields); `rotorforge_engine/outputs/bom.py:88` (totals 0 when nothing is priced).
-  - **Status:** the pages and the template explanation already say unpriced; the API, the BOM CSV (`rotorforge_web/src/islands/Outputs.vue:96`), the model's input (`rotorforge_llm/explain.py:34`) and the stand-in's relay (`rotorforge_llm/client.py:351`) still say $0.
-  - **Decide first:** what a budget does when a part in its scope has no price. Recommended: refuse, with the priced subtotal and the parts without a price.
-  - **Test:** new `tests/test_unpriced.py` on the synthetic fixture with its listings removed: cost fields null, BOM totals null, a budget not passed at $0, the model's input says unpriced; a propeller with no `units_per_pack` is unpriced in both the parts table (`rotorforge_engine/engine.py:488`) and the cost.
-  - **Doc:** DECISIONS.md section 5; docs/ENGINE.md (the checks, `explain.py`); docs/DATA.md (`Build`).
+- [ ] CAT-067 APC propellers' pack size
+  - **Goal:** APC's 655 priced propellers count in a build's cost once their pack size is read from APC's own page or Store API record.
+  - **Code:** `rotorforge_scrape/adapters/manufacturers/apc.py:85` `feed_records()`; `rotorforge_engine/engine.py:490` (the propeller line, unpriced without a pack size).
+  - **Test:** a saved APC page that states its pack fills `units_per_pack` with its provenance; one that states none leaves it unset.
+  - **Doc:** docs/DATA.md, the propeller row.
 
 - [ ] GAT-009 Keepa for Amazon
   - **Goal:** a Keepa API key on the 20-tokens-per-minute plan is set on the KRC machine, so the Amazon fetcher can be built.
@@ -104,7 +104,7 @@ price is in docs/SOURCES.md. The items run in this order.
 
 - [ ] docs/TODO.md: add the new items, drop the finished ones, sort "Waiting on a gate"
   - **Where:** `docs/TODO.md`.
-  - **Do:** file SCR-065, DEP-009, SCR-066, ENG-159, WEB-027, OUT-027, WEB-028 and WEB-029 with their tests. Remove CAT-013, CAT-026, CAT-027, CAT-033, CAT-047 and CAT-048, which are done (section 4 names each proving test). Rewrite the items section 4 marks as out of date. Move the 12 items under "Waiting on a gate" that wait on nothing (CAT-043 to CAT-048, DAT-029, SCR-053, SCR-057, SCR-058, SCR-062, SCR-063) to "Engineering". Drop GAT-008 from LLM-012; it was closed on 2026-11-07.
+  - **Do:** file WEB-027, OUT-027, WEB-028 and WEB-029 with their tests. Remove CAT-013, CAT-026, CAT-027, CAT-033, CAT-047 and CAT-048, which are done (section 4 names each proving test). Rewrite the items section 4 marks as out of date. Move the 12 items under "Waiting on a gate" that wait on nothing (CAT-043 to CAT-048, DAT-029, SCR-053, SCR-057, SCR-058, SCR-062, SCR-063) to "Engineering". Drop GAT-008 from LLM-012; it was closed on 2026-11-07.
 
 - [ ] docs/ARCHITECTURE.md names every page
   - **Where:** `docs/ARCHITECTURE.md:53` leaves out `/designs` (`rotorforge_api/routes/pages.py:108`).

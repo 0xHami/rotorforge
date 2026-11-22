@@ -52,3 +52,26 @@ def test_explanation_states_no_cost_for_unpriced_parts(engine):
                                   "cost_aircraft_usd": 12.0, "cost_ground_kit_usd": 0.0})
     n = len(aircraft) - 1
     assert f"come to $12 ({n} unpriced parts not counted)" in explain_build(partly)
+
+
+def test_a_propeller_without_a_pack_size_is_an_unpriced_line():
+    """A listing's price is per pack, so a propeller whose page states no pack size cannot be priced: its parts line is unpriced,
+    as the cost leaves it (DECISIONS.md section 6), even when a store lists it."""
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).parent / "fixtures"))
+    from synthetic_catalogue import synthetic_catalogue
+
+    from rotorforge_engine import Engine, Policy
+    from rotorforge_engine.schema.components import Category
+
+    c = synthetic_catalogue()
+    for comp in c.components.values():  # in place: the catalogue's indexes hold the same objects
+        if comp.category == Category.PROPELLER:
+            comp.units_per_pack = None
+    b = Engine(c, Policy()).build(RequirementSet(control_system="fibre_human", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate"))
+    assert isinstance(b, Build)
+    prop = next(p for p in b.parts if p.role == "propeller")
+    assert c.unit_price(prop.component_id) is not None  # a store lists it
+    assert prop.unit_price_usd is None and prop.line_usd is None and "states no pack size" in (prop.why or "")

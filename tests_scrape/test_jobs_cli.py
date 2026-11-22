@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from rotorforge_engine.catalog.ingest.base import read_candidates
+from rotorforge_engine.catalog.store import Catalogue
 from rotorforge_scrape import cli, jobs
 from rotorforge_scrape.frontier import Frontier
 from rotorforge_scrape.status import render, status
@@ -112,6 +113,43 @@ def test_refresh_listings_matches_the_kde_store_against_the_sourced_catalogue(tm
     assert forced["stores"][0]["pages"] == 1
     assert "error" in jobs.refresh_listings(store="nope", rt=rt)
     assert jobs.refresh_listings(store="racedayquads", rt=rt)["skipped"][0]["why"].startswith("gated") and not any("racedayquads" in u for u in sess.urls())
+
+
+def test_listings_from_saved_pages_price_parts_with_no_request(tmp_path):
+    """SCR-065, SCR-066: the store pages the spec readers saved are priced with no request: KDE's products.json, APC's Store API,
+    CNHL's products.json (its US warehouse only) and a Lumenier product page, each listing dated by its capture and counted in
+    packs for a propeller."""
+    sess = FakeSession()
+    rt = make_runtime(tmp_path, sess, NOW)
+    day = datetime(2026, 11, 7, 12, 0, tzinfo=UTC)
+    for url, parts, ctype in (
+        ("https://www.kdedirect.com/products.json?limit=250&page=1", ("kdedirect.com", "products_accessories_excerpt.json"), "application/json"),
+        ("https://www.apcprop.com/wp-json/wc/store/v1/products?per_page=100&page=1", ("apcprop.com", "store_products_search_5x4.5.json"), "application/json"),
+        ("https://chinahobbyline.com/products.json?limit=250&page=1", ("chinahobbyline.com", "products_limit5.json"), "application/json"),
+        ("https://www.lumenier.com/products/fiber-optic-canister-v2-10km", ("lumenier.com", "product_fiber-optic-canister-v2-10km_excerpt.html"), "text/html"),
+    ):
+        rt.store.save(url, fixture_bytes(*parts), ctype, status=200, fetched_at=day)
+    rep = jobs.listings_from_captures(rt=rt)
+    assert sess.calls == [] and "error" not in rep
+    stores = {r["store"]: r for r in rep["stores"]}
+    assert {"kde_store", "apc_store", "cnhl_store", "lumenier_store"} <= set(stores) and all(stores[k]["attached"] >= 1 for k in stores)
+    rows = [json.loads(line) for line in (rt.settings.listings_dir / "listings_latest.jsonl").read_text().splitlines()]
+    assert rows and all(r["retrieved_at"] == "2026-11-07" and r["ships_from"] == "US" and r["ships_to_us"] for r in rows)
+    cat = Catalogue.load_dir(rt.settings.catalogue_dir)
+    ids = {(c.brand, c.mpn): c.id for c in cat.components.values()}
+    def priced(cid):
+        return sorted(r["price_usd"] for r in rows if r["component_id"] == cid)
+    assert priced(ids[("KDE Direct", "KDE-CF125-DP")])[0] == 95.0  # a pair of a pair-pack propeller: one pack at $95, not $95 / 2
+    assert all(r["units_per_listing"] == 1 for r in rows if r["component_id"] == ids[("KDE Direct", "KDE-CF125-DP")])
+    assert priced(ids[("APC", "55X45EP")]) == [2.55] and priced(ids[("APC", "55X45E")]) == [2.55]
+    assert priced(ids[("CNHL", "2201206PZ")]) == [39.99]  # the US warehouse's variant; the Global one gives no listing
+    assert not any("variant=" in r["url"] and r["store"] == "cnhl_store" and r["variant"] and "Global" in r["variant"] for r in rows)
+    canister = next(r for r in rows if r["store"] == "lumenier_store")
+    assert canister["price_usd"] == 890.0 and canister["match_method"] == "identifier"
+    # the live job leaves the saved-only stores alone: they have no seeds
+    plan = jobs.refresh_listings(dry_run=True, rt=rt)
+    assert {"apc_store", "cnhl_store", "lumenier_store"} <= {x["store"] for x in plan["skipped"]} and sess.calls == []
+    assert "error" in jobs.listings_from_captures(store="racedayquads", rt=rt)
 
 
 def test_refresh_fx_saves_the_days_table(tmp_path):

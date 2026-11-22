@@ -198,8 +198,16 @@ The rules the system is built to. Decided with the owner; change a decision here
   decide listing coverage, not engineering.
 - Matching never guesses: GTIN or a known store SKU (1.00), brand + MPN (0.95), MPN in the title with
   the variant resolved (0.90) or not (0.85); a contradicting category, brand or variant KV excludes;
-  attach at ≥ 0.85 with the runner-up below 0.85. No fuzzy titles, no LLM matching.
-- Units are never assumed: a listing sells one unit unless its title or option text states a count.
+  attach at ≥ 0.85 with the runner-up below 0.85, except that a GTIN or SKU match is never made
+  ambiguous by a part named only in the title. A store SKU names a part only when it equals the MPN, and
+  an MPN counts in a title only as a whole code, never inside a longer code or number. No fuzzy titles,
+  no LLM matching.
+- Units are never assumed: a listing sells one unit unless its title or option text states a count. A
+  size ('24.5" x 8.1') and a part bundled with the listing are no count. A propeller listing counts the
+  part's packs: no count, or the pack's own count, is one pack; another count that is no whole number of
+  packs leaves the listing unpriced.
+- A price may be read from a store page already saved: it is dated by its capture, and only stores that
+  ship from the US are read this way.
 - Exchange rates come from the ECB daily file; a currency it lacks leaves a listing unpriced.
 - The eCalc reader works from targeted lists at a human pace (the membership forbids extensive use) and
   logs in headless with the credentials in `.env`: no browser window appears (owner's instruction).

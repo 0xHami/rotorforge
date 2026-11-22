@@ -33,14 +33,16 @@ def test_registry_is_consistent_with_schema_and_modules():
             assert re.fullmatch(r"(SCR|CAT|PHY)-\d{3}", item)
 
 
-def test_every_blocked_item_and_every_source_is_in_the_sources_doc():
+def test_every_gated_source_is_in_the_sources_doc_and_its_items_in_the_backlog():
+    """docs/SOURCES.md, written for the owner, names every gated source by the variables its setup fills; the items waiting on it
+    are backlog numbers and live in docs/TODO.md, never on that page."""
     text = DOC.read_text()
+    todo = (DOC.parent / "TODO.md").read_text()
     for g in REGISTRY:
-        assert g.key in text, g.key
-        for item in g.blocked_items:
-            assert item in text, f"{item} ({g.key}) is not in docs/SOURCES.md"
         for v in g.env_vars:
             assert v in text, f"{v} ({g.key}) is not in docs/SOURCES.md"
+        for item in g.blocked_items:
+            assert item in todo, f"{item} ({g.key}) is not in docs/TODO.md"
 
 
 def test_all_gates_closed_without_env_and_status_says_so():

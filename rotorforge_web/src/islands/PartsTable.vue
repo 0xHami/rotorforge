@@ -8,7 +8,7 @@ import { computed, ref } from "vue";
 
 import { api, errorMessage } from "../lib/api";
 import { resultUrl } from "../lib/build";
-import { noteSentence, roleLabel, sentence } from "../lib/labels";
+import { noteSentence, roleLabel, sentence, storeLabel } from "../lib/labels";
 import { useRun } from "../lib/run";
 import { isBuild, type Build, type BuildSummary, type Part, type RunResult } from "../lib/types";
 import { costTotal, distancePrimary, massPrimary, num, pct, ratio, usd } from "../lib/units";
@@ -120,8 +120,8 @@ async function useAlternative(alt: BuildSummary, idx: number) {
                   <template v-if="p.unit_price_usd !== null">
                     <span class="font-semibold text-ink">{{ usd(p.unit_price_usd) }}</span>
                     <div class="mt-0.5 flex flex-wrap items-center justify-end gap-x-2 text-xs text-muted">
-                      <a v-if="p.url" :href="p.url" target="_blank" rel="noopener noreferrer" class="rf-link inline-flex items-center gap-1">{{ p.store ?? "Store" }}<ExternalLink class="h-3.5 w-3.5" aria-hidden="true" /></a>
-                      <span v-else>{{ p.store ?? "Store not named" }}</span>
+                      <a v-if="p.url" :href="p.url" target="_blank" rel="noopener noreferrer" class="rf-link inline-flex items-center gap-1">{{ storeLabel(p.store) || "Store" }}<ExternalLink class="h-3.5 w-3.5" aria-hidden="true" /></a>
+                      <span v-else>{{ storeLabel(p.store) || "Store not named" }}</span>
                       <time v-if="p.price_retrieved_at" :datetime="p.price_retrieved_at">{{ p.price_retrieved_at }}</time>
                       <span v-if="p.price_stale" class="rf-badge-danger capitalize" data-testid="price-stale" title="Not seen for two refresh cycles"><TriangleAlert class="h-3.5 w-3.5" aria-hidden="true" />stale</span>
                     </div>

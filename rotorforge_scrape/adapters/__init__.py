@@ -32,7 +32,10 @@ def adapter_for_url(url: str, kind: str | None = None) -> SourceAdapter | None:
 
 
 def host_class_of(host: str) -> str:
-    kinds = {a.kind for a in adapters_for_host(host)}
+    """The pacing class of a host: a store's where a store adapter may request it, else a database's, else a manufacturer's. A
+    store that only reads the pages already saved (`capture_hosts` and no seeds, SCR-066) makes no request, so it leaves the
+    host's class to the adapters that do."""
+    kinds = {a.kind for a in adapters_for_host(host) if not (a.kind == "store" and getattr(a, "capture_hosts", ()) and not a.seeds)}
     if "store" in kinds:
         return "store"
     if "database" in kinds:

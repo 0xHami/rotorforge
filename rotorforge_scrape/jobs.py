@@ -12,13 +12,14 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field, fields
 from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from rotorforge_engine.catalog.access import AccessRule
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, write_candidates
 from rotorforge_engine.catalog.ingest.fetch import for_variants, is_held, variant_names
 from rotorforge_engine.catalog.ingest.markdown_specs import is_markdown
 from rotorforge_engine.catalog.store import Catalogue
+from rotorforge_engine.schema.listings import Listing
 from rotorforge_engine.schema.provenance import AccessRoute
 
 from .access import AccessDenied, Register
@@ -962,6 +963,7 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
     hot = hot_component_ids(s) if not dry_run else set()
     cat = _catalogue(s) if not dry_run else None
     components = list(cat.components.values()) if cat else []
+    by_id = {c.id: c for c in components}
     fx = FxTable.load_latest(s.fx_dir)
     writer = ListingsWriter(s.listings_dir) if not dry_run else None
     for a in wanted:
@@ -972,12 +974,13 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
             out["skipped"].append({"store": a.name, "why": "no structured listing path for this platform yet"})
             continue
         fr = Frontier(s.frontier_dir, a.name)
-        seed = fr.add(a.products_json_url(1, SHOPIFY_PAGE_SIZE), "listing")
+        size = getattr(a, "page_size", None) or SHOPIFY_PAGE_SIZE
+        seed = fr.add(a.products_json_url(1, size), "listing")
         if not force and not seed.is_due(rt.now):
             out["skipped"].append({"store": a.name, "why": f"not due until {seed.next_due}"})
             continue
         if dry_run:
-            out["stores"].append({"store": a.name, "would_fetch": a.products_json_url(1, SHOPIFY_PAGE_SIZE), "due": True})
+            out["stores"].append({"store": a.name, "would_fetch": a.products_json_url(1, size), "due": True})
             continue
         if not components:
             out["skipped"].append({"store": a.name, "why": f"no sourced catalogue at {s.catalogue_dir}; nothing to match against"})
@@ -988,7 +991,7 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
         complete = True
         try:
             for page in range(1, 41):
-                res = rt.fetcher.fetch(a.products_json_url(page, SHOPIFY_PAGE_SIZE))
+                res = rt.fetcher.fetch(a.products_json_url(page, size))
                 foreign = res.refusal(_own_hosts(a))
                 if foreign:  # another publisher's catalogue: none of its prices is this store's (SCR-049)
                     complete = False
@@ -1010,7 +1013,7 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
                         writer.record_unmatched(cand, m)
                         report["unmatched"] += 1
                         continue
-                    listing, notes = to_listing(cand, m, fx, a.shipping, rt.today)
+                    listing, notes = to_listing(cand, m, fx, a.shipping, rt.today, pack=_pack_of(by_id.get(m.component_id or "")))
                     if listing is None:
                         writer.record_unpriced(cand, m, notes)
                         report["unpriced"] += 1
@@ -1018,7 +1021,7 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
                     listings.append(listing)
                     matched_ids.add(listing.component_id)
                     report["attached"] += 1
-                if len(products) < SHOPIFY_PAGE_SIZE:
+                if len(products) < size:
                     break
         except Blocked as e:
             complete = False
@@ -1044,6 +1047,87 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
     out["fx"] = {"date": fx.date.isoformat(), "stale": fx.is_stale(rt.today)} if fx else None
     out["hot_parts"] = len(hot)
     out["paused_hosts"] = _paused_hosts(rt)
+    return out
+
+
+def _pack_of(comp: Any) -> int | None:
+    """A matched propeller's pack size, the count its listings are priced in (SCR-065); None for any other part."""
+    cat = getattr(getattr(comp, "category", None), "value", getattr(comp, "category", None))
+    return getattr(comp, "units_per_pack", None) if cat == "propeller" else None
+
+
+def listings_from_captures(store: str | None = None, settings: ScrapeSettings | None = None, rt: Runtime | None = None, dry_run: bool = False) -> dict:
+    """Listings from the store pages already saved (SCR-065, SCR-066): for every built store that names `capture_hosts`, the
+    newest saved capture of each of its listing pages (a `products.json` page, a WooCommerce Store API page, a product page with
+    a JSON-LD offer) is read, matched and priced as `refresh_listings` does it, and written through the same writer. No request is
+    made. Each listing is dated by the capture it was read from; a capture whose register row refuses since, or whose body came
+    from a host that does not speak for the store, gives none. No store is judged stale: a page not saved may still sell a part."""
+    rt = rt or runtime(settings)
+    s = rt.settings
+    wanted = [a for a in adapters(kind="store") if getattr(a, "capture_hosts", ()) and a.status == "built" and (store is None or a.name == store)]
+    out: dict = {"stores": [], "written": 0, "unmatched": 0, "unpriced": 0, "dry_run": dry_run}
+    if store is not None and not wanted:
+        known = [a.name for a in adapters(kind="store") if getattr(a, "capture_hosts", ())]
+        out["error"] = f"no saved-page route for store {store!r}; known: {', '.join(known)}"
+        return out
+    cat = _catalogue(s)
+    components = list(cat.components.values()) if cat else []
+    by_id = {c.id: c for c in components}
+    fx = FxTable.load_latest(s.fx_dir)
+    writer = ListingsWriter(s.listings_dir) if not dry_run else None
+    for a in wanted:
+        newest: dict[str, Capture] = {}
+        for host in a.capture_hosts:  # type: ignore[attr-defined]
+            for row in rt.store.index(host):
+                url = str(row.get("url") or "")
+                if not a.reads_capture(url) or (row.get("status") or 200) >= 400 or "x-rotorforge-blocked" in (row.get("headers") or {}):  # type: ignore[attr-defined]
+                    continue
+                prev = newest.get(url)
+                if prev is not None and str(row.get("fetched_at") or "") < prev.fetched_at:
+                    continue
+                path = Path(row["path"])
+                if not path.exists():
+                    path = rt.store.raw_dir / host / path.name
+                newest[url] = Capture(**{**{k: v for k, v in row.items() if k in CAPTURE_FIELDS}, "path": str(path)})
+        report: dict = {"store": a.name, "captures": len(newest), "candidates": 0, "attached": 0, "unmatched": 0, "unpriced": 0, "refused": 0}
+        if dry_run or not components:
+            if not components and not dry_run:
+                report["error"] = f"no sourced catalogue at {s.catalogue_dir}; nothing to match against"
+            out["stores"].append(report)
+            continue
+        kept: dict[tuple[str, str, str], Listing] = {}
+        for url, cap in sorted(newest.items()):
+            try:
+                served = served_capture(rt, a, cap)
+            except AccessDenied:
+                report["refused"] += 1
+                continue
+            if served.foreign or not Path(cap.path).exists():
+                report["refused"] += 1
+                continue
+            day = date.fromisoformat(cap.fetched_at[:10])
+            for cand in a.listings_from_capture(Path(cap.path).read_bytes(), url, day):  # type: ignore[attr-defined]
+                report["candidates"] += 1
+                m = match(cand, components)
+                if not m.attached:
+                    writer.record_unmatched(cand, m)  # type: ignore[union-attr]
+                    report["unmatched"] += 1
+                    continue
+                listing, notes = to_listing(cand, m, fx, a.shipping, day, pack=_pack_of(by_id.get(m.component_id or "")))
+                if listing is None:
+                    writer.record_unpriced(cand, m, notes)  # type: ignore[union-attr]
+                    report["unpriced"] += 1
+                    continue
+                key = (listing.component_id, listing.store, listing.url)
+                if key not in kept or kept[key].retrieved_at <= listing.retrieved_at:
+                    kept[key] = listing
+                report["attached"] += 1
+        report["write"] = writer.write(list(kept.values()), rt.today, set(), stores_refreshed=set())  # type: ignore[union-attr]
+        out["written"] += len(kept)
+        out["unmatched"] += report["unmatched"]
+        out["unpriced"] += report["unpriced"]
+        out["stores"].append(report)
+    out["fx"] = {"date": fx.date.isoformat(), "stale": fx.is_stale(rt.today)} if fx else None
     return out
 
 

@@ -190,3 +190,16 @@ export function inputLabel(key: string | null | undefined): string {
   if (!key) return "";
   return INPUTS[key] ?? humanize(key);
 }
+
+const STORES: Record<string, string> = {
+  kde_store: "KDE Direct", apc_store: "APC", cnhl_store: "CNHL", lumenier_store: "Lumenier", racedayquads: "RaceDayQuads",
+  newbeedrone: "NewBeeDrone", rotorriot: "Rotor Riot", pyrodrone: "Pyrodrone", getfpv: "GetFPV", readymaderc: "ReadyMadeRC",
+  amazon: "Amazon", aliexpress: "AliExpress",
+};
+
+/** A store by its name ('lumenier_store' -> 'Lumenier'); a name already written as words is kept as it is. */
+export function storeLabel(store: string | null | undefined): string {
+  if (!store) return "";
+  if (STORES[store]) return STORES[store];
+  return /^[a-z0-9_]+$/.test(store) ? humanize(store.replace(/_store$/, "")) : store;
+}

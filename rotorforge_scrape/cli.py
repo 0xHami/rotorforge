@@ -81,6 +81,10 @@ def cmd_fetch(a) -> int:
 
 
 def cmd_listings(a) -> int:
+    if a.saved:  # the stores' pages already saved: no request (SCR-066)
+        rep = jobs.listings_from_captures(store=a.store, dry_run=a.dry_run)
+        _print(rep, True)
+        return 3 if "error" in rep else 0
     rep = jobs.refresh_listings(store=a.store, dry_run=a.dry_run, force=a.force)
     _print(rep, True)
     return 3 if "error" in rep else 2 if rep.get("paused_hosts") else 0
@@ -223,6 +227,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--store", default=None)
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--force", action="store_true", help="ignore the schedule")
+    p.add_argument("--saved", action="store_true", help="price parts from the store pages already saved; no request is made")
     p = sub.add_parser("fx", help="fetch the day's ECB exchange rates")
     p.add_argument("--dry-run", action="store_true")
     p = sub.add_parser("match", help="match one listing title against the catalogue without fetching")

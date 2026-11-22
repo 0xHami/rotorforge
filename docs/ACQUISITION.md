@@ -289,13 +289,30 @@ browser; 3 no catalogue or field.
 `ListingCandidate` per variant: store, url, title, brand, sku, barcode, mpn, price, currency, availability,
 variant, units, units_inferred, category, rating, review_count, retrieved_at, method. Extraction order: JSON-LD
 Product / Offer / AggregateRating; platform JSON; adapter selectors; Open Graph. One listing per variant; `units`
-from patterns in the title and options (`4 pcs`, `set of 4`, `3 pairs`, `2 CW + 2 CCW`, `x2`, `4-pack`, `qty 10`,
-word numbers), else 1.
+from patterns in the title and options (`4 pcs`, `set of 4`, `3 pairs`, `2 CW + 2 CCW`, `2CCW+2CW`, `x2`, `4-pack`,
+`qty 10`, word numbers), else 1; a size (`24.5" x 8.1`, `5x4.3x3`) and a part bundled with the listing (`& 2x
+KDE-TPAHL-ML`) are set apart first and state no count. A propeller listing counts the matched part's packs
+(`listing_packs`): no count, or the pack's own count (`(CW/CCW Pair)` of a pair), is one pack, a whole multiple is that
+many packs, any other count goes to `listings_unpriced.jsonl` with both numbers.
 
 Matching (`listings/match.py`): identifier (barcode equals the component's GTIN, or the SKU is in `sku_aliases`)
-1.00; normalised brand + MPN 0.95; MPN in the title with the variant resolved 0.90, unresolved 0.85; a
-contradicting category, brand or variant KV excludes. Attach at ≥ 0.85 with the runner-up below 0.85; otherwise
-`listings_unmatched.jsonl` with the candidates and why. `match_method` and `match_score` go on the listing.
+1.00; normalised brand + MPN 0.95, where the MPN is the store's own part-number field or a SKU equal to it (a SKU that
+only contains it names another part); MPN in the title with the variant resolved 0.90, unresolved 0.85, counted only as
+a whole code, never inside a longer code or number (`8X10E` is not in `8x10EP`, `475X4` not in `4.75x4.5EC`: such a hit
+scores 0.80 and neither attaches nor stands as runner-up); a contradicting category, brand or variant KV excludes.
+Attach at ≥ 0.85 with the runner-up below 0.85, or when the best is an identifier and the runner-up only the title;
+otherwise `listings_unmatched.jsonl` with the candidates and why. `match_method` and `match_score` go on the listing.
+A store whose platform field is no brand names the brand from the title (`brand_rule`: CNHL's vendor field holds its
+series, so its listings are CNHL's unless the title opens with a maker it resells).
+
+Stores: `kde_store` (Shopify `products.json`, live). `apc_store` (WooCommerce Store API), `cnhl_store` (Shopify
+`products.json`, US-warehouse variants only) and `lumenier_store` (product pages, JSON-LD offer) ship from the US and
+have no live route yet (no seeds); each names the maker adapter's naming rule (`mpn_rule`) and `capture_hosts`, the
+host directories where the spec readers save its pages. `python -m rotorforge_scrape.cli listings --saved [--store
+<name>]` (`jobs.listings_from_captures`) reads the newest saved capture of each store page there, matches and prices it
+as the live route does, and writes it through the same writer: no request, each listing dated by its capture, a capture
+whose register row refuses since giving none, no store judged stale. A store that only reads saved pages leaves its
+host's pacing class to the adapters that request it.
 
 Currency: ECB daily reference rates (EUR-based cross rates; `fx_rate`, `fx_date`, `fx_source`; a table older than
 five days is used and noted; a missing currency leaves the listing in `listings_unpriced.jsonl`). Shipping from

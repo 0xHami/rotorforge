@@ -25,12 +25,30 @@ def _key(l: Listing) -> tuple[str, str, str]:
     return (l.component_id, l.store, l.url)
 
 
-def to_listing(cand: ListingCandidate, m: MatchResult, fx: FxTable | None, shipping: ShippingRule | None, today: date | None = None) -> tuple[Listing | None, list[str]]:
-    """A matched candidate → a `Listing`, or (None, reasons) when it cannot be priced in USD."""
+def listing_packs(units: int, stated: bool, pack: int | None) -> tuple[int | None, str | None]:
+    """How many of the part's packs one listing sells (SCR-065). A propeller is sold and counted in packs (DECISIONS.md section
+    6), so a listing of a part with a stated pack size counts packs: a listing that states no count, or states the pack's own
+    count ('(CW/CCW Pair)' of a pair), is one pack; a whole multiple of the pack is that many packs; any other count names no whole
+    number of packs, (None, the reason), and the listing stays unpriced. A part without a pack size counts the listing's units."""
+    if not pack:
+        return units, None
+    n = units if stated else pack
+    if n % pack:
+        return None, f"the listing sells {n} and the part's pack holds {pack}: no whole number of packs"
+    return n // pack, None
+
+
+def to_listing(cand: ListingCandidate, m: MatchResult, fx: FxTable | None, shipping: ShippingRule | None, today: date | None = None,
+               pack: int | None = None) -> tuple[Listing | None, list[str]]:
+    """A matched candidate → a `Listing`, or (None, reasons) when it cannot be priced in USD. `pack` is the matched propeller's
+    `units_per_pack`: the listing's `units_per_listing` then counts packs (`listing_packs`)."""
     today = today or cand.retrieved_at
     notes: list[str] = []
     if not m.attached:
         return None, [m.reason]
+    units, why = listing_packs(cand.units, cand.units_inferred, pack)
+    if units is None:
+        return None, [why or "no whole number of packs"]
     usd, fxn = convert(cand.price, cand.currency, fx, today)
     notes += fxn.notes
     if usd is None:
@@ -43,7 +61,7 @@ def to_listing(cand: ListingCandidate, m: MatchResult, fx: FxTable | None, shipp
         component_id=m.component_id or "", store=cand.store, url=cand.url, price_usd=usd, currency_original=cand.currency.upper(), price_original=cand.price,
         stock=stock, in_stock=in_stock, ships_to_us=shipping.ships_to_us if shipping else True, ships_from=shipping.ships_from if shipping else None,
         shipping_estimate_usd=est, rating=cand.rating if cand.rating is not None and 0 <= cand.rating <= 5 else None, review_count=cand.review_count,
-        units_per_listing=cand.units, retrieved_at=cand.retrieved_at, variant=cand.variant, sku=cand.sku, barcode=cand.barcode,
+        units_per_listing=units, retrieved_at=cand.retrieved_at, variant=cand.variant, sku=cand.sku, barcode=cand.barcode,
         fx_rate=fxn.rate, fx_date=date.fromisoformat(fxn.fx_date) if fxn.fx_date else None, fx_source=fxn.source, match_method=m.method, match_score=m.score, stale=False)
     return listing, notes
 

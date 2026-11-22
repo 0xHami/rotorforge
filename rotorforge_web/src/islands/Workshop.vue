@@ -7,7 +7,7 @@ import { ExternalLink, Hammer, TriangleAlert, Wrench } from "lucide-vue-next";
 import { computed, onMounted, reactive, ref } from "vue";
 
 import { api, errorMessage } from "../lib/api";
-import { fieldLabel, sentence } from "../lib/labels";
+import { fieldLabel, sentence, storeLabel } from "../lib/labels";
 import type { StoredRun, WorkshopLine, WorkshopResult } from "../lib/types";
 import { num, usd } from "../lib/units";
 
@@ -277,8 +277,8 @@ function plural(n: number, word: string): string {
                         <span class="font-semibold text-ink capitalize">{{ usd(l.line_usd) }}</span>
                         <div class="mt-0.5 flex items-center gap-2 text-xs text-muted">
                           <span>{{ usd(l.unit_price_usd) }} each</span>
-                          <a v-if="l.url" :href="l.url" target="_blank" rel="noopener noreferrer" class="rf-link inline-flex items-center gap-1">{{ l.store ?? "Store" }}<ExternalLink class="h-4 w-4" aria-hidden="true" /></a>
-                          <span v-else-if="l.store">{{ l.store }}</span>
+                          <a v-if="l.url" :href="l.url" target="_blank" rel="noopener noreferrer" class="rf-link inline-flex items-center gap-1">{{ storeLabel(l.store) || "Store" }}<ExternalLink class="h-4 w-4" aria-hidden="true" /></a>
+                          <span v-else-if="l.store">{{ storeLabel(l.store) }}</span>
                         </div>
                       </template>
                       <span v-else class="text-muted italic" data-testid="unpriced">Unpriced</span>
