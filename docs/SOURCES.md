@@ -70,3 +70,5 @@ Keys go in `.env` on the KRC machine, never in the repository. Prices read 2026-
 - Every site's terms and robots.txt are recorded in `catalog_data/access_register.json` and checked before every
   request. A site that blocks Rotorforge is left alone until its owner allows it; no proxies, no CAPTCHA services.
 - eCalc's figures are for private use and are left out of any public version of Rotorforge.
+- Software taken, not data: the prebuilt ArduCopter SITL binary and ArduPilot's SITL parameter files (GPL-3.0, in
+  the simulator image only), and Betaflight target files as test fixtures (GPL-3.0).

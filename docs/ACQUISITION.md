@@ -327,3 +327,20 @@ wait; `python -m rotorforge_scrape.gated status` shows which gates are open on t
 prints one source's to-do list; a closed gate refuses with that list (`GatedSourceError`). The sources, their
 prices and the owner's actions are in docs/SOURCES.md and docs/TODO.md. Secrets go in `.env` on the KRC
 machine; `.env.example` lists every variable by name and a test keeps it complete.
+
+The eCalc reader (`gated/ecalc.py`) runs only on a targeted list, the keys of the catalogue's own manufacturer motors
+(`targets_from_candidates(catalog_data/candidates)`); a manufacturer no target names is never opened. It logs in
+headless with the credentials in `.env`, and its session stays on eCalc's hosts: a navigation to any other host is
+refused before the fetcher's checks, so the credentials go nowhere else. The calculator check drives xcopterCalc in
+the same session, one calculation per turn of the database pacing (5 to 10 s, 200 a day), each result saved as
+numbers. Promote joins eCalc records to the maker's motors they match and never promotes one alone; eCalc figures are
+private use, and `Catalogue.public_view()` drops every component carrying them.
+
+The picture route (`catalog/ingest/image_table.py`, through `anthropic_api`) is enabled for a publisher only after a
+validation run shows at least 98 % of cells within 2 % of parsed tables (`python -m rotorforge_scrape.gated
+validate-images`): tables pair on the propeller and a voltage within 10 %, points on the throttle, and a picture of
+another propeller or voltage is a pairing error, listed and not scored. T-Motor's uav-en check is open (CAT-012):
+seven pictures are saved under `catalog_data/raw/images/`, only one has a parsed table to compare against, and the
+run needs three or more pairs. Pictures are fetched behind their page's register row and pacing (the adapter hook
+`table_images`); their records carry derivation `extracted_image`, and a reparse holds such a page rather than pay for
+its pictures again.
