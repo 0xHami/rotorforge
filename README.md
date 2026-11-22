@@ -24,7 +24,7 @@ answers (Mode 3). The model never computes and never picks a part.
 | `docs/ENGINE.md` | policy, physics, margins, proofs, search, confidence, outputs, workshop |
 | `docs/DATA.md` | schema and provenance, catalogue store, ingestion, promote rules, database |
 | `docs/ACQUISITION.md` | the scraper: access register, robots and pacing, discovery, listings, matching, operating |
-| `docs/SOURCES.md` | every publisher and store: terms, cost, route, status; the gated sources |
+| `docs/SOURCES.md` | every source: what Rotorforge needs, what exists, what is blocked and how to get it; accounts and keys |
 | `docs/SERVICE.md` | API, WebSocket, pages and design system, Mode 3, settings, deployment, simulator |
 | `docs/TESTING.md` | suites, acceptance set, CI gates, how to add a test |
 | `docs/TODO.md` | open items with IDs, including the owner's actions |
