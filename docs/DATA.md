@@ -136,7 +136,8 @@ Promote is one plan (`promote.plan_promotion`) for `cli.py promote` and the data
 4. Calculator records (every field `read_calculator`) join the one manufacturer motor they match (`calc_match`) and
    are never promoted alone.
 5. A record the schema refuses is held with the parse error. The rest become sourced when every required field is
-   present, every present field has provenance from a reliable publisher class and the validator reports no error.
+   present, every present field has provenance from a reliable publisher class, the validator reports no error and no field cites
+   the synthetic test fixture's source (`synthetic_reason`: the fixture is test data and never reaches a page).
 6. One record per part. A part whose reads file it under two categories is held naming both categories and ids
    (`category_reasons`); one whose reads are pages of one site (HTML captures of one host at different URLs) naming different
    products is held naming each page (`product_reasons`: one code on two products' pages; a page and its datasheet, two sites'

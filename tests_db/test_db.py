@@ -259,34 +259,45 @@ async def test_policy_versions_kept(session: AsyncSession) -> None:
 # --------------------------------------------------------------------------- DAT-018
 @pytest.mark.asyncio
 async def test_promote_from_candidates_table(session: AsyncSession, cat: Catalogue) -> None:
+    """A candidate whose every field cites a maker's source promotes; one with a field from a forum, one the schema refuses and one that
+    cites the synthetic test fixture's source are held with the reasons (CAT-052: the fixture is classed manufacturer, and the database
+    promote reads its marker)."""
     sources = SourceRepo(session)
     await sources.upsert(cat.sources[FIXTURE_SOURCE_ID])
+    maker = Source(id="src-maker-test", url="https://example.invalid/maker", publisher="Maker (test)", publisher_class=PublisherClass.MANUFACTURER, retrieved_at=date(2026, 10, 8))
     forum = Source(id="src-forum", url="https://example.invalid/forum", publisher="a forum", publisher_class=PublisherClass.UNSOURCED, retrieved_at=date(2026, 10, 8))
+    await sources.upsert(maker)
     await sources.upsert(forum)
-    good = next(c for c in cat.components.values() if isinstance(c, Motor))
+    fixture = next(c for c in cat.components.values() if isinstance(c, Motor))
+    good = fixture.model_copy(update={"id": "RF-MOT-MAKER01", "mpn": "MAKER01",
+                                      "provenance": {k: p.model_copy(update={"source_id": maker.id}) for k, p in fixture.provenance.items()},
+                                      "thrust_tables": [t.model_copy(update={"provenance": t.provenance.model_copy(update={"source_id": maker.id})}) for t in fixture.thrust_tables]})
     unsourced = good.model_copy(update={"id": "RF-MOT-UNSRC01", "mpn": "UNSRC01",
                                         "provenance": {**good.provenance, "kv": FieldProvenance(source_id=forum.id, derivation=Derivation.STATED)}})
     repo = CandidateRepo(session)
     await repo.add(good.model_dump(mode="json"), capture_sha="a" * 64)
     await repo.add(unsourced.model_dump(mode="json"), capture_sha="b" * 64)
     await repo.add({"id": "RF-MOT-BROKEN", "category": "motor", "brand": "X", "mpn": "B", "name": "no kv"})
+    await repo.add(fixture.model_dump(mode="json"), capture_sha="c" * 64)
     await session.commit()
-    assert len(await repo.new()) == 3
+    assert len(await repo.new()) == 4
+    assert (await sources.publisher_of())[FIXTURE_SOURCE_ID] is PublisherClass.UNSOURCED  # the database never vouches for the fixture
 
     result = await repo.promote()
     await session.commit()
     assert result.promoted == [good.id]
-    assert set(result.held) == {"RF-MOT-UNSRC01", "RF-MOT-BROKEN"}
+    assert set(result.held) == {"RF-MOT-UNSRC01", "RF-MOT-BROKEN", fixture.id}
     assert any("kv" in reason for reason in result.held["RF-MOT-UNSRC01"])
     assert any(reason.startswith("parse error") for reason in result.held["RF-MOT-BROKEN"])
+    assert result.held[fixture.id][0] == f"cites the synthetic test fixture's source {FIXTURE_SOURCE_ID}: test data is never promoted"
     held = await repo.held()
-    assert {h.component_id for h in held} == {"RF-MOT-UNSRC01", "RF-MOT-BROKEN"}
+    assert {h.component_id for h in held} == {"RF-MOT-UNSRC01", "RF-MOT-BROKEN", fixture.id}
     assert all(h.validation and h.validation["held_reason"] for h in held)
     assert [p.component_id for p in await repo.promoted()] == [good.id]
     assert await repo.new() == []
     row = await ComponentRepo(session).row(good.id)
     assert row is not None and row.status == "sourced"
-    assert await ComponentRepo(session).row("RF-MOT-UNSRC01") is None  # held records never reach the components table
+    assert await ComponentRepo(session).row("RF-MOT-UNSRC01") is None and await ComponentRepo(session).row(fixture.id) is None  # held records never reach the components table
     loaded = await from_db(session)
     assert list(loaded.components) == [good.id]
     assert loaded.get(good.id).model_dump(mode="json") == good.model_dump(mode="json")

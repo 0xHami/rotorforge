@@ -10,6 +10,7 @@ the catalogue is either true or absent).
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -26,6 +27,8 @@ from rotorforge_db.repo import (
 )
 from rotorforge_engine import Catalogue, Engine, Policy, __version__
 from rotorforge_engine.catalog.access import load_register, with_register_licence
+from rotorforge_engine.schema import ComponentBase, Source
+from rotorforge_engine.schema.provenance import synthetic_citations
 from rotorforge_llm import make_client
 
 from .routes import build as build_routes
@@ -44,13 +47,35 @@ from .settings import Settings
 from .ws import live as live_ws
 
 
+def served(component: ComponentBase, sources: Mapping[str, Source]) -> bool:
+    """Whether the service may serve a component: never one that cites the synthetic test fixture's source (`synthetic_citations`,
+    with `sources` the register it is read against). The fixture is classed manufacturer so the engine's tests build on it (CAT-052)."""
+    return not synthetic_citations(component.model_dump(mode="json"), sources)
+
+
+def drop_synthetic(cat: Catalogue) -> int:
+    """Take every component citing the synthetic test fixture out of a catalogue the service serves, and the fixture's sources with
+    them (CAT-052); returns how many components left."""
+    gone = [cid for cid, c in cat.components.items() if not served(c, cat.sources)]
+    for cid in gone:
+        cat.remove_component(cid)
+    for sid in [sid for sid, s in cat.sources.items() if s.is_synthetic]:
+        del cat.sources[sid]
+    cat.rebuild_summaries()
+    return len(gone)
+
+
 def load_catalogue(settings: Settings) -> tuple[Catalogue, list[str]]:
-    """The sourced catalogue directory, or an empty catalogue when it holds no parts yet; notes for /health say which."""
+    """The sourced catalogue directory, or an empty catalogue when it holds no parts yet; notes for /health say which. A component
+    citing the synthetic test fixture's source is never served (`drop_synthetic`)."""
     notes: list[str] = []
     cat_dir = settings.path(settings.catalog_dir)
     has_parts = (cat_dir / "components.json").exists() or (cat_dir / "components").exists()
     cat = Catalogue.load_dir(cat_dir) if has_parts else Catalogue()
     cat.kind = "sourced"
+    dropped = drop_synthetic(cat)
+    if dropped:
+        notes.append(f"catalogue: {dropped} components citing the synthetic test fixture left out (test data is never served)")
     if cat.components:
         notes.append(f"catalogue: {cat_dir} ({len(cat.components)} components)")
     else:
@@ -86,18 +111,19 @@ async def startup(app: FastAPI) -> None:
             pdir = s.path(s.profiles_dir)
             if pdir.exists():
                 await ProfileRepo(session).seed_from_dir(pdir)
-        # components promoted through the API live in the database; merge them into the in-memory catalogue
+        # components promoted through the API live in the database; merge them into the in-memory catalogue, never one citing the
+        # synthetic test fixture, nor the fixture's source (CAT-052)
         db_cat = await from_db(session)
         added = 0
         for c in db_cat.components.values():
-            if c.id not in cat.components and db_cat.is_sourced(c):
+            if c.id not in cat.components and db_cat.is_sourced(c) and served(c, db_cat.sources):
                 cat.add_component(c)
                 for l in db_cat.listings.get(c.id, []):
                     cat.add_listing(l)
                 added += 1
         register = load_register()  # a source from the database takes its row's licence, as at its upload (SCR-048)
         for src in db_cat.sources.values():
-            if src.id not in cat.sources:
+            if src.id not in cat.sources and not src.is_synthetic:
                 cat.add_source(with_register_licence(src, register))
         if added:
             cat.rebuild_summaries()

@@ -62,10 +62,10 @@ adapters/      SourceAdapter + REGISTRY: name, hosts, publisher, kind (pacing cl
                    adapter's rule, so a listing agrees with its part); the gated and placeholder stores of docs/SOURCES.md; amazon, aliexpress (API routes)
 listings/      extract.py (JSON-LD, platform JSON, selectors, Open Graph), variants.py (units from text, variant fields),
                match.py, fx.py (ECB), shipping.py, writer.py (history, latest, stale, gone, unmatched, unpriced)
-jobs.py        runtime(), discover(source), refresh_specs(source), reparse(source), refresh_listings(store, dry_run, force), refresh_fx,
+jobs.py        runtime(), discover(source), refresh_specs(source), reparse(source), rename(source), refresh_listings(store, dry_run, force), refresh_fx,
                hot_component_ids
 status.py      status() and render(): per source frontier, captures, due, blocked; candidates; listings; fx; paid sources; gated; refused hosts
-cli.py         python -m rotorforge_scrape.cli discover | specs | reparse | fetch | listings | fx | match | status | robots | sources |
+cli.py         python -m rotorforge_scrape.cli discover | specs | reparse | rename | fetch | listings | fx | match | status | robots | sources |
                browser | verify; --dry-run
 verify.py      provenance re-verification: every sourced field against its source, offline (the saved capture re-parsed) or
                online (read again on its own route); one report per run
@@ -245,6 +245,11 @@ writes `<source>_<timestamp>_reparse.json`, makes no request and leaves the fron
 adapter names table pictures is held: each picture costs a paid transcription request, which only `refresh_specs`
 makes. `--dry-run` lists what would be parsed. It runs by hand after a parser fix (`cli reparse --source`,
 `scripts/jobs.py reparse`), never on a timer.
+
+`jobs.rename(source)` names the source's frontier entries again under the adapter's current category rules, with no request: an
+entry its rules named takes the category they give now (none drops it), the files a renamed page names follow it, and each renamed
+entry is due at once; entries named from a page's markup, held entries and those a `products.json` tag decided are left. It runs once
+after a naming rule changed (`cli rename --source`, `--dry-run` lists the changes), then `reparse`.
 
 ## Provenance re-verification
 

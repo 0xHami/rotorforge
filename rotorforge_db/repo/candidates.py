@@ -281,7 +281,8 @@ class CandidateRepo(Repo):
             return PromotionResult()
         rows = await self._rows(scope)
         records = [dict(row.record) for row in rows]
-        plan = plan_promotion(records, pub, origins=origins_of(rows))
+        sources = {s.id: s for s in await SourceRepo(self.session).all()}  # a record citing the synthetic test fixture is held (CAT-052)
+        plan = plan_promotion(records, pub, origins=origins_of(rows), sources=sources)
         result = PromotionResult(conflicts=sorted({f.component_id for f in plan.conflicts}), planned=len(rows))
         stored = await self._stored(o.component.id for o in plan.promoted if o.component is not None)
         to_write: list[ComponentBase] = []

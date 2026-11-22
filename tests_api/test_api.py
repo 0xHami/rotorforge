@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from rotorforge_api import Settings, create_app
 from rotorforge_engine import Policy
 
-from .conftest import build_request, make_settings, synthetic_catalogue
+from .conftest import UPLOAD_SOURCE, build_request, cited_by, make_settings, synthetic_catalogue
 
 FIBRE = {"control_system": "fibre_human", "payload_kg": 3, "range_km": 10, "fibre_length_km": 10, "wind": "moderate"}
 
@@ -197,21 +197,28 @@ def test_outputs_endpoints(client):
 
 # ----------------------------------------------------------------------------- API-011
 def test_ingest_upload_held_and_promote(client, app):
+    """A record whose every field cites a test-only maker's source is accepted and promoted, one without provenance is held, one that
+    names no part is rejected; one that cites the synthetic test fixture's source is rejected and the fixture's source is never stored
+    (CAT-052)."""
     cat = app.state.cat
     motor = cat.get("RF-MOT-S2306")
-    good = motor.model_dump(mode="json")
-    good.update({"id": "RF-MOT-UPLOADED1", "mpn": "UPLOAD-1", "name": "uploaded synthetic motor"})
+    good = cited_by(motor.model_dump(mode="json"), UPLOAD_SOURCE.id)
+    good.update({"id": "RF-MOT-UPLOADED1", "mpn": "UPLOAD-1", "name": "uploaded test motor"})
     bad = {k: v for k, v in good.items() if k != "provenance"}
     bad.update({"id": "RF-MOT-UPLOADED2", "mpn": "UPLOAD-2", "provenance": {}})
-    r = client.post("/api/ingest/candidates", json={"source": cat.sources["src-synthetic-fixture"].model_dump(mode="json"), "components": [good, bad, {"category": "motor"}]})
+    fixture = motor.model_dump(mode="json") | {"id": "RF-MOT-UPLOADED3", "mpn": "UPLOAD-3", "name": "uploaded fixture motor"}
+    sources = [UPLOAD_SOURCE.model_dump(mode="json"), cat.sources["src-synthetic-fixture"].model_dump(mode="json")]
+    r = client.post("/api/ingest/candidates", json={"sources": sources, "components": [good, bad, fixture, {"category": "motor"}]})
     assert r.status_code == 201
     rep = r.json()
-    assert rep["accepted"] == 1 and rep["held"] == 1 and rep["rejected"] == 1
+    assert rep["accepted"] == 1 and rep["held"] == 1 and rep["rejected"] == 2 and rep["refused_sources"] == ["src-synthetic-fixture"]
+    assert {"id": "RF-MOT-UPLOADED3", "state": "rejected",
+            "reason": "cites the synthetic test fixture's source src-synthetic-fixture: test data is never promoted"} in rep["items"]
     held = client.get("/api/ingest/held").json()
-    assert any(h["component_id"] == "RF-MOT-UPLOADED2" for h in held)
+    assert any(h["component_id"] == "RF-MOT-UPLOADED2" for h in held) and not any(h["component_id"] == "RF-MOT-UPLOADED3" for h in held)
     pr = client.post("/api/ingest/promote").json()
     assert pr["added_to_live_catalogue"] >= 1
-    assert client.get("/api/components/RF-MOT-UPLOADED1").status_code == 200
+    assert client.get("/api/components/RF-MOT-UPLOADED1").status_code == 200 and client.get("/api/components/RF-MOT-UPLOADED3").status_code == 404
     assert client.get("/health").json()["catalogue_hash"] == pr["catalogue_hash"]
 
 

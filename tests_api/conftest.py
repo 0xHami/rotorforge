@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -14,6 +15,20 @@ from synthetic_catalogue import synthetic_catalogue
 
 from rotorforge_api import Settings, create_app
 from rotorforge_engine import Policy
+from rotorforge_engine.schema import Licence, PublisherClass, Source
+
+# a test-only maker's source for uploads that must be accepted: the synthetic fixture's own source is refused at upload (CAT-052)
+UPLOAD_SOURCE = Source(id="src-upload-test", url="https://example.invalid/upload-test", publisher="Upload test maker",
+                       publisher_class=PublisherClass.MANUFACTURER, licence=Licence.COMMERCIAL_OK, retrieved_at=date(2026, 10, 8))
+
+
+def cited_by(record: dict, source_id: str) -> dict:
+    """A component dict whose every provenance entry (its fields' and its thrust tables') cites `source_id` instead."""
+    out = dict(record)
+    out["provenance"] = {k: {**v, "source_id": source_id} for k, v in (record.get("provenance") or {}).items()}
+    if record.get("thrust_tables"):
+        out["thrust_tables"] = [{**t, "provenance": {**t["provenance"], "source_id": source_id}} for t in record["thrust_tables"]]
+    return out
 
 
 def make_settings(tmp_path: Path, **over) -> Settings:

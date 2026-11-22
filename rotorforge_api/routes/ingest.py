@@ -12,7 +12,7 @@ from rotorforge_db.models import utcnow
 from rotorforge_db.repo import CandidateRepo, ComponentRepo, SourceRepo
 from rotorforge_engine.catalog.access import load_register, with_register_licence
 from rotorforge_engine.catalog.ingest.base import parse_written_at, utc_iso
-from rotorforge_engine.catalog.ingest.promote import describe_parse_error, identity_gap, strip_ingest_keys
+from rotorforge_engine.catalog.ingest.promote import describe_parse_error, identity_gap, strip_ingest_keys, synthetic_reason
 from rotorforge_engine.catalog.validate import validate_all
 from rotorforge_engine.schema import Source, parse_component
 
@@ -29,7 +29,8 @@ async def upload_candidates(request: Request, payload: Any = Body(...), file: st
     "components": [...]}; an older file has "source" or no `written_at`). Each record is validated and queued with its capture,
     and the upload is one candidates file to promote (CAT-041): `written_at` dates it, else the timestamp in the file name given
     as `?file=` (`<source>_<YYYYMMDDTHHMMSS>[_reparse].json`), else it is undated. Each source is stored with the licence of its
-    access-register row, not the one the upload carries (SCR-048), as promote does."""
+    access-register row, not the one the upload carries (SCR-048), as promote does. The synthetic test fixture's source is never
+    stored (`refused_sources`), and a record citing it is rejected with the reason (CAT-052): test data never reaches the queue."""
     cat = request.app.state.cat
     items = payload
     sources: list[dict] = []
@@ -48,20 +49,28 @@ async def upload_candidates(request: Request, payload: Any = Body(...), file: st
         raise HTTPException(422, "expected a list of components or {source, components}")
     srepo = SourceRepo(session)
     register = load_register() if sources else {}
+    known: dict[str, Source] = dict(cat.sources)  # the register a record's citations are read against: the live catalogue's and the upload's
+    refused: list[str] = []
     for s in sources:
         try:
             src = with_register_licence(Source.model_validate(s), register)
         except ValidationError as e:
             raise HTTPException(422, e.errors()) from e
+        known[src.id] = src
+        if src.is_synthetic:  # the test fixture's source never enters the service's register (CAT-052)
+            refused.append(src.id)
+            continue
         await srepo.upsert(src)
         cat.add_source(src)
     publisher_of = {**cat.publisher_of, **(await srepo.publisher_of())}
     crepo = CandidateRepo(session)
     uploaded_at = utcnow()  # one time for the whole upload: promote counts it as one candidates file
-    report = {"accepted": 0, "held": 0, "rejected": 0, "items": []}
+    report: dict[str, Any] = {"accepted": 0, "held": 0, "rejected": 0, "items": [], "refused_sources": refused}
     for d in items:
         gap = identity_gap(d)
-        if gap is not None:  # names no part: nothing could ever merge with it
+        if gap is None:
+            gap = synthetic_reason(d, known)  # a record resting on test data is never queued
+        if gap is not None:  # names no part, or cites the synthetic test fixture: nothing could ever be promoted from it
             report["rejected"] += 1
             report["items"].append({"id": d.get("id") if isinstance(d, dict) else None, "state": "rejected", "reason": gap})
             continue
@@ -160,11 +169,16 @@ async def promote(request: Request, full: bool = False, session: AsyncSession = 
         for listing in listings:
             cat.add_listing(listing)
         updated += 1
-    for cid in await comps.ids(statuses=["sourced"]):  # a sourced component the live catalogue lacks
+    stored_sources: dict | None = None
+    for cid in await comps.ids(statuses=["sourced"]):  # a sourced component the live catalogue lacks, never one citing the test fixture
         if cid in cat.components:
             continue
         c = await comps.get(cid)
-        if c is not None:
+        if c is None:
+            continue
+        if stored_sources is None:
+            stored_sources = {**{s.id: s for s in await SourceRepo(session).all()}, **cat.sources}
+        if synthetic_reason(c.model_dump(mode="json"), stored_sources) is None:
             cat.add_component(c)
             added += 1
     if added or updated or retired or withdrawn:

@@ -107,6 +107,36 @@ def test_apc_sizes_come_from_the_header_and_a_disagreeing_name_holds():
     assert "blades" not in named_only.fields and NO_BLADES in named_only.notes  # the '-3' of APC's name states no count
 
 
+def test_a_record_citing_the_synthetic_fixture_is_never_promoted(cat, tmp_path):
+    """CAT-052: the synthetic fixture's source is classed manufacturer, so the class alone would promote its records; the promote plan
+    reads the fixture's marker and holds a record citing it with the reason, in the file promote as in the database's. A copy of the same
+    motor citing a test-only maker's source promotes."""
+    import json
+
+    from rotorforge_engine.catalog.ingest.cli import main as ingest_main
+    from rotorforge_engine.catalog.ingest.promote import plan_promotion
+    from rotorforge_engine.catalog.store import Catalogue
+    from rotorforge_engine.schema import Source
+
+    maker = Source(id="src-maker-test", url="https://example.invalid/maker", publisher="Maker (test)", publisher_class=PublisherClass.MANUFACTURER,
+                   retrieved_at=date(2026, 10, 8))
+    fixture = cat.get("RF-MOT-S2306").model_dump(mode="json")
+    copy = {**fixture, "id": "RF-MOT-MAKER01", "mpn": "MAKER01",
+            "provenance": {k: {**v, "source_id": maker.id} for k, v in fixture["provenance"].items()},
+            "thrust_tables": [{**t, "provenance": {**t["provenance"], "source_id": maker.id}} for t in fixture["thrust_tables"]]}
+    publisher_of = {"src-synthetic-fixture": PublisherClass.MANUFACTURER, maker.id: PublisherClass.MANUFACTURER}
+    plan = plan_promotion([fixture, copy], publisher_of)
+    held = {o.record["id"]: o.reasons for o in plan.outcomes if not o.promoted}
+    assert [o.record["id"] for o in plan.promoted] == ["RF-MOT-MAKER01"]
+    assert held == {"RF-MOT-S2306": ["cites the synthetic test fixture's source src-synthetic-fixture: test data is never promoted"]}
+    cand = tmp_path / "candidates"
+    cand.mkdir()
+    sources = [cat.sources["src-synthetic-fixture"].model_dump(mode="json"), maker.model_dump(mode="json")]
+    (cand / "mixed_20261120T000000.json").write_text(json.dumps({"written_at": "2026-11-20T00:00:00+00:00", "sources": sources, "components": [fixture, copy]}))
+    assert ingest_main(["promote", "--candidates", str(cand), "--out", str(tmp_path / "sourced")]) == 0
+    assert list(Catalogue.load_dir(tmp_path / "sourced").components) == ["RF-MOT-MAKER01"]
+
+
 def test_pdf_layout_text_parsing():
     text = """SAMPLE DATASHEET
 Weight            128g

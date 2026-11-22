@@ -149,7 +149,7 @@ def cmd_promote(a) -> int:
               + ", ".join(f"{before} -> {now} {n}" for (before, now), n in sorted(moves.items())) + ")")
     for line in notes:
         print(line)
-    plan = plan_promotion(recs, out.publisher_of, origins=origins)
+    plan = plan_promotion(recs, out.publisher_of, origins=origins, sources=out.sources)  # a record citing the synthetic fixture is held (CAT-052)
     skipped: dict[tuple[str, str], int] = {}
     for s in plan.skipped:
         skipped[(origins[s.index].label, s.reason)] = skipped.get((origins[s.index].label, s.reason), 0) + 1

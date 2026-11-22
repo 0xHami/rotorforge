@@ -13,12 +13,16 @@ the hub lines and 'Adaptor Rings'. Sitemap discovery files no title, so `parse_s
 category its frontier entry gives. A record's MPN is HQProp's own model number, which the page prints in
 `<div class="... prod_info_number">` (DP3X4X3V1S-PC; `model_number`): one per product, where the size code is shared by a size's
 versions, shafts and materials (3X4X3 and 3X4X3V1S; T3X1.8X3 with a 1.5 mm and a 2 mm shaft) and the GTIN by some of them.
-Until the page is read, discovery names a product by the size code its title or slug carries (T3.6X3X3, 5X4X3, 7X8X3R) or its
+A page whose entry lacks a name is named from its breadcrumb's category links ('MultiRotor Prop', 'Airplane Prop', and the
+sub-category beside them: 'Swag', 'Standoffs', 'Motor'), which `page_kind` hands to `category_of` (SCR-060), and a page whose title
+and slug carry no size code from its model number (FlowerPig R29.5's FPR29.5-PC). Until the page is read, discovery names a product by
+the size code its title or slug carries (T3.6X3X3, 5X4X3, 7X8X3R) or its
 Ethix model token (ETHIX-P2, ETHIX-P3.3), else None (held for a human). Terms: none published (silent); robots allow the
 product paths (register 2026-10-10)."""
 from __future__ import annotations
 
 import re
+from urllib.parse import urlsplit
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
 from rotorforge_engine.catalog.ingest.fetch import HELD_PREFIX, capture_format
@@ -34,6 +38,17 @@ ETHIX = re.compile(r"\bethix[-_ ]?([a-z]\d+(?:\.\d+)?[a-z]?)\b", re.I)  # each f
 MODEL_NUMBER = re.compile(r'<div class="[^"]*\bprod_info_number\b[^"]*"[^>]*>(.*?)</div>', re.S | re.I)
 # products that are no aircraft part; a race gate's '5x5' reads like a propeller size (drone-race-gate-5x5, sitemap 2026-11-07)
 NOT_PARTS = ("standoff", "swag", "shirt", "hat", "sticker", "hoodie", "keychain", "bag", "race gate", "race-gate")
+_LOCATION = re.compile(r'<div\b[^>]*\bid\s*=\s*["\']location["\'][^>]*>(.*?)</div>', re.S | re.I)
+_LINK = re.compile(r"<a\b[^>]*\bhref\s*=\s*[\"']([^\"']*)[\"'][^>]*>(.*?)</a>", re.S | re.I)
+
+
+def breadcrumb(html: str) -> list[str]:
+    """The category links of an HQProp page's breadcrumb ('Your position: Home / MultiRotor Prop / 5.1"'), in page order: the anchors of
+    `<div id="location">` that link a category page (`/c/<slug>`), as printed ('MultiRotor Prop', '5.1"'); [] when the page prints none."""
+    m = _LOCATION.search(html)
+    if not m:
+        return []
+    return [text for href, inner in _LINK.findall(m.group(1)) if urlsplit(href).path.startswith("/c/") and (text := page_text(inner))]
 
 
 class HQPropAdapter(SourceAdapter):
@@ -60,6 +75,24 @@ class HQPropAdapter(SourceAdapter):
             if m:
                 return f"ETHIX-{m.group(1).upper()}"
         return None
+
+    def page_kind(self, html: str, url: str, product: dict) -> tuple[str, str | None]:
+        """The breadcrumb's category links, joined ('MultiRotor Prop / 5.1"', 'MultiRotor Prop / Swag'): HQProp prints a page's kind
+        there, never in its JSON-LD (SCR-060); the shared reading when the page prints no breadcrumb."""
+        crumbs = breadcrumb(html)
+        if crumbs:
+            return "breadcrumb", " / ".join(crumbs)
+        return super().page_kind(html, url, product)
+
+    def name_from_page(self, html: str, url: str) -> dict:
+        """The shared reading with the breadcrumb as the page's kind (`page_kind`), then, for an MPN still missing, the model number the
+        page prints (`model_number`: FlowerPig R29.5's 'FPR29.5-PC', whose title and slug carry no size code)."""
+        out = super().name_from_page(html, url)
+        if out.get("held") is None and out.get("mpn") is None:
+            number = model_number(html)
+            if number:
+                out = {**out, "mpn": number, "named_by": {**(out.get("named_by") or {}), "mpn": "model number"}}
+        return out
 
     def parse_specs(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None) -> CandidateRecord:
         """A capture through the engine's parsers, with the product name the page prints (`product_name`) when none is handed over: the

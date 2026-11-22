@@ -33,8 +33,8 @@ The steps, in order:
 4. The calculator records join the manufacturer motors they match (`calc_match.apply_calculator_records`); one that matches none
    is not promoted alone and keeps its reason.
 5. Each merged record goes through the sourced gate: a record the schema refuses is held with the parse error; a parsed record is
-   promoted only when every required field is present, every present field is reliably sourced and the validator reports no
-   error, otherwise it is held with the reasons.
+   promoted only when every required field is present, every present field is reliably sourced, the validator reports no error
+   and it cites no synthetic test fixture source (CAT-052), otherwise it is held with the reasons.
 6. One record per part (CAT-055, DECISIONS.md section 6). A part whose reads file it under two categories is held with both
    categories and ids (`category_reasons`); one whose reads are pages of one site naming different products (one code on two
    products' pages) is held naming each page (`product_reasons`). Two parts that would both be promoted and share a loose identity (`base.loose_identity`:
@@ -74,7 +74,7 @@ from ...schema.components import (
     Tool,
     parse_component,
 )
-from ...schema.provenance import FieldProvenance, PublisherClass
+from ...schema.provenance import FieldProvenance, PublisherClass, Source, synthetic_citations
 from ..validate import Finding, validate_all
 from .base import identity_text, loose_identity, utc_iso
 from .calc_match import CalcReport, Unmatched, apply_calculator_records, brand_key, is_calculator_record
@@ -544,10 +544,22 @@ def required_fields(component: ComponentBase) -> list[str]:
     return component.required_fields()
 
 
-def gate(record: Mapping[str, Any], publisher_of: Mapping[str, PublisherClass]) -> tuple[ComponentBase | None, list[str], list[str]]:
+def synthetic_reason(record: Mapping[str, Any], sources: Mapping[str, Source] | None = None) -> str | None:
+    """Why a record is never promoted when it cites the synthetic test fixture's source (`provenance.synthetic_citations`: the fixture's
+    id, or a source in `sources` whose marker says so); None when it cites none. The fixture is classed manufacturer so the engine's tests
+    build on it, and only the gate keeps it out of a catalogue the service serves (CAT-052)."""
+    fixture = synthetic_citations(record, sources or {})
+    if not fixture:
+        return None
+    return f"cites the synthetic test fixture's source {', '.join(fixture)}: test data is never promoted"
+
+
+def gate(record: Mapping[str, Any], publisher_of: Mapping[str, PublisherClass],
+         sources: Mapping[str, Source] | None = None) -> tuple[ComponentBase | None, list[str], list[str]]:
     """The sourced gate on one record: (component, reasons it is held, warnings). The component is None when the schema refuses
-    the record and the reason is the parse error. A parsed record passes when `is_sourced` holds and the validator reports no
-    error; otherwise each missing required field, unsourced field and validation error is a reason."""
+    the record and the reason is the parse error. A parsed record passes when `is_sourced` holds, the validator reports no error and it
+    cites no synthetic test source (`synthetic_reason`, with `sources` the register the records cite); otherwise each missing required
+    field, unsourced field, validation error and the synthetic source is a reason."""
     try:
         comp = parse_component(strip_ingest_keys(record))
     except (ValidationError, KeyError, ValueError, TypeError) as exc:
@@ -556,9 +568,11 @@ def gate(record: Mapping[str, Any], publisher_of: Mapping[str, PublisherClass]) 
     report = validate_all([comp])
     errors = report.errors(comp.id)
     present = comp.spec_fields()
-    reasons = ([f"missing required field '{m}'" for m in required_fields(comp) if m not in present]
-               + [f"unsourced field '{u}'" for u in comp.unsourced_fields(pub)]
-               + [f"validation error: {f.detail}" for f in errors])
+    fixture = synthetic_reason(comp.model_dump(mode="json"), sources)
+    reasons = ([fixture] if fixture else []) + (
+        [f"missing required field '{m}'" for m in required_fields(comp) if m not in present]
+        + [f"unsourced field '{u}'" for u in comp.unsourced_fields(pub)]
+        + [f"validation error: {f.detail}" for f in errors])
     if not reasons and not comp.is_sourced(pub):  # a category rule the lists above do not spell out
         reasons = ["not sourced: the record does not pass the provenance gate"]
     warnings = [f"{f.check}: {f.detail}" for f in report.findings if f.severity != "error"]
@@ -683,15 +697,17 @@ def twin_reasons(outcomes: Sequence[Outcome]) -> dict[int, list[str]]:
 
 
 def plan_promotion(records: Sequence[Any], publisher_of: Mapping[str, PublisherClass], tolerance: float = 0.08,
-                   origins: Sequence[Origin] | None = None, makers: Makers | None = None) -> PromotionPlan:
+                   origins: Sequence[Origin] | None = None, makers: Makers | None = None, sources: Mapping[str, Source] | None = None) -> PromotionPlan:
     """The promote plan over `records` (component dicts as candidates files and candidate rows hold them, with their `capture`,
     in arrival order: file name order for the file promote, row order for the database).
 
     `origins[i]` is the candidates file record `i` came from (`Origin`); without it every record counts as one undated file, so
     only a newer capture supersedes. Assumes `publisher_of` names the publisher class of every source the records cite (a record
-    citing an unknown source is unsourced by definition). The records are not changed. `tolerance` is the cross-source
-    disagreement that sets `source_conflict` (8 %, `validate.cross_source_conflicts`). `makers` are the access register's makers
-    and firmware projects (`maker_reasons`); by default those of the repository's register."""
+    citing an unknown source is unsourced by definition) and `sources`, when given, the sources themselves: a merged record that
+    cites the synthetic test fixture's source is held with that reason (`synthetic_reason`; the fixture's id is known without them).
+    The records are not changed. `tolerance` is the cross-source disagreement that sets `source_conflict` (8 %,
+    `validate.cross_source_conflicts`). `makers` are the access register's makers and firmware projects (`maker_reasons`); by default
+    those of the repository's register."""
     pub = dict(publisher_of)
     known = makers if makers is not None else repository_makers()
     if origins is None:
@@ -730,7 +746,7 @@ def plan_promotion(records: Sequence[Any], publisher_of: Mapping[str, PublisherC
     outcomes: list[Outcome] = []
     for rec in joined:
         key = part_key(rec)
-        comp, reasons, warnings = gate(rec, pub)
+        comp, reasons, warnings = gate(rec, pub, sources)
         if comp is not None:
             reasons = reasons + maker_reasons(comp, known) + bundle_reasons(comp)
         reasons = reasons + category_reasons(records, documents.get(key, [])) + product_reasons(records, documents.get(key, []))

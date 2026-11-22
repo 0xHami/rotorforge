@@ -16,21 +16,14 @@ from rotorforge_engine.schema import Source
 
 from .repo import ComponentRepo, FailureReportRepo, ListingRepo, SourceRepo
 
-# tests/fixtures/synthetic_catalogue.py: the one source every synthetic record cites, named so it can never pass for a manufacturer.
-SYNTHETIC_SOURCE_ID = "src-synthetic-fixture"
-SYNTHETIC_PUBLISHER_PREFIX = "SYNTHETIC"
-
 
 def catalogue_kind(sources: Iterable[Source]) -> str:
     """What the UI banner must say about a data set (`Catalogue.kind`, API-017 / WEB-019): 'synthetic_fixture' when the synthetic test source is among the stored sources, else 'sourced'.
 
     No table carries a whole-catalogue label, so the label is read off the provenance register:
-    one synthetic source in the set is enough to make the whole set synthetic for the banner.
+    one synthetic source in the set (`Source.is_synthetic`) is enough to make the whole set synthetic for the banner.
     """
-    for s in sources:
-        if s.id == SYNTHETIC_SOURCE_ID or s.publisher.upper().startswith(SYNTHETIC_PUBLISHER_PREFIX):
-            return "synthetic_fixture"
-    return "sourced"
+    return "synthetic_fixture" if any(s.is_synthetic for s in sources) else "sourced"
 
 
 async def to_db(cat: Catalogue, session: AsyncSession) -> None:

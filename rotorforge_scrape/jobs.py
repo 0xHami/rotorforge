@@ -839,6 +839,79 @@ def reparse(source: str, settings: ScrapeSettings | None = None, rt: Runtime | N
     return out
 
 
+# ----------------------------------------------------------------------------- renaming the frontier under the current rules
+def _tag_sensitive(a: SourceAdapter, rec: FrontierRecord, now: str | None) -> bool:
+    """Whether the entry came from a `products.json` discovery (its meta carries the product's handle), which hands the rule the
+    product's tags, and the adapter's rule would answer otherwise for it had the product carried a tag (any word of the shared keyword
+    table, `CATEGORY_KEYWORDS`): the frontier does not keep the tags, so such an entry cannot be renamed from what the frontier holds. An
+    entry discovered from a sitemap, an index page or a link was named without tags."""
+    from .adapters.base import CATEGORY_KEYWORDS
+
+    if "handle" not in rec.meta:
+        return False
+    pt, title = rec.meta.get("product_type"), rec.meta.get("title")
+    return any(a.category_of(rec.url, pt, title, (word,)) != now for word, _cat in CATEGORY_KEYWORDS)
+
+
+def rename(source: str, settings: ScrapeSettings | None = None, rt: Runtime | None = None, dry_run: bool = False) -> dict:
+    """The source's frontier names its categories again under the adapter's current rules (SCR-059, SCR-060): the repair to run once
+    after a naming rule changed, since a discovery keeps what an earlier one knew wherever the new one names nothing (`Frontier.add`),
+    so a category the old rule gave (T-Motor's 'motor' and HQProp's 'prop' read off the host) outlives the rule. No request is made.
+
+    A product entry the adapter's own rules named (no `named_from`: no page's markup named it; no hold; no list page) takes the category
+    `category_of` gives from what the entry holds (its URL, product type and title): another category replaces the old one, none drops
+    it, so the next refresh or reparse names the page from the page. An entry whose answer would change with a product tag the frontier
+    does not keep is left as it is (`_tag_sensitive`). A file or data page linked from an entry this run renamed, and not named by a
+    page's markup, takes its page's new category, as the page passes its name on (`_file_from_page`). Each renamed entry loses its ETag
+    and Last-Modified and is due at once (`_renamed`), so its next fetch is read whole under the new name. An adapter with its own index
+    reader (`index_entries`) or a parser that reads the frontier meta is not renamed here: each discovery restates those names. Returns
+    the counts and one line per change; `dry_run` saves nothing."""
+    a = _adapter(source)
+    rt = rt or runtime(settings)
+    out: dict = {"source": source, "records": 0, "renamed": 0, "changes": [], "left": [], "skipped": None, "dry_run": dry_run}
+    if getattr(a, "index_entries", None) is not None or getattr(a, "reads_frontier_meta", False):
+        out["skipped"] = f"{source}'s entries are named by its index reader on each discovery; a discovery restates them"
+        return out
+    fr = Frontier(rt.settings.frontier_dir, source)
+    out["records"] = len(fr.records)
+    moved: dict[str, str | None] = {}  # product entries renamed: url -> the new category
+
+    def change(rec: FrontierRecord, new: str | None, why: str) -> None:
+        read_as = _read_as(rec)
+        old = rec.meta.get("category")
+        if new is None:
+            rec.meta.pop("category", None)
+        else:
+            rec.meta["category"] = new
+        out["changes"].append({"url": rec.url, "kind": rec.kind, "from": old, "to": new, "why": why})
+        _renamed(rec, read_as, out)
+
+    for rec in fr.records.values():
+        if rec.kind != "product":
+            continue
+        meta = rec.meta
+        if meta.get("named_from") or meta.get("held") or meta.get("list"):
+            continue
+        product_type, title = meta.get("product_type"), meta.get("title")
+        now = a.category_of(rec.url, product_type, title)
+        if now == meta.get("category"):
+            continue
+        if _tag_sensitive(a, rec, now):
+            out["left"].append({"url": rec.url, "why": "the rule reads the product's tags, which the frontier does not keep; a discovery renames it"})
+            continue
+        moved[rec.url] = now
+        change(rec, now, "the adapter's rule gives " + (f"'{now}'" if now else "no category") + " from the entry's URL, product type and title")
+    for rec in fr.records.values():
+        if rec.kind == "product" or rec.parent_url not in moved or rec.meta.get("named_from") or rec.meta.get("held"):
+            continue
+        new = moved[rec.parent_url]
+        if rec.meta.get("category") != new:
+            change(rec, new, f"its page {rec.parent_url} was renamed: a page passes its name to the files it links")
+    if not dry_run and out["changes"]:
+        fr.save()
+    return out
+
+
 # ----------------------------------------------------------------------------- listings and exchange rates
 def hot_component_ids(settings: ScrapeSettings) -> set[str]:
     """Parts in saved builds (the database's builds table) are refreshed daily (docs/ACQUISITION.md). Without a database: none."""

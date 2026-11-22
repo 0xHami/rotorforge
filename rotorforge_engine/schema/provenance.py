@@ -6,8 +6,10 @@ publisher class. Unsourced values never take part in a build (DECISIONS.md §6).
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import date
 from enum import Enum
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -108,6 +110,41 @@ class Source(BaseModel):
     @property
     def is_paid(self) -> bool:
         return self.cost != CostClass.FREE
+
+    @property
+    def is_synthetic(self) -> bool:
+        """The synthetic test fixture's source (tests/fixtures/synthetic_catalogue.py), by its id or its publisher's marker: test data,
+        classed manufacturer so the engine's tests can build on it, and never a source of a part the service takes or serves (CAT-052)."""
+        return self.id == SYNTHETIC_SOURCE_ID or self.publisher.strip().upper().startswith(SYNTHETIC_PUBLISHER_PREFIX)
+
+
+# the one source every synthetic fixture record cites (tests/fixtures/synthetic_catalogue.py), named so it can never pass for a maker's
+SYNTHETIC_SOURCE_ID = "src-synthetic-fixture"
+SYNTHETIC_PUBLISHER_PREFIX = "SYNTHETIC"
+
+
+def cited_source_ids(record: Any) -> set[str]:
+    """Every source id a component record cites, read off its JSON form (a dict as candidates files and uploads carry it, or a component's
+    `model_dump`): each `source_id` in its field provenance, in its thrust tables' and in the records nested in it (a stack's flight
+    controller and ESC, a powertrain's motor, ESC and propeller)."""
+    found: set[str] = set()
+    todo: list[Any] = [record]
+    while todo:
+        item = todo.pop()
+        if isinstance(item, dict):
+            sid = item.get("source_id")
+            if isinstance(sid, str):
+                found.add(sid)
+            todo.extend(item.values())
+        elif isinstance(item, list | tuple):
+            todo.extend(item)
+    return found
+
+
+def synthetic_citations(record: Any, sources: Mapping[str, Source]) -> list[str]:
+    """The synthetic test fixture's sources a record cites (`cited_source_ids`): the fixture's id, or a source in `sources` whose marker
+    says so (`Source.is_synthetic`), in order; [] when it cites none."""
+    return sorted(sid for sid in cited_source_ids(record) if sid == SYNTHETIC_SOURCE_ID or (sid in sources and sources[sid].is_synthetic))
 
 
 class FieldProvenance(BaseModel):

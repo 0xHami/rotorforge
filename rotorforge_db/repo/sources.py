@@ -6,10 +6,16 @@ from collections.abc import Iterable
 from sqlalchemy import select
 
 from rotorforge_engine.schema import PublisherClass, Source
+from rotorforge_engine.schema.provenance import SYNTHETIC_PUBLISHER_PREFIX, SYNTHETIC_SOURCE_ID
 
 from ..convert import source_from_row, source_values
 from ..models import SourceRow
 from ._base import Repo, chunks
+
+
+def _synthetic(source_id: str, publisher: str | None) -> bool:
+    """`Source.is_synthetic` on a stored row's id and publisher."""
+    return source_id == SYNTHETIC_SOURCE_ID or (publisher or "").strip().upper().startswith(SYNTHETIC_PUBLISHER_PREFIX)
 
 
 class SourceRepo(Repo):
@@ -52,9 +58,11 @@ class SourceRepo(Repo):
         return [source_from_row(r) for r in rows]
 
     async def publisher_of(self) -> dict[str, PublisherClass]:
-        """{source id: publisher class} for the sourced gate (`ComponentBase.is_sourced`), from every stored source."""
-        rows = await self.session.execute(select(SourceRow.id, SourceRow.publisher_class))
-        return {sid: PublisherClass(pc) for sid, pc in rows}
+        """{source id: publisher class} for the sourced gate (`ComponentBase.is_sourced`), from every stored source. The synthetic test
+        fixture's source (`Source.is_synthetic`) counts as unsourced whatever class it states: the database is the service's store, and
+        no part the service promotes rests on test data (CAT-052)."""
+        rows = await self.session.execute(select(SourceRow.id, SourceRow.publisher, SourceRow.publisher_class))
+        return {sid: PublisherClass.UNSOURCED if _synthetic(sid, publisher) else PublisherClass(pc) for sid, publisher, pc in rows}
 
     async def known_ids(self, ids: Iterable[str]) -> set[str]:
         """The subset of `ids` that exists in the table."""

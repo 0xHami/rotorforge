@@ -1,5 +1,5 @@
-"""The acquisition CLI (SCR-031/034): `python -m rotorforge_scrape.cli discover|specs|reparse|fetch|listings|fx|match|status|robots|sources|browser|verify`.
-Runs on KRC machines; `--dry-run` plans without the network; `status`, `sources`, `match`, `reparse` and `verify` without
+"""The acquisition CLI (SCR-031/034): `python -m rotorforge_scrape.cli discover|specs|reparse|rename|fetch|listings|fx|match|status|robots|sources|browser|verify`.
+Runs on KRC machines; `--dry-run` plans without the network; `status`, `sources`, `match`, `reparse`, `rename` and `verify` without
 `--online` never fetch; `browser` opens the persistent profile headed for a one-time login. Every job command ends with its
 report, never a traceback for a refusal, a block or a request that got no response. Exit codes: 0 done, 2 refused by the
 register / robots / a block, a URL discovery could not read, or a host that sat out the run after requests in a row got no
@@ -50,6 +50,14 @@ def cmd_reparse(a) -> int:
     rep = jobs.reparse(a.source, dry_run=a.dry_run)
     _print(rep, True)
     return 0 if rep["captures"] else 3
+
+
+def cmd_rename(a) -> int:
+    """The source's frontier names its categories again under the adapter's current rules (`jobs.rename`), without the network; run
+    once after a naming rule changed, then `reparse`. 3 when the adapter's names come from its index reader (a discovery restates them)."""
+    rep = jobs.rename(a.source, dry_run=a.dry_run)
+    _print(rep, True)
+    return 3 if rep["skipped"] else 0
 
 
 def cmd_fetch(a) -> int:
@@ -198,6 +206,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("reparse", help="parse the newest saved capture of every product page / PDF / .dat file of a source again, without the network, into a fresh candidates file")
     p.add_argument("--source", required=True, choices=sorted(REGISTRY))
     p.add_argument("--dry-run", action="store_true", help="list what would be parsed, write nothing")
+    p = sub.add_parser("rename", help="name a source's frontier entries again under the adapter's current category rules, without the network (once after a rule changed, then reparse)")
+    p.add_argument("--source", required=True, choices=sorted(REGISTRY))
+    p.add_argument("--dry-run", action="store_true", help="list the changes, save nothing")
     p = sub.add_parser("fetch", help="one URL → one candidate file (register, robots, pacing, capture, parse)")
     p.add_argument("--url", required=True)
     p.add_argument("--category", required=True)
@@ -245,8 +256,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:
     a = build_parser().parse_args(argv)
-    return {"discover": cmd_discover, "specs": cmd_specs, "reparse": cmd_reparse, "fetch": cmd_fetch, "listings": cmd_listings, "fx": cmd_fx, "match": cmd_match,
-            "status": cmd_status, "robots": cmd_robots, "sources": cmd_sources, "browser": cmd_browser, "verify": cmd_verify}[a.cmd](a)
+    return {"discover": cmd_discover, "specs": cmd_specs, "reparse": cmd_reparse, "rename": cmd_rename, "fetch": cmd_fetch, "listings": cmd_listings,
+            "fx": cmd_fx, "match": cmd_match, "status": cmd_status, "robots": cmd_robots, "sources": cmd_sources, "browser": cmd_browser,
+            "verify": cmd_verify}[a.cmd](a)
 
 
 if __name__ == "__main__":

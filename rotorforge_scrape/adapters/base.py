@@ -221,7 +221,8 @@ class SourceAdapter:
         """The category and MPN a fetched product page states about itself (SCR-040), for a record whose frontier entry lacks one.
 
         Reads the page's JSON-LD Product (name, sku, mpn, brand, category), then `og:title`, `<title>` and the first `<h1>`, and
-        hands each title in that order, with the JSON-LD category, the JSON-LD mpn (else sku) and the URL's handle
+        hands each title in that order, with the page's statement of its kind (`page_kind`: the JSON-LD category unless the adapter
+        reads it elsewhere), the JSON-LD mpn (else sku) and the URL's handle
         (`handle_from_url`: its last path segment without the query or fragment, unless the adapter reads the product's name in
         the query), to this adapter's own `category_of(url, product_type, title)` and `mpn_of(title, sku, handle)`: the first title with
         which a value comes out gives it. Returns {"title", "category", "mpn", "named_by", "held"}: a value nothing names stays
@@ -237,7 +238,7 @@ class SourceAdapter:
             if other:
                 return {"title": page_text(ld.get("name")), "category": None, "mpn": None, "named_by": {},
                         "held": f"the page's JSON-LD brand {other!r} is not {self.brand!r}; capture saved, a human names the part"}
-        product_type = page_text(ld.get("category"))
+        kind_field, product_type = self.page_kind(html, url, ld)
         part_field, part_no = next(((f, v) for f, v in (("JSON-LD Product mpn", page_text(ld.get("mpn"))), ("JSON-LD Product sku", page_text(ld.get("sku")))) if v),
                                    ("JSON-LD Product sku", None))
         handle = self.handle_from_url(url)
@@ -251,7 +252,7 @@ class SourceAdapter:
             if category is None:
                 category = self.category_of(url, product_type, text)
                 if category:
-                    named_by["category"] = _named_by(category, (field_name, "JSON-LD Product category", "URL"), (text, product_type, url),
+                    named_by["category"] = _named_by(category, (field_name, kind_field, "URL"), (text, product_type, url),
                                                      lambda t, pt, u: self.category_of(u, pt, t))
                     title = title or text
             if mpn is None:
@@ -262,6 +263,12 @@ class SourceAdapter:
             if category and mpn:
                 break
         return {"title": title or (titles[0][1] if titles else None), "category": category, "mpn": mpn, "named_by": named_by, "held": None}
+
+    def page_kind(self, html: str, url: str, product: dict) -> tuple[str, str | None]:
+        """What kind of product the page says it is, handed to `category_of` as the product type by `name_from_page`, with the name
+        of the page field it is read from: the JSON-LD Product's `category` (`product`, the page's own Product, `page_product`).
+        An adapter whose site prints the kind elsewhere overrides it (HQProp: the breadcrumb's category links, SCR-060)."""
+        return "JSON-LD Product category", page_text(product.get("category"))
 
     def parse_specs(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None) -> CandidateRecord:
         """A capture → one candidate record through the engine's parsers (HTML tables, PDF, .dat)."""

@@ -260,12 +260,16 @@ def test_policy_editor_versioning_reaches_the_next_build(page: Page, base_url: s
 
 # ----------------------------------------------------------------------------- WEB-012
 def test_ingest_admin_promotes_from_the_page(page: Page, base_url: str):
+    """The upload cites a test-only maker's source: the synthetic fixture's own source is refused at upload (CAT-052)."""
     detail = page.request.get(f"{base_url}/api/components/RF-MOT-S2306").json()
+    maker = {**detail["sources"][0], "id": "src-web-upload-test", "url": "https://example.invalid/web-upload-test", "publisher": "Web upload test maker"}
     good = dict(detail["component"])
-    good.update({"id": "RF-MOT-WEBUPLOAD1", "mpn": "WEB-UPLOAD-1", "name": "web-uploaded synthetic motor"})
+    good.update({"id": "RF-MOT-WEBUPLOAD1", "mpn": "WEB-UPLOAD-1", "name": "web-uploaded test motor",
+                 "provenance": {k: {**v, "source_id": maker["id"]} for k, v in good["provenance"].items()},
+                 "thrust_tables": [{**t, "provenance": {**t["provenance"], "source_id": maker["id"]}} for t in good.get("thrust_tables") or []]})
     bad = {k: v for k, v in good.items() if k != "provenance"}
     bad.update({"id": "RF-MOT-WEBUPLOAD2", "mpn": "WEB-UPLOAD-2", "name": "web-uploaded motor without provenance", "provenance": {}})
-    payload = {"source": detail["sources"][0], "components": [good, bad]}
+    payload = {"source": maker, "components": [good, bad]}
     import json
 
     page.goto("/admin/ingest")
@@ -283,7 +287,7 @@ def test_ingest_admin_promotes_from_the_page(page: Page, base_url: str):
     assert page.request.get(f"{base_url}/api/components/RF-MOT-WEBUPLOAD1").ok
     assert page.request.get(f"{base_url}/api/components/RF-MOT-WEBUPLOAD2").status == 404
     page.goto("/catalogue/RF-MOT-WEBUPLOAD1")
-    expect(page.get_by_role("heading", name="web-uploaded synthetic motor")).to_be_visible()
+    expect(page.get_by_role("heading", name="web-uploaded test motor")).to_be_visible()
 
 
 # ----------------------------------------------------------------------------- WEB-014

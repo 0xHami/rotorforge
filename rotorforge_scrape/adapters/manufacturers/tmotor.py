@@ -27,11 +27,11 @@ from collections.abc import Callable
 from urllib.parse import urljoin
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
-from rotorforge_engine.catalog.ingest.fetch import ingest_capture, ingest_variants
+from rotorforge_engine.catalog.ingest.fetch import HELD_PREFIX, capture_format, ingest_capture, ingest_variants
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
-from ..base import SourceAdapter, url_handle
+from ..base import SourceAdapter, page_product, page_text, url_handle
 
 STORE = "https://store.tmotor.com/categorys/"
 MULTIROTOR_CATEGORIES = ("uav-motor-u-type", "uav-motor-u-power", "uav-motor-u-efficiency", "uav-mult-motor-antigravity-type", "uav-multi-motor-navigator-type",
@@ -74,6 +74,17 @@ def uav_title(text: str) -> str:
     for k, v in ROMAN.items():
         text = text.replace(k, v)
     return re.sub(r"\s+", " ", text).strip()
+
+
+# T-Motor's words for a product that is no aircraft part: its V LINK data logger ('V LINK 2.0 Data Box | ESC Data Acquisition & Storage
+# Device', the store page of 2026-11-07) names an ESC only as the device it records (SCR-059)
+NOT_PARTS = ("data box", "data acquisition")
+
+
+def no_part_word(*texts: str | None) -> str | None:
+    """The first of T-Motor's no-part words (`NOT_PARTS`) the texts hold, case aside; None when none does."""
+    blob = " ".join(t.lower() for t in texts if t)
+    return next((w for w in NOT_PARTS if w in blob), None)
 
 
 def keyword_category(url: str | None, product_type: str | None, title: str | None) -> str | None:
@@ -130,15 +141,34 @@ def _counted(rec: CandidateRecord, category: str, name: str | None) -> Candidate
     return rec
 
 
+def _held_if_no_part(rec: CandidateRecord, cap: RawCapture, content: bytes, category: str, name: str | None) -> CandidateRecord:
+    """The record held when the product's name names no aircraft part (`NOT_PARTS`), whatever category it was filed under: an entry named
+    before the rule ('motor' from the host), or a manual the page passed its name to ('esc'). The name is the one handed over (the
+    frontier's title, a linked file's page title), else, on an HTML page, the page's own JSON-LD Product name."""
+    label = name
+    if label is None and capture_format(cap) == "html":
+        label = page_text(page_product(content.decode("utf-8", "replace"), cap.url).get("name"))
+    word = no_part_word(label)
+    if word:
+        rec.notes.append(f"{HELD_PREFIX}the product name '{label}' names no aircraft part ('{word}'), whatever the category it was filed "
+                         f"under ({category}); capture saved, a human names the part")
+    return rec
+
+
 class TMotorAdapter(SourceAdapter):
     def parse_specs(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None) -> CandidateRecord:
-        """The engine's parse, and on a propeller page the blades and the propellers per pack the page prints (`propeller_counts`)."""
-        return _counted(super().parse_specs(cap, content, category, mpn, name), category, name)
+        """The engine's parse, and on a propeller page the blades and the propellers per pack the page prints (`propeller_counts`). A
+        product whose name names no aircraft part (`NOT_PARTS`: the V LINK data box) is held whatever category it was filed under
+        (`_held_if_no_part`)."""
+        return _held_if_no_part(_counted(super().parse_specs(cap, content, category, mpn, name), category, name), cap, content, category, name)
 
     def category_of(self, url=None, product_type=None, title=None, tags=()):
         """T-Motor's own words (`keyword_category`: product type, title, the URL's last path segment), else the shared guess (the
         URL's path, `url_text`). Neither reads the host, of a full or a protocol-relative URL, so the 'motor' in store.tmotor.com
-        names no part (SCR-052)."""
+        names no part (SCR-052). A product type, title or slug that holds a no-part word (`NOT_PARTS`: 'data box', 'data
+        acquisition') names no category, whatever part it names beside it (the V LINK data box's 'ESC'), so the record is held."""
+        if no_part_word(product_type, title, _from_slug(url) if url else None):
+            return None
         return keyword_category(url, product_type, title) or super().category_of(url, product_type, title, tags)
 
     def parse_many(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None) -> list[CandidateRecord]:
@@ -146,8 +176,8 @@ class TMotorAdapter(SourceAdapter):
         own test sweeps, the 'Type' cell naming the variant: one candidate per variant through the engine (`ingest_variants`), named
         by the page's MPN with the variant's KV. A page of one variant, or of a part without a KV, gives the one record `parse_specs`
         gives. `jobs.refresh_specs` and `jobs.reparse` call this."""
-        return [_counted(r, category, name) for r in ingest_variants(cap, content, category, self.brand or self.publisher, mpn, self.publisher,
-                                                                     self.publisher_class, self.licence, name)]
+        return [_held_if_no_part(_counted(r, category, name), cap, content, category, name)
+                for r in ingest_variants(cap, content, category, self.brand or self.publisher, mpn, self.publisher, self.publisher_class, self.licence, name)]
 
     def mpn_of(self, title, sku=None, handle=None):
         """The code a title, else the handle, prints (its KV name, propeller size or ESC name), else the model code the title opens
@@ -184,6 +214,8 @@ class TMotorUavAdapter(SourceAdapter):
     transcriber: Callable[[str], dict] | None = None  # injected in tests; None = the gated transcriber when ANTHROPIC_API_KEY is set
 
     def category_of(self, url=None, product_type=None, title=None, tags=()):
+        if no_part_word(product_type, title):  # T-Motor's no-part words, as on the store (SCR-059)
+            return None
         if url:
             m = re.search(r"/\d{4}/([A-Za-z_-]+)_\d{4}/\d+\.html", url)
             if m:
