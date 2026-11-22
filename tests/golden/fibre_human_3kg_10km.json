@@ -28,6 +28,7 @@
   "release": "RF-REL-S5"
  },
  "proof_states": {
+  "12 V rail budget (Synthetic 12S 200 A PDB with 5 V / 12 V BEC)": "ok",
   "Battery connector": "ok",
   "Battery to esc": "ok",
   "Battery to flight controller": "ok",
@@ -49,6 +50,7 @@
   "Motor to frame arm": "warn",
   "PDB to battery": "ok",
   "Pack discharge rating": "ok",
+  "Power for release": "warn",
   "Propeller size to motor": "ok",
   "Propeller tip clearance": "ok",
   "Propeller tip speed": "ok",
@@ -57,6 +59,7 @@
   "Receiver to radio handset": "ok",
   "Serial ports": "ok",
   "Supply for the camera": "unverified",
+  "Supply for the fibre-optic kit": "ok",
   "Supply for the receiver": "unverified"
  },
  "prop_in": 28.0,

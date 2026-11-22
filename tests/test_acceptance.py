@@ -104,7 +104,10 @@ def test_strong_wind_demands_more_thrust(engine):
     calm = engine.build(RequirementSet(control_system="fibre_human", payload_kg=3, range_km=8, fibre_length_km=10, wind="calm"))
     strong = engine.build(RequirementSet(control_system="fibre_human", payload_kg=3, range_km=8, fibre_length_km=10, wind="strong"))
     assert isinstance(calm, Build)
-    assert (isinstance(strong, Refusal) and strong.constraint in ("payload", "payload_and_range")) or strong.performance.twr_derated >= 2.5
+    # refused on the payload, or on the range the aircraft that lift it can fly (their nearest names the shortfall), else built with the thrust
+    assert (isinstance(strong, Refusal) and strong.constraint in ("payload", "payload_and_range", "range")) or strong.performance.twr_derated >= 2.5
+    if isinstance(strong, Refusal) and strong.constraint == "range":
+        assert "lifts the payload" in strong.possible  # the range named is the most any combination that lifts the cargo flies
 
 
 def test_impossible_demand_is_refused_not_built(engine):

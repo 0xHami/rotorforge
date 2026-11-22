@@ -168,13 +168,8 @@ updated and its entry removed from docs/TODO.md.
 - [x] ENG-151 Every load's supply voltage proved across the pack's charge window
   - **Result:** `electrical.pack_window` (the record's empty and full cell, else the chemistry's OCV curve), `range_holds` (exact; a missing bound decides nothing on its side) and `rail_assignment` (pack, output, unmet or unproved) drive the regulator planner, the regulator proof and a new 'Supply for the ...' proof per load; the 0.3 V tolerances, the 4.2 V a cell and the nominal-voltage judgments are gone (firmware and guide read the same window). The goldens gain the supply proofs: VTXs OK, receivers, cameras and sensors that state no input range UNVERIFIED. Tests: three in `tests/test_electrical_round.py`.
 
-- [ ] ENG-152 Every load's power on a rail's budget
-  - **Goal:** Every powered part (flight controller, fibre airborne unit, computer at `power_w_max` with its cameras, release servo) sits on one output rated for it with `bec_headroom`.
-  - **Code:** `rotorforge_engine/electrical/sizing.py:137` `loads_of`; `rotorforge_engine/electrical/sizing.py:107` `rail_assignment`; `rotorforge_engine/electrical/sizing.py:159` `bec_check`; `rotorforge_engine/optimise/avionics.py:492` `add_regulators`; `rotorforge_engine/outputs/wiring.py:93` `wiring`
-  - **Status:** The TODO's test names `regulator_fibre_kit` on `RF-REG-S12V5`; after ENG-150 the 14S `RF-PDB-S12S`'s 12 V 3 A output carries the kit, so assert the output voltage and OK state.
-  - **Do:** Build ENG-146, ENG-150 and ENG-151 first or together, since they change the same functions; then approve the proof-state changes with `pytest tests/test_golden.py --update-golden`.
-  - **Test:** In `tests/test_electrical_round.py`: `FIBRE` feeds `fibre_kit` from one output inside 9 to 28 V, proof OK; a 1.7 A `regulator_compute` swap is refused naming the computer's 25 W and its cameras; a load stating no power is UNVERIFIED.
-  - **Doc:** docs/ENGINE.md "Geometry and electrical" and "Assembly, proofs, avionics, reliability"
+- [x] ENG-152 Every load's power on a rail's budget
+  - **Result:** `electrical.assign_outputs` puts each load on one named output with its own budget (no pooling); `loads_of` counts the computer at its maximum plus the cameras it feeds, the fibre kit's airborne unit, and the release servo at its voltage with its stall current; a load without a draw leaves its output's budget UNVERIFIED; regulators are sized on those currents. The fibre builds run the kit on the PDB's 12 V output (OK) and show a WARN for the 6 V servo no fixture output feeds; the autonomous builds and a fibre quad now carry the 12 V regulator their computer or kit needs. Tests: three in `tests/test_electrical_round.py`; the acceptance strong-wind case accepts the range refusal the heavier quads now give.
 
 - [ ] ENG-153 Every interface proof compares field with field
   - **Goal:** Each compatibility proof compares every field on both parts (a refuted one FAILs, an absent one is UNVERIFIED), with connector families and RF bands from sourced policy tables.

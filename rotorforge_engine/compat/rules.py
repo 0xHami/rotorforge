@@ -8,12 +8,12 @@ from __future__ import annotations
 
 from ..assembly import Assembled
 from ..electrical import (
-    bec_check,
+    assign_outputs,
     board_becs,
+    board_outputs,
     connector_check,
     drives_can_gps,
     esc_check,
-    feeds_direct,
     firmware_name,
     gps_port,
     gps_uart_need,
@@ -21,7 +21,6 @@ from ..electrical import (
     motor_outputs_check,
     pack_discharge_check,
     pack_window,
-    rail_assignment,
     range_holds,
     range_words,
     uart_check,
@@ -452,34 +451,48 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
     # 13 regulated rails: loads whose input range excludes the pack voltage need a BEC or a regulator (ENG-054); the rails carry the
     # separate parts, a part on the stack draws from the board's own supply (30)
     # every load's supply is proved across the pack's window, empty to full charge, compared exactly; a missing bound is UNVERIFIED
-    # on its side (ENG-151)
+    # on its side (ENG-151). Each load runs on one output with its own budget; two outputs are never pooled, and a load on its own
+    # regulator is proved by that regulator's proof (ENG-152)
     lo, hi = pack_window(bat, policy)
-    board = board_becs(esc, fc, sel.avionics.get("pdb") if pdb_ok else None)  # a PDB's BECs count only when it is proved for the pack (ENG-150)
+    outputs = board_outputs(esc, fc, sel.avionics.get("pdb") if pdb_ok else None)  # a PDB's BECs count only when it is proved for the pack (ENG-150)
     regs = {role: c for role, c in sel.avionics.items() if isinstance(c, Regulator)}
-    becs = board + [(r.output_v, r.cont_current_a) for r in regs.values()]
-    loads = loads_of(sel.avionics)
-    rails, served, unmet, unproved = rail_assignment(loads, becs, (lo, hi), bat.cells)
+    own = {key.removeprefix("regulator_") for key in regs}
+    loads = [ld for ld in loads_of(sel.avionics) if ld.role not in own]
+    plan = assign_outputs(loads, outputs, (lo, hi), bat.cells, policy.bec_headroom)
     pack_words = f"pack {lo:.1f}-{hi:.1f} V, empty to full"
+    out_words = "; ".join(f"{n} {v:g} V {a:g} A" for v, a, n in outputs) or "no board output in the catalogue"
     for ld in loads:
-        if ld.power_w <= 0 or f"regulator_{ld.role}" in regs:  # a load on its own regulator is proved by that regulator's proof
+        if ld.draws_nothing():
             continue
         supply = f"Supply for the {role_words(ld.role)}"
         takes = f"{ld.name}: {range_words(ld.input_v_min, ld.input_v_max)}" + (f", up to {ld.cells_max}S stated" if ld.cells_max is not None else "")
-        if ld in unproved:
-            out.append(_p(supply, takes, f"{pack_words}; outputs {', '.join(f'{b:g} V' for b, _ in becs) or 'none'}", ProofState.UNVERIFIED, "Cannot verify",
+        if ld in plan.direct:
+            out.append(_p(supply, takes, pack_words, ProofState.OK, "Fed from the pack"))
+        elif ld.role in plan.placed:
+            v, _a, board_name = outputs[plan.placed[ld.role]]
+            out.append(_p(supply, takes, f"the {v:g} V output of {board_name}", ProofState.OK, "Fed from a board output"))
+        elif ld in plan.unproved:
+            out.append(_p(supply, takes, f"{pack_words}; {out_words}", ProofState.UNVERIFIED, "Cannot verify",
                           "the part's input range is not in the catalogue on the side its supply needs; check its manual before wiring"))
-        elif ld in served:
-            direct = feeds_direct(ld, (lo, hi), bat.cells)
-            output = max((bv for bv, _ in becs if range_holds(bv, bv, ld.input_v_min, ld.input_v_max)), default=None) if not direct else None
-            out.append(_p(supply, takes, pack_words if direct else f"the {output:g} V output", ProofState.OK,
-                          "Fed from the pack" if direct else "Fed from a board or regulator output"))
-    for ld in unmet:
-        out.append(_p(f"Power for {ld.role}", f"{ld.name} needs {range_words(ld.input_v_min, ld.input_v_max)}",
-                      f"{pack_words}; outputs {', '.join(f'{b:g} V' for b, _ in becs) or 'none'}",
-                      ProofState.WARN, "Needs its own regulator", "no regulator in the catalogue fits; add one in this component's input range"))
-    for c in bec_check(rails, becs, policy):
-        out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if c.ok else ProofState.WARN,
-                      "Rail can feed it" if c.ok else "Add a dedicated regulator for this rail", c.margin or None))
+    for ld in plan.unmet:
+        out.append(_p(f"Power for {ld.role}", f"{ld.name} needs {range_words(ld.input_v_min, ld.input_v_max)}", f"{pack_words}; {out_words}",
+                      ProofState.WARN, "Needs its own regulator", "no output in its range and no regulator in the catalogue fits; add one in this component's input range"))
+    for ld in plan.overloaded:
+        draw = f"{ld.power_w:g} W" if ld.power_w is not None else f"{ld.momentary_a:g} A momentary"
+        out.append(_p(f"Power for {ld.role}", f"{ld.name} needs {range_words(ld.input_v_min, ld.input_v_max)}, {draw} with {policy.bec_headroom * 100:.0f} % headroom",
+                      out_words, ProofState.WARN, "Needs its own regulator",
+                      "the outputs in its range cannot carry it with the headroom and no regulator in the catalogue fits; add one in its range"))
+    for i, (v, a, board_name) in enumerate(outputs):
+        on = [ld for ld in loads if plan.placed.get(ld.role) == i]
+        if not on:
+            continue
+        unknown = plan.undrawn.get(i, [])
+        need = plan.drawn.get(i, 0.0)
+        said = f"{', '.join(ld.name for ld in on)}: {need:.2f} A with {policy.bec_headroom * 100:.0f} % headroom" + (
+            f", and {len(unknown)} whose draw is not in the catalogue" if unknown else "")
+        out.append(_p(f"{v:g} V rail budget ({board_name})", said, f"{board_name} provides {a:g} A at {v:g} V",
+                      ProofState.UNVERIFIED if unknown else ProofState.OK, "Cannot verify" if unknown else "Rail can feed it",
+                      f"{a - need:.2f} A to spare" + (" before the loads whose draw is not stated" if unknown else "")))
     # 31 a figure no record states counts no number of its own (ENG-146): a load's draw (the pack power counts only the policy's
     # overhead for small avionics in its place, and no rail budget holds it) and a fibre kit's airborne unit (the mass table carries
     # the canister alone, the pack power no draw for it); each is UNVERIFIED, never a silent pass (rule 5)

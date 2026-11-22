@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from ..policy import Policy
 
@@ -94,14 +94,44 @@ def connector_check(pack_connector: str | None, hover_current_a: float, max_tota
 
 @dataclass
 class RailLoad:
-    """A continuous load and the input range it accepts (None = not in the catalogue)."""
+    """A load and the input range it accepts (None = not in the catalogue). `power_w` is its continuous draw, None when the record
+    states none (its output's budget is then unproved); `momentary_a` the most it draws for a moment (a servo's stall, ENG-152)."""
 
     role: str
     name: str
-    power_w: float
+    power_w: float | None
     input_v_min: float | None
     input_v_max: float | None
     cells_max: int | None
+    momentary_a: float | None = None
+
+    def current_at(self, volts: float) -> float | None:
+        """The current the load takes from a `volts` output: its draw over the voltage, or its momentary current where that is
+        larger; None when it states neither."""
+        cont = self.power_w / volts if self.power_w is not None else None
+        if self.momentary_a is not None:
+            return max(cont or 0.0, self.momentary_a)
+        return cont
+
+    def draws_nothing(self) -> bool:
+        """A load that states it draws nothing (0 W and no momentary current) needs no supply."""
+        return self.power_w == 0 and not self.momentary_a
+
+
+@dataclass
+class OutputPlan:
+    """Where each load runs (`assign_outputs`, ENG-152): `placed` the output index of each load on an output, `direct` the loads the
+    pack feeds, `unmet` the loads no output is in range of, `overloaded` those in range of outputs with no current to spare,
+    `unproved` those whose missing bounds leave their supply unproved, `undrawn` per output the loads on it that state no draw, and
+    `drawn` per output the current its loads take with the headroom."""
+
+    placed: dict[str, int] = field(default_factory=dict)
+    direct: list[RailLoad] = field(default_factory=list)
+    unmet: list[RailLoad] = field(default_factory=list)
+    overloaded: list[RailLoad] = field(default_factory=list)
+    unproved: list[RailLoad] = field(default_factory=list)
+    undrawn: dict[int, list[str]] = field(default_factory=dict)
+    drawn: dict[int, float] = field(default_factory=dict)
 
 
 def cell_window(chemistry: str, v_min_per_cell: float | None, v_max_per_cell: float | None, policy: Policy) -> tuple[float, float, dict[str, str]]:
@@ -173,7 +203,7 @@ def rail_assignment(loads: list[RailLoad], bec_outputs: list[tuple[float, float]
     unmet: list[RailLoad] = []
     unproved: list[RailLoad] = []
     for ld in loads:
-        if ld.power_w <= 0:
+        if ld.draws_nothing():
             continue
         direct = feeds_direct(ld, window, cells)
         if direct:
@@ -183,7 +213,7 @@ def rail_assignment(loads: list[RailLoad], bec_outputs: list[tuple[float, float]
         usable = [bv for fit, bv in fits if fit]
         if usable:
             v = max(usable)
-            rails[v] = rails.get(v, 0.0) + ld.power_w
+            rails[v] = rails.get(v, 0.0) + (ld.power_w or 0.0)  # a draw the record does not state adds none here; assign_outputs names it
             served.append(ld)
         elif direct is None or any(fit is None for fit, _ in fits):
             unproved.append(ld)
@@ -192,17 +222,98 @@ def rail_assignment(loads: list[RailLoad], bec_outputs: list[tuple[float, float]
     return rails, served, unmet, unproved
 
 
+CSI_CAMERA_ROLES = ("cam_down", "cam_fwd")  # an autonomous build's cameras, fed by its onboard computer over CSI or USB
+
+
 def loads_of(avionics: dict) -> list[RailLoad]:
-    """Continuous loads among the avionics with the input range each publishes; regulators are supplies, not loads."""
+    """Every load among the avionics with the input range it publishes (ENG-152): a part's stated draw, None when it states none; an
+    onboard computer at its maximum draw (else its typical) plus the cameras it feeds over CSI or USB, which are no loads of their own;
+    a fibre kit's airborne unit at its airborne_power_w; a release servo at its stated voltage, its stall current a momentary load.
+    Regulators are supplies; a part whose schema has no power figure (an antenna, a PDB) draws through another part and is no load."""
     out: list[RailLoad] = []
+    fed = [role for role in CSI_CAMERA_ROLES if role in avionics and "compute" in avionics and getattr(avionics[role], "system", None) in ("mipi", "usb")]
     for role, c in avionics.items():
-        if getattr(c, "category", None) is not None and getattr(c.category, "value", c.category) == "regulator":
+        kind = getattr(getattr(c, "category", None), "value", None)
+        if kind == "regulator" or role in fed:
             continue
-        pw = getattr(c, "power_w", None) or getattr(c, "power_w_typ", None)
-        if not pw:
+        if kind == "fibre_kit":
+            out.append(RailLoad(role, f"{c.name} airborne unit", c.airborne_power_w, c.input_v_min, c.input_v_max, None))
             continue
-        out.append(RailLoad(role, c.name, float(pw), getattr(c, "input_v_min", None), getattr(c, "input_v_max", None), getattr(c, "cells_max", None)))
+        if kind == "release":
+            volts = getattr(c, "voltage_v", None)
+            out.append(RailLoad(role, c.name, None, volts, volts, None, momentary_a=getattr(c, "stall_current_a", None)))
+            continue
+        if kind == "compute":
+            own = c.power_w_max if getattr(c, "power_w_max", None) is not None else c.power_w_typ
+            extra = [getattr(avionics[r], "power_w", None) for r in fed]
+            total = None if own is None or any(x is None for x in extra) else float(own) + sum(float(x) for x in extra if x is not None)
+            name = c.name + (f" with {' and '.join(avionics[r].name for r in fed)}" if fed else "")
+            out.append(RailLoad(role, name, total, getattr(c, "input_v_min", None), getattr(c, "input_v_max", None), getattr(c, "cells_max", None)))
+            continue
+        if "power_w" not in type(c).model_fields:
+            continue
+        pw = getattr(c, "power_w", None)
+        out.append(RailLoad(role, c.name, float(pw) if pw is not None else None, getattr(c, "input_v_min", None), getattr(c, "input_v_max", None),
+                            getattr(c, "cells_max", None)))
     return out
+
+
+def board_outputs(*boards) -> list[tuple[float, float, str]]:
+    """(volts, amps, the board's name) of every BEC output on the given boards (ESC, flight controller, PDB); None entries are
+    skipped. Each output is its own supply: two at one voltage are never pooled (ENG-152)."""
+    outs: list[tuple[float, float, str]] = []
+    for c in boards:
+        for b in (getattr(c, "bec", None) or []):
+            outs.append((b.voltage_v, b.current_a, c.name))
+    return outs
+
+
+def assign_outputs(loads: list[RailLoad], outputs: list[tuple[float, float, str]], window: tuple[float, float], cells: int,
+                   headroom: float) -> OutputPlan:
+    """Each load on one output with its own budget (ENG-152). A load the pack feeds needs none (`feeds_direct`); every other load
+    takes, largest current first, the output exactly inside its stated range (`range_holds`) with the most current to spare once its
+    current x (1 + headroom) is on it. A load in range of outputs none of which can carry it is overloaded (it needs its own
+    regulator); one in range of none is unmet; one whose missing bound leaves the fit open is unproved. A load stating no draw takes
+    an output by its range and is named in `undrawn`, so that output's budget is unproved; a load that draws nothing needs none."""
+    plan = OutputPlan()
+    spare = {i: a for i, (_v, a, _n) in enumerate(outputs)}
+    waiting: list[tuple[RailLoad, list[int]]] = []
+    for ld in loads:
+        if ld.draws_nothing():
+            continue
+        direct = feeds_direct(ld, window, cells)
+        if direct:
+            plan.direct.append(ld)
+            continue
+        fits = [(range_holds(v, v, ld.input_v_min, ld.input_v_max), i) for i, (v, _a, _n) in enumerate(outputs)]
+        in_range = [i for fit, i in fits if fit]
+        if in_range:
+            waiting.append((ld, in_range))
+        elif direct is None or any(fit is None for fit, _ in fits):
+            plan.unproved.append(ld)
+        else:
+            plan.unmet.append(ld)
+
+    def need(ld: RailLoad, i: int) -> float | None:
+        cur = ld.current_at(outputs[i][0])
+        return None if cur is None else cur * (1.0 + headroom)
+
+    waiting.sort(key=lambda w: -max((need(w[0], i) or 0.0) for i in w[1]))
+    for ld, in_range in waiting:
+        if ld.power_w is None and ld.momentary_a is None:  # placed by its range; its draw is not in the catalogue
+            i = max(in_range, key=lambda j: spare[j])
+            plan.placed[ld.role] = i
+            plan.undrawn.setdefault(i, []).append(ld.role)
+            continue
+        able = [i for i in in_range if (need(ld, i) or 0.0) <= spare[i]]
+        if not able:
+            plan.overloaded.append(ld)
+            continue
+        i = max(able, key=lambda j: spare[j] - (need(ld, j) or 0.0))
+        spare[i] -= need(ld, i) or 0.0
+        plan.drawn[i] = plan.drawn.get(i, 0.0) + (need(ld, i) or 0.0)
+        plan.placed[ld.role] = i
+    return plan
 
 
 def board_becs(*boards) -> list[tuple[float, float]]:

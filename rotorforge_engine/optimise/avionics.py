@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from ..catalog.store import Catalogue
 from ..compat.links import CONTROL, RF_BACKUP, VIDEO, LinkCheck, check_link, farthest_point_m, link_tier
-from ..electrical import RailLoad, board_becs, feeds_direct, gps_port, loads_of, pack_window, rail_assignment, range_holds  # noqa: F401  (re-exported for the search)
+from ..electrical import RailLoad, assign_outputs, board_becs, board_outputs, gps_port, loads_of, pack_window, rail_assignment, range_holds  # noqa: F401  (re-exported for the search)
 from ..policy import Policy
 from ..schema import (
     RECEIVER_MODELS,
@@ -500,14 +500,16 @@ def pick_pdb(cat: Catalogue, policy: Policy, bat: Battery, objective: Objective)
     return _pick(cat, policy, rated, objective) if rated else None
 
 
-def add_regulators(cat: Catalogue, policy: Policy, avionics: dict[str, ComponentBase], becs: list[tuple[float, float]],
+def add_regulators(cat: Catalogue, policy: Policy, avionics: dict[str, ComponentBase], outputs: list[tuple[float, float, str]],
                    bat: Battery, objective: Objective) -> tuple[dict[str, ComponentBase], list[str]]:
-    """Stand-alone regulators for loads no pack voltage or board rail can feed, or whose rail is overloaded (ENG-054).
+    """Stand-alone regulators for loads no pack voltage or board output can feed (ENG-054): a load with no output in its range, and
+    one in range of outputs none of which can carry it with the BEC headroom (`assign_outputs`: each load on one output, ENG-152).
 
     A regulator qualifies when its input range holds the pack's whole window, empty to full charge (`pack_window`), its output sits
-    exactly inside the load's stated input range, and its continuous current carries the load with the policy BEC headroom (ENG-151).
-    A load whose missing bounds leave its supply unproved gets none: its proof says which bound is missing. Returns
-    {f"regulator_{role}": Regulator} and notes; loads that still have no supply are left to the proofs (WARN).
+    exactly inside the load's stated input range, and its continuous current carries the load's current (an onboard computer at its
+    maximum with the cameras it feeds, a servo's stall) with the headroom (ENG-151). A load whose draw or bounds are not in the
+    catalogue gets none: its proof says what is missing. Returns {f"regulator_{role}": Regulator} and notes; loads still without
+    a supply are left to the proofs (WARN).
     """
     regs = [r for r in cat.of(Category.REGULATOR) if isinstance(r, Regulator)]
     added: dict[str, ComponentBase] = {}
@@ -515,24 +517,13 @@ def add_regulators(cat: Catalogue, policy: Policy, avionics: dict[str, Component
     if not regs:
         return added, notes
     window = pack_window(bat, policy)
-    loads = loads_of(avionics)
-    rails, served, unmet, _unproved = rail_assignment(loads, becs, window, bat.cells)
-    # rails that a board BEC cannot carry with headroom are treated as unmet for their loads
-    overloaded_v = {v for v, w in rails.items() if sum(a for bv, a in becs if bv == v) < w / v * (1.0 + policy.bec_headroom)}
-    need = list(unmet)
-    for ld in served:
-        if feeds_direct(ld, window, bat.cells):
-            continue
-        usable = [bv for bv, _ in becs if range_holds(bv, bv, ld.input_v_min, ld.input_v_max)]
-        if usable and max(usable) in overloaded_v:
-            need.append(ld)
-    for ld in need:
+    plan = assign_outputs(loads_of(avionics), outputs, window, bat.cells, policy.bec_headroom)
+    for ld in plan.unmet + plan.overloaded:
         ok = [r for r in regs if range_holds(window[0], window[1], r.input_v_min, r.input_v_max)
               and range_holds(r.output_v, r.output_v, ld.input_v_min, ld.input_v_max)
-              and r.cont_current_a >= ld.power_w / r.output_v * (1.0 + policy.bec_headroom)]
+              and (cur := ld.current_at(r.output_v)) is not None and r.cont_current_a >= cur * (1.0 + policy.bec_headroom)]
         pick = _pick(cat, policy, ok, objective)
-        if pick is not None:
+        if pick is not None and isinstance(pick, Regulator):
             added[f"regulator_{ld.role}"] = pick
             notes.append(f"{ld.role} fed by its own regulator {pick.name} ({pick.output_v:g} V, {pick.cont_current_a:g} A)")
-            becs = becs + [(pick.output_v, pick.cont_current_a)]
     return added, notes

@@ -1,9 +1,12 @@
 from .sizing import (  # noqa: F401
     AWG_MM2,
     ElectricalCheck,
+    OutputPlan,
     RailLoad,
+    assign_outputs,
     bec_check,
     board_becs,
+    board_outputs,
     cell_window,
     connector_check,
     connector_for_current,

@@ -484,7 +484,7 @@ PROOF_FIELDS: dict[str, tuple[tuple[str, str], ...]] = {
     "Control and video link range": (("radio", "power_mw_max"), ("radio", "antenna_gain_dbi"), ("radio", "max_range_km"), ("receiver", "sensitivity_dbm"),
                                      ("receiver", "antenna_gain_dbi"), ("receiver", "max_range_km"), ("receiver", "band_mhz")),
 }
-_RAIL = re.compile(r"^[0-9.]+ V rail budget$")
+_RAIL = re.compile(r"^[0-9.]+ V rail budget( \(.+\))?$")  # each output's own budget names its board (ENG-152)
 
 
 def proof_fields(interface: str) -> tuple[tuple[str, str], ...] | None:

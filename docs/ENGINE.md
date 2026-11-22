@@ -231,7 +231,12 @@ pack's window, empty to full charge (`pack_window`: cells x the record's empty a
 curve; a 12S LiHV pack is 52.2 V full), compared exactly (`range_holds`): a load runs from the pack when the cell count it states,
 else its stated range, holds the whole window; otherwise from the highest board or regulator output exactly inside its range; a
 missing bound leaves its supply unproved on that side (`range_words` names it). A regulator qualifies when its input holds the
-window and its output sits inside the load's range; an overloaded rail is a WARN naming the regulator.
+window and its output sits inside the load's range. Every load runs on one output with its own budget (`assign_outputs`, ENG-152):
+outputs are never pooled; a load takes, largest current first, the output in its range with the most current to spare after its
+current x (1 + `bec_headroom`); one no output can carry, or none is in range of, gets its own regulator, else a WARN. The loads
+(`loads_of`): each part's stated draw; an onboard computer at its maximum draw plus the cameras it feeds over CSI or USB, which are
+no loads of their own; a fibre kit's airborne unit at its `airborne_power_w`; a release servo at its stated voltage with its stall
+current as a momentary load. A load that states no draw makes its output's budget UNVERIFIED.
 Wire gauge per run comes from that run's current (`outputs/wiring.py`): the pack leads from the larger of the hover current ×
 `connector_cont_margin` and the pack's full-throttle current / `connector_peak_factor`, unverified without one; the
 distribution and motor leads from the rating current (where a part-throttle lower limit holds it, the larger of it and the
@@ -256,8 +261,9 @@ A build stored without these figures is read with the ones its stored selection 
   current); motor outputs and ESC channels ≥ rotors (a count the catalogue does not hold, an output count or a stack ESC's channels, is UNVERIFIED, never a pass; the search plans no standalone ESC that states no channel count); pack discharge, the pack's full-throttle current against its burst
   (WARN) and connector; hover current to the motor's derived thermal fraction; control system to firmware; camera to
   VTX, antenna to VTX, VTX to pack, camera to fibre kit input, fibre kit to FC, fibre length to mission (the spool against the farther of the fibre length asked and the farthest point; the plan takes the shortest spool that covers it, else the longest, whose proof fails naming both),
-  release rating to cargo, cameras to compute CSI ports; each load's supply ('Supply for the receiver': OK from the pack or an
-  output, UNVERIFIED where its record states no input range on the side its supply needs); regulated rails; UART budget (a GPS counts by its interface; a part on the board, or a GPS whose interface or CAN port is unsettled, counts only as far as the ports allow, else UNVERIFIED with the reason); GPS to flight controller by its interface (a UART by the controller's count, a CAN port by its count and a firmware that drives a CAN GPS, ArduPilot or PX4, never Betaflight; an absent interface, count or listed firmware is UNVERIFIED); a part the build takes from its stack that a swapped stack lacks (FAIL); the board's supply for its own receiver and VTX (UNVERIFIED with their draw); battery to frame bay;
+  release rating to cargo, cameras to compute CSI ports; each load's supply ('Supply for the receiver': OK from the pack or a
+  named board output, UNVERIFIED where its record states no input range on the side its supply needs); each output's own budget
+  ('12 V rail budget (the PDB)'); UART budget (a GPS counts by its interface; a part on the board, or a GPS whose interface or CAN port is unsettled, counts only as far as the ports allow, else UNVERIFIED with the reason); GPS to flight controller by its interface (a UART by the controller's count, a CAN port by its count and a firmware that drives a CAN GPS, ArduPilot or PX4, never Betaflight; an absent interface, count or listed firmware is UNVERIFIED); a part the build takes from its stack that a swapped stack lacks (FAIL); the board's supply for its own receiver and VTX (UNVERIFIED with their draw); battery to frame bay;
   frame take-off rating; each load without a stated draw ('Power draw of the receiver') and a fibre kit's airborne unit without a stated mass
   or draw, UNVERIFIED; receiver to handset protocol and band, or one closed link by its name (case and spacing aside); camera to a closed link's air unit by its video input; the handset's own screen when a closed link carries the video (OK with the stated screen, UNVERIFIED without); goggles or monitor to video system or fibre
   ground unit; cargo to bay and gear; regulator to load and pack; tip Mach at the full-throttle rpm, its source named

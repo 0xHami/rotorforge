@@ -45,7 +45,7 @@ def test_a_two_pack_twin_takes_an_esc_that_carries_its_two_pack_current(engine, 
     first option of its battery's list that does. The 5.1 in S2306 on 6S 1300 mAh needs 37.92 A x 1.25 = 47.40 A on one pack and
     41.63 A x 1.25 = 52.04 A on two, so its twin leaves the 50 A 4-in-1 for the 65 A one: the strong-wind request on a $1500 budget
     builds it ($726.75, 1189.4 g), which the one-pack ESC refused on the budget, and the minimal-profile 2 kg request returns the S3115
-    on 6S 1300 mAh x2 on the 65 A ($862.50) in place of the 6S 10000 mAh x1 ($1027.50). In both, no two-pack candidate fails the ESC
+    on 6S 1300 mAh x2 on the 65 A ($877.50 with the 12 V regulator its computer needs, ENG-152) in place of the 6S 10000 mAh x1. In both, no two-pack candidate fails the ESC
     proof while an ESC option for its cells and rotors carries its two-pack current, and each twin is evaluated once."""
     from rotorforge_engine.margins import derive
     from rotorforge_engine.optimise.search import _esc_carries, _esc_need_a, _escs_for
@@ -64,7 +64,7 @@ def test_a_two_pack_twin_takes_an_esc_that_carries_its_two_pack_current(engine, 
             "the two-pack full-throttle current with the headroom") in b.warnings
     minimal = engine.build(RequirementSet(**P1_MINIMAL))
     assert isinstance(minimal, Build) and (minimal.selection["roles"]["motor"], minimal.selection["roles"]["battery"], minimal.selection["packs_parallel"],
-                                           minimal.selection["roles"]["esc"], minimal.cost_aircraft_usd) == ("RF-MOT-S3115", "RF-BAT-S6S1300", 2, "RF-ESC-S65x4", 862.5)
+                                           minimal.selection["roles"]["esc"], minimal.cost_aircraft_usd) == ("RF-MOT-S3115", "RF-BAT-S6S1300", 2, "RF-ESC-S65x4", 877.5)
     for kw in (P1_BUDGET, P1_MINIMAL):
         r = RequirementSet(**kw)
         p = engine.effective_policy(r)
@@ -201,7 +201,7 @@ def test_a_budget_refusal_names_the_cheapest_by_its_checks_and_proofs(engine, ca
     proof_too = [c for c in scands if not next(k for k in c.checks if k.name == "budget").ok and any(p.state == ProofState.FAIL for p in c.proofs)]
     assert len(proof_too) == 23
     none_else = engine._refuse(strong, proof_too, sskipped, spol)
-    assert (none_else.constraint, none_else.possible) == ("budget", "$2,565 is the nearest build's cost, and it also fails compatibility: Motor current to ESC")
+    assert (none_else.constraint, none_else.possible) == ("budget", "$2,580 is the nearest build's cost, and it also fails compatibility: Motor current to ESC")
 
 
 def _named(c: SimpleNamespace, motor: str) -> SimpleNamespace:

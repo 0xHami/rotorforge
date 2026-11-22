@@ -61,7 +61,7 @@ from ..schema import (
 from .avionics import (
     AvionicsPlan,
     add_regulators,
-    board_becs,
+    board_outputs,
     gps_note,
     pick_charger,
     pick_gps,
@@ -555,8 +555,8 @@ def finish_selection(cat: Catalogue, policy: Policy, req: RequirementSet, sel: S
             sel.avionics["gps"] = gps
             notes.append(gps_note(gps, sel.fc_spec, firmware, listed))
     pdb = sel.avionics.get("pdb")  # a PDB not rated for the pack's cells feeds no rail (ENG-150)
-    becs = board_becs(sel.esc_spec, sel.fc_spec, pdb if pdb is not None and (getattr(pdb, "cells_max", None) or 0) >= sel.battery.cells else None)
-    regs, r_notes = add_regulators(cat, policy, sel.avionics, becs, sel.battery, req.objective)
+    outputs = board_outputs(sel.esc_spec, sel.fc_spec, pdb if pdb is not None and (getattr(pdb, "cells_max", None) or 0) >= sel.battery.cells else None)
+    regs, r_notes = add_regulators(cat, policy, sel.avionics, outputs, sel.battery, req.objective)
     sel.avionics.update(regs)
     notes += r_notes
     return notes

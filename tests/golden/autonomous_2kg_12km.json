@@ -30,7 +30,6 @@
   "release": "RF-REL-S5"
  },
  "proof_states": {
-  "12 V rail budget": "ok",
   "Battery connector": "ok",
   "Battery to esc": "ok",
   "Battery to flight controller": "ok",
@@ -46,6 +45,7 @@
   "Motor to frame arm": "warn",
   "Onboard computer to flight controller": "ok",
   "Pack discharge rating": "ok",
+  "Power for release": "warn",
   "Propeller size to motor": "ok",
   "Propeller tip clearance": "ok",
   "Propeller tip speed": "ok",
@@ -53,8 +53,6 @@
   "Receiver to radio handset": "ok",
   "Regulator to compute": "ok",
   "Serial ports": "ok",
-  "Supply for the downward camera": "unverified",
-  "Supply for the forward camera": "unverified",
   "Supply for the optical-flow sensor": "unverified",
   "Supply for the rangefinder": "unverified",
   "Supply for the receiver": "unverified"

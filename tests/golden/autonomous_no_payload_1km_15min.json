@@ -29,7 +29,6 @@
   "regulator_compute": "RF-REG-S12V5"
  },
  "proof_states": {
-  "12 V rail budget": "ok",
   "Battery connector": "ok",
   "Battery to esc": "ok",
   "Battery to flight controller": "ok",
@@ -52,8 +51,6 @@
   "Receiver to radio handset": "ok",
   "Regulator to compute": "ok",
   "Serial ports": "ok",
-  "Supply for the downward camera": "unverified",
-  "Supply for the forward camera": "unverified",
   "Supply for the optical-flow sensor": "unverified",
   "Supply for the rangefinder": "unverified",
   "Supply for the receiver": "unverified"

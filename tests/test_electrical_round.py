@@ -137,3 +137,83 @@ def test_builds_carry_the_supply_proofs():
     b = Engine(bare, Policy()).build(five)
     assert isinstance(b, Build)
     assert next(p for p in b.proofs if p.interface == "Supply for the video transmitter").state is ProofState.UNVERIFIED
+
+
+# ----------------------------------------------------------------------------- ENG-152: every load on one output's budget
+def test_each_load_takes_one_output_with_its_own_budget():
+    """No two outputs pool their current: an 18 W load on a board with two 3 A 5 V outputs fits neither with the BEC headroom and is
+    overloaded (it needs its own regulator); a 7.4 V servo on a 5 V board has no output in range; a load stating no draw leaves its
+    output's budget unproved."""
+    from rotorforge_engine.electrical import RailLoad, assign_outputs
+
+    pol = Policy()
+    window = (16.5, 21.0)
+    outputs = [(5.0, 3.0, "FC"), (5.0, 3.0, "PDB")]
+    big = RailLoad("compute", "an 18 W load", 18.0, 4.5, 5.5, None)
+    plan = assign_outputs([big], outputs, window, 5, pol.bec_headroom)
+    assert plan.placed == {} and plan.overloaded == [big] and plan.unmet == []
+    small = RailLoad("receiver", "a 1 W receiver", 1.0, 4.5, 5.5, None)
+    plan = assign_outputs([small, RailLoad("gps", "a 2 W GPS", 2.0, 4.5, 5.5, None)], outputs, window, 5, pol.bec_headroom)
+    assert set(plan.placed) == {"receiver", "gps"} and not plan.overloaded
+    servo = RailLoad("release", "a 7.4 V servo", None, 7.4, 7.4, None, momentary_a=2.5)
+    plan = assign_outputs([servo], outputs, window, 5, pol.bec_headroom)
+    assert plan.unmet == [servo] and plan.placed == {}
+    quiet = RailLoad("camera", "a camera stating no draw", None, 4.5, 5.5, None)
+    plan = assign_outputs([quiet], outputs, window, 5, pol.bec_headroom)
+    assert "camera" in plan.placed and plan.undrawn == {plan.placed["camera"]: ["camera"]}
+
+
+def test_the_computer_is_sized_on_its_maximum_and_what_it_feeds():
+    """An onboard computer's load is its maximum draw plus the cameras it feeds over CSI, which are no loads of their own; a fibre
+    kit's airborne unit is a load at its airborne power; a release servo a load at its voltage with its stall current."""
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
+    from synthetic_catalogue import synthetic_catalogue
+
+    from rotorforge_engine import Engine
+    from rotorforge_engine.electrical import loads_of
+
+    cat = synthetic_catalogue()
+    auto = Engine(cat, Policy()).build(RequirementSet(**AUTO))
+    assert isinstance(auto, Build)
+    av = {role: cat.get(cid) for role, cid in auto.selection["avionics"].items()}
+    loads = {ld.role: ld for ld in loads_of(av)}
+    cams = [av[r] for r in ("cam_down", "cam_fwd") if r in av]
+    assert cams and "cam_down" not in loads and "cam_fwd" not in loads
+    assert loads["compute"].power_w == av["compute"].power_w_max + sum(c.power_w for c in cams)
+    fibre = Engine(cat, Policy()).build(RequirementSet(**FIBRE))
+    fav = {role: cat.get(cid) for role, cid in fibre.selection["avionics"].items()}
+    floads = {ld.role: ld for ld in loads_of(fav)}
+    assert floads["fibre_kit"].power_w == fav["fibre_kit"].airborne_power_w and (floads["fibre_kit"].input_v_min, floads["fibre_kit"].input_v_max) == (9.0, 28.0)
+    rel = fav["release"]
+    assert (floads["release"].input_v_min, floads["release"].input_v_max, floads["release"].momentary_a) == (rel.voltage_v, rel.voltage_v, rel.stall_current_a)
+
+
+def test_the_fibre_kit_runs_on_the_pdbs_12_v_output_and_a_small_regulator_is_refused_for_the_computer():
+    """The fibre build's airborne unit (9 to 28 V, 5 W) runs on the proved PDB's 12 V 3 A output, its supply OK; a regulator rated
+    1.7 A is refused for the 25 W-max computer and the two 1 W cameras it feeds (27 W at 12 V is 2.25 A before the headroom)."""
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
+    from synthetic_catalogue import synthetic_catalogue
+
+    from rotorforge_engine import Engine
+    from rotorforge_engine.schema import Category, Regulator
+
+    cat = synthetic_catalogue()
+    b = Engine(cat, Policy()).build(RequirementSet(**FIBRE))
+    assert isinstance(b, Build) and b.selection["avionics"]["pdb"] == "RF-PDB-S12S"
+    kit = next(p for p in b.proofs if p.interface == "Supply for the fibre-optic kit")
+    assert kit.state is ProofState.OK and kit.chosen.startswith("the 12 V output")
+    weak = synthetic_catalogue()
+    reg = weak.get("RF-REG-S12V5")
+    weak.remove_component("RF-REG-S12V5")
+    weak.add_component(Regulator(**{**reg.model_dump(), "id": "RF-REG-S12V17", "mpn": "REG12V17", "name": "Synthetic 12 V 1.7 A regulator", "cont_current_a": 1.7}))
+    assert [r.id for r in weak.of(Category.REGULATOR)] == ["RF-REG-S12V17"]
+    auto = Engine(weak, Policy()).build(RequirementSet(**AUTO))
+    assert isinstance(auto, Build) and "regulator_compute" not in auto.selection["avionics"]
+    power = next(p for p in auto.proofs if p.interface == "Power for compute")
+    assert power.state is ProofState.WARN and power.requirement.endswith("needs 7-20 V, 27 W with 30 % headroom")  # 25 W max + two 1 W cameras
