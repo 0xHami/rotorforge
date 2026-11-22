@@ -1,0 +1,3663 @@
+{
+ "written_at": "2026-11-21T21:59:29+00:00",
+ "sources": [
+  {
+   "id": "src-ccb75aa490",
+   "url": "https://www.team-blacksheep.com/products/prod:lucid_h7",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-a9e92e63db",
+   "url": "https://www.team-blacksheep.com/products/prod:lucidfc_freestyle",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-fb0e6aefda",
+   "url": "https://www.team-blacksheep.com/products/prod:lucidfc_pro",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-c733cb03db",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs_lucid_16sraw",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-6dc15ea27b",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs_lucid_16s",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-cb95d6f1b5",
+   "url": "https://www.team-blacksheep.com/products/prod:lucid_8S4in1",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-b2f1278774",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs_lucid_12s",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-83bb445f85",
+   "url": "https://www.team-blacksheep.com/products/prod:lucid_4in1",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-cca0663ceb",
+   "url": "https://www.team-blacksheep.com/products/product:8371",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-1ab62d7ec5",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs_m10n_gps",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-d633f36bb6",
+   "url": "https://www.team-blacksheep.com/products/product:7527",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-101b2281ea",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs_m10_gps",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-dd4fff9e3a",
+   "url": "https://www.team-blacksheep.com/products/prod:pro32_dp",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-45b11c7f1d",
+   "url": "https://www.team-blacksheep.com/products/prod:unifypro32_hv",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-1e41187268",
+   "url": "https://www.team-blacksheep.com/products/prod:unifypro32_nano",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-772ff5260e",
+   "url": "https://www.team-blacksheep.com/products/prod:unify_pro_hv_race",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-b257dfeeae",
+   "url": "https://www.team-blacksheep.com/products/prod:unify_pro_hv_sma",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-2b1a47f391",
+   "url": "https://www.team-blacksheep.com/products/prod:unify_pro_sma",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-22e86842a1",
+   "url": "https://www.team-blacksheep.com/products/prod:unify_pro_hv",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-0d16f06f74",
+   "url": "https://www.team-blacksheep.com/products/prod:unify_pro",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-e5e1a82514",
+   "url": "https://www.team-blacksheep.com/products/prod:2g4_whip_rpsma",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-6b22c95987",
+   "url": "https://www.team-blacksheep.com/products/prod:2g4_whip",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-d4d6e7d7f5",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs_airscrew_rhcpufl",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-60b9be305e",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs_airscrew_rhcpmmc",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-1199ef420d",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs_airscrew_rhsma90",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-a6505cc3f1",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs_airscrew_rhcpsma",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-f43c18e9a5",
+   "url": "https://www.team-blacksheep.com/products/prod:triumph_pro_lsma_lr",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-aaf60726b3",
+   "url": "https://www.team-blacksheep.com/products/prod:triumph_pro_sma_lr",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-514fb0ad10",
+   "url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_smas",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-17c949427b",
+   "url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_sma",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-532add3aaa",
+   "url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_mm90",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-8e2909f906",
+   "url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_mmcx",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-7a30442217",
+   "url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_ufl",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-df353bd706",
+   "url": "https://www.team-blacksheep.com/products/prod:triumph_pro_smastub",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-8a13e3ccae",
+   "url": "https://www.team-blacksheep.com/products/prod:triumph_pro_sma",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-ce3791ef46",
+   "url": "https://www.team-blacksheep.com/products/prod:triumph_pro_ufl",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-50a44af88d",
+   "url": "https://www.team-blacksheep.com/products/prod:triumph_pro_mmcx",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-e3fa4e5e24",
+   "url": "https://www.team-blacksheep.com/products/prod:triumph_pro_mmcx90",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-34f81b4b65",
+   "url": "https://www.team-blacksheep.com/products/prod:5g8_microant",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-d6e482edf0",
+   "url": "https://www.team-blacksheep.com/products/product:1914",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-5e34c1f4d9",
+   "url": "https://www.team-blacksheep.com/products/product:984",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-4ddf5cd9b1",
+   "url": "https://www.team-blacksheep.com/products/product:1792",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-a45ff7aea8",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs5g8_lhpatch_sma",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-ae9bfeccdd",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs5g8_lhpatch_rpsma",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-23dbcce690",
+   "url": "https://www.team-blacksheep.com/products/product:111",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-3650278356",
+   "url": "https://www.team-blacksheep.com/products/prod:microvee_915",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-565c3ae36d",
+   "url": "https://www.team-blacksheep.com/products/prod:microvee_868",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-51f33d9dc2",
+   "url": "https://www.team-blacksheep.com/products/product:5367",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-7c760d3771",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs_mambo",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-81f257eb25",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs_tango2_pro",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-fd406b7c3c",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs_tango_2",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-8e9e30e801",
+   "url": "https://www.team-blacksheep.com/products/product:2692",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-65601af839",
+   "url": "https://www.team-blacksheep.com/products/product:2691",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-7c76a3ca44",
+   "url": "https://www.team-blacksheep.com/products/product:2687",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-75dc5ef414",
+   "url": "https://www.team-blacksheep.com/products/product:2686",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-ab796a7e8d",
+   "url": "https://www.team-blacksheep.com/products/prod:tbs_pr_1505_3600",
+   "publisher": "Team BlackSheep",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-FC-2F1B4613",
+   "category": "flight_controller",
+   "brand": "Team BlackSheep",
+   "mpn": "LUCID H7 FC",
+   "name": "TBS Lucid H7 FC",
+   "mcu": "STM32H743",
+   "has_baro": true,
+   "uarts": 7.0,
+   "cells_min": 3,
+   "cells_max": 8,
+   "gtin": "0703674151350",
+   "provenance": {
+    "mcu": {
+     "source_id": "src-ccb75aa490",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "has_baro": {
+     "source_id": "src-ccb75aa490",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-ccb75aa490",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-ccb75aa490",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-ccb75aa490",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-ccb75aa490",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:lucid_h7",
+   "notes": "motor_outputs left out: the page's line 'PWM Outputs: 13 channels, including a dedicated \u201cLED\u201d pad.' counts an output for no motor (an LED, servo or buzzer output) in its total and names no count for motors; category flight_controller: the page's own shop category is 'Electronics > Flight Controllers (FC)' (electronics-flight-controllers-fc); gtin 0703674151350 from the page's JSON-LD Product; required fields not read from the page: mass_g; unmapped fields: {\"Gyro\": \"ICM42688 x 2\", \"OSD Chip\": \"AT7456E\", \"Barometer\": \"DPS310\", \"PWM Outputs\": \"13 channels, including a dedicated \\u201cLED\\u201d pad.\", \"Blackbox (BB)\": \"Data logging equipped with a MicroSD card slot (SDIO)\", \"CAN Bus\": \"1 available.\", \"Analog Inputs\": \"6 ADC channels (VBAT, Current, RSSI, Analog AirSpeed, Vbat2, Cur2).\", \"LED Indicators\": \"3 LEDs (Blue, Green for FC Status, Red for 3.3V Power).\", \"Breakout\": \"SPI3 breakout available.\", \"USB Interface\": \"Type-C connector (USB 2.0 stand",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:lucid_h7",
+    "sha256": "c5156683203a9b5192de1adbe642f74b75df6916d3132a79f995d0f731e81759",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/c5156683203a9b5192de1adbe642f74b75df6916d3132a79f995d0f731e81759.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-415C2E4F",
+   "category": "flight_controller",
+   "brand": "Team BlackSheep",
+   "mpn": "LUCID FC FREESTYLE",
+   "name": "TBS Lucid FC Freestyle",
+   "mcu": "AT32F435RMT7, 288MHz",
+   "imus": [
+    "ICM-42688P"
+   ],
+   "uarts": 6.0,
+   "mount_mm": "20x20",
+   "mass_g": 4.51,
+   "gtin": "0703674150834",
+   "provenance": {
+    "mcu": {
+     "source_id": "src-a9e92e63db",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-a9e92e63db",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-a9e92e63db",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-a9e92e63db",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-a9e92e63db",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-a9e92e63db",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:lucidfc_freestyle",
+   "notes": "category flight_controller: the page's own shop category is 'Electronics > Flight Controllers (FC)' (electronics-flight-controllers-fc); gtin 0703674150834 from the page's JSON-LD Product; unmapped fields: {\"Motors\": \"4 motors, with telemetry and current sensor\", \"BEC\": \"9V, 2.5A. 5V 2A\", \"OSD\": \"AT7456E\", \"Blackbox\": \"8M\", \"Input\": \"3S-6S\", \"Size:\": \"31mm*29mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:lucidfc_freestyle",
+    "sha256": "7cf25a4f0e0e7ab76c61a11bcace67af90bc14e97e92fc8e2d9b3bdd12073b75",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/7cf25a4f0e0e7ab76c61a11bcace67af90bc14e97e92fc8e2d9b3bdd12073b75.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-E239799C",
+   "category": "flight_controller",
+   "brand": "Team BlackSheep",
+   "mpn": "LUCID FC PRO",
+   "name": "TBS Lucid FC Pro",
+   "mcu": "AT32F435RMT7, 288MHz",
+   "imus": [
+    "MPU-6000"
+   ],
+   "uarts": 6.0,
+   "mount_mm": "20x20",
+   "mass_g": 4.51,
+   "gtin": "0703674150810",
+   "provenance": {
+    "mcu": {
+     "source_id": "src-fb0e6aefda",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-fb0e6aefda",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-fb0e6aefda",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-fb0e6aefda",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-fb0e6aefda",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-fb0e6aefda",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:lucidfc_pro",
+   "notes": "category flight_controller: the page's own shop category is 'Electronics > Flight Controllers (FC)' (electronics-flight-controllers-fc); gtin 0703674150810 from the page's JSON-LD Product; unmapped fields: {\"Motors\": \"4 motors, with telemetry and current sensor\", \"BEC\": \"9V, 2.5A. 5V 2A\", \"OSD\": \"AT7456E\", \"Blackbox\": \"8M\", \"Input\": \"3S-6S\", \"Size:\": \"31mm*29mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:lucidfc_pro",
+    "sha256": "310a4ee2eedc18e96f46595a553d0e60710b07399beff7b09ef373d3b92b9749",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/310a4ee2eedc18e96f46595a553d0e60710b07399beff7b09ef373d3b92b9749.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-76CACFC9",
+   "category": "esc",
+   "brand": "Team BlackSheep",
+   "mpn": "LUCID 16S 120A RAWDOG ESC",
+   "name": "TBS Lucid 16S 120A RAWDOG ESC",
+   "cont_current_a": 120.0,
+   "dims": {
+    "l_mm": 107.0,
+    "w_mm": 57.0,
+    "h_mm": 38.0
+   },
+   "gtin": "0703674153224",
+   "provenance": {
+    "cont_current_a": {
+     "source_id": "src-c733cb03db",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-c733cb03db",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-c733cb03db",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs_lucid_16sraw",
+   "notes": "kept raw: 'Propellers:' reads as prop_max_in, which a esc does not carry; mass_g left out: the page weighs the part only without its cables ('Weight:: 74g excl. cables'), which is no part's mass; category esc: the page's own shop category is 'Electronics > Electronic Speed Controllers (ESC)' (electronics-electronic-speed-controllers-esc); gtin 0703674153224 from the page's JSON-LD Product; required fields not read from the page: channels; unmapped fields: {\"ESC software:\": \"AlkaMotors32 (AM32)\", \"ESC target:\": \"AM32_TBS_16S_L431 or AM32_TBS_16S_L431_CAN\", \"IP Rating:\": \"N/A (contact us for IP-rated versions)\", \"Input:\": \"3 -16S Lipo\", \"Protocol:\": \"Bi-directional Dshot 300/600, KISS ESC Telemetry\", \"ESC Current sense:\": \"Yes / Built-in\", \"ESC Voltage sense:\": \"Yes / Built-in\", \"BEC:\": \"No\", \"Weight:\": \"74g excl. cables\", \"Propellers:\": \"Up to 32\\\" (over 11\\\" requires good airflow)\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs_lucid_16sraw",
+    "sha256": "f11f8b796d0541f92ed9c6506a5c42d5534d4041219b10ac6731e9001507c678",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/f11f8b796d0541f92ed9c6506a5c42d5534d4041219b10ac6731e9001507c678.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-F3B560C9",
+   "category": "esc",
+   "brand": "Team BlackSheep",
+   "mpn": "LUCID 16S 200A ESC",
+   "name": "TBS Lucid 16S 200A ESC",
+   "cont_current_a": 200.0,
+   "dims": {
+    "l_mm": 107.0,
+    "w_mm": 57.0,
+    "h_mm": 38.0
+   },
+   "gtin": "0703674153231",
+   "provenance": {
+    "cont_current_a": {
+     "source_id": "src-6dc15ea27b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-6dc15ea27b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-6dc15ea27b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs_lucid_16s",
+   "notes": "kept raw: 'Propellers:' reads as prop_max_in, which a esc does not carry; mass_g left out: the page weighs the part only without its cables ('Weight:: 222g excl. cables'), which is no part's mass; category esc: the page's own shop category is 'Electronics > Electronic Speed Controllers (ESC)' (electronics-electronic-speed-controllers-esc); gtin 0703674153231 from the page's JSON-LD Product; required fields not read from the page: channels; unmapped fields: {\"ESC software:\": \"AlkaMotors32 (AM32)\", \"ESC target:\": \"AM32_TBS_16S_L431 or AM32_TBS_16S_L431_CAN\", \"IP Rating:\": \"N/A (contact us for IP-rated versions)\", \"Input:\": \"3 -16S Lipo\", \"Protocol:\": \"Bi-directional Dshot 300/600, KISS ESC Telemetry\", \"ESC Current sense:\": \"Yes / Built-in\", \"ESC Voltage sense:\": \"Yes / Built-in\", \"BEC:\": \"No\", \"Note\": \"IP-rated versions are available on request. Please contact us for pricing.\", \"Weight:\": \"222g excl. cables\", \"Propellers:\": \"Up to 32\\\" (over 11\\\" re",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs_lucid_16s",
+    "sha256": "3cb51bb1176b35c6aae7538a80afb4e9b6a06fdd3b58369fff76dc431f2a6827",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/3cb51bb1176b35c6aae7538a80afb4e9b6a06fdd3b58369fff76dc431f2a6827.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-5DB41E1D",
+   "category": "esc",
+   "brand": "Team BlackSheep",
+   "mpn": "LUCID 8S 4IN1 ESC",
+   "name": "TBS Lucid 8S 4in1 ESC",
+   "cont_current_a": 60.0,
+   "burst_current_a": 85.0,
+   "mount_mm": "39.5x16.0",
+   "channels": 4,
+   "gtin": "0703674151336",
+   "provenance": {
+    "cont_current_a": {
+     "source_id": "src-cb95d6f1b5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-cb95d6f1b5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-cb95d6f1b5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-cb95d6f1b5",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "channels 4 as printed in 'Rated current: 60A x 4, 60 seconds' and 'Peak Current: 85A x 4, 10 seconds', the count beside the per-channel current"
+    },
+    "gtin": {
+     "source_id": "src-cb95d6f1b5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:lucid_8S4in1",
+   "notes": "kept raw: 'Propellers:' reads as prop_max_in, which a esc does not carry; mass_g left out: the page's line 'Weight:: 17.58g, 22g incl. brackets' gives 17.58 g and 22 g, which disagree beyond the rounding of their printed figures; none is picked; channels 4 as printed in 'Rated current: 60A x 4, 60 seconds' and 'Peak Current: 85A x 4, 10 seconds', the count beside the per-channel current; category esc: the page's own shop category is 'Electronics > Electronic Speed Controllers (ESC)' (electronics-electronic-speed-controllers-esc); gtin 0703674151336 from the page's JSON-LD Product; unmapped fields: {\"ESC software:\": \"AlkaMotors32 (AM32)\", \"ESC target:\": \"tbslu8s4in1\", \"Input:\": \"3-8S Lipo\", \"Protocol:\": \"Bi-directional Dshot 300/600), KISS ESC Telemetry\", \"ESC current port:\": \"Yes\", \"BEC:\": \"No\", \"Size:\": \"50mm*42mm\", \"Weight:\": \"17.58g, 22g incl. brackets\", \"Propellers:\": \"Up to 11\\\", over 7\\\" requires good airflow\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:lucid_8S4in1",
+    "sha256": "d3c1b60b02ff952811ce171b83c56796bb5793add8d8b187e7659916dd5edb76",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/d3c1b60b02ff952811ce171b83c56796bb5793add8d8b187e7659916dd5edb76.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-3AA90BED",
+   "category": "esc",
+   "brand": "Team BlackSheep",
+   "mpn": "LUCID 12S 90A ESC",
+   "name": "TBS Lucid 12S 90A ESC",
+   "cont_current_a": 70.0,
+   "gtin": "0703674151282",
+   "provenance": {
+    "cont_current_a": {
+     "source_id": "src-b2f1278774",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-b2f1278774",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs_lucid_12s",
+   "notes": "kept raw: 'Propellers:' reads as prop_max_in, which a esc does not carry; mass_g left out: the page weighs the part only without its cables ('Weight:: 19g excl. cable and capacitors'), which is no part's mass; burst_current_a left out: the page's line 'Peak Current:: 120A, 30 seconds' rates the current over 30 s, a sustained rating, never a burst (a burst is rated over 10 s or less); category esc: the page's own shop category is 'Electronics > Electronic Speed Controllers (ESC)' (electronics-electronic-speed-controllers-esc); gtin 0703674151282 from the page's JSON-LD Product; required fields not read from the page: channels; unmapped fields: {\"ESC software:\": \"AlkaMotors32 (AM32)\", \"ESC target:\": \"AM32_TBS_12S_F421\", \"Peak Current:\": \"120A, 30 seconds\", \"Input:\": \"3-12S Lipo\", \"Protocol:\": \"Bi-directional Dshot 300/600), KISS ESC Telemetry\", \"ESC Current port:\": \"Yes\", \"BEC:\": \"No\", \"Size:\": \"57.75mm x 29mm\", \"Mounting:\": \"See DXF drawing\", \"Weight:\": \"19g excl. cable and capacitors\", \"Propellers:\": \"Up to 15\\\", over 7\\\" requires good airflow\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs_lucid_12s",
+    "sha256": "4a2613fb1cf04efeaa21ff28b0d1d09d346372934e1695fa09736b70ade57d9e",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/4a2613fb1cf04efeaa21ff28b0d1d09d346372934e1695fa09736b70ade57d9e.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-AC65F322",
+   "category": "esc",
+   "brand": "Team BlackSheep",
+   "mpn": "LUCID 6S 4IN1 ESC",
+   "name": "TBS Lucid 6S 4in1 ESC",
+   "cont_current_a": 60.0,
+   "mount_mm": "39.5x16.0",
+   "channels": 4,
+   "gtin": "0703674150797",
+   "provenance": {
+    "cont_current_a": {
+     "source_id": "src-83bb445f85",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-83bb445f85",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-83bb445f85",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "channels 4 as printed in 'Rated current: 60A x 4, 300 seconds' and 'Peak Current: 70A x 4, 60 seconds', the count beside the per-channel current"
+    },
+    "gtin": {
+     "source_id": "src-83bb445f85",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:lucid_4in1",
+   "notes": "kept raw: 'Propellers:' reads as prop_max_in, which a esc does not carry; mass_g left out: the page's line 'Weight:: 13.81g, 19g incl. brackets' gives 13.81 g and 19 g, which disagree beyond the rounding of their printed figures; none is picked; burst_current_a left out: the page's line 'Peak Current:: 70A x 4, 60 seconds' rates the current over 60 s, a sustained rating, never a burst (a burst is rated over 10 s or less); channels 4 as printed in 'Rated current: 60A x 4, 300 seconds' and 'Peak Current: 70A x 4, 60 seconds', the count beside the per-channel current; category esc: the page's own shop category is 'Electronics > Electronic Speed Controllers (ESC)' (electronics-electronic-speed-controllers-esc); gtin 0703674150797 from the page's JSON-LD Product; unmapped fields: {\"ESC software:\": \"AlkaMotors32 (AM32)\", \"ESC target:\": \"AM32_TBS_6S_4IN1_F421\", \"Peak Current:\": \"70A x 4, 60 seconds\", \"Input:\": \"3-6S Lipo\", \"Protocol:\": \"Bi-directional Dshot 300/600), KISS ESC Telemetry\", \"ESC current port:\": \"Yes\", \"BEC:\": \"No\", \"Size:\": \"34mm*44mm\", \"Weight:\": \"13.81g, 19g incl. brackets\", \"Propellers:\": \"Up to 9\\\", over 7\\\" requires good airflow\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:lucid_4in1",
+    "sha256": "f62a1b0b71c329936b7a99147985fbdcccf630d5e2499e7ea219d0a7f7f40624",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/f62a1b0b71c329936b7a99147985fbdcccf630d5e2499e7ea219d0a7f7f40624.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-GPS-759AA9F5",
+   "category": "gps",
+   "brand": "Team BlackSheep",
+   "mpn": "DRONECAN GPS MODULE UBX-M9140",
+   "name": "TBS DroneCAN GPS Module UBX-M9140",
+   "mass_g": 32.0,
+   "gtin": "0703674152340",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-cca0663ceb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-cca0663ceb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/product:8371",
+   "notes": "kept raw: 'MCU' reads as mcu, which a gps does not carry; kept raw: 'Connectors' reads as connector, which a gps does not carry; category gps: the page's own shop category is 'Electronics > GPS' (electronics-gps); gtin 0703674152340 from the page's JSON-LD Product; unmapped fields: {\"GNSS chip\": \"M9140-KB\", \"Channels\": \"92 search channels\", \"Operating modes\": \"GPS/GLONASS/BDS/GALILEO, combinable\", \"Assisted systems\": \"SBAS, QZSS\", \"Tracking sensitivity\": \"-167 dBm\", \"Reacquisition sensitivity\": \"-160 dBm\", \"Cold-start sensitivity\": \"-148 dBm\", \"Hot-start sensitivity\": \"-159 dBm\", \"Horizontal accuracy\": \"1.5 m CEP\", \"Velocity accuracy\": \"0.05 m/s\", \"Dynamic heading accuracy\": \"0.3\\u00b0\", \"Cold start\": \"24 s\", \"Assisted start\": \"2 s\", \"Hot start\": \"2 s\", \"Baud rate\": \"4800\\",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/product:8371",
+    "sha256": "b384ccff9cd8754a53a52deb96e0e60a93fe7662b1993c22cff1477f0f3d85b2",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/b384ccff9cd8754a53a52deb96e0e60a93fe7662b1993c22cff1477f0f3d85b2.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-GPS-D7E3CA9D",
+   "category": "gps",
+   "brand": "Team BlackSheep",
+   "mpn": "M10N GPS GLONASS",
+   "name": "TBS M10N GPS Glonass",
+   "dims": {
+    "l_mm": 16.5,
+    "w_mm": 12.3,
+    "h_mm": 6.0
+   },
+   "mass_g": 3.0,
+   "gtin": "0703674151879",
+   "provenance": {
+    "dims": {
+     "source_id": "src-1ab62d7ec5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-1ab62d7ec5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-1ab62d7ec5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs_m10n_gps",
+   "notes": "kept raw: 'Chip' reads as mcu, which a gps does not carry; kept raw: 'Connector' reads as connector, which a gps does not carry; category gps: the page's own shop category is 'Electronics > GPS' (electronics-gps); gtin 0703674151879 from the page's JSON-LD Product; unmapped fields: {\"Default Position System\": \"GPS, BDS, GALILEO\", \"Augmentation System\": \"SBAS, QZSS\", \"Channel\": \"N/A\", \"Reacquisition\": \"-160 dBm\", \"Cold Start\": \"-148 dBm\", \"Hot Start\": \"-160 dBm\", \"Horizontal Position\": \"2.0 m CEP\", \"Velocity\": \"0.05 m/s\", \"Dynamic Heading\": \"0.3\\u00b0\", \"Time Pulse\": \"RMS 30 ns / 99% within 60 ns\", \"Aided Start\": \"1 s\", \"Baud Rate\": \"4800 \\u2013 921600 bps (default: 115200 bps)\", \"Signal Level\": \"TTL\", \"Protocols\": \"NMEA, UBX\", \"UBX Messages\": \"PVT\", \"NMEA Messages\": \"RMC, ",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs_m10n_gps",
+    "sha256": "95812c9c86bc44ab173ed1a0a5c887d9378e83627db159feb6f5c689b89de87e",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/95812c9c86bc44ab173ed1a0a5c887d9378e83627db159feb6f5c689b89de87e.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-GPS-D62BE438",
+   "category": "gps",
+   "brand": "Team BlackSheep",
+   "mpn": "M10Q GPS GLONASS",
+   "name": "TBS M10Q GPS Glonass",
+   "gtin": "0703674150087",
+   "provenance": {
+    "gtin": {
+     "source_id": "src-d633f36bb6",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/product:7527",
+   "notes": "category gps: the page's own shop category is 'Electronics > GPS' (electronics-gps); gtin 0703674150087 from the page's JSON-LD Product; required fields not read from the page: mass_g; unmapped fields: {\"Sensitivity - (Tracking\": \"-166dBm) | (Capture: -160dBm) | (Cold Start - 148dBm)\", \"Accuracy - (HorizontalPosition\": \"Autonomous<2m average) | (SBAS < 2.0m average) | (Timepulse signal: RMS 30 ns)\", \"Magnetometer\": \"QMC5883P\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/product:7527",
+    "sha256": "fcd3541a3ae491856e338d25d947d04f0fff571e5e8897ddb6680dcf559c589c",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/fcd3541a3ae491856e338d25d947d04f0fff571e5e8897ddb6680dcf559c589c.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-GPS-53696611",
+   "category": "gps",
+   "brand": "Team BlackSheep",
+   "mpn": "M10 GPS GLONASS",
+   "name": "TBS M10 GPS Glonass",
+   "gtin": "0703674149265",
+   "provenance": {
+    "gtin": {
+     "source_id": "src-101b2281ea",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs_m10_gps",
+   "notes": "category gps: the page's own shop category is 'Electronics > GPS' (electronics-gps); gtin 0703674149265 from the page's JSON-LD Product; required fields not read from the page: mass_g; unmapped fields: {\"Sensitivity - (Tracking\": \"-166dBm) | (Capture: -160dBm) | (Cold Start - 148dBm)\", \"Accuracy - (HorizontalPosition\": \"Autonomous<2m average) | (SBAS < 2.0m average) | (Timepulse signal: RMS 30 ns)\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs_m10_gps",
+    "sha256": "8d8f92acf0cf1d2a2d97cbf5cdea68f563b6263d3a1892a28b7e5764ddcabc0b",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/8d8f92acf0cf1d2a2d97cbf5cdea68f563b6263d3a1892a28b7e5764ddcabc0b.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-VTX-FBB85467",
+   "category": "vtx",
+   "brand": "Team BlackSheep",
+   "mpn": "UNIFY PRO32 DP (MMCX)",
+   "name": "TBS Unify Pro32 DP (MMCX)",
+   "dims": {
+    "l_mm": 37.0,
+    "w_mm": 28.0,
+    "h_mm": 10.0
+   },
+   "mass_g": 8.7,
+   "system": "analog",
+   "antenna_connector": "MMCX",
+   "input_v_min": 6.0,
+   "input_v_max": 25.0,
+   "gtin": "0703674150773",
+   "provenance": {
+    "dims": {
+     "source_id": "src-dd4fff9e3a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-dd4fff9e3a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-dd4fff9e3a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "antenna_connector": {
+     "source_id": "src-dd4fff9e3a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_min": {
+     "source_id": "src-dd4fff9e3a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_max": {
+     "source_id": "src-dd4fff9e3a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-dd4fff9e3a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:pro32_dp",
+   "notes": "category vtx: the page's own shop category is 'FPV Equipment > VTX > 5G8' (fpv-equipment-vtx-5g8); link fields as printed: system analog ('Video System: Analog'); antenna_connector MMCX ('Antenna Connector: MMCX'); input_v_min 6.0 ('Min Input Voltage: 6V'); input_v_max 25.0 ('Max Input Voltage: 25V'); 'Output Power: 10 / 25 / 100 / 200 / 400 / 500 / 999 / MAX mW' gives no power_mw_max: left out; band_mhz left out: TBS names the band '4G9' (4900 MHz), outside the printed limits 'Frequency range: 4990 - 6030 MHz'; 'Min Frequency Band: 4990MHz'; 'Max Frequency Band: 6030MHz'; gtin 0703674150773 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"4990 - 6030 MHz\", \"Min Frequency Band\": \"4990MHz\", \"Max Frequency Band\": \"6030MHz\", \"Output Power\": \"10 / 25 / 100 / 200 / 400 / 500 / 999 / MAX mW\", \"Video Format\": \"NTSC, PAL\", \"Video Input Impedance\": \"75Ohm\", \"Audio\": \"No\", \"Pit Mode\": \"Yes\", \"SmartAudio\": \"Yes\", \"OSD Support\": \"Yes\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:pro32_dp",
+    "sha256": "c06e343d0d9bded6cac929257b7313d8ed78b475786a220dbd69238b52a7e088",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/c06e343d0d9bded6cac929257b7313d8ed78b475786a220dbd69238b52a7e088.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-VTX-22A472AE",
+   "category": "vtx",
+   "brand": "Team BlackSheep",
+   "mpn": "UNIFY PRO32 HV (MMCX)",
+   "name": "TBS Unify Pro32 HV (MMCX)",
+   "dims": {
+    "l_mm": 37.0,
+    "w_mm": 25.0,
+    "h_mm": 5.8
+   },
+   "mass_g": 8.7,
+   "system": "analog",
+   "antenna_connector": "MMCX",
+   "input_v_min": 6.0,
+   "input_v_max": 25.0,
+   "band_mhz": 5800.0,
+   "gtin": "0741587433231",
+   "provenance": {
+    "dims": {
+     "source_id": "src-45b11c7f1d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-45b11c7f1d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-45b11c7f1d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "antenna_connector": {
+     "source_id": "src-45b11c7f1d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_min": {
+     "source_id": "src-45b11c7f1d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_max": {
+     "source_id": "src-45b11c7f1d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-45b11c7f1d",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-45b11c7f1d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:unifypro32_hv",
+   "notes": "category vtx: the page's own shop category is 'FPV Equipment > VTX > 5G8' (fpv-equipment-vtx-5g8); link fields as printed: system analog ('Video System: Analog'); antenna_connector MMCX ('Antenna Connector: MMCX'); input_v_min 6.0 ('Min Input Voltage: 6V'); input_v_max 25.0 ('Max Input Voltage: 25V'); power_mw_max left out: 'Output Power: 25 / 100 / 400 / 1000+mW' prints its highest figure as a bound ('1000+mW'), not a value; band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the category path; within the printed limits 'Min Frequency Band: 5658MHz'; 'Max Frequency Band: 5945MHz'; gtin 0741587433231 from the page's JSON-LD Product; unmapped fields: {\"Min Frequency Band\": \"5658MHz\", \"Max Frequency Band\": \"5945MHz\", \"Output Power\": \"25 / 100 / 400 / 1000+mW\", \"Video Format\": \"NTSC, PAL\", \"Video Input Impedance\": \"75Ohm\", \"Audio\": \"Yes\", \"Pit Mode\": \"Yes\", \"SmartAudio\": \"Yes\", \"OSD Support\": \"Yes\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:unifypro32_hv",
+    "sha256": "4ae2047f079b2bb8d9f672a02a67e7c2b203463d6927518397221603ac3a4739",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/4ae2047f079b2bb8d9f672a02a67e7c2b203463d6927518397221603ac3a4739.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-VTX-184A2457",
+   "category": "vtx",
+   "brand": "Team BlackSheep",
+   "mpn": "UNIFY PRO32 NANO 5G8 V1.1",
+   "name": "TBS Unify Pro32 Nano 5G8 V1.1",
+   "dims": {
+    "l_mm": 15.0,
+    "w_mm": 13.0,
+    "h_mm": 2.0
+   },
+   "mass_g": 1.0,
+   "system": "analog",
+   "antenna_connector": "u.FL",
+   "input_v_min": 5.0,
+   "input_v_max": 13.0,
+   "band_mhz": 5800.0,
+   "gtin": "0741587432678",
+   "provenance": {
+    "dims": {
+     "source_id": "src-1e41187268",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-1e41187268",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-1e41187268",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "antenna_connector": {
+     "source_id": "src-1e41187268",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_min": {
+     "source_id": "src-1e41187268",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_max": {
+     "source_id": "src-1e41187268",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-1e41187268",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-1e41187268",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:unifypro32_nano",
+   "notes": "category vtx: the page's own shop category is 'FPV Equipment > VTX > 5G8' (fpv-equipment-vtx-5g8); link fields as printed: system analog ('Video System: Analog'); antenna_connector u.FL ('Antenna Connector: u.FL'); input_v_min 5.0 ('Min Input Voltage: 5V'); input_v_max 13.0 ('Max Input Voltage: 13V'); power_mw_max left out: 'Output Power: 25 / 100 / 400 / 500+ mW' prints its highest figure as a bound ('500+ mW'), not a value; band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the title, the product name and the category path; within the printed limits 'Min Frequency Band: 5658MHz'; 'Max Frequency Band: 5945MHz'; gtin 0741587432678 from the page's JSON-LD Product; unmapped fields: {\"Min Frequency Band\": \"5658MHz\", \"Max Frequency Band\": \"5945MHz\", \"Output Power\": \"25 / 100 / 400 / 500+ mW\", \"Video Format\": \"NTSC, PAL\", \"Video Input Impedance\": \"75Ohm\", \"Audio\": \"No\", \"Pit Mode\": \"Yes\", \"SmartAudio\": \"Yes\", \"OSD Support\": \"Yes\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:unifypro32_nano",
+    "sha256": "4115a0fd59c459b9749b19a96af4ec2aa8c330028f63bea63ea98d98ec62bf94",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/4115a0fd59c459b9749b19a96af4ec2aa8c330028f63bea63ea98d98ec62bf94.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-VTX-0B6D5991",
+   "category": "vtx",
+   "brand": "Team BlackSheep",
+   "mpn": "UNIFY PRO 5G8 HV RACE (SMA)",
+   "name": "TBS Unify Pro 5G8 HV Race (SMA)",
+   "dims": {
+    "l_mm": 31.0,
+    "w_mm": 22.0,
+    "h_mm": 6.0
+   },
+   "mass_g": 7.0,
+   "system": "analog",
+   "antenna_connector": "u.FL",
+   "power_mw_max": 200.0,
+   "input_v_min": 6.0,
+   "input_v_max": 25.0,
+   "band_mhz": 5800.0,
+   "gtin": "0741587429128",
+   "provenance": {
+    "dims": {
+     "source_id": "src-772ff5260e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-772ff5260e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-772ff5260e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "antenna_connector": {
+     "source_id": "src-772ff5260e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "power_mw_max": {
+     "source_id": "src-772ff5260e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_min": {
+     "source_id": "src-772ff5260e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_max": {
+     "source_id": "src-772ff5260e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-772ff5260e",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-772ff5260e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:unify_pro_hv_race",
+   "notes": "category vtx: the page's own shop category is 'FPV Equipment > VTX > 5G8' (fpv-equipment-vtx-5g8); link fields as printed: system analog ('Video System: Analog'); antenna_connector u.FL ('Antenna Connector: u.FL'); power_mw_max 200.0 ('Output Power: 25 / 200mW'); input_v_min 6.0 ('Min Input Voltage: 6V'); input_v_max 25.0 ('Max Input Voltage: 25V'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the title, the product name and the category path; within the printed limits 'Min Frequency Band: 5658MHz'; 'Max Frequency Band: 5945MHz'; gtin 0741587429128 from the page's JSON-LD Product; unmapped fields: {\"Min Frequency Band\": \"5658MHz\", \"Max Frequency Band\": \"5945MHz\", \"Video Format\": \"NTSC, PAL\", \"Video Input Impedance\": \"75Ohm\", \"Audio\": \"No\", \"Pit Mode\": \"Yes\", \"SmartAudio\": \"Yes\", \"OSD Support\": \"Yes\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:unify_pro_hv_race",
+    "sha256": "f7a9e4c5aa3c53966f3e093154413a50290a569fc591ec18dc668d19f7c13588",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/f7a9e4c5aa3c53966f3e093154413a50290a569fc591ec18dc668d19f7c13588.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-VTX-72D82101",
+   "category": "vtx",
+   "brand": "Team BlackSheep",
+   "mpn": "UNIFY PRO 5G8 HV (SMA)",
+   "name": "TBS Unify Pro 5G8 HV (SMA)",
+   "dims": {
+    "l_mm": 31.0,
+    "w_mm": 22.0,
+    "h_mm": 6.0
+   },
+   "mass_g": 7.0,
+   "system": "analog",
+   "antenna_connector": "u.FL",
+   "power_mw_max": 800.0,
+   "input_v_min": 6.0,
+   "input_v_max": 25.0,
+   "band_mhz": 5800.0,
+   "gtin": "0741587429104",
+   "provenance": {
+    "dims": {
+     "source_id": "src-b257dfeeae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-b257dfeeae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-b257dfeeae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "antenna_connector": {
+     "source_id": "src-b257dfeeae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "power_mw_max": {
+     "source_id": "src-b257dfeeae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_min": {
+     "source_id": "src-b257dfeeae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_max": {
+     "source_id": "src-b257dfeeae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-b257dfeeae",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-b257dfeeae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:unify_pro_hv_sma",
+   "notes": "category vtx: the page's own shop category is 'FPV Equipment > VTX > 5G8' (fpv-equipment-vtx-5g8); link fields as printed: system analog ('Video System: Analog'); antenna_connector u.FL ('Antenna Connector: u.FL'); power_mw_max 800.0 ('Output Power: 25 / 200 / 500 / 800mW'); input_v_min 6.0 ('Min Input Voltage: 6V'); input_v_max 25.0 ('Max Input Voltage: 25V'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the title, the product name and the category path; within the printed limits 'Min Frequency Band: 5658MHz'; 'Max Frequency Band: 5945MHz'; gtin 0741587429104 from the page's JSON-LD Product; unmapped fields: {\"Min Frequency Band\": \"5658MHz\", \"Max Frequency Band\": \"5945MHz\", \"Video Format\": \"NTSC, PAL\", \"Video Input Impedance\": \"75Ohm\", \"Audio\": \"No\", \"Pit Mode\": \"Yes\", \"SmartAudio\": \"Yes\", \"OSD Support\": \"Yes\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:unify_pro_hv_sma",
+    "sha256": "19386bc044d37cf626c83483f2136835a0fa6c6eb6690085387047267056de03",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/19386bc044d37cf626c83483f2136835a0fa6c6eb6690085387047267056de03.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-VTX-A2627C35",
+   "category": "vtx",
+   "brand": "Team BlackSheep",
+   "mpn": "UNIFY PRO 5G8 V3 (SMA)",
+   "name": "TBS Unify Pro 5G8 V3 (SMA)",
+   "dims": {
+    "l_mm": 18.0,
+    "w_mm": 25.0,
+    "h_mm": 4.0
+   },
+   "mass_g": 5.0,
+   "system": "analog",
+   "antenna_connector": "u.FL",
+   "power_mw_max": 800.0,
+   "input_v_min": 4.5,
+   "input_v_max": 5.5,
+   "band_mhz": 5800.0,
+   "gtin": "0741587429050",
+   "provenance": {
+    "dims": {
+     "source_id": "src-2b1a47f391",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-2b1a47f391",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-2b1a47f391",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "antenna_connector": {
+     "source_id": "src-2b1a47f391",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "power_mw_max": {
+     "source_id": "src-2b1a47f391",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_min": {
+     "source_id": "src-2b1a47f391",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_max": {
+     "source_id": "src-2b1a47f391",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-2b1a47f391",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-2b1a47f391",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:unify_pro_sma",
+   "notes": "category vtx: the page's own shop category is 'FPV Equipment > VTX > 5G8' (fpv-equipment-vtx-5g8); link fields as printed: system analog ('Video System: Analog'); antenna_connector u.FL ('Antenna Connector: u.FL'); power_mw_max 800.0 ('Output Power: 25m / 200 / 500 / 800mW'); input_v_min 4.5 ('Min Input Voltage: 4.5V'); input_v_max 5.5 ('Max Input Voltage: 5.5V'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the title, the product name and the category path; within the printed limits 'Min Frequency Band: 5658MHz'; 'Max Frequency Band: 5945MHz'; gtin 0741587429050 from the page's JSON-LD Product; unmapped fields: {\"Min Frequency Band\": \"5658MHz\", \"Max Frequency Band\": \"5945MHz\", \"Video Format\": \"NTSC, PAL\", \"Video Input Impedance\": \"75Ohm\", \"Audio\": \"No\", \"Pit Mode\": \"No\", \"SmartAudio\": \"Yes\", \"OSD Support\": \"Yes\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:unify_pro_sma",
+    "sha256": "6b68267547b870907b841d38c40ecd27c06363b41370cd7c6b566eae736e2e01",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/6b68267547b870907b841d38c40ecd27c06363b41370cd7c6b566eae736e2e01.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-VTX-BC9FE741",
+   "category": "vtx",
+   "brand": "Team BlackSheep",
+   "mpn": "UNIFY PRO 5G8 HV (RP-SMA)",
+   "name": "TBS Unify Pro 5G8 HV (RP-SMA)",
+   "dims": {
+    "l_mm": 31.0,
+    "w_mm": 22.0,
+    "h_mm": 6.0
+   },
+   "mass_g": 7.0,
+   "system": "analog",
+   "antenna_connector": "u.FL",
+   "power_mw_max": 800.0,
+   "input_v_min": 6.0,
+   "input_v_max": 25.0,
+   "band_mhz": 5800.0,
+   "gtin": "0741587428664",
+   "provenance": {
+    "dims": {
+     "source_id": "src-22e86842a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-22e86842a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-22e86842a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "antenna_connector": {
+     "source_id": "src-22e86842a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "power_mw_max": {
+     "source_id": "src-22e86842a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_min": {
+     "source_id": "src-22e86842a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_max": {
+     "source_id": "src-22e86842a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-22e86842a1",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-22e86842a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:unify_pro_hv",
+   "notes": "category vtx: the page's own shop category is 'FPV Equipment > VTX > 5G8' (fpv-equipment-vtx-5g8); link fields as printed: system analog ('Video System: Analog'); antenna_connector u.FL ('Antenna Connector: u.FL'); power_mw_max 800.0 ('Output Power: 25 / 200 / 500 / 800mW'); input_v_min 6.0 ('Min Input Voltage: 6V'); input_v_max 25.0 ('Max Input Voltage: 25V'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the title, the product name and the category path; within the printed limits 'Min Frequency Band: 5658MHz'; 'Max Frequency Band: 5945MHz'; gtin 0741587428664 from the page's JSON-LD Product; unmapped fields: {\"Min Frequency Band\": \"5658MHz\", \"Max Frequency Band\": \"5945MHz\", \"Video Format\": \"NTSC, PAL\", \"Video Input Impedance\": \"75Ohm\", \"Audio\": \"No\", \"Pit Mode\": \"Yes\", \"SmartAudio\": \"Yes\", \"OSD Support\": \"Yes\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:unify_pro_hv",
+    "sha256": "661426650622461a2a2f4273b930d94f6f3e694257bd400dc8de809f50110f15",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/661426650622461a2a2f4273b930d94f6f3e694257bd400dc8de809f50110f15.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-VTX-18FBEC9A",
+   "category": "vtx",
+   "brand": "Team BlackSheep",
+   "mpn": "UNIFY PRO 5G8 V3 (RP-SMA)",
+   "name": "TBS Unify Pro 5G8 V3 (RP-SMA)",
+   "dims": {
+    "l_mm": 18.0,
+    "w_mm": 25.0,
+    "h_mm": 4.0
+   },
+   "mass_g": 5.0,
+   "system": "analog",
+   "antenna_connector": "u.FL",
+   "power_mw_max": 800.0,
+   "input_v_min": 4.5,
+   "input_v_max": 5.5,
+   "band_mhz": 5800.0,
+   "gtin": "0741587428022",
+   "provenance": {
+    "dims": {
+     "source_id": "src-0d16f06f74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-0d16f06f74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "system": {
+     "source_id": "src-0d16f06f74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "antenna_connector": {
+     "source_id": "src-0d16f06f74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "power_mw_max": {
+     "source_id": "src-0d16f06f74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_min": {
+     "source_id": "src-0d16f06f74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "input_v_max": {
+     "source_id": "src-0d16f06f74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-0d16f06f74",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-0d16f06f74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:unify_pro",
+   "notes": "category vtx: the page's own shop category is 'FPV Equipment > VTX > 5G8' (fpv-equipment-vtx-5g8); link fields as printed: system analog ('Video System: Analog'); antenna_connector u.FL ('Antenna Connector: u.FL'); power_mw_max 800.0 ('Output Power: 25m / 200 / 500 / 800mW'); input_v_min 4.5 ('Min Input Voltage: 4.5V'); input_v_max 5.5 ('Max Input Voltage: 5.5V'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the title, the product name and the category path; within the printed limits 'Min Frequency Band: 5658MHz'; 'Max Frequency Band: 5945MHz'; gtin 0741587428022 from the page's JSON-LD Product; unmapped fields: {\"Min Frequency Band\": \"5658MHz\", \"Max Frequency Band\": \"5945MHz\", \"Video Format\": \"NTSC, PAL\", \"Video Input Impedance\": \"75Ohm\", \"Audio\": \"No\", \"Pit Mode\": \"No\", \"SmartAudio\": \"Yes\", \"OSD Support\": \"Yes\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:unify_pro",
+    "sha256": "5e179d36b6308f385b7936b155741ffd4a51f213451f4f2618db8e410d36dfe0",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/5e179d36b6308f385b7936b155741ffd4a51f213451f4f2618db8e410d36dfe0.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-F5F02791",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "2.4GHZ WHIP (3DBI) RP-SMA",
+   "name": "TBS 2.4GHz Whip (3dbi) RP-SMA",
+   "connector": "RP-SMA",
+   "polarisation": "Linear",
+   "band_mhz": 2400.0,
+   "gtin": "0703674145823",
+   "provenance": {
+    "connector": {
+     "source_id": "src-e5e1a82514",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-e5e1a82514",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-e5e1a82514",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-e5e1a82514",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:2g4_whip_rpsma",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 2G4' (fpv-equipment-antennas-2g4); link fields as printed: polarisation Linear ('Polarization: Linear'); band_mhz 2400 (printed: the title 'TBS 2.4GHz Whip (3dbi) RP-SMA'; the product name 'TBS 2.4GHz Whip (3dbi) RP-SMA'); gtin 0703674145823 from the page's JSON-LD Product; required fields not read from the page: mass_g; unmapped fields: {\"Gain\": \"2.5 - 3dBi\", \"Working Frequency\": \"2370MHz - 2510MHz\", \"Antenna Length\": \"11cm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:2g4_whip_rpsma",
+    "sha256": "07bb42b0204f72e45c3e3a9d506a49a5068416e66f8c18a8397a1fa5fadc5b75",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/07bb42b0204f72e45c3e3a9d506a49a5068416e66f8c18a8397a1fa5fadc5b75.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-6CB498E5",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "2.4GHZ WHIP (3DBI)",
+   "name": "TBS 2.4GHz Whip (3dbi)",
+   "connector": "SMA",
+   "polarisation": "Linear",
+   "band_mhz": 2400.0,
+   "gtin": "0741587423621",
+   "provenance": {
+    "connector": {
+     "source_id": "src-6b22c95987",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-6b22c95987",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-6b22c95987",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-6b22c95987",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:2g4_whip",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 2G4' (fpv-equipment-antennas-2g4); link fields as printed: polarisation Linear ('Polarization: Linear'); band_mhz 2400 (printed: the title 'TBS 2.4GHz Whip (3dbi)'; the product name 'TBS 2.4GHz Whip (3dbi) Antenna'); gtin 0741587423621 from the page's JSON-LD Product; required fields not read from the page: mass_g; unmapped fields: {\"Gain\": \"2.5 - 3dBi\", \"Working Frequency\": \"2370MHz - 2510MHz\", \"Antenna Length\": \"11cm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:2g4_whip",
+    "sha256": "847a3947d4156caf29132056367841565fad3b06c8b14edfb695875eed1c4f1c",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/847a3947d4156caf29132056367841565fad3b06c8b14edfb695875eed1c4f1c.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-D3107987",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "AIRSCREW (U.FL)",
+   "name": "TBS Airscrew (u.FL)",
+   "connector": "UFL",
+   "mass_g": 8.0,
+   "polarisation": "RHCP",
+   "band_mhz": 5800.0,
+   "gtin": "0703674151299",
+   "provenance": {
+    "connector": {
+     "source_id": "src-d4d6e7d7f5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-d4d6e7d7f5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-d4d6e7d7f5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-d4d6e7d7f5",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-d4d6e7d7f5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs_airscrew_rhcpufl",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the category path; within the printed limits 'Frequency range: 4900-6100MHz'; gtin 0703674151299 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"4900-6100MHz\", \"Gain\": \"1.3dbic\", \"Axial Ratio\": \"0.95\", \"Height\": \"170mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs_airscrew_rhcpufl",
+    "sha256": "72cfb421126d7861340459b8086353b502bf23f16c0ccf9f574891176cf6206e",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/72cfb421126d7861340459b8086353b502bf23f16c0ccf9f574891176cf6206e.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-8E1F5058",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "AIRSCREW (MMCX)",
+   "name": "TBS Airscrew (MMCX)",
+   "connector": "MMCX",
+   "mass_g": 10.0,
+   "polarisation": "RHCP",
+   "band_mhz": 5800.0,
+   "gtin": "0703674150889",
+   "provenance": {
+    "connector": {
+     "source_id": "src-60b9be305e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-60b9be305e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-60b9be305e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-60b9be305e",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-60b9be305e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs_airscrew_rhcpmmc",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the category path; within the printed limits 'Frequency range: 4900-6100MHz'; gtin 0703674150889 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"4900-6100MHz\", \"Gain\": \"1.3dbic\", \"Axial Ratio\": \"0.95\", \"Height\": \"130mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs_airscrew_rhcpmmc",
+    "sha256": "a98f584d853e2a65f49a5c3097ad05503a1a8ce27aaecb7d5ac80cbbb6d6dc91",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/a98f584d853e2a65f49a5c3097ad05503a1a8ce27aaecb7d5ac80cbbb6d6dc91.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-C780B857",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "AIRSCREW (SMA 90 DEGREE)",
+   "name": "TBS Airscrew (SMA 90 degree)",
+   "connector": "SMA 90\u00ba",
+   "mass_g": 20.0,
+   "polarisation": "RHCP",
+   "band_mhz": 5800.0,
+   "gtin": "0703674150872",
+   "provenance": {
+    "connector": {
+     "source_id": "src-1199ef420d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-1199ef420d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-1199ef420d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-1199ef420d",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-1199ef420d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs_airscrew_rhsma90",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the category path; within the printed limits 'Frequency range: 4900-6100MHz'; gtin 0703674150872 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"4900-6100MHz\", \"Gain\": \"1.3dbic\", \"Axial Ratio\": \"0.95\", \"Height\": \"130mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs_airscrew_rhsma90",
+    "sha256": "94c60c2b33fd658f883bd12c8dacd0596be4f7c7dc020df210ebab722d5f77a4",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/94c60c2b33fd658f883bd12c8dacd0596be4f7c7dc020df210ebab722d5f77a4.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-D0A224D5",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "AIRSCREW (RHCP SMA)",
+   "name": "TBS Airscrew (RHCP SMA)",
+   "connector": "SMA",
+   "mass_g": 20.0,
+   "polarisation": "RHCP",
+   "band_mhz": 5800.0,
+   "gtin": "0703674150865",
+   "provenance": {
+    "connector": {
+     "source_id": "src-a6505cc3f1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-a6505cc3f1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-a6505cc3f1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-a6505cc3f1",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-a6505cc3f1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs_airscrew_rhcpsma",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the category path; within the printed limits 'Frequency range: 4900-6100MHz'; gtin 0703674150865 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"4900-6100MHz\", \"Gain\": \"1.3dbic\", \"Axial Ratio\": \"0.95\", \"Height\": \"130mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs_airscrew_rhcpsma",
+    "sha256": "66569e2990c05dfd5e9b29f553c4123fc1207eec8cf2fe63bbcd163e62112ca0",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/66569e2990c05dfd5e9b29f553c4123fc1207eec8cf2fe63bbcd163e62112ca0.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-FE6197E6",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "TRIUMPH PRO (LHCP SMA) LONG RANGE",
+   "name": "TBS Triumph Pro (LHCP SMA) Long Range",
+   "connector": "SMA",
+   "mass_g": 6.6,
+   "polarisation": "LHCP",
+   "band_mhz": 5800.0,
+   "gtin": "0766234652476",
+   "provenance": {
+    "connector": {
+     "source_id": "src-f43c18e9a5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-f43c18e9a5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-f43c18e9a5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-f43c18e9a5",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-f43c18e9a5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:triumph_pro_lsma_lr",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation LHCP ('Polarization: LHCP'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the category path; within the printed limits 'Frequency Min: 5500 MHz'; 'Frequency Max: 6000 MHz'; gtin 0766234652476 from the page's JSON-LD Product; unmapped fields: {\"Frequency Min\": \"5500 MHz\", \"Frequency Max\": \"6000 MHz\", \"Gain\": \"1.6 dBi\", \"Cable Length\": \"130 mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:triumph_pro_lsma_lr",
+    "sha256": "daf54b6013d71b4cd4d8ddd7ce4a9e9d99c5e837947719a30b8669abf7ba774c",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/daf54b6013d71b4cd4d8ddd7ce4a9e9d99c5e837947719a30b8669abf7ba774c.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-39BD3AAC",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "TRIUMPH PRO (SMA) LONG RANGE",
+   "name": "TBS Triumph Pro (SMA) Long Range",
+   "connector": "SMA",
+   "mass_g": 6.6,
+   "polarisation": "RHCP",
+   "band_mhz": 5800.0,
+   "gtin": "0766234652278",
+   "provenance": {
+    "connector": {
+     "source_id": "src-aaf60726b3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-aaf60726b3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-aaf60726b3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-aaf60726b3",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-aaf60726b3",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:triumph_pro_sma_lr",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the category path; within the printed limits 'Frequency Min: 5500 MHz'; 'Frequency Max: 6000 MHz'; gtin 0766234652278 from the page's JSON-LD Product; unmapped fields: {\"Frequency Min\": \"5500 MHz\", \"Frequency Max\": \"6000 MHz\", \"Gain\": \"1.6 dBi\", \"Cable Length\": \"130 mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:triumph_pro_sma_lr",
+    "sha256": "904abb663a88a5e131f103a88834fc0a0d9a828c6db8ff0bd1eb8e0e64db5745",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/904abb663a88a5e131f103a88834fc0a0d9a828c6db8ff0bd1eb8e0e64db5745.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-7766975F",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "TRIUMPH PRO (LHCP SMA STUB)",
+   "name": "TBS Triumph Pro (LHCP SMA STUB)",
+   "connector": "SMA STUBBY",
+   "mass_g": 4.4,
+   "polarisation": "LHCP",
+   "band_mhz": 5800.0,
+   "gtin": "0766234647328",
+   "provenance": {
+    "connector": {
+     "source_id": "src-514fb0ad10",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-514fb0ad10",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-514fb0ad10",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-514fb0ad10",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-514fb0ad10",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_smas",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation LHCP ('Polarization: LHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (LHCP SMA STUB) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); gtin 0766234647328 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Height\": \"24mm, 0.95in\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_smas",
+    "sha256": "77eb9e78a7a5d29fe28a5f75c307a1338a2a29ff501caa2024e51e4b190d2440",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/77eb9e78a7a5d29fe28a5f75c307a1338a2a29ff501caa2024e51e4b190d2440.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-E97B2916",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "TRIUMPH PRO (LHCP SMA)",
+   "name": "TBS Triumph Pro (LHCP SMA)",
+   "connector": "SMA",
+   "mass_g": 11.5,
+   "polarisation": "LHCP",
+   "band_mhz": 5800.0,
+   "gtin": "0766234647335",
+   "provenance": {
+    "connector": {
+     "source_id": "src-17c949427b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-17c949427b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-17c949427b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-17c949427b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-17c949427b",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_sma",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation LHCP ('Polarization: LHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (LHCP SMA) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency Min: 5500 MHz'; 'Frequency Max: 6000 MHz'); gtin 0766234647335 from the page's JSON-LD Product; unmapped fields: {\"Frequency Min\": \"5500 MHz\", \"Frequency Max\": \"6000 MHz\", \"Gain\": \"1.6 dBi\", \"Cable Length\": \"85 mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_sma",
+    "sha256": "ad6667b6a628e394a2ac3a2c9dd2ad5c19751bb1023f5ce92ac695acc915bb7b",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/ad6667b6a628e394a2ac3a2c9dd2ad5c19751bb1023f5ce92ac695acc915bb7b.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-12FCF727",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "TRIUMPH PRO (LHCP MMCX 90\u00b0)",
+   "name": "TBS Triumph Pro (LHCP MMCX 90\u00b0)",
+   "connector": "MMCX (90\u00ba ANGLE)",
+   "polarisation": "LHCP",
+   "band_mhz": 5800.0,
+   "mass_g": 3.0,
+   "gtin": "0766234647311",
+   "provenance": {
+    "connector": {
+     "source_id": "src-532add3aaa",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-532add3aaa",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-532add3aaa",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-532add3aaa",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-532add3aaa",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_mm90",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation LHCP ('Polarization: LHCP'); band_mhz 5800 (printed: the product name 'TBS TRIUMPH PRO (LHCP MMCX 90\u00b0) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0766234647311 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"85mm, 3.3 in\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_mm90",
+    "sha256": "213c9eeeacbcee0ce194fb6e5893371d5fb54c4d32370d3b25712aeaaefd0e0b",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/213c9eeeacbcee0ce194fb6e5893371d5fb54c4d32370d3b25712aeaaefd0e0b.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-7BA3223B",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "TRIUMPH PRO (LHCP MMCX)",
+   "name": "TBS Triumph Pro (LHCP MMCX)",
+   "connector": "MMCX (STRAIGHT)",
+   "polarisation": "LHCP",
+   "band_mhz": 5800.0,
+   "mass_g": 3.0,
+   "gtin": "0766234647304",
+   "provenance": {
+    "connector": {
+     "source_id": "src-8e2909f906",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-8e2909f906",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-8e2909f906",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-8e2909f906",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-8e2909f906",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_mmcx",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation LHCP ('Polarization: LHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (LHCP MMCX) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0766234647304 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"85mm, 3.3 in\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_mmcx",
+    "sha256": "8ceaa47bb6a6e54d60be18745250cc9e3a667ff40fcd88aae3425ef93dd99cfe",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/8ceaa47bb6a6e54d60be18745250cc9e3a667ff40fcd88aae3425ef93dd99cfe.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-069E4115",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "TRIUMPH PRO (LHCP U.FL)",
+   "name": "TBS Triumph Pro (LHCP U.FL)",
+   "connector": "U.FL",
+   "polarisation": "LHCP",
+   "band_mhz": 5800.0,
+   "mass_g": 3.0,
+   "gtin": "0766234647298",
+   "provenance": {
+    "connector": {
+     "source_id": "src-7a30442217",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-7a30442217",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-7a30442217",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-7a30442217",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-7a30442217",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_ufl",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation LHCP ('Polarization: LHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (LHCP U.FL) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0766234647298 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"85mm, 3.3 in\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:triumphpro_lhcp_ufl",
+    "sha256": "e1567be499ef2ddb89114338ca9202feb32dc6ddee2857f4392221d8c5f34017",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/e1567be499ef2ddb89114338ca9202feb32dc6ddee2857f4392221d8c5f34017.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-8D6B0FEA",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "TRIUMPH PRO (SMA STUB)",
+   "name": "TBS Triumph Pro (SMA Stub)",
+   "connector": "SMA STUBBY",
+   "mass_g": 4.4,
+   "polarisation": "RHCP",
+   "band_mhz": 5800.0,
+   "gtin": "0741587433224",
+   "provenance": {
+    "connector": {
+     "source_id": "src-df353bd706",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-df353bd706",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-df353bd706",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-df353bd706",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-df353bd706",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:triumph_pro_smastub",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (SMA Stub) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); gtin 0741587433224 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Height\": \"24mm, 0.95in\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:triumph_pro_smastub",
+    "sha256": "b96287223d0c3061d52fc710455d88cc4e3f388f07e561656f305b63f7c608c8",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/b96287223d0c3061d52fc710455d88cc4e3f388f07e561656f305b63f7c608c8.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-6E01EC56",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "TRIUMPH PRO (SMA)",
+   "name": "TBS Triumph Pro (SMA)",
+   "connector": "SMA",
+   "mass_g": 6.0,
+   "polarisation": "RHCP",
+   "band_mhz": 5800.0,
+   "gtin": "0741587433125",
+   "provenance": {
+    "connector": {
+     "source_id": "src-8a13e3ccae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-8a13e3ccae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-8a13e3ccae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-8a13e3ccae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-8a13e3ccae",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:triumph_pro_sma",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (SMA) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); gtin 0741587433125 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Height\": \"95mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:triumph_pro_sma",
+    "sha256": "cd698d5f84b6866e4e34541cb8f9133b3a2846543e82f26af5e138690be52106",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/cd698d5f84b6866e4e34541cb8f9133b3a2846543e82f26af5e138690be52106.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-CAA69A83",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "TRIUMPH PRO (U.FL)",
+   "name": "TBS Triumph Pro (U.FL)",
+   "connector": "U.FL",
+   "polarisation": "RHCP",
+   "band_mhz": 5800.0,
+   "mass_g": 3.0,
+   "gtin": "0741587433422",
+   "provenance": {
+    "connector": {
+     "source_id": "src-ce3791ef46",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-ce3791ef46",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-ce3791ef46",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-ce3791ef46",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-ce3791ef46",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:triumph_pro_ufl",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (U.FL) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0741587433422 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"100mm, 4 in\", \"Dimensions\": \"PDF\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:triumph_pro_ufl",
+    "sha256": "ccaf1ade66774c9c5cd04d5ae78bc4b3c2556e90b97b23c31bbff8e1cdbb33d5",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/ccaf1ade66774c9c5cd04d5ae78bc4b3c2556e90b97b23c31bbff8e1cdbb33d5.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-40FB202A",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "TRIUMPH PRO (MMCX)",
+   "name": "TBS Triumph Pro (MMCX)",
+   "connector": "MMCX",
+   "polarisation": "RHCP",
+   "band_mhz": 5800.0,
+   "mass_g": 3.0,
+   "gtin": "0741587433415",
+   "provenance": {
+    "connector": {
+     "source_id": "src-50a44af88d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-50a44af88d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-50a44af88d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-50a44af88d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-50a44af88d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:triumph_pro_mmcx",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (MMCX) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency range: 5500-6000MHz'); mass_g 3: the upper figure of the printed range 'Weight: 2-3g' (the engine's normaliser files no figure of a range; the light end would understate the aircraft's mass); gtin 0741587433415 from the page's JSON-LD Product; unmapped fields: {\"Frequency range\": \"5500-6000MHz\", \"Gain\": \"1.6dbic\", \"Axial Ratio\": \"0.99\", \"Cable\": \"RG405/U\", \"Height\": \"85mm, 3.3 in\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:triumph_pro_mmcx",
+    "sha256": "8f15e6f81348919745d3503757e18f56367661c842c18c5a4ffcfe243ea499e6",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/8f15e6f81348919745d3503757e18f56367661c842c18c5a4ffcfe243ea499e6.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-E692F4ED",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "TRIUMPH PRO (MMCX 90\u00b0)",
+   "name": "TBS Triumph Pro (MMCX 90\u00b0)",
+   "connector": "MMCX 90",
+   "mass_g": 3.0,
+   "polarisation": "RHCP",
+   "band_mhz": 5800.0,
+   "gtin": "0741587433408",
+   "provenance": {
+    "connector": {
+     "source_id": "src-e3fa4e5e24",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-e3fa4e5e24",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-e3fa4e5e24",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-e3fa4e5e24",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-e3fa4e5e24",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:triumph_pro_mmcx90",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 (printed: the product name 'TBS Triumph Pro (MMCX 90\u00b0) - FPV Drone 5.8 Ghz Antennas'; within 'Frequency Min: 5500 MHz'; 'Frequency Max: 6000 MHz'); gtin 0741587433408 from the page's JSON-LD Product; unmapped fields: {\"Frequency Min\": \"5500 MHz\", \"Frequency Max\": \"6000 MHz\", \"Gain\": \"1.6 dBi\", \"Cable Length\": \"85 mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:triumph_pro_mmcx90",
+    "sha256": "9d85b8036df3c298b969752f896c90e09f639a8078428323bd218a79ea34b979",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/9d85b8036df3c298b969752f896c90e09f639a8078428323bd218a79ea34b979.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-F1EB8365",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "5G8 MICRO ANTENNA",
+   "name": "TBS 5G8 Micro Antenna",
+   "connector": "IPX / U.FL",
+   "mass_g": 0.4,
+   "polarisation": "Linear",
+   "band_mhz": 5800.0,
+   "gtin": "0741587427643",
+   "provenance": {
+    "connector": {
+     "source_id": "src-34f81b4b65",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-34f81b4b65",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-34f81b4b65",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-34f81b4b65",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-34f81b4b65",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:5g8_microant",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation Linear ('Polarization: Linear'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the title, the product name and the category path; within the printed limits 'Frequency Min: 5500 MHz'; 'Frequency Max: 6000 MHz'; gtin 0741587427643 from the page's JSON-LD Product; unmapped fields: {\"Frequency Min\": \"5500 MHz\", \"Frequency Max\": \"6000 MHz\", \"Gain\": \"2.2 dBi\", \"Cable Length\": \"25 mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:5g8_microant",
+    "sha256": "7fc1d08fbbe89130807d3dbb0e81ffaf65a75a5bb6cbe5cd8d332a799d5b62e9",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/7fc1d08fbbe89130807d3dbb0e81ffaf65a75a5bb6cbe5cd8d332a799d5b62e9.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-081C086D",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "5G8 MMCX LINEAR ANTENNA",
+   "name": "TBS 5G8 MMCX Linear Antenna",
+   "connector": "MMCX",
+   "mass_g": 1.8,
+   "polarisation": "Linear",
+   "band_mhz": 5800.0,
+   "gtin": "0741587424789",
+   "provenance": {
+    "connector": {
+     "source_id": "src-d6e482edf0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-d6e482edf0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-d6e482edf0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-d6e482edf0",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-d6e482edf0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/product:1914",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); link fields as printed: polarisation Linear ('Polarization: Linear'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the title, the product name and the category path; within the printed limits 'Frequency Min: 5500 MHz'; 'Frequency Max: 6000 MHz'; gtin 0741587424789 from the page's JSON-LD Product; unmapped fields: {\"Frequency Min\": \"5500 MHz\", \"Frequency Max\": \"6000 MHz\", \"Gain\": \"2.2 dBi\", \"Cable Length\": \"102 mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/product:1914",
+    "sha256": "77f2145c9bb7fe9599b894f789d1b3f28a4660c2c6998f8239dfff5347799c06",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/77f2145c9bb7fe9599b894f789d1b3f28a4660c2c6998f8239dfff5347799c06.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-54AFCAB1",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "UNIFY PRO 5G8 LINEAR ANTENNA",
+   "name": "TBS Unify Pro 5G8 Linear Antenna",
+   "connector": "IPX / U.FL",
+   "mass_g": 0.9,
+   "band_mhz": 5800.0,
+   "gtin": "0741587428695",
+   "provenance": {
+    "connector": {
+     "source_id": "src-5e34c1f4d9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-5e34c1f4d9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-5e34c1f4d9",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-5e34c1f4d9",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/product:984",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Omni Directional' (fpv-equipment-antennas-5g8-omni-directional); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the title, the product name and the category path; within the printed limits 'Frequency Min: 5500 MHz'; 'Frequency Max: 6000 MHz'; gtin 0741587428695 from the page's JSON-LD Product; unmapped fields: {\"Frequency Min\": \"5500 MHz\", \"Frequency Max\": \"6000 MHz\", \"Cable Length\": \"60 mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/product:984",
+    "sha256": "010f235b9985855aae7d92400a450aae60d656cd1bf1639bcae9cb43d2330d06",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/010f235b9985855aae7d92400a450aae60d656cd1bf1639bcae9cb43d2330d06.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-F0BAC91B",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "5G8 RHCP PATCH ANTENNA (SMA)",
+   "name": "TBS 5G8 RHCP Patch Antenna (SMA)",
+   "connector": "SMA",
+   "polarisation": "Circular",
+   "band_mhz": 5800.0,
+   "gtin": "0741587424048",
+   "provenance": {
+    "connector": {
+     "source_id": "src-4ddf5cd9b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-4ddf5cd9b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-4ddf5cd9b1",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-4ddf5cd9b1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/product:1792",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Directional' (fpv-equipment-antennas-5g8-directional); link fields as printed: polarisation Circular ('Polarization: Circular'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the title, the product name and the category path; within the printed limits 'Frequency: 5700 - 5900 MHz'; gtin 0741587424048 from the page's JSON-LD Product; required fields not read from the page: mass_g; unmapped fields: {\"Gain\": \"5dBi\", \"Frequency\": \"5700 - 5900 MHz\", \"Beamwidth\": \"110\\u00b0\", \"Size\": \"35 x 35mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/product:1792",
+    "sha256": "5885781487b5c4fda327074e891ad45da2b4af74717c73cd4927600d2d71e86f",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/5885781487b5c4fda327074e891ad45da2b4af74717c73cd4927600d2d71e86f.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-E406F06B",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "5G8 LHCP PATCH ANTENNA (SMA)",
+   "name": "TBS 5G8 LHCP Patch Antenna (SMA)",
+   "connector": "SMA",
+   "polarisation": "Circular",
+   "band_mhz": 5800.0,
+   "gtin": "0741587433033",
+   "provenance": {
+    "connector": {
+     "source_id": "src-a45ff7aea8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-a45ff7aea8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-a45ff7aea8",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-a45ff7aea8",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs5g8_lhpatch_sma",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Directional' (fpv-equipment-antennas-5g8-directional); link fields as printed: polarisation Circular ('Polarization: Circular'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the title, the product name and the category path; within the printed limits 'Frequency: 5700 - 5900 MHz'; gtin 0741587433033 from the page's JSON-LD Product; required fields not read from the page: mass_g; unmapped fields: {\"Gain\": \"5dBi\", \"Frequency\": \"5700 - 5900 MHz\", \"Beamwidth\": \"110\\u00b0\", \"Size\": \"35 x 35mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs5g8_lhpatch_sma",
+    "sha256": "b3e71127d12f398a1ea7bac3876191f1a1fedd8ee634242103cd947340424044",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/b3e71127d12f398a1ea7bac3876191f1a1fedd8ee634242103cd947340424044.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-C182A588",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "5G8 LHCP PATCH ANTENNA (RP-SMA)",
+   "name": "TBS 5G8 LHCP Patch Antenna (RP-SMA)",
+   "connector": "RP-SMA",
+   "polarisation": "Circular",
+   "band_mhz": 5800.0,
+   "gtin": "0741587432845",
+   "provenance": {
+    "connector": {
+     "source_id": "src-ae9bfeccdd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-ae9bfeccdd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-ae9bfeccdd",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-ae9bfeccdd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs5g8_lhpatch_rpsma",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Directional' (fpv-equipment-antennas-5g8-directional); link fields as printed: polarisation Circular ('Polarization: Circular'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the title, the product name and the category path; within the printed limits 'Frequency: 5700 - 5900 MHz'; gtin 0741587432845 from the page's JSON-LD Product; required fields not read from the page: mass_g; unmapped fields: {\"Gain\": \"5dBi\", \"Frequency\": \"5700 - 5900 MHz\", \"Beamwidth\": \"110\\u00b0\", \"Size\": \"35 x 35mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs5g8_lhpatch_rpsma",
+    "sha256": "55b22c3a4765a0591b8696f080d3214ca9df21f5abef0b757682e7954d8f75d4",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/55b22c3a4765a0591b8696f080d3214ca9df21f5abef0b757682e7954d8f75d4.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-97AFF192",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "5G8 RHCP PATCH ANTENNA (RP-SMA)",
+   "name": "TBS 5G8 RHCP Patch Antenna (RP-SMA)",
+   "connector": "RPSMA",
+   "polarisation": "RHCP",
+   "band_mhz": 5800.0,
+   "gtin": "0741587423782",
+   "provenance": {
+    "connector": {
+     "source_id": "src-23dbcce690",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-23dbcce690",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-23dbcce690",
+     "derivation": "computed",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-23dbcce690",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/product:111",
+   "notes": "category antenna: the page's own shop category is 'FPV Equipment > Antennas > 5G8 > Directional' (fpv-equipment-antennas-5g8-directional); link fields as printed: polarisation RHCP ('Polarization: RHCP'); band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the title, the product name and the category path; within the printed limits 'Frequency Min: 5700 MHz'; 'Frequency Max: 5900 MHz'; gtin 0741587423782 from the page's JSON-LD Product; required fields not read from the page: mass_g; unmapped fields: {\"Frequency Min\": \"5700 MHz\", \"Frequency Max\": \"5900 MHz\", \"Gain\": \"5 dBi\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/product:111",
+    "sha256": "e02a26398b968f4c717ed7fe8ddd81fb82bc1e9b66861ebd5cc002eb5b6ce04b",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/e02a26398b968f4c717ed7fe8ddd81fb82bc1e9b66861ebd5cc002eb5b6ce04b.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-C7EE24E3",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "MICROVEE 915MHZ",
+   "name": "TBS MicroVee 915MHz",
+   "connector": "U.FL",
+   "mass_g": 3.4,
+   "polarisation": "Linear",
+   "band_mhz": 915.0,
+   "gtin": "0741587426653",
+   "provenance": {
+    "connector": {
+     "source_id": "src-3650278356",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-3650278356",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-3650278356",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-3650278356",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-3650278356",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:microvee_915",
+   "notes": "category antenna: the page's own shop category is 'RC Link > Antennas > 868/915' (rc-link-antennas-868915); link fields as printed: polarisation Linear ('Polarization: Linear'); band_mhz 915 (printed: the title 'TBS MicroVee 915MHz'; the product name 'TBS MicroVee 915MHz Antenna for Crossfire Receivers'; within 'Frequency Min: 910MHz'; 'Frequency Max: 930MHz'); gtin 0741587426653 from the page's JSON-LD Product; unmapped fields: {\"Frequency Min\": \"910MHz\", \"Frequency Max\": \"930MHz\", \"Gain\": \"2.15dBi\", \"Radiation pattern\": \"Omnidirectional\", \"Impedance\": \"50\\u03a9\", \"VSWR\": \"< 2\", \"Cable length\": \"90mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:microvee_915",
+    "sha256": "d15665c12ec08d4e27558e663aba3a6592fb6a9ba35b1bb809fe5588983b0d92",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/d15665c12ec08d4e27558e663aba3a6592fb6a9ba35b1bb809fe5588983b0d92.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-C231C920",
+   "category": "antenna",
+   "brand": "Team BlackSheep",
+   "mpn": "MICROVEE 868MHZ",
+   "name": "TBS MicroVee 868Mhz",
+   "connector": "U.FL",
+   "mass_g": 8.0,
+   "polarisation": "Linear",
+   "band_mhz": 868.0,
+   "gtin": "0741587426646",
+   "provenance": {
+    "connector": {
+     "source_id": "src-565c3ae36d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-565c3ae36d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "polarisation": {
+     "source_id": "src-565c3ae36d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-565c3ae36d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-565c3ae36d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:microvee_868",
+   "notes": "category antenna: the page's own shop category is 'RC Link > Antennas > 868/915' (rc-link-antennas-868915); link fields as printed: polarisation Linear ('Polarization: Linear'); band_mhz 868 (printed: the title 'TBS MicroVee 868Mhz'; the product name 'TBS MicroVee 868Mhz Antenna for Crossfire Receivers'; within 'Frequency Min: 860MHz'; 'Frequency Max: 890MHz'); gtin 0741587426646 from the page's JSON-LD Product; unmapped fields: {\"Frequency Min\": \"860MHz\", \"Frequency Max\": \"890MHz\", \"Gain\": \"2.15dBi\", \"Radiation pattern\": \"Omnidirectional\", \"Impedance\": \"50\\u03a9\", \"VSWR\": \"< 2\", \"Cable length\": \"90mm\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:microvee_868",
+    "sha256": "3e68aed5cf923dbc80032667f149f420fe519169974b18f76315fde487d91eb5",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/3e68aed5cf923dbc80032667f149f420fe519169974b18f76315fde487d91eb5.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RAD-A6F5FF6B",
+   "category": "radio",
+   "brand": "Team BlackSheep",
+   "mpn": "MAMBO STARTER SET",
+   "name": "TBS Mambo Starter Set",
+   "mass_g": 565.0,
+   "protocol": "TBS Tracer",
+   "channels": 12,
+   "bands_mhz": [
+    2400.0
+   ],
+   "gtin": "0703674144772",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-51f33d9dc2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-51f33d9dc2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-51f33d9dc2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "bands_mhz": {
+     "source_id": "src-51f33d9dc2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-51f33d9dc2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/product:5367",
+   "notes": "category radio: the page's own shop category is 'RC Link > Radio' (rc-link-radio); link fields as printed: protocol TBS Tracer ('RC System: TBS Tracer'); channels 12 ('Max Channels: 12'); bands_mhz 2400 (the bands printed: 'Frequency Bands: 2.4GHz'); gtin 0703674144772 from the page's JSON-LD Product; unmapped fields: {\"Max Output Power\": \"1W\", \"Antenna\": \"Embedded\", \"Gimbals\": \"Hall sensor gimbals\", \"Firmware\": \"FreedomTX\", \"Display\": \"3.5\\\" LCD\", \"Audio\": \"1W Speaker\", \"Battery\": \"2x 18650\", \"Module Bay\": \"JR-compatible\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/product:5367",
+    "sha256": "01f0832bc7bf93c227a1643a2680894c53e4fa5d2004eeac728135ea637a70cc",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/01f0832bc7bf93c227a1643a2680894c53e4fa5d2004eeac728135ea637a70cc.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RAD-15380167",
+   "category": "radio",
+   "brand": "Team BlackSheep",
+   "mpn": "MAMBO",
+   "name": "TBS Mambo - FPV RC Radio Drone Controller",
+   "mass_g": 565.0,
+   "protocol": "TBS Tracer",
+   "channels": 12,
+   "bands_mhz": [
+    2400.0
+   ],
+   "gtin": "0766234652988",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-7c760d3771",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-7c760d3771",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-7c760d3771",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "bands_mhz": {
+     "source_id": "src-7c760d3771",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-7c760d3771",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs_mambo",
+   "notes": "category radio: the page's own shop category is 'RC Link > Radio' (rc-link-radio); link fields as printed: protocol TBS Tracer ('RC System: TBS Tracer'); channels 12 ('Max Channels: 12'); bands_mhz 2400 (the bands printed: 'Frequency Bands: 2.4GHz'); gtin 0766234652988 from the page's JSON-LD Product; unmapped fields: {\"Max Output Power\": \"1W\", \"Antenna\": \"Embedded\", \"Gimbals\": \"Hall sensor gimbals\", \"Firmware\": \"FreedomTX\", \"Display\": \"3.5\\\" LCD\", \"Audio\": \"1W Speaker\", \"Battery\": \"2x 18650\", \"Module Bay\": \"JR-compatible\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs_mambo",
+    "sha256": "e9c9e51b0d1fe82fb0f16463eb3986aa50e96e521c47fd03ef20e7e915a22b0a",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/e9c9e51b0d1fe82fb0f16463eb3986aa50e96e521c47fd03ef20e7e915a22b0a.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RAD-F6AF4939",
+   "category": "radio",
+   "brand": "Team BlackSheep",
+   "mpn": "TANGO 2 PRO",
+   "name": "TBS Tango 2 Pro - FPV RC Radio Drone Controller",
+   "mass_g": 565.0,
+   "protocol": "CRSF",
+   "channels": 12,
+   "bands_mhz": [
+    868.0,
+    915.0
+   ],
+   "gtin": "0766234649483",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-81f257eb25",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-81f257eb25",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-81f257eb25",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "bands_mhz": {
+     "source_id": "src-81f257eb25",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-81f257eb25",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs_tango2_pro",
+   "notes": "category radio: the page's own shop category is 'RC Link > Radio' (rc-link-radio); link fields as printed: protocol CRSF ('RC System: TBS Crossfire'); channels 12 ('Max Channels: 12'); bands_mhz 868, 915 (the bands printed: 'Frequency Bands: 868/915MHz'); protocol CRSF: TBS's Crossfire receivers print 'Signal format: CRSF'; this page names the link 'TBS Crossfire'; gtin 0766234649483 from the page's JSON-LD Product; unmapped fields: {\"New orders can be shipped\": \"2-3 weeks\", \"Max Output Power\": \"1W\", \"Antenna\": \"Embedded\", \"Gimbals\": \"Hall sensor gimbals\", \"Firmware\": \"FreedomTX\", \"Display\": \"1.2\\\" OLED\", \"Audio\": \"1W Speaker\", \"Battery\": \"2x 18650\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs_tango2_pro",
+    "sha256": "d0f5954a3c9d72b23b24bda2c9cf9692e1b16d4d067cfcb3ba27a2a31b72a680",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/d0f5954a3c9d72b23b24bda2c9cf9692e1b16d4d067cfcb3ba27a2a31b72a680.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RAD-909C5672",
+   "category": "radio",
+   "brand": "Team BlackSheep",
+   "mpn": "TANGO 2",
+   "name": "TBS Tango 2 - FPV RC Radio Drone Controller",
+   "mass_g": 565.0,
+   "protocol": "CRSF",
+   "channels": 12,
+   "bands_mhz": [
+    868.0,
+    915.0
+   ],
+   "gtin": "0741587423850",
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-fd406b7c3c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-fd406b7c3c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-fd406b7c3c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "bands_mhz": {
+     "source_id": "src-fd406b7c3c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-fd406b7c3c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs_tango_2",
+   "notes": "category radio: the page's own shop category is 'RC Link > Radio' (rc-link-radio); link fields as printed: protocol CRSF ('RC System: TBS Crossfire'); channels 12 ('Max Channels: 12'); bands_mhz 868, 915 (the bands printed: 'Frequency Bands: 868/915MHz'); protocol CRSF: TBS's Crossfire receivers print 'Signal format: CRSF'; this page names the link 'TBS Crossfire'; gtin 0741587423850 from the page's JSON-LD Product; unmapped fields: {\"New orders can be shipped\": \"2-3 weeks\", \"Max Output Power\": \"1W\", \"Antenna\": \"Embedded\", \"Gimbals\": \"Hall sensor gimbals\", \"Firmware\": \"FreedomTX\", \"Display\": \"1.2\\\" OLED\", \"Audio\": \"1W Speaker\", \"Battery\": \"2x 18650\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs_tango_2",
+    "sha256": "6bf17437ed4e592c441a21ccdcdd90b3ae5e0862675e3a6729bb705252f70017",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/6bf17437ed4e592c441a21ccdcdd90b3ae5e0862675e3a6729bb705252f70017.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-PRP-C4D8F9A9",
+   "category": "propeller",
+   "brand": "Team BlackSheep",
+   "mpn": "MICRO RACE PROPS (MIX) (1MM HUB) (6 SETS)",
+   "name": "TBS Micro Race Props (Mix) (1MM HUB) (6 sets)",
+   "material": "Polycarbonate",
+   "blades": 4,
+   "pitch_in": 1.9,
+   "diameter_in": 1.57,
+   "mass_g_each": 0.55,
+   "gtin": "0766234647144",
+   "provenance": {
+    "material": {
+     "source_id": "src-8e9e30e801",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "blades": {
+     "source_id": "src-8e9e30e801",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "pitch_in": {
+     "source_id": "src-8e9e30e801",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "diameter_in": {
+     "source_id": "src-8e9e30e801",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g_each": {
+     "source_id": "src-8e9e30e801",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-8e9e30e801",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/product:2692",
+   "notes": "category propeller: the page's own shop category is 'Props > Sub 2\" Props' (props-sub-2-props); gtin 0766234647144 from the page's JSON-LD Product; unmapped fields: {\"Mount hole thickness\": \"5.2 mm\", \"Mount hole inner diameter\": \"1 mm\", \"Max Prop Width\": \"8.6 mm\", \"Colour\": \"Black, white blue\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/product:2692",
+    "sha256": "27314a324ec09d98f2e3798842e190a941e61dc673ddfc08579ec690ed498edb",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/27314a324ec09d98f2e3798842e190a941e61dc673ddfc08579ec690ed498edb.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-PRP-B6D9E76E",
+   "category": "propeller",
+   "brand": "Team BlackSheep",
+   "mpn": "MICRO RACE PROPS (MIX) (0.75MM HUB) (6 SETS)",
+   "name": "TBS Micro Race Props (Mix) (0.75MM HUB) (6 sets)",
+   "material": "Polycarbonate",
+   "blades": 4,
+   "pitch_in": 1.9,
+   "diameter_in": 1.57,
+   "mass_g_each": 0.55,
+   "gtin": "0766234647137",
+   "provenance": {
+    "material": {
+     "source_id": "src-65601af839",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "blades": {
+     "source_id": "src-65601af839",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "pitch_in": {
+     "source_id": "src-65601af839",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "diameter_in": {
+     "source_id": "src-65601af839",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g_each": {
+     "source_id": "src-65601af839",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-65601af839",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/product:2691",
+   "notes": "category propeller: the page's own shop category is 'Props > Sub 2\" Props' (props-sub-2-props); gtin 0766234647137 from the page's JSON-LD Product; unmapped fields: {\"Mount hole thickness\": \"5.2 mm\", \"Mount hole inner diameter\": \"0.75 mm\", \"Max Prop Width\": \"8.6 mm\", \"Colour\": \"Black, white blue\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/product:2691",
+    "sha256": "7a58221f0162203485b76cd74690d770a7a1433527a8cf43ec32932bb7bd613a",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/7a58221f0162203485b76cd74690d770a7a1433527a8cf43ec32932bb7bd613a.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-PRP-3607FDBC",
+   "category": "propeller",
+   "brand": "Team BlackSheep",
+   "mpn": "MICRO RACE PROPS (BLUE) (0.75MM HUB) (6 SETS)",
+   "name": "TBS Micro Race Props (Blue) (0.75MM HUB) (6 sets)",
+   "material": "Polycarbonate",
+   "blades": 4,
+   "pitch_in": 1.9,
+   "diameter_in": 1.57,
+   "mass_g_each": 0.55,
+   "gtin": "0766234647120",
+   "provenance": {
+    "material": {
+     "source_id": "src-7c76a3ca44",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "blades": {
+     "source_id": "src-7c76a3ca44",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "pitch_in": {
+     "source_id": "src-7c76a3ca44",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "diameter_in": {
+     "source_id": "src-7c76a3ca44",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g_each": {
+     "source_id": "src-7c76a3ca44",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-7c76a3ca44",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/product:2687",
+   "notes": "category propeller: the page's own shop category is 'Props > Sub 2\" Props' (props-sub-2-props); gtin 0766234647120 from the page's JSON-LD Product; unmapped fields: {\"Mount hole thickness\": \"5.2 mm\", \"Mount hole inner diameter\": \"0.75 mm\", \"Max Prop Width\": \"8.6 mm\", \"Colour\": \"blue\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/product:2687",
+    "sha256": "254636126493488d220cc7ca99a4a7f04889a7dffb44896c2f44ecf6f3edf327",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/254636126493488d220cc7ca99a4a7f04889a7dffb44896c2f44ecf6f3edf327.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-PRP-58ECC891",
+   "category": "propeller",
+   "brand": "Team BlackSheep",
+   "mpn": "MICRO RACE PROPS (WHITE) (0.75MM HUB) (6 SETS)",
+   "name": "TBS Micro Race Props (White) (0.75MM HUB) (6 sets)",
+   "material": "Polycarbonate",
+   "blades": 4,
+   "pitch_in": 1.9,
+   "diameter_in": 1.57,
+   "mass_g_each": 0.55,
+   "gtin": "0766234647113",
+   "provenance": {
+    "material": {
+     "source_id": "src-75dc5ef414",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "blades": {
+     "source_id": "src-75dc5ef414",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "pitch_in": {
+     "source_id": "src-75dc5ef414",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "diameter_in": {
+     "source_id": "src-75dc5ef414",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g_each": {
+     "source_id": "src-75dc5ef414",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-75dc5ef414",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/product:2686",
+   "notes": "category propeller: the page's own shop category is 'Props > Sub 2\" Props' (props-sub-2-props); gtin 0766234647113 from the page's JSON-LD Product; unmapped fields: {\"Mount hole thickness\": \"5.2 mm\", \"Mount hole inner diameter\": \"0.75 mm\", \"Max Prop Width\": \"8.6 mm\", \"Colour\": \"white\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/product:2686",
+    "sha256": "2612e55372a26d9f8583ed30cb779832480edd26a32f6150bb86d3b4f594b937",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/2612e55372a26d9f8583ed30cb779832480edd26a32f6150bb86d3b4f594b937.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-MOT-DD3170B2",
+   "category": "motor",
+   "brand": "Team BlackSheep",
+   "mpn": "PODRACER 1505 KV3600",
+   "name": "TBS Podracer 1505 KV3600 BLOWOUT",
+   "stator_dia_mm": 15.0,
+   "stator_len_mm": 4.0,
+   "kv": 3600.0,
+   "mount_patterns": [
+    "12x12"
+   ],
+   "mount_screw": "M2",
+   "cells_min": 2,
+   "cells_max": 4,
+   "mass_g": 11.0,
+   "gtin": "0766234651257",
+   "provenance": {
+    "stator_dia_mm": {
+     "source_id": "src-ab796a7e8d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "stator_len_mm": {
+     "source_id": "src-ab796a7e8d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "kv": {
+     "source_id": "src-ab796a7e8d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_patterns": {
+     "source_id": "src-ab796a7e8d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_screw": {
+     "source_id": "src-ab796a7e8d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-ab796a7e8d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-ab796a7e8d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-ab796a7e8d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "gtin": {
+     "source_id": "src-ab796a7e8d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.team-blacksheep.com/products/prod:tbs_pr_1505_3600",
+   "notes": "max_current_a left out: the page's line 'Peak Current: 12A - 15A' prints a range, no one value; category motor: the page's own shop category is 'Motors > 15XX' (motors-15xx); gtin 0766234651257 from the page's JSON-LD Product; unmapped fields: {\"Slot poles\": \"12N14P\", \"Lead\": \"AWG 24# 160 mm\", \"Prop Shaft Diameter\": \"1.5mm\", \"Max Voltage Input\": \"NA V\", \"Peak Current\": \"12A - 15A\"}",
+   "capture": {
+    "url": "https://www.team-blacksheep.com/products/prod:tbs_pr_1505_3600",
+    "sha256": "b95643eebeb5d59d7a3af76c11cc2c67f568f9f85f3553a89f59b41e338b4ebd",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.team-blacksheep.com/b95643eebeb5d59d7a3af76c11cc2c67f568f9f85f3553a89f59b41e338b4ebd.html",
+    "fetched_at": "2026-11-09"
+   }
+  }
+ ]
+}

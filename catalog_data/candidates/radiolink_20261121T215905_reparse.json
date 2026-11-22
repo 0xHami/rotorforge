@@ -1,0 +1,1057 @@
+{
+ "written_at": "2026-11-21T21:59:07+00:00",
+ "sources": [
+  {
+   "id": "src-9464164e24",
+   "url": "https://www.radiolink.com/en/t16d_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-98046a5137",
+   "url": "https://www.radiolink.com/en/t12d_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-27f59cca82",
+   "url": "https://www.radiolink.com/en/t8s_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-337a88c12e",
+   "url": "https://www.radiolink.com/en/f405_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-8c7aecfa35",
+   "url": "https://www.radiolink.com/en/crossrace_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-1d2fc8e770",
+   "url": "https://www.radiolink.com/en/r12dse_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-5e2c2eb5b0",
+   "url": "https://www.radiolink.com/en/r16f_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-7ef71326a6",
+   "url": "https://www.radiolink.com/en/r16sm_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-b60d4a43d5",
+   "url": "https://www.radiolink.com/en/r12f_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-cb65b853ee",
+   "url": "https://www.radiolink.com/en/r8ef_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-6b311c3e02",
+   "url": "https://www.radiolink.com/en/r8xm_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-b12af8a591",
+   "url": "https://www.radiolink.com/en/r6fg_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-3f266d7e7d",
+   "url": "https://www.radiolink.com/en/r6f_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-f4f83d0d40",
+   "url": "https://www.radiolink.com/en/r4fgm_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-85f14958d0",
+   "url": "https://www.radiolink.com/en/er16_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-a14b4d0e76",
+   "url": "https://www.radiolink.com/en/elrs_915mhz_specifications",
+   "publisher": "RadioLink",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-RAD-9A2B07DD",
+   "category": "radio",
+   "brand": "RadioLink",
+   "mpn": "T16D",
+   "name": "RadioLink T16D",
+   "dims": {
+    "l_mm": 174.3,
+    "w_mm": 206.9,
+    "h_mm": 106.9
+   },
+   "mass_g": 558.0,
+   "protocol": "FHSS 67 channels pseudo-random frequency hopping",
+   "bands_mhz": [
+    2400.0
+   ],
+   "provenance": {
+    "dims": {
+     "source_id": "src-9464164e24",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-9464164e24",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-9464164e24",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "bands_mhz": {
+     "source_id": "src-9464164e24",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/t16d_specifications",
+   "notes": "left out: cells_min, which a radio does not carry; protocol 'FHSS 67 channels pseudo-random frequency hopping' from 'Spread Spectrum: FHSS 67 channels pseudo-random frequency hopping' (RadioLink's own link, printed alike by a handset and the receivers it binds); bands_mhz 2400 from 'Output Frequency: 2.4GHz ISM band(2400MHz~2483.5MHz)'; left out, not fields this adapter files for a radio: cells_max 4; unmapped fields: {\"Battery Case Dimension:\": \"114.4*35.4*32mm(4.5\\\"*1.39\\\"*1.26\\\")\", \"Antenna Length:\": \"90mm(3.54\\\")\", \"Channels:\": \"16 fully proportional channels, all 16 channels can be programmed\", \"Operating Systems:\": \"freeRTOS+LVGL GUI\", \"Long-range Module Script:\": \"LUA script\", \"Long-range Module:\": \"it fully supports ELRS, TBS Crossfire, and other mainstream long-range modules to realize FPV aircraft full parameters adjusted by the T16D\", \"Voice Broadcast:\": \"unique personalized and humanized voice bro",
+   "capture": {
+    "url": "https://www.radiolink.com/en/t16d_specifications",
+    "sha256": "529e5788a929e096d5d0637e7e2693d88e9e28f0fb311e79b3971ae593624e07",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/529e5788a929e096d5d0637e7e2693d88e9e28f0fb311e79b3971ae593624e07.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RAD-351F56E5",
+   "category": "radio",
+   "brand": "RadioLink",
+   "mpn": "T12D",
+   "name": "RadioLink T12D",
+   "dims": {
+    "l_mm": 174.3,
+    "w_mm": 206.9,
+    "h_mm": 106.9
+   },
+   "mass_g": 536.0,
+   "protocol": "FHSS 67 channels pseudo-random frequency hopping",
+   "bands_mhz": [
+    2400.0
+   ],
+   "provenance": {
+    "dims": {
+     "source_id": "src-98046a5137",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-98046a5137",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-98046a5137",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "bands_mhz": {
+     "source_id": "src-98046a5137",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/t12d_specifications",
+   "notes": "left out: cells_min, which a radio does not carry; protocol 'FHSS 67 channels pseudo-random frequency hopping' from 'Spread Spectrum: FHSS 67 channels pseudo-random frequency hopping' (RadioLink's own link, printed alike by a handset and the receivers it binds); bands_mhz 2400 from 'Output Frequency: 2.4GHz ISM band(2400MHz~2483.5MHz)'; left out, not fields this adapter files for a radio: cells_max 4; unmapped fields: {\"Battery Case Dimension:\": \"114.4*35.4*32mm(4.5\\\"*1.39\\\"*1.26\\\")\", \"Antenna Length:\": \"90mm(3.54\\\")\", \"Channels:\": \"12 fully proportional channels, all 12 channels can be programmed\", \"Operating Systems:\": \"freeRTOS+LVGL GUI\", \"Long-range Module:\": \"it fully supports ELRS, TBS Crossfire, and other mainstream long-range modules\", \"Response Latency:\": \"3ms, 4ms, 14ms can be selected\", \"Channel Resolution:\": \"4096 with regular jitter of 0.25us\", \"Modulation Mode:\": \"GFSK\", \"Channel Band Width:\": \"",
+   "capture": {
+    "url": "https://www.radiolink.com/en/t12d_specifications",
+    "sha256": "833e3f637d02521ff81e4b3a960c6718c7a0fc94fd0da6ec93fbe6e75d77f940",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/833e3f637d02521ff81e4b3a960c6718c7a0fc94fd0da6ec93fbe6e75d77f940.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RAD-F0AB41D9",
+   "category": "radio",
+   "brand": "RadioLink",
+   "mpn": "T8S(BT)",
+   "name": "RadioLink T8S(BT)",
+   "dims": {
+    "l_mm": 162.5,
+    "w_mm": 95.5,
+    "h_mm": 57.0
+   },
+   "mass_g": 142.0,
+   "protocol": "FHSS 67 channels pseudo-random frequency hopping",
+   "bands_mhz": [
+    2400.0
+   ],
+   "channels": 8,
+   "provenance": {
+    "dims": {
+     "source_id": "src-27f59cca82",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-27f59cca82",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-27f59cca82",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "bands_mhz": {
+     "source_id": "src-27f59cca82",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-27f59cca82",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/t8s_specifications",
+   "notes": "protocol 'FHSS 67 channels pseudo-random frequency hopping' from 'Spread Spectrum: FHSS 67 channels pseudo-random frequency hopping' (RadioLink's own link, printed alike by a handset and the receivers it binds); bands_mhz 2400 from 'Output Frequency: 2.4GHz ISM band(2400MHz~2483.5MHz)'; channels 8 from 'Channels: 8 Channels, 5-8 channels can be programmed'; unmapped fields: {\"Signal Output:\": \"PWM&SBUS&PPM\", \"Adaptable Models:\": \"Helicopters, Fixed-wings, Gliders, Multicopters, Cars, Boats, and Robots\", \"Section Precision:\": \"4096, 0.25us/section\", \"Modulation Mode:\": \"GFSK\", \"Channel Band Width:\": \"400KHz\", \"Channel Pacing:\": \"1200KHz\", \"Transmitter Power:\": \"<100mW(20dBm)\", \"Reception Sensitivity:\": \"-104dBm\", \"Adjacent Channel Rejection:\": \">36dBm\", \"Transmission Rate:\": \"38kbps\", \"PWM Output Range:\": \"1.0ms~2.0ms\", \"Cycle:\": \"15ms/ frame\", \"Operating Voltage:\":",
+   "capture": {
+    "url": "https://www.radiolink.com/en/t8s_specifications",
+    "sha256": "98f1d32099a5efda8e7438d3d541ffc4ff5b0cc7aece418e5467183d8b43a5d4",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/98f1d32099a5efda8e7438d3d541ffc4ff5b0cc7aece418e5467183d8b43a5d4.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-EDC38FE0",
+   "category": "flight_controller",
+   "brand": "RadioLink",
+   "mpn": "F405",
+   "name": "RadioLink F405",
+   "mcu": "STM32F405RGT6",
+   "imus": [
+    "ICM42688"
+   ],
+   "has_baro": true,
+   "uarts": 5.0,
+   "cells_min": 2,
+   "cells_max": 6,
+   "mass_g": 9.5,
+   "motor_outputs": 6,
+   "bec": [
+    {
+     "voltage_v": 3.3,
+     "current_a": 0.3
+    },
+    {
+     "voltage_v": 5.0,
+     "current_a": 3.0
+    },
+    {
+     "voltage_v": 9.0,
+     "current_a": 3.0
+    }
+   ],
+   "provenance": {
+    "mcu": {
+     "source_id": "src-337a88c12e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-337a88c12e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "has_baro": {
+     "source_id": "src-337a88c12e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-337a88c12e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-337a88c12e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-337a88c12e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-337a88c12e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "motor_outputs": {
+     "source_id": "src-337a88c12e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "bec": {
+     "source_id": "src-337a88c12e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/f405_specifications",
+   "notes": "motor_outputs 6 from 'Channel Output: M1 - M6'; bec 3.3 V 0.3 A; 5 V 3 A; 9 V 3 A from 'BEC: 3.3V/300mA; 5V/3A; 9V/3A'; unmapped fields: {\"Dimension\": \"30.5*30.5mm(1.2\\u2033*1.2\\u2033)\", \"Barometer\": \"SPL06\", \"Blackbox\": \"128MB, record and store flight logs\", \"OSD Module\": \"AT7456E\", \"HD Digital Video Transmission\": \"Support HD digital video transmission plug-and-play\", \"Analog Video Transmission\": \"Support analog video transmission plug-and-play\", \"Battery Scale\": \"110\", \"ESC Features\": \"Support(UART3 RX)\", \"I2C\": \"Support\", \"LED Strip\": \"Support, have LED strip soldering pads\", \"Buzzer\": \"Support, have a buzzer soldering pads\",",
+   "capture": {
+    "url": "https://www.radiolink.com/en/f405_specifications",
+    "sha256": "a3854ba9bad88b5f10de76d287cea9a4466ade655d84d8da005a0dcde0059229",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/a3854ba9bad88b5f10de76d287cea9a4466ade655d84d8da005a0dcde0059229.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-F7CA170A",
+   "category": "flight_controller",
+   "brand": "RadioLink",
+   "mpn": "CROSSRACE",
+   "name": "RadioLink CrossRace",
+   "mcu": "HC32F4A0PITB",
+   "imus": [
+    "BMI270"
+   ],
+   "has_baro": true,
+   "cells_min": 2,
+   "cells_max": 6,
+   "mass_g": 42.8,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-8c7aecfa35",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-8c7aecfa35",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "has_baro": {
+     "source_id": "src-8c7aecfa35",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-8c7aecfa35",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-8c7aecfa35",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-8c7aecfa35",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09",
+     "note": "mass_g 42.8 as printed in 'Weight: 12.2g(0.43oz), 42.8g(1.5oz when all the connect wires included)', the part's weight with its cables; the line's 12.2 g weighs it without them; weights the page states: 12.2 g, 42.8 g"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/crossrace_specifications",
+   "notes": "mass_g 42.8 as printed in 'Weight: 12.2g(0.43oz), 42.8g(1.5oz when all the connect wires included)', the part's weight with its cables; the line's 12.2 g weighs it without them; weights the page states: 12.2 g, 42.8 g; unmapped fields: {\"Dimension\": \"37*37mm(1.46\\u201d*1.46\\u201d)\", \"Barometer\": \"SPL06\", \"FRAM\": \"128M, can store 2617 waypoints for multi-copters\", \"Buzzer\": \"1\", \"Switch\": \"None\", \"Type\": \"Combining socket interfaces and soldering pads, Support DJI/CADDX HD Digital Video Transmission Plug-and-play\", \"ESC Connector\": \"10PIN ESC connector, support voltage and current monitor, and ESC telemetry\", \"BEC\": \"5V&12V Dual BEC Built-in\", \"Channel Output\": \"12 channels Output\", \"Mavlink UART\": \"2(without RTS/CTS)\", \"USB Po",
+   "capture": {
+    "url": "https://www.radiolink.com/en/crossrace_specifications",
+    "sha256": "69f6cba96648d6763626b013a51c2783391381195c952647a30dd1615eb251d3",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/69f6cba96648d6763626b013a51c2783391381195c952647a30dd1615eb251d3.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-983714D8",
+   "category": "receiver",
+   "brand": "RadioLink",
+   "mpn": "R12DSE",
+   "name": "RadioLink R12DSE",
+   "mass_g": 2.5,
+   "protocol": "DSSS&FHSS",
+   "band_mhz": 2400.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-1d2fc8e770",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-1d2fc8e770",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-1d2fc8e770",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/r12dse_specifications",
+   "notes": "protocol 'DSSS&FHSS' from 'Spread Spectrum: DSSS&FHSS' (RadioLink's own link, printed alike by a handset and the receivers it binds); band_mhz 2400 from 'Frequency: 2.4GHz ISM band(2400MHz~2483.5MHz)'; unmapped fields: {\"Dimensions:\": \"30.5*16mm (1.2\\u201d *0.63\\u201d)\", \"Antenna Length:\": \"90mm (3.54\\u201d)\", \"Channel:\": \"12 channels\", \"Operating Voltage:\": \"3-6V DC\", \"Operating Current:\": \"35mA@5V\", \"Receiving Current:\": \"<32mA@5V\", \"Telemetry Transmission Current:\": \"<125mA@5V\", \"Signal:\": \"SBUS&PPM\", \"Channel Resolution:\": \"4096 with regular jitter of 0.25us\", \"Reception Sensitivity:\": \"-97dBm\", \"Power:\": \"20dBm(100mW)\", \"Control Range:\": \"4KM (2.49 miles) in the air (Maximum range tested in unobstructed a",
+   "capture": {
+    "url": "https://www.radiolink.com/en/r12dse_specifications",
+    "sha256": "8af050328a7d4dc8a05d2cdbaf5b8a7768d3dccd8a2533e79f632b8d57e02229",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/8af050328a7d4dc8a05d2cdbaf5b8a7768d3dccd8a2533e79f632b8d57e02229.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-063DC283",
+   "category": "receiver",
+   "brand": "RadioLink",
+   "mpn": "R16F",
+   "name": "RadioLink R16F",
+   "dims": {
+    "l_mm": 45.0,
+    "w_mm": 32.0,
+    "h_mm": 15.0
+   },
+   "mass_g": 17.0,
+   "protocol": "FHSS 67 channels pseudo-random frequency hopping",
+   "output_protocol": "SBUS+CRSF+PWM",
+   "band_mhz": 2400.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-5e2c2eb5b0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-5e2c2eb5b0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-5e2c2eb5b0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "output_protocol": {
+     "source_id": "src-5e2c2eb5b0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-5e2c2eb5b0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/r16f_specifications",
+   "notes": "protocol 'FHSS 67 channels pseudo-random frequency hopping' from 'Spread Spectrum: FHSS 67 channels pseudo-random frequency hopping' (RadioLink's own link, printed alike by a handset and the receivers it binds); output_protocol 'SBUS+CRSF+PWM' from 'Signal Output: SBUS+CRSF+PWM'; band_mhz 2400 from 'Output Frequency: 2.4GHz ISM band(2400MHz~2483.5MHz)'; unmapped fields: {\"Antenna Length:\": \"205mm (8.07\\u201d)\", \"Channel:\": \"16 channels\", \"Operating Voltage:\": \"3-12V\", \"Operating Current:\": \"50\\u00b110mA@5V\", \"Section Precision:\": \"4096, 0.25us per section\", \"Adaptable Models:\": \"Helicopter, Fixed-wing, Glider, Multicopter, Car, Boat, Robot\", \"Control Distance:\": \"4000 meters in the air(Maximum range is tested in an unobstructed area free of interference)\", \"Telemetry:\": \"Real-time built-in telemetry of the model battery voltage, RSSI, and receiver voltage. R16F",
+   "capture": {
+    "url": "https://www.radiolink.com/en/r16f_specifications",
+    "sha256": "aa14f7ca038b1f8ad62566aa43764e1a6416722571e751977c11c44ac08f9fe5",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/aa14f7ca038b1f8ad62566aa43764e1a6416722571e751977c11c44ac08f9fe5.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-DF4102C9",
+   "category": "receiver",
+   "brand": "RadioLink",
+   "mpn": "R16SM",
+   "name": "RadioLink R16SM",
+   "dims": {
+    "l_mm": 22.0,
+    "w_mm": 11.3,
+    "h_mm": 6.0
+   },
+   "mass_g": 1.5,
+   "protocol": "FHSS 67 channels pseudo-random frequency hopping",
+   "output_protocol": "SBUS, CRSF",
+   "band_mhz": 2400.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-7ef71326a6",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-7ef71326a6",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-7ef71326a6",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "output_protocol": {
+     "source_id": "src-7ef71326a6",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-7ef71326a6",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/r16sm_specifications",
+   "notes": "protocol 'FHSS 67 channels pseudo-random frequency hopping' from 'Spread Spectrum: FHSS 67 channels pseudo-random frequency hopping' (RadioLink's own link, printed alike by a handset and the receivers it binds); output_protocol 'SBUS, CRSF' from 'Signal Output: SBUS, CRSF'; band_mhz 2400 from 'Output Frequency: 2.4GHz ISM band(2400MHz~2483.5MHz)'; unmapped fields: {\"Antenna Length:\": \"90mm (3.54\\u201d)\", \"Channel:\": \"16 channels\", \"Operating Voltage:\": \"3-12V\", \"Operating Current:\": \"45-70mA@5V\", \"Section Precision:\": \"4096, 0.25us per section\", \"Adaptable Models:\": \"Helicopter, Fixed-wing, Glider, Multicopter, Car, Boat, Robot(have to work with the flight controller together)\", \"Control Distance:\": \"3000 meters in the air(Maximum range is tested in an unobstructed area free of interference)\", \"Telemetry:\": \"R16SM has built-in data transmission functions.",
+   "capture": {
+    "url": "https://www.radiolink.com/en/r16sm_specifications",
+    "sha256": "496c2c1dcbb4798e17b7666e9475eeff5b13da4d21799fdbc69e482db3b17bde",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/496c2c1dcbb4798e17b7666e9475eeff5b13da4d21799fdbc69e482db3b17bde.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-A03EEAD8",
+   "category": "receiver",
+   "brand": "RadioLink",
+   "mpn": "R12F",
+   "name": "RadioLink R12F",
+   "dims": {
+    "l_mm": 35.6,
+    "w_mm": 25.0,
+    "h_mm": 13.6
+   },
+   "mass_g": 11.8,
+   "protocol": "FHSS 67 channels pseudo-random frequency hopping",
+   "output_protocol": "SBUS+CRSF+PWM",
+   "band_mhz": 2400.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-b60d4a43d5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-b60d4a43d5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-b60d4a43d5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "output_protocol": {
+     "source_id": "src-b60d4a43d5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-b60d4a43d5",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/r12f_specifications",
+   "notes": "protocol 'FHSS 67 channels pseudo-random frequency hopping' from 'Spread Spectrum: FHSS 67 channels pseudo-random frequency hopping' (RadioLink's own link, printed alike by a handset and the receivers it binds); output_protocol 'SBUS+CRSF+PWM' from 'Signal Output: SBUS+CRSF+PWM'; band_mhz 2400 from 'Output Frequency: 2.4GHz ISM band(2400MHz~2483.5MHz)'; unmapped fields: {\"Antenna Length:\": \"205mm (8.07\\u201d)\", \"Channel:\": \"12 channels\", \"Operating Voltage:\": \"3-12V\", \"Operating Current:\": \"37\\u00b13mA@5V\", \"Channel Resolution:\": \"4096 with regular jitter of 0.25us\", \"Adaptable Models:\": \"Helicopter, Fixed-wing, Glider, Multicopter, Car, Boat, Robot\", \"Control Distance:\": \"4000 meters in the air(Maximum range is tested in an unobstructed area free of interference)\", \"Upgrade Online:\": \"With a Type-C cable (for data transmission) connecting the R12F to the compu",
+   "capture": {
+    "url": "https://www.radiolink.com/en/r12f_specifications",
+    "sha256": "71e7f7453ebb2d8428158177358ea24b1b5e9bffa0700eb27c468a0303565df7",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/71e7f7453ebb2d8428158177358ea24b1b5e9bffa0700eb27c468a0303565df7.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-C2BEA895",
+   "category": "receiver",
+   "brand": "RadioLink",
+   "mpn": "R8EF",
+   "name": "RadioLink R8EF",
+   "dims": {
+    "l_mm": 41.5,
+    "w_mm": 21.5,
+    "h_mm": 11.5
+   },
+   "mass_g": 7.0,
+   "protocol": "FHSS 67 channels pseudo-random frequency hopping",
+   "output_protocol": "SBUS&PPM&PWM",
+   "band_mhz": 2400.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-cb65b853ee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-cb65b853ee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-cb65b853ee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "output_protocol": {
+     "source_id": "src-cb65b853ee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-cb65b853ee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/r8ef_specifications",
+   "notes": "protocol 'FHSS 67 channels pseudo-random frequency hopping' from 'Spread Spectrum: FHSS 67 channels pseudo-random frequency hopping' (RadioLink's own link, printed alike by a handset and the receivers it binds); output_protocol 'SBUS&PPM&PWM' from 'Signals: SBUS&PPM&PWM'; band_mhz 2400 from 'Output Frequency: 2.4GHz ISM band(2400MHz~2483.5MHz)'; unmapped fields: {\"Antenna Length:\": \"210mm (8.27\\u201d)\", \"Channels Qty:\": \"8 channels\", \"Operating Voltage:\": \"3-15V\", \"Operating Current:\": \"38-45mA@5V\", \"Section Precision:\": \"4096, 0.25us per section\", \"Adaptable Models:\": \"Helicopter, Fixed-wing, Glider, Multicopter, Car, Boat, Robot\", \"Control distance:\": \"2000 meters (1.24Miles) in the air (Maximum range tested in unobstructed areas free of interference and may vary depending on local regulations).\", \"Compatible transmitter:\": \"T16D, T12D, T8FB, T8S, RC8",
+   "capture": {
+    "url": "https://www.radiolink.com/en/r8ef_specifications",
+    "sha256": "8a46001984783d6c92d7424ee1ea9852af7b5de884df16266559b8f67864715f",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/8a46001984783d6c92d7424ee1ea9852af7b5de884df16266559b8f67864715f.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-8045C0CA",
+   "category": "receiver",
+   "brand": "RadioLink",
+   "mpn": "R8XM",
+   "name": "RadioLink R8XM",
+   "mass_g": 4.0,
+   "protocol": "FHSS, 67 channels pseudo-random frequency hopping",
+   "output_protocol": "SBUS/PPM",
+   "band_mhz": 2400.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-6b311c3e02",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-6b311c3e02",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "output_protocol": {
+     "source_id": "src-6b311c3e02",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-6b311c3e02",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/r8xm_specifications",
+   "notes": "protocol 'FHSS, 67 channels pseudo-random frequency hopping' from 'Spread Spectrum: FHSS, 67 channels pseudo-random frequency hopping' (RadioLink's own link, printed alike by a handset and the receivers it binds); output_protocol 'SBUS/PPM' from 'Signals: SBUS/PPM'; band_mhz 2400 from 'Output Frequency: 2.4GHz ISM band\uff082400MHz~2483.5MHz\uff09'; unmapped fields: {\"Model:\": \"R8XM\", \"Dimension:\": \"22*17mm\", \"Antenna Length:\": \"90mm (3.54\\\")\", \"Channel Quantity:\": \"8 channels\", \"Operating Voltage:\": \"3-6V DC\", \"Operating Current:\": \"40mA\\u00b15mA@5V\", \"Section Precision:\": \"4096, 0.25us per section\", \"Adaptable Models:\": \"Racing drone, Fixed wing, Glider, Multicopter(must work with flight controller)\", \"Control Distance:\": \"4000 meters (2.49Miles) in the air (Maximum range tested in unobstructed areas free of interference and may vary depending on local re",
+   "capture": {
+    "url": "https://www.radiolink.com/en/r8xm_specifications",
+    "sha256": "4212207f39571fa549e70ed084d67498e7658b18da118041a38c4d42e554bbe8",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/4212207f39571fa549e70ed084d67498e7658b18da118041a38c4d42e554bbe8.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-8EB582E1",
+   "category": "receiver",
+   "brand": "RadioLink",
+   "mpn": "R6FG",
+   "name": "RadioLink R6FG",
+   "dims": {
+    "l_mm": 35.0,
+    "w_mm": 20.0,
+    "h_mm": 13.0
+   },
+   "mass_g": 6.0,
+   "protocol": "FHSS, 67 channels pseudo-random frequency hopping",
+   "output_protocol": "PWM",
+   "band_mhz": 2400.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-b12af8a591",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-b12af8a591",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-b12af8a591",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "output_protocol": {
+     "source_id": "src-b12af8a591",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-b12af8a591",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/r6fg_specifications",
+   "notes": "protocol 'FHSS, 67 channels pseudo-random frequency hopping' from 'Spread Spectrum: FHSS, 67 channels pseudo-random frequency hopping' (RadioLink's own link, printed alike by a handset and the receivers it binds); output_protocol 'PWM' from 'Signal Output: PWM'; band_mhz 2400 from 'Frequency: 2.4GHz ISM band(2400MHz~2483.5MHz)'; unmapped fields: {\"Antenna Length:\": \"205mm (8.07\\\")\", \"Operating Voltage:\": \"3-15V DC\", \"Operating Current:\": \"30mA@5V\", \"Channel Quantity:\": \"6 channels\", \"Telemetry:\": \"Real-time built-in telemetry of the RSSI and receiver voltage\", \"Gyro Mode:\": \"Receiver with gyro-integrated, customizable gyro sensitivity\", \"Model:\": \"Car (Including Crawlers, Tanks, Caterpillars), Boat, Robot\", \"Channel Resolution:\": \"4096, 0.25us per section\", \"Control Range:\": \"400 meters (1312ft)\", \"Operating Temperature:\": \"-30\\u00b0 to",
+   "capture": {
+    "url": "https://www.radiolink.com/en/r6fg_specifications",
+    "sha256": "c44661382bfb35bd02e250d4151da947d6a02f51e66cc1ecfbe8578a5ae14cd9",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/c44661382bfb35bd02e250d4151da947d6a02f51e66cc1ecfbe8578a5ae14cd9.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-30CC731B",
+   "category": "receiver",
+   "brand": "RadioLink",
+   "mpn": "R6F",
+   "name": "RadioLink R6F",
+   "dims": {
+    "l_mm": 35.0,
+    "w_mm": 20.0,
+    "h_mm": 13.0
+   },
+   "mass_g": 6.0,
+   "protocol": "FHSS, 67 channels pseudo-random frequency hopping",
+   "output_protocol": "PWM",
+   "band_mhz": 2400.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-3f266d7e7d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-3f266d7e7d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-3f266d7e7d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "output_protocol": {
+     "source_id": "src-3f266d7e7d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-3f266d7e7d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/r6f_specifications",
+   "notes": "protocol 'FHSS, 67 channels pseudo-random frequency hopping' from 'Spread Spectrum: FHSS, 67 channels pseudo-random frequency hopping' (RadioLink's own link, printed alike by a handset and the receivers it binds); output_protocol 'PWM' from 'Signal Output: PWM'; band_mhz 2400 from 'Frequency: 2.4GHz ISM band(2400MHz~2483.5MHz)'; unmapped fields: {\"Antenna Length:\": \"205mm (8.07\\\")\", \"Operating Voltage:\": \"3-15V DC\", \"Operating Current:\": \"30mA@5V\", \"Channel Quantity:\": \"6 channels\", \"Telemetry:\": \"Real-time built-in telemetry of the RSSI and receiver voltage\", \"Model:\": \"Car (Including Crawlers, Tanks, Caterpillars), Boat, Robot\", \"Channel Resolution:\": \"4096, 0.25us per section\", \"Control Range:\": \"400 meters (1312ft)\", \"Operating Temperature:\": \"-30\\u00b0 to 85\\u00b0 C\", \"Compatible transmitter:\": \"RC8P, RC8X, RC6GS V3, RC4GS V3; T16D",
+   "capture": {
+    "url": "https://www.radiolink.com/en/r6f_specifications",
+    "sha256": "f859b3993b291e636b5f2386cf89532a762407b1c1062538267c677c78fae99b",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/f859b3993b291e636b5f2386cf89532a762407b1c1062538267c677c78fae99b.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-0BB7B2C3",
+   "category": "receiver",
+   "brand": "RadioLink",
+   "mpn": "R4FGM",
+   "name": "RadioLink R4FGM",
+   "mass_g": 3.0,
+   "protocol": "FHSS, 67 channels pseudo-random frequency hopping",
+   "output_protocol": "PWM",
+   "band_mhz": 2400.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-f4f83d0d40",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-f4f83d0d40",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "output_protocol": {
+     "source_id": "src-f4f83d0d40",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-f4f83d0d40",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/r4fgm_specifications",
+   "notes": "protocol 'FHSS, 67 channels pseudo-random frequency hopping' from 'Spread Spectrum: FHSS, 67 channels pseudo-random frequency hopping' (RadioLink's own link, printed alike by a handset and the receivers it binds); output_protocol 'PWM' from 'Signal Output: PWM'; band_mhz 2400 from 'Frequency: 2.4GHz ISM band(2400MHz~2483.5MHz)'; unmapped fields: {\"Dimensions:\": \"25*13mm(0.98*0.51\\\")\", \"Antenna Length:\": \"90mm(3.54\\\")\", \"Operating Voltage:\": \"3-10V DC\", \"Operating Current:\": \"30mA@5V\", \"Channel Quantity:\": \"4 channels\", \"Gyro Mode:\": \"Receiver with gyro-integrated, customizable gyro sensitivity\", \"Model:\": \"Car (Including Crawlers, Tanks, Caterpillars), Boat, Robot\", \"Channel Resolution:\": \"4096, 0.25us per section\", \"Control Range:\": \"400 meters (1312ft)\", \"Operating Temperature:\": \"-30\\u00b0 to 85\\u00b0 C\", \"Compatible transmitter:\": \"",
+   "capture": {
+    "url": "https://www.radiolink.com/en/r4fgm_specifications",
+    "sha256": "1ecbfa4d4452a9dddf6e21b4c208254a7c0f2d1ae1d5e4c47f93027336cf41d9",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/1ecbfa4d4452a9dddf6e21b4c208254a7c0f2d1ae1d5e4c47f93027336cf41d9.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-926D2EAF",
+   "category": "receiver",
+   "brand": "RadioLink",
+   "mpn": "ER16(2.4G)",
+   "name": "RadioLink ER16(2.4G)",
+   "mass_g": 1.2,
+   "protocol": "ELRS",
+   "output_protocol": "CRSF",
+   "band_mhz": 2400.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-85f14958d0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-85f14958d0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "output_protocol": {
+     "source_id": "src-85f14958d0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-85f14958d0",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/er16_specifications",
+   "notes": "protocol ELRS from 'Compatible Transmitter: All transmitters are compatible with 2.4 GHz ExpressLRS high-frequency modules'; output_protocol 'CRSF' from 'Protocol: CRSF' (the serial line an ELRS receiver speaks to the flight controller; the link itself is ELRS); band_mhz 2400 from 'Output Frequency: 2.4GHz ISM band(2400MHz~2483.5MHz)'; unmapped fields: {\"Dimensions:\": \"20*12mm(0.79\\\"*0.47\\\")\", \"Channel:\": \"16 channels\", \"Antenna Length:\": \"90mm (3.54\\\")\", \"Antenna Connector:\": \"Dual IPEX MHF 1\", \"Refresh Rate:\": \"100~500Hz\", \"Input Voltage:\": \"4-9V DC\", \"Operating Current:\": \"Depends on telemetry packet rate; 80 mA (\\u00b120) at 1:8 ratio\", \"Spread Spectrum:\": \"LoRa(CSS)\", \"Telemetry Power\": \"Output: 100mW(22dBm)\", \"Control Distance:\": \"Up to 5000 meters (tested in open, interference-free conditions, actual control distance may vary depending ",
+   "capture": {
+    "url": "https://www.radiolink.com/en/er16_specifications",
+    "sha256": "b6b01684e25367a8e4938ef6d8db493e53da3e14398f15a4553ea09ae50fa620",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/b6b01684e25367a8e4938ef6d8db493e53da3e14398f15a4553ea09ae50fa620.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-25415B3C",
+   "category": "receiver",
+   "brand": "RadioLink",
+   "mpn": "ELRS(915MHZ)",
+   "name": "RadioLink ELRS(915MHz)",
+   "mass_g": 0.9,
+   "protocol": "ELRS",
+   "output_protocol": "CRSF",
+   "band_mhz": 915.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-a14b4d0e76",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-a14b4d0e76",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "output_protocol": {
+     "source_id": "src-a14b4d0e76",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-a14b4d0e76",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.radiolink.com/en/elrs_915mhz_specifications",
+   "notes": "protocol ELRS from 'Product Name: ELRS 915MHz Receiver' and 'Compatible Transmitter: All transmitters are compatible with 915MHz FCC/ 868MHz EU ExpressLRS high-frequency modules'; output_protocol 'CRSF' from 'Protocol: CRSF' (the serial line an ELRS receiver speaks to the flight controller; the link itself is ELRS); band_mhz 915: of the 2 bands 'Output Frequency: 915MHz FCC/ 868MHz EU' prints, the one the product's name prints ('ELRS 915MHz Receiver'); unmapped fields: {\"Product Name:\": \"ELRS 915MHz Receiver\", \"Dimensions:\": \"20*11mm(0.79\\\"*0.43\\\")\", \"Antenna Length:\": \"approximately 145 mm(5.71\\\") across the horizontal element, with a 110 mm(4.33\\\") feed cable\", \"Channel:\": \"16-channel\", \"Spread Spectrum:\": \"LoRa(CSS)\", \"Transmission Power:\": \"100mW(20dBm)\", \"Receiver Sensitivity:\": \"-123.5 dBm\", \"Input Voltage:\": \"4-9V DC\", \"Operating Current:\": \"<45mA\", \"Refresh Rate:\": \"500Hz/25Hz\", \"Data Interface:\": \"ELRS Interface\", \"Antenna Connector:\": \"IPEX Socket\", ",
+   "capture": {
+    "url": "https://www.radiolink.com/en/elrs_915mhz_specifications",
+    "sha256": "7cd59e9fbc714dc065d0244abbfc6f1ac914d8493458f8223d6ef9c26bf73895",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.radiolink.com/7cd59e9fbc714dc065d0244abbfc6f1ac914d8493458f8223d6ef9c26bf73895.html",
+    "fetched_at": "2026-11-09"
+   }
+  }
+ ]
+}

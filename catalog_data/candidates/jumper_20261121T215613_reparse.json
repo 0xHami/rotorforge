@@ -1,0 +1,227 @@
+{
+ "written_at": "2026-11-21T21:56:13+00:00",
+ "sources": [
+  {
+   "id": "src-317499d957",
+   "url": "https://www.jumper-rc.com/transmitters/t14-3/",
+   "publisher": "Jumper",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-2f7cb3527d",
+   "url": "https://www.jumper-rc.com/transmitters/t14-2/",
+   "publisher": "Jumper",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-a1e4f16234",
+   "url": "https://www.jumper-rc.com/transmitters/t15/",
+   "publisher": "Jumper",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-870ce9f118",
+   "url": "https://www.jumper-rc.com/transmitters/t15pro/",
+   "publisher": "Jumper",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-RAD-959229E3",
+   "category": "radio",
+   "brand": "Jumper",
+   "mpn": "T14",
+   "name": "Jumper T14",
+   "dims": {
+    "l_mm": 185.0,
+    "w_mm": 175.0,
+    "h_mm": 79.0
+   },
+   "mass_g": 471.0,
+   "protocol": "ELRS",
+   "provenance": {
+    "dims": {
+     "source_id": "src-317499d957",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-317499d957",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-317499d957",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.jumper-rc.com/transmitters/t14-3/",
+   "notes": "Named from the page: MPN T14 from the Open Graph title; kept raw: 'MCU' reads as mcu, which a radio does not carry; protocol 'ELRS' from 'Built-in RF: ELRS (9I5MHz/2.4GHz)'; bands_mhz not read from 'Built-in RF: ELRS (9I5MHz/2.4GHz)': it names 5 MHz and 2400 MHz, which does not say whether one handset transmits on all of them or each version on one; unmapped fields: {\"Screen size\": \"2.42\\u201d( 128\\u00d764 Resolution)\", \"Display method\": \"OLED\", \"Rocker Stick Size\": \"Standard\", \"Hall Sensor gimbals\": \"Hall sensor /RDC90\", \"Transmission power\": \"max I000mW\", \"TF Card\": \"Built-in Chip (Officially Recommended by EdgeTX)\", \"External module interface\": \"reserved (JR MODULE)\", \"Working voltage\": \"6-8.4v\", \"Battery\": \"2I700*2 (battery not included )\", \"MCU\": \"STM32F407ZET6 High-Performance Microcontroller\"}",
+   "capture": {
+    "url": "https://www.jumper-rc.com/transmitters/t14-3/",
+    "sha256": "430d74e06d1b1c98e55f5255908c24712d990d66496b0df54c62488b4064e325",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.jumper-rc.com/430d74e06d1b1c98e55f5255908c24712d990d66496b0df54c62488b4064e325.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RAD-959229E3",
+   "category": "radio",
+   "brand": "Jumper",
+   "mpn": "T14",
+   "name": "Jumper T14",
+   "dims": {
+    "l_mm": 185.0,
+    "w_mm": 175.0,
+    "h_mm": 79.0
+   },
+   "mass_g": 471.0,
+   "protocol": "ELRS",
+   "provenance": {
+    "dims": {
+     "source_id": "src-2f7cb3527d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-2f7cb3527d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-2f7cb3527d",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.jumper-rc.com/transmitters/t14-2/",
+   "notes": "Named from the page: MPN T14 from the Open Graph title; kept raw: 'MCU' reads as mcu, which a radio does not carry; protocol 'ELRS' from 'Built-in RF: ELRS (9I5MHz/2.4GHz)'; bands_mhz not read from 'Built-in RF: ELRS (9I5MHz/2.4GHz)': it names 5 MHz and 2400 MHz, which does not say whether one handset transmits on all of them or each version on one; unmapped fields: {\"Screen size\": \"2.42\\u201d( 128\\u00d764 Resolution)\", \"Display method\": \"OLED\", \"Rocker Stick Size\": \"Standard\", \"Hall Sensor gimbals\": \"Hall sensor /RDC90\", \"Transmission power\": \"max I000mW\", \"TF Card\": \"Built-in Chip (Officially Recommended by EdgeTX)\", \"External module interface\": \"reserved (JR MODULE)\", \"Working voltage\": \"6-8.4v\", \"Battery\": \"2I700*2 (battery not included )\", \"MCU\": \"STM32F407ZET6 High-Performance Microcontroller\"}",
+   "capture": {
+    "url": "https://www.jumper-rc.com/transmitters/t14-2/",
+    "sha256": "d18564cdd158a0fe113aee81f1cba0a8bb8b0e7f1112a85f43bd0624a9ab6ddf",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.jumper-rc.com/d18564cdd158a0fe113aee81f1cba0a8bb8b0e7f1112a85f43bd0624a9ab6ddf.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RAD-398CEB39",
+   "category": "radio",
+   "brand": "Jumper",
+   "mpn": "T15",
+   "name": "Jumper T15",
+   "dims": {
+    "l_mm": 185.0,
+    "w_mm": 175.0,
+    "h_mm": 79.0
+   },
+   "mass_g": 481.0,
+   "protocol": "ELRS",
+   "provenance": {
+    "dims": {
+     "source_id": "src-a1e4f16234",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-a1e4f16234",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-a1e4f16234",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.jumper-rc.com/transmitters/t15/",
+   "notes": "Named from the page: MPN T15 from the Open Graph title; kept raw: 'MCU' reads as mcu, which a radio does not carry; protocol 'ELRS' from 'Built-in RF: ELRS,(915MHz/2.4GHz)'; bands_mhz not read from 'Built-in RF: ELRS,(915MHz/2.4GHz)': it names 915 MHz and 2400 MHz, which does not say whether one handset transmits on all of them or each version on one; unmapped fields: {\"Screen size\": \"3.5\\u2033 IPS display, 480*320 resolution\", \"Rocker Stick Size\": \"Standard professional gimbal\", \"Hall Sensor gimbals\": \"Hall sensor / RDC90 high-precision gimbal\", \"Transmission power\": \"Max 1000mW\", \"External module interface\": \"Reserved JR MODULE slot\", \"TF card\": \"Built-in chip storage (officially recommended by EDGETX)\", \"Working voltage\": \"6-8.4V\", \"Battery\": \"2\\u00d721700 battery (not included)\", \"MCU\": \"STM32F429IGT6\"}",
+   "capture": {
+    "url": "https://www.jumper-rc.com/transmitters/t15/",
+    "sha256": "770c92494675a89ed94d3a30305791417120b144dc6a3b042af8e9ccd6107f1a",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.jumper-rc.com/770c92494675a89ed94d3a30305791417120b144dc6a3b042af8e9ccd6107f1a.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RAD-2ABC541D",
+   "category": "radio",
+   "brand": "Jumper",
+   "mpn": "T15 PRO",
+   "name": "Jumper T15 PRO",
+   "dims": {
+    "l_mm": 185.0,
+    "w_mm": 175.0,
+    "h_mm": 79.0
+   },
+   "mass_g": 481.0,
+   "protocol": "ELRS",
+   "provenance": {
+    "dims": {
+     "source_id": "src-870ce9f118",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-870ce9f118",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-870ce9f118",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.jumper-rc.com/transmitters/t15pro/",
+   "notes": "Named from the page: MPN T15 PRO from the Open Graph title; kept raw: 'MCU' reads as mcu, which a radio does not carry; protocol 'ELRS' from 'Built-in RF: ELRS (9I5MHz/2.4GHz)'; bands_mhz not read from 'Built-in RF: ELRS (9I5MHz/2.4GHz)': it names 5 MHz and 2400 MHz, which does not say whether one handset transmits on all of them or each version on one; unmapped fields: {\"Screen size\": \"3.5\\u201d 480*320\", \"Display method\": \"IPS\", \"Rocker Stick Size\": \"Standard\", \"Hall Sensor gimbals\": \"Hall sensor /RDC90\", \"Transmission power\": \"max I000mW\", \"External module interface\": \"reserved (JR MODULE)\", \"TF card\": \"built-in chip (officially recommended by EDGETX)\", \"Working voltage\": \"6-8.4v\", \"Battery\": \"2I700*2 (battery not included )\", \"MCU\": \"STM32H750\"}",
+   "capture": {
+    "url": "https://www.jumper-rc.com/transmitters/t15pro/",
+    "sha256": "4cf06e0172ddfa111379a2acbede8571a82be6f1d66159e7a3bee8855388e488",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.jumper-rc.com/4cf06e0172ddfa111379a2acbede8571a82be6f1d66159e7a3bee8855388e488.html",
+    "fetched_at": "2026-11-09"
+   }
+  }
+ ]
+}

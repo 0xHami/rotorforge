@@ -40944,6 +40944,22 @@
   "robots_override": null
  },
  {
+  "id": "src-6b22c95987",
+  "url": "https://www.team-blacksheep.com/products/prod:2g4_whip",
+  "publisher": "Team BlackSheep",
+  "publisher_class": "manufacturer",
+  "licence": "unknown",
+  "retrieved_at": "2026-11-09",
+  "title": null,
+  "note": null,
+  "access": "http",
+  "cost": "free",
+  "cost_note": null,
+  "terms": "silent",
+  "robots": "allowed",
+  "robots_override": null
+ },
+ {
   "id": "src-0125d731dd",
   "url": "https://store.tmotor.com/product/501-x-standard-integrated-propulsion.html",
   "publisher": "T-Motor",

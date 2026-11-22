@@ -1,0 +1,1807 @@
+{
+ "written_at": "2026-11-21T21:59:11+00:00",
+ "sources": [
+  {
+   "id": "src-42a9b4a165",
+   "url": "https://www.speedybee.com/speedybee-f745-35a-bls-25-5x25-5-aio-flight-controller/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-a66e1f820a",
+   "url": "https://www.speedybee.com/speedybee-f7-v3-bl32-50a-4-in-1-esc/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-eac30d35e2",
+   "url": "https://www.speedybee.com/speedybee-bee25-frame/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-252b813d2e",
+   "url": "https://www.speedybee.com/speedybee-f405-v4-bls-60a-30x30-fc-esc-stack/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-d6573e9f7c",
+   "url": "https://www.speedybee.com/speedybee-f405-v3-bls-60a-30x30-fc-esc-stack/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-4ffce2c008",
+   "url": "https://www.speedybee.com/speedybee-1507-3600kv-motor-master3x-3-3-6-inch-fpv/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-4c9f7082b7",
+   "url": "https://www.speedybee.com/speedybee-f405-aio-9v-5v-2a-external-bec/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-6588c82cc7",
+   "url": "https://www.speedybee.com/speedybee-2306-5-1800kv-motor-master5v2-5-inch-fpv/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-42eff52ce2",
+   "url": "https://www.speedybee.com/speedybee-1404-4600kv-motor-bee25-2-5-inch-fpv/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-c86ce0d4f7",
+   "url": "https://www.speedybee.com/speedybee-f405-bls-50a-30x30-4-in-1-esc/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-0b205b8394",
+   "url": "https://www.speedybee.com/speedybee-expresslrs-elrs-915mhz-t-antenna/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-f51e5699c7",
+   "url": "https://www.speedybee.com/speedybee-f7-v3-flight-controller/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-e83b405111",
+   "url": "https://www.speedybee.com/speedybee-12v-1a-micro-bec-module-with-physical-switch-support-3-6s-lipo/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-b04c4f38bd",
+   "url": "https://www.speedybee.com/speedybee-f405-v3-30x30-flight-controller/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-2a8274e0a1",
+   "url": "https://www.speedybee.com/speedybee-f405-aio-40a-bluejay-25-5x25-5-3-6s-flight-controller/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-5d23375a87",
+   "url": "https://www.speedybee.com/speedybee-bls-60a-30x30-4-in-1-esc/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-b66c3a4bee",
+   "url": "https://www.speedybee.com/speedybee-master3x-frame/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-3e55e733ee",
+   "url": "https://www.speedybee.com/speedybee-f7-mini-35a-3-6s-8-bit-flight-controller-stack/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-242341ec12",
+   "url": "https://www.speedybee.com/speedybee-f7-v3-bl32-50a-30x30-stack/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-689457934c",
+   "url": "https://www.speedybee.com/speedybee-f405-aio-v2-35-40a-bluejay-25-5x25-5-3-6s-flight-controller/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-7c299a3036",
+   "url": "https://www.speedybee.com/speedybee-f405-mini-bls-35a-20x20-stack/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-5b4c2c398e",
+   "url": "https://www.speedybee.com/speedybee-f405-v4-bls-55a-30x30-fc-esc-stack/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-4bcad1cc74",
+   "url": "https://www.speedybee.com/speedybee-2006-1950kv-motor-bee35-3-5-inch-fpv/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-0559b81fcb",
+   "url": "https://www.speedybee.com/speedybee-f405-v3-bls-50a-30x30-fc-esc-stack/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-aa4c0bbc36",
+   "url": "https://www.speedybee.com/speedybee-f405-v5-55a-stack/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-4b34e23729",
+   "url": "https://www.speedybee.com/speedybee-bee35-3-5-inch-frame/",
+   "publisher": "SpeedyBee",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-FC-41B546F3",
+   "category": "flight_controller",
+   "brand": "SpeedyBee",
+   "mpn": "F745-35A-BLS-25-5X25-5-AIO-FLIGHT-CONTROLLER",
+   "name": "SpeedyBee F745-35A-BLS-25-5X25-5-AIO-FLIGHT-CONTROLLER",
+   "mcu": "STM32F745",
+   "imus": [
+    "MPU6000"
+   ],
+   "has_baro": true,
+   "cells_min": 3,
+   "cells_max": 6,
+   "mount_mm": "25.5x25.5",
+   "dims": {
+    "l_mm": 36.5,
+    "w_mm": 36.5,
+    "h_mm": 7.0
+   },
+   "uarts": 4.0,
+   "mass_g": 10.1,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-42a9b4a165",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-42a9b4a165",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "has_baro": {
+     "source_id": "src-42a9b4a165",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-42a9b4a165",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-42a9b4a165",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-42a9b4a165",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-42a9b4a165",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-42a9b4a165",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-42a9b4a165",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-f745-35a-bls-25-5x25-5-aio-flight-controller/",
+   "notes": "kept raw: 'Continuous Current' reads as cont_current_a, which a flight_controller does not carry; kept raw: 'Burst Current' reads as burst_current_a, which a flight_controller does not carry; kept raw: 'Power Input: 3-6S LiPo' is the ESC's, in the 'ESC' block, not this flight_controller's cells_min, cells_max; unmapped fields: {\"Product Name\": \"SpeedyBee F745 35A BLS AIO\", \"USB Connection\": \"Need to solder a USB TYPE-C module to D+,D-,GND pads.\", \"Barometer\": \"BMP280\", \"OSD\": \"Supported\", \"BLE Bluetooth\": \"Supported. Used for parameter configuration,built-in a single 2.4 GHz Wi-Fi-and-Bluetooth combo chip\", \"Flash FC Firmware Wirelessly\": \"Supported\", \"Download/Analyze Blackbox\": \"Supported\", \"DJI Air Unit 6-pin Connector\": \"Built-in.\", \"Flash(for BlackBox)\": \"8MB\", \"Current Sensor\": \"Supported. Scale=256\", \"BetaFligh",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f745-35a-bls-25-5x25-5-aio-flight-controller/",
+    "sha256": "d36eb9f7259f5a1de3436c0c3c59ec97ba91d18f1bfe53f8742e9db3a18758f6",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/d36eb9f7259f5a1de3436c0c3c59ec97ba91d18f1bfe53f8742e9db3a18758f6.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-04E75BCD",
+   "category": "esc",
+   "brand": "SpeedyBee",
+   "mpn": "F7-V3-BL32-50A-4-IN-1-ESC",
+   "name": "SpeedyBee F7-V3-BL32-50A-4-IN-1-ESC",
+   "cont_current_a": 50.0,
+   "burst_current_a": 55.0,
+   "cells_min": 3,
+   "cells_max": 6,
+   "mount_mm": "30.5x30.5",
+   "dims": {
+    "l_mm": 45.6,
+    "w_mm": 40.0,
+    "h_mm": 8.8
+   },
+   "mass_g": 19.2,
+   "channels": 4,
+   "provenance": {
+    "cont_current_a": {
+     "source_id": "src-a66e1f820a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-a66e1f820a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-a66e1f820a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-a66e1f820a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-a66e1f820a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-a66e1f820a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-a66e1f820a",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-a66e1f820a",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "channels 4 as printed in 'Continuous Current: 50A * 4', the count beside the per-channel current"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-f7-v3-bl32-50a-4-in-1-esc/",
+   "notes": "channels 4 as printed in 'Continuous Current: 50A * 4', the count beside the per-channel current; unmapped fields: {\"Product Name\": \"SpeedyBee BL32 50A 4-in-1 ESC\", \"Firmware\": \"SpeedyBee BL32 50A\", \"Configurator Download Link\": \"http://github.com/bitdump/BLHeli/releases\", \"TVS Protective diode\": \"Yes\", \"Heat Sink\": \"Yes\", \"External Capacitor\": \"1000uF Low ESR Capacitor(In the package)\", \"ESC Protocol\": \"DSHOT300/600\", \"PWM Frequency Range\": \"16KHz-128KHz\", \"Power Output\": \"VBAT\", \"Current Sensor\": \"Support (Scale=490 Offset=0)\", \"ESC Telemetry\": \"supported\", \"SKU:\": \"SPEEDYBEE-BL32-50A\", \"Availability:\": \"D",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f7-v3-bl32-50a-4-in-1-esc/",
+    "sha256": "35d9d6e9320479dad6defbde18349649327a86c41e63a4124298430cd087c02e",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/35d9d6e9320479dad6defbde18349649327a86c41e63a4124298430cd087c02e.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FRM-79CC9993",
+   "category": "frame",
+   "brand": "SpeedyBee",
+   "mpn": "BEE25-FRAME",
+   "name": "SpeedyBee BEE25-FRAME",
+   "wheelbase_mm": 120.0,
+   "max_prop_in": 2.5,
+   "mass_g": 68.0,
+   "provenance": {
+    "wheelbase_mm": {
+     "source_id": "src-eac30d35e2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_prop_in": {
+     "source_id": "src-eac30d35e2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-eac30d35e2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-bee25-frame/",
+   "notes": "kept raw: 'Motor Mounting Holes' reads as mount_patterns, which a frame does not carry; unmapped fields: {\"Product Name\": \"SpeedyBee Bee25 Frame\", \"Carbon Plate Thickness\": \"2mm\", \"Camera Mounting Distance\": \"19/20mm\", \"Mounting Height of Electronic Equipment\": \"18mm\", \"Stack Mounting Holes\": \"25.5*25.5mm\", \"Compatible VTX\": \"O3AirUnit / Link / TX800 / TXULTRA (Except for O3, other modules require additional 3D printed par.)\", \"Recommended Motor\": \"1404/1504/1505\", \"Recommended KV\": \"4S 4300-4800KV 6S 2350-2900KV\", \"Recommended Battery\": \"4S 650-1100mAh 6S 650-850mAh\", \"SKU:\": \"SB-BEE25-FRM-PRO-O4P",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-bee25-frame/",
+    "sha256": "bf0827c011d9f9033017487d38edf4516e31ff30631ef58e76fd11935553884a",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/bf0827c011d9f9033017487d38edf4516e31ff30631ef58e76fd11935553884a.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-STK-B7F3FBF8",
+   "category": "stack",
+   "brand": "SpeedyBee",
+   "mpn": "F405-V4-BLS-60A-30X30-FC-ESC-STACK",
+   "name": "SpeedyBee F405-V4-BLS-60A-30X30-FC-ESC-STACK",
+   "mcu": "STM32F405",
+   "imus": [
+    "ICM42688P"
+   ],
+   "cells_min": 3,
+   "cells_max": 6,
+   "uarts": 6.0,
+   "mount_mm": "30.5x30.5",
+   "cont_current_a": 60.0,
+   "burst_current_a": 80.0,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-252b813d2e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-252b813d2e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-252b813d2e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-252b813d2e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-252b813d2e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-252b813d2e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-252b813d2e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-252b813d2e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-f405-v4-bls-60a-30x30-fc-esc-stack/",
+   "notes": "kept raw: 'Dimension: 41.6(L) x 39.4(W) x 7.8(H)mm' and 'Dimension: 45.6(L) * 44(W) *8mm(H)' read as dims with different values, so none is typed; kept raw: 'Weight: 10.5g' and 'Weight: 23.5g' read as mass_g with different values, so none is typed; unmapped fields: {\"Product Name\": \"SpeedyBee F405 V4 30x30 Flight Controller\", \"USB Port Type\": \"Type-C\", \"Barometer\": \"Built-in\", \"OSD Chip\": \"AT7456E chip\", \"BLE Bluetooth\": \"Supported. Used for Flight Controller configuration (MSP should be enabled with Baud rate 115200 on UART4)\", \"WIFI\": \"Not supported\", \"DJI Air Unit Connection Way\": \"Two ways supported: 6-pin connector or direct soldering.\", \"6-pin DJI Air Unit Plug\": \"Supported. Completely compatible with DJI O3/RunCam Link/Caddx Vista/DJI Air Unit V1, n",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f405-v4-bls-60a-30x30-fc-esc-stack/",
+    "sha256": "742fee7645f7228b11448780e9afef966fe2217ec103aa44a744e1d93102e59f",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/742fee7645f7228b11448780e9afef966fe2217ec103aa44a744e1d93102e59f.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-STK-7A699871",
+   "category": "stack",
+   "brand": "SpeedyBee",
+   "mpn": "F405-V3-BLS-60A-30X30-FC-ESC-STACK",
+   "name": "SpeedyBee F405-V3-BLS-60A-30X30-FC-ESC-STACK",
+   "mcu": "STM32F405",
+   "imus": [
+    "BMI270"
+   ],
+   "cells_min": 3,
+   "cells_max": 6,
+   "uarts": 6.0,
+   "mount_mm": "30.5x30.5",
+   "cont_current_a": 60.0,
+   "burst_current_a": 80.0,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-d6573e9f7c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-d6573e9f7c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-d6573e9f7c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-d6573e9f7c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-d6573e9f7c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-d6573e9f7c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-d6573e9f7c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-d6573e9f7c",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-f405-v3-bls-60a-30x30-fc-esc-stack/",
+   "notes": "kept raw: 'Dimension: 41.6(L) x 39.4(W) x 7.8(H)mm' and 'Dimension: 45.6(L) * 44(W) *8mm(H)' read as dims with different values, so none is typed; kept raw: 'Weight: 9.6g' and 'Weight: 23.5g' read as mass_g with different values, so none is typed; unmapped fields: {\"Product Name\": \"SpeedyBee F405 V3 30x30 Flight Controller\", \"USB Port Type\": \"Type-C\", \"Barometer\": \"Built-in\", \"OSD Chip\": \"AT7456E chip\", \"BLE Bluetooth\": \"Supported. Used for Flight Controller configuration (MSP should be enabled with Baud rate 115200 on UART4)\", \"WIFI\": \"Not supported\", \"DJI Air Unit Connection Way\": \"Two ways supported: 6-pin connector or direct soldering.\", \"6-pin DJI Air Unit Plug\": \"Supported. Completely compatible with DJI O3/RunCam Link/Caddx Vista/DJI Air Unit V1, n",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f405-v3-bls-60a-30x30-fc-esc-stack/",
+    "sha256": "cd50ff976d58338310f7fb91e1d2cab037474b7560eeeadc3c42fc688c602df7",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/cd50ff976d58338310f7fb91e1d2cab037474b7560eeeadc3c42fc688c602df7.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-MOT-6E419E43",
+   "category": "motor",
+   "brand": "SpeedyBee",
+   "mpn": "1507-3600KV-MOTOR-MASTER3X-3-3-6-INCH-FPV",
+   "name": "SpeedyBee 1507-3600KV-MOTOR-MASTER3X-3-3-6-INCH-FPV",
+   "kv": 3600.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-4ffce2c008",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-1507-3600kv-motor-master3x-3-3-6-inch-fpv/",
+   "notes": "kv 3600 from the product name '1507-3600KV-MOTOR-MASTER3X-3-3-6-INCH-FPV': no row or test-table label on the page states a KV; unmapped fields: {\"SKU:\": \"SB-1507-3600KV-1\"}",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-1507-3600kv-motor-master3x-3-3-6-inch-fpv/",
+    "sha256": "6c5077d6e47233b3adc449c2a49a34155847d96c02c79c19dba00ca79613715e",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/6c5077d6e47233b3adc449c2a49a34155847d96c02c79c19dba00ca79613715e.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-REG-179DFBA1",
+   "category": "regulator",
+   "brand": "SpeedyBee",
+   "mpn": "F405-AIO-9V-5V-2A-EXTERNAL-BEC",
+   "name": "SpeedyBee F405-AIO-9V-5V-2A-EXTERNAL-BEC",
+   "provenance": {},
+   "datasheet_url": "https://www.speedybee.com/speedybee-f405-aio-9v-5v-2a-external-bec/",
+   "notes": "unmapped fields: {\"SKU:\": \"SB-A-F4-40A-AIO-BEC\"}",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f405-aio-9v-5v-2a-external-bec/",
+    "sha256": "b665a3893a01fc53c2f51f7f5f8d34d6cc496bff6cd8f930722687e00dc7c78f",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/b665a3893a01fc53c2f51f7f5f8d34d6cc496bff6cd8f930722687e00dc7c78f.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-MOT-0355860B",
+   "category": "motor",
+   "brand": "SpeedyBee",
+   "mpn": "2306-5-1800KV-MOTOR-MASTER5V2-5-INCH-FPV",
+   "name": "SpeedyBee 2306-5-1800KV-MOTOR-MASTER5V2-5-INCH-FPV",
+   "kv": 1800.0,
+   "shaft_mm": 4.0,
+   "rm_ohm": 0.07755,
+   "cells_min": 6,
+   "cells_max": 6,
+   "max_power_w": 721.97,
+   "max_current_a": 30.76,
+   "mass_g": 34.34,
+   "provenance": {
+    "kv": {
+     "source_id": "src-6588c82cc7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "shaft_mm": {
+     "source_id": "src-6588c82cc7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "rm_ohm": {
+     "source_id": "src-6588c82cc7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-6588c82cc7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-6588c82cc7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_power_w": {
+     "source_id": "src-6588c82cc7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_current_a": {
+     "source_id": "src-6588c82cc7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-6588c82cc7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-2306-5-1800kv-motor-master5v2-5-inch-fpv/",
+   "notes": "unmapped fields: {\"Model\": \"SpeedyBee 2306.5-1800KV Motor\", \"SKU:\": \"SB-2306.5-1800KV\", \"Stator Poles\": \"12N14P\", \"Silicone Wire\": \"20# 150mm\", \"(1 OV) No-load Current (10V)\": \"0.71A\"}",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-2306-5-1800kv-motor-master5v2-5-inch-fpv/",
+    "sha256": "8921bdb77a9e370ce50f517e6b424b4f6796e727a5c712d1d4c8546cf5e2f1b8",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/8921bdb77a9e370ce50f517e6b424b4f6796e727a5c712d1d4c8546cf5e2f1b8.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-MOT-402F4CA3",
+   "category": "motor",
+   "brand": "SpeedyBee",
+   "mpn": "1404-4600KV-MOTOR-BEE25-2-5-INCH-FPV",
+   "name": "SpeedyBee 1404-4600KV-MOTOR-BEE25-2-5-INCH-FPV",
+   "kv": 4600.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-42eff52ce2",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-1404-4600kv-motor-bee25-2-5-inch-fpv/",
+   "notes": "kv 4600 from the product name '1404-4600KV-MOTOR-BEE25-2-5-INCH-FPV': no row or test-table label on the page states a KV; unmapped fields: {\"SKU:\": \"SB-1404-V3-4600KV-1\"}",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-1404-4600kv-motor-bee25-2-5-inch-fpv/",
+    "sha256": "e08f06bae9512a3a962275edd3f9d1de367ee365b8d5809418aa6a1b6e35d0f7",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/e08f06bae9512a3a962275edd3f9d1de367ee365b8d5809418aa6a1b6e35d0f7.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-31719A02",
+   "category": "esc",
+   "brand": "SpeedyBee",
+   "mpn": "F405-BLS-50A-30X30-4-IN-1-ESC",
+   "name": "SpeedyBee F405-BLS-50A-30X30-4-IN-1-ESC",
+   "cont_current_a": 50.0,
+   "burst_current_a": 55.0,
+   "cells_min": 3,
+   "cells_max": 6,
+   "mount_mm": "30.5x30.5",
+   "dims": {
+    "l_mm": 45.6,
+    "w_mm": 44.0,
+    "h_mm": 6.1
+   },
+   "mass_g": 13.8,
+   "channels": 4,
+   "provenance": {
+    "cont_current_a": {
+     "source_id": "src-c86ce0d4f7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-c86ce0d4f7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-c86ce0d4f7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-c86ce0d4f7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-c86ce0d4f7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-c86ce0d4f7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-c86ce0d4f7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-c86ce0d4f7",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "channels 4 as printed in 'Continuous Current: 50A * 4', the count beside the per-channel current"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-f405-bls-50a-30x30-4-in-1-esc/",
+   "notes": "channels 4 as printed in 'Continuous Current: 50A * 4', the count beside the per-channel current; unmapped fields: {\"Product Name\": \"SpeedyBee BLS 50A 30x30 4-in-1 ESC\", \"Firmware\": \"BLHeli_S JH50\", \"Wireless Configuration\": \"Full Configuration Supported in the SpeedyBee app\", \"PC Configurator Download Link\": \"https://esc-configurator.com/\", \"TVS Protective diode\": \"Yes\", \"External Capacitor\": \"1000uF Low ESR Capacitor(In the package)\", \"ESC Protocol\": \"DSHOT300/600\", \"Power Output\": \"VBAT\", \"Current Sensor\": \"Support (Scale=386 Offset=0)\", \"ESC Telemetry\": \"Not supported\", \"SKU:\": \"SB-BLS-50A\", \"Availabilit",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f405-bls-50a-30x30-4-in-1-esc/",
+    "sha256": "18a583e836ab562607c3d72251c1d8b930fcde1f119c28cdf769e51f3298cae2",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/18a583e836ab562607c3d72251c1d8b930fcde1f119c28cdf769e51f3298cae2.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ANT-CFE3B274",
+   "category": "antenna",
+   "brand": "SpeedyBee",
+   "mpn": "EXPRESSLRS-ELRS-915MHZ-T-ANTENNA",
+   "name": "SpeedyBee EXPRESSLRS-ELRS-915MHZ-T-ANTENNA",
+   "mass_g": 3.0,
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-0b205b8394",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-expresslrs-elrs-915mhz-t-antenna/",
+   "notes": "unmapped fields: {\"Model\": \"SpeedyBee 915MHz Antenna\", \"Name\": \"ExpressLRS 915MHz Antenna\", \"Frequency\": \"915MHz\", \"Antenna connector\": \"IPEX1\", \"Dimension\": \"153*87mm\", \"SKU:\": \"ELRS-915-RX-T\"}",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-expresslrs-elrs-915mhz-t-antenna/",
+    "sha256": "25c02666bddb90cc523daaa86de19da2d83653ef72dd3db444fa25e17673bca4",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/25c02666bddb90cc523daaa86de19da2d83653ef72dd3db444fa25e17673bca4.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-94D90122",
+   "category": "flight_controller",
+   "brand": "SpeedyBee",
+   "mpn": "F7-V3-FLIGHT-CONTROLLER",
+   "name": "SpeedyBee F7-V3-FLIGHT-CONTROLLER",
+   "mcu": "STM32F722",
+   "imus": [
+    "BMI270"
+   ],
+   "has_baro": true,
+   "cells_min": 3,
+   "cells_max": 6,
+   "uarts": 5.0,
+   "mount_mm": "30.5x30.5",
+   "dims": {
+    "l_mm": 41.0,
+    "w_mm": 38.0,
+    "h_mm": 8.1
+   },
+   "mass_g": 10.7,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-f51e5699c7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-f51e5699c7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "has_baro": {
+     "source_id": "src-f51e5699c7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-f51e5699c7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-f51e5699c7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-f51e5699c7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-f51e5699c7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-f51e5699c7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-f51e5699c7",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-f7-v3-flight-controller/",
+   "notes": "unmapped fields: {\"Product Name\": \"SpeedyBee F7 V3 Flight Controller\", \"USB Port Type\": \"Type-C\", \"Barometer\": \"BMP280\", \"OSD Chip\": \"AT7456E chip\", \"BLE Bluetooth\": \"Supported. Used for Flight Controller configuration,built-in a single 2.4 GHz Wi-Fi-and-Bluetooth combo chip\", \"Flash FC Firmware Wirelessly\": \"Supported. Please enter MENU > FC Firmware Flasher\", \"Download/Analyze Blackbox\": \"Supported.Please enter MENU > Blackbox Analyzer\", \"DJI Air Unit Connection Way\": \"Two ways supported: 6-pin connector or di",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f7-v3-flight-controller/",
+    "sha256": "d9eda0ee1add03685ead818e16c2f80ac7a8f0c27ca7c50de2b76d03a4ceaa01",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/d9eda0ee1add03685ead818e16c2f80ac7a8f0c27ca7c50de2b76d03a4ceaa01.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-REG-D5682390",
+   "category": "regulator",
+   "brand": "SpeedyBee",
+   "mpn": "12V-1A-MICRO-BEC-MODULE-WITH-PHYSICAL-SWITCH-SUPPORT-3-6S-LIPO",
+   "name": "SpeedyBee 12V-1A-MICRO-BEC-MODULE-WITH-PHYSICAL-SWITCH-SUPPORT-3-6S-LIPO",
+   "dims": {
+    "l_mm": 16.9,
+    "w_mm": 11.95,
+    "h_mm": 1.15
+   },
+   "mass_g": 1.5,
+   "provenance": {
+    "dims": {
+     "source_id": "src-e83b405111",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-e83b405111",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-12v-1a-micro-bec-module-with-physical-switch-support-3-6s-lipo/",
+   "notes": "kept raw: 'Input voltage' reads as cells_max, cells_min, which a regulator does not carry; unmapped fields: {\"BEC Output\": \"12V 3A\", \"SKU:\": \"SB-12V-1A-BEC\", \"Input voltage\": \"3-8S(12-36V)\"}",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-12v-1a-micro-bec-module-with-physical-switch-support-3-6s-lipo/",
+    "sha256": "122041120b8b57fc20d333900820eb567a56f261caee06a2c48722325bacfda8",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/122041120b8b57fc20d333900820eb567a56f261caee06a2c48722325bacfda8.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-ECC0246F",
+   "category": "flight_controller",
+   "brand": "SpeedyBee",
+   "mpn": "F405-V3-30X30-FLIGHT-CONTROLLER",
+   "name": "SpeedyBee F405-V3-30X30-FLIGHT-CONTROLLER",
+   "mcu": "STM32F405",
+   "imus": [
+    "BMI270"
+   ],
+   "cells_min": 3,
+   "cells_max": 6,
+   "uarts": 6.0,
+   "mount_mm": "30.5x30.5",
+   "dims": {
+    "l_mm": 41.6,
+    "w_mm": 39.4,
+    "h_mm": 7.8
+   },
+   "mass_g": 9.6,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-b04c4f38bd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-b04c4f38bd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-b04c4f38bd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-b04c4f38bd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-b04c4f38bd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-b04c4f38bd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-b04c4f38bd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-b04c4f38bd",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-f405-v3-30x30-flight-controller/",
+   "notes": "unmapped fields: {\"Product Name\": \"SpeedyBee F405 V3 30x30 Flight Controller\", \"USB Port Type\": \"Type-C\", \"Barometer\": \"Built-in\", \"OSD Chip\": \"AT7456E chip\", \"BLE Bluetooth\": \"Supported. Used to connect with the SpeedyBee App for flight controller and ESC parameter configuration. Please make sure the MSP switch on UART 4 is turned on and set to a baud rate of 115200, otherwise Bluetooth functionality will not be available .\", \"WIFI\": \"Not supported\", \"DJI Air Unit Connection Way\": \"Two ways supported: 6-pin con",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f405-v3-30x30-flight-controller/",
+    "sha256": "87a9284d1072b91850632ae808ee15f3a7200532f0e3802446a71289396b77be",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/87a9284d1072b91850632ae808ee15f3a7200532f0e3802446a71289396b77be.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-FD99AADC",
+   "category": "flight_controller",
+   "brand": "SpeedyBee",
+   "mpn": "F405-AIO-40A-BLUEJAY-25-5X25-5-3-6S-FLIGHT-CONTROLLER",
+   "name": "SpeedyBee F405-AIO-40A-BLUEJAY-25-5X25-5-3-6S-FLIGHT-CONTROLLER",
+   "mcu": "STM32F405",
+   "imus": [
+    "ICM-42688P"
+   ],
+   "has_baro": true,
+   "cells_min": 3,
+   "cells_max": 6,
+   "uarts": 4.0,
+   "mount_mm": "25.5x25.5",
+   "dims": {
+    "l_mm": 33.0,
+    "w_mm": 33.0,
+    "h_mm": 8.0
+   },
+   "mass_g": 13.6,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-2a8274e0a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-2a8274e0a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "has_baro": {
+     "source_id": "src-2a8274e0a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-2a8274e0a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-2a8274e0a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-2a8274e0a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-2a8274e0a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-2a8274e0a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-2a8274e0a1",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-f405-aio-40a-bluejay-25-5x25-5-3-6s-flight-controller/",
+   "notes": "kept raw: 'Continuous Current' reads as cont_current_a, which a flight_controller does not carry; kept raw: 'Burst Current' reads as burst_current_a, which a flight_controller does not carry; kept raw: 'Input Voltage: 3-6S LiPo battery' is the ESC's, in the 'ESC' block, not this flight_controller's cells_min, cells_max; unmapped fields: {\"Product Name\": \"SpeedyBee F405 AIO\", \"USB Port Type\": \"Type-C\", \"Barometer\": \"SPA06-003\", \"OSD\": \"Supported\", \"Bluetooth BLE\": \"Supported, Bluetooth speed enhancement - 2.0\", \"Wireless Flight Controller Firmware Update\": \"Supported (no need to press physical BOOT button)\", \"Wireless Download & BlackBox Analysis\": \"Not supported\", \"DJI Air Unit Connection Method\": \"Supports both 6-pin direct insertion and soldering\", \"6-pin DJI Sky Port Direct Insertion\": \"Supported, can directly connect to DJI",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f405-aio-40a-bluejay-25-5x25-5-3-6s-flight-controller/",
+    "sha256": "9374daf64f1ea52c775fa2d57436b2802f5aae145064076e8d4a8b92037a7424",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/9374daf64f1ea52c775fa2d57436b2802f5aae145064076e8d4a8b92037a7424.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-ESC-1D74D4B1",
+   "category": "esc",
+   "brand": "SpeedyBee",
+   "mpn": "BLS-60A-30X30-4-IN-1-ESC",
+   "name": "SpeedyBee BLS-60A-30X30-4-IN-1-ESC",
+   "cont_current_a": 60.0,
+   "burst_current_a": 80.0,
+   "cells_min": 3,
+   "cells_max": 6,
+   "mount_mm": "30.5x30.5",
+   "dims": {
+    "l_mm": 45.6,
+    "w_mm": 44.0,
+    "h_mm": 8.0
+   },
+   "mass_g": 23.5,
+   "channels": 4,
+   "provenance": {
+    "cont_current_a": {
+     "source_id": "src-5d23375a87",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-5d23375a87",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-5d23375a87",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-5d23375a87",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-5d23375a87",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "dims": {
+     "source_id": "src-5d23375a87",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-5d23375a87",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "channels": {
+     "source_id": "src-5d23375a87",
+     "derivation": "stated",
+     "retrieved_at": "2026-11-09",
+     "note": "channels 4 as printed in 'Continuous Current: 60A * 4', the count beside the per-channel current"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-bls-60a-30x30-4-in-1-esc/",
+   "notes": "channels 4 as printed in 'Continuous Current: 60A * 4', the count beside the per-channel current; unmapped fields: {\"Product Name\": \"SpeedyBee BLS 60A 30x30 4-in-1 ESC\", \"Firmware\": \"BLHeli_S J-H-40\", \"PC Configurator Download Link\": \"https://esc-configurator.com/\", \"TVS Protective diode\": \"Yes\", \"External Capacitor\": \"1000uF Low ESR Capacitor(In the package)\", \"ESC Protocol\": \"DSHOT300/600\", \"Power Output\": \"VBAT\", \"Current Sensor\": \"Support (Scale=400 Offset=0)\", \"ESC Telemetry\": \"Not supported\", \"SKU:\": \"SB-BLS-60A\", \"Availability:\": \"Discontinued\"}",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-bls-60a-30x30-4-in-1-esc/",
+    "sha256": "22ceb1c597f71f34cb88f90e42215c71ce5a4dc34c581096d285b40dee59f3de",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/22ceb1c597f71f34cb88f90e42215c71ce5a4dc34c581096d285b40dee59f3de.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FRM-B2C20F92",
+   "category": "frame",
+   "brand": "SpeedyBee",
+   "mpn": "MASTER3X-FRAME",
+   "name": "SpeedyBee MASTER3X-FRAME",
+   "provenance": {},
+   "datasheet_url": "https://www.speedybee.com/speedybee-master3x-frame/",
+   "notes": "unmapped fields: {\"SKU:\": \"SB-Master3X-FRM-NH\"}",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-master3x-frame/",
+    "sha256": "ff99bb54b4dea71c7c8af87dda1d0e415807dd290a50762c87967b19242a70ea",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/ff99bb54b4dea71c7c8af87dda1d0e415807dd290a50762c87967b19242a70ea.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-STK-5F6556D7",
+   "category": "stack",
+   "brand": "SpeedyBee",
+   "mpn": "F7-MINI-35A-3-6S-8-BIT-FLIGHT-CONTROLLER-STACK",
+   "name": "SpeedyBee F7-MINI-35A-3-6S-8-BIT-FLIGHT-CONTROLLER-STACK",
+   "mcu": "STM32F722",
+   "cells_min": 3,
+   "cells_max": 6,
+   "uarts": 3.0,
+   "mount_mm": "20x20",
+   "cont_current_a": 35.0,
+   "burst_current_a": 45.0,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-3e55e733ee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-3e55e733ee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-3e55e733ee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-3e55e733ee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-3e55e733ee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-3e55e733ee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-3e55e733ee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-f7-mini-35a-3-6s-8-bit-flight-controller-stack/",
+   "notes": "kept raw: 'Dimension: 30 x 30 x 7.5mm' and 'Dimension: 35 * 35 * 5.5mm' read as dims with different values, so none is typed; kept raw: 'Weight: 5.7g' and 'Weight: 7g' read as mass_g with different values, so none is typed; unmapped fields: {\"Product Name\": \"SpeedyBee F7 Mini Specs\", \"IMU(Gyro)\": \"BMI270 for current batches; MPU6000 for old batches before May 2022.\", \"USB Port Type\": \"Type-C\", \"Barometer\": \"N/A\", \"OSD Chip\": \"AT7456E chip\", \"BLE Bluetooth\": \"Supported. Used for Flight Controller configuration (MSP should be enabled with Baud rate 115200 on UART 6)\", \"WIFI\": \"Not supported\", \"Flash FC Firmware Wirelessly\": \"Not supported. Please update firmware for this FC on the PC\", \"Download/Analyze Blackbox\": \"Not supported. Ple",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f7-mini-35a-3-6s-8-bit-flight-controller-stack/",
+    "sha256": "b45688f51716341fb5f83097bd46c1b452f1a31fadc45853573582b88ce7cc9d",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/b45688f51716341fb5f83097bd46c1b452f1a31fadc45853573582b88ce7cc9d.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-STK-14F2F340",
+   "category": "stack",
+   "brand": "SpeedyBee",
+   "mpn": "F7-V3-BL32-50A-30X30-STACK",
+   "name": "SpeedyBee F7-V3-BL32-50A-30X30-STACK",
+   "mcu": "STM32F722",
+   "imus": [
+    "BMI270"
+   ],
+   "cells_min": 3,
+   "cells_max": 6,
+   "uarts": 5.0,
+   "mount_mm": "30.5x30.5",
+   "cont_current_a": 50.0,
+   "burst_current_a": 55.0,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-242341ec12",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-242341ec12",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-242341ec12",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-242341ec12",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-242341ec12",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-242341ec12",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-242341ec12",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-242341ec12",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-f7-v3-bl32-50a-30x30-stack/",
+   "notes": "kept raw: 'Dimension: 41(L) x 38(W) x 8.1(H)mm' and 'Dimension: 45.6(L) * 40(W) * 8.8mm(H)' read as dims with different values, so none is typed; kept raw: 'Weight: 10.7g' and 'Weight: 19.2g with heat sink' read as mass_g with different values, so none is typed; unmapped fields: {\"Product Name\": \"SpeedyBee F7 V3 Flight Controller\", \"USB Port Type\": \"Type-C\", \"Barometer\": \"BMP280\", \"OSD Chip\": \"AT7456E chip\", \"BLE Bluetooth\": \"Supported. Used for Flight Controller configuration,built-in a single 2.4 GHz Wi-Fi-and-Bluetooth combo chip\", \"Flash FC Firmware Wirelessly\": \"Supported. Please enter MENU > FC Firmware Flasher\", \"Download/Analyze Blackbox\": \"Supported.Please enter MENU > Blackbox Analyzer\", \"DJI Air Unit Connection Way\": \"Two ways supported: 6-pin connector or di",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f7-v3-bl32-50a-30x30-stack/",
+    "sha256": "27ed36deb6dcb67a6e114578c4aec8503fb711abba01d1a25359a72e3ee61532",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/27ed36deb6dcb67a6e114578c4aec8503fb711abba01d1a25359a72e3ee61532.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-EB879CBF",
+   "category": "flight_controller",
+   "brand": "SpeedyBee",
+   "mpn": "F405-AIO-V2-35-40A-BLUEJAY-25-5X25-5-3-6S-FLIGHT-CONTROLLER",
+   "name": "SpeedyBee F405-AIO-V2-35-40A-BLUEJAY-25-5X25-5-3-6S-FLIGHT-CONTROLLER",
+   "provenance": {},
+   "datasheet_url": "https://www.speedybee.com/speedybee-f405-aio-v2-35-40a-bluejay-25-5x25-5-3-6s-flight-controller/",
+   "notes": "unmapped fields: {\"SKU:\": \"SB-F405AIO-V2\", \"Availability:\": \"Discontinued\"}",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f405-aio-v2-35-40a-bluejay-25-5x25-5-3-6s-flight-controller/",
+    "sha256": "260bdc24791cb157316bc06eb98c612265ab41b86619dcf5ffa3be7e7b734d6d",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/260bdc24791cb157316bc06eb98c612265ab41b86619dcf5ffa3be7e7b734d6d.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-STK-3511C595",
+   "category": "stack",
+   "brand": "SpeedyBee",
+   "mpn": "F405-MINI-BLS-35A-20X20-STACK",
+   "name": "SpeedyBee F405-MINI-BLS-35A-20X20-STACK",
+   "mcu": "STM32F405",
+   "imus": [
+    "ICM42688P"
+   ],
+   "cells_min": 3,
+   "cells_max": 6,
+   "mount_mm": "20x20",
+   "uarts": 6.0,
+   "cont_current_a": 35.0,
+   "burst_current_a": 45.0,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-7c299a3036",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-7c299a3036",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-7c299a3036",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-7c299a3036",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-7c299a3036",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-7c299a3036",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-7c299a3036",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-7c299a3036",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-f405-mini-bls-35a-20x20-stack/",
+   "notes": "kept raw: 'Dimension: 32mm(L) x 35mm(W) x 14.2mm(H)' and 'Dimension: 30(L) x 32(W) x 7.8(H)mm' and 'Dimension: 35 * 35 * 5.5mm' read as dims with different values, so none is typed; kept raw: 'Weight: 13.5g' and 'Weight: 9.6g' and 'Weight: 7.2g' read as mass_g with different values, so none is typed; unmapped fields: {\"Product Name\": \"SpeedyBee F405 Mini BLS 35A 20x20 Stack\", \"Flight Controller\": \"SpeedyBee F405 Mini\", \"ESC\": \"SpeedyBee BLS 35A Mini V2 4-in-1 ESC\", \"Bluetooth\": \"Supported. Used to connect with the SpeedyBee App for flight controller and ESC parameter configuration. Please make sure the MSP switch on UART 4 is turned on and set to a baud rate of 115200, otherwise Bluetooth functionality will not be available.\", \"WiFi\": \"NOT Supported\", \"Wireless FC Firmware Flashing\": \"NOT Supported\", \"Wirele",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f405-mini-bls-35a-20x20-stack/",
+    "sha256": "425a6c20e4dca3c0cf88ca81e9b6e76f8d322b6156864cf0e14b0fd3201b1521",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/425a6c20e4dca3c0cf88ca81e9b6e76f8d322b6156864cf0e14b0fd3201b1521.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-STK-1EE5C435",
+   "category": "stack",
+   "brand": "SpeedyBee",
+   "mpn": "F405-V4-BLS-55A-30X30-FC-ESC-STACK",
+   "name": "SpeedyBee F405-V4-BLS-55A-30X30-FC-ESC-STACK",
+   "mcu": "STM32F405",
+   "imus": [
+    "ICM42688P"
+   ],
+   "cells_min": 3,
+   "cells_max": 6,
+   "uarts": 6.0,
+   "mount_mm": "30.5x30.5",
+   "cont_current_a": 55.0,
+   "burst_current_a": 70.0,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-5b4c2c398e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-5b4c2c398e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-5b4c2c398e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-5b4c2c398e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-5b4c2c398e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-5b4c2c398e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-5b4c2c398e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-5b4c2c398e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-f405-v4-bls-55a-30x30-fc-esc-stack/",
+   "notes": "kept raw: 'Dimension: 41.6(L) x 39.4(W) x 7.8(H)mm' and 'Dimension: 45.6(L) * 44(W) *8mm(H)' read as dims with different values, so none is typed; kept raw: 'Weight: 10.5g' and 'Weight: 23.5g' read as mass_g with different values, so none is typed; unmapped fields: {\"Product Name\": \"SpeedyBee F405 V4 30x30 Flight Controller\", \"USB Port Type\": \"Type-C\", \"Barometer\": \"Built-in\", \"OSD Chip\": \"AT7456E chip\", \"BLE Bluetooth\": \"Supported. Used for Flight Controller configuration (MSP should be enabled with Baud rate 115200 on UART4)\", \"WIFI\": \"Not supported\", \"DJI Air Unit Connection Way\": \"Two ways supported: 6-pin connector or direct soldering.\", \"6-pin DJI Air Unit Plug\": \"Supported. Completely compatible with DJI O3/RunCam Link/Caddx Vista/DJI Air Unit V1, n",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f405-v4-bls-55a-30x30-fc-esc-stack/",
+    "sha256": "dc2c65fc2806a0648ffac5bb6eb5599a73dfe4ef57ca70e04356e5a20035fd03",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/dc2c65fc2806a0648ffac5bb6eb5599a73dfe4ef57ca70e04356e5a20035fd03.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-MOT-AF696A3D",
+   "category": "motor",
+   "brand": "SpeedyBee",
+   "mpn": "2006-1950KV-MOTOR-BEE35-3-5-INCH-FPV",
+   "name": "SpeedyBee 2006-1950KV-MOTOR-BEE35-3-5-INCH-FPV",
+   "kv": 1950.0,
+   "shaft_mm": 1.5,
+   "rm_ohm": 0.13327,
+   "cells_min": 6,
+   "cells_max": 6,
+   "max_power_w": 514.54,
+   "max_current_a": 21.63,
+   "mass_g": 23.0,
+   "provenance": {
+    "kv": {
+     "source_id": "src-4bcad1cc74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "shaft_mm": {
+     "source_id": "src-4bcad1cc74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "rm_ohm": {
+     "source_id": "src-4bcad1cc74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-4bcad1cc74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-4bcad1cc74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_power_w": {
+     "source_id": "src-4bcad1cc74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_current_a": {
+     "source_id": "src-4bcad1cc74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-4bcad1cc74",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-2006-1950kv-motor-bee35-3-5-inch-fpv/",
+   "notes": "unmapped fields: {\"Model\": \"SpeedyBee 2006-1950KV Motor\", \"SKU:\": \"2006-1950KV\", \"Stator Poles\": \"12N14P\", \"Silicone Wire\": \"20# 150mm\", \"(1 OV) No-load Current (10V)\": \"0.49A\"}",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-2006-1950kv-motor-bee35-3-5-inch-fpv/",
+    "sha256": "1604bcbffdac2ff02834449242749089fe390258f027b1c6561848f67c64ddec",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/1604bcbffdac2ff02834449242749089fe390258f027b1c6561848f67c64ddec.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-STK-C4588277",
+   "category": "stack",
+   "brand": "SpeedyBee",
+   "mpn": "F405-V3-BLS-50A-30X30-FC-ESC-STACK",
+   "name": "SpeedyBee F405-V3-BLS-50A-30X30-FC-ESC-STACK",
+   "mcu": "STM32F405",
+   "imus": [
+    "BMI270"
+   ],
+   "cells_min": 3,
+   "cells_max": 6,
+   "uarts": 6.0,
+   "mount_mm": "30.5x30.5",
+   "cont_current_a": 50.0,
+   "burst_current_a": 55.0,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-0559b81fcb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-0559b81fcb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-0559b81fcb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-0559b81fcb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-0559b81fcb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-0559b81fcb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-0559b81fcb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "burst_current_a": {
+     "source_id": "src-0559b81fcb",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-f405-v3-bls-50a-30x30-fc-esc-stack/",
+   "notes": "kept raw: 'Dimension: 41.6(L) x 39.4(W) x 7.8(H)mm' and 'Dimension: 45.6(L) * 44(W) * 6.1mm(H)' read as dims with different values, so none is typed; kept raw: 'Weight: 9.6g' and 'Weight: 13.8g' read as mass_g with different values, so none is typed; unmapped fields: {\"Product Name\": \"SpeedyBee F405 V3 30x30 Flight Controller\", \"USB Port Type\": \"Type-C\", \"Barometer\": \"Built-in\", \"OSD Chip\": \"AT7456E chip\", \"BLE Bluetooth\": \"Supported. Used for Flight Controller configuration (MSP should be enabled with Baud rate 115200 on UART4)\", \"WIFI\": \"Not supported\", \"DJI Air Unit Connection Way\": \"Two ways supported: 6-pin connector or direct soldering.\", \"6-pin DJI Air Unit Plug\": \"Supported. Completely compatible with DJI O3/RunCam Link/Caddx Vista/DJI Air Unit V1, n",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f405-v3-bls-50a-30x30-fc-esc-stack/",
+    "sha256": "557257d1fe8f0cde812dc7e86bd9b58ce22b9ef578b21d47f9dfa7405b28331f",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/557257d1fe8f0cde812dc7e86bd9b58ce22b9ef578b21d47f9dfa7405b28331f.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-STK-40B995DE",
+   "category": "stack",
+   "brand": "SpeedyBee",
+   "mpn": "F405-V5-55A-STACK",
+   "name": "SpeedyBee F405-V5-55A-STACK",
+   "mcu": "STM32F405",
+   "imus": [
+    "ICM42688P"
+   ],
+   "cells_min": 3,
+   "cells_max": 6,
+   "uarts": 6.0,
+   "mount_mm": "30.5x30.5",
+   "cont_current_a": 55.0,
+   "provenance": {
+    "mcu": {
+     "source_id": "src-aa4c0bbc36",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "imus": {
+     "source_id": "src-aa4c0bbc36",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_min": {
+     "source_id": "src-aa4c0bbc36",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cells_max": {
+     "source_id": "src-aa4c0bbc36",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "uarts": {
+     "source_id": "src-aa4c0bbc36",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mount_mm": {
+     "source_id": "src-aa4c0bbc36",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "cont_current_a": {
+     "source_id": "src-aa4c0bbc36",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-f405-v5-55a-stack/",
+   "notes": "kept raw: 'Maximum Current' reads as max_current_a, which a stack does not carry; kept raw: 'Dimensions: 39mm (L) \u00d7 39mm (W) \u00d7 4.9mm (H)' and 'Dimensions: 40.9mm (L) \u00d7 44.9mm (W) \u00d7 8.0mm (H) (incl. heatsink)' read as dims with different values, so none is typed; kept raw: 'Weight: 8.1g' and 'Weight: 19.1g' read as mass_g with different values, so none is typed; unmapped fields: {\"Product Name\": \"SpeedyBee F405 V5 30.5\\u00d730.5mm Model Aircraft Flight Controller\", \"USB Port Type\": \"New Type-C interface\", \"Barometer\": \"SPA06-003\", \"OSD Chip\": \"AT7456E\", \"Full-featured Bluetooth Tuning\": \"Supported. Connect via SpeedyBee App for FC firmware flashing and parameter tuning.\", \"Wireless FC Firmware Upgrade\": \"Supported\", \"DJI Air Unit Connection\": \"Supports 6-pin direct plug-in or solder connection\", \"Blackbox\": \"Supported, built-in 16MB storage chip\", \"Independent 5V BEC Ou",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-f405-v5-55a-stack/",
+    "sha256": "d316da5d251dfede249d026c448adb919e3240e0b180a6925d7d7da86db2ee20",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/d316da5d251dfede249d026c448adb919e3240e0b180a6925d7d7da86db2ee20.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FRM-3E972C22",
+   "category": "frame",
+   "brand": "SpeedyBee",
+   "mpn": "BEE35-3-5-INCH-FRAME",
+   "name": "SpeedyBee BEE35-3-5-INCH-FRAME",
+   "wheelbase_mm": 153.0,
+   "max_prop_in": 3.54,
+   "mass_g": 138.0,
+   "provenance": {
+    "wheelbase_mm": {
+     "source_id": "src-4b34e23729",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "max_prop_in": {
+     "source_id": "src-4b34e23729",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-4b34e23729",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://www.speedybee.com/speedybee-bee35-3-5-inch-frame/",
+   "notes": "kept raw: 'Motor Mounting Holes' reads as mount_patterns, which a frame does not carry; unmapped fields: {\"Product Name\": \"SpeedyBee Bee35 Frame\", \"Top Plate Thickness\": \"3.5mm\", \"Bottom Plate Thickness\": \"2mm\", \"Camera Mounting Distance\": \"19/20mm\", \"ESC/Motor Mounting Height\": \"24mm\", \"Flight Stack Mounting Holes\": \"20*20/25.5*25.5/30.5*30.5mm\", \"Video Transmitter Mounting Holes\": \"20*20/25.5*25.5\", \"CNC Heat Sink\": \"15g\", \"Camera Gimbal\": \"28g\", \"Recommended Motor\": \"1806/2004/2006\", \"Recommended KV\": \"4S/2500-3500KV,6S/1800-2300KV\", \"Recommended Battery\": \"900-1500mAh 4S/6S\", \"SKU:\": \"SB-BEE35F",
+   "capture": {
+    "url": "https://www.speedybee.com/speedybee-bee35-3-5-inch-frame/",
+    "sha256": "3136167a667e93685a1c977310083c14ae41851cb6256f91eecdd1a3f1519b26",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/www.speedybee.com/3136167a667e93685a1c977310083c14ae41851cb6256f91eecdd1a3f1519b26.html",
+    "fetched_at": "2026-11-09"
+   }
+  }
+ ]
+}

@@ -1,0 +1,527 @@
+{
+ "written_at": "2026-11-21T21:53:34+00:00",
+ "sources": [
+  {
+   "id": "src-f9b91eccee",
+   "url": "https://docs.cubepilot.org/herelink/herelink-overview",
+   "publisher": "CubePilot",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-cee2d3c0b3",
+   "url": "https://docs.cubepilot.org/here-3-3+/here-3-manual",
+   "publisher": "CubePilot",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-e2a4974fb8",
+   "url": "https://docs.cubepilot.org/here+/here+v2-user-manual",
+   "publisher": "CubePilot",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-4d17efa001",
+   "url": "https://docs.cubepilot.org/here-4/here-4-manual",
+   "publisher": "CubePilot",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-60d2b95c23",
+   "url": "https://docs.cubepilot.org/here-4/here-4-blue",
+   "publisher": "CubePilot",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-099a057609",
+   "url": "https://docs.cubepilot.org/herepro/herepro-manual",
+   "publisher": "CubePilot",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  },
+  {
+   "id": "src-ad94570a2e",
+   "url": "https://docs.cubepilot.org/autopilot/cube-red/specifications",
+   "publisher": "CubePilot",
+   "publisher_class": "manufacturer",
+   "licence": "unknown",
+   "retrieved_at": "2026-11-09",
+   "title": null,
+   "note": null,
+   "access": "http",
+   "cost": "free",
+   "cost_note": null,
+   "terms": "silent",
+   "robots": "allowed",
+   "robots_override": null
+  }
+ ],
+ "components": [
+  {
+   "id": "RF-RAD-6D68EE7F",
+   "category": "radio",
+   "brand": "CubePilot",
+   "mpn": "HERELINK-1.0-CONTROLLER",
+   "name": "Herelink 1.0 Controller",
+   "dims": {
+    "l_mm": 217.0,
+    "w_mm": 106.5,
+    "h_mm": 31.0
+   },
+   "mass_g": 516.0,
+   "protocol": "Herelink 1.0",
+   "closed_link": "CubePilot Herelink 1.0",
+   "bands_mhz": [
+    2400.0
+   ],
+   "screen_in": 5.46,
+   "power_w": 4.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "closed_link": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "bands_mhz": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "screen_in": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "power_w": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://docs.cubepilot.org/herelink/herelink-overview",
+   "notes": "the controller of Herelink 1.0: cells naming another version or the other part left out, their labels removed; kept raw: 'Processor' reads as mcu, which a radio does not carry; GitBook page: two-column tables read as cell text ('1. Airunit and Controller', '2. Controller'); the engine's parser gave dims, mass_g; protocol 'Herelink 1.0': the link's own name from the page's opening sentence 'Herelink is an integrated remote controller, ground station and wireless digital transmission system', with the part's version, as the page names the versions apart ('Herelink 1.1 is based on the original platform and functions of Herelink 1.0'); a radio and a receiver pair by protocol, so this part pairs only with the other part of its own version: no pairing across versions is assumed; closed_link 'CubePilot Herelink 1.0': the page pairs the parts of one Herelink ('Herelink allows RC control, HD video and telemetry data to be transmitted upto 20km between the ground station and air unit'), a closed link of their own; a part of it pairs only with the other part of its own version; bands_mhz [2400.0] from 'Frequency Band: 2.4GHz ISM'; screen_in 5.46 from 'Screen: 5.46 inch\uff0c1080P\uff0c16 million colors, capacitive touch screen'; the controller has its own screen (its 'Screen' row) and is the ground station the page's HD video reaches: the ground kit's radio and monitor in one; power_w 4.0 from 'Power Consumption: The average power consumption does not exceed 4W (only picture transmission work, medium screen brightness, WiFi off, GPS off)'; unmapped fields: {\"Processor\": \"SoC \\u2013 Pinecone S1\", \"SOC\": \"4 *Cortex A53, 2.2GHz / 4 * Cortex A53, 1.4GHz\", \"GPU\": \"4 Core, Mali-T860\", \"SDR\": \"A7 + DSP\", \"Menory\": \"LPDDR3 2GB\", \"Storage\": \"EMMC\\uff1a8G\", \"Transmission Distance\": \"FCC 20km | CE / SRRC / MIC 12km\", \"Video Delay\": \"110 ms\", \"Image resolution\": \"720p@30fps | 1080p@30/60fps\", \"Receive sensitivity\": \"-99dBm@20MHz BW\", \"Recovery\": \"< 1s\", \"Case Material\": \"Plastic\", \"Screen brightness\": \"600nit\", \"Audio\": \"Built-in speaker \\u00d7 1, built-in mi",
+   "capture": {
+    "url": "https://docs.cubepilot.org/herelink/herelink-overview",
+    "sha256": "e46c66db1d38f2fb4bf4721c3c624645d29b4504bd4c4fc4fed8e3a3f7b067d5",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/docs.cubepilot.org/e46c66db1d38f2fb4bf4721c3c624645d29b4504bd4c4fc4fed8e3a3f7b067d5.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RAD-81255AFC",
+   "category": "radio",
+   "brand": "CubePilot",
+   "mpn": "HERELINK-1.1-CONTROLLER",
+   "name": "Herelink 1.1 Controller",
+   "dims": {
+    "l_mm": 217.0,
+    "w_mm": 106.5,
+    "h_mm": 31.0
+   },
+   "mass_g": 536.0,
+   "protocol": "Herelink 1.1",
+   "closed_link": "CubePilot Herelink 1.1",
+   "bands_mhz": [
+    2400.0
+   ],
+   "screen_in": 5.46,
+   "power_w": 4.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "closed_link": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "bands_mhz": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "screen_in": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "power_w": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://docs.cubepilot.org/herelink/herelink-overview",
+   "notes": "the controller of Herelink 1.1: cells naming another version or the other part left out, their labels removed; kept raw: 'Processor' reads as mcu, which a radio does not carry; GitBook page: two-column tables read as cell text ('1. Airunit and Controller', '2. Controller'); the engine's parser gave dims, mass_g; protocol 'Herelink 1.1': the link's own name from the page's opening sentence 'Herelink is an integrated remote controller, ground station and wireless digital transmission system', with the part's version, as the page names the versions apart ('Herelink 1.1 is based on the original platform and functions of Herelink 1.0'); a radio and a receiver pair by protocol, so this part pairs only with the other part of its own version: no pairing across versions is assumed; closed_link 'CubePilot Herelink 1.1': the page pairs the parts of one Herelink ('Herelink allows RC control, HD video and telemetry data to be transmitted upto 20km between the ground station and air unit'), a closed link of their own; a part of it pairs only with the other part of its own version; bands_mhz [2400.0] from 'Frequency Band: 2.4GHz ISM'; screen_in 5.46 from 'Screen: 5.46 inch\uff0c1080P\uff0c16 million colors, capacitive touch screen'; the controller has its own screen (its 'Screen' row) and is the ground station the page's HD video reaches: the ground kit's radio and monitor in one; power_w 4.0 from 'Power Consumption: The average power consumption does not exceed 4W (only picture transmission work, medium screen brightness, WiFi off, GPS off)'; unmapped fields: {\"Processor\": \"SoC \\u2013 Pinecone S1\", \"SOC\": \"4 *Cortex A53, 2.2GHz / 4 * Cortex A53, 1.4GHz\", \"GPU\": \"4 Core, Mali-T860\", \"SDR\": \"A7 + DSP\", \"Menory\": \"LPDDR3 2GB\", \"Storage\": \"EMMC\\uff1a8G\", \"Transmission Distance\": \"FCC 20km | CE / SRRC / MIC 12km\", \"Video Delay\": \"110 ms\", \"Image resolution\": \"720p@30fps | 1080p@30/60fps\", \"Receive sensitivity\": \"-99dBm@20MHz BW\", \"Recovery\": \"< 1s\", \"Case Material\": \"Plastic\", \"Screen brightness\": \"1000nit\", \"Audio\": \"Built-in speaker \\u00d7 1, built-in m",
+   "capture": {
+    "url": "https://docs.cubepilot.org/herelink/herelink-overview",
+    "sha256": "e46c66db1d38f2fb4bf4721c3c624645d29b4504bd4c4fc4fed8e3a3f7b067d5",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/docs.cubepilot.org/e46c66db1d38f2fb4bf4721c3c624645d29b4504bd4c4fc4fed8e3a3f7b067d5.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-15924D24",
+   "category": "receiver",
+   "brand": "CubePilot",
+   "mpn": "HERELINK-1.0-AIRUNIT",
+   "name": "Herelink 1.0 Airunit",
+   "dims": {
+    "l_mm": 78.5,
+    "w_mm": 30.0,
+    "h_mm": 15.0
+   },
+   "mass_g": 95.0,
+   "protocol": "Herelink 1.0",
+   "closed_link": "CubePilot Herelink 1.0",
+   "band_mhz": 2400.0,
+   "output_protocol": "SBUS",
+   "video_in": [
+    "HDMI"
+   ],
+   "power_w": 4.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "closed_link": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "output_protocol": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "video_in": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "power_w": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://docs.cubepilot.org/herelink/herelink-overview",
+   "notes": "the air unit of Herelink 1.0: cells naming another version or the other part left out, their labels removed; kept raw: 'Processor' reads as mcu, which a receiver does not carry; GitBook page: two-column tables read as cell text ('1. Airunit and Controller', 'Airunit1.0'); the engine's parser gave dims, mass_g; protocol 'Herelink 1.0': the link's own name from the page's opening sentence 'Herelink is an integrated remote controller, ground station and wireless digital transmission system', with the part's version, as the page names the versions apart ('Herelink 1.1 is based on the original platform and functions of Herelink 1.0'); a radio and a receiver pair by protocol, so this part pairs only with the other part of its own version: no pairing across versions is assumed; closed_link 'CubePilot Herelink 1.0': the page pairs the parts of one Herelink ('Herelink allows RC control, HD video and telemetry data to be transmitted upto 20km between the ground station and air unit'), a closed link of their own; a part of it pairs only with the other part of its own version; band_mhz 2400.0 from 'Frequency Band: 2.4GHz ISM'; output_protocol 'SBUS' from 'S.bus Interface: Dual RCout \uff0cS.bus1 and S.bus2'; video_in ['HDMI'] from 'Micro HDMI 1': 'Camera video signal input (Recommend)' and 'Micro HDMI 2': 'Camera video signal input': the HDMI interface, on the connectors the labels name; the air unit also carries telemetry (its 'UART Interface' row), which the receiver schema has no field for; power_w 4.0 from 'Power Consumption: The average power consumption does not exceed 4W'; unmapped fields: {\"Processor\": \"SoC \\u2013 Pinecone S1\", \"SOC\": \"4 *Cortex A53, 2.2GHz / 4 * Cortex A53, 1.4GHz\", \"GPU\": \"4 Core, Mali-T860\", \"SDR\": \"A7 + DSP\", \"Menory\": \"LPDDR3 1GB\", \"Storage\": \"EMMC: 4GB\", \"Transmission Distance\": \"FCC 20km | CE / SRRC / MIC 12km\", \"Video Delay\": \"110 ms\", \"Image resolution\": \"720p@30fps | 1080p@30/60fps\", \"Receive sensitivity\": \"-99dBm@20MHz BW\", \"Recovery\": \"< 1s\", \"Case Material\": \"Aluminum Alloy\", \"Signal Bandwidth\": \"20MHz / 10MHz\", \"Power Input\": \"Recommended supply vol",
+   "capture": {
+    "url": "https://docs.cubepilot.org/herelink/herelink-overview",
+    "sha256": "e46c66db1d38f2fb4bf4721c3c624645d29b4504bd4c4fc4fed8e3a3f7b067d5",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/docs.cubepilot.org/e46c66db1d38f2fb4bf4721c3c624645d29b4504bd4c4fc4fed8e3a3f7b067d5.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-RX-E78E3A98",
+   "category": "receiver",
+   "brand": "CubePilot",
+   "mpn": "HERELINK-1.1-AIRUNIT",
+   "name": "Herelink 1.1 Airunit",
+   "dims": {
+    "l_mm": 78.5,
+    "w_mm": 30.0,
+    "h_mm": 15.0
+   },
+   "mass_g": 98.0,
+   "protocol": "Herelink 1.1",
+   "closed_link": "CubePilot Herelink 1.1",
+   "band_mhz": 2400.0,
+   "output_protocol": "SBUS",
+   "video_in": [
+    "HDMI"
+   ],
+   "power_w": 4.0,
+   "provenance": {
+    "dims": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "mass_g": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "protocol": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "closed_link": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "band_mhz": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "output_protocol": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "video_in": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "power_w": {
+     "source_id": "src-f9b91eccee",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://docs.cubepilot.org/herelink/herelink-overview",
+   "notes": "the air unit of Herelink 1.1: cells naming another version or the other part left out, their labels removed; kept raw: 'Processor' reads as mcu, which a receiver does not carry; GitBook page: two-column tables read as cell text ('1. Airunit and Controller', 'Airunit1.1'); the engine's parser gave dims, mass_g; protocol 'Herelink 1.1': the link's own name from the page's opening sentence 'Herelink is an integrated remote controller, ground station and wireless digital transmission system', with the part's version, as the page names the versions apart ('Herelink 1.1 is based on the original platform and functions of Herelink 1.0'); a radio and a receiver pair by protocol, so this part pairs only with the other part of its own version: no pairing across versions is assumed; closed_link 'CubePilot Herelink 1.1': the page pairs the parts of one Herelink ('Herelink allows RC control, HD video and telemetry data to be transmitted upto 20km between the ground station and air unit'), a closed link of their own; a part of it pairs only with the other part of its own version; band_mhz 2400.0 from 'Frequency Band: 2.4GHz ISM'; output_protocol 'SBUS' from 'S.bus Interface: Dual RCout \uff0cS.bus1 and S.bus2'; video_in ['HDMI'] from 'Micro HDMI 1': 'Camera video signal input (Recommend)' and 'Micro HDMI 2': 'Camera video signal input': the HDMI interface, on the connectors the labels name; the air unit also carries telemetry (its 'UART Interface' row), which the receiver schema has no field for; power_w 4.0 from 'Power Consumption: The average power consumption does not exceed 4W'; unmapped fields: {\"Processor\": \"SoC \\u2013 Pinecone S1\", \"SOC\": \"4 *Cortex A53, 2.2GHz / 4 * Cortex A53, 1.4GHz\", \"GPU\": \"4 Core, Mali-T860\", \"SDR\": \"A7 + DSP\", \"Menory\": \"LPDDR3 1GB\", \"Storage\": \"EMMC: 4GB\", \"Transmission Distance\": \"FCC 20km | CE / SRRC / MIC 12km\", \"Video Delay\": \"110 ms\", \"Image resolution\": \"720p@30fps | 1080p@30/60fps\", \"Receive sensitivity\": \"-99dBm@20MHz BW\", \"Recovery\": \"< 1s\", \"Case Material\": \"Aluminum Alloy\", \"Signal Bandwidth\": \"20MHz / 10MHz\", \"Power Input\": \"Recommended supply vol",
+   "capture": {
+    "url": "https://docs.cubepilot.org/herelink/herelink-overview",
+    "sha256": "e46c66db1d38f2fb4bf4721c3c624645d29b4504bd4c4fc4fed8e3a3f7b067d5",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/docs.cubepilot.org/e46c66db1d38f2fb4bf4721c3c624645d29b4504bd4c4fc4fed8e3a3f7b067d5.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-GPS-4CFC4FDD",
+   "category": "gps",
+   "brand": "CubePilot",
+   "mpn": "HERE-3",
+   "name": "CubePilot HERE-3",
+   "provenance": {},
+   "datasheet_url": "https://docs.cubepilot.org/here-3-3+/here-3-manual",
+   "notes": "GitBook page: two-column tables read as cell text (none); the engine's parser gave no field",
+   "capture": {
+    "url": "https://docs.cubepilot.org/here-3-3+/here-3-manual",
+    "sha256": "695dcf4190c4e6ed604dc4983d9d71444a0a6c2e6dccfcc42e2d9bb44c24ca11",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/docs.cubepilot.org/695dcf4190c4e6ed604dc4983d9d71444a0a6c2e6dccfcc42e2d9bb44c24ca11.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-GPS-1D9BDB9D",
+   "category": "gps",
+   "brand": "CubePilot",
+   "mpn": "HERE+V2",
+   "name": "CubePilot HERE+V2",
+   "provenance": {},
+   "datasheet_url": "https://docs.cubepilot.org/here+/here+v2-user-manual",
+   "notes": "GitBook page: two-column tables read as cell text ('HERE+ V1', 'HERE+ V2', 'HERE+ Rover Hardware Parameters', 'Maximum Navigation update rate for RTK', 'Here+ V2 Firmware Update'); the engine's parser gave no field; unmapped fields: {\"Item\": \"Number\", \"here+ RTK Rover\": \"x1\", \"here+ RTK Rover Connecting Cable\": \"x1\", \"here+ RTK Base Base\": \"x1\", \"here+ RTK Base Base USB Cable\": \"x1\", \"here+ v2 RTK Rover\": \"x1\", \"here+ RTK Rover Connecting Cable (serial + I2C)\": \"x1\", \"here+ RTK Rover Connecting Cable (CAN)\": \"x1\", \"UART-USB Converter for Upgrading Rover\": \"x1\", \"GNSS module\": \"Connector\", \"u-blox NEO-M8P-0\": \"HERE+ V1: USB, UART (JST-GH connector, HERE+ V2: UART (JST-GH connector)\", \"Antenna Supported\": \"Horizontal position",
+   "capture": {
+    "url": "https://docs.cubepilot.org/here+/here+v2-user-manual",
+    "sha256": "21c4e2a994836147130f318d213a685aea49efa5349994c0f09474e294581a4d",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/docs.cubepilot.org/21c4e2a994836147130f318d213a685aea49efa5349994c0f09474e294581a4d.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-GPS-130EAF12",
+   "category": "gps",
+   "brand": "CubePilot",
+   "mpn": "HERE-4",
+   "name": "CubePilot HERE-4",
+   "mass_g": 60.0,
+   "constellations": [
+    "GPS",
+    "GLONASS",
+    "Galileo",
+    "BeiDou",
+    "SBAS",
+    "QZSS"
+   ],
+   "provenance": {
+    "mass_g": {
+     "source_id": "src-4d17efa001",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    },
+    "constellations": {
+     "source_id": "src-4d17efa001",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://docs.cubepilot.org/here-4/here-4-manual",
+   "notes": "kept raw: 'Processor' reads as mcu, which a gps does not carry; kept raw: 'IMU sensor' reads as imus, which a gps does not carry; GitBook page: two-column tables read as cell text ('Specifications', 'Pinout with Case'); the engine's parser gave mass_g; constellations ['GPS', 'GLONASS', 'Galileo', 'BeiDou', 'SBAS', 'QZSS'] from 'GNSS systems: GPS, GLONASS, Galileo and BeiDou + SBAS and QZSS'; unmapped fields: {\"GNSS module\": \"NEO-F9P\", \"Processor\": \"STM32H757\", \"IMU sensor\": \"ICM42688+RM3100\", \"Barometer\": \"MS5611\", \"Communication Protocol\": \"DroneCAN 8Mbit/s\", \"Receiver type\": \"Dual-band GNSS high precision receiver\", \"Satellite bands\": \"B1I, B2a, E1B/C, E5a, L1C/A, L1OF, L5\", \"Maximum GNSS systems\": \"4\", \"Navigation update rate\\uff08RTK\\uff09\": \"up to 20 Hz\", \"Positioning accuracy\": \"0.01 m + 1 ppm CEP\", \"Maximum speed\": \"500 m/s\", \"Convergence time\\uff08RTK\\uff09\": \"< 10 sec\", \"Acquisition\": \"Cold",
+   "capture": {
+    "url": "https://docs.cubepilot.org/here-4/here-4-manual",
+    "sha256": "90deb9b8f109c6bae9840365bcfe2d8696a7f6f86267fa719ee99251536e405a",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/docs.cubepilot.org/90deb9b8f109c6bae9840365bcfe2d8696a7f6f86267fa719ee99251536e405a.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-GPS-92950606",
+   "category": "gps",
+   "brand": "CubePilot",
+   "mpn": "HERE-4-BLUE",
+   "name": "CubePilot HERE-4-BLUE",
+   "provenance": {},
+   "datasheet_url": "https://docs.cubepilot.org/here-4/here-4-blue",
+   "notes": "GitBook page: two-column tables read as cell text (none); the engine's parser gave no field",
+   "capture": {
+    "url": "https://docs.cubepilot.org/here-4/here-4-blue",
+    "sha256": "74d847ddf44c26223d76e8656349843a363215d54e5db982fc5321d611b66532",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/docs.cubepilot.org/74d847ddf44c26223d76e8656349843a363215d54e5db982fc5321d611b66532.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-GPS-037E2E03",
+   "category": "gps",
+   "brand": "CubePilot",
+   "mpn": "HEREPRO",
+   "name": "CubePilot HEREPRO",
+   "constellations": [
+    "BeiDou",
+    "Galileo",
+    "GLONASS",
+    "GPS",
+    "QZSS"
+   ],
+   "provenance": {
+    "constellations": {
+     "source_id": "src-099a057609",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://docs.cubepilot.org/herepro/herepro-manual",
+   "notes": "mass_g left out: the page weighs the part only without its cables ('Weight: 110g\uff08without cable\uff0cwith pogo pin board\uff09'), which is no part's mass; GitBook page: two-column tables read as cell text ('Specifications'); the engine's parser gave no field; constellations ['BeiDou', 'Galileo', 'GLONASS', 'GPS', 'QZSS'] from 'GNSS systems: BeiDou, Galileo, GLONASS, GPS, QZSS'; unmapped fields: {\"Receiver type\": \"184-channel u-blox F9P\", \"Satellite bands\": \"BDS B1I B2I, GPS L1C/A L2C, GLONASS L1OF L2OF, GALILEO E1B/C E5b, QZSS L1C/A L2C\", \"Number of concurrent GNSS\": \"4\", \"Navigation update rate\": \"Up to 20 Hz for RTK\", \"Horizontal and vertical accuracy\": \"RTK 0.01m +1ppm CEP\", \"Heading accuracy\": \"0.4 degrees\", \"PVT horizontal positioning accuracy\": \"1.5m CEP\", \"Maximum altitude\": \"50,000 m\", \"Maximum speed\": \"500 m/s\", \"Convergence time\": \"RTK < 10s\", \"Acquisition\": \"Cold starts 24s\"",
+   "capture": {
+    "url": "https://docs.cubepilot.org/herepro/herepro-manual",
+    "sha256": "02ba2480709c9452805abc482ece934f2d71f37aa7ef8ea174fd12ace484960f",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/docs.cubepilot.org/02ba2480709c9452805abc482ece934f2d71f37aa7ef8ea174fd12ace484960f.html",
+    "fetched_at": "2026-11-09"
+   }
+  },
+  {
+   "id": "RF-FC-CEDAF8B4",
+   "category": "flight_controller",
+   "brand": "CubePilot",
+   "mpn": "CUBE-RED",
+   "name": "Specifications | CubePilot",
+   "mcu": "STM32H7",
+   "provenance": {
+    "mcu": {
+     "source_id": "src-ad94570a2e",
+     "derivation": "parsed_html",
+     "retrieved_at": "2026-11-09"
+    }
+   },
+   "datasheet_url": "https://docs.cubepilot.org/autopilot/cube-red/specifications",
+   "notes": "Named from the page: MPN CUBE-RED from the URL; GitBook page: two-column tables read as cell text (none); the engine's parser gave no field; mcu 'STM32H7' from the page's prose ('the page names the family STM32H7, not a part number')",
+   "capture": {
+    "url": "https://docs.cubepilot.org/autopilot/cube-red/specifications",
+    "sha256": "dad03c6b5f517fb4bc0b381307dfe600edd11f17f412623065370775edf27a50",
+    "path": "/home/hamy/rotorforge/catalog_data/raw/docs.cubepilot.org/dad03c6b5f517fb4bc0b381307dfe600edd11f17f412623065370775edf27a50.html",
+    "fetched_at": "2026-11-09"
+   }
+  }
+ ]
+}
