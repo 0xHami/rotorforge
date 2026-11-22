@@ -13,8 +13,8 @@ How to work an item:
 4. Done: the tests pass, the item is gone from `docs/TODO.md`, the doc describes the result, the box here is ticked,
    main is pushed.
 5. Never read `.env`. Scraper commands run only on the KRC machine, by the owner.
-6. New IDs take the next number. Highest used: CAT-066, DAT-030, DEP-008, ENG-158, GAT-015, LLM-012, OUT-026,
-   PHY-031, SCR-064, TST-012, WEB-026, WSH-014.
+6. New IDs take the next number. Highest used: CAT-067, DAT-030, DEP-009, ENG-159, GAT-015, LLM-012, OUT-026,
+   PHY-031, SCR-066, TST-012, WEB-026, WSH-014.
 
 ## 1. Prices
 
@@ -22,6 +22,9 @@ How to work an item:
 Lumenier with `python -m rotorforge_scrape.cli listings --saved`, then loaded with `python -m
 rotorforge_engine.catalog.ingest.cli listings --catalogue catalog_data/sourced --lines
 catalog_data/listings/listings_latest.jsonl`. What is still missing is in docs/SOURCES.md. The items run in this order.
+
+- [x] SCR-065 A size is no count and a propeller listing counts packs
+  - **Result:** done in commit 6d1efb5. `units_from_text()` (`rotorforge_scrape/listings/variants.py`) sets sizes and bundled parts apart, and `listing_packs()` (`rotorforge_scrape/listings/writer.py`) counts a propeller listing in packs, so KDE's 24.5 in set prices at $395, not $98.75. Proved by `test_units_from_text` and `test_a_propeller_listing_counts_packs` in `tests_scrape/test_listings.py`.
 
 - [ ] ENG-159 An unpriced cost is never $0, and a budget never passes on parts without a price
   - **Goal:** a cost with a missing price reads unpriced everywhere (API, BOM, CSV, explanations, Mode 3), and a budget is never passed on a missing price.
