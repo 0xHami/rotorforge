@@ -610,7 +610,7 @@ def test_a_partly_priced_bucket_names_what_its_total_leaves_out(page: Page, base
     total = page.get_by_test_id("bucket-total-aircraft")
     expect(total).to_contain_text("for the priced parts")
     expect(total).to_contain_text(f"{missing} part{'s' if missing > 1 else ''} unpriced")
-    assert abs(number_in(total.inner_text()) - b["cost_aircraft_usd"]) < 0.01
+    assert abs(number_in(total.inner_text()) - b["cost_aircraft_usd"]) <= 0.5  # the page shows whole dollars from $100
 
 
 def _grams(cell: str) -> float:

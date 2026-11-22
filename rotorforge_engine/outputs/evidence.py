@@ -438,6 +438,8 @@ PROOF_FIELDS: dict[str, tuple[tuple[str, str], ...]] = {
     "Full-throttle current": (("battery", "c_rating_burst"), ("battery", "c_rating_cont"), ("motor", "thrust_tables"), ("propeller", "ct0"), ("propeller", "cp0"),
                               ("motor", "max_current_a")),
     "Battery connector": (("battery", "connector"),),
+    "PDB to battery": (("battery", "cells"), ("pdb", "cells_max")),  # ENG-150
+    "Current to PDB": (("pdb", "cont_current_a"),),
     "Hover current to motor rating": (("motor", "max_current_a"),),
     "Onboard computer to flight controller": (("flight_controller", "offboard_capable"), ("flight_controller", "firmware_support")),
     "Hexacopter firmware": (("flight_controller", "firmware_support"),),
@@ -2090,6 +2092,7 @@ def proof_policy(ctx: _Ctx, interface: str) -> list[dict]:
         "Full-throttle current": ["pack_burst_factor_default"],
         "Battery connector": [("connector_limits_a", fam) if fam in ctx.used.connector_limits_a else "connector_limits_a", "connector_cont_margin", "connector_peak_factor", f"min_twr_{wind}"],
         "Hover current to motor rating": ["hover_current_fraction_max"],
+        "Current to PDB": ["pdb_cont_margin", "connector_peak_factor"],
         "Propeller tip speed": ["max_tip_mach"],
         "Centre of gravity": ["cg_envelope_fraction", *_cg_keys(ctx)],
         "GPS / compass placement": ["compass_standoff_mm"],

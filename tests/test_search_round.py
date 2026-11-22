@@ -177,29 +177,29 @@ def test_a_refusal_on_the_confidence_alone_names_it_with_its_numbers(engine):
 
 def test_a_budget_refusal_names_the_cheapest_by_its_checks_and_proofs(engine, cat):
     """A budget refusal names the cheapest combination that meets every other check and proof, the sampled confidence deciding none of
-    it: the refused_budget_800 golden's $3,750. Where that combination's confidence is under the floor (35 %, test-only) the same build
-    stays the nearest and the refusal names it and says so. Where none meets every other check and proof (the 22 combinations of the
-    strong-wind fibre request on $1500 that also fail a proof), it gives the nearest build's cost and what else it fails, never a
-    missing figure ('$nan' before)."""
+    it: the refused_budget_800 golden's $3,769. Where that combination's confidence is under the floor (35 %, test-only) the same build
+    stays the nearest and the refusal names it and says so. Where none meets every other check and proof (the 23 combinations of the
+    strong-wind fibre request on $1500 that also fail a proof, one of them a PDB under-rated for its current), it gives the nearest
+    build's cost and what else it fails, never a missing figure ('$nan' before)."""
     from rotorforge_engine.schema import ProofState
 
     req = RequirementSet(**FIBRE, budget_usd=800)
     pol = engine.effective_policy(req)
     cands, skipped = enumerate_candidates(cat, pol, req)
     r = engine._refuse(req, cands, skipped, pol)
-    assert (r.constraint, r.possible) == ("budget", "$3,750 is the cheapest build that meets everything else")
+    assert (r.constraint, r.possible) == ("budget", "$3,769 is the cheapest build that meets everything else")
     rest = [c for c in cands if all(k.ok for k in c.checks if k.name != "budget") and not any(p.state == ProofState.FAIL for p in c.proofs)]
     assert len(rest) == 1
     rest[0].confidence = rest[0].confidence.model_copy(update={"score": 0.35, "refused": True})
     low = engine._refuse(req, cands, skipped, pol)
-    assert low.possible == "$3,750 is the cheapest build that meets every other check and proof; its confidence, 35.0 %, is under the 40 % floor"
+    assert low.possible == "$3,769 is the cheapest build that meets every other check and proof; its confidence, 35.0 %, is under the 40 % floor"
     assert low.nearest_feasible.selection == r.nearest_feasible.selection
     strong = RequirementSet(control_system="fibre_human", wind="strong", temperature_c=5, altitude_m=0, objective="cheap", payload_kg=0, range_km=10,
                             fibre_length_km=10, endurance_min=5, budget_usd=1500)
     spol = engine.effective_policy(strong)
     scands, sskipped = enumerate_candidates(cat, spol, strong)
     proof_too = [c for c in scands if not next(k for k in c.checks if k.name == "budget").ok and any(p.state == ProofState.FAIL for p in c.proofs)]
-    assert len(proof_too) == 22
+    assert len(proof_too) == 23
     none_else = engine._refuse(strong, proof_too, sskipped, spol)
     assert (none_else.constraint, none_else.possible) == ("budget", "$2,565 is the nearest build's cost, and it also fails compatibility: Motor current to ESC")
 
@@ -460,9 +460,8 @@ def test_a_field_no_aircraft_figure_reads_never_changes_the_aircraft(engine, fie
 def test_the_fibre_requests_fly_one_aircraft_and_name_its_tie(engine):
     """ENG-145, DECISIONS.md sections 2 and 5: fibre_human, fibre_ai_ground (the same aircraft, another ground kit) and fibre_human
     with sorties_per_day=2 return the same aircraft. On 4 kg over 12 km in calm air it is the hexa on one 12S 16000 mAh pack with 60 A
-    HV ESCs, from the near tie with 12S 10000 mAh x2 (0.6237 against the top score 0.6246, within 0.0058): the smallest capability
-    margins decide, the build's thrust-to-weight +10.4 % against the other's +4.2 %. The build names the tie and the tied alternative
-    shows it."""
+    HV ESCs, from the near tie with 12S 10000 mAh x2 (both at 0.6223, within 0.0058): the smallest capability margins decide, the
+    build's thrust-to-weight +10.2 % against the other's +3.9 %. The build names the tie and the tied alternative shows it."""
     base = dict(payload_kg=4, range_km=12, fibre_length_km=12, wind="calm")
     reqs = [RequirementSet(control_system="fibre_human", **base), RequirementSet(control_system="fibre_ai_ground", **base),
             RequirementSet(control_system="fibre_human", sorties_per_day=2, **base)]
@@ -474,17 +473,17 @@ def test_the_fibre_requests_fly_one_aircraft_and_name_its_tie(engine):
     assert (b.selection["roles"]["battery"], b.selection["roles"]["esc"], b.selection["packs_parallel"]) == ("RF-BAT-S12S16000", "RF-ESC-S60HV", 1)
     note = next(x for x in b.warnings if x.startswith("near tie: 2 candidates score within the confidence term's sampling error of the top score"))
     assert ("ranked by the margins of the capability checks they all carry (climb, cruise authority, motor thermal, range, thrust-to-weight), then mass, then "
-            "cost (decided by thrust-to-weight: this build's +10.4 % against the next one's +4.2 %)") in note
+            "cost (decided by thrust-to-weight: this build's +10.2 % against the next one's +3.9 %)") in note
     assert "1.96 standard errors at 2000 samples" in note  # the note names both builds' deciding margins, not the leader's alone
     alt = next(a for a in b.alternatives if a.why_not_chosen.startswith("a near tie"))
     assert (alt.selection["roles"]["battery"], alt.selection["packs_parallel"]) == ("RF-BAT-S12S10000", 2)
-    assert alt.why_not_chosen == ("a near tie: it has the top score, 0.6246, and the build's 0.6237 lies within 0.0058 of it, the confidence term's sampling "
-                                  "error, so the tie is ranked by thrust-to-weight: the build's +10.4 % against this one's +4.2 %")
+    assert alt.why_not_chosen == ("a near tie: its score 0.6223 lies within 0.0058 of the top score 0.6223, the confidence term's sampling error, so the "
+                                  "tie is ranked by thrust-to-weight: the build's +10.2 % against this one's +3.9 %")
     # the 3 kg, 10 km request, on its 10 km spool, has no tie left: the range past the spool earns nothing (ENG-149), so the 22000 mAh pack
     # the tie once kept is an alternative on cost
     three = engine.build(RequirementSet(control_system="fibre_human", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate"))
     assert isinstance(three, Build) and not any(w.startswith("near tie") for w in three.warnings)
-    assert [a.why_not_chosen for a in three.alternatives if a.selection["roles"].get("battery") == "RF-BAT-S12S22000"] == ["cost $3,750 vs $3,495"]
+    assert [a.why_not_chosen for a in three.alternatives if a.selection["roles"].get("battery") == "RF-BAT-S12S22000"] == ["cost $3,769 vs $3,514; confidence 43 % vs 43 %"]
     trainer = engine.build(RequirementSet(control_system="radio_fpv", prop_size_in=3, wind="calm"))  # the pack ENG-145 was filed on: no tie left
     assert isinstance(trainer, Build) and trainer.selection["roles"]["battery"] == "RF-BAT-S4S850" and not any(w.startswith("near tie") for w in trainer.warnings)
 
