@@ -93,7 +93,7 @@ function downloadCsv() {
   const cols: Array<keyof BomLine> = ["bucket", "role", "component_id", "name", "per_aircraft", "spares_per_aircraft", "total_units", "unit_price_usd", "line_usd", "store", "url", "note"];
   const rows = [cols.join(","), ...bom.value.lines.map((l) => cols.map((c) => csvEscape(l[c])).join(","))];
   const t = bom.value.totals;
-  rows.push("", `totals for ${t.quantity} aircraft`, `aircraft,${t.aircraft.usd}`, `ground_kit,${t.ground_kit.usd}`, `fleet,${t.fleet.usd}`);
+  rows.push("", `totals for ${t.quantity} aircraft`, `aircraft,${t.aircraft.usd ?? "unpriced"}`, `ground_kit,${t.ground_kit.usd ?? "unpriced"}`, `fleet,${t.fleet.usd ?? "unpriced"}`);
   const blob = new Blob([rows.join("\n")], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

@@ -9,4 +9,4 @@ miniquadtestbench pages in `tests_scrape/fixtures/miniquadtestbench.com/`), each
 | File | What it holds | Origin |
 |---|---|---|
 | `sitl/report_04_fibre_hexa.json` | the `SitlReport` of `rotorforge_sitl/harness/runner.py` as `report.to_dict()` writes it | flown 2026-11-08 on a KRC machine with `run_mission` and the harness CLI's defaults (hover 60 s, cruise 30 s, a pack of 3 minutes of hover current, speed-up 10), image `rotorforge-sitl:latest`, ArduCopter 4.7.1: the build of `catalog_data/profiles/04-fibre-human-pilot-3-kg-10-km.json` on the synthetic fixture catalogue with `catalog_data/policy/default.json`; the run passed every assertion and landed on the battery failsafe |
-| `sitl/build_04_fibre_hexa.json` | the Build that mission flew, as `Build.model_dump(mode="json")` (run `a63f3b8bff86`; the engine's build of profile 04 today has the same parts and frame model under a newer run id) | the same run |
+| `sitl/build_04_fibre_hexa.json` | the Build that mission flew, as `Build.model_dump(mode="json")` (run `a63f3b8bff86`, kept frozen: profile 04 builds a different aircraft today, SIT-012) | the same run |

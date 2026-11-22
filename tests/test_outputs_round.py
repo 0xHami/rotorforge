@@ -298,3 +298,20 @@ def test_ardupilot_params_carry_the_rangefinder_range_speed_and_lean_limits(engi
     assert "Optical-flow navigation limits" in sw and "7.4 m" in sw
     if auto.performance.cruise_speed_kmh / 3.6 > v_max:
         assert "will not be reached" in sw and "rangefinder of at least" in sw
+
+
+def test_the_drawings_carry_no_arrow_or_banned_glyph(fibre, cat, policy):
+    """OUT-027: the wiring and placement drawings follow the copy rules the pages do (docs/SERVICE.md): no arrow, bullet or dash
+    glyph; a wiring row reads 'from to to', the placement axis 'x increases aft', every part's label names it in words."""
+    import re
+
+    glyphs = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\u2190-\u2194\u2713\u2714\u2717\u2718\u2022\u25B6\u25C0\u2605\u2606\u25B8\u25BE\u25AA\u279C\u2794\u2014\u2026]")
+    svg = wiring_svg(wiring(fibre, FIBRE, policy, cat))
+    assert not glyphs.search(svg) and " to " in svg
+    pl = placement(fibre, FIBRE, cat, policy)
+    for view in ("top", "side"):
+        assert not glyphs.search(placement_svg(pl, view))
+    assert "x increases aft" in placement_svg(pl, "top")
+    labels = [i.label for i in pl.items if i.label]  # each labelled part named in words, never its role key
+    assert any(lab.startswith("Power distribution board: ") for lab in labels), labels
+    assert not any(re.match(r"(Pdb|Vtx|Gps|Optical Flow|Release):", lab) for lab in labels), labels

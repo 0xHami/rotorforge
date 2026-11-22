@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Mass table and performance numbers (WEB-006): hover, cruise, range, climb and ceiling display strings,
 // landing voltage, max payload, tip Mach, CG, footprint; the requirement checks with their margins.
-import { ChevronDown, CircleCheck, CircleX } from "lucide-vue-next";
+import { ChevronDown, CircleCheck, CircleHelp, CircleX } from "lucide-vue-next";
 import { computed } from "vue";
 
 import { checkLabel, engineText, noteSentence, sentence } from "../lib/labels";
@@ -189,7 +189,8 @@ function provenanceOf(key: string): ProvenanceStyle {
                 <tr v-for="c in build.requirement_checks" :key="c.check">
                   <th scope="row">
                     <span class="inline-flex items-center gap-2">
-                      <CircleCheck v-if="c.ok" class="h-4 w-4 shrink-0 text-ok" aria-label="Met" />
+                      <CircleHelp v-if="c.unverified" class="h-4 w-4 shrink-0 text-warn" aria-label="Unverified" data-testid="check-unverified" />
+                      <CircleCheck v-else-if="c.ok" class="h-4 w-4 shrink-0 text-ok" aria-label="Met" />
                       <CircleX v-else class="h-4 w-4 shrink-0 text-danger" aria-label="Not met" />
                       <span :title="c.check">{{ checkLabel(c.check) }}</span>
                     </span>

@@ -13,7 +13,9 @@ from .. import register
 from ..base import SourceAdapter
 from ..manufacturers.apc import APC, per3_code
 from ..manufacturers.cnhl import CNHL, OTHER_MAKERS
+from ..manufacturers.iflight import IFLIGHT
 from ..manufacturers.kde import KDE
+from ..manufacturers.tmotor import TMOTOR
 from .shopify import PageStore, ShopifyStore, WooCommerceStore, shopify_store  # noqa: F401
 
 # manufacturer-direct store with terms read 2026-10-10 (silent) and robots allowed: the live reference for the Shopify path; its
@@ -54,6 +56,16 @@ CNHL_STORE = shopify_store(name="cnhl_store", host="chinahobbyline.com", publish
                            policy_url="https://chinahobbyline.com/pages/shipping-policy", status="built", seeds=(), note=SAVED_ONLY, www=False,
                            mpn_rule=CNHL.mpn_of, category_rule=CNHL.category_of, variant_filter=_us_warehouse, capture_hosts=("chinahobbyline.com",),
                            brand_rule=_cnhl_brand)
+# Stores abroad whose every saved page states how it sells to the US: T-Motor's store prints 'Free Shipping By International Express
+# if Consumption USD200' (international express from China, free from USD 200), iFlight's shop is its United States storefront
+# ('United States (English / $ USD)'). Saved-only too; HQProp and Team BlackSheep state nothing of the kind and wait on their policy
+# pages (SCR-066).
+TMOTOR_STORE = shopify_store(name="tmotor_store", host="store.tmotor.com", publisher="T-Motor", ships_from="CN", free_above_usd=200.0,
+                             policy_url="https://store.tmotor.com/shipping-information.html", status="built", seeds=(), note=SAVED_ONLY, cls=PageStore,
+                             capture_hosts=("store.tmotor.com",), product_url_patterns=TMOTOR.product_url_patterns)
+IFLIGHT_STORE = shopify_store(name="iflight_store", host="shop.iflight.com", publisher="iFlight", ships_from="CN",
+                              policy_url="https://shop.iflight.com/help-center-shipping.html", status="built", seeds=(), note=SAVED_ONLY, cls=PageStore,
+                              capture_hosts=("shop.iflight.com",), product_url_patterns=IFLIGHT.product_url_patterns)
 LUMENIER_STORE = shopify_store(name="lumenier_store", host="lumenier.com", publisher="Lumenier", ships_from="US", policy_url="https://www.lumenier.com/shipping",
                                status="built", seeds=(), note=SAVED_ONLY, cls=PageStore, capture_hosts=("www.lumenier.com",),
                                product_url_patterns=(r"lumenier\.com/products/",))

@@ -92,9 +92,18 @@ def _summary(c: Candidate, why_not: str | None = None) -> BuildSummary:
         layout=s.layout, prop_in=s.prop.diameter_in, cells=s.battery.cells, rotors=s.rotors,
         motor=(s.powertrain.name if s.powertrain else s.motor.name), battery=s.battery.name + (f" x{s.packs_parallel}" if s.packs_parallel > 1 else ""),
         auw_g=c.asm.aircraft.takeoff_mass_g, hover_min=c.mission.hover_min if math.isfinite(c.mission.hover_min) else 0.0, range_km=c.mission.range_km,
-        twr_derated=c.twr_derated, cost_aircraft_usd=c.cost_aircraft, confidence=c.confidence.score, reliability=c.reliability,
+        twr_derated=c.twr_derated, cost_aircraft_usd=c.cost_aircraft if c.cost_known("aircraft") else None, confidence=c.confidence.score,
+        reliability=c.reliability,
         score_terms=dict(c.score_terms), why_not_chosen=why_not, selection=_selection_dict(c),
     )
+
+
+def _cost_words(c: Candidate) -> str:
+    """A candidate's aircraft cost in words: the sum of its priced parts, naming how many it could not price (ENG-159)."""
+    n = len(c.unpriced.get("aircraft", []))
+    if not c.cost_known("aircraft"):
+        return "unpriced"
+    return f"${c.cost_aircraft:,.0f}" + (f" with {n} {'part' if n == 1 else 'parts'} unpriced" if n else "")
 
 
 def _selection_dict(c: Candidate) -> dict:
@@ -207,6 +216,13 @@ def _tie_words(a: Candidate, b: Candidate, checks: list[str], mine: str = "the b
     return "the order found: the capability margins, the mass and the cost are equal"
 
 
+def _budget_note(c: Candidate) -> list[str]:
+    """The build's note on a budget it could not prove (ENG-159): the priced subtotal within the budget and how many parts in the
+    budget's scope have no price; none when the budget is proved or not asked."""
+    return [f"budget unverified: {k.got}, against a budget of {k.asked}; the budget holds only if the parts without a price fit the rest"
+            for k in c.checks if k.name == "budget" and k.unverified]
+
+
 def _tie_note(c: Candidate) -> list[str]:
     """The build's own note on a near tie it won (ENG-145): the candidates, their scores and the rule's deciding key; none without."""
     if not c.tie or len(c.tie["members"]) < 2:
@@ -240,7 +256,9 @@ def _why_not(best: Candidate, alt: Candidate, objective: Objective) -> str:
     if objective == Objective.CHEAP:
         if alt.score_terms.get("below_reliability_floor"):
             return "below the reliability floor for the cheap objective"
-        return f"costs ${alt.cost_aircraft:,.0f} against ${best.cost_aircraft:,.0f}"
+        if alt.score_terms.get("unpriced_parts") and not best.score_terms.get("unpriced_parts"):
+            return f"a part without a price ({_cost_words(alt)}) against a fully priced build at {_cost_words(best)}"
+        return f"costs {_cost_words(alt)} against {_cost_words(best)}"
     diffs = []
     for k in ("reliability", "confidence", "cost", "performance_margin", "hover_band"):
         d = best.score_terms.get(k, 0.0) - alt.score_terms.get(k, 0.0)
@@ -248,7 +266,7 @@ def _why_not(best: Candidate, alt: Candidate, objective: Objective) -> str:
             diffs.append((d, k))
     diffs.sort(reverse=True)
     labels = {"reliability": f"reliability {alt.reliability:.2f} vs {best.reliability:.2f}", "confidence": f"confidence {alt.confidence.score*100:.0f} % vs {best.confidence.score*100:.0f} %",
-              "cost": f"cost ${alt.cost_aircraft:,.0f} vs ${best.cost_aircraft:,.0f}", "performance_margin": "less margin over the mission",
+              "cost": f"cost {_cost_words(alt)} vs {_cost_words(best)}", "performance_margin": "less margin over the mission",
               "hover_band": "hover throttle further from the preferred band"}
     return "; ".join(labels[k] for _, k in diffs[:2]) or "equal score; ranked lower by order"
 
@@ -460,10 +478,14 @@ class Engine:
             price = cat.unit_price(comp.id) if priced else None
             summ = cat.summary(comp.id)
             best = cat.best_listing(comp.id)
+            gone = cat.out_of_stock_listing(comp.id) if priced and price is None else None  # listed, but out of stock when read
             parts.append(Part(role=role, component_id=comp.id, name=comp.name, quantity=qty, unit_price_usd=price,
-                              line_usd=(price * qty) if price is not None else None, store=summ.best_store, url=summ.best_listing_url,
+                              line_usd=(price * qty) if price is not None else None,
+                              store=gone.store if gone else summ.best_store, url=gone.url if gone else summ.best_listing_url,
                               reliability=c.part_reliability.get(role), bucket=bucket, why=why,
-                              price_retrieved_at=best.retrieved_at.isoformat() if best else None, price_stale=bool(best.stale) if best else False))
+                              price_retrieved_at=(gone or best).retrieved_at.isoformat() if (gone or best) else None,
+                              price_stale=bool(best.stale) if best else False, out_of_stock=gone is not None,
+                              last_price_usd=round(gone.price_usd / max(gone.units_per_listing, 1), 2) if gone else None))
 
         if s.frame:
             part("frame", s.frame, 1, why=f"{s.frame.arms} arms, {s.frame.wheelbase_mm:.0f} mm, takes {s.frame.max_prop_in:g} in")
@@ -551,9 +573,13 @@ class Engine:
         )
         return Build(
             layout=s.layout, parts=parts, mass_table=c.asm.mass_table, performance=perf, proofs=c.proofs,
-            requirement_checks=[{"check": k.name, "ok": k.ok, "asked": k.asked, "got": k.got, "margin": round(k.margin, 4)} for k in c.checks],
-            cost_aircraft_usd=c.cost_aircraft, cost_ground_kit_usd=c.cost_ground, cost_fleet_usd=c.cost_fleet,
-            confidence=c.confidence, warnings=c.warnings + _tie_note(c), alternatives=alts, firmware=_firmware(req, c),
+            requirement_checks=[{"check": k.name, "ok": k.ok, "asked": k.asked, "got": k.got, "margin": round(k.margin, 4), "unverified": k.unverified}
+                                for k in c.checks],
+            cost_aircraft_usd=c.cost_aircraft if c.cost_known("aircraft") else None,
+            cost_ground_kit_usd=c.cost_ground if c.cost_known("ground_kit") else None,
+            cost_fleet_usd=c.cost_fleet if c.cost_known("fleet") else None,
+            unpriced_parts=[p.name for p in parts if p.line_usd is None],
+            confidence=c.confidence, warnings=c.warnings + _budget_note(c) + _tie_note(c), alternatives=alts, firmware=_firmware(req, c),
             run=meta, requirement=req.model_dump(mode="json"), selection=_selection_dict(c), score_terms=dict(c.score_terms),
         )
 
@@ -741,7 +767,8 @@ class Engine:
         if lifters:
             env.max_range_km = max(c.mission.range_km for c in lifters)
             env.max_endurance_min = max(c.mission.hover_min for c in lifters)
-            env.min_cost_usd = min(c.cost_aircraft for c in lifters)
+            # the lowest aircraft cost the catalogue can state: fully priced lifters only, a missing price is no low price (ENG-159)
+            env.min_cost_usd = min((c.cost_aircraft for c in lifters if not c.unpriced.get("aircraft")), default=None)
             env.feasible_layouts = sorted({c.sel.layout for c in lifters})
             env.feasible_prop_sizes_in = sorted({c.sel.prop.diameter_in for c in lifters})
         else:

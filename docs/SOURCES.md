@@ -14,7 +14,7 @@ only be nice to have, and what each takes.
 | UIUC propeller data, miniquadtestbench, APC performance data | checks of the propeller and motor physics |
 | Betaflight, ArduPilot and PX4 board lists | flight controller ports and outputs |
 | ECB exchange rates | conversion of prices quoted in another currency |
-| Prices from KDE Direct, APC, CNHL (its US warehouse) and Lumenier | prices for 874 parts, read from the store pages saved 7 to 21 November 2026 |
+| Prices from KDE Direct, APC, CNHL (its US warehouse), Lumenier, T-Motor and iFlight | prices for 961 parts, read from the store pages saved 7 to 21 November 2026; 871 of them were in stock when read |
 
 | Maker | Parts | Maker | Parts |
 |---|---|---|---|
@@ -34,8 +34,8 @@ only be nice to have, and what each takes.
 
 | Need | Why | What it takes |
 |---|---|---|
-| Prices from HQProp, T-Motor, iFlight and Team BlackSheep's own stores | 686 parts still have no price, and these four stores sell about 500 of them. | Code: read each store's shipping policy first (they ship from abroad), then its prices. Then you run the price job on the KRC machine. |
-| Fresh prices | Today's prices are as old as the saved pages (7 to 21 November 2026). | Code: a failed price night must show as failed. Then you run the price job on the KRC machine and install its nightly timer. |
+| Prices from HQProp's and Team BlackSheep's own stores | 599 parts still have no price, and HQProp's 291 propellers are most of them. | Their saved pages say nothing about shipping to the US: each store's shipping policy page is read first, then its prices, on the KRC machine. |
+| Fresh prices | Today's prices are as old as the saved pages (7 to 21 November 2026), and 90 listed parts were out of stock then. | You run the price job on the KRC machine and install its nightly timer. |
 | Pack sizes for APC's propellers | APC's 655 priced propellers state no pack size, so their price shows in the catalogue but cannot count in a build's cost. | Code: read the pack size where APC's pages state it. |
 | An onboard computer: NVIDIA Jetson or Raspberry Pi 5 | The autonomous drone cannot be built without one. | NVIDIA's terms forbid reading or copying its site, so it needs NVIDIA's written permission. For Raspberry Pi, you read raspberrypi.com's terms in a browser and, if they allow it, save the Raspberry Pi 5 product brief; filing a hand-saved document still needs code. |
 | Two global-shutter cameras: Arducam or the Raspberry Pi camera | The autonomous drone needs them. | Arducam blocks every program from its site, so it needs Arducam's permission; or use the Raspberry Pi camera, as above. |

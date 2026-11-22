@@ -98,7 +98,12 @@ The rules the system is built to. Decided with the owner; change a decision here
 
 - Default objective best reliable parts; alternative cheap parts (minimum landed cost above a
   reliability floor). Budget is a hard constraint over the scopes the user includes (aircraft, ground
-  kit, workshop); infeasible means say so, show the cheapest price and what to relax.
+  kit, workshop); infeasible means say so, show the cheapest price and what to relax. A missing price is
+  never $0: priced parts above the budget refuse it; within it, with a part in scope that has no price,
+  the budget check is unverified and the build names the parts it could not price. A cost bucket whose
+  parts have no price at all has no cost (null). The cheap objective ranks a build with an aircraft part
+  without a price after every fully priced one, and such a build earns no cost credit under the reliable
+  objective.
 - Reliability is computed per component, never brand tiers: completeness of the manufacturer's data,
   independent tests, store ratings and review volume, warranty and support, sourcing depth, price
   stability from the listing history; recorded field failure reports deduct a capped penalty. No
@@ -206,8 +211,9 @@ The rules the system is built to. Decided with the owner; change a decision here
   size ('24.5" x 8.1') and a part bundled with the listing are no count. A propeller listing counts the
   part's packs: no count, or the pack's own count, is one pack; another count that is no whole number of
   packs leaves the listing unpriced.
-- A price may be read from a store page already saved: it is dated by its capture, and only stores that
-  ship from the US are read this way.
+- A price may be read from a store page already saved: it is dated by its capture, and only stores whose
+  saved pages show they sell to the US are read this way: a store shipping from the US, or one whose every
+  page states its international shipping or is its United States storefront.
 - Exchange rates come from the ECB daily file; a currency it lacks leaves a listing unpriced.
 - The eCalc reader works from targeted lists at a human pace (the membership forbids extensive use) and
   logs in headless with the credentials in `.env`: no browser window appears (owner's instruction).

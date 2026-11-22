@@ -50,7 +50,7 @@ RequirementSet (Mode 1 | 2 | 3) --> Engine.build / feasibility / reevaluate --> 
 | Engine | Python 3.12+, numpy, scipy, Pydantic v2 | under 1 s per build on a 2,000-part catalogue; search breadth is policy |
 | API | FastAPI, uvicorn | REST for build, feasibility, catalogue, policy, outputs, ingest; WebSocket `/ws/live`; OpenAPI from the schemas |
 | Database | SQLAlchemy 2 async + Alembic; SQLite (aiosqlite) or Postgres (asyncpg) | JSON columns for spec payloads; indexed columns duplicated for queries |
-| Web | Jinja2 pages + Vue 3 islands, Tailwind 4, Vite 6, three.js | pages: home, build (three modes), result, catalogue, policy and ingest admin, workshop |
+| Web | Jinja2 pages + Vue 3 islands, Tailwind 4, Vite 6, three.js | pages: home, build (three modes), result, catalogue, policy and ingest admin, workshop, designs (placeholder) |
 | LLM | Anthropic SDK with tool use; scripted and rule-based clients for tests | tools generated from the requirement schema |
 | Acquisition | requests, undetected-chromedriver on real Chrome, BeautifulSoup, lxml, pdfplumber, Claude through the Anthropic API for image-only tables | runs on KRC machines; tested on saved pages |
 | Simulator | ArduCopter SITL in Docker, pymavlink, MAVProxy | flies the generated parameters; companion and ground-station scaffolds |

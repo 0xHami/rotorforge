@@ -192,7 +192,8 @@ export function inputLabel(key: string | null | undefined): string {
 }
 
 const STORES: Record<string, string> = {
-  kde_store: "KDE Direct", apc_store: "APC", cnhl_store: "CNHL", lumenier_store: "Lumenier", racedayquads: "RaceDayQuads",
+  kde_store: "KDE Direct", apc_store: "APC", cnhl_store: "CNHL", lumenier_store: "Lumenier", tmotor_store: "T-Motor", iflight_store: "iFlight",
+  racedayquads: "RaceDayQuads",
   newbeedrone: "NewBeeDrone", rotorriot: "Rotor Riot", pyrodrone: "Pyrodrone", getfpv: "GetFPV", readymaderc: "ReadyMadeRC",
   amazon: "Amazon", aliexpress: "AliExpress",
 };

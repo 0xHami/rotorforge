@@ -49,7 +49,7 @@ def test_all_gates_closed_without_env_and_status_says_so():
     rows = status()
     assert all(not r["configured"] for r in rows) and all(r["missing_env"] for r in rows)
     blocked = blocked_items()
-    assert {"CAT-013", "SCR-024"} <= set(blocked) and "SCR-017" not in blocked and "CAT-012" not in blocked  # the reader is built (its live run is CAT-013); the image route is validated
+    assert {"CAT-013", "SCR-024"} <= set(blocked) and "SCR-017" not in blocked and "CAT-012" not in blocked  # the reader is built (its live run is CAT-013); CAT-012 waits on parsed tables to compare, not on the key
     assert "PHY-004" not in blocked  # the cross-check ran on the open gate (tests/test_ecalc_check.py)
     assert blocked["SCR-024"] == ["keepa", "aliexpress"] and "SCR-016" not in blocked  # miniquadtestbench is ungated (2026-11-06); PA-API 5 is gone
 

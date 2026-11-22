@@ -32,10 +32,10 @@ recorded: discovery again records them). Each discovery's reading of the page re
 file the page links, a size line it no longer states above the link included (`jobs.discover`), so a record never takes a size
 line its page has since dropped from above the link. A propeller has one static file and several sweeps at different RPM:
 merged, its record keeps the curves of the first sweep in candidates order, whose provenance names that file and so its RPM
-(nothing in the engine reads the curves yet). UIUC publishes no mass, mount, bore, material or pack count, and the schema's
-default for units_per_pack has no provenance, so a UIUC record never promotes alone; it promotes only merged with a manufacturer
-record of the same brand and MPN that states them, which needs the maker's part number as an alias of UIUC's key: no UIUC value
-reaches the sourced catalogue yet. Volume 1 (read 2026-11-07) lists 139 propellers in 1,114 files under nine brand headings. The
+(nothing in the engine reads the curves yet). UIUC publishes no mass, mount, bore, material or pack count, and no pack count is
+assumed (DECISIONS.md section 6), so a record that states its blades (the DA4022 3b and 4b infixes, Micro Invent's '2-Blade' line)
+promotes alone and one that states none is held for them; no UIUC record joins the maker's propeller it measured yet, which needs the
+maker's part number as an alias of UIUC's key (CAT-043). Volume 1 (read 2026-11-07) lists 139 propellers in 1,114 files under nine brand headings. The
 whole database is one zip (`BULK_ZIP`); its saved capture enters the candidates without crawling a file
 (`scripts/uiuc_candidates.py`)."""
 from __future__ import annotations

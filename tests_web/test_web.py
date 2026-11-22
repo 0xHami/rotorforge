@@ -132,6 +132,7 @@ def test_result_page_renders_all_sections(page: Page, base_url: str):
     expect(page.get_by_test_id("mass-table")).to_contain_text("Part spec")
     expect(page.get_by_test_id("confidence-score")).to_contain_text("%")
     expect(page.get_by_test_id("explanation")).to_contain_text("Confidence")
+    expect(page.get_by_test_id("explanation-source")).to_have_text("Written from the engine's template.")  # WEB-029: words, never "Source: template"
     expect(page.get_by_test_id("margins-used")).to_contain_text("Conservative")
     expect(page.get_by_test_id("derived-reserve_pct")).to_contain_text("10 %")
     expect(page.get_by_test_id("visual-legend-item").first).to_be_visible()
@@ -176,6 +177,27 @@ def test_visual3d_legend_matches_labelled_objects(page: Page, base_url: str):
             assert not boxes_intersect(a, c), f"label boxes overlap: {a} / {c}"
     expect(page.get_by_test_id("visual-dimensions")).to_contain_text("footprint")
     expect(page.get_by_test_id("visual-dimensions")).to_contain_text(f"{scene['rotors']} rotors")
+    # WEB-028: the opening view frames the whole aircraft between the callout columns, so no label covers it, on a desktop and a phone
+    for width in (1440, 390):
+        page.set_viewport_size({"width": width, "height": 900})
+        page.goto(f"/build/{rid}")
+        stage = page.get_by_test_id("visual-stage")
+        expect(stage).to_have_attribute("data-model-box", re.compile(r"^-?\d+ -?\d+ -?\d+ -?\d+$"))
+        expect(page.get_by_test_id("visual-label").first).to_be_visible()
+        sb = stage.bounding_box()
+        assert sb is not None
+        x0, y0, x1, y1 = (float(v) for v in (stage.get_attribute("data-model-box") or "").split())
+        assert 0 <= x0 < x1 <= sb["width"] and 0 <= y0 < y1 <= sb["height"], (width, sb, (x0, y0, x1, y1))
+        assert x1 - x0 >= 0.3 * sb["width"] or y1 - y0 >= 0.6 * sb["height"], "the aircraft fills its region, never shrunk to a dot"
+        for dot in page.get_by_test_id("visual-anchor").all():  # every labelled part is drawn inside the box the labels avoid
+            cx, cy = float(dot.get_attribute("cx") or "nan"), float(dot.get_attribute("cy") or "nan")
+            assert x0 - 1 <= cx <= x1 + 1 and y0 - 1 <= cy <= y1 + 1, (width, cx, cy, (x0, y0, x1, y1))
+        for lab in page.get_by_test_id("visual-label").all():
+            bx = lab.bounding_box()
+            assert bx is not None
+            lx0, ly0 = bx["x"] - sb["x"], bx["y"] - sb["y"]
+            lx1, ly1 = lx0 + bx["width"], ly0 + bx["height"]
+            assert lx1 <= x0 or lx0 >= x1 or ly1 <= y0 or ly0 >= y1, f"label over the aircraft at {width} px: {lab.inner_text()!r}"
 
 
 # ----------------------------------------------------------------------------- WEB-009
@@ -534,3 +556,116 @@ def test_ui_copy_rules_hold_in_the_sources():
             case_hits.append(f"{f.relative_to(root)}: option {m.group(1)!r}")
     assert not glyph_hits, glyph_hits
     assert not case_hits, case_hits
+
+
+# ----------------------------------------------------------------------------- WEB-027
+def test_an_unpriced_build_reads_unpriced_on_every_total(page: Page, base_url: str):
+    """The run and its BOM served as the engine returns a build none of whose parts has a listing (costs null, every line
+    unpriced, docs/ENGINE.md): the cost tile, every price cell, the parts table's bucket totals and the BOM totals read
+    'Unpriced', never $0."""
+    b = api_build(page, base_url, FIBRE)
+    rid = b["run"]["run_id"]
+
+    def unpriced_run(route):
+        r = route.fetch()
+        body = r.json()
+        body.update(cost_aircraft_usd=None, cost_ground_kit_usd=None, cost_fleet_usd=None)
+        body["parts"] = [dict(p, unit_price_usd=None, line_usd=None, store=None, url=None, price_retrieved_at=None) for p in body["parts"]]
+        body["unpriced_parts"] = [p["name"] for p in body["parts"]]
+        route.fulfill(response=r, json=body)
+
+    def unpriced_bom(route):
+        r = route.fetch()
+        body = r.json()
+        body["lines"] = [dict(line, unit_price_usd=None, line_usd=None) for line in body["lines"]]
+        for k, t in body["totals"].items():
+            if isinstance(t, dict) and "usd" in t:  # the bucket totals; the quantity and other figures beside them stay
+                t["usd"] = None
+                t["unpriced"] = [line["name"] for line in body["lines"] if line["bucket"] == k]
+        route.fulfill(response=r, json=body)
+
+    page.route(f"{base_url}/api/builds/{rid}", unpriced_run)
+    page.route(re.compile(re.escape(f"{base_url}/api/builds/{rid}/bom") + r"(\?.*)?$"), unpriced_bom)
+    page.goto(f"/build/{rid}")
+    expect(page.get_by_test_id("tile-cost")).to_have_text("Unpriced")
+    for k in ("aircraft", "ground_kit"):
+        expect(page.get_by_test_id(f"bucket-total-{k}")).to_have_text("Unpriced")
+    prices = page.get_by_test_id("part-price")
+    expect(prices.first).to_be_visible()
+    assert set(prices.all_inner_texts()) == {"Unpriced"}
+    page.get_by_role("tab", name="BOM").click()
+    expect(page.get_by_test_id("bom-total-aircraft")).to_have_text("Unpriced")
+    expect(page.get_by_test_id("bom-total-ground-kit")).to_have_text("Unpriced")
+    assert "$0" not in page.inner_text("body")
+
+
+def test_a_partly_priced_bucket_names_what_its_total_leaves_out(page: Page, base_url: str):
+    """The fixture's fibre build prices every aircraft part but the frame spec: the bucket total is the priced parts' sum and
+    says one part is unpriced, so it never reads as the whole cost."""
+    b = api_build(page, base_url, FIBRE)
+    page.goto(f"/build/{b['run']['run_id']}")
+    aircraft = [p for p in b["parts"] if p["bucket"] == "aircraft"]
+    missing = sum(1 for p in aircraft if p["line_usd"] is None)
+    assert missing >= 1 and b["cost_aircraft_usd"]
+    total = page.get_by_test_id("bucket-total-aircraft")
+    expect(total).to_contain_text("for the priced parts")
+    expect(total).to_contain_text(f"{missing} part{'s' if missing > 1 else ''} unpriced")
+    assert abs(number_in(total.inner_text()) - b["cost_aircraft_usd"]) < 0.01
+
+
+def _grams(cell: str) -> float:
+    """A mass cell's primary value in grams ('1.23 kg (2.71 lb)' or '950 g (33.5 oz)')."""
+    m = re.match(r"\s*(-?[\d,]+(?:\.\d+)?)\s*(kg|g)\b", cell)
+    assert m, cell
+    return float(m.group(1).replace(",", "")) * (1000.0 if m.group(2) == "kg" else 1.0)
+
+
+def test_the_mass_breakdown_adds_up_to_the_all_up_mass(page: Page, base_url: str):
+    """The parts' rows sum to the empty aircraft, and the empty aircraft, the fibre on the spool and the cargo sum to the all-up
+    mass, on the page as shown (each figure rounded as displayed) and exactly in the run behind it."""
+    b = api_build(page, base_url, FIBRE)
+    p = b["performance"]
+    assert abs(sum(m["mass_g"] for m in b["mass_table"]) - p["empty_g"]) < 0.5
+    page.goto(f"/build/{b['run']['run_id']}")
+    rows = page.get_by_test_id("mass-table").locator("tbody tr")
+    expect(rows.last).to_contain_text("All-up mass")
+    cells = [(r.locator("td").nth(0).inner_text(), _grams(r.locator("td").nth(1).inner_text())) for r in rows.all()]
+    n = len(b["mass_table"])
+    parts, tail, auw = cells[:n], cells[n:-1], cells[-1][1]
+    empty = next(g for item, g in tail if item == "Empty aircraft")
+    assert abs(sum(g for _, g in parts) - empty) <= 5.0 * (n + 1)  # 'x.xx kg' rounds to 10 g
+    assert {item for item, _ in tail} == {"Empty aircraft", "Fibre on the spool, paid out in flight", "Cargo"}
+    assert abs(sum(g for _, g in tail) - auw) <= 5.0 * len(tail) + 5.0
+
+
+IDENTIFIER = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
+
+
+def test_a_result_page_shows_no_engine_identifier(page: Page, base_url: str):
+    """No snake_case engine word on a result page, in the summary, the parts, proofs, performance, confidence, margins, or the BOM
+    and wiring tabs (labels.ts writes every key in words); the firmware and guide tabs print parameter names and paths by design."""
+    for payload in (FIBRE, SEVEN_INCH):
+        b = api_build(page, base_url, payload)
+        page.goto(f"/build/{b['run']['run_id']}")
+        page.wait_for_load_state("networkidle")
+        expect(page.get_by_test_id("explanation")).to_be_visible()
+        found = set(IDENTIFIER.findall(page.inner_text("body")))
+        for tab in ("BOM", "Wiring"):
+            page.get_by_role("tab", name=tab).click()
+            page.wait_for_load_state("networkidle")
+            found |= set(IDENTIFIER.findall(page.get_by_role("tabpanel", name=tab).inner_text()))
+        assert not found, f"{payload['control_system']}: engine identifiers on the page: {sorted(found)}"
+
+
+def test_the_form_group_headings_sit_inside_their_cards(page: Page):
+    """Each group of the requirement form is a card whose heading sits inside it, clear of its border (a bare legend straddles it)."""
+    page.goto("/build?mode=live")
+    form = page.get_by_test_id("requirement-form")
+    expect(form).to_be_visible()
+    groups = form.locator(":scope > fieldset")
+    assert groups.count() >= 3
+    for fs in groups.all():
+        card, head = fs.bounding_box(), fs.locator(":scope > legend").bounding_box()
+        assert card is not None and head is not None and head["width"] > 0
+        assert head["y"] >= card["y"] + 8 and head["x"] >= card["x"] + 8, (card, head)
+        assert head["x"] + head["width"] <= card["x"] + card["width"] - 8 + 0.5, (card, head)

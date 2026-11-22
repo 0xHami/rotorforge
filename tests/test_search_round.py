@@ -280,13 +280,13 @@ CAP = ("thrust_to_weight", "endurance", "range")  # three of search.CAPABILITY_C
 
 def _stand_in(score: float, p: float, margins: tuple[float, ...], mass_g: float, cost: float, extra: dict[str, float] | None = None) -> SimpleNamespace:
     """A candidate as the ranking reads it: its score, its confidence p, its requirement checks (capability margins on CAP in order,
-    the pack's share of the mass and the pass/fail pack_power check beside them, `extra` more by name), its take-off mass, its cost,
-    and what the score reads (feasible, full-throttle thrust, rotors, mission, reliability)."""
+    the pack's share of the mass and the pass/fail pack_power check beside them, `extra` more by name), its take-off mass, its cost
+    with every part priced, and what the score reads (feasible, full-throttle thrust, rotors, mission, reliability)."""
     checks = [SimpleNamespace(name=n, margin=m) for n, m in zip(CAP, margins)] + [SimpleNamespace(name="pack_fraction", margin=0.9),
                                                                                   SimpleNamespace(name="pack_power", margin=0.0)]
     checks += [SimpleNamespace(name=n, margin=m) for n, m in (extra or {}).items()]
-    return SimpleNamespace(score=score, confidence=SimpleNamespace(score=p), checks=checks, cost_aircraft=cost, sel=SimpleNamespace(rotors=4), tie={}, feasible=True,
-                           reliability=1.0, score_terms={}, full_throttle=SimpleNamespace(thrust_per_rotor_n=20.0),
+    return SimpleNamespace(score=score, confidence=SimpleNamespace(score=p), checks=checks, cost_aircraft=cost, unpriced={}, sel=SimpleNamespace(rotors=4), tie={},
+                           feasible=True, reliability=1.0, score_terms={}, full_throttle=SimpleNamespace(thrust_per_rotor_n=20.0),
                            asm=SimpleNamespace(aircraft=SimpleNamespace(takeoff_mass_g=mass_g)), mission=SimpleNamespace(hover_min=20.0, range_km=10.0))
 
 

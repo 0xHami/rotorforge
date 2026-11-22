@@ -31,8 +31,9 @@ def explanation_input(result: Build | Refusal) -> dict[str, Any]:
             "layout": result.layout, "prop_in": p.prop_in, "cells": p.cells, "auw_kg": round(p.auw_g / 1000, 2), "cargo_kg": round(p.cargo_g / 1000, 2),
             "hover_min": round(p.hover_min), "hover_current_a": round(p.hover_current_a, 1), "hover_throttle_pct": round(p.hover_throttle_fraction * 100),
             "cruise_speed_kmh": p.cruise_speed_kmh, "range_km": round(p.range_km, 1), "twr_derated": round(p.twr_derated, 2), "twr_published": round(p.twr_published, 2),
-            "climb_rate_ms": round(min(p.climb_rate_ms, 30)), "landing_cell_v": round(p.landing_cell_v, 2), "cost_aircraft_usd": round(result.cost_aircraft_usd),
-            "cost_ground_kit_usd": round(result.cost_ground_kit_usd or 0), "confidence_pct": round(result.confidence.score * 100),
+            "climb_rate_ms": round(min(p.climb_rate_ms, 30)), "landing_cell_v": round(p.landing_cell_v, 2), "cost_aircraft_usd": round(result.cost_aircraft_usd) if result.cost_aircraft_usd is not None else "unpriced",
+            "parts_without_a_price": len(result.unpriced_parts),
+            "cost_ground_kit_usd": round(result.cost_ground_kit_usd) if result.cost_ground_kit_usd is not None else "unpriced", "confidence_pct": round(result.confidence.score * 100),
             "proofs_attention": [{"interface": x.interface, "state": x.state.value, "result": x.result} for x in result.proofs if x.state.value != "ok"],
             "dominant_inputs": result.confidence.dominant_inputs, "margins_differ": result.margins.differs() if result.margins else {}}
 

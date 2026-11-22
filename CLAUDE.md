@@ -111,8 +111,10 @@ python scripts/checklist.py                      # open items in docs/TODO.md
   library code.
 - User interface copy and look (`docs/SERVICE.md`): every user-visible string starts with a capital
   letter and reads as professional, complete wording; no em dashes, emojis, arrow or bullet glyphs; icons
-  are Lucide SVGs; colours only from the theme tokens in `rotorforge_web/src/styles.css`; fonts Inter and
-  JetBrains Mono. No page carries a catalogue status line. Missing values read `n/a`.
+  are Lucide SVGs; colours only from the theme tokens in `rotorforge_web/src/styles.css`; fonts Geist and
+  Geist Mono from Google Fonts; sentence case with no forced capitals (labels, table headers and badges
+  included); a page shows labels (`rotorforge_web/src/lib/labels.ts`), never engine identifiers. No page
+  carries a catalogue status line. Missing values read `n/a`.
 
 ## 7. When the docs and the code disagree
 

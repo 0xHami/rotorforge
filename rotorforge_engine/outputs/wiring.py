@@ -282,6 +282,6 @@ def wiring_svg(rows: list[Wire], width_px: int = 960) -> str:
     y = height
     out.append(f'<text x="16" y="{y:.0f}" font-weight="600">Runs</text>')
     for i, w in enumerate(rows):
-        out.append(f'<text x="16" y="{y + 18 + i * 20:.0f}" class="row" data-run="{w.n}">{_html.escape(f"#{w.n} {w.frm} → {w.to}: {w.carries}, {w.gauge}" + (f" ({w.note})" if w.note else ""))[:220]}</text>')
+        out.append(f'<text x="16" y="{y + 18 + i * 20:.0f}" class="row" data-run="{w.n}">{_html.escape(f"#{w.n} {w.frm} to {w.to}: {w.carries}, {w.gauge}" + (f" ({w.note})" if w.note else ""))[:220]}</text>')
     out.append("</svg>")
     return "\n".join(out)

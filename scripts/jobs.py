@@ -99,7 +99,10 @@ def load_scrape_job(name: str) -> Callable[..., dict] | None:
 
 
 def job_scrape(job: str, dry_run: bool) -> int:
-    """Run `refresh_listings(store=None, dry_run=...)` or `refresh_fx(dry_run=...)` once and print its result as JSON."""
+    """Run `refresh_listings(store=None, dry_run=...)` or `refresh_fx(dry_run=...)` once and print its result as JSON.
+
+    Exit 1 when the report holds an error: the job's own `error`, a store with `errors`, or hosts that sat the run out
+    (`paused_hosts`), so the timer shows as failed and the report is read (DEP-009), as `job_sources` does."""
     name = SCRAPE_JOBS[job]
     try:
         fn = load_scrape_job(name)
@@ -111,7 +114,8 @@ def job_scrape(job: str, dry_run: bool) -> int:
         return EXIT_NOT_BUILT
     result = fn(store=None, dry_run=dry_run) if job == "listings" else fn(dry_run=dry_run)
     print(json.dumps(result, indent=1, default=str, sort_keys=True))
-    return EXIT_OK
+    bad = bool(result.get("error") or result.get("paused_hosts") or any(st.get("errors") for st in result.get("stores", [])))
+    return EXIT_FAILED if bad else EXIT_OK
 
 
 def built_sources() -> list[str]:

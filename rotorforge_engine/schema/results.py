@@ -38,6 +38,10 @@ class Part(BaseModel):
     why: str | None = None
     price_retrieved_at: str | None = None  # ISO date of the listing behind unit_price_usd (WEB-020)
     price_stale: bool = False
+    # every store listing the part was out of stock when it was read: the line stays unpriced, and the last price, its store, URL
+    # and date are kept so the page can say so (unit_price_usd stays None)
+    out_of_stock: bool = False
+    last_price_usd: float | None = None
 
 
 class MassItem(BaseModel):
@@ -152,9 +156,12 @@ class Build(BaseModel):
     performance: Performance
     proofs: list[Proof]
     requirement_checks: list[dict]  # {check, ok, asked, got, margin}: margin = how far above (+) or below (-) the limit, as a fraction (ENG-035)
-    cost_aircraft_usd: float
-    cost_ground_kit_usd: float = 0.0
-    cost_fleet_usd: float = 0.0
+    # the sum of the bucket's priced lines; None when the bucket holds parts and none has a price, so a missing price is never $0
+    # (ENG-159); `unpriced_parts` names every line without a price
+    cost_aircraft_usd: float | None
+    cost_ground_kit_usd: float | None = 0.0
+    cost_fleet_usd: float | None = 0.0
+    unpriced_parts: list[str] = Field(default_factory=list)
     confidence: ConfidenceBreakdown
     warnings: list[str] = Field(default_factory=list)
     alternatives: list[BuildSummary] = Field(default_factory=list)
@@ -177,7 +184,7 @@ class BuildSummary(BaseModel):
     hover_min: float
     range_km: float
     twr_derated: float
-    cost_aircraft_usd: float
+    cost_aircraft_usd: float | None  # None when no aircraft part has a price (ENG-159)
     confidence: float
     reliability: float
     score_terms: dict[str, float] = Field(default_factory=dict, description="The ranking terms of this alternative (ENG-122).")

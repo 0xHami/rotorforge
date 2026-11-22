@@ -2234,8 +2234,8 @@ def test_the_saved_simulator_report_joins_the_build_it_flew(cat, default_policy)
 
 
 def test_the_simulator_report_joins_only_the_aircraft_it_flew(six, tmp_path):
-    """None of the six builds of today is the aircraft the report flew: the two fibre hexas fly a 28 in motor and a separate ESC on the
-    12S 10000 mAh pack in parallel where it flew the 23 in SX6 powertrain on the 22000 mAh one (PHY-012) and differ in mass, size, disc
+    """None of the six builds of today is the aircraft the report flew: the two fibre hexas fly a separate 28 in motor and ESC where it
+    flew the 23 in SX6 powertrain (PHY-012) and differ in mass, size, disc
     area, hover current and hover throttle, the autonomous quad in every key and the layout. The layout decides alone, and one
     frame-model key decides alone."""
     joined = {name: b["cross_checks"]["simulator"]["joined"] for name, (_r, _b, b) in six.items()}

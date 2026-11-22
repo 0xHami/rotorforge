@@ -261,6 +261,15 @@ def _last_tool_results(messages: list[dict[str, Any]]) -> list[tuple[str, dict[s
     return out
 
 
+def _cost_text(data: dict) -> str:
+    """A build's aircraft cost as the stand-in relays it (ENG-159): unpriced when no part has a price, the priced sum naming the parts
+    left out otherwise; never $0 for a missing price."""
+    cost, unpriced = data.get("cost_aircraft_usd"), len(data.get("unpriced_parts") or [])
+    if cost is None:
+        return "unpriced"
+    return f"${cost:,.0f}" + (f" for the priced parts, {unpriced} without a price" if unpriced else "")
+
+
 def _fmt(v: Any, unit: str = "", nd: int = 1) -> str:
     if v is None:
         return "unknown"
@@ -348,7 +357,7 @@ class RuleBasedClient:
                 p = data.get("performance") or {}
                 return (f"Built: a {data.get('layout')} on {_fmt(p.get('prop_in'), ' in', 1)} propellers and a {p.get('cells')}S pack, "
                         f"{_fmt((p.get('auw_g') or 0) / 1000, ' kg', 2)} all-up; hover {_fmt(p.get('hover_min'), ' min', 0)}, range {_fmt(p.get('range_km'), ' km', 1)}, "
-                        f"thrust-to-weight {_fmt(p.get('twr_derated'), '', 2)}; aircraft ${(data.get('cost_aircraft_usd') or 0):,.0f}. "
+                        f"thrust-to-weight {_fmt(p.get('twr_derated'), '', 2)}; aircraft {_cost_text(data)}. "
                         f"Run {data.get('run', {}).get('run_id', '')}. Confidence {round((data.get('confidence') or {}).get('score', 0) * 100)} %.")
             return (f"The engine refused on {data.get('constraint')}: asked {data.get('asked')}; {data.get('possible')}. {data.get('reason', '')} "
                     + ("What would change the answer: " + ", ".join(data.get("what_to_relax") or []) + ". " if data.get("what_to_relax") else "")

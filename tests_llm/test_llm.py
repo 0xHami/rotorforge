@@ -219,3 +219,24 @@ def test_executor_rejects_unknown_tools_and_bad_values(engine):
     assert ex.execute("set_fields", {"nonsense": 1})["rejected_fields"] == ["nonsense"]
     assert "no build" in ex.execute("explain_build", {})["error"]
     assert "no profile" in ex.execute("load_profile", {"name": "nope"})["error"]
+
+
+def test_an_unpriced_build_reaches_the_model_and_the_stand_in_as_unpriced():
+    """ENG-159: a build with no priced aircraft part gives the model 'unpriced', never 0, and the stand-in relays it so."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests" / "fixtures"))
+    from synthetic_catalogue import synthetic_catalogue
+
+    from rotorforge_engine import Engine, Policy
+    from rotorforge_llm.client import _cost_text
+    from rotorforge_llm.explain import explanation_input
+
+    cat = synthetic_catalogue()
+    cat.listings = {}
+    cat.rebuild_summaries()
+    b = Engine(cat, Policy()).build(RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm"))
+    data = explanation_input(b)
+    assert data["cost_aircraft_usd"] == "unpriced" and data["parts_without_a_price"] == len(b.unpriced_parts) > 0
+    assert _cost_text(json.loads(b.model_dump_json())) == "unpriced"
+    assert _cost_text({"cost_aircraft_usd": 120.0, "unpriced_parts": ["Frame spec"]}) == "$120 for the priced parts, 1 without a price"

@@ -23,6 +23,9 @@ export interface Part {
   why: string | null;
   price_retrieved_at: string | null;
   price_stale: boolean;
+  /** every store listing was out of stock when read: the line is unpriced and `last_price_usd` is the last price (ENG-159) */
+  out_of_stock?: boolean;
+  last_price_usd?: number | null;
 }
 
 export interface MassItem {
@@ -135,7 +138,7 @@ export interface BuildSummary {
   hover_min: number;
   range_km: number;
   twr_derated: number;
-  cost_aircraft_usd: number;
+  cost_aircraft_usd: number | null;
   confidence: number;
   reliability: number;
   score_terms: Record<string, number>;
@@ -149,6 +152,8 @@ export interface RequirementCheck {
   asked: string;
   got: string;
   margin: number | null;
+  /** neither met nor failed: a figure the catalogue does not hold (a part in the budget's scope without a price) */
+  unverified?: boolean;
 }
 
 export interface Build {
@@ -159,9 +164,11 @@ export interface Build {
   performance: Performance;
   proofs: Proof[];
   requirement_checks: RequirementCheck[];
-  cost_aircraft_usd: number;
-  cost_ground_kit_usd: number;
-  cost_fleet_usd: number;
+  /** the sum of the bucket's priced lines; null when the bucket's parts have no price at all (ENG-159) */
+  cost_aircraft_usd: number | null;
+  cost_ground_kit_usd: number | null;
+  cost_fleet_usd: number | null;
+  unpriced_parts?: string[];
   confidence: ConfidenceBreakdown;
   warnings: string[];
   alternatives: BuildSummary[];
@@ -240,9 +247,9 @@ export interface BomLine {
 }
 
 export interface BomTotals {
-  aircraft: { usd: number; unpriced: string[] };
-  ground_kit: { usd: number; unpriced: string[] };
-  fleet: { usd: number; unpriced: string[] };
+  aircraft: { usd: number | null; unpriced: string[] };
+  ground_kit: { usd: number | null; unpriced: string[] };
+  fleet: { usd: number | null; unpriced: string[] };
   quantity: number;
   packs_per_aircraft: number;
   packs_over_life: number | null;

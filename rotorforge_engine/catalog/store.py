@@ -174,6 +174,14 @@ class Catalogue:
         us = [l for l in self.listings.get(cid, []) if not l.stale and l.ships_to_us and l.in_stock]
         return min(us, key=lambda l: l.price_usd / max(l.units_per_listing, 1)) if us else None
 
+    def out_of_stock_listing(self, cid: str) -> Listing | None:
+        """When the part has no live in-stock US listing but has live US listings that were out of stock when read: the newest of
+        them, whose price is the part's last price (the parts line stays unpriced and says so). None otherwise."""
+        if self.best_listing(cid) is not None:
+            return None
+        us = [l for l in self.listings.get(cid, []) if not l.stale and l.ships_to_us and not l.in_stock]
+        return max(us, key=lambda l: (l.retrieved_at, -l.price_usd)) if us else None
+
     def summary(self, cid: str) -> ListingSummary:
         return self.summaries.get(cid) or ListingSummary(component_id=cid)
 

@@ -2,7 +2,8 @@
 // Parts in three buckets (WEB-006, WEB-020): every price with its store link, the listing's retrieval date and
 // a stale marker; "unpriced" when there is no listing. Alternatives with "Use this" (WEB-007): the role
 // differences against the chosen selection go to POST /api/reevaluate and the page moves to the new run.
-// Machine words the tests read ("unpriced", "stale") stay in the DOM and are capitalised by CSS only.
+// A bucket total over some of its parts names how many it leaves out. The stale marker keeps the word "stale" in
+// the DOM, capitalised by CSS, for the tests.
 import { ArrowLeftRight, ExternalLink, TriangleAlert } from "lucide-vue-next";
 import { computed, ref } from "vue";
 
@@ -39,7 +40,11 @@ function bucketTotal(bucket: string): string {
   const b = build.value;
   if (!b) return "Unpriced";
   const total = bucket === "aircraft" ? b.cost_aircraft_usd : bucket === "ground_kit" ? b.cost_ground_kit_usd : b.cost_fleet_usd;
-  return costTotal(total, partsIn(bucket).filter((p) => p.line_usd !== null && p.line_usd !== undefined).length);
+  const parts = partsIn(bucket);
+  const priced = parts.filter((p) => p.line_usd !== null && p.line_usd !== undefined).length;
+  const missing = parts.length - priced;
+  // a partial sum says what it leaves out, so it never reads as the bucket's whole cost
+  return priced && missing ? `${costTotal(total, priced)} for the priced parts, ${missing} ${missing === 1 ? "part" : "parts"} unpriced` : costTotal(total, priced);
 }
 
 function isSpec(p: Part): boolean {
@@ -88,7 +93,7 @@ async function useAlternative(alt: BuildSummary, idx: number) {
             <h3 :id="`bucket-${bk.key}`" class="text-base font-semibold">{{ bk.title }}</h3>
             <p class="text-sm text-muted">{{ bk.note }}</p>
           </div>
-          <span class="text-sm text-muted">Total <span class="font-semibold text-ink capitalize" :data-testid="`bucket-total-${bk.key}`">{{ bucketTotal(bk.key) }}</span></span>
+          <span class="text-sm text-muted">Total <span class="font-semibold text-ink" :data-testid="`bucket-total-${bk.key}`">{{ bucketTotal(bk.key) }}</span></span>
         </div>
         <p v-if="!partsIn(bk.key).length" class="mt-2 text-sm text-muted">Nothing in this bucket.</p>
         <div v-else class="rf-scroll mt-3">
@@ -124,6 +129,14 @@ async function useAlternative(alt: BuildSummary, idx: number) {
                       <span v-else>{{ storeLabel(p.store) || "Store not named" }}</span>
                       <time v-if="p.price_retrieved_at" :datetime="p.price_retrieved_at">{{ p.price_retrieved_at }}</time>
                       <span v-if="p.price_stale" class="rf-badge-danger capitalize" data-testid="price-stale" title="Not seen for two refresh cycles"><TriangleAlert class="h-3.5 w-3.5" aria-hidden="true" />stale</span>
+                    </div>
+                  </template>
+                  <template v-else-if="p.out_of_stock && p.last_price_usd !== null && p.last_price_usd !== undefined">
+                    <span class="rf-badge-warn" data-testid="part-out-of-stock">Out of stock</span>
+                    <div class="mt-0.5 flex flex-wrap items-center justify-end gap-x-2 text-xs text-muted">
+                      <span>Last {{ usd(p.last_price_usd) }}</span>
+                      <a v-if="p.url" :href="p.url" target="_blank" rel="noopener noreferrer" class="rf-link inline-flex items-center gap-1">{{ storeLabel(p.store) || "Store" }}<ExternalLink class="h-3.5 w-3.5" aria-hidden="true" /></a>
+                      <time v-if="p.price_retrieved_at" :datetime="p.price_retrieved_at">{{ p.price_retrieved_at }}</time>
                     </div>
                   </template>
                   <span v-else class="text-muted">Unpriced</span>

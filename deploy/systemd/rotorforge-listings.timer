@@ -1,5 +1,5 @@
-# Nightly at 23:00 local, inside the acquisition window (SCRAPE_WINDOW, default 22-06; docs/17 §17.4). The job itself
-# checks the window and the per-host budgets; the timer only starts it. Up to 30 min of jitter spreads the start.
+# Nightly at 23:00 local, inside the acquisition window (SCRAPE_WINDOW, default 22-06; docs/17 §17.4). The timer's
+# schedule keeps the job inside the window; the job keeps the per-host pacing and page budgets. Up to 30 min of jitter spreads the start.
 [Unit]
 Description=Nightly Rotorforge listing refresh inside the scrape window
 

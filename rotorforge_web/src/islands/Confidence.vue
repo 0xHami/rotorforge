@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Confidence (WEB-006): the score, per-check pass fractions, sigma margins, dominant inputs and the English
-// explanation from /explain (deterministic template; the LLM layer may replace it later, never the numbers).
+// explanation from /explain (the engine's template; the model's text only when every number in it is the build's), its source in words.
 import { CircleCheck, CircleX, TriangleAlert } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 
@@ -15,7 +15,13 @@ const run = useRun(props.run_id);
 const build = computed(() => (isBuild(run.result) ? run.result : null));
 const conf = computed(() => build.value?.confidence ?? null);
 
-const explanation = ref<{ text: string; source: string; note: string | null } | null>(null);
+interface Explanation {
+  text: string;
+  source: string;
+  note: string | null;
+  provider: string | null;
+}
+const explanation = ref<Explanation | null>(null);
 const explainError = ref<string | null>(null);
 
 onMounted(async () => {
@@ -27,6 +33,14 @@ onMounted(async () => {
 });
 
 const checks = computed(() => Object.entries(conf.value?.pass_fraction_by_check ?? {}).sort((a, b) => a[1] - b[1]));
+
+/** Where the explanation came from, in words (WEB-029): the engine's template, or the model named by the API, whose text the
+ *  server accepted only when every number in it was in the build (rotorforge_llm/explain.py). */
+function sourceWords(e: Explanation): string {
+  const who = e.source === "template" ? "Written from the engine's template." : `Written by ${e.provider ?? e.source} from the build's figures; every number in it was checked against the build.`;
+  const note = e.note?.trim().replace(/\.$/, "");
+  return note ? `${who} ${note.charAt(0).toUpperCase()}${note.slice(1)}.` : who;
+}
 
 /** Bar colour by pass fraction: 90 % and above reads as fine, 60 % as a caution, less as a problem. */
 function barClass(v: number): string {
@@ -108,7 +122,7 @@ function barClass(v: number): string {
         <p v-else-if="!explanation" class="mt-2 text-sm text-muted">Loading</p>
         <template v-else>
           <p class="mt-2 text-sm leading-7" data-testid="explanation">{{ explanation.text }}</p>
-          <p class="rf-help mt-3">Source: {{ explanation.source }}<template v-if="explanation.note">; {{ explanation.note }}</template></p>
+          <p class="rf-help mt-3" data-testid="explanation-source">{{ sourceWords(explanation) }}</p>
         </template>
       </section>
     </div>

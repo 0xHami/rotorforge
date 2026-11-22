@@ -163,7 +163,7 @@ Radio links: FSPL(dB) = 20 log10(d / m) + 20 log10(f / Hz) − 147.55; received 
 model's pack power with the table's watts as printed (supply V × I at the ESC input, the bench's ESC included,
 where the table path takes them), as `(P_predicted − P_published) / P_published`. Both paths run on the fallback
 efficiency, motor and ESC together, so the model adds no ESC term of its own. On the saved KDE Direct and T-Motor
-tables (19 tables, 102 points, 24.5 to 30.5 in, pitch factor 1, at `TABLE_RHO`) the fallback gives median +6.3 %,
+tables (18 tables, 102 points, 24.5 to 30.5 in, pitch factor 1, at `TABLE_RHO`) the fallback gives median +6.3 %,
 median absolute 6.4 %, p10 −0.3 %, p90 +13.2 %, nothing tuned; the coefficient path gives +0.6 %. The
 miniquadtestbench leg covers 31 tables of 4.0 to 6.0 in, each at its page's air density (1.178 kg/m³). There the
 fallback reads each propeller's pitch: 4 to 6 in +32.6 % (p10 +8.3 %, p90 +60.0 %), 6 to 8 in (6.0 in only)
@@ -282,12 +282,19 @@ A build stored without these figures is read with the ones its stored selection 
   a battery are those whose continuous rating carries the rating current on that pack with the derived ESC headroom,
   the figure the proof reads. Pins: `prop_size_in` within ±0.3 in below 13 in and ±1 in from 13 in; cells; layout.
 - `evaluate`: assembly, cruise speed, derived margins at that speed, simulation, checks with a margin to
-  the limit each, cost in three buckets, reliability, proofs, confidence, warnings. Feasible = every check
-  OK, no FAIL proof, confidence not refused.
+  the limit each, cost in three buckets, reliability, proofs, confidence, warnings. A check's `ratio` is value / limit
+  for a lower bound, limit / value for an upper bound, 1 or 0 for `pack_power`, passing at 1 or more; its `margin` is
+  ratio - 1. Feasible = every check
+  OK, no FAIL proof, confidence not refused. Each bucket keeps its item count and the parts without a price
+  (`Candidate.cost_items`, `unpriced`, `cost_known`); the budget check fails when the priced parts in its scope
+  exceed it and is `unverified` (OK, named in the build's warnings as "budget unverified") when they fit but a
+  part in scope has no price (ENG-159).
 - A short link refuses as `link_range` (after range, before endurance) with, per short link, the distance needed, the reach of the best pairing the catalogue offers with its parts and limit, the shortfall and what to relax (range, the fade margin when the budget or a closed link's stated range governs, parts to add; for a closed link also the stated range that would reach and the budget figures that would let the stated range only bound the reach); `reevaluate` refuses a swap that leaves a link short the same way.
 - `rank`: objective (reliable or cheap), requirement-margin term, hover band term (the hover fraction from the
   candidate's own full-throttle point); score terms kept on every candidate so each alternative says why it was not
-  chosen. Candidates within `score_tie_z` (1.96) standard errors of the top score are a near tie the Monte Carlo
+  chosen. A missing price is never a low one: under the cheap objective a candidate with an aircraft part without a
+  price ranks after every fully priced one (`unpriced_parts` in its score terms), and under the reliable objective its
+  cost term is 0; the why-not wording names the parts left unpriced. Candidates within `score_tie_z` (1.96) standard errors of the top score are a near tie the Monte Carlo
   sample cannot order (`score_band`: the confidence weight × the sampling error of the two scores' difference, each
   pass fraction's variance at least (n − 1) / n², one sample in n; the cheap objective's band reads its own 0.01
   weight). They lead in `tie_key` order: the margins of the capability checks they all carry, the smallest first and
@@ -329,7 +336,7 @@ A build stored without these figures is read with the ones its stored selection 
 | `bom.py` | `bom(build, quantity, SparesPolicy)`: three buckets, per-aircraft and total units, batteries from the sortie schedule (`packs_needed`), props as consumables, unpriced parts listed |
 | `firmware.py` | ArduPilot parameters (frame, battery from cells and reserve, motor seeds, failsafe = land, EK3 sources for GPS-denied autonomy, `WPNAV_SPEED`, `ANGLE_MAX` from the derated margin, `RNGFND1_MAX/MIN` from the rangefinder, `FS_GCS_ENABLE 5` with a companion); PX4 parameters when the controller runs only PX4; Betaflight CLI (voltages, DShot, failsafe, `serialrx_provider` from the receiver's printed output protocol (a comment when none is printed or Betaflight has no such provider), HEXX or QUADX mixer, `resource MOTOR n` from the target's pins); bench steps by class |
 | `wiring.py` | wiring rows with gauge from each run's current (`pack_lead_current` for the pack leads) and the connector; the receiver row in its printed output protocol; a closed link's camera to its air unit; the GPS on the port its interface takes on this controller and firmware (UART, with I2C for a compass; CAN with the firmware's driver), with the reason when the port is not proved; `live_build` gives a stored build the full-throttle figures it lacks from its stored selection; `wiring_svg` |
-| `placement.py` | `placement()`: every item's size, position, role and component id from the policy fractions, the geometry and the catalogue dimensions; the engine's own CG; top and side SVG with dimensions |
+| `placement.py` | `placement()`: every item's size, position, role and component id from the policy fractions, the geometry and the catalogue dimensions, each labelled in words ("Power distribution board", never a role key); the engine's own CG; top and side SVG with dimensions. The drawn outputs follow the pages' copy rules: no arrow, bullet, dash or ellipsis glyph (a wiring row reads "from to to", a long legend "and N more") |
 | `visual.py`, `models.py`, `glb.py` | the scene JSON from `placement()`, the self-contained three.js page with two-column callouts and a legend; the manufacturer model store `catalog_data/models/index.json` (glTF, licence per file); GLB export through trimesh |
 | `cad.py`, `materials.py` | `planned_parts()`: spool mount, release bracket, camera mount, computer tray, landing-gear extension, frame-spec plates, each dimension with its source; STEP and STL through CadQuery (optional `cad` extra); print settings per material (PETG, ASA, PA-CF) |
 | `guide.py` | the nine-section build guide (summary, parts, tools, build order with per-part steps from dimensions, firmware, first flight, cargo, spool and computer specifics with the printed parts, bench checks, software and simulation) as Markdown, HTML and PDF |

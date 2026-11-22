@@ -163,6 +163,23 @@ def test_listings_and_fx_call_the_scrape_jobs_with_the_agreed_signatures(monkeyp
     assert json.loads(out.split("}\n{", 1)[0] + "}")["job"] == "refresh_listings"
 
 
+def test_a_failed_listings_or_fx_night_exits_1(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    """DEP-009: a store's errors, hosts that sat the run out or the fx job's error make the run exit 1, so the timer shows as
+    failed; a clean report exits 0."""
+    jobs = load_jobs_module()
+    reports = {
+        "store_errors": {"stores": [{"store": "kde_store", "errors": ["NetworkError: no response"]}], "paused_hosts": {}},
+        "paused": {"stores": [], "paused_hosts": {"www.kdedirect.com": "429 until 03:00"}},
+        "fx_error": {"error": "the ECB file did not answer"},
+        "clean": {"stores": [{"store": "kde_store", "errors": []}], "paused_hosts": {}},
+    }
+    for key, report in reports.items():
+        monkeypatch.setattr(jobs, "load_scrape_job", lambda name, r=report: (lambda **kw: r))
+        job = "fx" if key == "fx_error" else "listings"
+        assert jobs.main([job, "--once"]) == (0 if key == "clean" else 1), key
+    capsys.readouterr()
+
+
 def test_discover_and_specs_run_every_built_source_with_the_agreed_signatures(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     """discover(source=, dry_run=) and refresh_specs(source=, dry_run=) once per built adapter with seeds, or for --source; a block fails the run."""
     jobs = load_jobs_module()

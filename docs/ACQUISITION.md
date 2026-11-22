@@ -306,8 +306,9 @@ A store whose platform field is no brand names the brand from the title (`brand_
 series, so its listings are CNHL's unless the title opens with a maker it resells).
 
 Stores: `kde_store` (Shopify `products.json`, live). `apc_store` (WooCommerce Store API), `cnhl_store` (Shopify
-`products.json`, US-warehouse variants only) and `lumenier_store` (product pages, JSON-LD offer) ship from the US and
-have no live route yet (no seeds); each names the maker adapter's naming rule (`mpn_rule`) and `capture_hosts`, the
+`products.json`, US-warehouse variants only) and `lumenier_store` (product pages, JSON-LD offer) ship from the US;
+`tmotor_store` and `iflight_store` (product pages) ship from China, T-Motor's every page stating free international
+express from USD 200 and iFlight's being its United States storefront. None has a live route yet (no seeds); each names the maker adapter's naming rule (`mpn_rule`) and `capture_hosts`, the
 host directories where the spec readers save its pages. `python -m rotorforge_scrape.cli listings --saved [--store
 <name>]` (`jobs.listings_from_captures`) reads the newest saved capture of each store page there, matches and prices it
 as the live route does, and writes it through the same writer: no request, each listing dated by its capture, a capture

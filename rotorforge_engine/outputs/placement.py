@@ -166,10 +166,12 @@ def placement(build: Build, req: RequirementSet, cat: Catalogue | None, policy: 
             pos = (-(plate / 2 + w / 2), 0.0, 10.0) if role != "cam_down" else (x_fwd, 0.0, -12.0)
             items.append(Placed(role, f"{label}: {c.name}", "box", (w, w, w), pos, color, role, c.id))
     k = 0
-    for role, color in (("vtx", "#777777"), ("receiver", "#999999"), ("rangefinder", "#2e7f74"), ("optical_flow", "#2e7f74"), ("release", "#8a5620"), ("pdb", "#555555"), ("gps", "#eeeeee")):
+    for role, color, label in (("vtx", "#777777", "Video transmitter"), ("receiver", "#999999", "Receiver"), ("rangefinder", "#2e7f74", "Rangefinder"),
+                               ("optical_flow", "#2e7f74", "Optical-flow sensor"), ("release", "#8a5620", "Cargo release"),
+                               ("pdb", "#555555", "Power distribution board"), ("gps", "#eeeeee", "GPS")):
         c = comp(role)
         if c is not None:
-            items.append(Placed(role, f"{role.replace('_', ' ').title()}: {c.name}", "box", (30.0, 20.0, 10.0), (0.0, -(plate / 2 + 15), 10.0 + 12.0 * k), color, role, c.id))
+            items.append(Placed(role, f"{label}: {c.name}", "box", (30.0, 20.0, 10.0), (0.0, -(plate / 2 + 15), 10.0 + 12.0 * k), color, role, c.id))
             k += 1
     cg_items = _mass_items(build, policy, wb)
     cg = estimate_cg(wb, cg_items, policy.cg_envelope_fraction)
@@ -214,7 +216,7 @@ def placement_svg(pl: Placement, view: str = "top", width_px: int = 900) -> str:
     out: list[str] = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width_px}" height="{height_px}" viewBox="0 0 {width_px} {height_px}" font-family="system-ui, sans-serif" font-size="12" data-view="{view}" data-wheelbase-mm="{pl.wheelbase_mm:.0f}" data-cg-takeoff-mm="{pl.cg.x_takeoff_mm:.1f}" data-cg-end-mm="{pl.cg.x_end_mm:.1f}" data-cg-envelope-mm="{pl.cg.envelope_mm:.1f}">',
                       '<rect width="100%" height="100%" fill="#fbfbfd"/>',
                       f'<text x="16" y="22" font-size="15" font-weight="600">Rotorforge placement, {view} view</text>',
-                      f'<text x="16" y="40" fill="#555">x aft →, mm; wheelbase {pl.wheelbase_mm:.0f} mm, overall {pl.overall_diameter_mm:.0f} mm across propeller tips, {pl.rotors} rotors</text>']
+                      f'<text x="16" y="40" fill="#555">x increases aft, mm; wheelbase {pl.wheelbase_mm:.0f} mm, overall {pl.overall_diameter_mm:.0f} mm across propeller tips, {pl.rotors} rotors</text>']
     order = {"disc": 0, "box": 1, "cylinder": 2}
     for it in sorted(pl.items, key=lambda i: (order.get(i.shape, 1), i.pos[2])):
         l, w, h = it.size
@@ -262,6 +264,6 @@ def placement_svg(pl: Placement, view: str = "top", width_px: int = 900) -> str:
     status = "inside" if pl.cg.inside else f"OUTSIDE the envelope: move the pack {pl.cg.pack_shift_to_centre_mm:+.0f} mm"
     out.append(f'<text x="16" y="{height_px - 28}" fill="#333">CG envelope ±{env:.0f} mm ({status}); take-off {pl.cg.x_takeoff_mm:+.0f} mm, end of mission {pl.cg.x_end_mm:+.0f} mm.</text>')
     legend = [i for i in pl.items if i.label]
-    out.append(f'<text x="16" y="{height_px - 10}" fill="#555" font-size="11">' + _esc("; ".join(i.label for i in legend[:6])) + ("…" if len(legend) > 6 else "") + "</text>")
+    out.append(f'<text x="16" y="{height_px - 10}" fill="#555" font-size="11">' + _esc("; ".join(i.label for i in legend[:6]) + (f"; and {len(legend) - 6} more" if len(legend) > 6 else "")) + "</text>")
     out.append("</svg>")
     return "\n".join(out)

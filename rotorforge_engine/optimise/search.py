@@ -75,11 +75,17 @@ class Check:
     ok: bool
     asked: str
     got: str
-    ratio: float  # got/asked (>=1 passes) for shortfall ranking
+    # value / limit for a lower bound, limit / value for an upper bound, 1 or 0 for the pass/fail pack_power check; 1 or more
+    # passes, and the shortfall ranking reads it (evidence.MARGIN_FORMULAS states the same three forms)
+    ratio: float
+    # not proved either way: a figure the catalogue does not hold (a part in the budget's scope without a price, ENG-159); the check
+    # holds the build back from nothing and is named in its warnings
+    unverified: bool = False
 
     @property
     def margin(self) -> float:
-        """How far the value sits above (+) or below (-) its limit, as a fraction of the limit (ENG-035)."""
+        """ratio - 1 (ENG-035): for a lower bound how far the value sits above (+) or below (-) its limit as a fraction of the
+        limit; for an upper bound how far it sits under (+) or over (-) its limit as a fraction of the value; 0 or -1 for pack_power."""
         return self.ratio - 1.0
 
 
@@ -118,6 +124,14 @@ class Candidate:
     # the one full-throttle point (PHY-012) at the request's density that every figure of this candidate reads; required, so no reader
     # can fall back to a figure computed elsewhere
     full_throttle: FullThrottle = field(kw_only=True)
+    # per bucket (aircraft, ground_kit, fleet): how many priced items it holds, and the parts in it without a price (ENG-159)
+    cost_items: dict[str, int] = field(default_factory=dict)
+    unpriced: dict[str, list[str]] = field(default_factory=dict)
+
+    def cost_known(self, bucket: str) -> bool:
+        """Whether the bucket's cost rests on at least one price: a bucket of parts none of which has a price has no cost (None), a
+        bucket with no parts costs nothing."""
+        return not self.cost_items.get(bucket) or len(self.unpriced.get(bucket, [])) < self.cost_items[bucket]
 
     @property
     def feasible(self) -> bool:
@@ -297,9 +311,11 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
     unpacked = [sel.prop.id] if sel.prop.units_per_pack is None and not (sel.powertrain and sel.powertrain.prop is not None) else []
     cost_air, unknown = _cost_of(cat, [(cid, q) for cid, q in items_air if cid not in unpacked])
     unknown += unpacked  # a listing's price is per pack: with no stated pack size the propellers' line stays unpriced
+    unk_air = list(unknown)
     cost_ground, unk_g = _cost_of(cat, [(c.id, 1) for c in sel.ground_kit.values()])
     cost_fleet, unk_f = _cost_of(cat, [(c.id, 1) for c in sel.fleet.values()])
     unknown += unk_g + unk_f
+    ws_unpriced: list[str] = []
 
     cost_workshop = 0.0
     if req.budget_usd and req.budget_scope.workshop:  # WSH-014: the shop that builds this candidate, priced from the catalogue's tools
@@ -311,11 +327,20 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
         cost_workshop, ws_unpriced = workshop_cost_estimate(sel.battery.cells, lead_a, stand_g, ac.takeoff_mass_g, sel.rotors,
                                                             ac.wheelbase_mm, req.quantity, req.technicians, policy, cat)
         unknown += [f"workshop: {n}" for n in ws_unpriced]
+        ws_unpriced = [f"workshop: {n}" for n in ws_unpriced]
     if req.budget_usd:
         in_scope = ((cost_air if req.budget_scope.aircraft else 0.0) + (cost_ground if req.budget_scope.ground_kit else 0.0)
                     + ((cost_fleet + cost_workshop) if req.budget_scope.workshop else 0.0))
         got = f"${in_scope:,.0f}" + (f" (incl. workshop ${cost_workshop:,.0f})" if req.budget_scope.workshop and cost_workshop else "")
-        checks.append(Check("budget", in_scope <= req.budget_usd, f"${req.budget_usd:,.0f}", got, req.budget_usd / max(in_scope, 1e-9)))
+        # ENG-159: a part in the scope without a price is no free part. The priced parts above the budget fail it; within it, the
+        # check is unverified and the build names the parts it could not price (CLAUDE.md rule 5)
+        scope_unpriced = ((unk_air if req.budget_scope.aircraft else []) + (unk_g if req.budget_scope.ground_kit else [])
+                          + ((unk_f + ws_unpriced) if req.budget_scope.workshop else []))
+        within = in_scope <= req.budget_usd
+        if scope_unpriced and within:
+            got += f" for the priced parts; {len(scope_unpriced)} without a price"
+        checks.append(Check("budget", within, f"${req.budget_usd:,.0f}", got, req.budget_usd / max(in_scope, 1e-9),
+                            unverified=bool(scope_unpriced) and within))
 
     # ---- reliability
     part_rel: dict[str, float] = {}
@@ -379,6 +404,8 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
                      twr_d, twr_p, climb, ceiling, maxpay, 0.0, warnings, dm.as_dict(), cruise_auth, dm.mission_minutes,
                      v_cruise, v_origin, speed_notes, tip[0], tip[1], full_throttle=ft)
     cand.cost_workshop = cost_workshop  # WSH-014: the shop priced for this candidate when the budget scope asks for it
+    cand.cost_items = {"aircraft": len(items_air), "ground_kit": len(sel.ground_kit), "fleet": len(sel.fleet)}
+    cand.unpriced = {"aircraft": unk_air, "ground_kit": list(unk_g), "fleet": list(unk_f)}
     return cand
 
 
@@ -874,7 +901,8 @@ def rank(cands: list[Candidate], policy: Policy, objective: Objective, mission_c
     feas = [c for c in cands if c.feasible]
     if not feas:
         return []
-    cmax = max(c.cost_aircraft for c in feas) or 1.0
+    priced = [c for c in feas if not c.unpriced.get("aircraft")]
+    cmax = max((c.cost_aircraft for c in priced), default=0.0) or 1.0
     for c in feas:
         # the candidate's own full-throttle point (PHY-012, at the request's density), so the ranking's hover fraction is the build's
         tmax_n = c.full_throttle.thrust_per_rotor_n
@@ -889,15 +917,18 @@ def rank(cands: list[Candidate], policy: Policy, objective: Objective, mission_c
         if range_req:
             margins.append(min(1.5, c.mission.range_km / range_req) / 1.5)
         perf_term = sum(margins) / len(margins) if margins else 0.5
+        unpriced_n = len(c.unpriced.get("aircraft", []))
         if objective == Objective.CHEAP:
-            penalty = 1e6 if c.reliability < policy.reliability_floor_cheap else 0.0
+            # a candidate with an aircraft part without a price ranks after every fully priced one: its cost is not known to be low
+            penalty = (1e6 if c.reliability < policy.reliability_floor_cheap else 0.0) + (1e6 if unpriced_n else 0.0)
             c.score = -(c.cost_aircraft + penalty) + CHEAP_CONFIDENCE_WEIGHT * c.confidence.score
-            c.score_terms = {"cost_usd": round(c.cost_aircraft, 2), "below_reliability_floor": penalty > 0, "confidence": round(c.confidence.score, 3),
-                             "reliability": round(c.reliability, 3)}
+            c.score_terms = {"cost_usd": round(c.cost_aircraft, 2), "below_reliability_floor": c.reliability < policy.reliability_floor_cheap,
+                             "unpriced_parts": unpriced_n, "confidence": round(c.confidence.score, 3), "reliability": round(c.reliability, 3)}
         else:
             w = SCORE_WEIGHTS
             terms = {"reliability": w["reliability"] * c.reliability, "confidence": w["confidence"] * c.confidence.score,
-                     "cost": w["cost"] * (1.0 - c.cost_aircraft / cmax), "performance_margin": w["performance_margin"] * perf_term,
+                     # a cost resting on missing prices earns no cost credit (ENG-159)
+                     "cost": w["cost"] * (1.0 - c.cost_aircraft / cmax) if not unpriced_n else 0.0, "performance_margin": w["performance_margin"] * perf_term,
                      "hover_band": band_weight * band_term}
             c.score = sum(terms.values())
             c.score_terms = {k: round(v, 4) for k, v in terms.items()}

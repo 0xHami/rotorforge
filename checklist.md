@@ -13,49 +13,41 @@ How to work an item:
 4. Done: the tests pass, the item is gone from `docs/TODO.md`, the doc describes the result, the box here is ticked,
    main is pushed.
 5. Never read `.env`. Scraper commands run only on the KRC machine, by the owner.
-6. New IDs take the next number. Highest used: CAT-067, DAT-030, DEP-009, ENG-159, GAT-015, LLM-012, OUT-026,
-   PHY-031, SCR-066, TST-012, WEB-026, WSH-014.
+6. New IDs take the next number. Highest used: CAT-067, DAT-030, DEP-009, ENG-159, GAT-015, LLM-012, OUT-027,
+   PHY-031, SCR-066, TST-012, WEB-029, WSH-014.
 
 ## 1. Prices
 
-874 of the 1,560 parts carry a price, read from the saved pages of KDE Direct, APC, CNHL (its US warehouse) and
-Lumenier with `python -m rotorforge_scrape.cli listings --saved`, then loaded with `python -m
+961 of the 1,560 parts have a listing, 871 of them in stock when read, from the saved pages of KDE Direct, APC, CNHL
+(its US warehouse), Lumenier, T-Motor and iFlight: `python -m rotorforge_scrape.cli listings --saved`, then `python -m
 rotorforge_engine.catalog.ingest.cli listings --catalogue catalog_data/sourced --lines
-catalog_data/listings/listings_latest.jsonl`. What is still missing is in docs/SOURCES.md. The items run in this order.
+catalog_data/listings/listings_latest.jsonl`. What is still missing is in docs/SOURCES.md.
 
 - [x] SCR-065 A size is no count and a propeller listing counts packs
   - **Result:** done in commit 6d1efb5. `units_from_text()` (`rotorforge_scrape/listings/variants.py`) sets sizes and bundled parts apart, and `listing_packs()` (`rotorforge_scrape/listings/writer.py`) counts a propeller listing in packs, so KDE's 24.5 in set prices at $395, not $98.75. Proved by `test_units_from_text` and `test_a_propeller_listing_counts_packs` in `tests_scrape/test_listings.py`.
 
-- [ ] ENG-159 An unpriced cost is never $0, and a budget never passes on parts without a price
-  - **Goal:** a cost with a missing price reads unpriced everywhere (API, BOM, CSV, explanations, Mode 3), and a budget is never passed on a missing price.
-  - **Code:** `rotorforge_engine/optimise/search.py:139` `_cost_of()`; `search.py:314` (the budget check sums priced parts only); `search.py:96` `cost_unknown_parts` (collected, never read); `rotorforge_engine/schema/results.py:155` (plain float cost fields); `rotorforge_engine/outputs/bom.py:92` (totals 0 when nothing is priced).
-  - **Status:** now that some parts are priced, a build's cost and its budget check sum the priced parts only. The pages, the template explanation and the propeller line without a pack size already say unpriced; the API, the BOM CSV (`rotorforge_web/src/islands/Outputs.vue:96`), the model's input (`rotorforge_llm/explain.py:34`) and the stand-in's relay (`rotorforge_llm/client.py:351`) still say $0.
-  - **Decide first:** what a budget does when a part in its scope has no price. Recommended: refuse, with the priced subtotal and the parts without a price.
-  - **Test:** new `tests/test_unpriced.py` on the synthetic fixture with its listings removed: cost fields null, BOM totals null, a budget not passed at $0, the model's input says unpriced.
-  - **Doc:** DECISIONS.md section 5; docs/ENGINE.md (the checks, `explain.py`); docs/DATA.md (`Build`).
+- [x] ENG-159 An unpriced cost is never $0, and a budget never passes on parts without a price
+  - **Result:** a bucket whose parts have no price has a null cost (`Build`, `BuildSummary`, BOM totals, the CSV writes `unpriced`); `unpriced_parts` names every line without a price; the budget fails when the priced parts exceed it and is unverified, named in the warnings, when a part in scope has no price (`Check.unverified` in `rotorforge_engine/optimise/search.py`); the cheap objective ranks a build with an unpriced aircraft part after every fully priced one and the reliable objective gives it no cost credit; the model's input, the stand-in and both prompts say unpriced. A part listed only out of stock is an unpriced line with `out_of_stock` and its last price (`Catalogue.out_of_stock_listing`). Proved by `tests/test_unpriced.py` and `test_an_unpriced_build_reaches_the_model_and_the_stand_in_as_unpriced` in `tests_llm/test_llm.py`.
 
-- [ ] SCR-066 Prices from the other maker stores and live routes for the saved-only ones
-  - **Goal:** HQProp, the T-Motor store, iFlight and Team BlackSheep feed dated USD listings, each with a ships-to-US rule from its own shipping-policy page, and APC, CNHL and Lumenier refresh live.
-  - **Code:** `rotorforge_scrape/adapters/stores/__init__.py:50` `APC_STORE`, `:53` `CNHL_STORE`, `:57` `LUMENIER_STORE` (saved-only: no seeds); `rotorforge_scrape/adapters/stores/shopify.py:104` `WooCommerceStore`, `:121` `PageStore`; `rotorforge_scrape/jobs.py:950` `refresh_listings()` (reads Shopify stores with seeds only); `rotorforge_scrape/jobs.py:1059` `listings_from_captures()`.
-  - **Status:** the pack count and the matcher are fixed, and KDE, APC, CNHL and Lumenier are priced from saved pages.
-  - **Do:** save each store's shipping-policy page on the KRC machine and file its rule; add the four stores; give the saved-only stores seeds once a page-route and a WooCommerce refresh exist (APC's linked terms page read first).
+- [x] DEP-009 A failed scrape night exits 1
+  - **Result:** `job_scrape()` (`scripts/jobs.py`) exits 1 on a store's errors, paused hosts or an fx error, as the systemd and acquisition docs already said; the listings timer's comment no longer claims the job checks the night window. Proved by `test_a_failed_listings_or_fx_night_exits_1` in `tests_deploy/test_jobs.py`.
+
+- [ ] SCR-066 Prices from HQProp's and Team BlackSheep's stores, and live routes for the saved-only ones
+  - **Goal:** HQProp and Team BlackSheep feed dated USD listings once each store's shipping policy states its US delivery, and the saved-only stores refresh live, so prices and stock stay current.
+  - **Code:** `rotorforge_scrape/adapters/stores/__init__.py` (`APC_STORE`, `CNHL_STORE`, `TMOTOR_STORE`, `IFLIGHT_STORE`, `LUMENIER_STORE`: saved-only, no seeds); `rotorforge_scrape/adapters/stores/shopify.py` `PageStore`, `WooCommerceStore`; `rotorforge_scrape/jobs.py` `refresh_listings()` (reads Shopify stores with seeds only) and `listings_from_captures()`.
+  - **Status:** six stores are priced from saved pages. HQProp's and Team BlackSheep's saved pages state nothing about US delivery, and their policy pages are not saved.
+  - **Do:** on the KRC machine, save each store's shipping-policy page and file its rule; add the two stores; give the saved-only stores seeds once a page-route and a WooCommerce refresh exist (APC's linked terms page read first).
   - **Test:** store refreshes in `tests_scrape/test_jobs_cli.py` on saved excerpts and saved policy pages give USD listings with `policy_url`, `ships_to_us` and `ships_from` as the page states; a store whose policy states no US delivery gives none.
   - **Doc:** docs/ACQUISITION.md "Listings"; docs/SOURCES.md.
   - **Needs:** the KRC machine for the policy pages and the live runs.
 
-- [ ] DEP-009 A failed scrape night exits 1; then the owner installs the timers
-  - **Goal:** listings and exchange rates refresh every night by themselves, and a failed night shows as a failed unit.
-  - **Code:** `scripts/jobs.py:101` `job_scrape()` (returns 0 whatever the report holds); `deploy/scrape-host/setup.sh:89` (installs the units); `deploy/systemd/rotorforge-listings.timer:1` (says the job checks the night window; none does).
-  - **Do:** make `job_scrape()` return 1 on a store error, a paused host or an fx error; then on the KRC machine `deploy/scrape-host/setup.sh --jobs "listings fx"` and `loginctl enable-linger $USER`. The timers fill `catalog_data/listings/` only; load them into the served catalogue with the ingest `listings` command above.
-  - **Test:** `tests_deploy/test_jobs.py:146`: a report with a store error, a paused host or an fx error makes `jobs.main` return 1; a clean report returns 0.
-  - **Doc:** `deploy/scrape-host/README.md` (the timers); `deploy/systemd/README.md` (the exit codes).
-  - **Needs:** the owner on the KRC machine for the install.
-
 - [ ] CAT-067 APC propellers' pack size
-  - **Goal:** APC's 655 priced propellers count in a build's cost once their pack size is read from APC's own page or Store API record.
-  - **Code:** `rotorforge_scrape/adapters/manufacturers/apc.py:85` `feed_records()`; `rotorforge_engine/engine.py:490` (the propeller line, unpriced without a pack size).
+  - **Goal:** APC's 655 listed propellers count in a build's cost once their pack size is read from APC's own page.
+  - **Code:** `rotorforge_scrape/adapters/manufacturers/apc.py:85` `feed_records()`; `rotorforge_engine/engine.py` (the propeller line, unpriced without a pack size).
+  - **Status:** APC's saved Store API records name weight, colour, hub, diameter, shaft and pitch but no count, and only three APC HTML pages are saved.
   - **Test:** a saved APC page that states its pack fills `units_per_pack` with its provenance; one that states none leaves it unset.
   - **Doc:** docs/DATA.md, the propeller row.
+  - **Needs:** APC's product pages saved on the KRC machine.
 
 - [ ] GAT-009 Keepa for Amazon
   - **Goal:** a Keepa API key on the 20-tokens-per-minute plan is set on the KRC machine, so the Amazon fetcher can be built.
@@ -93,59 +85,40 @@ catalog_data/listings/listings_latest.jsonl`. What is still missing is in docs/S
 
 ## 2. Documentation
 
-- [ ] CLAUDE.md names the fonts in use
-  - **Where:** `CLAUDE.md:114` to `:115` says "fonts Inter and JetBrains Mono"; the pages load Geist and Geist Mono (`rotorforge_web/templates/base.html:24`).
-  - **Do:** write "fonts Geist and Geist Mono"; add "sentence case, no forced capitals; a page shows labels (`rotorforge_web/src/lib/labels.ts`), never engine identifiers", as DECISIONS.md section 8 says.
+- [x] CLAUDE.md names the fonts in use
+  - **Result:** CLAUDE.md section 6 names Geist and Geist Mono, sentence case with no forced capitals and labels in place of engine identifiers.
 
-- [ ] docs/SERVICE.md names the page routes the app serves
-  - **Where:** `docs/SERVICE.md:35` lists `/builds/{run_id}` and `/policy`; the pages are `/build/{run_id}` (`rotorforge_api/routes/pages.py:78`) and `/admin/policy` (`pages.py:93`).
-  - **Do:** correct the two routes.
+- [x] docs/SERVICE.md names the page routes the app serves
+  - **Result:** the pages row lists `/build/{run_id}` and `/admin/policy`.
 
-- [ ] Remove claims of work that is not done
-  - **Where:** `rotorforge_scrape/gated/__init__.py:94` to `:95`, `docs/DATA.md:121` and the comment at `tests_scrape/test_gated.py:50` say the picture route passed (one picture of seven pairs, CAT-012); `rotorforge_scrape/adapters/databases/uiuc.py:35` to `:37` says a UIUC record never promotes alone (five do; no join exists, CAT-043); `docs/TESTING.md:42` says the acceptance tests also run on the sourced catalogue (none does, CAT-034); `docs/ENGINE.md:166` counts 19 PHY-002 tables (the tests pin 18); `tests/test_evidence.py:2237` and `tests/fixtures/evidence/README.md:12` describe a profile 04 build that is no longer built (SIT-012).
-  - **Do:** make each line say what is true today and name its open item.
+- [x] Remove claims of work that is not done
+  - **Result:** the picture route reads as not validated (CAT-012) in `rotorforge_scrape/gated/__init__.py`, docs/DATA.md and `tests_scrape/test_gated.py`; the UIUC adapter's docstring says which records promote alone and that none joins a maker's propeller (CAT-043); docs/TESTING.md says the acceptance tests run on the synthetic fixture only (CAT-034); docs/ENGINE.md counts 18 tables; the profile 04 evidence fixture is kept frozen (SIT-012).
 
-- [ ] docs/TODO.md: add the new items, drop the finished ones, sort "Waiting on a gate"
-  - **Where:** `docs/TODO.md`.
-  - **Do:** file WEB-027, OUT-027, WEB-028 and WEB-029 with their tests. Remove CAT-013, CAT-026, CAT-027, CAT-033, CAT-047 and CAT-048, which are done (section 4 names each proving test). Rewrite the items section 4 marks as out of date. Move the 12 items under "Waiting on a gate" that wait on nothing (CAT-043 to CAT-048, DAT-029, SCR-053, SCR-057, SCR-058, SCR-062, SCR-063) to "Engineering". Drop GAT-008 from LLM-012; it was closed on 2026-11-07.
+- [x] docs/TODO.md: add the new items, drop the finished ones, sort "Waiting on a gate"
+  - **Result:** the open price items are filed (SCR-066, CAT-067) and the finished ones removed (SCR-065, ENG-159, DEP-009); CAT-026, CAT-027, CAT-033, CAT-047 and CAT-048 are removed with docs/DATA.md describing them; CAT-013 names its remaining read; the items that wait on nothing moved to Engineering; LLM-012 no longer waits on GAT-008. WEB-027, OUT-027, WEB-028 and WEB-029 are built directly (section 3).
 
-- [ ] docs/ARCHITECTURE.md names every page
-  - **Where:** `docs/ARCHITECTURE.md:53` leaves out `/designs` (`rotorforge_api/routes/pages.py:108`).
-  - **Do:** add "designs (placeholder)".
+- [x] docs/ARCHITECTURE.md names every page
+  - **Result:** the stack table lists the designs placeholder.
 
-- [ ] docs/TESTING.md names the new browser tests
-  - **Where:** the `tests_web/` row, `docs/TESTING.md:17`.
-  - **Do:** once WEB-027 lands, add unpriced totals, the mass breakdown summing to the all-up mass, no engine identifier on a result page, and the form's group headings.
+- [x] docs/TESTING.md names the new browser tests
+  - **Result:** the `tests_web/` row names the unpriced and partly priced totals, the mass breakdown, no engine identifier, the form headings, the 3D callouts and the explanation's source.
 
-- [ ] The two model prompts say how an unpriced cost is relayed
-  - **Where:** rule 6 of `rotorforge_llm/prompts/intake.md:9` (relay the cost verbatim); `rotorforge_llm/prompts/explain.md:4` (use only the input's numbers, which carry 0 for an unpriced build).
-  - **Do:** with ENG-159, add "a cost given as null is unpriced: say so and name the parts without a price; never say $0" to both.
+- [x] The two model prompts say how an unpriced cost is relayed
+  - **Result:** rule 6 of `rotorforge_llm/prompts/intake.md` and `explain.md` say a null cost is unpriced and never $0.
 
 ## 3. Gaps the interface round left
 
-- [ ] New, file as WEB-027: browser tests for what the interface round built
-  - **Goal:** each behaviour the round added has a test, so nothing brings back $0 totals, a breakdown that does not add up, or identifiers on a page.
-  - **Code:** `rotorforge_web/src/lib/units.ts:140` `costTotal()`; `rotorforge_web/src/islands/Performance.vue:96` `massTail`; `rotorforge_web/src/lib/labels.ts:132` `fieldWords()`; `rotorforge_web/src/islands/RequirementForm.vue:125` (the group headings).
-  - **Test:** in `tests_web/test_web.py`: with the run's JSON served unpriced through `page.route` (the pattern at `tests_web/test_web.py:425`), `tile-cost`, `bucket-total-aircraft` and `bom-total-aircraft` read "Unpriced"; the mass rows add up to the all-up mass; the result page's text holds no `word_word` identifier; each form heading sits inside its card.
-  - **Doc:** the `tests_web/` row of docs/TESTING.md.
+- [x] WEB-027 Browser tests for what the interface round built
+  - **Result:** `tests_web/test_web.py`: an unpriced build reads "Unpriced" on the cost tile, every price cell and the bucket and BOM totals (run and BOM served unpriced through `page.route`); a partly priced bucket says "for the priced parts" and how many are unpriced (`PartsTable.vue` `bucketTotal`, which showed a partial sum as the whole); the mass breakdown adds up to the all-up mass; no snake_case word on two result pages and their BOM and wiring tabs; the form's group headings sit inside their cards.
 
-- [ ] New, file as OUT-027: no arrow glyphs in the drawn outputs
-  - **Goal:** the wiring and placement drawings follow the copy rules, like the pages.
-  - **Code:** `rotorforge_engine/outputs/wiring.py:285` in `wiring_svg()` ("from → to"); `rotorforge_engine/outputs/placement.py:217` in `placement_svg()` ("x aft →").
-  - **Test:** `tests/test_outputs_round.py`: the fibre build's `wiring_svg()` and every view of `placement_svg()` hold no character of the `GLYPHS` set (`tests_web/test_web.py:483`).
-  - **Doc:** the `wiring.py` and `placement.py` rows of docs/ENGINE.md, if they quote the text.
+- [x] OUT-027 No arrow or ellipsis glyphs in the drawn outputs
+  - **Result:** `wiring_svg()` reads "from to to", `placement_svg()` "x increases aft" and a long legend "and N more"; the scene labels name parts in words ("Power distribution board", "Video transmitter"), not role keys. Test: `tests/test_outputs_round.py::test_the_drawings_carry_no_arrow_or_banned_glyph`.
 
-- [ ] New, file as WEB-028: the 3D view's callouts leave the aircraft clear
-  - **Goal:** the 3D view shows the whole aircraft, its callouts beside it rather than over its rotors.
-  - **Code:** `rotorforge_web/src/islands/Visual3D.vue:240` `layoutLabels()`; `Visual3D.vue:243` (each column is 42 % of the canvas, so at 1440 px the two cover the outer rotors).
-  - **Test:** extend `test_visual3d_legend_matches_labelled_objects` (`tests_web/test_web.py:160`): no `visual-label` box overlaps the model's projected box at 1440 px and 390 px.
-  - **Doc:** the `Visual3D` part of the result row in docs/SERVICE.md.
+- [x] WEB-028 The 3D view's callouts leave the aircraft clear
+  - **Result:** `Visual3D.vue` `fitCamera()` frames the whole aircraft between the callout columns (two from 640 px, one on the right below) with a view offset and the nearest distance that fits; the stage carries the projected box. Test: `test_visual3d_legend_matches_labelled_objects` at 1440 and 390 px.
 
-- [ ] New, file as WEB-029: the explanation card names its source in words
-  - **Goal:** the line under the explanation reads as a sentence, not the value `template`.
-  - **Code:** `rotorforge_web/src/islands/Confidence.vue:111` ("Source: {{ explanation.source }}"); `rotorforge_api/routes/outputs.py:176` and `rotorforge_llm/explain.py:62` (the values sent).
-  - **Test:** in `test_result_page_renders_all_sections` (`tests_web/test_web.py:113`): the footer reads "Written from the engine's template", never "Source: template".
-  - **Doc:** the `Confidence` part of the result row in docs/SERVICE.md.
+- [x] WEB-029 The explanation card names its source in words
+  - **Result:** `Confidence.vue` `sourceWords()`: "Written from the engine's template." or the model that wrote it. Test: `test_result_page_renders_all_sections`.
 
 ## 4. Backlog in docs/TODO.md
 
@@ -407,38 +380,22 @@ updated and its entry removed from docs/TODO.md.
   - **Doc:** docs/SOURCES.md, when the source's state changes; `docs/DATA.md` "Ingestion", `image_table.py` row
   - **Needs:** `ANTHROPIC_API_KEY` on the KRC machine (paid, about 11 cents) and the seven pictures under its `catalog_data/raw/images/`.
 
-- [ ] CAT-013 eCalc read: twenty motors' Rm and Io joined to the maker's motors
-  - **Goal:** Manufacturer motors that state no winding resistance or no-load current carry eCalc's figures under their own ids (derivation `read_calculator`, licence `private_use`).
-  - **Code:** `rotorforge_scrape/gated/ecalc.py:763` `read_motor_database()`; `rotorforge_engine/catalog/ingest/calc_match.py:445` `targets_for_calculator()`; `rotorforge_scrape/gated/__init__.py:75` `ecalc` `blocked_items`; `tests_scrape/test_gated.py:50` and `tests_scrape/test_gated.py:59` (assertions naming CAT-013)
-  - **Status:** Done as the TODO words it (`tests/test_calc_match.py:321` proves the merge), but only the XING 1303 gained figures; the targeted read of the 39 served motors lacking `rm_ohm` or `io_a` never ran.
-  - **Do:** On the KRC machine pass the 39 motors of `catalog_data/sourced/components.json` to `targets_for_calculator()`, run `read_motor_database(..., targets=...)`, promote, cut two joined motors into `tests/fixtures/ingest/calc_match/` and set `blocked_items` to `()`.
-  - **Test:** In `tests/test_calc_match.py`: promote over the new excerpt gives maker ids `rm_ohm` and `io_a` citing eCalc with derivation `read_calculator` and licence `private_use`, `kv` stays the maker's, and `Catalogue.public_view()` leaves them out.
-  - **Doc:** docs/ACQUISITION.md "Gated sources" (the eCalc reader)
-  - **Needs:** The eCalc membership on the KRC machine: `ECALC_USER` and `ECALC_PASSWORD` in its `.env`, and Chrome for undetected-chromedriver.
+- [ ] CAT-013 eCalc Rm and Io for the served motors that lack them
+  - **Goal:** the 39 served motors with no `rm_ohm` or `io_a` take eCalc's figures through a targeted read joined at promote, as the XING 1303's already are.
+  - **Code:** `rotorforge_scrape/gated/ecalc.py` (the reader); `targets_for_calculator()` and `read_motor_database(..., targets=...)`; promote's calculator join (`tests/test_calc_match.py:321`).
+  - **Do:** on the KRC machine, pass the 39 motors of `catalog_data/sourced/components.json` to `targets_for_calculator()`, run the read on the logged-in session, promote, and cut two joined motors into `tests/fixtures/ingest/calc_match/`.
+  - **Test:** the two joined motors merge with provenance `read_calculator` and licence `private_use`.
+  - **Doc:** docs/ACQUISITION.md "Gated sources" (the eCalc reader).
+  - **Needs:** the KRC machine with the eCalc session.
 
-- [ ] CAT-026 Battery synonyms in the normaliser
-  - **Goal:** A pack page's keys 'Cell Count', 'Nominal Voltage', 'Discharge Rating', 'Output Connector' and 'Approx. Weight' file cells, C rating, connector and mass, so CNHL's packs promote.
-  - **Code:** `rotorforge_engine/catalog/ingest/normalise.py:59` `cells` synonyms; `rotorforge_engine/catalog/ingest/normalise.py:133` `_QUALIFIER`; `rotorforge_engine/catalog/ingest/normalise.py:431` `pack_count()`; `rotorforge_scrape/adapters/manufacturers/cnhl.py:56` `without_column_tables()`
-  - **Status:** Done in code (commit cee42fd) and never removed from TODO: `tests_scrape/test_normalise.py:124` reads the saved CNHL Speedy Pizza page to a battery that promotes.
-  - **Do:** Confirm `pytest -q tests/test_normalise.py tests_scrape/test_normalise.py` passes, name the battery keys in the `normalise.py` row and in the CNHL row in place of 'CAT-026', and remove the item from `docs/TODO.md` (line 39).
-  - **Test:** Already present: `tests_scrape/test_normalise.py:124` (2200 mAh, 6 cells, 120 C, XT60, 315 g, LiPo, promotes), `tests_scrape/test_normalise.py:142` and `tests/test_normalise.py:303`.
-  - **Doc:** `docs/DATA.md` "Ingestion", `normalise.py` row; docs/SOURCES.md, when the source's state changes
+- [x] CAT-026 Battery synonyms in the normaliser
+  - **Result:** removed from docs/TODO.md; the battery keys are named in the `normalise.py` row of docs/DATA.md. Proved by `tests_scrape/test_normalise.py`.
 
-- [ ] CAT-027 Propeller sizes to diameter, pitch and blades
-  - **Goal:** A propeller's size line and its maker's title file `diameter_in`, `pitch_in` and `blades` as printed, so a propeller promotes with a sourced size and blade count.
-  - **Code:** `rotorforge_engine/catalog/ingest/normalise.py:122` size keys; `rotorforge_engine/catalog/ingest/normalise.py:1972` `_derive_size()`; `rotorforge_engine/catalog/ingest/normalise.py:2312` `derive_fields()`; `rotorforge_engine/catalog/ingest/normalise.py:495` `printed_size()`
-  - **Status:** Done in code (commit cee42fd), proved by `tests/test_normalise.py:161`; the TODO is wrong on 'T36X3X3': beside HQProp's title it reads 3.6 x 3 x 3, alone 36 x 3 x 3, which the validator refuses.
-  - **Do:** Confirm `pytest -q tests/test_normalise.py` passes, add to the `normalise.py` row of `docs/DATA.md` that sizes read as printed, a form without its decimal points reads nothing and a disputed field is left out with a note; remove the item from `docs/TODO.md`.
-  - **Test:** Already present: `tests/test_normalise.py:161` asserts 'Prop Size: 5x4.3x3' gives 5, 4.3 and 3, and 'Size: T36X3X3' beside the HQProp title gives 3.6, 3 and 3 with the line kept raw.
-  - **Doc:** `docs/DATA.md` "Ingestion", the `normalise.py` row
+- [x] CAT-027 Propeller sizes to diameter, pitch and blades
+  - **Result:** removed from docs/TODO.md; docs/DATA.md says sizes read as printed and a form without its decimal points reads nothing. Proved by `tests/test_normalise.py`.
 
-- [ ] CAT-033 iFlight synonyms and one candidate per KV variant
-  - **Goal:** iFlight's motor pages file Rm ('interphase resistance'), cells ('input volts') and power ('max watt'), and a page listing two KVs gives one candidate per KV with its own figures.
-  - **Code:** `rotorforge_engine/catalog/ingest/normalise.py:31` 'interphase resistance'; `rotorforge_engine/catalog/ingest/normalise.py:59` 'input volts'; `rotorforge_engine/catalog/ingest/normalise.py:1513` `split_kv_variants()`; `rotorforge_engine/catalog/ingest/fetch.py:272` `ingest_capture_variants()`
-  - **Status:** Done in code (commit cee42fd): `tests_scrape/test_normalise.py:155` reads the saved XING2 2207 page to one candidate per KV with its own Rm and power and no cells from its voltages.
-  - **Do:** Confirm `pytest -q tests/test_normalise.py tests_scrape/test_normalise.py` passes, describe the keys and the per-KV split in `docs/DATA.md` and the iFlight row of docs/SOURCES.md, when the source's state changes
-  - **Test:** Already present: `tests_scrape/test_normalise.py:155` asserts MPNs 'XING2 2207 1855KV' and 'XING2 2207 2755KV', Rm 0.05 and 0.0415 ohm, power 841.9 and 645.6 W and no cells; `tests_scrape/test_normalise.py:178` runs it through the jobs.
-  - **Doc:** `docs/DATA.md` "Ingestion", `normalise.py` row; docs/SOURCES.md, when the source's state changes
+- [x] CAT-033 iFlight synonyms and one candidate per KV variant
+  - **Result:** removed from docs/TODO.md; docs/DATA.md names the iFlight keys and the per-KV candidates. Proved by `tests_scrape/test_normalise.py`.
 
 - [ ] CAT-043 UIUC wind-tunnel coefficients join the propeller they measured
   - **Goal:** A propeller UIUC measured carries its `ct0`, `cp0` and J curves under the maker's id with UIUC's provenance, over APC's simulated PER3 figures; a UIUC record is never a part.
@@ -474,21 +431,11 @@ updated and its entry removed from docs/TODO.md.
   - **Doc:** `docs/DATA.md` "Ingestion"; docs/SOURCES.md, when the source's state changes; `docs/ACQUISITION.md` frontier section
   - **Needs:** A `holybro` discover and specs run on the KRC machine (network) to save the 22 pages; no excerpt of them exists yet.
 
-- [ ] CAT-047 No digit caps in the shared normaliser
-  - **Goal:** Every reader of the shared normaliser reads a figure whole, so a 120 in propeller, a 100-cell pack or a 120 mm mount pattern reads as printed (CLAUDE.md section 2 rule 2).
-  - **Code:** `rotorforge_engine/catalog/ingest/normalise.py:246` `_INCH`; `rotorforge_engine/catalog/ingest/normalise.py:441` `stator_from_code()`; `rotorforge_engine/catalog/ingest/normalise.py:453` `mount_pattern()`; `rotorforge_engine/catalog/ingest/normalise.py:560` `prop_size()`
-  - **Status:** Done in code (commit cee42fd): `tests/test_normalise.py:547` asserts every 'uncapped_figures' input of `tests/fixtures/ingest/normaliser_forms.json` reads whole.
-  - **Do:** Confirm `pytest -q tests/test_normalise.py tests_scrape/test_normalise.py` passes, add to the `normalise.py` row of `docs/DATA.md` that a figure is read whole and a four-digit stator or propeller code reads as a code, and remove the item from `docs/TODO.md`.
-  - **Test:** Already present: `tests/test_normalise.py:547` (`prop_size('120x40')`, `cells_range('100S')` and `mount_pattern('120x120')` read whole, '2306' and '5146' read as codes) and `tests/test_normalise.py:567`.
-  - **Doc:** `docs/DATA.md` "Ingestion", the `normalise.py` row
+- [x] CAT-047 No digit caps in the shared normaliser
+  - **Result:** removed from docs/TODO.md; docs/DATA.md says every figure is read whole and a four-digit code reads as a code. Proved by `tests/test_normalise.py`.
 
-- [ ] CAT-048 IMU part numbers read whole from a board page
-  - **Goal:** A firmware project's board page gives each IMU part number whole, its letter suffix kept, once however many spellings the page uses, so the `imus` field is right or absent.
-  - **Code:** `rotorforge_engine/catalog/ingest/firmware_targets.py:173` `_IMU_FAMILY`; `rotorforge_engine/catalog/ingest/firmware_targets.py:174` `_IMU_PART`; `rotorforge_engine/catalog/ingest/firmware_targets.py:804` `imu_key`; `rotorforge_engine/catalog/ingest/firmware_targets.py:810` `board_page_facts`
-  - **Status:** Done in code and the TODO text describes the old behaviour: `tests/test_imu_names.py:46` proves the saved PX4 board pages give every IMU part number whole and once.
-  - **Do:** Confirm `pytest -q tests/test_imu_names.py tests_scrape/test_imu_names.py` passes, add to the `firmware_targets.py` row (`docs/DATA.md:119`) that board pages give IMU part numbers whole, once per sensor, or `imus_unread`; remove the item from `docs/TODO.md`.
-  - **Test:** Already present: `tests/test_imu_names.py:46` asserts ['BMI088', 'ICM-42688P'] on FlyCore, three sensors on Cube Orange+ and one on MicoAir743-Lite; `tests/test_imu_names.py:63` and `tests/test_imu_names.py:92` cover SCH16T and LSM6DSO.
-  - **Doc:** `docs/DATA.md` "Ingestion" table, the `firmware_targets.py` row
+- [x] CAT-048 IMU part numbers read whole from a board page
+  - **Result:** removed from docs/TODO.md; the `firmware_targets.py` row of docs/DATA.md says IMU part numbers read whole and once. Proved by `tests/test_imu_names.py`.
 
 - [ ] CAT-049 The sourced gate reaches every record a build uses
   - **Goal:** No unsourced value reaches a build by a side door: a swap, a record nested in a stack or powertrain, a thrust table, or an unsourced record merged into a sourced one.

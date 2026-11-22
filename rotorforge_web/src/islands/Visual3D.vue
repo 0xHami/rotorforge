@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // The 3D visual (WEB-008): every component of the scene from /visual.json as a box, cylinder or disc at its
 // real size and position (mm), orbit and zoom, a legend, and labels laid out as callouts: the labelled objects
-// are projected through the camera, then the labels are stacked in a left and a right column at a fixed pitch
-// with leader lines to their anchors, so no two label boxes ever overlap. Labels are DOM elements, not sprites.
+// are projected through the camera, then the labels are stacked in a left and a right column (one on the right on a
+// narrow stage) at a fixed pitch with leader lines to their anchors, so no two label boxes ever overlap. The camera
+// frames the whole aircraft in the space between the columns (WEB-028), so no label covers it in the opening view.
+// Labels are DOM elements, not sprites.
 // Colours follow the theme: the scene background and the grid are read from the design tokens on <html>
 // (styles.css) and re-applied when data-theme changes; the labels and leaders use the same tokens through CSS.
 import * as THREE from "three";
@@ -48,6 +50,17 @@ const modelsFailed = ref(0);
 const LABEL_H = 22;
 const PITCH = 26;
 const PAD = 6;
+const GAP = 8; // px between a callout column and the aircraft
+const VIEW_DIR = new THREE.Vector3(0.9, -1.1, 0.8).normalize(); // the opening view: from the front right, above
+
+interface Rect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+// the aircraft's box projected to the stage (px), recomputed every frame; the stage carries it for the browser tests
+const modelRect = ref<Rect | null>(null);
 
 let camera: THREE.PerspectiveCamera | null = null;
 let renderer: THREE.WebGLRenderer | null = null;
@@ -55,6 +68,7 @@ let controls: OrbitControls | null = null;
 let three: THREE.Scene | null = null;
 let grid: THREE.GridHelper | null = null;
 let span = 1;
+let modelBox = new THREE.Box3(); // the whole aircraft, rotor discs included, from the scene's own sizes and positions
 let anchors: Array<{ obj: SceneObject; v: THREE.Vector3 }> = [];
 let resizeObserver: ResizeObserver | null = null;
 let themeObserver: MutationObserver | null = null;
@@ -86,6 +100,93 @@ function measure() {
   const w = Math.max(240, stage.value?.clientWidth ?? 640);
   const h = Math.round(Math.min(520, Math.max(280, w * 0.62)));
   size.value = { w, h };
+}
+
+/** The callout columns for a stage width: two beside the aircraft from 640 px, one on the right below; at least 96 px each. */
+function columns(w: number): { both: boolean; colW: number } {
+  return w >= 640 ? { both: true, colW: Math.min(260, Math.max(96, Math.floor(w * 0.22))) } : { both: false, colW: Math.max(96, Math.floor(w * 0.4)) };
+}
+
+/** The stage region the aircraft is fitted into: between the columns, inside the padding. */
+function modelRegion(w: number, h: number): Rect {
+  const { both, colW } = columns(w);
+  return { x0: both ? PAD + colW + GAP : PAD, y0: PAD, x1: w - PAD - colW - GAP, y1: h - PAD };
+}
+
+/** The box around every scene object: a rotated box by its rotated footprint, a cylinder or disc by its larger diameter. */
+function sceneBox(objects: SceneObject[]): THREE.Box3 {
+  const box = new THREE.Box3();
+  for (const o of objects) {
+    const [a, b, c] = o.size;
+    let hx = a / 2;
+    let hy = b / 2;
+    if (o.shape !== "box") hx = hy = Math.max(a, b) / 2;
+    else if (o.rot_z) {
+      const cs = Math.abs(Math.cos(o.rot_z));
+      const sn = Math.abs(Math.sin(o.rot_z));
+      hx = (a * cs + b * sn) / 2;
+      hy = (a * sn + b * cs) / 2;
+    }
+    box.expandByPoint(new THREE.Vector3(o.pos[0] - hx, o.pos[1] - hy, o.pos[2] - c / 2));
+    box.expandByPoint(new THREE.Vector3(o.pos[0] + hx, o.pos[1] + hy, o.pos[2] + c / 2));
+  }
+  return box;
+}
+
+/** The aircraft's box on the stage, in px: the bounds of its eight corners through the camera. */
+function projectedRect(): Rect {
+  const { w, h } = size.value;
+  const r: Rect = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  for (const x of [modelBox.min.x, modelBox.max.x])
+    for (const y of [modelBox.min.y, modelBox.max.y])
+      for (const z of [modelBox.min.z, modelBox.max.z]) {
+        const p = new THREE.Vector3(x, y, z).project(camera!);
+        const sx = ((p.x + 1) / 2) * w;
+        const sy = ((1 - p.y) / 2) * h;
+        r.x0 = Math.min(r.x0, sx);
+        r.x1 = Math.max(r.x1, sx);
+        r.y0 = Math.min(r.y0, sy);
+        r.y1 = Math.max(r.y1, sy);
+      }
+  return r;
+}
+
+/** Frame the aircraft between the callout columns (WEB-028): the camera keeps the opening direction and looks at the
+ *  aircraft's centre, a view offset moves the picture to the region's centre, and the distance is the nearest at which the
+ *  projected box fits the region (bisection: the box only shrinks as the camera backs away). Called at setup and on resize. */
+function fitCamera() {
+  if (!camera || modelBox.isEmpty()) return;
+  const { w, h } = size.value;
+  const region = modelRegion(w, h);
+  const centre = modelBox.getCenter(new THREE.Vector3());
+  const radius = Math.max(1, modelBox.getSize(new THREE.Vector3()).length() / 2);
+  camera.aspect = w / h;
+  camera.setViewOffset(w, h, Math.round(w / 2 - (region.x0 + region.x1) / 2), 0, w, h);
+  const place = (d: number) => {
+    camera!.position.copy(centre).addScaledVector(VIEW_DIR, d);
+    camera!.far = Math.max(span * 50, d + radius * 4);
+    camera!.lookAt(centre);
+    camera!.updateProjectionMatrix();
+    camera!.updateMatrixWorld();
+  };
+  const fits = () => {
+    const q = projectedRect();
+    return q.x0 >= region.x0 && q.x1 <= region.x1 && q.y0 >= region.y0 && q.y1 <= region.y1;
+  };
+  let lo = radius * 1.05;
+  let hi = radius * 60;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    place(mid);
+    if (fits()) hi = mid;
+    else lo = mid;
+  }
+  place(hi);
+  if (controls) {
+    controls.target.copy(centre);
+    controls.maxDistance = Math.max(span * 6, hi * 2);
+    controls.update();
+  }
 }
 
 function geometryFor(o: SceneObject): THREE.BufferGeometry {
@@ -125,6 +226,7 @@ function setup() {
   measure();
   const { w, h } = size.value;
   span = Math.max(1, s.footprint_mm);
+  modelBox = sceneBox(s.objects);
 
   three = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(45, w / h, 1, span * 50);
@@ -168,14 +270,12 @@ function setup() {
   controls.minDistance = span * 0.4;
   controls.maxDistance = span * 6;
   controls.addEventListener("change", requestFrame);
+  fitCamera();
 
   resizeObserver = new ResizeObserver(() => {
     measure();
     const { w: nw, h: nh } = size.value;
-    if (camera) {
-      camera.aspect = nw / nh;
-      camera.updateProjectionMatrix();
-    }
+    fitCamera();
     if (renderer) {
       renderer.setSize(nw, nh);
       renderer.domElement.style.height = `${nh}px`;
@@ -240,16 +340,22 @@ function frame() {
 function layoutLabels() {
   if (!camera) return;
   const { w, h } = size.value;
-  const colW = Math.max(90, Math.floor(w * 0.42));
+  const { both, colW } = columns(w);
+  const region = modelRegion(w, h);
+  const mid = (region.x0 + region.x1) / 2;
   const fit = Math.max(1, Math.floor((h - 2 * PAD - LABEL_H) / PITCH) + 1);
   const items = anchors.map(({ obj, v }) => {
     const p = v.clone().project(camera!);
     return { obj, ax: ((p.x + 1) / 2) * w, ay: ((1 - p.y) / 2) * h };
   });
-  const left = items.filter((i) => i.ax < w / 2).sort((a, b) => a.ay - b.ay);
-  const right = items.filter((i) => i.ax >= w / 2).sort((a, b) => a.ay - b.ay);
-  while (left.length > fit && right.length < fit) right.push(left.pop()!);
-  while (right.length > fit && left.length < fit) left.push(right.pop()!);
+  const r = projectedRect();
+  modelRect.value = { x0: Math.round(r.x0), y0: Math.round(r.y0), x1: Math.round(r.x1), y1: Math.round(r.y1) };
+  const left = both ? items.filter((i) => i.ax < mid).sort((a, b) => a.ay - b.ay) : [];
+  const right = (both ? items.filter((i) => i.ax >= mid) : items.slice()).sort((a, b) => a.ay - b.ay);
+  if (both) {
+    while (left.length > fit && right.length < fit) right.push(left.pop()!);
+    while (right.length > fit && left.length < fit) left.push(right.pop()!);
+  }
   left.sort((a, b) => a.ay - b.ay);
   right.sort((a, b) => a.ay - b.ay);
   let hidden = 0;
@@ -290,6 +396,8 @@ function leaderEnd(l: LabelBox): { x: number; y: number } {
         ref="stage"
         class="relative w-full max-w-full touch-none overflow-hidden rounded-lg border border-edge bg-surface-2 select-none"
         :style="{ height: `${size.h}px` }"
+        :data-model-box="modelRect ? `${modelRect.x0} ${modelRect.y0} ${modelRect.x1} ${modelRect.y1}` : ''"
+        data-testid="visual-stage"
         role="img"
         :aria-label="`3D visual of ${sentence(scene.title)}`"
       >
@@ -300,7 +408,7 @@ function leaderEnd(l: LabelBox): { x: number; y: number } {
         <svg class="pointer-events-none absolute inset-0 text-muted" :width="size.w" :height="size.h" aria-hidden="true">
           <g v-for="l in labels" :key="`lead-${l.id}`">
             <line :x1="l.ax" :y1="l.ay" :x2="leaderEnd(l).x" :y2="leaderEnd(l).y" stroke="currentColor" stroke-width="1" />
-            <circle :cx="l.ax" :cy="l.ay" r="2.5" :fill="l.color" stroke="currentColor" stroke-width="0.8" />
+            <circle :cx="l.ax" :cy="l.ay" r="2.5" :fill="l.color" stroke="currentColor" stroke-width="0.8" data-testid="visual-anchor" />
           </g>
         </svg>
         <div class="pointer-events-none absolute inset-0">

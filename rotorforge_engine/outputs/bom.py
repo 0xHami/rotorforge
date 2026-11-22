@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from typing import Any
 
 from ..schema import Build
 
@@ -84,12 +85,15 @@ def bom(build: Build, quantity: int, sp: SparesPolicy | None = None) -> tuple[li
         else:
             total = per_unit
         line_usd = (p.unit_price_usd * total) if p.unit_price_usd is not None else None
+        if p.out_of_stock and p.last_price_usd is not None:  # listed but out of stock when read: unpriced, its last price named
+            note = (note + "; " if note else "") + f"out of stock when read; last ${p.last_price_usd:,.2f} at {p.store or 'the store'} on {p.price_retrieved_at}"
         lines.append(BomLine(p.bucket, p.role, p.component_id, p.name, p.quantity, spares, total, p.unit_price_usd, line_usd, p.store, p.url, note))
-    totals = {}
+    totals: dict[str, Any] = {}
     for b in ("aircraft", "ground_kit", "fleet"):
         known = [l.line_usd for l in lines if l.bucket == b and l.line_usd is not None]
         unknown = [l.name for l in lines if l.bucket == b and l.line_usd is None]
-        totals[b] = {"usd": sum(known), "unpriced": unknown}
+        # a bucket of lines none of which has a price has no total: None, never $0 (ENG-159); `unpriced` names the lines left out
+        totals[b] = {"usd": round(sum(known), 2) if known or not unknown else None, "unpriced": unknown}
     totals["quantity"] = quantity
     totals["packs_per_aircraft"] = n_packs + sp.extra_packs_per_aircraft
     totals["packs_over_life"] = life_packs

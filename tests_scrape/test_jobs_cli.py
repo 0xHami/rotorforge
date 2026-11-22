@@ -127,14 +127,20 @@ def test_listings_from_saved_pages_price_parts_with_no_request(tmp_path):
         ("https://www.apcprop.com/wp-json/wc/store/v1/products?per_page=100&page=1", ("apcprop.com", "store_products_search_5x4.5.json"), "application/json"),
         ("https://chinahobbyline.com/products.json?limit=250&page=1", ("chinahobbyline.com", "products_limit5.json"), "application/json"),
         ("https://www.lumenier.com/products/fiber-optic-canister-v2-10km", ("lumenier.com", "product_fiber-optic-canister-v2-10km_excerpt.html"), "text/html"),
+        ("https://store.tmotor.com/product/u-power-u5.html", ("store.tmotor.com", "product_u-power-u5_excerpt.html"), "text/html"),
     ):
         rt.store.save(url, fixture_bytes(*parts), ctype, status=200, fetched_at=day)
     rep = jobs.listings_from_captures(rt=rt)
     assert sess.calls == [] and "error" not in rep
     stores = {r["store"]: r for r in rep["stores"]}
-    assert {"kde_store", "apc_store", "cnhl_store", "lumenier_store"} <= set(stores) and all(stores[k]["attached"] >= 1 for k in stores)
+    assert {"kde_store", "apc_store", "cnhl_store", "lumenier_store", "tmotor_store"} <= set(stores)
+    assert all(stores[k]["attached"] >= 1 for k in ("kde_store", "apc_store", "cnhl_store", "lumenier_store", "tmotor_store"))
     rows = [json.loads(line) for line in (rt.settings.listings_dir / "listings_latest.jsonl").read_text().splitlines()]
-    assert rows and all(r["retrieved_at"] == "2026-11-07" and r["ships_from"] == "US" and r["ships_to_us"] for r in rows)
+    assert rows and all(r["retrieved_at"] == "2026-11-07" and r["ships_to_us"] for r in rows)
+    assert all(r["ships_from"] == ("CN" if r["store"] == "tmotor_store" else "US") for r in rows)
+    # T-Motor's store ships by international express, free from USD 200: below it the page states no rate, so no estimate is made
+    u5 = next(r for r in rows if r["store"] == "tmotor_store")
+    assert u5["price_usd"] == 125.9 and u5["shipping_estimate_usd"] is None
     cat = Catalogue.load_dir(rt.settings.catalogue_dir)
     ids = {(c.brand, c.mpn): c.id for c in cat.components.values()}
     def priced(cid):
@@ -150,6 +156,11 @@ def test_listings_from_saved_pages_price_parts_with_no_request(tmp_path):
     plan = jobs.refresh_listings(dry_run=True, rt=rt)
     assert {"apc_store", "cnhl_store", "lumenier_store"} <= {x["store"] for x in plan["skipped"]} and sess.calls == []
     assert "error" in jobs.listings_from_captures(store="racedayquads", rt=rt)
+    # iFlight's shop is its United States storefront: its pages are read, from China, at the price the page prints
+    from rotorforge_scrape.adapters.stores import IFLIGHT_STORE
+
+    cands = IFLIGHT_STORE.listings_from_capture(fixture_bytes("shop.iflight.com", "product_xing2-2207_excerpt.html"), "https://shop.iflight.com/x", NOW.date())
+    assert any(c.price == 20.99 and c.currency == "USD" for c in cands) and IFLIGHT_STORE.shipping.ships_from == "CN" and IFLIGHT_STORE.shipping.ships_to_us
 
 
 def test_refresh_fx_saves_the_days_table(tmp_path):
