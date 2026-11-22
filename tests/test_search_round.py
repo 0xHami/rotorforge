@@ -578,3 +578,23 @@ def test_packs_over_the_design_life_in_performance_and_bom(engine):
     assert totals["packs_over_life"] == 2 and bat.total_units >= 2 and "cycle life" in bat.note
     reusable = engine.build(RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm"))
     assert reusable.performance.packs_over_life is None
+
+
+def test_a_swap_takes_only_a_sourced_part_of_the_roles_category():
+    """CAT-049: Engine.reevaluate refuses a part of another category in a role, and a part that does not pass the sourced gate,
+    naming the field it lacks a source for; a sourced part of the same category is taken."""
+    from rotorforge_engine import Engine
+
+    cat = synthetic_catalogue()
+    eng = Engine(cat, Policy())
+    b = eng.build(RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm"))
+    assert isinstance(b, Build) and b.selection["roles"]["battery"] == "RF-BAT-S4S1500"
+    with pytest.raises(ValueError, match="RF-MOT-S2306 is a motor, not a battery: it cannot take the battery role"):
+        eng.reevaluate(b, {"battery": "RF-MOT-S2306"})
+    with pytest.raises(ValueError, match="no role 'spoiler' in this build"):
+        eng.reevaluate(b, {"spoiler": "RF-BAT-S4S1500"})
+    assert isinstance(eng.reevaluate(b, {"battery": "RF-BAT-S4S1500"}), Build)
+    cat.get("RF-BAT-S4S1500").provenance.pop("capacity_mah")
+    cat._sourced_cache.clear()
+    with pytest.raises(ValueError, match=r"RF-BAT-S4S1500 is not sourced \(no reliable source for capacity_mah\): it cannot enter a build"):
+        eng.reevaluate(b, {"battery": "RF-BAT-S4S1500"})

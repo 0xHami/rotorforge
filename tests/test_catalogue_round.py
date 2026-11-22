@@ -219,3 +219,28 @@ def test_access_gate_refuses_unknown_and_prohibited_hosts_unless_overridden(tmp_
     assert rc == 2 and not (tmp_path / "o.json").exists()
     rc = ingest_main(["url", "--url", "https://www.kdedirect.com/products/kde6213xf-108", "--category", "motor", "--brand", "KDE Direct", "--mpn", "KDE6213XF-108", "--publisher", "KDE Direct", "--out", str(tmp_path / "o.json")])
     assert rc == 2 and not (tmp_path / "o.json").exists()
+
+
+def test_each_thrust_table_keeps_its_own_source_and_is_gated_on_it():
+    """CAT-049: two documents' tables of one motor merge with each table's own provenance, the motor-level entry deciding nothing:
+    a table whose source is unreliable leaves the motor unsourced, named by its place ('thrust_tables[1]'), whatever the motor's
+    own entry says."""
+    from rotorforge_engine.schema import PublisherClass
+    from rotorforge_engine.schema.components import parse_component
+
+    def table(v, src):
+        return {"voltage_v": v, "prop_diameter_in": 5.0, "prop_pitch_in": 4.0, "prop_blades": 2, "points": [{"throttle_pct": 100, "thrust_g": 900.0, "current_a": 30.0}],
+                "provenance": {"source_id": src, "derivation": "parsed_html", "retrieved_at": "2026-11-07"}}
+
+    def rec(src, v):
+        prov = {f: {"source_id": src, "derivation": "parsed_html", "retrieved_at": "2026-11-07"} for f in ("kv", "mass_g", "cells_min", "cells_max", "thrust_tables")}
+        return {"id": "RF-MOT-TEST0001", "category": "motor", "brand": "Synthetic", "mpn": "M1", "name": "Synthetic M1", "kv": 1800.0, "mass_g": 30.0,
+                "cells_min": 4, "cells_max": 6, "thrust_tables": [table(v, src)], "provenance": prov}
+
+    pub = {"src-a": PublisherClass.MANUFACTURER, "src-b": PublisherClass.MANUFACTURER, "src-x": PublisherClass.UNSOURCED}
+    merged, _ = merge_candidates([rec("src-a", 16.8), rec("src-b", 25.2)], pub)
+    assert len(merged) == 1 and [t["provenance"]["source_id"] for t in merged[0]["thrust_tables"]] == ["src-a", "src-b"]
+    motor = parse_component(merged[0])
+    assert motor.is_sourced(pub) and [t.provenance.source_id for t in motor.thrust_tables] == ["src-a", "src-b"]
+    motor.thrust_tables[1].provenance = motor.thrust_tables[1].provenance.model_copy(update={"source_id": "src-x"})
+    assert motor.unsourced_fields(pub) == ["thrust_tables[1]"] and not motor.is_sourced(pub)

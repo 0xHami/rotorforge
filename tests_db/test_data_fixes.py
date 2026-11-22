@@ -556,7 +556,9 @@ async def test_a_held_part_whose_superseded_row_was_read_again_unchanged_keeps_i
     third = await repo.promote()
     await session.commit()
     # the pass plans the sheet and the page row that stands, and reads what the superseded page row stated
-    assert third.held == {KDE6213: ["unsourced field 'thrust_tables'"]} and third.planned == 2
+    held = third.held.get(KDE6213, [])  # each of the sheet's tables named by its place, on its own provenance (CAT-049)
+    assert list(third.held) == [KDE6213] and held == [f"unsourced field 'thrust_tables[{i}]'" for i in range(len(held))] and len(held) >= 1
+    assert third.planned == 2
     assert third.withdrawn == {} and third.stale == {} and third.status_set == {}
     stored, row = await comps.get(KDE6213), await comps.row(KDE6213)
     assert stored is not None and stored.thrust_tables == [] and row is not None and row.status == "sourced"

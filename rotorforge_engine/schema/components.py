@@ -235,6 +235,18 @@ class Motor(ComponentBase):
     max_altitude_m: float | None = None
     thrust_tables: list[ThrustTable] = Field(default_factory=list)
 
+    def unsourced_fields(self, publisher_of: dict[str, PublisherClass]) -> list[str]:
+        """The motor's fields as on every record; each thrust table by its own provenance ('thrust_tables[1]'), so no entry on the
+        motor stands for a table another document published (CAT-049)."""
+        from .provenance import is_reliable
+
+        bad = [f for f in super().unsourced_fields(publisher_of) if f != "thrust_tables"]
+        for i, t in enumerate(self.thrust_tables):
+            pc = publisher_of.get(t.provenance.source_id)
+            if pc is None or not is_reliable(pc):
+                bad.append(f"thrust_tables[{i}]")
+        return bad
+
 
 class Propeller(ComponentBase):
     category: Literal[Category.PROPELLER] = Category.PROPELLER
@@ -326,6 +338,15 @@ class Powertrain(ComponentBase):
     tube_diameter_mm: float | None = None  # arm tube clamp size
     cells_min: int | None = None
     cells_max: int | None = None
+
+    def unsourced_fields(self, publisher_of: dict[str, PublisherClass]) -> list[str]:
+        """The unit's own fields as on every record; its motor, ESC and propeller field by field from their own provenance
+        ('motor.kv'), so no entry on the unit stands for a nested record's fields (CAT-049)."""
+        bad = [f for f in super().unsourced_fields(publisher_of) if f not in ("motor", "esc", "prop")]
+        for role, part in (("motor", self.motor), ("esc", self.esc), ("prop", self.prop)):
+            if part is not None:
+                bad += [f"{role}.{f}" for f in part.unsourced_fields(publisher_of)]
+        return bad
 
 
 class Frame(ComponentBase):
@@ -424,10 +445,11 @@ class Stack(ComponentBase):
         return {role: part for role in INTEGRATED_ROLES if (part := getattr(self, role)) is not None}
 
     def unsourced_fields(self, publisher_of: dict[str, PublisherClass]) -> list[str]:
-        """The stack's own fields as on every record; an integrated receiver or VTX field by field from its own provenance
-        ('receiver.protocol'), so a part on the board is sourced the way a separate one is."""
-        bad = [f for f in super().unsourced_fields(publisher_of) if f not in INTEGRATED_ROLES]
-        for role, part in self.integrated().items():
+        """The stack's own fields as on every record; its flight controller, its ESC and an integrated receiver or VTX field by field
+        from their own provenance ('fc.uarts', 'receiver.protocol'), so a part on the board is sourced the way a separate one is and
+        no entry on the stack stands for a nested record's fields (CAT-049)."""
+        bad = [f for f in super().unsourced_fields(publisher_of) if f not in INTEGRATED_ROLES and f not in ("fc", "esc")]
+        for role, part in (("fc", self.fc), ("esc", self.esc), *self.integrated().items()):
             bad += [f"{role}.{f}" for f in part.unsourced_fields(publisher_of)]
         return bad
 

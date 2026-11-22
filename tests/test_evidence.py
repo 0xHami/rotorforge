@@ -384,7 +384,7 @@ def test_parts_carry_every_field_with_value_unit_source_licence_and_publisher_cl
     table = motor["thrust_tables[0]"]
     assert table["value"]["voltage_v"] == 14.8 and len(table["value"]["points"]) == 8 and table["units"]["thrust_g"] == "g"
     stack = {f["field"]: f for f in parts["stack"]["fields"]}
-    assert stack["fc.mcu"]["value"] == "STM32F405" and stack["fc.mcu"]["provenance_from"] == "fc" and "source" in stack["fc.mcu"]
+    assert stack["fc.mcu"]["value"] == "STM32F405" and "provenance_from" not in stack["fc.mcu"] and "source" in stack["fc.mcu"]  # its own (CAT-049)
     battery = {f["field"]: f for f in parts["battery"]["fields"]}
     assert battery["capacity_mah"]["unit"] == "mAh" and battery["dims"]["units"] == {"l_mm": "mm", "w_mm": "mm", "h_mm": "mm"}
     price = parts["battery"]["price"]  # the cheapest live listing that ships to the US: the fixture's second store

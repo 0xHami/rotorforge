@@ -395,28 +395,22 @@ def _table_entry(cat: Catalogue, name: str, table: ThrustTable) -> dict:
     return entry
 
 
-def part_fields(cat: Catalogue, comp: ComponentBase, prefix: str = "", parent: tuple[ComponentBase, str] | None = None) -> list[dict]:
+def part_fields(cat: Catalogue, comp: ComponentBase, prefix: str = "") -> list[dict]:
     """Every spec field of a component (`ComponentBase.spec_fields`) as an entry with its value, unit and source, flattening the
-    parts a stack or a powertrain carries (`fc.mcu`, `motor.kv`). A nested field takes its own provenance when the nested record
-    has one, else the provenance of the nested record on its parent (what `is_sourced` reads), named in `provenance_from`."""
+    parts a stack or a powertrain carries (`fc.mcu`, `motor.kv`). A nested field takes the nested record's own provenance, what
+    `is_sourced` reads (CAT-049); one it does not carry is unsourced, never covered by an entry on the parent."""
     out: list[dict] = []
     dumped = comp.model_dump(mode="json")
     for name in comp.spec_fields():
         full = prefix + name
         attr = getattr(comp, name)
         if isinstance(attr, ComponentBase):
-            out += part_fields(cat, attr, full + ".", (comp, full))
+            out += part_fields(cat, attr, full + ".")
             continue
         if name == "thrust_tables":
             out += [_table_entry(cat, f"{full}[{i}]", t) for i, t in enumerate(attr)]
             continue
-        prov = comp.provenance.get(name)
-        prov_from = full
-        if prov is None and parent is not None:
-            pcomp, pfull = parent
-            prov = pcomp.provenance.get(pfull.rsplit(".", 1)[-1])
-            prov_from = pfull
-        out.append(_field_entry(cat, full, dumped[name], prov, prov_from))
+        out.append(_field_entry(cat, full, dumped[name], comp.provenance.get(name), full))
     return out
 
 
@@ -979,9 +973,7 @@ def field_ref(ctx: _Ctx, role: str, fname: str, in_place: str | None = None) -> 
         if in_place:
             e["in_place"] = in_place
         return e
-    prov = comp.provenance.get(fname)
-    if prov is None and prefix:
-        prov = ctx.parts[owner].provenance.get(prefix.rstrip("."))
+    prov = comp.provenance.get(fname)  # a nested record's field by its own provenance, never its parent's entry (CAT-049)
     ref, problem = source_ref(ctx.cat, prov)
     e["value"] = comp.model_dump(mode="json").get(fname)
     if problem is None:

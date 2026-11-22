@@ -46,6 +46,7 @@ from .schema import (
     Propeller,
     RequirementSet,
     Stack,
+    ThrustTable,
 )
 from .schema.provenance import relative_uncertainty
 
@@ -234,6 +235,12 @@ _ROTOR_CACHE_MAX = 50000
 _RATING_CACHE: dict[tuple, tuple[RatingCurrent, object, object]] = {}
 
 
+def _table_unc(cat: Catalogue, table: ThrustTable, policy: Policy) -> float:
+    """A thrust table's 1-sigma graded on its own provenance, never on another document's (CAT-049)."""
+    src = cat.sources.get(table.provenance.source_id)
+    return policy.fallback_uncertainty if src is None else relative_uncertainty(src.publisher_class, table.provenance.derivation)
+
+
 def _prov_unc(cat: Catalogue, comp: ComponentBase, field_name: str, policy: Policy) -> float:
     p = comp.provenance.get(field_name)
     if p is None:
@@ -315,12 +322,13 @@ def _build_rotor_unit(cat: Catalogue, motor: Motor, prop: Propeller, v_pack: flo
     # voltage it was measured at, its current and rpm; else none (another propeller's figure bounds nothing for this one)
     pub = published_maximum(motor.thrust_tables, pm)
     pub_g = pub[0].thrust_g if pub else None
+    # each table graded on its own provenance (CAT-049): the matched table's, else the table the published maximum was measured in
     if table is not None:
-        unc["thrust"] = _prov_unc(cat, motor, "thrust_tables", policy)
+        unc["thrust"] = _table_unc(cat, table, policy)
         table_unc = unc["thrust"]
     else:
         table_unc = policy.fallback_uncertainty
-        unc["thrust"] = _prov_unc(cat, motor, "thrust_tables", policy) if pub_g else policy.fallback_uncertainty
+        unc["thrust"] = _table_unc(cat, pub[1], policy) if pub else policy.fallback_uncertainty
     ru = RotorUnit(mm, pm, published_max_thrust_g=pub_g, published_max_thrust_v=(pub[0].voltage_v or pub[1].voltage_v) if pub else None, table=table,
                    table_uncertainty=table_unc, model_uncertainty=0.10, fallback_uncertainty=policy.fallback_uncertainty,
                    published_max_current_a=point_current_a(pub[0], pub[1].voltage_v) if pub else None, esc_note=esc_note,

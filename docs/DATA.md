@@ -137,11 +137,16 @@ Promote is one plan (`promote.plan_promotion`) for `cli.py promote` and the data
    then the newer file (`written_at`, else the timestamp in a jobs file name; an undated file loses to a dated one).
    Superseded reads take no part in the merge, the conflict check or the gate; the report names each with the file
    that replaced it.
-3. The other records merge per brand and MPN (`merge_candidates`).
+3. The other records merge per brand and MPN (`merge_candidates`). Only reliably sourced records join a part's merge and its
+   conflict check: where a part has another record, one that cites only unreliable sources (a contractor's) is left out, so it
+   changes no value and flags no conflict; a part with nothing else keeps it, and the gate holds it. A record whose sources the
+   register does not know joins the merge, and the gate judges its fields. Each thrust table keeps its own
+   document's provenance.
 4. Calculator records (every field `read_calculator`) join the one manufacturer motor they match (`calc_match`) and
    are never promoted alone.
 5. A record the schema refuses is held with the parse error. The rest become sourced when every required field is
-   present, every present field has provenance from a reliable publisher class, the validator reports no error and no field cites
+   present, every present field has provenance from a reliable publisher class (a stack's controller and ESC, a powertrain's
+   motor, ESC and propeller field by field on their own provenance, each thrust table on its own, never an entry on the parent), the validator reports no error and no field cites
    the synthetic test fixture's source (`synthetic_reason`: the fixture is test data and never reaches a page).
 6. One record per part. A part whose reads file it under two categories is held naming both categories and ids
    (`category_reasons`); one whose reads are pages of one site (HTML captures of one host at different URLs) naming different

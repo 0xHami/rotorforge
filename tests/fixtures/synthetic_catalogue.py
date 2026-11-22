@@ -383,6 +383,10 @@ def synthetic_catalogue() -> Catalogue:
         else:
             for k in c.spec_fields():
                 c.provenance.setdefault(k, FieldProvenance(source_id=SRC.id, derivation=Derivation.STATED, retrieved_at=TODAY))
+        # a stack's controller and ESC, a powertrain's motor, ESC and propeller: each sourced in its own right (CAT-049)
+        for nested in (getattr(c, k, None) for k in ("fc", "esc", "motor", "prop") if isinstance(c, (Stack, Powertrain))):
+            if nested is not None and not nested.provenance:
+                nested.provenance = all_prov(nested)
         cat.add_component(c)
         price = PRICES.get(c.id)
         if price is not None:

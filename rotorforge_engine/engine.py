@@ -51,6 +51,7 @@ from .schema import (
     RunMeta,
     VideoSystem,
 )
+from .schema.components import required_any_for
 from .version import __version__
 
 # the words a refusal names a control system and an avionics role by, never their identifiers (docs/SERVICE.md: professional wording)
@@ -255,6 +256,13 @@ def _nearest(cands: list[Candidate], req: RequirementSet, pol: Policy) -> Candid
         checks = tie_checks(sampled_only)
         return min(sampled_only, key=lambda c: tie_key(c, checks))
     return max(cands, key=closeness)
+
+
+# The category a structural role takes when a swap names it (CAT-049); an avionics, ground-kit or fleet role takes the category of the
+# part it holds now.
+SWAP_ROLE_CATEGORY: dict[str, Category] = {"motor": Category.MOTOR, "propeller": Category.PROPELLER, "battery": Category.BATTERY, "esc": Category.ESC,
+                                           "flight_controller": Category.FLIGHT_CONTROLLER, "stack": Category.STACK, "powertrain": Category.POWERTRAIN,
+                                           "frame": Category.FRAME}
 
 
 def _budget_note(c: Candidate) -> list[str]:
@@ -479,6 +487,28 @@ class Engine:
         b.warnings.insert(0, "re-evaluated with swapped parts: " + ", ".join(f"{k} now {v}" for k, v in swaps.items()))
         return b
 
+    def _check_swap(self, role: str, cid: str, current: str | None, on_board: bool = False) -> None:
+        """A swap takes a sourced part of the role's own category (CAT-049): the category of the part the role holds now, else the
+        category a structural role names, or a receiver's or VTX's when the build takes that part from its stack (`on_board`, ENG-140);
+        `ValueError` naming what is wrong otherwise (the missing required fields and the fields without a reliable source of an
+        unsourced part)."""
+        comp = self.cat.get(cid)
+        if current:
+            want = self.cat.get(current).category if current in self.cat.components else None
+        else:
+            want = SWAP_ROLE_CATEGORY.get(role) or ({"receiver": Category.RECEIVER, "vtx": Category.VTX}.get(role) if on_board else None)
+        if want is None:
+            raise ValueError(f"no role '{role}' in this build to swap a part into")
+        if comp.category != want:
+            raise ValueError(f"{cid} is a {comp.category.value.replace('_', ' ')}, not a {want.value.replace('_', ' ')}: it cannot take the {role_words(role)} role")
+        if not self.cat.is_sourced(comp):
+            present = comp.spec_fields()
+            missing = [f for f in comp.required_fields() if f not in present]
+            missing += [" or ".join(g) for g in required_any_for(comp.category) if not any(f in present for f in g)]
+            unsourced = comp.unsourced_fields(self.cat.publisher_of)
+            said = ([f"missing {', '.join(missing)}"] if missing else []) + ([f"no reliable source for {', '.join(unsourced)}"] if unsourced else [])
+            raise ValueError(f"{cid} is not sourced ({'; '.join(said) or 'it does not pass the provenance gate'}): it cannot enter a build")
+
     def _selection_from(self, sd: dict, swaps: dict[str, str]) -> Selection:
         roles = dict(sd["roles"])
         av = dict(sd.get("avionics", {}))
@@ -487,6 +517,7 @@ class Engine:
         for role, cid in swaps.items():
             if cid not in self.cat.components:
                 raise ValueError(f"unknown component id {cid}")
+            self._check_swap(role, cid, roles.get(role) or av.get(role) or gk.get(role) or fl.get(role), role in sd.get("integrated", ()))
             if role in roles or role in ("motor", "propeller", "battery", "esc", "flight_controller", "stack", "powertrain", "frame"):
                 roles[role] = cid
             elif role in gk:

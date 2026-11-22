@@ -419,12 +419,8 @@ updated and its entry removed from docs/TODO.md.
 - [x] CAT-048 IMU part numbers read whole from a board page
   - **Result:** removed from docs/TODO.md; the `firmware_targets.py` row of docs/DATA.md says IMU part numbers read whole and once. Proved by `tests/test_imu_names.py`.
 
-- [ ] CAT-049 The sourced gate reaches every record a build uses
-  - **Goal:** No unsourced value reaches a build by a side door: a swap, a record nested in a stack or powertrain, a thrust table, or an unsourced record merged into a sourced one.
-  - **Code:** `rotorforge_engine/engine.py:415` `Engine._selection_from`; `rotorforge_engine/schema/components.py:411` `Stack.unsourced_fields`; `rotorforge_engine/schema/components.py:304` `Powertrain`; `rotorforge_engine/assembly.py:208` `_prov_unc`; `rotorforge_engine/catalog/ingest/promote.py:699` `plan_promotion`
-  - **Do:** With the nested check, give the nested `fc` and `esc` of the synthetic stacks (`tests/fixtures/synthetic_catalogue.py:192` `st_f405` and `:194` `st_mini`) the fixture source's provenance so the goldens stay; drop the parent fallback of `part_fields`.
-  - **Test:** In `tests/`: `test_search_round.py` refuses unsourced or wrong-category swaps, `test_avionics_links.py` an unsourced nested `fc`, `test_catalogue_round.py` keeps per-table `source_id`, `test_one_record_per_part.py` promotes RF-VTX-184A2457.
-  - **Doc:** `docs/DATA.md` "Components", promote steps 3 and 5; `docs/ENGINE.md` "Search and engine"
+- [x] CAT-049 The sourced gate reaches every record a build uses
+  - **Result:** `Engine._check_swap` refuses a swap of another category, into no such role, or of an unsourced part (naming the fields); `Stack` and `Powertrain.unsourced_fields` read the nested records' own provenance; `Motor.unsourced_fields` and the thrust uncertainty read each table's own; `merge_candidates` leaves records that cite only unreliable sources (a contractor's) out of a part's merge and conflict check, so TBS's VTX RF-VTX-184A2457 now promotes (1,480 sourced). The fixture stacks' nested parts carry provenance; the evidence's parent fallback is gone. Tests: `test_search_round.py`, `test_avionics_links.py`, `test_catalogue_round.py`, `test_one_record_per_part.py`.
 
 - [ ] CAT-050 The catalogue hash covers the sources
   - **Goal:** `Catalogue.hash` also covers every source's id, publisher class and licence (sorted by id), so a source change that changes the gate or the public view changes the hash and run id.

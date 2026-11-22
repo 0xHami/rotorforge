@@ -161,7 +161,8 @@ def test_a_stack_candidate_record_gives_its_parts_provenance_field_by_field():
     pub = {src.id: PublisherClass.MANUFACTURER}
     assert stack.unsourced_fields(pub) == [] and stack.is_sourced(pub)
     assert stack.fc.unsourced_fields(pub) == [] and stack.esc.unsourced_fields(pub) == []  # the nested FC and ESC records too
-    assert set(stack.unsourced_fields({})) == set(stack.spec_fields()) - {"receiver"} | {f"receiver.{f}" for f in stack.receiver.spec_fields()}
+    nested = {f"{role}.{f}" for role in ("fc", "esc", "receiver") for f in getattr(stack, role).spec_fields()}
+    assert set(stack.unsourced_fields({})) == set(stack.spec_fields()) - {"fc", "esc", "receiver"} | nested  # each nested record field by field (CAT-049)
     assert {"receiver.protocol", "receiver.band_mhz"} <= set(stack.unsourced_fields({}))  # a source no reliable publisher stands behind
 
 
@@ -1015,3 +1016,18 @@ def test_the_betaflight_cli_names_the_receivers_own_output_protocol():
     assert isinstance(spi_build, Build) and serialrx_line(spi_build, spi) == (
         "# serialrx_provider: the receiver outputs SPI ExpressLRS, which is no Betaflight serial receiver protocol; configure its input on the bench")
     assert serialrx_line(trainer) == "# serialrx_provider: the receiver's output protocol is not in the catalogue; set it to the receiver's output on the bench"
+
+
+def test_a_stack_whose_controller_states_no_source_is_not_sourced():
+    """CAT-049: a stack's flight controller and ESC are sourced in their own right, field by field; an entry on the stack never
+    stands for them, so a stack whose controller carries no provenance is held out of `cat.of()` and builds, naming the fields."""
+    from rotorforge_engine.schema import Category
+
+    cat = synthetic_catalogue()
+    stack = cat.get("RF-STK-SF405M-35")
+    assert cat.is_sourced(stack) and "fc" in stack.provenance  # the stack's own entry for its controller does not decide
+    stack.fc.provenance = {}
+    cat._sourced_cache.clear()
+    cat._of_cache.clear()
+    assert not cat.is_sourced(stack) and "fc.uarts" in stack.unsourced_fields(cat.publisher_of)
+    assert stack.id not in {c.id for c in cat.of(Category.STACK)}

@@ -168309,5 +168309,94 @@
   "prop_max_in": 30.5,
   "max_altitude_m": null,
   "thrust_tables": []
+ },
+ {
+  "id": "RF-VTX-184A2457",
+  "category": "vtx",
+  "brand": "Team BlackSheep",
+  "mpn": "UNIFY PRO32 NANO 5G8 V1.1",
+  "name": "TBS Unify Pro32 Nano 5G8 V1.1",
+  "mass_g": 1.0,
+  "dims": {
+   "l_mm": 15.0,
+   "w_mm": 13.0,
+   "h_mm": 2.0
+  },
+  "provenance": {
+   "dims": {
+    "source_id": "src-1e41187268",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-1e41187268",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "system": {
+    "source_id": "src-1e41187268",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "antenna_connector": {
+    "source_id": "src-1e41187268",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "input_v_min": {
+    "source_id": "src-1e41187268",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "input_v_max": {
+    "source_id": "src-1e41187268",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "band_mhz": {
+    "source_id": "src-1e41187268",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   },
+   "gtin": {
+    "source_id": "src-1e41187268",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-09",
+    "note": null,
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.team-blacksheep.com/products/prod:unifypro32_nano",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "category vtx: the page's own shop category is 'FPV Equipment > VTX > 5G8' (fpv-equipment-vtx-5g8); link fields as printed: system analog ('Video System: Analog'); antenna_connector u.FL ('Antenna Connector: u.FL'); input_v_min 5.0 ('Min Input Voltage: 5V'); input_v_max 13.0 ('Max Input Voltage: 13V'); power_mw_max left out: 'Output Power: 25 / 100 / 400 / 500+ mW' prints its highest figure as a bound ('500+ mW'), not a value; band_mhz 5800 computed, not printed: TBS names the band '5G8', its notation for 5.8 GHz, in the title, the product name and the category path; within the printed limits 'Min Frequency Band: 5658MHz'; 'Max Frequency Band: 5945MHz'; gtin 0741587432678 from the page's JSON-LD Product; unmapped fields: {\"Min Frequency Band\": \"5658MHz\", \"Max Frequency Band\": \"5945MHz\", \"Output Power\": \"25 / 100 / 400 / 500+ mW\", \"Video Format\": \"NTSC, PAL\", \"Video Input Impedance\": \"75Ohm\", \"Audio\": \"No\", \"Pit Mode\": \"Yes\", \"SmartAudio\": \"Yes\", \"OSD Support\": \"Yes\"}",
+  "gtin": "0741587432678",
+  "sku_aliases": [],
+  "system": "analog",
+  "band_mhz": 5800.0,
+  "power_mw_max": null,
+  "antenna_connector": "u.FL",
+  "cells_max": null,
+  "input_v_min": 5.0,
+  "input_v_max": 13.0,
+  "power_w": null,
+  "camera_interface": null,
+  "antenna_gain_dbi": null,
+  "max_range_km": null
  }
 ]

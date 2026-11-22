@@ -144,3 +144,21 @@ def test_one_product_at_two_urls_or_with_its_datasheet_merges() -> None:
     for docs in ([rec, twice], [rec, sheet]):
         (o,) = plan_promotion(docs, pub).outcomes
         assert o.promoted, o.reasons
+
+
+def test_an_unsourced_record_joins_no_merge_and_flags_no_conflict() -> None:
+    """CAT-049: where a part has another record, a record that cites only unreliable sources (a contractor's) is left out of its
+    merge and its conflict check, so it changes no value and flags no conflict (TBS's VTX, RF-VTX-184A2457, promotes for it); a part
+    with only such records keeps them, and the gate holds it."""
+    from rotorforge_engine.catalog.ingest.merge import merge_candidates
+    from rotorforge_engine.schema.provenance import PublisherClass
+
+    def rec(src, mass):
+        return {"id": "RF-VTX-TEST0001", "category": "vtx", "brand": "Synthetic", "mpn": "V1", "name": "Synthetic V1", "system": "analog", "mass_g": mass,
+                "provenance": {f: {"source_id": src, "derivation": "parsed_html", "retrieved_at": "2026-11-07"} for f in ("system", "mass_g")}}
+
+    pub = {"src-maker": PublisherClass.MANUFACTURER, "src-contractor": PublisherClass.UNSOURCED}
+    merged, conflicts = merge_candidates([rec("src-maker", 6.0), rec("src-contractor", 9.5)], pub)
+    assert conflicts == [] and len(merged) == 1 and merged[0]["mass_g"] == 6.0 and merged[0]["provenance"]["mass_g"]["source_id"] == "src-maker"
+    alone, _ = merge_candidates([rec("src-contractor", 9.5)], pub)
+    assert alone[0]["mass_g"] == 9.5  # nothing reliable to prefer: the record stays, and the sourced gate holds it

@@ -332,7 +332,9 @@ A build stored without these figures is read with the ones its stored selection 
   naming the highest confidence of any candidate that passes every check and proof; the constraint by priority (a fibre spool shorter than the farthest point before the range it bounds); the refusal's `margins.derived` are its nearest build's, at that build's own cruise speed; `passes_under_profile` from a re-run under the less
   conservative profiles, pins in `what_to_relax`. A compatibility refusal carries the failing proof's figures (asked: the interface and its requirement; possible: the parts, the result and the margin); a CAN GPS refused because the build's firmware has no CAN driver adds a GPS on a UART and `needs_gps` to what to relax. `feasibility`: max payload, max range and endurance among lifters,
   min cost, feasible layouts and prop sizes, missing fields; a fibre request without a fibre length is probed on the catalogue's longest spool, never an assumed one. `reevaluate`: the stored selection with parts swapped by
-  role, evaluated without a search; a swap that breaks a check is a refusal. `run_meta`: run id = sha256(request,
+  role, evaluated without a search; a swap that breaks a check is a refusal; a swap of a part of another category, into a role
+  the build does not hold, or of a part the sourced gate does not pass is refused with the reason, naming the fields without a
+  reliable source. A thrust table's uncertainty is graded on its own provenance. `run_meta`: run id = sha256(request,
   policy hash, catalogue hash, engine version); the Monte Carlo seed is the policy's `monte_carlo_seed`, the same for
   every request and candidate, so a field no aircraft figure reads (sorties per day, quantity, technicians) never
   changes the aircraft. A result stored before policy version 12 carries the seed its request gave it, and the

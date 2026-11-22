@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from ...schema.provenance import Derivation, PublisherClass
+from ...schema.provenance import Derivation, PublisherClass, is_reliable
 from ..validate import Finding, cross_source_conflicts
 from .base import identity_text
 
@@ -50,12 +50,25 @@ def read_date(record: Mapping) -> str:
     return max((str(p.get("retrieved_at") or "") for p in (record.get("provenance") or {}).values() if isinstance(p, Mapping)), default="")
 
 
+def _cites_only_unreliable(record: Mapping, publisher_of: Mapping[str, PublisherClass]) -> bool:
+    """Whether the record cites known sources and none of them is reliable (a contractor's record: every source it cites is of an
+    unreliable publisher class). A record whose sources the register does not know, or that cites none, is not one: it joins the merge,
+    and the gate judges its fields."""
+    classes = [publisher_of.get(str(p.get("source_id"))) for p in (record.get("provenance") or {}).values() if isinstance(p, Mapping)]
+    known = [pc for pc in classes if pc is not None]
+    return bool(known) and not any(is_reliable(pc) for pc in known)
+
+
 def merge_candidates(records: list[dict], publisher_of: Mapping[str, PublisherClass], tolerance: float = 0.08) -> tuple[list[dict], list[Finding]]:
-    """(merged records, conflict findings). Records of different parts pass through unchanged."""
+    """(merged records, conflict findings). Records of different parts pass through unchanged. An unsourced record joins no part's
+    merge or conflict check (CAT-049): where a part has another record, one that cites only unreliable sources (a contractor's) is
+    left out; a part with nothing else keeps it, and the gate holds it."""
     groups: dict[tuple[str, str], list[dict]] = {}
     for r in records:
         groups.setdefault(part_key(r), []).append(r)
-    conflicts = cross_source_conflicts(records, tolerance)
+    for pk, recs in groups.items():
+        groups[pk] = [r for r in recs if not _cites_only_unreliable(r, publisher_of)] or recs
+    conflicts = cross_source_conflicts([r for recs in groups.values() for r in recs], tolerance)
     conflicted_ids = {c.component_id for c in conflicts}
     out: list[dict] = []
     for recs in groups.values():
