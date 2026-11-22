@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from ..catalog.store import Catalogue
 from ..compat.links import CONTROL, RF_BACKUP, VIDEO, LinkCheck, check_link, farthest_point_m, link_tier
-from ..electrical import RailLoad, board_becs, gps_port, loads_of, rail_assignment  # noqa: F401  (re-exported for the search)
+from ..electrical import RailLoad, board_becs, feeds_direct, gps_port, loads_of, pack_window, rail_assignment, range_holds  # noqa: F401  (re-exported for the search)
 from ..policy import Policy
 from ..schema import (
     RECEIVER_MODELS,
@@ -501,11 +501,12 @@ def pick_pdb(cat: Catalogue, policy: Policy, bat: Battery, objective: Objective)
 
 
 def add_regulators(cat: Catalogue, policy: Policy, avionics: dict[str, ComponentBase], becs: list[tuple[float, float]],
-                   bat: Battery, v_pack: float, objective: Objective) -> tuple[dict[str, ComponentBase], list[str]]:
+                   bat: Battery, objective: Objective) -> tuple[dict[str, ComponentBase], list[str]]:
     """Stand-alone regulators for loads no pack voltage or board rail can feed, or whose rail is overloaded (ENG-054).
 
-    A regulator qualifies when its input range covers the pack from full charge to nominal, its output sits inside the
-    load's input range, and its continuous current carries the load with the policy BEC headroom. Returns
+    A regulator qualifies when its input range holds the pack's whole window, empty to full charge (`pack_window`), its output sits
+    exactly inside the load's stated input range, and its continuous current carries the load with the policy BEC headroom (ENG-151).
+    A load whose missing bounds leave its supply unproved gets none: its proof says which bound is missing. Returns
     {f"regulator_{role}": Regulator} and notes; loads that still have no supply are left to the proofs (WARN).
     """
     regs = [r for r in cat.of(Category.REGULATOR) if isinstance(r, Regulator)]
@@ -513,28 +514,22 @@ def add_regulators(cat: Catalogue, policy: Policy, avionics: dict[str, Component
     notes: list[str] = []
     if not regs:
         return added, notes
+    window = pack_window(bat, policy)
     loads = loads_of(avionics)
-    rails, served, unmet = rail_assignment(loads, becs, v_pack, bat.cells)
+    rails, served, unmet, _unproved = rail_assignment(loads, becs, window, bat.cells)
     # rails that a board BEC cannot carry with headroom are treated as unmet for their loads
-    overloaded_v = {v for v, w in rails.items() if sum(a for bv, a in becs if abs(bv - v) < 0.6) < w / v * (1.0 + policy.bec_headroom)}
+    overloaded_v = {v for v, w in rails.items() if sum(a for bv, a in becs if bv == v) < w / v * (1.0 + policy.bec_headroom)}
     need = list(unmet)
     for ld in served:
-        if ld.input_v_min is None or (ld.input_v_min <= v_pack <= (ld.input_v_max or 1e9)) or (ld.cells_max is not None and bat.cells <= ld.cells_max):
+        if feeds_direct(ld, window, bat.cells):
             continue
-        usable = [bv for bv, _ in becs if bv >= ld.input_v_min - 0.3 and (ld.input_v_max is None or bv <= ld.input_v_max + 0.3)]
+        usable = [bv for bv, _ in becs if range_holds(bv, bv, ld.input_v_min, ld.input_v_max)]
         if usable and max(usable) in overloaded_v:
             need.append(ld)
-    v_full = bat.cells * (bat.v_max_per_cell or 4.2)
     for ld in need:
-        ok = []
-        for r in regs:
-            if not (r.input_v_min <= v_pack and r.input_v_max >= v_full):
-                continue
-            if ld.input_v_min is not None and not (ld.input_v_min - 0.3 <= r.output_v <= (ld.input_v_max or 1e9) + 0.3):
-                continue
-            if r.cont_current_a < ld.power_w / r.output_v * (1.0 + policy.bec_headroom):
-                continue
-            ok.append(r)
+        ok = [r for r in regs if range_holds(window[0], window[1], r.input_v_min, r.input_v_max)
+              and range_holds(r.output_v, r.output_v, ld.input_v_min, ld.input_v_max)
+              and r.cont_current_a >= ld.power_w / r.output_v * (1.0 + policy.bec_headroom)]
         pick = _pick(cat, policy, ok, objective)
         if pick is not None:
             added[f"regulator_{ld.role}"] = pick

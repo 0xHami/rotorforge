@@ -104,34 +104,92 @@ class RailLoad:
     cells_max: int | None
 
 
-def rail_assignment(loads: list[RailLoad], bec_outputs: list[tuple[float, float]], v_pack: float, cells: int,
-                    tolerance_v: float = 0.3) -> tuple[dict[float, float], list[RailLoad], list[RailLoad]]:
-    """Which loads run straight from the pack, which rail each other load uses, and which have no rail at all.
+def cell_window(chemistry: str, v_min_per_cell: float | None, v_max_per_cell: float | None, policy: Policy) -> tuple[float, float, dict[str, str]]:
+    """One cell's empty and full voltage, with where each came from: the record's v_min_per_cell and v_max_per_cell, else the
+    chemistry's OCV curve at empty and full charge (the policy's `ocv_per_cell`, ENG-151)."""
+    from ..physics.battery import PackModel
 
-    A load whose published input range (or cell rating) covers the pack voltage is fed directly. Otherwise it
-    takes the highest BEC/regulator output inside its range. Returns (rail watts by voltage, loads fed
-    directly or by a rail, loads with no usable supply). A load with no input data at all is treated as
-    direct and left to the proofs to flag as UNVERIFIED.
-    """
+    curve = PackModel(chemistry, 1, 1.0, policy.ocv_per_cell[chemistry], ir_mohm_per_cell=0.0)  # one cell, for the OCV curve alone
+    src: dict[str, str] = {}
+    if v_min_per_cell:
+        empty, src["empty_cell_v"] = float(v_min_per_cell), "the battery record's v_min_per_cell"
+    else:
+        empty, src["empty_cell_v"] = curve.ocv_cell(0.0), f"the policy's {chemistry} OCV curve at empty charge (ocv_per_cell)"
+    if v_max_per_cell:
+        full, src["full_cell_v"] = float(v_max_per_cell), "the battery record's v_max_per_cell"
+    else:
+        full, src["full_cell_v"] = curve.ocv_cell(1.0), f"the policy's {chemistry} OCV curve at full charge (ocv_per_cell)"
+    return empty, full, src
+
+
+def pack_window(bat, policy: Policy) -> tuple[float, float]:
+    """The pack's voltage from empty to full charge (ENG-151): cells x `cell_window`. Assumes a Battery record (chemistry, cells and
+    the optional per-cell figures)."""
+    empty, full, _ = cell_window(bat.chemistry, bat.v_min_per_cell, bat.v_max_per_cell, policy)
+    return round(bat.cells * empty, 6), round(bat.cells * full, 6)
+
+
+def range_holds(lo: float, hi: float, v_min: float | None, v_max: float | None) -> bool | None:
+    """Whether every voltage from lo to hi lies inside a stated input range, compared exactly (ENG-151): False when a stated bound
+    is crossed, None when no stated bound is crossed but a bound the answer needs is absent, True when both are stated and hold."""
+    if (v_min is not None and lo < v_min) or (v_max is not None and hi > v_max):
+        return False
+    if v_min is None or v_max is None:
+        return None
+    return True
+
+
+def range_words(v_min: float | None, v_max: float | None) -> str:
+    """A load's input range in words, naming a side the catalogue does not state."""
+    if v_min is not None and v_max is not None:
+        return f"{v_min:g}-{v_max:g} V"
+    if v_min is not None:
+        return f"{v_min:g} V minimum, no maximum in the catalogue"
+    if v_max is not None:
+        return f"{v_max:g} V maximum, no minimum in the catalogue"
+    return "no input range in the catalogue"
+
+
+def feeds_direct(ld: RailLoad, window: tuple[float, float], cells: int) -> bool | None:
+    """Whether the pack feeds the load straight across its window: by the cell count the load states it takes when it states one,
+    else by its input range (`range_holds`); None when the load states neither or a bound the window needs is absent."""
+    if ld.cells_max is not None:
+        return cells <= ld.cells_max
+    if ld.input_v_min is None and ld.input_v_max is None:
+        return None
+    return range_holds(window[0], window[1], ld.input_v_min, ld.input_v_max)
+
+
+def rail_assignment(loads: list[RailLoad], bec_outputs: list[tuple[float, float]], window: tuple[float, float],
+                    cells: int) -> tuple[dict[float, float], list[RailLoad], list[RailLoad], list[RailLoad]]:
+    """Which loads run straight from the pack, which board or regulator output each other load uses, which have none, and which
+    the catalogue cannot place (ENG-151).
+
+    A load runs from the pack when its stated range holds the pack's whole window, empty to full (`feeds_direct`); otherwise it takes
+    the highest output exactly inside its stated range. Returns (rail watts by voltage, loads fed from the pack or an output, loads no
+    output can feed, loads whose missing bounds leave their supply unproved). A load that draws nothing needs no supply."""
     rails: dict[float, float] = {}
     served: list[RailLoad] = []
     unmet: list[RailLoad] = []
+    unproved: list[RailLoad] = []
     for ld in loads:
         if ld.power_w <= 0:
             continue
-        direct = (ld.input_v_min is not None and ld.input_v_max is not None and ld.input_v_min <= v_pack <= ld.input_v_max) or \
-                 (ld.cells_max is not None and cells <= ld.cells_max)
-        if direct or (ld.input_v_min is None and ld.cells_max is None):
+        direct = feeds_direct(ld, window, cells)
+        if direct:
             served.append(ld)
             continue
-        usable = [bv for bv, _ in bec_outputs if (ld.input_v_min is None or bv >= ld.input_v_min - tolerance_v) and (ld.input_v_max is None or bv <= ld.input_v_max + tolerance_v)]
+        fits = [(range_holds(bv, bv, ld.input_v_min, ld.input_v_max), bv) for bv, _ in bec_outputs]
+        usable = [bv for fit, bv in fits if fit]
         if usable:
             v = max(usable)
             rails[v] = rails.get(v, 0.0) + ld.power_w
             served.append(ld)
+        elif direct is None or any(fit is None for fit, _ in fits):
+            unproved.append(ld)
         else:
             unmet.append(ld)
-    return rails, served, unmet
+    return rails, served, unmet, unproved
 
 
 def loads_of(avionics: dict) -> list[RailLoad]:

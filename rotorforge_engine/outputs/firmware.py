@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 
 from ..catalog.store import Catalogue
-from ..physics.battery import PackModel
+from ..electrical import cell_window
 from ..policy import Policy
 from ..schema import Battery, Build, ControlSystem, RequirementSet
 
@@ -60,15 +60,8 @@ def pack_settings(build: Build, req: RequirementSet, cat: Catalogue | None = Non
                                else "not stated: the battery line names no capacity")
         words = ((line.why or "") + " " + (line.name or "")).lower() if line is not None else ""
         chem = next((c for c in CHEMISTRIES if c in words.replace("li-ion", "liion")), "lipo")  # the line's own word, else LiPo
-    curve = PackModel(chem, 1, 1.0, pol.ocv_per_cell[chem], ir_mohm_per_cell=0.0)  # one cell, for the OCV curve alone
-    if bat is not None and bat.v_max_per_cell:
-        full, src["full_cell_v"] = float(bat.v_max_per_cell), "the battery record's v_max_per_cell"
-    else:
-        full, src["full_cell_v"] = curve.ocv_cell(1.0), f"the policy's {chem} OCV curve at full charge (ocv_per_cell)"
-    if bat is not None and bat.v_min_per_cell:
-        empty, src["empty_cell_v"] = float(bat.v_min_per_cell), "the battery record's v_min_per_cell"
-    else:
-        empty, src["empty_cell_v"] = curve.ocv_cell(0.0), f"the policy's {chem} OCV curve at empty charge (ocv_per_cell)"
+    empty, full, window_src = cell_window(chem, bat.v_min_per_cell if bat is not None else None, bat.v_max_per_cell if bat is not None else None, pol)
+    src.update(window_src)  # the same window every supply proof reads (electrical.cell_window, ENG-151)
     src["low_cell_v"] = "the build's loaded landing cell voltage at its reserve (Performance.landing_cell_v)"
     derived = build.margins.derived if build.margins is not None else {}
     reserve = float(derived["reserve_pct"]) if "reserve_pct" in derived else float(req.reserve_pct)

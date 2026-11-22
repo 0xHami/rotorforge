@@ -554,10 +554,9 @@ def finish_selection(cat: Catalogue, policy: Policy, req: RequirementSet, sel: S
         if gps is not None and gps.id != sel.avionics["gps"].id:
             sel.avionics["gps"] = gps
             notes.append(gps_note(gps, sel.fc_spec, firmware, listed))
-    v_nom = sel.battery.cells * (sel.battery.v_nom_per_cell or {"lipo": 3.7, "lihv": 3.8, "liion": 3.6, "semisolid": 3.7, "life": 3.2}[sel.battery.chemistry])
     pdb = sel.avionics.get("pdb")  # a PDB not rated for the pack's cells feeds no rail (ENG-150)
     becs = board_becs(sel.esc_spec, sel.fc_spec, pdb if pdb is not None and (getattr(pdb, "cells_max", None) or 0) >= sel.battery.cells else None)
-    regs, r_notes = add_regulators(cat, policy, sel.avionics, becs, sel.battery, v_nom, req.objective)
+    regs, r_notes = add_regulators(cat, policy, sel.avionics, becs, sel.battery, req.objective)
     sel.avionics.update(regs)
     notes += r_notes
     return notes

@@ -52,6 +52,8 @@
   "Propeller to motor": "ok",
   "Receiver to radio handset": "ok",
   "Serial ports": "ok",
+  "Supply for the receiver": "unverified",
+  "Supply for the video transmitter": "ok",
   "Video link range": "unverified",
   "Video transmitter to battery": "ok"
  },

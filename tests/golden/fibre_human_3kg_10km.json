@@ -55,7 +55,9 @@
   "Propeller to motor": "ok",
   "RF backup link range": "unverified",
   "Receiver to radio handset": "ok",
-  "Serial ports": "ok"
+  "Serial ports": "ok",
+  "Supply for the camera": "unverified",
+  "Supply for the receiver": "unverified"
  },
  "prop_in": 28.0,
  "range_km": 10.0,

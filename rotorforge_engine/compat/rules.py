@@ -13,13 +13,17 @@ from ..electrical import (
     connector_check,
     drives_can_gps,
     esc_check,
+    feeds_direct,
     firmware_name,
     gps_port,
     gps_uart_need,
     loads_of,
     motor_outputs_check,
     pack_discharge_check,
+    pack_window,
     rail_assignment,
+    range_holds,
+    range_words,
     uart_check,
 )
 from ..physics import FullThrottle, full_throttle, hover_state, speed_of_sound_ms, twr_voltage
@@ -447,15 +451,31 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
 
     # 13 regulated rails: loads whose input range excludes the pack voltage need a BEC or a regulator (ENG-054); the rails carry the
     # separate parts, a part on the stack draws from the board's own supply (30)
-    v_pack = asm.aircraft.pack.v_nom
-    v_full = bat.cells * (bat.v_max_per_cell or 4.2)
-    becs = board_becs(esc, fc, sel.avionics.get("pdb") if pdb_ok else None)  # a PDB's BECs count only when it is proved for the pack (ENG-150)
+    # every load's supply is proved across the pack's window, empty to full charge, compared exactly; a missing bound is UNVERIFIED
+    # on its side (ENG-151)
+    lo, hi = pack_window(bat, policy)
+    board = board_becs(esc, fc, sel.avionics.get("pdb") if pdb_ok else None)  # a PDB's BECs count only when it is proved for the pack (ENG-150)
     regs = {role: c for role, c in sel.avionics.items() if isinstance(c, Regulator)}
-    becs += [(r.output_v, r.cont_current_a) for r in regs.values()]
-    rails, _served, unmet = rail_assignment(loads_of(sel.avionics), becs, v_pack, bat.cells)
+    becs = board + [(r.output_v, r.cont_current_a) for r in regs.values()]
+    loads = loads_of(sel.avionics)
+    rails, served, unmet, unproved = rail_assignment(loads, becs, (lo, hi), bat.cells)
+    pack_words = f"pack {lo:.1f}-{hi:.1f} V, empty to full"
+    for ld in loads:
+        if ld.power_w <= 0 or f"regulator_{ld.role}" in regs:  # a load on its own regulator is proved by that regulator's proof
+            continue
+        supply = f"Supply for the {role_words(ld.role)}"
+        takes = f"{ld.name}: {range_words(ld.input_v_min, ld.input_v_max)}" + (f", up to {ld.cells_max}S stated" if ld.cells_max is not None else "")
+        if ld in unproved:
+            out.append(_p(supply, takes, f"{pack_words}; outputs {', '.join(f'{b:g} V' for b, _ in becs) or 'none'}", ProofState.UNVERIFIED, "Cannot verify",
+                          "the part's input range is not in the catalogue on the side its supply needs; check its manual before wiring"))
+        elif ld in served:
+            direct = feeds_direct(ld, (lo, hi), bat.cells)
+            output = max((bv for bv, _ in becs if range_holds(bv, bv, ld.input_v_min, ld.input_v_max)), default=None) if not direct else None
+            out.append(_p(supply, takes, pack_words if direct else f"the {output:g} V output", ProofState.OK,
+                          "Fed from the pack" if direct else "Fed from a board or regulator output"))
     for ld in unmet:
-        out.append(_p(f"Power for {ld.role}", f"{ld.name} needs {ld.input_v_min:g}-{ld.input_v_max:g} V" if ld.input_v_min is not None and ld.input_v_max is not None else f"{ld.name} input range",
-                      f"pack {v_pack:.1f} V, rails {', '.join(f'{b:g} V' for b, _ in becs) or 'none'}",
+        out.append(_p(f"Power for {ld.role}", f"{ld.name} needs {range_words(ld.input_v_min, ld.input_v_max)}",
+                      f"{pack_words}; outputs {', '.join(f'{b:g} V' for b, _ in becs) or 'none'}",
                       ProofState.WARN, "Needs its own regulator", "no regulator in the catalogue fits; add one in this component's input range"))
     for c in bec_check(rails, becs, policy):
         out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if c.ok else ProofState.WARN,
@@ -492,17 +512,19 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
             continue
         vmin, vmax = getattr(load, "input_v_min", None), getattr(load, "input_v_max", None)
         pw = getattr(load, "power_w", None) or getattr(load, "power_w_typ", None) or 0.0
-        in_ok = r.input_v_min <= v_pack and r.input_v_max >= v_full
+        in_ok = range_holds(lo, hi, r.input_v_min, r.input_v_max)  # the regulator's input across the pack's whole window (ENG-151)
+        out_fit = range_holds(r.output_v, r.output_v, vmin, vmax)  # its output exactly inside the load's range; None on a missing bound
         cur_ok = r.cont_current_a >= pw / r.output_v * (1.0 + policy.bec_headroom)
-        if vmin is None:
-            out.append(_unverified(f"Regulator to {role}", f"{load.name} input range", f"{r.output_v:g} V from {r.name}"))
+        req_words = f"{load.name} takes {range_words(vmin, vmax)}, {pw:g} W; pack {lo:.1f}-{hi:.1f} V"
+        chosen = f"{r.name}: in {r.input_v_min:g}-{r.input_v_max:g} V, out {r.output_v:g} V, {r.cont_current_a:g} A"
+        if in_ok is not False and out_fit is None and cur_ok:
+            out.append(_p(f"Regulator to {role}", req_words, chosen, ProofState.UNVERIFIED, "Cannot verify",
+                          "the load's input range is not in the catalogue on one side; check its manual before wiring"))
             continue
-        out_ok = vmin - 0.3 <= r.output_v <= (vmax or 1e9) + 0.3
-        ok = in_ok and out_ok and cur_ok
-        why = "Regulator feeds it" if ok else ("output outside the load's input range" if not out_ok else ("input range does not cover the pack" if not in_ok else "regulator current too low"))
-        out.append(_p(f"Regulator to {role}", f"{load.name} takes {vmin:g}-{vmax:g} V, {pw:g} W; pack {v_pack:.1f}-{v_full:.1f} V",
-                      f"{r.name}: in {r.input_v_min:g}-{r.input_v_max:g} V, out {r.output_v:g} V, {r.cont_current_a:g} A",
-                      ProofState.OK if ok else ProofState.FAIL, why, f"{r.cont_current_a / max(pw / r.output_v, 1e-9):.1f} x the load current"))
+        ok = bool(in_ok) and bool(out_fit) and cur_ok
+        why = "Regulator feeds it" if ok else ("output outside the load's input range" if out_fit is False else ("input range does not cover the pack" if not in_ok else "regulator current too low"))
+        out.append(_p(f"Regulator to {role}", req_words, chosen, ProofState.OK if ok else ProofState.FAIL, why,
+                      f"{r.cont_current_a / max(pw / r.output_v, 1e-9):.1f} x the load current"))
 
     # 14 serial ports: a part counts when it takes a UART. A part that may or may not take one counts only as far as the ports allow:
     # a GPS whose interface is absent or whose CAN port cannot be settled (ENG-141), and the receiver or digital video transmitter on

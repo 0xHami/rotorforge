@@ -498,6 +498,9 @@ def proof_fields(interface: str) -> tuple[tuple[str, str], ...] | None:
     if interface.startswith("Power draw of the "):  # ENG-146: a load that states no draw, by its role's words (roles.role_words)
         role = role_of_words(interface.removeprefix("Power draw of the "))
         return ((role, "power_w_typ" if role == "compute" else "power_w"),)
+    if interface.startswith("Supply for the "):  # ENG-151: a load's supply across the pack's window, by its role's words
+        role = role_of_words(interface.removeprefix("Supply for the "))
+        return ((role, "input_v_min"), (role, "input_v_max"), (role, "cells_max"))
     if interface.startswith("Power for "):
         role = interface.removeprefix("Power for ")
         return ((role, "input_v_min"), (role, "input_v_max"), (role, "cells_max"))

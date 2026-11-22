@@ -391,7 +391,10 @@ def test_parts_carry_every_field_with_value_unit_source_licence_and_publisher_cl
     assert price["source"]["url"] == "https://example.invalid/cn/RF-BAT-S4S850" and price["unit_price_usd"] == 13.5 and price["source"]["read_date"] == "2026-10-08"
     assert parts["battery"]["line"] == {"line_usd": 13.5, "computation": "Unit price x quantity"}
     assert parts["motor"]["quantity"] == {"value": 4.0, "computation": "One per rotor: 4"}
-    assert all(p["unsourced_fields"] == [] and p["absent_fields"] == [] for p in parts.values())
+    assert all(p["unsourced_fields"] == [] for p in parts.values())
+    # the fixture's receiver states no input range, so its supply proof is UNVERIFIED and names the fields it lacks (ENG-151)
+    assert parts["receiver"]["absent_fields"] == [{"field": f, "proofs": ["Supply for the receiver"]} for f in ("cells_max", "input_v_max", "input_v_min")]
+    assert all(p["absent_fields"] == [] for role, p in parts.items() if role != "receiver")
 
 
 def _numeric_schema_fields() -> dict[str, set[str]]:
@@ -523,8 +526,9 @@ def test_a_field_an_unverified_proof_needed_is_listed_as_absent(tmp_path, defaul
     assert "mount_patterns" not in {f["field"] for f in motor["fields"]}
     proof = next(p for p in b["build"]["proofs"] if p["interface"] == "Motor to frame arm")
     assert proof["state"] == "unverified" and proof["absent"] == ["motor.mount_patterns"] and proof["fields"] == ["motor.mount_patterns", "frame.motor_mount_patterns"]
-    others = [p for p in b["build"]["proofs"] if p["state"] == "unverified" and p["interface"] != "Motor to frame arm"]
-    assert others == [] and all(p["absent_fields"] == [] for p in b["build"]["parts"] if p["role"] != "motor")
+    others = [p["interface"] for p in b["build"]["proofs"] if p["state"] == "unverified" and p["interface"] != "Motor to frame arm"]
+    assert others == ["Supply for the receiver"]  # the fixture's receiver states no input range (ENG-151)
+    assert all(p["absent_fields"] == [] for p in b["build"]["parts"] if p["role"] not in ("motor", "receiver"))
     assert b["unexplained"] == []
     assert "Absent fields an UNVERIFIED proof needed: mount_patterns (Motor to frame arm)." in ev.to_markdown(b)
 

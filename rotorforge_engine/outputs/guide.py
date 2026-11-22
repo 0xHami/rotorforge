@@ -17,7 +17,7 @@ from ..schema import Build, ControlSystem, ProofState, RequirementSet
 from .bom import SparesPolicy, bom
 from .cad import planned_parts
 from .explain import explain_build, explain_confidence
-from .firmware import ardupilot_params, bench_steps, betaflight_cli, px4_params
+from .firmware import ardupilot_params, bench_steps, betaflight_cli, pack_settings, px4_params
 from .wiring import live_build, wiring
 from .workshop import NO_STAND_FIGURE, awg_number, stand_figure_g
 
@@ -162,7 +162,8 @@ def tools_for(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue 
     if p.rotors > 4 or p.cells >= 8:
         stand_g = stand_figure_g(build)
         margin = policy.workshop_stand_margin
-        tools.append(f"bench power supply above {p.cells * 4.2:.0f} V; " + (
+        full_v = pack_settings(build, req, cat, policy).full_cell_v * p.cells  # the pack's own full charge (ENG-151), never 4.2 V a cell
+        tools.append(f"bench power supply above {full_v:.0f} V; " + (
             f"thrust stand rated above {stand_g * margin / 1000:.1f} kg per motor ({margin:g} x the {stand_g / 1000:.1f} kg the motor lifts on the stand at "
             "full charge)" if stand_g is not None else
             f"thrust stand rated above {margin:g} x the motor's thrust on the stand at full charge, which is unverified: the build carries no stand figure "

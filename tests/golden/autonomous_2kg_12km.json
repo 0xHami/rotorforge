@@ -52,7 +52,12 @@
   "Propeller to motor": "ok",
   "Receiver to radio handset": "ok",
   "Regulator to compute": "ok",
-  "Serial ports": "ok"
+  "Serial ports": "ok",
+  "Supply for the downward camera": "unverified",
+  "Supply for the forward camera": "unverified",
+  "Supply for the optical-flow sensor": "unverified",
+  "Supply for the rangefinder": "unverified",
+  "Supply for the receiver": "unverified"
  },
  "prop_in": 28.0,
  "range_km": 17.75,

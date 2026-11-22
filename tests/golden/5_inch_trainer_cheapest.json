@@ -52,6 +52,9 @@
   "Propeller to motor": "ok",
   "Receiver to radio handset": "ok",
   "Serial ports": "ok",
+  "Supply for the camera": "unverified",
+  "Supply for the receiver": "unverified",
+  "Supply for the video transmitter": "ok",
   "Video transmitter to battery": "ok"
  },
  "prop_in": 5.1,

@@ -165,12 +165,8 @@ updated and its entry removed from docs/TODO.md.
 - [x] ENG-150 A PDB is proved against the pack
   - **Result:** `avionics.pick_pdb` picks per candidate a PDB rated for the pack's cells; 'PDB to battery' and 'Current to PDB' (new policy `pdb_cont_margin`, 1.5 / 1.3 / 1.1, version 14; full throttle within `connector_peak_factor`) prove it, and its BECs count only when both pass; a swap refusal leads with the failing proof's figures. Both fibre goldens now carry the 14S 200 A PDB, proofs OK. Test: `tests/test_electrical_round.py::test_a_pdb_is_proved_against_the_pack`.
 
-- [ ] ENG-151 Every load's supply voltage proved across the pack's charge window
-  - **Goal:** A load runs off the pack, a rail or a regulator only when its input range holds the pack's own empty-to-full window, compared exactly; an absent bound is UNVERIFIED.
-  - **Code:** `rotorforge_engine/electrical/sizing.py:107` `rail_assignment()`; `rotorforge_engine/electrical/sizing.py:159` `bec_check()`; `rotorforge_engine/optimise/avionics.py:492` `add_regulators()`; `rotorforge_engine/optimise/search.py:492` `finish_selection()`; `rotorforge_engine/compat/rules.py:111` `proofs()`
-  - **Do:** Write `pack_window(bat, policy)` first (record cell voltages, else the policy OCV curve at charge 0 and 1) and use it in place of the 4.2 V literal and the chemistry table; then approve the goldens with `pytest tests/test_golden.py --update-golden`.
-  - **Test:** In `tests/test_electrical_round.py`: `AUTO` with RF-CMP-SORIN lacking `input_v_max` builds, 'Regulator to compute' UNVERIFIED; a 12S LiHV window reads 52.2 V full, ruling out a 51 V regulator; a 5S pack carries `regulator_compute`.
-  - **Doc:** docs/ENGINE.md "Geometry and electrical" and "Assembly, proofs, avionics, reliability"
+- [x] ENG-151 Every load's supply voltage proved across the pack's charge window
+  - **Result:** `electrical.pack_window` (the record's empty and full cell, else the chemistry's OCV curve), `range_holds` (exact; a missing bound decides nothing on its side) and `rail_assignment` (pack, output, unmet or unproved) drive the regulator planner, the regulator proof and a new 'Supply for the ...' proof per load; the 0.3 V tolerances, the 4.2 V a cell and the nominal-voltage judgments are gone (firmware and guide read the same window). The goldens gain the supply proofs: VTXs OK, receivers, cameras and sensors that state no input range UNVERIFIED. Tests: three in `tests/test_electrical_round.py`.
 
 - [ ] ENG-152 Every load's power on a rail's budget
   - **Goal:** Every powered part (flight controller, fibre airborne unit, computer at `power_w_max` with its cameras, release servo) sits on one output rated for it with `bec_headroom`.
