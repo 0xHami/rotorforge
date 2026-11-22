@@ -12,6 +12,7 @@ import RefusalBanner from "../components/RefusalBanner.vue";
 import ResultTiles from "../components/ResultTiles.vue";
 import { api, errorMessage } from "../lib/api";
 import { resultUrl } from "../lib/build";
+import { fieldLabel, humanize, valueLabel } from "../lib/labels";
 import { isBuild, isRefusal, type ChatMessage, type ChatState, type ChatUsage, type Feasibility, type RunResult } from "../lib/types";
 import { distancePrimary, massPrimary, minutes, num, usd } from "../lib/units";
 
@@ -160,11 +161,12 @@ watch(
     }),
 );
 
-function fieldValue(v: unknown): string {
+function fieldValue(k: string, v: unknown): string {
   if (typeof v === "number") return num(v, 4);
   if (v === null || v === undefined) return "n/a";
-  if (typeof v === "object") return JSON.stringify(v);
-  return String(v);
+  if (typeof v === "boolean") return v ? "Yes" : "No";
+  if (typeof v === "object") return Object.entries(v as Record<string, unknown>).map(([a, b]) => `${fieldLabel(a)} ${String(b)}`).join(", ");
+  return valueLabel(k, String(v));
 }
 
 function cost(u: ChatUsage): string {
@@ -274,19 +276,19 @@ function cost(u: ChatUsage): string {
           <p v-if="!fieldEntries.length" class="mt-2 text-sm text-muted">No field set yet.</p>
           <ul v-else class="mt-2 divide-y divide-edge text-sm">
             <li v-for="[k, v] in fieldEntries" :key="k" class="flex flex-wrap justify-between gap-x-3 py-1" :data-testid="`chat-field-${k}`">
-              <span class="font-mono text-xs text-muted">{{ k }}</span>
-              <span class="font-medium">{{ fieldValue(v) }}</span>
+              <span class="text-muted">{{ fieldLabel(k) }}</span>
+              <span class="font-medium">{{ fieldValue(k, v) }}</span>
             </li>
           </ul>
           <p v-if="turns" class="mt-3 flex items-start gap-2 text-sm" :class="missing.length ? 'text-warn' : 'text-ok'" data-testid="chat-missing">
             <TriangleAlert v-if="missing.length" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <CircleCheck v-else class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              <template v-if="missing.length">Still needed before a build can run: <span class="font-mono">{{ missing.join(", ") }}</span></template>
+              <template v-if="missing.length">Still needed before a build can run: <span class="font-medium">{{ missing.map(fieldLabel).join(", ") }}</span></template>
               <template v-else>Nothing is missing: say "build" to run the engine.</template>
             </span>
           </p>
-          <p v-if="toolCalls.length" class="mt-2 text-xs text-muted" data-testid="chat-tools">Tools called this turn: <span class="font-mono">{{ toolCalls.join(", ") }}</span></p>
+          <p v-if="toolCalls.length" class="mt-2 text-xs text-muted" data-testid="chat-tools">Tools called this turn: <span class="font-medium">{{ toolCalls.map(humanize).join(", ") }}</span></p>
         </section>
 
         <section v-if="feasibility" class="rf-card" aria-labelledby="chat-feasibility-title" data-testid="chat-feasibility">

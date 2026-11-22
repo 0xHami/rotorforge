@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // Mass table and performance numbers (WEB-006): hover, cruise, range, climb and ceiling display strings,
 // landing voltage, max payload, tip Mach, CG, footprint; the requirement checks with their margins.
-import { CircleCheck, CircleX } from "lucide-vue-next";
+import { ChevronDown, CircleCheck, CircleX } from "lucide-vue-next";
 import { computed } from "vue";
 
-import { sentence } from "../lib/labels";
+import { checkLabel, engineText, noteSentence, sentence } from "../lib/labels";
 import { useRun } from "../lib/run";
 import { isBuild } from "../lib/types";
 import { altitude, distance, lengthMm, mass, minutes, num, pct, ratio, speed } from "../lib/units";
@@ -91,6 +91,20 @@ const PROVENANCE: Record<string, ProvenanceStyle> = {
   computed: { label: "Computed", badge: "rf-badge-accent" },
 };
 
+// The rows after the parts that make the breakdown add up to the all-up mass (Aircraft.takeoff_mass_g = empty + cargo + fibre): the
+// empty aircraft, the fibre on the spool (the take-off mass less the empty aircraft and the cargo; it pays out in flight) and the cargo.
+const massTail = computed(() => {
+  const p = perf.value;
+  if (!p) return [];
+  const fibre = p.auw_g - p.empty_g - p.cargo_g;
+  const out: Array<{ item: string; mass_g: number; source: ProvenanceStyle; total?: boolean }> = [
+    { item: "Empty aircraft", mass_g: p.empty_g, source: { label: "Sum of the above", badge: "rf-badge-neutral" }, total: true },
+  ];
+  if (fibre > 0.5) out.push({ item: "Fibre on the spool, paid out in flight", mass_g: fibre, source: PROVENANCE.computed });
+  if (p.cargo_g > 0) out.push({ item: "Cargo", mass_g: p.cargo_g, source: { label: "Requirement", badge: "rf-badge-neutral" } });
+  return out;
+});
+
 function provenanceOf(key: string): ProvenanceStyle {
   return PROVENANCE[key] ?? { label: sentence(key), badge: "rf-badge-neutral" };
 }
@@ -103,45 +117,56 @@ function provenanceOf(key: string): ProvenanceStyle {
     <p v-else-if="!build || !perf" class="text-sm text-muted">This run is a refusal, so no performance was computed.</p>
     <div v-else class="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <section aria-labelledby="perf-numbers-title">
-        <h3 id="perf-numbers-title" class="text-sm font-semibold">Numbers</h3>
-        <div class="rf-scroll mt-2">
-          <table class="rf-table" data-testid="performance-table">
+        <h3 id="perf-numbers-title" class="text-base font-semibold">Figures</h3>
+        <div class="rf-scroll mt-3">
+          <table class="rf-table rf-table-wrap" data-testid="performance-table">
             <tbody>
               <tr v-for="r in rows" :key="r.label">
-                <th scope="row" class="w-1/3 text-left text-sm font-medium text-text normal-case tracking-normal">{{ r.label }}</th>
+                <th scope="row" class="w-2/5">{{ r.label }}</th>
                 <td>
-                  <span class="font-mono">{{ r.value }}</span>
-                  <div v-if="r.note" class="text-xs text-muted">{{ r.note }}</div>
+                  <span class="font-medium tabular-nums text-ink">{{ r.value }}</span>
+                  <div v-if="r.note" class="mt-0.5 text-xs text-muted">{{ r.note }}</div>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-        <ul v-if="perf.notes.length" class="mt-3 list-inside list-disc text-xs text-muted">
-          <li v-for="n in perf.notes" :key="n">{{ sentence(n) }}</li>
-        </ul>
+        <details v-if="perf.notes.length" class="rf-details mt-3" data-testid="performance-notes">
+          <summary>
+            <span>How these figures were computed <span class="rf-badge-neutral ml-1">{{ perf.notes.length }}</span></span>
+            <ChevronDown class="rf-chevron" aria-hidden="true" />
+          </summary>
+          <ul class="divide-y divide-edge text-sm">
+            <li v-for="n in perf.notes" :key="n" class="px-4 py-2.5 leading-relaxed text-text">{{ noteSentence(n) }}</li>
+          </ul>
+        </details>
       </section>
       <div class="space-y-6">
         <section aria-labelledby="mass-title">
-          <h3 id="mass-title" class="text-sm font-semibold">Mass table</h3>
-          <div class="rf-scroll mt-2">
-            <table class="rf-table" data-testid="mass-table">
+          <h3 id="mass-title" class="text-base font-semibold">Mass breakdown</h3>
+          <div class="rf-scroll mt-3">
+            <table class="rf-table rf-table-wrap" data-testid="mass-table">
               <thead>
                 <tr>
                   <th scope="col">Item</th>
-                  <th scope="col">Mass</th>
-                  <th scope="col">Provenance</th>
+                  <th scope="col" class="text-right">Mass</th>
+                  <th scope="col">Source</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="(m, i) in build.mass_table" :key="i">
                   <td>{{ sentence(m.item) }}</td>
-                  <td class="font-mono">{{ mass(m.mass_g) }}</td>
+                  <td class="text-right whitespace-nowrap tabular-nums">{{ mass(m.mass_g) }}</td>
                   <td><span :class="provenanceOf(m.provenance).badge">{{ provenanceOf(m.provenance).label }}</span></td>
                 </tr>
-                <tr class="font-semibold text-ink">
+                <tr v-for="t in massTail" :key="t.item" :class="t.total ? 'bg-surface-2/60 font-medium text-ink' : ''" data-testid="mass-tail">
+                  <td>{{ t.item }}</td>
+                  <td class="text-right whitespace-nowrap tabular-nums">{{ mass(t.mass_g) }}</td>
+                  <td><span :class="t.source.badge">{{ t.source.label }}</span></td>
+                </tr>
+                <tr class="bg-surface-2/60 font-semibold text-ink">
                   <td>All-up mass</td>
-                  <td class="font-mono">{{ mass(perf.auw_g) }}</td>
+                  <td class="text-right whitespace-nowrap tabular-nums">{{ mass(perf.auw_g) }}</td>
                   <td></td>
                 </tr>
               </tbody>
@@ -149,32 +174,29 @@ function provenanceOf(key: string): ProvenanceStyle {
           </div>
         </section>
         <section aria-labelledby="checks-title">
-          <h3 id="checks-title" class="text-sm font-semibold">Requirement checks</h3>
-          <div class="rf-scroll mt-2">
-            <table class="rf-table" data-testid="requirement-checks">
+          <h3 id="checks-title" class="text-base font-semibold">Requirement checks</h3>
+          <div class="rf-scroll mt-3">
+            <table class="rf-table rf-table-wrap" data-testid="requirement-checks">
               <thead>
                 <tr>
                   <th scope="col">Check</th>
                   <th scope="col">Asked</th>
                   <th scope="col">Result</th>
-                  <th scope="col">Margin</th>
+                  <th scope="col" class="text-right">Margin</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="c in build.requirement_checks" :key="c.check">
-                  <th scope="row" class="text-left font-normal normal-case tracking-normal">
+                  <th scope="row">
                     <span class="inline-flex items-center gap-2">
-                      <span :class="c.ok ? 'rf-badge-ok' : 'rf-badge-danger'">
-                        <CircleCheck v-if="c.ok" class="h-4 w-4" aria-hidden="true" />
-                        <CircleX v-else class="h-4 w-4" aria-hidden="true" />
-                        {{ c.ok ? "OK" : "FAIL" }}
-                      </span>
-                      <span class="font-mono text-xs text-text">{{ c.check }}</span>
+                      <CircleCheck v-if="c.ok" class="h-4 w-4 shrink-0 text-ok" aria-label="Met" />
+                      <CircleX v-else class="h-4 w-4 shrink-0 text-danger" aria-label="Not met" />
+                      <span :title="c.check">{{ checkLabel(c.check) }}</span>
                     </span>
                   </th>
-                  <td>{{ c.asked }}</td>
-                  <td>{{ c.got }}</td>
-                  <td class="font-mono">{{ c.margin === null || c.margin === undefined ? "n/a" : (c.margin >= 0 ? "+" : "") + pct(c.margin, 1) }}</td>
+                  <td>{{ engineText(c.asked) }}</td>
+                  <td>{{ engineText(c.got) }}</td>
+                  <td class="text-right whitespace-nowrap tabular-nums">{{ c.margin === null || c.margin === undefined ? "n/a" : (c.margin >= 0 ? "+" : "") + pct(c.margin, 1) }}</td>
                 </tr>
               </tbody>
             </table>

@@ -135,6 +135,12 @@ export function usd(x: number | null | undefined): string {
   return x.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: x >= 100 ? 0 : 2 });
 }
 
+/** A cost total as the page shows it: 'Unpriced' when no line under it has a price (a sum of no prices is no $0), else the sum of the
+ *  priced lines (`usd`); the caller names the lines left out. */
+export function costTotal(total: number | null | undefined, priced: number): string {
+  return priced === 0 ? "Unpriced" : usd(total);
+}
+
 export function pct(x: number | null | undefined, digits = 0): string {
   if (x === null || x === undefined || Number.isNaN(x)) return "n/a";
   return `${num(x * 100, digits)} %`;

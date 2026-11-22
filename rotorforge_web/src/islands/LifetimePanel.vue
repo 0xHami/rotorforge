@@ -131,7 +131,7 @@ watch(
         </div>
         <div class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3">
           <label :for="id('hover_share')" class="rf-label">Hover share</label>
-          <span class="font-mono text-xs text-muted">{{ hoverShareSet ? (fields.hover_share as number).toFixed(2) : "Engine default by mission class" }}</span>
+          <span class="text-xs text-muted tabular-nums">{{ hoverShareSet ? (fields.hover_share as number).toFixed(2) : "Set by the mission class" }}</span>
         </div>
         <input
           :id="id('hover_share')"

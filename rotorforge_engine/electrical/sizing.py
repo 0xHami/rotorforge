@@ -53,7 +53,7 @@ def esc_check(full_throttle_current_a: float, esc_cont_a: float, policy: Policy,
     what, above = words.get(source, (f"full throttle {full_throttle_current_a:.1f} A per motor at full charge", "the full-throttle current"))
     return ElectricalCheck(
         "Motor current to ESC", ok,
-        f"{what}, policy headroom {policy.esc_headroom*100:.0f} % -> {need:.1f} A",
+        f"{what}, {need:.1f} A with the policy headroom of {policy.esc_headroom*100:.0f} %",
         f"ESC {esc_cont_a:.0f} A continuous per channel",
         f"{pct:.0f} % above {above}" if ok else f"ESC is {need - esc_cont_a:.1f} A short of the policy headroom",
     )

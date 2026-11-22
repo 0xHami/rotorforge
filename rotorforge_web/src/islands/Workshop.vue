@@ -7,7 +7,7 @@ import { ExternalLink, Hammer, TriangleAlert, Wrench } from "lucide-vue-next";
 import { computed, onMounted, reactive, ref } from "vue";
 
 import { api, errorMessage } from "../lib/api";
-import { sentence } from "../lib/labels";
+import { fieldLabel, sentence } from "../lib/labels";
 import type { StoredRun, WorkshopLine, WorkshopResult } from "../lib/types";
 import { num, usd } from "../lib/units";
 
@@ -125,7 +125,7 @@ function plural(n: number, word: string): string {
 
     <template v-else>
       <form class="rf-card" aria-labelledby="workshop-form-title" @submit.prevent="compute">
-        <h2 id="workshop-form-title" class="text-sm font-semibold">Shop variables</h2>
+        <h2 id="workshop-form-title" class="text-base font-semibold tracking-tight">Shop variables</h2>
         <fieldset class="mt-3">
           <legend class="rf-label">Builds</legend>
           <p class="rf-help">
@@ -143,7 +143,7 @@ function plural(n: number, word: string): string {
               />
               <label :for="`workshop-run-${r.run_id}`" class="flex flex-wrap items-baseline gap-x-2 text-sm text-text">
                 <span class="font-medium">{{ sentence(r.layout ?? "build") }}</span>
-                <span class="font-mono text-xs text-muted">{{ r.run_id }}</span>
+                <span class="text-xs text-muted">Run <span class="font-mono">{{ r.run_id }}</span></span>
                 <span v-if="when(r)" class="text-xs text-muted">{{ when(r) }}</span>
                 <span v-if="r.owner" class="text-xs text-muted">{{ r.owner }}</span>
               </label>
@@ -241,10 +241,7 @@ function plural(n: number, word: string): string {
 
         <div class="space-y-4" data-testid="workshop-lines">
           <section v-for="g in groups" :key="g.key" class="rf-card" :aria-labelledby="`workshop-rule-${g.key}-title`" :data-testid="`workshop-rule-${g.key}`">
-            <div class="flex flex-wrap items-baseline gap-x-2">
-              <h2 :id="`workshop-rule-${g.key}-title`" class="text-sm font-semibold">{{ g.title }}</h2>
-              <span class="font-mono text-xs text-faint">{{ g.key }}</span>
-            </div>
+            <h2 :id="`workshop-rule-${g.key}-title`" class="text-base font-semibold tracking-tight">{{ g.title }}</h2>
             <p v-if="g.meaning" class="text-xs text-muted">{{ g.meaning }}</p>
             <div class="rf-scroll mt-3">
               <table class="rf-table">
@@ -300,7 +297,7 @@ function plural(n: number, word: string): string {
           <summary class="cursor-pointer font-semibold text-ink">Inputs the rules read from the builds</summary>
           <dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-[max-content_1fr]" data-testid="workshop-inputs">
             <template v-for="[k, v] in inputEntries" :key="k">
-              <dt class="font-mono text-xs text-muted">{{ k }}</dt>
+              <dt class="text-muted" :title="k">{{ fieldLabel(k) }}</dt>
               <dd class="break-words">{{ fmt(v) }}</dd>
             </template>
           </dl>

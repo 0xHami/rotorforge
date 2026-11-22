@@ -215,8 +215,9 @@ The rules the system is built to. Decided with the owner; change a decision here
 - Golden files are the approval step for a changed acceptance result; assertions are not edited to
   match a new number. The type check is a ratchet against `.mypy-budget`, never a faked green.
 - The user interface follows the design system in `docs/SERVICE.md`: the owner's light palette, a dark
-  theme derived from it, Inter and JetBrains Mono, Lucide icons, sentence case, no em dashes, colours
-  only through theme tokens.
+  theme of neutral near-black surfaces (no navy or green wash), Geist and Geist Mono from Google Fonts,
+  Lucide icons, sentence case with no forced capitals (labels, table headers and badges included), no
+  em dashes, colours only through theme tokens. A page shows labels, never engine identifiers.
 - Acceptance: the six reference aircraft (3, 5 and 7 inch trainers; fibre human; fibre AI; autonomous),
   the contractor's requests and the refusals, as `tests/test_acceptance.py` encodes them.
 

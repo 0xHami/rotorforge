@@ -6,10 +6,10 @@ import { BookOpen, Cable, ClipboardList, Cpu, Download, ExternalLink, Hammer, Tr
 import { computed, onMounted, ref, watch, type Component } from "vue";
 
 import { api, errorMessage } from "../lib/api";
-import { sentence } from "../lib/labels";
+import { firmwareLabel, noteSentence, roleLabel, sentence } from "../lib/labels";
 import { useRun } from "../lib/run";
 import { isBuild, type BomLine, type BomTotals } from "../lib/types";
-import { num, usd } from "../lib/units";
+import { costTotal, num, usd } from "../lib/units";
 import { debounce } from "../lib/ws";
 
 const props = defineProps<{ run_id: string }>();
@@ -62,6 +62,14 @@ const bomJsonUrl = computed(() => {
   const q = new URLSearchParams(Object.entries(bomParams.value).map(([k, v]) => [k, String(v)]));
   return `/api/builds/${encodeURIComponent(props.run_id)}/bom?${q.toString()}`;
 });
+
+/** A BOM bucket's total over its priced lines; 'Unpriced' when none of its lines has a price (`costTotal`). */
+function bomTotal(key: "aircraft" | "ground_kit" | "fleet"): string {
+  const b = bom.value;
+  if (!b) return "Unpriced";
+  const priced = b.lines.filter((l) => l.bucket === key && l.line_usd !== null && l.line_usd !== undefined).length;
+  return costTotal(b.totals[key].usd, priced);
+}
 
 const unpricedNames = computed(() => {
   const t = bom.value?.totals;
@@ -173,7 +181,7 @@ const guideUrl = computed(() => `/api/builds/${encodeURIComponent(props.run_id)}
       </div>
 
       <!-- BOM -->
-      <div v-show="tab === 'bom'" id="panel-bom" role="tabpanel" aria-labelledby="tab-bom" class="rf-card rounded-t-none border-t-0">
+      <div v-show="tab === 'bom'" id="panel-bom" role="tabpanel" aria-labelledby="tab-bom" class="rf-card mt-4">
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <div>
             <label for="bom-quantity" class="rf-label">Quantity</label>
@@ -206,15 +214,15 @@ const guideUrl = computed(() => `/api/builds/${encodeURIComponent(props.run_id)}
           <dl class="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4" data-testid="bom-totals" :aria-busy="bomLoading">
             <div class="rf-tile">
               <dt class="rf-tile-label">Aircraft × {{ bom.totals.quantity }}</dt>
-              <dd class="rf-tile-value capitalize" data-testid="bom-total-aircraft">{{ usd(bom.totals.aircraft.usd) }}</dd>
+              <dd class="rf-tile-value" data-testid="bom-total-aircraft">{{ bomTotal("aircraft") }}</dd>
             </div>
             <div class="rf-tile">
               <dt class="rf-tile-label">Ground kit</dt>
-              <dd class="rf-tile-value capitalize" data-testid="bom-total-ground-kit">{{ usd(bom.totals.ground_kit.usd) }}</dd>
+              <dd class="rf-tile-value" data-testid="bom-total-ground-kit">{{ bomTotal("ground_kit") }}</dd>
             </div>
             <div class="rf-tile">
               <dt class="rf-tile-label">Fleet</dt>
-              <dd class="rf-tile-value capitalize" data-testid="bom-total-fleet">{{ usd(bom.totals.fleet.usd) }}</dd>
+              <dd class="rf-tile-value" data-testid="bom-total-fleet">{{ bomTotal("fleet") }}</dd>
             </div>
             <div class="rf-tile">
               <dt class="rf-tile-label">Packs per aircraft</dt>
@@ -224,43 +232,42 @@ const guideUrl = computed(() => `/api/builds/${encodeURIComponent(props.run_id)}
           </dl>
           <p v-if="unpricedNames.length" class="rf-alert-warn mt-3 flex items-start gap-2 text-xs" data-testid="bom-unpriced">
             <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden="true" />
-            <span>Unpriced: {{ unpricedNames.join("; ") }}</span>
+            <span v-if="unpricedNames.length === bom.lines.length">No part of this build has a US-shipping price in the catalogue yet, so the totals are unpriced.</span>
+            <span v-else>Unpriced: {{ unpricedNames.join("; ") }}</span>
           </p>
           <div class="mt-3 flex flex-wrap gap-2">
             <button type="button" class="rf-btn" @click="downloadCsv"><Download class="h-4 w-4" aria-hidden="true" />Download CSV</button>
             <a class="rf-btn" :href="bomJsonUrl" download><Download class="h-4 w-4" aria-hidden="true" />Download JSON</a>
           </div>
           <div class="rf-scroll mt-3">
-            <table class="rf-table" data-testid="bom-table">
+            <table class="rf-table rf-table-wrap" data-testid="bom-table">
               <thead>
                 <tr>
                   <th scope="col">Bucket</th>
                   <th scope="col">Role</th>
                   <th scope="col">Part</th>
-                  <th scope="col">Per aircraft</th>
-                  <th scope="col">Spares</th>
-                  <th scope="col">Total units</th>
-                  <th scope="col">Unit price</th>
-                  <th scope="col">Line total</th>
+                  <th scope="col" class="text-right">Per aircraft</th>
+                  <th scope="col" class="text-right">Spares</th>
+                  <th scope="col" class="text-right">Total units</th>
+                  <th scope="col" class="text-right">Unit price</th>
+                  <th scope="col" class="text-right">Line total</th>
                   <th scope="col">Note</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="(l, i) in bom.lines" :key="i">
                   <td class="text-xs">{{ bucketLabel(l.bucket) }}</td>
-                  <td class="font-mono text-xs">{{ l.role }}</td>
+                  <td class="font-medium" :title="l.role">{{ roleLabel(l.role) }}</td>
                   <td>
                     {{ l.name }}
                     <a v-if="l.url" :href="l.url" target="_blank" rel="noopener noreferrer" class="rf-link mt-0.5 flex items-center gap-1 text-xs">{{ l.store ?? "Store" }}<ExternalLink class="h-4 w-4" aria-hidden="true" /></a>
                   </td>
-                  <td>{{ num(l.per_aircraft, 1) }}</td>
-                  <td>{{ num(l.spares_per_aircraft, 1) }}</td>
-                  <td class="font-semibold text-ink">{{ num(l.total_units, 1) }}</td>
-                  <td class="capitalize">{{ usd(l.unit_price_usd) }}</td>
-                  <td class="capitalize">{{ usd(l.line_usd) }}</td>
-                  <td class="text-xs text-muted">
-                    <div class="max-w-xs whitespace-normal">{{ l.note ? sentence(l.note) : "" }}</div>
-                  </td>
+                  <td class="text-right tabular-nums">{{ num(l.per_aircraft, 1) }}</td>
+                  <td class="text-right tabular-nums">{{ num(l.spares_per_aircraft, 1) }}</td>
+                  <td class="text-right font-semibold text-ink tabular-nums">{{ num(l.total_units, 1) }}</td>
+                  <td class="text-right whitespace-nowrap capitalize" :class="l.unit_price_usd === null ? 'text-muted' : ''">{{ usd(l.unit_price_usd) }}</td>
+                  <td class="text-right whitespace-nowrap capitalize" :class="l.line_usd === null ? 'text-muted' : ''">{{ usd(l.line_usd) }}</td>
+                  <td class="min-w-48 text-xs leading-relaxed text-muted">{{ l.note ? noteSentence(l.note) : "" }}</td>
                 </tr>
               </tbody>
             </table>
@@ -269,14 +276,14 @@ const guideUrl = computed(() => `/api/builds/${encodeURIComponent(props.run_id)}
       </div>
 
       <!-- Firmware -->
-      <div v-show="tab === 'firmware'" id="panel-firmware" role="tabpanel" aria-labelledby="tab-firmware" class="rf-card rounded-t-none border-t-0">
+      <div v-show="tab === 'firmware'" id="panel-firmware" role="tabpanel" aria-labelledby="tab-firmware" class="rf-card mt-4">
         <p v-if="tabError.firmware" class="rf-alert-danger" role="alert">{{ tabError.firmware }}</p>
         <p v-else-if="!firmware" class="text-sm text-muted">Loading</p>
         <div v-else class="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <section>
             <div class="flex flex-wrap items-center gap-2">
               <h3 class="text-sm font-semibold">{{ firmware.firmware === "betaflight" ? "Betaflight CLI" : "ArduPilot parameters" }}</h3>
-              <span class="rf-badge-neutral">Firmware {{ firmware.firmware ?? "n/a" }}</span>
+              <span class="rf-badge-neutral">{{ firmware.firmware ? firmwareLabel(firmware.firmware) : "n/a" }} firmware</span>
             </div>
             <pre v-if="firmware.firmware === 'betaflight'" class="rf-scroll mt-2 bg-surface-2 p-3 font-mono text-xs leading-relaxed text-text">{{ firmware.betaflight.join("\n") }}</pre>
             <div v-else class="rf-scroll mt-2">
@@ -310,7 +317,7 @@ const guideUrl = computed(() => `/api/builds/${encodeURIComponent(props.run_id)}
       </div>
 
       <!-- Wiring -->
-      <div v-show="tab === 'wiring'" id="panel-wiring" role="tabpanel" aria-labelledby="tab-wiring" class="rf-card rounded-t-none border-t-0">
+      <div v-show="tab === 'wiring'" id="panel-wiring" role="tabpanel" aria-labelledby="tab-wiring" class="rf-card mt-4">
         <p v-if="tabError.wiring" class="rf-alert-danger" role="alert">{{ tabError.wiring }}</p>
         <p v-else-if="!wiring" class="text-sm text-muted">Loading</p>
         <div v-else class="rf-scroll">
@@ -333,7 +340,7 @@ const guideUrl = computed(() => `/api/builds/${encodeURIComponent(props.run_id)}
       </div>
 
       <!-- Guide -->
-      <div v-show="tab === 'guide'" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" class="rf-card rounded-t-none border-t-0">
+      <div v-show="tab === 'guide'" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" class="rf-card mt-4">
         <p v-if="tabError.guide" class="rf-alert-danger" role="alert">{{ tabError.guide }}</p>
         <p v-else-if="guideHtml === null" class="text-sm text-muted">Loading</p>
         <template v-else>
@@ -346,7 +353,7 @@ const guideUrl = computed(() => `/api/builds/${encodeURIComponent(props.run_id)}
       </div>
 
       <!-- Workshop -->
-      <div v-show="tab === 'workshop'" id="panel-workshop" role="tabpanel" aria-labelledby="tab-workshop" class="rf-card rounded-t-none border-t-0">
+      <div v-show="tab === 'workshop'" id="panel-workshop" role="tabpanel" aria-labelledby="tab-workshop" class="rf-card mt-4">
         <p class="text-sm text-text">The workshop equipment and consumables for this build, sized by quantity, technicians and throughput, are on the workshop page, where this build is preselected.</p>
         <a :href="`/workshop?run_id=${run_id}`" class="rf-btn-primary mt-3" data-testid="outputs-workshop-link"><Hammer class="h-4 w-4" aria-hidden="true" />Open the workshop page</a>
       </div>

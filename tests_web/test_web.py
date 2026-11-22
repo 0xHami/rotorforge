@@ -49,7 +49,7 @@ def test_page_renders_with_mounted_island(page: Page):
     expect(page.get_by_test_id("island-UnitsToggle")).to_have_attribute("data-mounted", "true")
     expect(page.get_by_label("Units", exact=True)).to_have_value("metric")
     nav = page.get_by_role("navigation", name="Main")
-    for name in ("Home", "Build Drone", "Designs", "Workshop", "Catalogue", "Admin"):
+    for name in ("Home", "Build", "Designs", "Workshop", "Catalogue", "Admin"):
         expect(nav.get_by_role("link", name=name)).to_be_visible()
     expect(nav.get_by_role("link", name="Contractors")).to_have_count(0)  # removed 2026-10-10 at the owner's instruction
 
@@ -93,7 +93,7 @@ def test_mode1_profile_builds_and_lands_on_result(page: Page):
 # ----------------------------------------------------------------------------- WEB-004
 def test_mode2_live_refusal_shows_the_possible_number(page: Page):
     page.goto("/build?mode=live")
-    expect(page.get_by_test_id("feasibility-banner")).to_contain_text("control_system")  # missing until chosen
+    expect(page.get_by_test_id("feasibility-banner")).to_contain_text("Control system")  # missing until chosen
     page.get_by_label("Control system", exact=True).select_option("radio_fpv")
     page.get_by_label("Wind", exact=True).select_option("calm")
     page.get_by_label("Prop size (in)", exact=True).fill("3")
@@ -114,14 +114,14 @@ def test_result_page_renders_all_sections(page: Page, base_url: str):
     b = api_build(page, base_url, FIBRE)
     assert b["ok"]
     page.goto(f"/build/{b['run']['run_id']}")
-    for name in ("Parts", "Compatibility proofs", "Performance", "3D visual", "Confidence", "Outputs"):
+    for name in ("Parts", "Compatibility proofs", "Performance", "3D view", "Confidence", "Outputs", "Margins"):
         expect(page.get_by_role("heading", name=name, level=2)).to_be_visible()
     expect(page.get_by_test_id("tile-layout")).to_contain_text("hexa")
     expect(page.get_by_test_id("tile-twr")).to_contain_text(re.compile(r"^\d\.\d\d"))
     expect(page.get_by_test_id("tile-cruise-authority")).to_contain_text(re.compile(r"^\d\.\d\d"))
     expect(page.get_by_test_id("tile-confidence")).to_contain_text("%")
-    expect(page.get_by_test_id("parts-aircraft")).to_contain_text("battery")
-    expect(page.get_by_test_id("parts-ground_kit")).to_contain_text("radio")
+    expect(page.get_by_test_id("parts-aircraft")).to_contain_text("Battery")
+    expect(page.get_by_test_id("parts-ground_kit")).to_contain_text("Radio handset")
     expect(page.get_by_test_id("proofs-table")).to_contain_text("OK")
     expect(page.get_by_test_id("proofs-table")).to_contain_text("Propeller to motor")
     expect(page.get_by_test_id("performance-table")).to_contain_text("Landing voltage")
@@ -129,10 +129,10 @@ def test_result_page_renders_all_sections(page: Page, base_url: str):
     expect(page.get_by_test_id("performance-table")).to_contain_text("Source: full-throttle figure")
     expect(page.get_by_test_id("performance-table")).to_contain_text("before the derate")
     expect(page.get_by_test_id("tile-twr").locator("xpath=..")).to_contain_text("before the derate")  # the tile's line beneath its value
-    expect(page.get_by_test_id("mass-table")).to_contain_text("spec")
+    expect(page.get_by_test_id("mass-table")).to_contain_text("Part spec")
     expect(page.get_by_test_id("confidence-score")).to_contain_text("%")
     expect(page.get_by_test_id("explanation")).to_contain_text("Confidence")
-    expect(page.get_by_test_id("margins-used")).to_contain_text("conservative")
+    expect(page.get_by_test_id("margins-used")).to_contain_text("Conservative")
     expect(page.get_by_test_id("derived-reserve_pct")).to_contain_text("10 %")
     expect(page.get_by_test_id("visual-legend-item").first).to_be_visible()
     expect(page.get_by_role("tab", name="BOM")).to_be_visible()
@@ -152,7 +152,7 @@ def test_use_this_alternative_changes_the_result(page: Page, base_url: str):
     page.wait_for_url(lambda url: b["run"]["run_id"] not in url and re.search(r"/build/[0-9a-f]+$", url) is not None, timeout=60_000)
     expect(page.get_by_test_id("tile-hover")).to_contain_text("min")
     assert page.get_by_test_id("tile-hover").inner_text() != before
-    expect(page.get_by_test_id("first-warning")).to_contain_text("re-evaluated with swapped parts")
+    expect(page.get_by_test_id("first-warning")).to_contain_text("Re-evaluated with swapped parts")
     expect(page.get_by_test_id("parts-aircraft")).to_contain_text("4000 mAh Li-ion")
 
 
@@ -210,7 +210,7 @@ def test_component_page_shows_source_urls(page: Page):
     expect(links.first).to_have_attribute("href", "https://example.invalid/synthetic")
     assert links.count() >= 5
     expect(page.get_by_role("link", name="https://example.invalid/synthetic").first).to_be_visible()
-    expect(page.get_by_test_id("provenance-table")).to_contain_text("stated")
+    expect(page.get_by_test_id("provenance-table")).to_contain_text("Stated")
     expect(page.get_by_test_id("provenance-table")).to_contain_text("2026-10-08")
     listings = page.get_by_test_id("listings")
     expect(listings).to_contain_text("Synthetic US Store")
@@ -233,7 +233,7 @@ def test_policy_editor_versioning_reaches_the_next_build(page: Page, base_url: s
     try:
         page.goto("/admin/policy")
         expect(page.get_by_test_id("policy-version")).to_contain_text(f"Policy version {v0}")
-        field = page.get_by_label("thrust_derate", exact=True)
+        field = page.get_by_label("Thrust derate", exact=True)
         expect(field).to_have_value(str(original))
         field.fill("0.75")
         page.get_by_label("Change note", exact=True).fill("WEB-011 test: raise the thrust derate")
@@ -251,7 +251,7 @@ def test_policy_editor_versioning_reaches_the_next_build(page: Page, base_url: s
         # a stale editor is refused with the server's reason
         page.goto("/admin/policy")
         page.request.put(f"{base_url}/api/policy", data={"policy": {"thrust_derate": 0.76}, "change": "moved underneath the editor", "who": "other"})
-        page.get_by_label("thrust_derate", exact=True).fill("0.74")
+        page.get_by_label("Thrust derate", exact=True).fill("0.74")
         page.get_by_role("button", name="Save as a new version").click()
         expect(page.get_by_test_id("policy-error")).to_contain_text("reload")
     finally:
@@ -360,14 +360,14 @@ def test_margins_panel_minimal_rebuilds_and_bad_override_shows_reason(page: Page
     expect(page.get_by_test_id("margins-panel")).to_contain_text("expendable")
     page.get_by_role("button", name="Build").first.click()
     page.wait_for_url(re.compile(r"/build/[0-9a-f]+$"), timeout=60_000)
-    expect(page.get_by_test_id("margins-profile")).to_contain_text("minimal")
+    expect(page.get_by_test_id("margins-profile")).to_contain_text("Minimal")
     expect(page.get_by_test_id("margin-used-min_twr_calm")).not_to_have_text("1.9")
     # a bad override: the engine's inputs refusal reason appears inline, nothing navigates
     page.goto("/build?mode=profiles")
     page.get_by_label("Profile", exact=True).select_option(label="5-inch trainer, cheapest")
     page.get_by_role("button", name="Margins").click()
     page.get_by_role("button", name="Advanced").click()
-    page.get_by_label("min_twr_calm", exact=True).fill("1.0")
+    page.get_by_label("Thrust-to-weight in calm air", exact=True).fill("1.0")
     expect(page.get_by_test_id("margins-badge")).to_contain_text("1 override")
     page.get_by_role("button", name="Build").first.click()
     err = page.get_by_test_id("margins-error")
@@ -451,7 +451,7 @@ def test_theme_toggle_switches_and_persists(page: Page):
     expect(html).to_have_attribute("data-theme", "dark")
     expect(toggle).to_have_attribute("aria-label", "Switch to the light theme")
     paper_dark = page.evaluate("() => getComputedStyle(document.body).backgroundColor")
-    assert paper_light == "rgb(242, 242, 237)" and paper_dark == "rgb(28, 30, 46)", (paper_light, paper_dark)  # the light palette as given; the dark canvas derived from it
+    assert paper_light == "rgb(242, 242, 237)" and paper_dark == "rgb(11, 13, 18)", (paper_light, paper_dark)  # the light palette as given; the dark canvas neutral near-black
     page.reload()
     expect(html).to_have_attribute("data-theme", "dark")  # persisted in localStorage, applied before the first paint
     page.get_by_test_id("theme-toggle").click()
@@ -486,8 +486,8 @@ GLYPHS = re.compile(r"[\U0001F300-\U0001FAFF☀-➿→←↑↓↔✓✔✗✘�
 def test_fonts_icons_and_no_glyphs_on_every_page(page: Page, base_url: str):
     b = api_build(page, base_url, FIBRE)
     page.goto("/")
-    assert 'href="https://fonts.googleapis.com/css2?family=Inter' in page.content()
-    assert "Inter" in page.evaluate("() => getComputedStyle(document.body).fontFamily")
+    assert 'href="https://fonts.googleapis.com/css2?family=Geist' in page.content()
+    assert "Geist" in page.evaluate("() => getComputedStyle(document.body).fontFamily")
     nav = page.get_by_role("navigation", name="Main")
     assert nav.get_by_role("link", name="Catalogue").locator("svg").count() == 1, "navigation entries carry an SVG icon"
     for path in PAGES + (f"/build/{b['run']['run_id']}",):

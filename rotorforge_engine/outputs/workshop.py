@@ -271,7 +271,7 @@ def charger_channels(packs_per_day: int, charge_time_min: float, hours_per_day: 
     """WSH-012: channels = packs to charge per day / packs one channel charges per day."""
     per_channel = max(1, int(hours_per_day * 60.0 // max(charge_time_min, 1)))
     n = max(1, math.ceil(packs_per_day / per_channel))
-    return n, f"{packs_per_day} pack charges per day / {per_channel} per channel per {hours_per_day:g} h day -> {n} channel(s)"
+    return n, f"{packs_per_day} pack charges per day / {per_channel} per channel per {hours_per_day:g} h day, so {n} channel(s)"
 
 
 def rule_charging(inp: WorkshopInputs, policy: Policy, cat: Catalogue | None, builds: list[tuple[Build, RequirementSet]] | None = None) -> list[WorkshopLine]:

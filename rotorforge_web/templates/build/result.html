@@ -4,50 +4,82 @@
 {% block title %}Build {{ run_id }}{% endblock %}
 {% block content %}
 {% set props = {"run_id": run_id} | tojson %}
-<div class="flex flex-wrap items-end justify-between gap-3">
-  <div>
-    <p class="rf-kicker">Build result</p>
-    <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Build result</h1>
-    <p class="mt-1 font-mono text-xs text-muted">Run {{ run_id }}</p>
-  </div>
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <a href="/build" class="rf-btn-ghost -ml-2.5">{{ icon("arrow-left", "h-4 w-4") }}Back to the build form</a>
   <div class="flex flex-wrap gap-2">
     <a href="/api/builds/{{ run_id }}" class="rf-btn">{{ icon("external-link", "h-4 w-4") }}JSON</a>
     <a href="/build" class="rf-btn-primary">{{ icon("wrench", "h-4 w-4") }}New build</a>
   </div>
 </div>
 
-<section class="mt-5" aria-labelledby="h-summary">
-  <h2 id="h-summary" class="sr-only">Summary</h2>
+<section id="summary" class="mt-4" aria-label="Summary">
   <div data-island="ResultHeader" data-testid="island-ResultHeader" data-props='{{ props }}'><p class="text-sm text-muted">Loading the result</p></div>
 </section>
 
-<section class="mt-10" aria-labelledby="h-parts">
-  <h2 id="h-parts" class="text-lg font-semibold">Parts</h2>
-  <div class="mt-3" data-island="PartsTable" data-testid="island-PartsTable" data-props='{{ props }}'></div>
+<nav class="rf-section-nav mt-8" aria-label="Sections of this result">
+  <div class="flex gap-1 overflow-x-auto py-1.5">
+    {% for anchor, label, name in [("summary", "Summary", "layout-dashboard"), ("parts", "Parts", "package"), ("proofs", "Compatibility", "shield-check"), ("performance", "Performance", "gauge"), ("visual", "3D view", "box"), ("confidence", "Confidence", "activity"), ("outputs", "Outputs", "file-text"), ("margins", "Margins", "sliders")] %}
+      <a href="#{{ anchor }}">{{ icon(name, "h-4 w-4") }}{{ label }}</a>
+    {% endfor %}
+  </div>
+</nav>
+
+<section id="parts" class="mt-8" aria-labelledby="h-parts">
+  <h2 id="h-parts" class="rf-section-title">Parts</h2>
+  <p class="rf-section-lead">Every part with its role, why the search chose it, its price where a store lists it and its reliability.</p>
+  <div class="mt-4" data-island="PartsTable" data-testid="island-PartsTable" data-props='{{ props }}'></div>
 </section>
 
-<section class="mt-10" aria-labelledby="h-proofs">
-  <h2 id="h-proofs" class="text-lg font-semibold">Compatibility proofs</h2>
-  <div class="mt-3" data-island="Proofs" data-testid="island-Proofs" data-props='{{ props }}'></div>
+<section id="proofs" class="mt-12" aria-labelledby="h-proofs">
+  <h2 id="h-proofs" class="rf-section-title">Compatibility proofs</h2>
+  <p class="rf-section-lead">Each interface between two parts, proved field against field. The ones that need attention come first.</p>
+  <div class="mt-4" data-island="Proofs" data-testid="island-Proofs" data-props='{{ props }}'></div>
 </section>
 
-<section class="mt-10" aria-labelledby="h-performance">
-  <h2 id="h-performance" class="text-lg font-semibold">Performance</h2>
-  <div class="mt-3" data-island="Performance" data-testid="island-Performance" data-props='{{ props }}'></div>
+<section id="performance" class="mt-12" aria-labelledby="h-performance">
+  <h2 id="h-performance" class="rf-section-title">Performance</h2>
+  <p class="rf-section-lead">What the aircraft does with this payload, where its mass goes and how it meets each requirement.</p>
+  <div class="mt-4" data-island="Performance" data-testid="island-Performance" data-props='{{ props }}'></div>
 </section>
 
-<section class="mt-10" aria-labelledby="h-visual">
-  <h2 id="h-visual" class="text-lg font-semibold">3D visual</h2>
-  <div class="mt-3" data-island="Visual3D" data-testid="island-Visual3D" data-props='{{ props }}'></div>
+<section id="visual" class="mt-12" aria-labelledby="h-visual">
+  <h2 id="h-visual" class="rf-section-title">3D view</h2>
+  <div class="mt-4" data-island="Visual3D" data-testid="island-Visual3D" data-props='{{ props }}'></div>
 </section>
 
-<section class="mt-10" aria-labelledby="h-confidence">
-  <h2 id="h-confidence" class="text-lg font-semibold">Confidence</h2>
-  <div class="mt-3" data-island="Confidence" data-testid="island-Confidence" data-props='{{ props }}'></div>
+<section id="confidence" class="mt-12" aria-labelledby="h-confidence">
+  <h2 id="h-confidence" class="rf-section-title">Confidence</h2>
+  <p class="rf-section-lead">How often the build still meets every requirement when each figure varies by its uncertainty.</p>
+  <div class="mt-4" data-island="Confidence" data-testid="island-Confidence" data-props='{{ props }}'></div>
 </section>
 
-<section class="mt-10" aria-labelledby="h-outputs">
-  <h2 id="h-outputs" class="text-lg font-semibold">Outputs</h2>
-  <div class="mt-3" data-island="Outputs" data-testid="island-Outputs" data-props='{{ props }}'></div>
+<section id="outputs" class="mt-12" aria-labelledby="h-outputs">
+  <h2 id="h-outputs" class="rf-section-title">Outputs</h2>
+  <p class="rf-section-lead">The bill of materials, firmware parameters, wiring list, build guide and workshop needs.</p>
+  <div class="mt-4" data-island="Outputs" data-testid="island-Outputs" data-props='{{ props }}'></div>
 </section>
+
+<section id="margins" class="mt-12" aria-labelledby="h-margins">
+  <h2 id="h-margins" class="rf-section-title">Margins</h2>
+  <p class="rf-section-lead">The safety margins this result was computed with, against the policy defaults, and the floors derived from the design life and mission.</p>
+  <div class="mt-4" data-island="MarginsSection" data-testid="island-MarginsSection" data-props='{{ props }}'></div>
+</section>
+<script>
+  // The section bar marks the section in view (aria-current), so a long result keeps its place.
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll(".rf-section-nav a"));
+    if (!("IntersectionObserver" in window) || !links.length) return;
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.removeAttribute("aria-current"); });
+        var link = byId[e.target.id];
+        if (link) link.setAttribute("aria-current", "true");
+      });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) observer.observe(el); });
+  })();
+</script>
 {% endblock %}

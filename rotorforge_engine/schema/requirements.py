@@ -71,27 +71,27 @@ class RequirementSet(BaseModel):
         None, description="How the aircraft is controlled. Decides the avionics the build must carry."
     )
     mission_class: MissionClass | None = Field(
-        None, description="training, cargo or autonomous. Derived from control_system if omitted."
+        None, description="Training, cargo or autonomous. Follows from the control system when left empty."
     )
-    layout: Layout = Field(Layout.AUTO, description="quad, hexa, or let the engine decide.")
+    layout: Layout = Field(Layout.AUTO, description="Quad, hexa, or let the engine decide.")
 
     # --- what it must do ----------------------------------------------------------
     payload_kg: float = Field(0.0, ge=0, description="Cargo mass only, beyond the aircraft's own parts.")
     cargo_dims: CargoDims | None = Field(None, description="Optional cargo box size for bay and CG.")
-    range_km: float | None = Field(None, ge=0, description="Distance the mission covers. Round trip unless one_way.")
+    range_km: float | None = Field(None, ge=0, description="Distance the mission covers. A round trip unless the mission is one way.")
     endurance_min: float | None = Field(None, ge=0, description="Time in the air required, hover-equivalent.")
-    one_way: bool | None = Field(None, description="True for one-way missions. Defaults to True on fibre.")
+    one_way: bool | None = Field(None, description="The aircraft flies out and does not come back. On by default for fibre control.")
     return_empty: bool = Field(False, description="Round trip only: the cargo is released at the far end and the return leg flies empty. Off by default (the cargo is assumed to come back); ignored one-way.")
-    cruise_speed_kmh: float | None = Field(None, gt=0, description="Cruise speed. Engine default by class if omitted.")
+    cruise_speed_kmh: float | None = Field(None, gt=0, description="Cruise speed. The engine's default for the mission class when left empty.")
     wind: Wind = Field(Wind.MODERATE, description="Wind the aircraft must work in; sets the thrust margin.")
     motor_out_tolerance: bool = Field(False, description="Must survive one motor failure. Forces hexa.")
     reserve_pct: float = Field(10.0, ge=0, le=50, description="Battery remaining at landing, percent.")
     fibre_length_km: float | None = Field(None, gt=0, description="Spool length for fibre control systems.")
     sub_250g: bool = Field(False, description="All-up mass must stay under 250 g.")
-    video_system: VideoSystem = Field(VideoSystem.AUTO, description="analog, digital, or engine choice.")
-    needs_gps: bool = Field(False, description="GPS is optional; set true to include one.")
+    video_system: VideoSystem = Field(VideoSystem.AUTO, description="Analog, digital, or the engine's choice.")
+    needs_gps: bool = Field(False, description="GPS is optional; tick to include one.")
     dev_video: bool = Field(False, description="Onboard autonomy only: fit an analog video transmitter and camera for development monitoring (plus goggles in the ground kit).")
-    ip_rated: bool = Field(False, description="Flag: weather resistance wanted (v1: flag only).")
+    ip_rated: bool = Field(False, description="Weather resistance wanted. Recorded with the build; it does not change the parts chosen.")
 
     # --- environment ----------------------------------------------------------------
     altitude_m: float = Field(0.0, ge=-500, description="Operating altitude above sea level, metres.")
@@ -103,16 +103,16 @@ class RequirementSet(BaseModel):
     max_dimension_mm: float | None = Field(None, gt=0, description="Optional user limit on motor-to-motor span.")
 
     # --- design lifetime and mission profile (margins are derived from these) ----------
-    design_life_flights: int | None = Field(None, ge=1, description="How many flights the airframe must survive. None = reusable for years (default). 1 = single-flight aircraft: cumulative heat and pack cycle life stop mattering and the margins that protect them are released.")
-    pack_reused: bool | None = Field(None, description="Whether the pack is recharged and flown again. Defaults to False for a single-flight aircraft, True otherwise. A pack that is never recharged can be run to a lower reserve.")
-    hover_share: float | None = Field(None, ge=0, le=1, description="Share of the mission flown at hover or low speed. Default by mission class. A transit mission (small share, no precision landing) needs take-off and cruise authority, not gusty-hover authority.")
-    precision_landing: bool = Field(True, description="The mission ends with a controlled hover and landing on a target. Set False when the aircraft releases at speed or lands without precision.")
-    gust_ms: float | None = Field(None, ge=0, description="Gust airspeed added to cruise for the cruise-authority check. Default: wind speed x policy gust factor.")
+    design_life_flights: int | None = Field(None, ge=1, description="How many flights the airframe must survive. Empty means reusable for years (the default); 1 means a single-flight aircraft: cumulative heat and pack cycle life stop mattering and the margins that protect them are released.")
+    pack_reused: bool | None = Field(None, description="Whether the pack is recharged and flown again. Off by default for a single-flight aircraft, on otherwise. A pack that is never recharged can be run to a lower reserve.")
+    hover_share: float | None = Field(None, ge=0, le=1, description="Share of the mission flown at hover or low speed. The mission class sets it when left empty. A transit mission (small share, no precision landing) needs take-off and cruise authority, not gusty-hover authority.")
+    precision_landing: bool = Field(True, description="The mission ends with a controlled hover and landing on a target. Turn it off when the aircraft releases at speed or lands without precision.")
+    gust_ms: float | None = Field(None, ge=0, description="Gust airspeed added to cruise for the cruise-authority check. When left empty: the wind speed times the policy gust factor.")
 
     # --- margins: defaults from the policy table; the user may change them per build ---
     margin_profile: MarginProfile = Field(
         MarginProfile.CONSERVATIVE,
-        description="Margin regime for this build: conservative (default), standard, or minimal (expendable one-way, test platforms, cost-driven). Lower margins never change the physics, only how much authority the aircraft keeps in reserve.",
+        description="Margin regime for this build: conservative (the default), standard or minimal (expendable one-way, test platforms, cost-driven). Lower margins never change the physics, only how much authority the aircraft keeps in reserve.",
     )
     margin_overrides: dict[str, float | str] = Field(
         default_factory=dict,
@@ -120,7 +120,7 @@ class RequirementSet(BaseModel):
     )
 
     # --- money and quantity ---------------------------------------------------------
-    objective: Objective = Field(Objective.BEST_RELIABLE, description="best_reliable (default) or cheap.")
+    objective: Objective = Field(Objective.BEST_RELIABLE, description="Best reliable (the default) or cheap.")
     budget_usd: float | None = Field(None, gt=0, description="Hard budget in USD.")
     budget_scope: BudgetScope = Field(default_factory=BudgetScope)
     quantity: int = Field(1, ge=1, description="Number of aircraft to build.")

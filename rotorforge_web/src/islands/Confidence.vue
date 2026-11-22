@@ -5,6 +5,7 @@ import { CircleCheck, CircleX, TriangleAlert } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 
 import { api, errorMessage } from "../lib/api";
+import { checkLabel, inputLabel } from "../lib/labels";
 import { useRun } from "../lib/run";
 import { isBuild } from "../lib/types";
 import { num, pct } from "../lib/units";
@@ -44,50 +45,50 @@ function barClass(v: number): string {
     <div v-else class="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <section class="rf-card" aria-labelledby="conf-breakdown-title">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 id="conf-breakdown-title" class="text-sm font-semibold">
-            Confidence <span class="font-mono text-base" data-testid="confidence-score">{{ pct(conf.score) }}</span>
+          <h3 id="conf-breakdown-title" class="text-base font-semibold">
+            Confidence <span class="ml-1 text-2xl tabular-nums text-ink" data-testid="confidence-score">{{ pct(conf.score) }}</span>
           </h3>
           <span class="text-xs text-muted">{{ conf.samples.toLocaleString("en-US") }} simulated variants</span>
         </div>
         <p class="rf-help">Share of variants that met every requirement with its margin, with the catalogue's uncertainty on each input.</p>
         <div class="rf-scroll mt-3">
-          <table class="rf-table" data-testid="confidence-checks">
+          <table class="rf-table rf-table-wrap" data-testid="confidence-checks">
             <thead>
               <tr>
                 <th scope="col">Check</th>
-                <th scope="col">Pass fraction</th>
-                <th scope="col">Sigma margin</th>
+                <th scope="col">Variants that pass</th>
+                <th scope="col" class="text-right">Sigma margin</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="[k, v] in checks" :key="k">
-                <th scope="row" class="text-left font-mono text-xs font-normal">{{ k }}</th>
+                <th scope="row" :title="k">{{ checkLabel(k) }}</th>
                 <td>
                   <div class="flex items-center gap-2">
                     <div class="h-2 w-28 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
                       <div class="h-2 rounded-full" :class="barClass(v)" :style="{ width: `${Math.round(v * 100)}%` }"></div>
                     </div>
-                    <span class="font-mono text-xs">{{ pct(v, 1) }}</span>
+                    <span class="text-xs tabular-nums">{{ pct(v, 1) }}</span>
                   </div>
                 </td>
-                <td class="font-mono text-xs">{{ conf.sigma_margin_by_check[k] === undefined ? "n/a" : num(conf.sigma_margin_by_check[k], 2) }}</td>
+                <td class="text-right text-xs tabular-nums">{{ conf.sigma_margin_by_check[k] === undefined ? "n/a" : num(conf.sigma_margin_by_check[k], 2) }}</td>
               </tr>
             </tbody>
           </table>
         </div>
         <dl class="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-          <div class="rounded-lg bg-surface-2 p-3">
-            <dt class="rf-tile-label">Dominant inputs</dt>
-            <dd class="mt-1 font-mono text-xs break-words" data-testid="dominant-inputs">{{ conf.dominant_inputs.join(", ") || "n/a" }}</dd>
+          <div class="rounded-xl bg-surface-2 p-3.5">
+            <dt class="rf-tile-label">Inputs that drive the misses</dt>
+            <dd class="mt-1 text-sm break-words text-text" data-testid="dominant-inputs">{{ conf.dominant_inputs.map(inputLabel).join(", ") || "n/a" }}</dd>
           </div>
-          <div class="rounded-lg bg-surface-2 p-3">
+          <div class="rounded-xl bg-surface-2 p-3.5">
             <dt class="rf-tile-label">Thrust and power correlation</dt>
-            <dd class="mt-1 font-mono text-xs">{{ num(conf.thrust_power_correlation, 2) }}</dd>
+            <dd class="mt-1 text-sm tabular-nums text-text">{{ num(conf.thrust_power_correlation, 2) }}</dd>
           </div>
-          <div class="rounded-lg bg-surface-2 p-3 sm:col-span-2">
+          <div class="rounded-xl bg-surface-2 p-3.5 sm:col-span-2">
             <dt class="rf-tile-label">Input uncertainty (relative, one sigma)</dt>
-            <dd class="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs">
-              <span v-for="(u, k) in conf.inputs_uncertainty" :key="k">{{ k }} {{ pct(u, 0) }}</span>
+            <dd class="mt-1.5 flex flex-wrap gap-1.5 text-xs">
+              <span v-for="(u, k) in conf.inputs_uncertainty" :key="k" class="rf-badge-neutral">{{ inputLabel(String(k)) }} <span class="tabular-nums text-text">{{ pct(u, 0) }}</span></span>
             </dd>
           </div>
         </dl>
@@ -99,14 +100,14 @@ function barClass(v: number): string {
         </p>
       </section>
       <section class="rf-card" aria-labelledby="conf-explain-title">
-        <h3 id="conf-explain-title" class="text-sm font-semibold">Explanation</h3>
+        <h3 id="conf-explain-title" class="text-base font-semibold">Explanation</h3>
         <p v-if="explainError" class="rf-alert-danger mt-2 flex items-start gap-2" role="alert">
           <CircleX class="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
           <span>{{ explainError }}</span>
         </p>
         <p v-else-if="!explanation" class="mt-2 text-sm text-muted">Loading</p>
         <template v-else>
-          <p class="mt-2 text-sm leading-relaxed" data-testid="explanation">{{ explanation.text }}</p>
+          <p class="mt-2 text-sm leading-7" data-testid="explanation">{{ explanation.text }}</p>
           <p class="rf-help mt-3">Source: {{ explanation.source }}<template v-if="explanation.note">; {{ explanation.note }}</template></p>
         </template>
       </section>

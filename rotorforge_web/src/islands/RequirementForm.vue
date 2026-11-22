@@ -103,9 +103,9 @@ function defaultText(f: FieldSpec): string {
   return String(f.default);
 }
 
-/** The schema description as a sentence; one that opens with an identifier (best_reliable ...) is left as written. */
+/** The schema description as a sentence. */
 function describe(f: FieldSpec): string {
-  return /^[a-z][a-z0-9]*_/.test(f.description) ? f.description : sentence(f.description);
+  return sentence(f.description);
 }
 
 /** The schema's bounds in words; the engine caps nothing, so an open upper end says so. */
@@ -122,8 +122,8 @@ function rangeText(f: FieldSpec): string | null {
 <template>
   <div class="space-y-5" data-testid="requirement-form">
     <fieldset v-for="g in groups" :key="g.title" class="rf-card">
-      <legend class="px-1 text-sm font-semibold text-ink">{{ g.title }}</legend>
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <legend class="float-left mb-4 w-full text-base font-semibold tracking-tight text-ink">{{ g.title }}</legend>
+      <div class="clear-both grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
         <template v-for="f in g.fields" :key="f.name">
           <!-- enums -->
           <div v-if="f.kind === 'enum'">
@@ -205,9 +205,9 @@ function rangeText(f: FieldSpec): string | null {
           </div>
 
           <!-- nested objects: cargo dimensions, budget scope -->
-          <fieldset v-else-if="f.kind === 'object'" class="rounded-lg border border-edge p-3 sm:col-span-2" :data-testid="`field-${f.name}`">
-            <legend class="px-1 text-sm font-medium text-ink">{{ f.label }}</legend>
-            <p class="rf-help mb-3 mt-0">{{ describe(f) }}</p>
+          <fieldset v-else-if="f.kind === 'object'" class="rounded-xl border border-edge bg-surface-2/50 p-4 sm:col-span-2" :data-testid="`field-${f.name}`">
+            <legend class="float-left w-full text-sm font-medium text-ink">{{ f.label }}</legend>
+            <p class="rf-help clear-both mb-3">{{ describe(f) }}</p>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <template v-for="p in f.properties" :key="p.name">
                 <div v-if="p.kind === 'boolean'" class="flex items-center gap-3">

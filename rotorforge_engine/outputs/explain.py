@@ -39,6 +39,20 @@ def explain_confidence(b: Build) -> str:
     return " ".join(lines)
 
 
+def _cost_sentence(b: Build) -> str:
+    """What the parts cost, over the priced lines only (DECISIONS.md: a price comes from a listing or is unpriced): an aircraft with no
+    priced part is unpriced, never $0; one with some parts unpriced says how many the sum leaves out."""
+    aircraft = [x for x in b.parts if x.bucket == "aircraft"]
+    priced = [x for x in aircraft if x.line_usd is not None]
+    if not priced:
+        return "No part of the aircraft has a price in the catalogue, so its cost is unpriced."
+    left_out = len(aircraft) - len(priced)
+    ground = [x for x in b.parts if x.bucket == "ground_kit" and x.line_usd is not None]
+    return (f"The priced parts for one aircraft come to ${b.cost_aircraft_usd:,.0f}"
+            + (f" ({left_out} unpriced {'part' if left_out == 1 else 'parts'} not counted)" if left_out else "")
+            + (f", the ground kit ${b.cost_ground_kit_usd:,.0f}" if ground else "") + ".")
+
+
 def explain_build(b: Build) -> str:
     p = b.performance
     parts = [
@@ -48,7 +62,7 @@ def explain_build(b: Build) -> str:
         f"for {p.hover_min:.0f} minutes to the reserve; at {p.cruise_speed_kmh:g} km/h it covers {p.range_km:.1f} km."),
         (f"Thrust-to-weight is {p.twr_derated:.2f} on derated thrust ({p.twr_published:.2f} before the derate); "
         f"it climbs at {min(p.climb_rate_ms, 30):.0f} m/s and lands at {p.landing_cell_v:.2f} V per cell."),
-        f"Parts for one aircraft come to ${b.cost_aircraft_usd:,.0f}" + (f", the ground kit ${b.cost_ground_kit_usd:,.0f}" if b.cost_ground_kit_usd else "") + ".",
+        _cost_sentence(b),
     ]
     bad = [x for x in b.proofs if x.state.value in ("fail", "warn", "unverified")]
     if bad:

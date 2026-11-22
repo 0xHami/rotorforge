@@ -4,75 +4,78 @@
 @source "../templates";
 
 /*
-  Design tokens (docs/08 §8.2). Two themes from the owner's palettes:
-    light  #464B71 ink · #118AB2 action · #7CD5C7 accent · #F2F2ED paper  (the owner's palette, as given)
-    dark   derived from the owner's #35374B / #344955 / #50727B / #78A083, which read as an unreadable green wash:
-           deep navy canvas and surfaces, near-white text, cyan actions, the mint accent (docs/08 §8.2)
-  Text colours are neutral shades chosen for contrast against each theme; the palette colours carry the brand,
-  the actions, the borders and the accents. Every utility below (bg-surface, text-ink, border-edge, ...) follows
-  the theme through these variables, so an island never names a colour of its own.
+  Design tokens (docs/SERVICE.md, design system). Two themes:
+    light  the owner's palette: #464B71 ink, #118AB2 action, #7CD5C7 accent, #F2F2ED paper, on white surfaces
+    dark   neutral near-black canvas and surfaces with a cool tint, near-white text, a sky action colour and the mint accent;
+           no navy or green wash, every text colour above 4.5:1 against the surface it sits on
+  Every utility below (bg-surface, text-ink, border-edge, ...) follows the theme through these variables, so an island never
+  names a colour of its own. No class here forces capitals: labels, headers and badges are written in sentence case.
 */
 :root {
   color-scheme: light;
   --rf-paper: #f2f2ed;
   --rf-surface: #ffffff;
-  --rf-surface-2: #e8e8e1;
-  --rf-edge: #d4d5cc;
-  --rf-edge-strong: #b9bab0;
-  --rf-ink: #464b71;
-  --rf-text: #26293f;
-  --rf-muted: #5f6382;
-  --rf-faint: #8a8da6;
+  --rf-surface-2: #f0f0ea;
+  --rf-surface-3: #e7e7df;
+  --rf-edge: #e1e1d8;
+  --rf-edge-strong: #c9cabf;
+  --rf-ink: #3a3f63;
+  --rf-text: #1f2235;
+  --rf-muted: #5a5e78;
+  --rf-faint: #868aa0;
   --rf-action: #118ab2;
   --rf-action-strong: #0d7094;
+  --rf-action-soft: #e1f1f7;
   --rf-on-action: #ffffff;
   --rf-accent: #7cd5c7;
-  --rf-accent-soft: #d8f2ee;
-  --rf-ok: #2e8b6a;
-  --rf-ok-soft: #dcf3ea;
-  --rf-warn: #b8791a;
-  --rf-warn-soft: #f8ecd3;
-  --rf-danger: #b4453a;
-  --rf-danger-soft: #f6dcd9;
+  --rf-accent-soft: #dcf3ef;
+  --rf-ok: #1f7a58;
+  --rf-ok-soft: #dcf2e8;
+  --rf-warn: #9a6410;
+  --rf-warn-soft: #faefd9;
+  --rf-danger: #b23b30;
+  --rf-danger-soft: #f8e1de;
   --rf-ring: #118ab2;
-  --rf-shadow: 0 1px 2px rgb(70 75 113 / 0.08), 0 4px 12px rgb(70 75 113 / 0.06);
+  --rf-shadow: 0 1px 2px rgb(31 34 53 / 0.05), 0 1px 3px rgb(31 34 53 / 0.04);
+  --rf-shadow-lg: 0 8px 24px rgb(31 34 53 / 0.08);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* The owner's dark palette (#35374B, #344955, #50727B, #78A083) read as a green wash with no contrast, so the dark theme
-     is derived from it instead: a deeper navy canvas and surfaces, near-white text, a bright cyan for actions and the
-     mint accent of the light theme. The edge colour and the sage green survive as muted dividers and the "ok" status. */
-  --rf-paper: #1c1e2e;
-  --rf-surface: #262940;
-  --rf-surface-2: #31354f;
-  --rf-edge: #41466a;
-  --rf-edge-strong: #585e8a;
-  --rf-ink: #f4f5fb;
-  --rf-text: #e4e6f2;
-  --rf-muted: #aab0cf;
-  --rf-faint: #7f86ab;
-  --rf-action: #4fb8e0;
-  --rf-action-strong: #7acbea;
-  --rf-on-action: #0b1620;
+  --rf-paper: #0b0d12;
+  --rf-surface: #12151c;
+  --rf-surface-2: #1a1e27;
+  --rf-surface-3: #222733;
+  --rf-edge: #252a35;
+  --rf-edge-strong: #353b49;
+  --rf-ink: #f3f4f6;
+  --rf-text: #e2e5ea;
+  --rf-muted: #9aa1ad;
+  --rf-faint: #6f7683;
+  --rf-action: #38bdf8;
+  --rf-action-strong: #7dd3fc;
+  --rf-action-soft: #0c2533;
+  --rf-on-action: #04121c;
   --rf-accent: #7cd5c7;
-  --rf-accent-soft: #24444a;
-  --rf-ok: #86d4a6;
-  --rf-ok-soft: #22413a;
-  --rf-warn: #f0c46c;
-  --rf-warn-soft: #4a3b1c;
-  --rf-danger: #f29086;
-  --rf-danger-soft: #4e2a2a;
-  --rf-ring: #4fb8e0;
-  --rf-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 16px rgb(0 0 0 / 0.3);
+  --rf-accent-soft: #11292a;
+  --rf-ok: #4ade80;
+  --rf-ok-soft: #0e2618;
+  --rf-warn: #fbbf24;
+  --rf-warn-soft: #2a210c;
+  --rf-danger: #f87171;
+  --rf-danger-soft: #2d1416;
+  --rf-ring: #38bdf8;
+  --rf-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --rf-shadow-lg: 0 10px 30px rgb(0 0 0 / 0.45);
 }
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --color-paper: var(--rf-paper);
   --color-surface: var(--rf-surface);
   --color-surface-2: var(--rf-surface-2);
+  --color-surface-3: var(--rf-surface-3);
   --color-edge: var(--rf-edge);
   --color-edge-strong: var(--rf-edge-strong);
   --color-ink: var(--rf-ink);
@@ -81,6 +84,7 @@
   --color-faint: var(--rf-faint);
   --color-action: var(--rf-action);
   --color-action-strong: var(--rf-action-strong);
+  --color-action-soft: var(--rf-action-soft);
   --color-on-action: var(--rf-on-action);
   --color-accent: var(--rf-accent);
   --color-accent-soft: var(--rf-accent-soft);
@@ -94,16 +98,18 @@
 
 @layer base {
   html {
-    font-feature-settings: "cv11", "ss01";
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 7.5rem; /* the sticky header and the section bar */
   }
   body {
     @apply bg-paper text-text antialiased;
     overflow-x: hidden;
+    font-size: 0.9375rem;
+    line-height: 1.55;
   }
   h1, h2, h3, h4 {
     @apply text-ink;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
   }
   a {
     @apply underline-offset-2;
@@ -115,7 +121,7 @@
   ::selection {
     background: var(--rf-accent-soft);
   }
-  code, kbd, pre, .font-mono {
+  code, kbd, pre, .font-mono, .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
 }
@@ -123,15 +129,16 @@
 /* Component classes. Tailwind 4 lets @apply use utilities only, so a class that builds on another repeats its utilities. */
 @layer components {
   .rf-card {
-    @apply rounded-xl border border-edge bg-surface p-4 sm:p-5;
+    @apply rounded-2xl border border-edge bg-surface p-4 sm:p-6;
     box-shadow: var(--rf-shadow);
   }
   .rf-card-link {
-    @apply block rounded-xl border border-edge bg-surface p-4 no-underline transition-colors sm:p-5;
+    @apply block rounded-2xl border border-edge bg-surface p-4 no-underline transition sm:p-5;
     box-shadow: var(--rf-shadow);
   }
   .rf-card-link:hover {
-    border-color: var(--rf-action);
+    border-color: var(--rf-edge-strong);
+    box-shadow: var(--rf-shadow-lg);
   }
   .rf-input {
     @apply w-full rounded-lg border border-edge bg-surface px-3 py-2 text-sm text-text placeholder:text-faint disabled:bg-surface-2 disabled:text-muted;
@@ -139,17 +146,17 @@
   .rf-input:focus {
     outline: none;
     border-color: var(--rf-action);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--rf-action) 25%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--rf-action) 22%, transparent);
   }
   .rf-input[aria-invalid="true"] {
     border-color: var(--rf-danger);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--rf-danger) 25%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--rf-danger) 22%, transparent);
   }
   .rf-btn {
-    @apply inline-flex items-center gap-2 rounded-lg border border-edge bg-surface px-3.5 py-2 text-sm font-medium text-text no-underline transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-edge bg-surface px-3.5 py-2 text-sm font-medium text-text no-underline transition-colors hover:border-edge-strong hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .rf-btn-primary {
-    @apply inline-flex items-center gap-2 rounded-lg border border-action bg-action px-3.5 py-2 text-sm font-semibold text-on-action no-underline transition-colors hover:border-action-strong hover:bg-action-strong disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-action bg-action px-3.5 py-2 text-sm font-semibold text-on-action no-underline transition-colors hover:border-action-strong hover:bg-action-strong disabled:cursor-not-allowed disabled:opacity-50;
   }
   .rf-btn-ghost {
     @apply inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted no-underline transition-colors hover:bg-surface-2 hover:text-text;
@@ -158,88 +165,143 @@
     @apply block text-sm font-medium text-text;
   }
   .rf-help {
-    @apply mt-1 text-xs text-muted;
+    @apply mt-1 text-xs leading-relaxed text-muted;
   }
   .rf-table {
     @apply w-full border-collapse text-sm;
   }
-  .rf-table th {
-    @apply border-b border-edge bg-surface-2 px-3 py-2 text-left text-xs font-semibold tracking-wide text-muted uppercase;
+  .rf-table thead th {
+    @apply border-b border-edge bg-surface-2 px-3.5 py-2.5 text-left text-xs font-medium text-muted;
+  }
+  .rf-table tbody th {
+    @apply border-b border-edge px-3.5 py-2.5 text-left align-top font-medium text-text;
   }
   .rf-table td {
-    @apply border-b border-edge px-3 py-2 align-top;
+    @apply border-b border-edge px-3.5 py-2.5 align-top;
   }
-  .rf-table tbody tr:hover td {
-    background: color-mix(in srgb, var(--rf-surface-2) 55%, transparent);
+  .rf-table tbody tr:last-child td,
+  .rf-table tbody tr:last-child th {
+    border-bottom: 0;
+  }
+  .rf-table tbody tr:hover td,
+  .rf-table tbody tr:hover th {
+    background: color-mix(in srgb, var(--rf-surface-2) 60%, transparent);
   }
   .rf-scroll {
     /* relative: absolutely positioned descendants (sr-only headers) stay inside the scroll box instead of widening the page */
-    @apply relative w-full max-w-full overflow-x-auto rounded-lg border border-edge;
+    @apply relative w-full max-w-full overflow-x-auto rounded-xl border border-edge bg-surface;
   }
   .rf-scroll .rf-table td,
   .rf-scroll .rf-table th {
     @apply whitespace-nowrap;
   }
+  /* a table whose cells hold sentences: they wrap inside the page's width instead of scrolling out of view */
+  .rf-scroll .rf-table-wrap td,
+  .rf-scroll .rf-table-wrap tbody th {
+    @apply whitespace-normal;
+  }
   .rf-badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium;
   }
   .rf-badge-ok {
-    @apply inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-0.5 text-xs font-semibold text-ok;
+    @apply inline-flex items-center gap-1 rounded-md bg-ok-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ok;
   }
   .rf-badge-warn {
-    @apply inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-semibold text-warn;
+    @apply inline-flex items-center gap-1 rounded-md bg-warn-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-warn;
   }
   .rf-badge-danger {
-    @apply inline-flex items-center gap-1 rounded-full bg-danger-soft px-2.5 py-0.5 text-xs font-semibold text-danger;
+    @apply inline-flex items-center gap-1 rounded-md bg-danger-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-danger;
   }
   .rf-badge-neutral {
-    @apply inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-semibold text-muted;
+    @apply inline-flex items-center gap-1 rounded-md bg-surface-2 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-muted;
   }
   .rf-badge-accent {
-    @apply inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-ink;
+    @apply inline-flex items-center gap-1 rounded-md bg-accent-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ink;
   }
   .rf-tile {
-    @apply rounded-xl border border-edge bg-surface p-3.5;
+    @apply rounded-xl border border-edge bg-surface p-4;
     box-shadow: var(--rf-shadow);
   }
   .rf-tile-label {
-    @apply text-xs font-medium tracking-wide text-muted uppercase;
+    @apply text-xs font-medium text-muted;
   }
   .rf-tile-value {
-    @apply mt-1 text-lg font-semibold text-ink break-words;
+    @apply mt-1.5 text-xl font-semibold tracking-tight text-ink tabular-nums break-words;
   }
   .rf-tabs {
     @apply flex flex-wrap gap-1 border-b border-edge;
   }
   .rf-tab {
-    @apply -mb-px inline-flex items-center gap-2 rounded-t-lg border border-transparent px-3.5 py-2 text-sm font-medium text-muted no-underline transition-colors hover:text-text;
+    @apply -mb-px inline-flex items-center gap-2 border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted no-underline transition-colors hover:text-text;
   }
   .rf-tab[aria-current="page"],
   .rf-tab[aria-selected="true"] {
-    @apply border-edge bg-surface font-semibold text-ink;
-    border-bottom-color: var(--rf-surface);
+    @apply border-action text-ink;
   }
   .rf-alert {
-    @apply rounded-lg border px-3.5 py-3 text-sm;
+    @apply rounded-xl border px-4 py-3 text-sm;
   }
   .rf-alert-info {
-    @apply rounded-lg border border-edge bg-surface-2 px-3.5 py-3 text-sm text-text;
+    @apply rounded-xl border border-edge bg-surface-2 px-4 py-3 text-sm text-text;
   }
   .rf-alert-warn {
-    @apply rounded-lg border bg-warn-soft px-3.5 py-3 text-sm text-text;
-    border-color: color-mix(in srgb, var(--rf-warn) 45%, transparent);
+    @apply rounded-xl border bg-warn-soft px-4 py-3 text-sm text-text;
+    border-color: color-mix(in srgb, var(--rf-warn) 35%, transparent);
   }
   .rf-alert-danger {
-    @apply rounded-lg border bg-danger-soft px-3.5 py-3 text-sm text-text;
-    border-color: color-mix(in srgb, var(--rf-danger) 45%, transparent);
+    @apply rounded-xl border bg-danger-soft px-4 py-3 text-sm text-text;
+    border-color: color-mix(in srgb, var(--rf-danger) 35%, transparent);
   }
   .rf-link {
-    @apply text-action underline hover:text-action-strong;
+    @apply text-action underline decoration-1 hover:text-action-strong;
+    text-decoration-color: color-mix(in srgb, var(--rf-action) 40%, transparent);
   }
   .rf-kicker {
-    @apply text-xs font-semibold tracking-wider text-action uppercase;
+    @apply text-sm font-medium text-action;
   }
   .rf-prose p + p {
     @apply mt-2;
+  }
+  /* a disclosure: the summary reads as a quiet row with a chevron, the body opens under it */
+  .rf-details {
+    @apply rounded-xl border border-edge bg-surface;
+  }
+  .rf-details > summary {
+    @apply flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-text select-none;
+  }
+  .rf-details > summary::-webkit-details-marker {
+    display: none;
+  }
+  .rf-details > summary:hover {
+    @apply text-ink;
+  }
+  .rf-details[open] > summary {
+    @apply border-b border-edge;
+  }
+  .rf-details .rf-chevron {
+    @apply h-4 w-4 shrink-0 text-faint transition-transform;
+  }
+  .rf-details[open] .rf-chevron {
+    transform: rotate(180deg);
+  }
+  /* the sticky bar of a long page's sections */
+  .rf-section-nav {
+    @apply sticky z-30 rounded-xl border border-edge px-1.5;
+    top: 4rem;
+    background: color-mix(in srgb, var(--rf-surface) 90%, transparent);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--rf-shadow);
+  }
+  .rf-section-nav a {
+    @apply inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted no-underline transition-colors hover:bg-surface-2 hover:text-text;
+  }
+  .rf-section-nav a[aria-current="true"] {
+    @apply bg-surface-2 text-ink;
+  }
+  .rf-section-title {
+    @apply text-lg font-semibold tracking-tight text-ink;
+  }
+  .rf-section-lead {
+    @apply mt-1 text-sm text-muted;
   }
 }

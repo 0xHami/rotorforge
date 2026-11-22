@@ -9,6 +9,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import RefusalBanner from "../components/RefusalBanner.vue";
 import ResultTiles from "../components/ResultTiles.vue";
 import { errorMessage } from "../lib/api";
+import { fieldLabel } from "../lib/labels";
 import { invalidFromRefusal, marginsErrorFrom, resultUrl } from "../lib/build";
 import { LIFETIME_FIELDS, MARGIN_FIELDS, cleanFields, loadRequirementSchema, type RequirementSchema } from "../lib/schema";
 import type { Build, Feasibility, Refusal, RunResult } from "../lib/types";
@@ -124,7 +125,7 @@ const propSizes = computed(() => (feasibility.value?.feasible_prop_sizes_in ?? [
         </p>
         <p v-if="feasibility.missing_fields.length" class="mt-2 flex items-start gap-2 text-sm text-warn" data-testid="feas-missing">
           <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Still needed before a build can run: <span class="font-mono">{{ feasibility.missing_fields.join(", ") }}</span></span>
+          <span>Still needed before a build can run: <span class="font-medium">{{ feasibility.missing_fields.map(fieldLabel).join(", ") }}</span></span>
         </p>
         <ul v-if="feasibility.notes.length" class="mt-2 list-inside list-disc space-y-0.5 text-xs text-muted">
           <li v-for="n in feasibility.notes" :key="n">{{ n }}</li>

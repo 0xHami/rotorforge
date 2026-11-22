@@ -173,10 +173,10 @@ function price(x: number | null): string {
           <tr v-for="c in page.items" :key="c.id">
             <td>
               <a :href="`/catalogue/${encodeURIComponent(c.id)}`" class="font-medium text-action no-underline hover:underline">{{ c.name }}</a>
-              <div class="mt-0.5 flex flex-wrap gap-x-3 font-mono text-xs text-muted">
-                <span>{{ c.brand }}</span>
+              <div class="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted">
+                <span class="font-medium">{{ c.brand }}</span>
                 <span>{{ c.mpn }}</span>
-                <span class="text-faint">{{ c.id }}</span>
+                <span class="font-mono text-faint">{{ c.id }}</span>
               </div>
             </td>
             <td class="text-xs">{{ categoryLabel(c.category) }}</td>

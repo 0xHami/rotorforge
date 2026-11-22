@@ -35,3 +35,20 @@ def test_outputs_for_a_trainer_and_a_refusal(engine, policy):
     r = engine.build(RequirementSet(control_system="radio_fpv", payload_kg=5, prop_size_in=3))
     assert isinstance(r, Refusal)
     assert "Not built" in explain_refusal(r)
+
+
+def test_explanation_states_no_cost_for_unpriced_parts(engine):
+    """A sum over no prices is no $0: an aircraft without a priced part reads unpriced, a partly priced one names what it leaves out."""
+    b = engine.build(RequirementSet(control_system="fibre_human", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate"))
+    assert isinstance(b, Build)
+    unpriced = b.model_copy(update={"parts": [p.model_copy(update={"unit_price_usd": None, "line_usd": None}) for p in b.parts],
+                                     "cost_aircraft_usd": 0.0, "cost_ground_kit_usd": 0.0})
+    text = explain_build(unpriced)
+    assert "its cost is unpriced" in text and "$0" not in text
+    aircraft = [p for p in b.parts if p.bucket == "aircraft"]
+    first = aircraft[0]
+    partly = b.model_copy(update={"parts": [p.model_copy(update={"unit_price_usd": 12.0, "line_usd": 12.0}) if p is first
+                                            else p.model_copy(update={"unit_price_usd": None, "line_usd": None}) for p in b.parts],
+                                  "cost_aircraft_usd": 12.0, "cost_ground_kit_usd": 0.0})
+    n = len(aircraft) - 1
+    assert f"come to $12 ({n} unpriced parts not counted)" in explain_build(partly)

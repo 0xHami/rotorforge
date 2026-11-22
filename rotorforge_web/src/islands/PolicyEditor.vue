@@ -6,6 +6,7 @@ import { CircleCheck, CircleX, RefreshCw, Save, Search } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 
 import { ApiError, api, errorMessage } from "../lib/api";
+import { marginLabel } from "../lib/labels";
 import type { PolicyDescribe, PolicyPayload } from "../lib/types";
 
 interface HistoryRow {
@@ -171,7 +172,7 @@ function discard() {
           <tbody>
             <tr v-for="d in rows" :key="d.name" :class="isChanged(d) ? 'bg-warn-soft' : ''">
               <th scope="row" class="text-left align-top">
-                <label :for="`pol-${d.name}`" class="font-mono text-xs font-medium">{{ d.name }}</label>
+                <label :for="`pol-${d.name}`" class="font-medium" :title="d.name">{{ marginLabel(d.name) }}</label>
               </th>
               <td class="align-top">
                 <template v-if="typeof d.value === 'boolean'">

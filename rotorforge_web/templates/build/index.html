@@ -1,13 +1,13 @@
 {% set entry = "src/entries/build.ts" %}
 {% from "_icons.html" import icon %}
 {% extends "base.html" %}
-{% block title %}Build Drone{% endblock %}
+{% block title %}Build a drone{% endblock %}
 {% block content %}
 {% set mode = mode if mode in ("profiles", "live", "chat") else "profiles" %}
 {# The Mode 3 provider as the server resolves it (Settings.llm_settings): the island's notice is right before the first reply. #}
 {% set llm_provider = ((settings.llm_provider or "") | trim | lower) or ("anthropic" if (settings.llm_enabled and settings.anthropic_api_key) else "off") %}
 {% if llm_provider == "anthropic" and not settings.anthropic_api_key %}{% set llm_provider = "off" %}{% endif %}
-<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Build Drone</h1>
+<h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Build a drone</h1>
 <p class="mt-2 max-w-3xl text-sm text-muted">One engine, three ways to fill the same requirement set. The margins are yours to choose; the physics is not.</p>
 
 <nav aria-label="Input mode" class="rf-tabs mt-5">

@@ -333,7 +333,7 @@ A build stored without these figures is read with the ones its stored selection 
 | `visual.py`, `models.py`, `glb.py` | the scene JSON from `placement()`, the self-contained three.js page with two-column callouts and a legend; the manufacturer model store `catalog_data/models/index.json` (glTF, licence per file); GLB export through trimesh |
 | `cad.py`, `materials.py` | `planned_parts()`: spool mount, release bracket, camera mount, computer tray, landing-gear extension, frame-spec plates, each dimension with its source; STEP and STL through CadQuery (optional `cad` extra); print settings per material (PETG, ASA, PA-CF) |
 | `guide.py` | the nine-section build guide (summary, parts, tools, build order with per-part steps from dimensions, firmware, first flight, cargo, spool and computer specifics with the printed parts, bench checks, software and simulation) as Markdown, HTML and PDF |
-| `explain.py` | deterministic English for builds, confidence and refusals; the LLM-off fallback |
+| `explain.py` | deterministic English for builds, confidence and refusals; the LLM-off fallback. A cost is stated over priced lines only: an aircraft with no priced part reads unpriced, never $0, and a partly priced one names the parts left out |
 | `evidence.py` | the evidence bundle per build, JSON and Markdown (`python -m rotorforge_engine.outputs.evidence --profile P --catalogue DIR --policy FILE [--ecalc DIR] [--reports DIR] [--sitl FILE] --out DIR`), below |
 
 Evidence bundle: every number names its source (URL, path or source id), a policy key or the computation that produced

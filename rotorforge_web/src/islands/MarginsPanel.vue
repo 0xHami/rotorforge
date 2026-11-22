@@ -10,7 +10,7 @@ import { ChevronDown, ChevronRight, CircleX, RotateCcw, Save, X } from "lucide-v
 import { computed, onMounted, ref } from "vue";
 
 import { api, errorMessage } from "../lib/api";
-import { sentence } from "../lib/labels";
+import { marginLabel, sentence } from "../lib/labels";
 import type { AdjustableValue, MarginsInfo } from "../lib/types";
 
 const props = withDefaults(defineProps<{ fields: Record<string, unknown>; inlineError?: string | null; idPrefix?: string }>(), {
@@ -203,9 +203,9 @@ async function deletePreset(name: string) {
           <ChevronRight v-else class="h-4 w-4" aria-hidden="true" />
           Advanced
         </button>
-        <fieldset :id="id('margins-advanced')" v-show="advanced" class="mt-3 rounded-lg border border-edge p-3" data-testid="field-margin_overrides">
-          <legend class="px-1 text-sm font-medium">Overrides for this build</legend>
-          <p class="rf-help mb-3">Every user-adjustable value: leave a field blank to use the profile value. Keys and ranges are validated by the engine.</p>
+        <fieldset :id="id('margins-advanced')" v-show="advanced" class="mt-3 rounded-xl border border-edge p-4" data-testid="field-margin_overrides">
+          <legend class="float-left w-full text-sm font-medium text-ink">Overrides for this build</legend>
+          <p class="rf-help clear-both mb-3">Every user-adjustable value: leave a field blank to use the profile value. Keys and ranges are validated by the engine.</p>
           <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div
               v-for="a in info?.user_adjustable ?? []"
@@ -213,7 +213,7 @@ async function deletePreset(name: string) {
               class="rounded-lg border border-edge bg-surface-2/50 p-3"
               :data-testid="`margin-override-${a.key}`"
             >
-              <label :for="id(`ov-${a.key}`)" class="rf-label font-mono text-xs">{{ a.key }}</label>
+              <label :for="id(`ov-${a.key}`)" class="rf-label">{{ marginLabel(a.key) }}</label>
               <select
                 v-if="a.choices"
                 :id="id(`ov-${a.key}`)"

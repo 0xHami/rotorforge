@@ -4,10 +4,29 @@
 // Every value element carries only its number so the tests can read it; the context sits on the line below.
 import { BatteryCharging, DollarSign, Fan, Gauge, Layers, Route, Scale, ShieldCheck, Timer, Wind } from "lucide-vue-next";
 
-import type { Build } from "../lib/types";
-import { distancePrimary, massPrimary, num, pct, ratio, usd } from "../lib/units";
+import { computed } from "vue";
 
-defineProps<{ build: Build; compact?: boolean }>();
+import { sentence } from "../lib/labels";
+import type { Build } from "../lib/types";
+import { costTotal, distancePrimary, massPrimary, num, pct, ratio } from "../lib/units";
+
+const props = defineProps<{ build: Build; compact?: boolean }>();
+
+// each bucket's cost over its priced lines only: a bucket with no price reads 'Unpriced', never $0
+function bucket(key: string, total: number | null): { text: string; unpriced: number } {
+  const parts = props.build.parts.filter((p) => p.bucket === key);
+  const priced = parts.filter((p) => p.line_usd !== null && p.line_usd !== undefined).length;
+  return { text: costTotal(total, priced), unpriced: parts.length - priced };
+}
+const aircraftCost = computed(() => bucket("aircraft", props.build.cost_aircraft_usd));
+const costNote = computed(() => {
+  const a = aircraftCost.value;
+  const word = (t: string) => (t === "Unpriced" ? "unpriced" : t);
+  const missing = a.text !== "Unpriced" && a.unpriced ? `${a.unpriced} ${a.unpriced === 1 ? "part" : "parts"} unpriced; ` : "";
+  const g = bucket("ground_kit", props.build.cost_ground_kit_usd).text;
+  const f = bucket("fleet", props.build.cost_fleet_usd).text;
+  return sentence(`${missing}ground kit ${word(g)}, fleet ${word(f)}`);
+});
 </script>
 
 <template>
@@ -81,8 +100,8 @@ defineProps<{ build: Build; compact?: boolean }>();
         <DollarSign class="h-4 w-4 shrink-0 text-action" aria-hidden="true" />
         <span class="rf-tile-label">Cost</span>
       </div>
-      <div class="rf-tile-value capitalize" data-testid="tile-cost">{{ usd(build.cost_aircraft_usd) }}</div>
-      <div class="text-xs text-muted">Ground kit {{ usd(build.cost_ground_kit_usd) }}, fleet {{ usd(build.cost_fleet_usd) }}</div>
+      <div class="rf-tile-value" data-testid="tile-cost">{{ aircraftCost.text }}</div>
+      <div class="text-xs text-muted">{{ costNote }}</div>
     </div>
     <div class="rf-tile">
       <div class="flex items-center gap-1.5">

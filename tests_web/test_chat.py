@@ -38,10 +38,10 @@ def test_mode3_conversation_fills_fields_and_builds(page: Page, base_url: str):
     expect(messages.nth(0)).to_contain_text("payload 3 kg")
     expect(messages.nth(1)).to_contain_text(FAKE_PREFIX)
     expect(page.get_by_test_id("chat-field-payload_kg")).to_contain_text("3")
-    expect(page.get_by_test_id("chat-field-control_system")).to_contain_text("fibre_human")
+    expect(page.get_by_test_id("chat-field-control_system")).to_contain_text("Fibre-optic, human pilot")
     expect(page.get_by_test_id("chat-field-fibre_length_km")).to_contain_text("10")
-    expect(page.get_by_test_id("chat-missing")).to_contain_text("range_km")
-    expect(page.get_by_test_id("chat-tools")).to_contain_text("set_fields")
+    expect(page.get_by_test_id("chat-missing")).to_contain_text("Range (km)")
+    expect(page.get_by_test_id("chat-tools")).to_contain_text("Set fields")
     expect(page.get_by_test_id("chat-feasibility")).to_contain_text("kg")  # the engine's envelope, relayed
     expect(page.get_by_test_id("chat-result")).to_have_count(0)
 
@@ -50,7 +50,7 @@ def test_mode3_conversation_fills_fields_and_builds(page: Page, base_url: str):
     page.get_by_role("button", name="Send").click()
     expect(messages).to_have_count(4, timeout=60_000)
     expect(page.get_by_test_id("chat-field-range_km")).to_contain_text("10")
-    expect(page.get_by_test_id("chat-missing")).not_to_contain_text("range_km")
+    expect(page.get_by_test_id("chat-missing")).not_to_contain_text("Range (km)")
     expect(page.get_by_test_id("chat-missing")).to_contain_text("Nothing is missing")
 
     # turn 3: build -> the result card with the engine's tiles and a link to the stored run

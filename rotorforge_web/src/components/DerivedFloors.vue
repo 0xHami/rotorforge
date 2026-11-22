@@ -3,7 +3,7 @@
 // with the origin the engine recorded for each. Shown live in Mode 2 and on every result (WEB-018).
 import { computed } from "vue";
 
-import { sentence } from "../lib/labels";
+import { humanize, sentence } from "../lib/labels";
 import type { DerivedMargins } from "../lib/types";
 import { minutes, num, windSpeed } from "../lib/units";
 
@@ -50,7 +50,7 @@ const rows = computed<Row[]>(() => {
   if (n("ambient_derate") !== null) out.push({ key: "ambient_derate", label: "Ambient thrust derate", value: num(n("ambient_derate"), 3), origin: "Air temperature" });
   for (const [k, v] of Object.entries(d)) {
     if (out.some((r) => r.key === k) || k.endsWith("_origin") || k === "single_flight" || k === "pack_reused") continue;
-    out.push({ key: k, label: sentence(k.replace(/_/g, " ")), value: typeof v === "number" ? num(v, 3) : String(v), origin: "" });
+    out.push({ key: k, label: humanize(k), value: typeof v === "number" ? num(v, 3) : String(v), origin: "" });
   }
   return out;
 });
@@ -73,7 +73,7 @@ const rows = computed<Row[]>(() => {
         <tbody>
           <tr v-for="r in rows" :key="r.key">
             <th scope="row" class="text-left font-medium">{{ r.label }}</th>
-            <td class="font-mono" :data-testid="`derived-${r.key}`">{{ r.value }}</td>
+            <td class="whitespace-nowrap font-medium tabular-nums text-ink" :data-testid="`derived-${r.key}`">{{ r.value }}</td>
             <td class="min-w-64 text-muted whitespace-normal">{{ r.origin || "n/a" }}</td>
           </tr>
         </tbody>

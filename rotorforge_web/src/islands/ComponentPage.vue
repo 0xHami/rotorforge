@@ -5,7 +5,7 @@ import { CircleCheck, CircleX, ExternalLink, TriangleAlert } from "lucide-vue-ne
 import { computed, onMounted, ref } from "vue";
 
 import { api, errorMessage } from "../lib/api";
-import { sentence } from "../lib/labels";
+import { fieldLabel, humanize, sentence } from "../lib/labels";
 import { massPrimary, num, usd } from "../lib/units";
 
 interface Provenance {
@@ -83,9 +83,12 @@ const flagRows = computed(() => allRows.value.filter((r) => CATALOGUE_FLAGS.has(
 
 const sourceById = computed(() => Object.fromEntries((detail.value?.sources ?? []).map((s) => [s.id, s])));
 
+/** A field's value in words: a number to three places, a list joined, a yes or no, an identifier-like value with spaces ('shaft_5mm'). */
 function fmt(v: unknown): string {
   if (typeof v === "number") return num(v, 3);
-  if (typeof v === "string" || typeof v === "boolean") return String(v);
+  if (typeof v === "boolean") return v ? "Yes" : "No";
+  if (typeof v === "string") return /^[a-z0-9]+(?:_[a-z0-9]+)+$/.test(v) ? humanize(v) : v;
+  if (Array.isArray(v)) return v.length ? v.map((x) => fmt(x)).join(", ") : "n/a";
   return JSON.stringify(v);
 }
 
@@ -157,7 +160,7 @@ const thrustTables = computed(() => (detail.value?.component.thrust_tables as Ar
         </dl>
         <p v-if="detail.unsourced_fields.length" class="rf-alert-danger mt-3 flex items-start gap-2" data-testid="unsourced-fields">
           <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
-          <span>Unsourced fields: <span class="font-mono">{{ detail.unsourced_fields.join(", ") }}</span></span>
+          <span>Unsourced fields: <span class="font-medium">{{ detail.unsourced_fields.map(fieldLabel).join(", ") }}</span></span>
         </p>
       </header>
 
@@ -177,8 +180,8 @@ const thrustTables = computed(() => (detail.value?.component.thrust_tables as Ar
             </thead>
             <tbody>
               <tr v-for="r in fieldRows" :key="r.key">
-                <th scope="row" class="text-left font-mono text-xs font-medium">{{ r.key }}</th>
-                <td class="font-mono text-xs">{{ fmt(r.value) }}</td>
+                <th scope="row" class="text-left font-medium" :title="r.key">{{ fieldLabel(r.key) }}</th>
+                <td class="tabular-nums">{{ fmt(r.value) }}</td>
                 <td class="text-xs">
                   <template v-if="r.prov">
                     <a
@@ -197,8 +200,8 @@ const thrustTables = computed(() => (detail.value?.component.thrust_tables as Ar
                   <span v-else class="rf-badge-danger"><CircleX class="h-4 w-4" aria-hidden="true" />No provenance</span>
                 </td>
                 <td class="text-xs">
-                  {{ r.prov?.derivation ?? "n/a" }}
-                  <span v-if="r.prov?.derived_from?.length" class="block text-muted">Derived from {{ r.prov.derived_from.join(", ") }}</span>
+                  {{ r.prov?.derivation ? humanize(r.prov.derivation) : "n/a" }}
+                  <span v-if="r.prov?.derived_from?.length" class="block text-muted">Derived from {{ r.prov.derived_from.map(fieldLabel).join(", ") }}</span>
                 </td>
                 <td class="text-xs">{{ r.prov?.retrieved_at ?? "n/a" }}</td>
               </tr>
@@ -210,8 +213,8 @@ const thrustTables = computed(() => (detail.value?.component.thrust_tables as Ar
           <p class="rf-help">Maintained by the engine and the catalogue jobs, not published facts: they carry no source on purpose.</p>
           <dl class="mt-2 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-3">
             <div v-for="r in flagRows" :key="r.key" class="flex flex-wrap gap-x-2 rounded-md bg-surface-2 px-2.5 py-1.5">
-              <dt class="font-mono text-muted">{{ r.key }}</dt>
-              <dd class="font-mono break-all">{{ fmt(r.value) }}</dd>
+              <dt class="text-muted" :title="r.key">{{ fieldLabel(r.key) }}</dt>
+              <dd class="break-all font-medium">{{ fmt(r.value) }}</dd>
             </div>
           </dl>
         </div>
@@ -277,7 +280,7 @@ const thrustTables = computed(() => (detail.value?.component.thrust_tables as Ar
         <ul v-else class="mt-2 space-y-1.5 text-sm" data-testid="findings">
           <li v-for="(f, i) in detail.findings" :key="i" class="flex flex-wrap items-start gap-2">
             <span :class="severityClass(f.severity)">{{ sentence(f.severity) }}</span>
-            <span><span class="font-mono text-xs">{{ f.check }}</span>: {{ f.detail }}</span>
+            <span><span class="font-medium">{{ humanize(f.check) }}</span>: {{ f.detail }}</span>
           </li>
         </ul>
       </section>

@@ -46,7 +46,7 @@ def packs_needed(build: Build, sp: SparesPolicy) -> tuple[int, str]:
     day_min = 8 * 60.0
     interval = day_min / max(sp.sorties_per_day, 1)
     n = max(1, math.ceil(cycle / max(interval, 1e-9)))
-    return n, f"{sp.sorties_per_day} sorties/day, {flight:.0f} min flight + {sp.charge_time_min:.0f} min charge + {sp.turnaround_min:.0f} min turnaround -> {n} pack(s) in rotation"
+    return n, f"{sp.sorties_per_day} sorties/day, {flight:.0f} min flight + {sp.charge_time_min:.0f} min charge + {sp.turnaround_min:.0f} min turnaround, so {n} pack(s) in rotation"
 
 
 def bom(build: Build, quantity: int, sp: SparesPolicy | None = None) -> tuple[list[BomLine], dict]:

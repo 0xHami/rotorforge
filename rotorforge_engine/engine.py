@@ -409,7 +409,7 @@ class Engine:
         rank([c], pol, req.objective, req.mission_class.value, req.endurance_min, req.range_km)
         b = self._to_build(req, c, [], pol, meta)
         b.margins = margins
-        b.warnings.insert(0, "re-evaluated with swapped parts: " + ", ".join(f"{k} -> {v}" for k, v in swaps.items()))
+        b.warnings.insert(0, "re-evaluated with swapped parts: " + ", ".join(f"{k} now {v}" for k, v in swaps.items()))
         return b
 
     def _selection_from(self, sd: dict, swaps: dict[str, str]) -> Selection:

@@ -21,26 +21,26 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   {% block head %}{% endblock %}
   {{ vite(entry) | safe }}
 </head>
 <body class="min-h-screen bg-paper text-text">
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:shadow">Skip to content</a>
 
-  <header class="sticky top-0 z-40 border-b border-edge bg-surface/95 backdrop-blur">
+  <header class="sticky top-0 z-40 border-b border-edge bg-paper/85 backdrop-blur-md">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
       <a href="/" class="flex items-center gap-2.5 no-underline" aria-label="Rotorforge home">
-        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-paper">{{ icon("logo", "h-5 w-5") }}</span>
-        <span class="text-base font-bold tracking-tight text-ink">Rotorforge</span>
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-action text-on-action">{{ icon("logo", "h-5 w-5") }}</span>
+        <span class="text-base font-semibold tracking-tight text-ink">Rotorforge</span>
       </a>
 
       {% set path = request.url.path %}
       <nav id="main-nav" aria-label="Main" class="hidden md:flex md:items-center md:gap-1 text-sm">
-        {% for href, label, name in [("/", "Home", "home"), ("/build", "Build Drone", "wrench"), ("/designs", "Designs", "layers"), ("/workshop", "Workshop", "hammer"), ("/catalogue", "Catalogue", "database"), ("/admin/policy", "Admin", "sliders")] %}
+        {% for href, label, name in [("/", "Home", "home"), ("/build", "Build", "wrench"), ("/designs", "Designs", "layers"), ("/workshop", "Workshop", "hammer"), ("/catalogue", "Catalogue", "database"), ("/admin/policy", "Admin", "sliders")] %}
           {% set active = (path == href) or (href != "/" and path.startswith(href)) or (href == "/admin/policy" and path.startswith("/admin")) %}
           <a href="{{ href }}"
-             class="inline-flex items-center gap-2 rounded-lg px-3 py-2 no-underline transition-colors {% if active %}bg-surface-2 font-semibold text-ink{% else %}text-muted hover:bg-surface-2 hover:text-text{% endif %}"
+             class="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-medium no-underline transition-colors {% if active %}bg-surface-2 text-ink{% else %}text-muted hover:bg-surface-2 hover:text-text{% endif %}"
              {% if active %}aria-current="page"{% endif %}>{{ icon(name, "h-4 w-4") }}<span>{{ label }}</span></a>
         {% endfor %}
       </nav>
@@ -57,7 +57,7 @@
     {# On small screens the same navigation opens as a panel under the header. #}
     <div id="main-nav-mobile" class="hidden border-t border-edge bg-surface md:hidden" data-testid="nav-mobile">
       <nav aria-label="Main, small screens" class="mx-auto grid max-w-7xl gap-1 px-4 py-3 text-sm">
-        {% for href, label, name in [("/", "Home", "home"), ("/build", "Build Drone", "wrench"), ("/designs", "Designs", "layers"), ("/workshop", "Workshop", "hammer"), ("/catalogue", "Catalogue", "database"), ("/admin/policy", "Admin", "sliders")] %}
+        {% for href, label, name in [("/", "Home", "home"), ("/build", "Build", "wrench"), ("/designs", "Designs", "layers"), ("/workshop", "Workshop", "hammer"), ("/catalogue", "Catalogue", "database"), ("/admin/policy", "Admin", "sliders")] %}
           {% set active = (path == href) or (href != "/" and path.startswith(href)) or (href == "/admin/policy" and path.startswith("/admin")) %}
           <a href="{{ href }}" class="inline-flex items-center gap-3 rounded-lg px-3 py-2.5 no-underline {% if active %}bg-surface-2 font-semibold text-ink{% else %}text-muted hover:bg-surface-2 hover:text-text{% endif %}"{% if active %} aria-current="page"{% endif %}>{{ icon(name, "h-4 w-4") }}<span>{{ label }}</span></a>
         {% endfor %}

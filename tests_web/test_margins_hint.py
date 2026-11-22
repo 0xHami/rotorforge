@@ -35,14 +35,14 @@ def test_one_sided_limit_reads_at_least_and_two_sided_keeps_its_range(page: Page
     fade_card = page.get_by_test_id("margin-override-link_fade_margin_db")
     expect(fade_card.get_by_test_id("margin-limit")).to_have_text("At least 0")
     expect(fade_card).to_contain_text("Default 20; conservative 20")
-    fade = page.get_by_label("link_fade_margin_db", exact=True)
+    fade = page.get_by_label("Radio link fade margin (dB)", exact=True)
     expect(fade).to_have_accessible_description(re.compile(r"At least 0$"))
     expect(fade).to_have_attribute("min", "0")
     assert fade.get_attribute("max") is None  # nothing for the browser to enforce on the open side either
 
     twr_card = page.get_by_test_id("margin-override-min_twr_calm")
     expect(twr_card.get_by_test_id("margin-limit")).to_have_text("Allowed 1.15 to 5")
-    twr = page.get_by_label("min_twr_calm", exact=True)
+    twr = page.get_by_label("Thrust-to-weight in calm air", exact=True)
     expect(twr).to_have_accessible_description(re.compile(r"Allowed 1\.15 to 5$"))
     expect(twr).to_have_attribute("min", "1.15")
     expect(twr).to_have_attribute("max", "5")
@@ -75,7 +75,7 @@ def test_ceiling_without_a_floor_reads_at_most(page: Page):
     card = page.get_by_test_id("margin-override-max_tip_mach")
     expect(card.get_by_test_id("margin-limit")).to_have_text("At most 0.9")
     assert seen["served"] == [0.4, 0.9]
-    mach = page.get_by_label("max_tip_mach", exact=True)
+    mach = page.get_by_label("Propeller tip Mach, at most", exact=True)
     expect(mach).to_have_accessible_description(re.compile(r"At most 0\.9$"))
     expect(mach).to_have_attribute("max", "0.9")
     assert mach.get_attribute("min") is None

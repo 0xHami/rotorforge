@@ -1419,7 +1419,7 @@ def test_the_ratings_read_the_builds_own_full_throttle_current_at_full_charge(ca
                        air_density(req.altitude_m, req.temperature_c), dm.esc_headroom)
     assert need == pytest.approx(i * (1.0 + dm.esc_headroom), rel=1e-12)
     esc = next(p for p in build.proofs if p.interface == "Motor current to ESC")
-    assert esc.requirement == f"full throttle {i:.1f} A per motor at full charge, policy headroom {dm.esc_headroom * 100:.0f} % -> {need:.1f} A"
+    assert esc.requirement == f"full throttle {i:.1f} A per motor at full charge, {need:.1f} A with the policy headroom of {dm.esc_headroom * 100:.0f} %"
     runs = {w.carries: w for w in wiring(build, req, engine.policy, engine.cat)}
     assert runs["three phase"].current_a == i
     hw = next(m for m in build.mass_table if m.item == "wiring, connectors, hardware")

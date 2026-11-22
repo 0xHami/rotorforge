@@ -91,7 +91,7 @@ def test_rule_propulsion_test(fibre, trainer, cat, policy):
 
 def test_rule_charging_and_channels(fibre, trainer, cat, policy):
     assert charger_class_for(4) == 6 and charger_class_for(12) == 12 and charger_class_for(13) == 14 and charger_class_for(20) == 16
-    assert charger_channels(10, 60, 8) == (2, "10 pack charges per day / 8 per channel per 8 h day -> 2 channel(s)")
+    assert charger_channels(10, 60, 8) == (2, "10 pack charges per day / 8 per channel per 8 h day, so 2 channel(s)")
     assert charger_channels(1, 60, 8)[0] == 1 and charger_channels(40, 120, 8)[0] == 10
     inp = inputs_from_builds([(fibre, FIBRE)], policy, cat, quantity=10)
     lines = rule_charging(inp, policy, cat, [(fibre, FIBRE)])

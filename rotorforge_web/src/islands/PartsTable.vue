@@ -8,10 +8,10 @@ import { computed, ref } from "vue";
 
 import { api, errorMessage } from "../lib/api";
 import { resultUrl } from "../lib/build";
-import { sentence } from "../lib/labels";
+import { noteSentence, roleLabel, sentence } from "../lib/labels";
 import { useRun } from "../lib/run";
 import { isBuild, type Build, type BuildSummary, type Part, type RunResult } from "../lib/types";
-import { distancePrimary, massPrimary, num, pct, ratio, usd } from "../lib/units";
+import { costTotal, distancePrimary, massPrimary, num, pct, ratio, usd } from "../lib/units";
 
 const props = withDefaults(defineProps<{ run_id?: string; build?: Build | null; showAlternatives?: boolean }>(), {
   run_id: "",
@@ -34,10 +34,12 @@ function partsIn(bucket: string): Part[] {
   return (build.value?.parts ?? []).filter((p) => p.bucket === bucket);
 }
 
-function bucketTotal(bucket: string): number | null {
+/** A bucket's total over its priced lines; 'Unpriced' when none of its lines has a price (`costTotal`). */
+function bucketTotal(bucket: string): string {
   const b = build.value;
-  if (!b) return null;
-  return bucket === "aircraft" ? b.cost_aircraft_usd : bucket === "ground_kit" ? b.cost_ground_kit_usd : b.cost_fleet_usd;
+  if (!b) return "Unpriced";
+  const total = bucket === "aircraft" ? b.cost_aircraft_usd : bucket === "ground_kit" ? b.cost_ground_kit_usd : b.cost_fleet_usd;
+  return costTotal(total, partsIn(bucket).filter((p) => p.line_usd !== null && p.line_usd !== undefined).length);
 }
 
 function isSpec(p: Part): boolean {
@@ -80,56 +82,59 @@ async function useAlternative(alt: BuildSummary, idx: number) {
     <p v-else-if="run && run.status === 'error'" class="rf-alert-danger" role="alert">{{ run.error }}</p>
     <p v-else-if="!build" class="text-sm text-muted">This run is a refusal, so there is no parts list. The summary above shows the constraint and what is possible.</p>
     <template v-else>
-      <section v-for="bk in BUCKETS" :key="bk.key" class="mb-5" :aria-labelledby="`bucket-${bk.key}`">
+      <section v-for="bk in BUCKETS" :key="bk.key" class="mb-6" :aria-labelledby="`bucket-${bk.key}`">
         <div class="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h3 :id="`bucket-${bk.key}`" class="text-sm font-semibold">{{ bk.title }}</h3>
-            <p class="text-xs text-muted">{{ bk.note }}</p>
+            <h3 :id="`bucket-${bk.key}`" class="text-base font-semibold">{{ bk.title }}</h3>
+            <p class="text-sm text-muted">{{ bk.note }}</p>
           </div>
-          <span class="text-sm font-semibold text-ink capitalize" :data-testid="`bucket-total-${bk.key}`">{{ usd(bucketTotal(bk.key)) }}</span>
+          <span class="text-sm text-muted">Total <span class="font-semibold text-ink capitalize" :data-testid="`bucket-total-${bk.key}`">{{ bucketTotal(bk.key) }}</span></span>
         </div>
         <p v-if="!partsIn(bk.key).length" class="mt-2 text-sm text-muted">Nothing in this bucket.</p>
-        <div v-else class="rf-scroll mt-2">
-          <table class="rf-table" :data-testid="`parts-${bk.key}`">
+        <div v-else class="rf-scroll mt-3">
+          <table class="rf-table rf-table-wrap" :data-testid="`parts-${bk.key}`">
             <thead>
               <tr>
-                <th scope="col">Role</th>
+                <th scope="col" class="w-40">Role</th>
                 <th scope="col">Part</th>
-                <th scope="col">Quantity</th>
-                <th scope="col">Unit price</th>
-                <th scope="col">Line total</th>
-                <th scope="col">Reliability</th>
-                <th scope="col">Why chosen</th>
+                <th scope="col" class="w-20 text-right">Quantity</th>
+                <th scope="col" class="w-36 text-right">Unit price</th>
+                <th scope="col" class="w-28 text-right">Line total</th>
+                <th scope="col" class="w-28">Reliability</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="p in partsIn(bk.key)" :key="`${p.role}-${p.component_id}`">
-                <td class="font-mono text-xs">{{ p.role }}</td>
+                <td class="font-medium text-text" :title="p.role">{{ roleLabel(p.role) }}</td>
                 <td>
-                  <a v-if="!isSpec(p)" :href="`/catalogue/${encodeURIComponent(p.component_id)}`" class="rf-link">{{ p.name }}</a>
+                  <a v-if="!isSpec(p)" :href="`/catalogue/${encodeURIComponent(p.component_id)}`" class="rf-link font-medium">{{ p.name }}</a>
                   <template v-else>
-                    <span>{{ p.name }}</span>
-                    <span class="rf-badge-warn ml-1">Specification</span>
+                    <span class="font-medium">{{ p.name }}</span>
+                    <span class="rf-badge-warn ml-2">Specification</span>
                   </template>
-                  <div class="font-mono text-xs text-faint">{{ p.component_id }}</div>
+                  <p v-if="p.why" class="mt-0.5 text-xs leading-relaxed text-muted">{{ noteSentence(p.why) }}</p>
+                  <p class="mt-0.5 font-mono text-[11px] text-faint">{{ p.component_id }}</p>
                 </td>
-                <td>{{ num(p.quantity, 1) }}</td>
-                <td data-testid="part-price">
+                <td class="text-right tabular-nums">{{ num(p.quantity, 1) }}</td>
+                <td class="text-right" data-testid="part-price">
                   <template v-if="p.unit_price_usd !== null">
                     <span class="font-semibold text-ink">{{ usd(p.unit_price_usd) }}</span>
-                    <div class="mt-0.5 flex items-center gap-2 text-xs text-muted">
-                      <a v-if="p.url" :href="p.url" target="_blank" rel="noopener noreferrer" class="rf-link inline-flex items-center gap-1">{{ p.store ?? "Store" }}<ExternalLink class="h-4 w-4" aria-hidden="true" /></a>
+                    <div class="mt-0.5 flex flex-wrap items-center justify-end gap-x-2 text-xs text-muted">
+                      <a v-if="p.url" :href="p.url" target="_blank" rel="noopener noreferrer" class="rf-link inline-flex items-center gap-1">{{ p.store ?? "Store" }}<ExternalLink class="h-3.5 w-3.5" aria-hidden="true" /></a>
                       <span v-else>{{ p.store ?? "Store not named" }}</span>
                       <time v-if="p.price_retrieved_at" :datetime="p.price_retrieved_at">{{ p.price_retrieved_at }}</time>
-                      <span v-if="p.price_stale" class="rf-badge-danger capitalize" data-testid="price-stale" title="Not seen for two refresh cycles"><TriangleAlert class="h-4 w-4" aria-hidden="true" />stale</span>
+                      <span v-if="p.price_stale" class="rf-badge-danger capitalize" data-testid="price-stale" title="Not seen for two refresh cycles"><TriangleAlert class="h-3.5 w-3.5" aria-hidden="true" />stale</span>
                     </div>
                   </template>
-                  <span v-else class="text-muted italic">Unpriced</span>
+                  <span v-else class="text-muted">Unpriced</span>
                 </td>
-                <td class="capitalize">{{ usd(p.line_usd) }}</td>
-                <td>{{ p.reliability === null ? "n/a" : num(p.reliability, 2) }}</td>
-                <td class="text-xs text-muted">
-                  <div class="max-w-xs whitespace-normal">{{ p.why ? sentence(p.why) : "n/a" }}</div>
+                <td class="text-right capitalize tabular-nums" :class="p.line_usd === null ? 'text-muted' : ''">{{ usd(p.line_usd) }}</td>
+                <td>
+                  <span v-if="p.reliability === null" class="text-muted">n/a</span>
+                  <div v-else class="flex items-center gap-2" :title="`Reliability index ${num(p.reliability, 2)}`">
+                    <span class="h-1.5 w-12 overflow-hidden rounded-full bg-surface-3"><span class="block h-full rounded-full bg-action" :style="{ width: `${Math.round(Math.max(0, Math.min(1, p.reliability)) * 100)}%` }"></span></span>
+                    <span class="tabular-nums text-muted">{{ num(p.reliability, 2) }}</span>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -137,51 +142,34 @@ async function useAlternative(alt: BuildSummary, idx: number) {
         </div>
       </section>
 
-      <section v-if="showAlternatives" aria-labelledby="alternatives-title" class="mt-6">
-        <h3 id="alternatives-title" class="text-sm font-semibold">Alternatives the search considered</h3>
+      <section v-if="showAlternatives" aria-labelledby="alternatives-title" class="mt-8">
+        <h3 id="alternatives-title" class="text-base font-semibold">Alternatives the search considered</h3>
         <p class="rf-help">"Use this" swaps the differing parts into this build and re-evaluates everything; nothing is searched again. A swap the numbers do not support comes back as a refusal.</p>
         <p v-if="swapError" class="rf-alert-danger mt-2" role="alert" data-testid="swap-error">{{ swapError }}</p>
         <p v-if="!build.alternatives.length" class="mt-2 text-sm text-muted">No alternatives were kept for this run.</p>
-        <div v-else class="rf-scroll mt-2">
-          <table class="rf-table" data-testid="alternatives-table">
-            <thead>
-              <tr>
-                <th scope="col">Layout</th>
-                <th scope="col">Motor</th>
-                <th scope="col">Battery</th>
-                <th scope="col">All-up mass</th>
-                <th scope="col">Hover</th>
-                <th scope="col">Range</th>
-                <th scope="col">Thrust-to-weight</th>
-                <th scope="col">Aircraft cost</th>
-                <th scope="col">Confidence</th>
-                <th scope="col">Why not chosen</th>
-                <th scope="col"><span class="sr-only">Action</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(a, i) in build.alternatives" :key="i" data-testid="alternative-row">
-                <td>{{ sentence(a.layout) }}, {{ num(a.prop_in, 1) }} in, {{ a.cells }}S</td>
-                <td>{{ a.motor }}</td>
-                <td>{{ a.battery }}</td>
-                <td>{{ massPrimary(a.auw_g) }}</td>
-                <td>{{ num(a.hover_min, 1) }} min</td>
-                <td>{{ distancePrimary(a.range_km) }}</td>
-                <td>{{ ratio(a.twr_derated) }}</td>
-                <td class="capitalize">{{ usd(a.cost_aircraft_usd) }}</td>
-                <td>{{ pct(a.confidence) }}</td>
-                <td class="text-xs text-muted">
-                  <div class="max-w-xs whitespace-normal">{{ a.why_not_chosen ? sentence(a.why_not_chosen) : "n/a" }}</div>
-                </td>
-                <td>
-                  <button type="button" class="rf-btn" :disabled="swapping !== null || !a.selection" @click="useAlternative(a, i)">
-                    <ArrowLeftRight class="h-4 w-4" aria-hidden="true" />
-                    {{ swapping === String(i) ? "Re-evaluating" : "Use this" }}
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div v-else class="mt-3 grid gap-3 lg:grid-cols-2" data-testid="alternatives-table">
+          <article v-for="(a, i) in build.alternatives" :key="i" class="rf-card flex flex-col gap-3 !p-4" data-testid="alternative-row">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h4 class="text-sm font-semibold">{{ sentence(a.layout) }}, {{ num(a.prop_in, 1) }} in, {{ a.cells }}S</h4>
+                <p class="mt-0.5 text-sm text-text">{{ a.motor }}</p>
+                <p class="text-xs text-muted">{{ a.battery }}</p>
+              </div>
+              <button type="button" class="rf-btn shrink-0" :disabled="swapping !== null || !a.selection" @click="useAlternative(a, i)">
+                <ArrowLeftRight class="h-4 w-4" aria-hidden="true" />
+                {{ swapping === String(i) ? "Re-evaluating" : "Use this" }}
+              </button>
+            </div>
+            <dl class="grid grid-cols-3 gap-x-4 gap-y-3 rounded-lg bg-surface-2 p-3 text-sm">
+              <div><dt class="text-xs text-muted">All-up mass</dt><dd class="font-medium tabular-nums">{{ massPrimary(a.auw_g) }}</dd></div>
+              <div><dt class="text-xs text-muted">Hover</dt><dd class="font-medium tabular-nums">{{ num(a.hover_min, 1) }} min</dd></div>
+              <div><dt class="text-xs text-muted">Range</dt><dd class="font-medium tabular-nums">{{ distancePrimary(a.range_km) }}</dd></div>
+              <div><dt class="text-xs text-muted">Thrust-to-weight</dt><dd class="font-medium tabular-nums">{{ ratio(a.twr_derated) }}</dd></div>
+              <div><dt class="text-xs text-muted">Aircraft cost</dt><dd class="font-medium capitalize tabular-nums">{{ usd(a.cost_aircraft_usd) }}</dd></div>
+              <div><dt class="text-xs text-muted">Confidence</dt><dd class="font-medium tabular-nums">{{ pct(a.confidence) }}</dd></div>
+            </dl>
+            <p v-if="a.why_not_chosen" class="border-t border-edge pt-3 text-xs leading-relaxed text-muted">{{ noteSentence(a.why_not_chosen) }}</p>
+          </article>
         </div>
       </section>
     </template>
