@@ -33,6 +33,55 @@ def test_parallel_packs_appear_when_only_energy_fails(cat, policy):
     assert all(c.asm.aircraft.pack.capacity_mah == 2 * c.sel.battery.capacity_mah for c in twos)
 
 
+P1_BUDGET = dict(control_system="autonomous_onboard", wind="strong", temperature_c=20, altitude_m=2500, payload_kg=0, range_km=5, endurance_min=10,
+                 budget_usd=1500)
+P1_MINIMAL = dict(control_system="autonomous_onboard", wind="calm", temperature_c=-10, altitude_m=1000, payload_kg=2, range_km=1, margin_profile="minimal")
+
+
+def test_a_two_pack_twin_takes_an_esc_that_carries_its_two_pack_current(engine, cat):
+    """ENG-032 with PHY-012: two packs in parallel halve the pack's resistance, so the full-throttle current rises, and with it the ESC
+    the proof asks for. A two-pack twin keeps its option where the ESC carries the two-pack current with the headroom, else takes the
+    first option of its battery's list that does. The 5.1 in S2306 on 6S 1300 mAh needs 37.92 A x 1.25 = 47.40 A on one pack and
+    41.63 A x 1.25 = 52.04 A on two, so its twin leaves the 50 A 4-in-1 for the 65 A one: the strong-wind request on a $1500 budget
+    builds it ($726.75, 1189.4 g), which the one-pack ESC refused on the budget, and the minimal-profile 2 kg request returns the S3115
+    on 6S 1300 mAh x2 on the 65 A ($862.50) in place of the 6S 10000 mAh x1 ($1027.50). In both, no two-pack candidate fails the ESC
+    proof while an ESC option for its cells and rotors carries its two-pack current, and each twin is evaluated once."""
+    from rotorforge_engine.margins import derive
+    from rotorforge_engine.optimise.search import _esc_carries, _esc_need_a, _escs_for
+    from rotorforge_engine.physics import air_density
+
+    req = RequirementSet(**P1_BUDGET)
+    pol = engine.effective_policy(req)
+    head, rho = derive(req, pol).esc_headroom, air_density(req.altitude_m, req.temperature_c)
+    s2306, s5146, s6s1300 = cat.get("RF-MOT-S2306"), cat.get("RF-PRP-S5146"), cat.get("RF-BAT-S6S1300")
+    one, two = (_esc_need_a(cat, pol, req, 4, s2306, s5146, s6s1300, rho, head, packs) for packs in (1, 2))
+    assert (head, round(one, 2), round(two, 2)) == (0.25, 47.40, 52.04) and cat.get("RF-ESC-S50x4").cont_current_a < two
+    b = engine.build(req)
+    assert isinstance(b, Build) and (b.layout, b.selection["packs_parallel"], b.cost_aircraft_usd, round(b.performance.auw_g, 1)) == ("quad", 2, 726.75, 1189.4)
+    assert (b.selection["roles"]["battery"], b.selection["roles"]["esc"]) == ("RF-BAT-S6S1300", "RF-ESC-S65x4") and cat.get("RF-ESC-S65x4").cont_current_a >= two
+    assert ("two packs in parallel (2P): a single pack met the thrust margin but not the energy; on the Synthetic 65 A 4-in-1 (30.5x30.5), which carries "
+            "the two-pack full-throttle current with the headroom") in b.warnings
+    minimal = engine.build(RequirementSet(**P1_MINIMAL))
+    assert isinstance(minimal, Build) and (minimal.selection["roles"]["motor"], minimal.selection["roles"]["battery"], minimal.selection["packs_parallel"],
+                                           minimal.selection["roles"]["esc"], minimal.cost_aircraft_usd) == ("RF-MOT-S3115", "RF-BAT-S6S1300", 2, "RF-ESC-S65x4", 862.5)
+    for kw in (P1_BUDGET, P1_MINIMAL):
+        r = RequirementSet(**kw)
+        p = engine.effective_policy(r)
+        hr, dens = derive(r, p).esc_headroom, air_density(r.altitude_m, r.temperature_c)
+        cands, _ = enumerate_candidates(cat, p, r)
+        twins = [c for c in cands if c.sel.packs_parallel == 2 and c.sel.powertrain is None]
+        assert twins
+        for c in twins:
+            need = _esc_need_a(cat, p, r, c.sel.rotors, c.sel.motor_spec, c.sel.prop, c.sel.battery, dens, hr, 2)
+            options = _escs_for(cat, p, r, c.sel.rotors, c.sel.motor_spec, c.sel.prop, c.sel.battery.cells * 3.7, c.sel.battery.cells)
+            if "compatibility: Motor current to ESC" in c.failing():
+                assert not any(_esc_carries(e, st, need) for e, st in options)
+        signatures = [(c.sel.layout, c.sel.prop.id, c.sel.motor.id if c.sel.motor else None, c.sel.powertrain.id if c.sel.powertrain else None,
+                       c.sel.battery.id, c.sel.packs_parallel, c.sel.esc.id if c.sel.esc else None, c.sel.stack.id if c.sel.stack else None,
+                       c.sel.fc.id if c.sel.fc else None, c.sel.frame.id if c.sel.frame else None) for c in cands]
+        assert len(signatures) == len(set(signatures))  # no twin evaluated twice
+
+
 def test_powertrain_sold_without_a_prop_gets_a_catalogue_prop(cat, policy):
     req = RequirementSet(control_system="fibre_human", payload_kg=3, range_km=5, fibre_length_km=5, wind="calm", prop_size_in=28)
     cands, _ = enumerate_candidates(cat, policy, req)
@@ -69,6 +118,124 @@ def test_refusal_names_the_pins(engine):
     r = engine.build(RequirementSet(**FIBRE, cells=4))
     assert isinstance(r, Refusal)
     assert any(x.startswith("cells (pinned to 4S)") for x in r.what_to_relax)
+
+
+SEED_REFUSALS = {  # requests whose refusal moved with the Monte Carlo sample before ENG-145 ranked the nearest build on its checks and proofs
+    "fibre_human_strong_1kg_10km": (dict(control_system="fibre_human", wind="strong", temperature_c=5, altitude_m=1000, payload_kg=1, range_km=10,
+                                         fibre_length_km=12, margin_profile="standard"), "payload_and_range"),
+    "fibre_ai_ground_12km_25min": (dict(control_system="fibre_ai_ground", wind="moderate", temperature_c=0, altitude_m=1000, payload_kg=0.5, range_km=12,
+                                        fibre_length_km=12, endurance_min=25, cruise_speed_kmh=80), "range"),
+    "autonomous_hexa_cheap_strong": (dict(control_system="autonomous_onboard", wind="strong", temperature_c=-10, altitude_m=1052, objective="cheap",
+                                          payload_kg=0.3, range_km=10, endurance_min=10, layout="hexa", design_life_flights=50), "payload_and_range"),
+}
+
+
+@pytest.mark.parametrize("name", sorted(SEED_REFUSALS))
+def test_a_refusal_rests_on_its_failing_checks_and_proofs_never_the_sample(cat, policy, name):
+    """ENG-145: a refusal's constraint and nearest build rest on the failing checks and proofs alone: the candidate with the fewest, then
+    the least bad of them, never counting a confidence below the floor, which the sample decides. Each of three requests whose answer
+    moved with the policy seed (a quad failing thrust-to-weight alone by 0.5 % whose confidence crossed the 0.30 floor between seeds; an
+    SX6 hexa whose confidence crossed 0.40) gives one constraint and one nearest build under policy seeds 7, 11, 2026, 90001, 5 and 123."""
+    import json
+
+    from rotorforge_engine import Engine
+
+    kw, constraint = SEED_REFUSALS[name]
+    req = RequirementSet(**kw)
+    answers = set()
+    for seed in (7, 11, 2026, 90001, 5, 123):
+        eng = Engine(cat, policy.model_copy(update={"monte_carlo_seed": seed}))
+        pol = eng.effective_policy(req)
+        cands, skipped = enumerate_candidates(cat, pol, req)
+        assert not rank(cands, pol, req.objective, req.mission_class.value, req.endurance_min, req.range_km)  # refused under every seed
+        r = eng._refuse(req, cands, skipped, pol)
+        answers.add((r.constraint, json.dumps(r.nearest_feasible.selection, sort_keys=True)))
+    assert len(answers) == 1 and next(iter(answers))[0] == constraint
+
+
+def test_a_refusal_on_the_confidence_alone_names_it_with_its_numbers(engine):
+    """A combination that passes every requirement check and compatibility proof, its sampled confidence alone under the floor, is the
+    nearest build before any that fails a check; among several, the one with the largest capability margins, then the lighter, then the
+    cheaper (search.tie_key), never the one the sample favours. The refusal carries the numbers (rule 6): the 7 in, 8 km request in strong
+    wind at the policy seed, 36.4 % against the 40 % floor, with what to relax."""
+    from rotorforge_engine.engine import _summary
+    from rotorforge_engine.schema import ProofState
+
+    req = RequirementSet(control_system="radio_fpv", prop_size_in=7, range_km=8, wind="strong")
+    r = engine.build(req)
+    assert isinstance(r, Refusal) and (r.constraint, r.asked) == ("confidence", "confidence of at least 40 %")
+    assert r.possible == "36.4 % is the highest confidence of any combination that passes every requirement check and compatibility proof"
+    assert {"confidence_refuse_below (margin override)", "payload", "range or endurance", "wind"} <= set(r.what_to_relax)
+    pol = engine.effective_policy(req)
+    cands, _ = enumerate_candidates(engine.cat, pol, req)
+    only = [c for c in cands if all(k.ok for k in c.checks) and not any(p.state == ProofState.FAIL for p in c.proofs)]
+    assert only and all(c.confidence.refused for c in only)
+    checks = tie_checks(only)
+    assert r.nearest_feasible.selection == _summary(min(only, key=lambda c: tie_key(c, checks))).selection
+
+
+def test_a_budget_refusal_names_the_cheapest_by_its_checks_and_proofs(engine, cat):
+    """A budget refusal names the cheapest combination that meets every other check and proof, the sampled confidence deciding none of
+    it: the refused_budget_800 golden's $3,750. Where that combination's confidence is under the floor (35 %, test-only) the same build
+    stays the nearest and the refusal names it and says so. Where none meets every other check and proof (the 22 combinations of the
+    strong-wind fibre request on $1500 that also fail a proof), it gives the nearest build's cost and what else it fails, never a
+    missing figure ('$nan' before)."""
+    from rotorforge_engine.schema import ProofState
+
+    req = RequirementSet(**FIBRE, budget_usd=800)
+    pol = engine.effective_policy(req)
+    cands, skipped = enumerate_candidates(cat, pol, req)
+    r = engine._refuse(req, cands, skipped, pol)
+    assert (r.constraint, r.possible) == ("budget", "$3,750 is the cheapest build that meets everything else")
+    rest = [c for c in cands if all(k.ok for k in c.checks if k.name != "budget") and not any(p.state == ProofState.FAIL for p in c.proofs)]
+    assert len(rest) == 1
+    rest[0].confidence = rest[0].confidence.model_copy(update={"score": 0.35, "refused": True})
+    low = engine._refuse(req, cands, skipped, pol)
+    assert low.possible == "$3,750 is the cheapest build that meets every other check and proof; its confidence, 35.0 %, is under the 40 % floor"
+    assert low.nearest_feasible.selection == r.nearest_feasible.selection
+    strong = RequirementSet(control_system="fibre_human", wind="strong", temperature_c=5, altitude_m=0, objective="cheap", payload_kg=0, range_km=10,
+                            fibre_length_km=10, endurance_min=5, budget_usd=1500)
+    spol = engine.effective_policy(strong)
+    scands, sskipped = enumerate_candidates(cat, spol, strong)
+    proof_too = [c for c in scands if not next(k for k in c.checks if k.name == "budget").ok and any(p.state == ProofState.FAIL for p in c.proofs)]
+    assert len(proof_too) == 22
+    none_else = engine._refuse(strong, proof_too, sskipped, spol)
+    assert (none_else.constraint, none_else.possible) == ("budget", "$2,565 is the nearest build's cost, and it also fails compatibility: Motor current to ESC")
+
+
+def _named(c: SimpleNamespace, motor: str) -> SimpleNamespace:
+    """A stand-in with a selection the build's note can name (layout, propeller, motor, pack, ESC)."""
+    c.sel = SimpleNamespace(layout="quad", rotors=4, prop=SimpleNamespace(diameter_in=5.1), powertrain=None, motor_spec=SimpleNamespace(name=motor),
+                            stack=None, esc=SimpleNamespace(name="ESC"), battery=SimpleNamespace(name="pack"), packs_parallel=1)
+    return c
+
+
+def test_a_three_build_tie_names_the_runner_ups_margin():
+    """In a near tie of three builds the build's note names its deciding margin beside the second's in the tie order (the runner-up),
+    never the third's: stand-ins within one band whose smallest capability margins are +30 %, +20 % and +10 % (the top score the third's)."""
+    from rotorforge_engine.engine import _tie_note
+
+    pol = Policy()
+    w = SCORE_WEIGHTS["confidence"]
+    third = _named(_stand_in(0.5600, 0.9, (0.10, 0.5, 0.5), 9000.0, 2000.0), "C")
+    second = _named(_stand_in(0.5595, 0.9, (0.20, 0.5, 0.5), 9000.0, 2000.0), "B")
+    first = _named(_stand_in(0.5590, 0.9, (0.30, 0.5, 0.5), 9000.0, 2000.0), "A")
+    ranked = near_tie([third, second, first], pol, w)
+    assert ranked == [first, second, third] and first.tie["runner_up"] is second and first.tie["decided_by"] == "thrust-to-weight"
+    note = _tie_note(first)[0]
+    assert "(decided by thrust-to-weight: this build's +30.0 % against the next one's +20.0 %)" in note and "+10.0 %" not in note
+
+
+@pytest.mark.parametrize("n", [0, 1])
+def test_the_alternatives_cut_keeps_every_tied_build(engine, n):
+    """ENG-145: every build of the near tie the build won is an alternative whatever count is asked. The autonomous no-payload
+    golden's tie holds the 65 A twin of its build ($730.50 against $715.50, the build's layout, propeller, cells and packs, so neither the
+    other-layout nor the cheapest rule keeps it): at alternatives=0 and 1 it is listed with the margins that decided the tie."""
+    b = engine.build(RequirementSet(control_system="autonomous_onboard", endurance_min=15, range_km=1, wind="calm"), alternatives=n)
+    assert isinstance(b, Build) and b.cost_aircraft_usd == 715.5
+    tied = [a for a in b.alternatives if a.why_not_chosen.startswith("a near tie")]
+    assert [(a.selection["roles"].get("esc"), a.cost_aircraft_usd, a.layout) for a in tied] == [("RF-ESC-S65x4", 730.5, b.layout)]
+    assert tied[0].why_not_chosen.endswith("so the tie is ranked by thrust-to-weight: the build's +28.3 % against this one's +27.8 %")
 
 
 def test_alternatives_and_candidate_budget_are_parameters(engine, cat, policy):

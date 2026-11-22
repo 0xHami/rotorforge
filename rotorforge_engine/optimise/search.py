@@ -451,12 +451,13 @@ def _escs_for(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int, 
 
 
 def _esc_need_a(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int, motor: Motor, prop: Propeller, bat: Battery, rho: float,
-                headroom: float) -> float:
-    """The continuous current an ESC channel must carry on this battery: the full-throttle current the ratings read
-    (`performance.rating_current`: at full charge on the battery's own pack, an upper estimate on this propeller, the same figure the
+                headroom: float, packs: int = 1) -> float:
+    """The continuous current an ESC channel must carry on this battery, `packs` of it in parallel: the full-throttle current the
+    ratings read (`performance.rating_current`: at full charge on that pack, an upper estimate on this propeller, the same figure the
     build's 'Motor current to ESC' proof reads) with the ESC headroom the proof reads (`headroom`, the derived margin); 0 when
-    nothing gives a current (the proof then says so)."""
-    pack, _notes, _default = build_pack(bat, 1, policy, req.temperature_c)
+    nothing gives a current (the proof then says so). Packs in parallel divide the pack's resistance, so the current rises with
+    them."""
+    pack, _notes, _default = build_pack(bat, packs, policy, req.temperature_c)
     ru, _unc, _rnotes = build_rotor_unit(cat, motor, prop, pack.v_nom, policy, rho)
     return (rating_for(motor, prop, ru, pack, rotors, policy, rho).current_a or 0.0) * (1.0 + headroom)
 
@@ -666,11 +667,13 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
 
     need_cache: dict[tuple, float] = {}
 
-    def esc_need(rotors, motor, prop, bat):
-        k = (rotors, motor.id, prop.id, bat.id)
+    def esc_need(rotors, motor, prop, bat, packs=1):
+        k = (rotors, motor.id, prop.id, bat.id, packs)
         if k not in need_cache:
-            need_cache[k] = _esc_need_a(cat, policy, req, rotors, motor, prop, bat, rho, dm0.esc_headroom)
+            need_cache[k] = _esc_need_a(cat, policy, req, rotors, motor, prop, bat, rho, dm0.esc_headroom, packs)
         return need_cache[k]
+
+    twins_seen: set[tuple] = set()  # the two-pack twins evaluated, each once whichever single-pack option leads to it
 
     def fc_for(rotors, cells):
         k = (rotors, cells)
@@ -806,11 +809,40 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                         if not c.feasible and energy_only and energy_only <= {"range", "endurance"} and sel.packs_parallel == 1:
                             frac2 = (bat.mass_g or 0.0) * 2 / (asm_quick.aircraft.takeoff_mass_g + (bat.mass_g or 0.0))
                             if frac2 <= policy.max_pack_mass_fraction:
-                                sel2 = replace(sel, packs_parallel=2, avionics=dict(sel.avionics), ground_kit=dict(sel.ground_kit), fleet=dict(sel.fleet))
-                                c2 = evaluate(cat, policy, req, sel2, opt_plan, seed=seed)
-                                c2.warnings += fin_notes
-                                c2.warnings.append("two packs in parallel (2P): a single pack met the thrust margin but not the energy")
-                                cands.append(c2)
+                                # two packs in parallel halve the pack's resistance, so the full-throttle current and the ESC the proof
+                                # asks for rise: the twin keeps this option where its ESC carries the two-pack current with the headroom,
+                                # else takes the first option of this battery's list, in its order, that does; with none it is skipped
+                                twin = (esc, stack, fc, frame, opt_plan)
+                                moved = False  # the twin takes another option's ESC
+                                need2 = esc_need(rotors, motor, prop, bat, 2) if not pt else 0.0
+                                if not pt and not _esc_carries(esc, stack, need2):
+                                    hit = next(((e, st, f, fr, op) for _h, _r, e, st, f, fr, op in options if _esc_carries(e, st, need2)), None)
+                                    if hit is None:
+                                        skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} on {bat.name} x2: no ESC with the "
+                                                       f"{dm0.esc_headroom * 100:.0f} % headroom over its {need2 / (1.0 + dm0.esc_headroom):.1f} A "
+                                                       "full-throttle current at full charge on two packs")
+                                    twin, moved = hit or twin, hit is not None
+                                e2, st2, fc2, fr2, op2 = twin
+                                seen_key = (layout, rotors, None if pt else motor.id, prop.id, bat.id, pt.id if pt else None, e2.id if e2 else None,
+                                            st2.id if st2 else None, fc2.id if fc2 else None, fr2.id if fr2 else None)
+                                carried = pt is not None or _esc_carries(e2, st2, need2)
+                                if carried and seen_key not in twins_seen:  # another single-pack option may already have led to this twin
+                                    twins_seen.add(seen_key)
+                                    if moved:
+                                        sel2 = Selection(layout=layout, rotors=rotors, motor=None if pt else motor, prop=prop, battery=bat, esc=e2, fc=fc2,
+                                                         stack=st2, powertrain=pt, frame=fr2, packs_parallel=2, avionics=dict(op2.aircraft),
+                                                         ground_kit=dict(op2.ground_kit), integrated=tuple(op2.integrated))
+                                        notes2 = finish_selection(cat, policy, req, sel2)
+                                    else:
+                                        sel2 = replace(sel, packs_parallel=2, avionics=dict(sel.avionics), ground_kit=dict(sel.ground_kit), fleet=dict(sel.fleet))
+                                        notes2 = fin_notes
+                                    c2 = evaluate(cat, policy, req, sel2, op2, seed=seed)
+                                    c2.warnings += notes2
+                                    unit2 = st2 if st2 is not None else e2
+                                    c2.warnings.append("two packs in parallel (2P): a single pack met the thrust margin but not the energy"
+                                                       + (f"; on the {unit2.name}, which carries the two-pack full-throttle current with the headroom"
+                                                          if moved and unit2 is not None else ""))
+                                    cands.append(c2)
                         if twr_quick < min_twr * 0.8:
                             break  # heavier packs only make it worse
                         if has_frame:

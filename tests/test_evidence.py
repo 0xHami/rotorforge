@@ -1345,6 +1345,7 @@ def test_with_no_full_throttle_current_the_leads_carry_the_escs_rating(tmp_path,
     build = Engine(cat, pol).build(req)
     assert isinstance(build, Build) and build.performance.motor_max_current_a is None
     p = build.performance
+    assert p.motor_max_current_source is None  # no rating, no source: the result page reads n/a, never "full-throttle figure"
     stack = cat.get(build.selection["roles"]["stack"])
     assert stack.esc.cont_current_a == 35.0 and p.rotors == 4
     rows = wiring(build, req, pol, cat)
@@ -1501,6 +1502,15 @@ def test_points_measured_below_full_throttle_are_written_out_as_lower_bounds(tmp
     phase = next(w for w in wiring(build, req, default_policy, cat) if w.carries == "three phase")
     assert phase.current_a == max(18.543242503988584, esc_rec.cont_current_a) == esc_rec.cont_current_a == 40.0  # the motor draws 38.81 A unmodified
     assert f"the larger of the 19 A lower limit a point measured below full throttle sets and the {esc_rec.name}'s 40 A continuous rating" in phase.note
+    pack_lead = wiring(build, req, default_policy, cat)[0]  # the pack lead names what every motor's current rests on
+    assert (pack_lead.gauge, pack_lead.note.split("; ")[0]) == ("10 AWG", (f"sized for 3 A hover x 1.5 and 160 A full throttle / 3, every motor at the larger "
+                                                                          f"of the 19 A lower limit a point measured below full throttle sets and the "
+                                                                          f"{esc_rec.name}'s 40 A continuous rating per channel"))
+    no_esc = Catalogue.load_dir(_fixture_dir(tmp_path / "c_no_esc", rated_15))
+    del no_esc.components[esc_rec.id]  # the ESC record gone: a lower limit alone sizes no lead
+    bare = next(w for w in wiring(build, req, default_policy, no_esc) if w.carries == "three phase")
+    assert (bare.current_a, bare.gauge) == (None, "n/a") and bare.note.startswith(
+        "motor leads unverified: at least 19 A, a lower limit a point measured below full throttle sets, and no ESC record to bound it")
     pack = next(f for f in b["build"]["performance"] if f["figure"] == "pack_full_throttle_current_a")["computation"]["pack_current"]
     assert (pack["current_per_rotor_a"], pack["formula_equal"], pack["from"].split(":")[0]) == (40.0, True, "part_throttle")
     import dataclasses
@@ -1557,6 +1567,77 @@ def test_points_measured_below_full_throttle_are_written_out_as_lower_bounds(tmp
                                                                         "full throttle on the propeller and no coefficient model, or a point measured "
                                                                         "below full throttle above them)")
     assert b["unexplained"] == [] and b["not_reproduced"] == []
+
+
+def test_a_motor_current_stored_without_its_source_is_computed_again(tmp_path, default_policy):
+    """A build stored before the rating's source existed carries the current an earlier rule computed (the 3-inch golden's 1404 at its
+    own 14.8 V table point, 16 A): the wiring, the workshop and the guide read the current its stored selection gives on the catalogue
+    now, with its source (the table's top point at the pack's full charge, 18.17 A, 14 AWG motor leads), never the stored figure under
+    the live source (16 A read as the table's, 16 AWG). Where nothing gives a current now (the 1404 without its current, Rm and Io,
+    test-only) the stored figure is not read either: the motor leads carry the stack's 35 A rating per channel, as for a build that
+    never carried one."""
+    from rotorforge_engine.outputs.wiring import live_build, wiring
+
+    req = RequirementSet(control_system="radio_fpv", prop_size_in=3, wind="calm")
+    cat = synthetic_catalogue()
+    build = Engine(cat, default_policy).build(req)
+    assert isinstance(build, Build)
+    p = build.performance
+    assert (round(p.motor_max_current_a, 2), p.motor_max_current_source) == (18.17, "table")
+    stored = build.model_copy(update={"performance": p.model_copy(update={"motor_max_current_a": 16.0, "motor_max_current_source": None})})
+    live = live_build(stored, req, default_policy, cat).performance
+    assert (live.motor_max_current_a, live.motor_max_current_source) == (p.motor_max_current_a, "table")
+    lead = next(w for w in wiring(stored, req, default_policy, cat) if w.carries == "three phase")
+    assert (lead.current_a, lead.gauge) == (p.motor_max_current_a, "14 AWG")  # the stored 16 A would read 16 AWG
+    unrated = Catalogue.load_dir(_fixture_dir(tmp_path / "cat", _no_motor_current))
+    none_now = live_build(stored, req, default_policy, unrated).performance
+    assert (none_now.motor_max_current_a, none_now.motor_max_current_source) == (None, None)
+    bare = next(w for w in wiring(stored, req, default_policy, unrated) if w.carries == "three phase")
+    assert bare.current_a == 35.0 and "35 A continuous rating per channel, the most it is rated to deliver to one motor" in bare.note
+
+
+def test_a_lower_limit_with_no_rating_candidate_holds_the_rating(tmp_path, default_policy):
+    """The S2306 with its points stated at 90 % throttle, its 14.8 V table only, no Rm and Io and no rated current (test-only): no
+    figure measured at full throttle, no coefficient model, no rating, so no candidate of the ratings, and one lower limit, the published
+    maximum's 19.19 A taken down to the 24.17 V pack and the thinner air, 18.54 A. The limit holds the rating, unverified (source
+    'part_throttle'): the ESC proof is unverified on the 40 A ESC and the motor leads carry its 40 A, 12 AWG; the search offers no ESC
+    short of the limit with the 25 % headroom, 23.2 A (with the 40 A ESC stated at 15 A it takes the 35 A 4-in-1), and the same
+    selection on the 15 A ESC fails, 8.2 A short, never passing unverified with 16 AWG leads. The bundle restates the limit."""
+    from rotorforge_engine.outputs.wiring import wiring
+
+    req = RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm", objective="cheap", cells=6)
+
+    def unrated(c, esc_a=None):
+        _s2306_at_90(only_14v8=True, no_dc_model=True)(c)
+        c["RF-MOT-S2306"].pop("max_current_a", None)
+        c["RF-MOT-S2306"]["provenance"].pop("max_current_a", None)
+        if esc_a is not None:
+            c["RF-ESC-S40"]["cont_current_a"], c["RF-ESC-S40"]["burst_current_a"] = esc_a, esc_a + 5.0
+
+    cat = Catalogue.load_dir(_fixture_dir(tmp_path / "a", unrated))
+    build = Engine(cat, default_policy).build(req)
+    assert isinstance(build, Build) and build.selection["roles"]["esc"] == "RF-ESC-S40"
+    p = build.performance
+    assert (round(p.motor_max_current_a, 2), p.motor_max_current_source) == (18.54, "part_throttle")
+    assert next(n for n in p.notes if n.startswith("full-throttle current for the ratings")).endswith(
+        "(no figure measured at full throttle on this propeller states a current, no coefficient model gives one and the motor states no rating): the "
+        "full-throttle current is at least that, and nothing gives an upper estimate of it")
+    esc = next(x for x in build.proofs if x.interface == "Motor current to ESC")
+    assert esc.state == ProofState.UNVERIFIED and esc.requirement.startswith("at least 18.5 A per motor, a point measured below full throttle")
+    phase = next(w for w in wiring(build, req, default_policy, cat) if w.carries == "three phase")
+    assert (phase.current_a, phase.gauge) == (40.0, "12 AWG")
+    b = _bundle(build, cat, default_policy, req)
+    rating = next(f for f in b["build"]["performance"] if f["figure"] == "motor_max_current_a")["computation"]["rating"]
+    assert (rating["from"], rating["candidates"], rating["formula_equal"]) == ("part_throttle", [], True)
+    assert b["unexplained"] == [] and b["not_reproduced"] == []
+    weak = Catalogue.load_dir(_fixture_dir(tmp_path / "b", lambda c: unrated(c, 15.0)))
+    eng = Engine(weak, default_policy)
+    other = eng.build(req)
+    assert isinstance(other, Build) and other.selection["roles"]["esc"] == "RF-ESC-S35x4"  # the 15 A ESC is short of the limit with the headroom
+    sel = eng._selection_from(dict(build.selection), {})
+    short = evaluate(weak, eng.effective_policy(req), req, sel, AvionicsPlan(aircraft=dict(sel.avionics), ground_kit=dict(sel.ground_kit)))
+    proof = next(x for x in short.proofs if x.interface == "Motor current to ESC")
+    assert (proof.state, proof.margin) == (ProofState.FAIL, "ESC is 8.2 A short of the policy headroom")  # 18.54 A x 1.25 = 23.2 A against 15 A
 
 
 def test_a_motor_without_max_current_a_passes_the_monte_carlo_thermal_check_in_every_sample_and_is_listed(six, tmp_path, default_policy, capsys):

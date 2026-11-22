@@ -1532,7 +1532,8 @@ def test_a_part_throttle_point_is_never_a_full_throttle_figure():
     point taken up. The point is a lower limit of both, taken down, never up: at least its 7.24 A x rho / rho0 = 7.00 A at the 50.34 V
     pack (above its 48 V) and its 3458 g at 50.4 V. Where the candidates fall under it (a test-only rated 5 A; a propeller lifting a
     fifth) the rating is held at it, unverified (source 'part_throttle': a lower limit, no upper estimate), and the stand is
-    unverified, None: a lower limit sizes no stand."""
+    unverified, None: a lower limit sizes no stand. With no candidate at all (no Rm and Io, no rated current) the limit holds the
+    rating too, so an ESC below it with the headroom fails, never passes unverified."""
     ru, pack, rho = _u8_27("published")
     rc, st = rating_current(ru, pack, 4, rho), stand_thrust(ru, pack)
     assert (rc.source, round(rc.current_a, 2), st.source, round(st.thrust_g)) == ("table", 31.43, "table", 9708) and ru.published_max_throttle_pct == 100.0
@@ -1586,11 +1587,14 @@ def test_a_part_throttle_point_is_never_a_full_throttle_figure():
     assert small.note.startswith("full-throttle current for the ratings at full charge (50.40 V behind the pack's 2.25 mOhm) unverified: held at 7.00 A")
     assert small.note.endswith("the full-throttle current is at least that, and nothing gives an upper estimate of it")
     assert esc_check(small.current_a, 40.0, Policy(), small.source).requirement.startswith("at least 7.0 A per motor, a point measured below full throttle")
-    nothing = rating_current(dataclasses.replace(ru, motor=dataclasses.replace(ru.motor, max_current_a=None)), pack, 4, rho)
-    assert (nothing.current_a, nothing.source, nothing.candidates) == (None, "none", [])  # no figure, no model, no rating: unverified
-    assert nothing.note == ("full-throttle current for the ratings unknown: no figure measured at full throttle on this propeller states a current, no coefficient "
-                            "model gives one and the motor states no rating; at least 7.00 A, published maximum 3458 g's 7.24 A measured below full throttle, a "
-                            "lower limit at the 50.34 V pack x rho/rho0 = 0.966 in air thinner than the bench's")  # a lower limit alone sizes no ESC
+    unrated = rating_current(dataclasses.replace(ru, motor=dataclasses.replace(ru.motor, max_current_a=None)), pack, 4, rho)
+    assert (unrated.current_a, unrated.source, unrated.candidates) == (small.current_a, "part_throttle", [])  # no candidate: the limit holds the rating
+    assert unrated.note == ("full-throttle current for the ratings at full charge (50.40 V behind the pack's 2.25 mOhm) unverified: held at 7.00 A, published "
+                            "maximum 3458 g's 7.24 A measured below full throttle, a lower limit at the 50.34 V pack x rho/rho0 = 0.966 in air thinner than the "
+                            "bench's (no figure measured at full throttle on this propeller states a current, no coefficient model gives one and the motor states "
+                            "no rating): the full-throttle current is at least that, and nothing gives an upper estimate of it")
+    unrated_esc = esc_check(unrated.current_a, 5.0, Policy(), unrated.source)  # an ESC below the limit with the headroom is short whatever the current
+    assert not unrated_esc.ok and unrated_esc.requirement.startswith("at least 7.0 A per motor, a point measured below full throttle")
 
 
 def test_a_figure_without_a_current_is_bounded_by_the_larger_of_the_models_and_the_motors_rating(cat):

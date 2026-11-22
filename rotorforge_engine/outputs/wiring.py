@@ -59,13 +59,16 @@ def pack_lead_current(i_hover: float, i_full: float, policy: Policy) -> float:
 
 def live_build(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | None) -> Build:
     """The build with the full-throttle figures the wiring and the workshop read (LIVE_FIGURES: the motor's full-throttle current for the
-    ratings, the pack's full-throttle current, the thrust on the stand). A figure the build carries is read as it is. One it does not
-    carry (a build stored before the figure existed, or one nothing gave it) is computed again where the catalogue still holds the
-    stored selection: the selection assembled on the catalogue, the request and the request's effective policy, as the engine
-    assembles it (`assembly.assemble`, `physics.stand_thrust`). Else, and where the assembly gives none either, it stays absent and
-    the run or line that reads it is unverified."""
+    ratings and its source, the pack's full-throttle current, the thrust on the stand). A figure the build carries is read as it is.
+    One it does not carry (a build stored before the figure existed, or one nothing gave it) is computed again where the catalogue
+    still holds the stored selection: the selection assembled on the catalogue, the request and the request's effective policy, as
+    the engine assembles it (`assembly.assemble`, `physics.stand_thrust`); so is a motor current stored without its source, which an
+    earlier rule computed. Else, and where the assembly gives none either, it stays absent and the run or line that reads it is
+    unverified."""
     p = build.performance
     missing = [k for k in LIVE_FIGURES if getattr(p, k) is None]
+    if "motor_max_current_source" in missing and "motor_max_current_a" not in missing:
+        missing.append("motor_max_current_a")  # a current stored without its source came from an earlier rule: computed again with it
     if not missing or cat is None or build.selection is None:
         return build
     from ..engine import Engine  # the engine assembles the stored selection (`Engine._selection_from`)
@@ -82,6 +85,8 @@ def live_build(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue
             "pack_full_throttle_current_a": asm.pack_current.current_a if asm.pack_current is not None else None,
             "stand_thrust_g": stand_thrust(asm.aircraft.rotor, asm.aircraft.pack).thrust_g}
     update = {k: live[k] for k in missing if live[k] is not None}
+    if "motor_max_current_a" in missing and live["motor_max_current_a"] is None and p.motor_max_current_a is not None:
+        update["motor_max_current_a"] = None  # the stored figure without its source is not read where nothing gives one today
     return build.model_copy(update={"performance": p.model_copy(update=update)}) if update else build
 
 
@@ -124,7 +129,9 @@ def wiring(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | N
                      "throttle on it states one, no coefficient model, no motor rating)")
     else:
         i_motor, per_motor = None, None
-    unverified = "unverified: no full-throttle current on this propeller and no ESC record to bound it"
+    unverified = (f"unverified: at least {p.motor_max_current_a:.0f} A, a lower limit a point measured below full throttle sets, and no ESC record to "
+                  "bound it" if p.motor_max_current_a and p.motor_max_current_source == "part_throttle" else
+                  "unverified: no full-throttle current on this propeller and no ESC record to bound it")
     i_full = p.pack_full_throttle_current_a
     i_pack_sizing = None if i_full is None else pack_lead_current(i_hover, i_full, policy)
     main_awg = _awg(i_pack_sizing, policy)

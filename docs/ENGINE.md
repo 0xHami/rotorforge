@@ -275,7 +275,9 @@ A build stored without these figures is read with the ones its stored selection 
   margin, so a range request keeps the efficient pairs lift alone would drop × cells × one pack per capacity class × ESC, FC and frame options,
   with per-run caches, a quick thrust gate on the full-throttle point (`screen_thrust_n`), an ideal-energy gate (a pack
   that cannot cover the endurance even at FM 1 is skipped with a stated reason), charger and regulator picks and a 2P
-  retry when only energy fails. A motor takes every catalogue propeller inside its range or up to a maximum it states
+  retry when only energy fails: two packs halve the pack's resistance, so the twin's ESC must carry the two-pack full-throttle
+  current with the headroom; the twin keeps its option's ESC where it does, else takes the battery's first option in order whose ESC
+  does (named in the build's warning), else is skipped with the reason; each twin is evaluated once. A motor takes every catalogue propeller inside its range or up to a maximum it states
   alone, else one at a size one of its tables was measured at, its mount or bore fitting the motor. The ESC options of
   a battery are those whose continuous rating carries the rating current on that pack with the derived ESC headroom,
   the figure the proof reads. Pins: `prop_size_in` within ±0.3 in below 13 in and ±1 in from 13 in; cells; layout.
@@ -308,9 +310,10 @@ A build stored without these figures is read with the ones its stored selection 
   included, its why-not naming the deciding check with both figures, written with the decimals their difference needs.
 - `Engine.build`: missing fields and bad overrides give `Refusal(inputs)`; the effective policy is the
   profile plus overrides; the result carries `margins`, `run`, `requirement`, `selection`, `score_terms`
-  and diverse alternatives. `_refuse`: the nearest candidate (fewest failures, then the best ratio among its failing
-  checks; a short link and a confidence below the floor, the sample's consequence of the checks that fail, order none
-  while another check fails), the constraint by priority, `passes_under_profile` from a re-run under the less
+  and diverse alternatives. `_refuse`: the nearest candidate by its failing checks and proofs alone, never the sampled
+  confidence (fewest failures, then the best ratio among them; a short link orders none): a candidate that fails only the
+  confidence comes first, ordered as a tie is (the capability margins, then mass, then cost), and gives a confidence refusal
+  naming the highest confidence of any candidate that passes every check and proof; the constraint by priority, `passes_under_profile` from a re-run under the less
   conservative profiles, pins in `what_to_relax`. A compatibility refusal carries the failing proof's figures (asked: the interface and its requirement; possible: the parts, the result and the margin); a CAN GPS refused because the build's firmware has no CAN driver adds a GPS on a UART and `needs_gps` to what to relax. `feasibility`: max payload, max range and endurance among lifters,
   min cost, feasible layouts and prop sizes, missing fields. `reevaluate`: the stored selection with parts swapped by
   role, evaluated without a search; a swap that breaks a check is a refusal. `run_meta`: run id = sha256(request,

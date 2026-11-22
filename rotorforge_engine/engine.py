@@ -20,7 +20,7 @@ from .catalog.store import Catalogue
 from .compat.links import VIDEO, failing_links, is_link_proof, link_shortfall
 from .electrical import drives_can_gps, firmware_name, port_kinds
 from .optimise import AvionicsPlan, Candidate, enumerate_candidates, evaluate, layouts_for, plan_avionics, rank
-from .optimise.search import CAPABILITY_CHECKS, tie_margins
+from .optimise.search import CAPABILITY_CHECKS, tie_checks, tie_key, tie_margins
 from .physics import (
     ALTITUDE_SOLVER_CAP_M,
     CLIMB_SOLVER_CAP_MS,
@@ -591,8 +591,9 @@ class Engine:
             return Refusal(constraint="catalogue", asked=f"{_article(CONTROL_LABELS.get(cs, cs))} build",
                            possible="Nothing: the catalogue holds no complete combination for this request",
                            reason="; ".join(said[:6]) or "No candidate combination", what_to_relax=relax)
-        # nearest: the candidate whose worst failed check is least bad. Thrust comes first:
-        # when the aircraft cannot lift the mass, every other failure is a consequence.
+        # nearest: the candidate with the fewest failing checks and proofs, then the least bad of them; one whose only failure is the
+        # sampled confidence before all. The constraint is its first failure in this order. Thrust comes first: when the aircraft cannot
+        # lift the mass, every other failure is a consequence.
         order: dict[str, float] = {"thrust_to_weight": 0, "pack_power": 1, "motor_out": 2, "cruise_authority": 3, "range": 4, "link_range": 4.5, "endurance": 5, "budget": 6,
                                    "sub_250g": 7, "max_dimension": 8, "pack_fraction": 9, "motor_thermal": 10, "throttle_headroom": 11, "climb": 12}
 
@@ -605,16 +606,25 @@ class Engine:
                 bad.append((16, c.confidence.score / max(pol.confidence_refuse_below, 1e-9), "confidence"))
             return sorted(bad)
 
+        def checked(c: Candidate) -> list[tuple[float, float, str]]:
+            """The candidate's failing checks and proofs, without the sampled confidence (ENG-145: no choice rests on the Monte Carlo
+            sample)."""
+            return [x for x in failures(c) if x[2] != "confidence"]
+
         def closeness(c: Candidate) -> tuple[float, float]:
-            f = failures(c)
-            # every candidate of a search carries the same radios, so a short link ranks none above another; the airframe's failures do.
-            # A confidence below the floor is the sample's consequence of the checks that fail, so while a check fails it orders none
-            # above another either (ENG-145: no choice rests on the Monte Carlo sample)
-            ratios = [r for _, r, n in f if n not in ("link_range", "confidence")] or [r for _, r, _ in f]
+            f = checked(c)
+            # every candidate of a search carries the same radios, so a short link ranks none above another; the airframe's failures do
+            ratios = [r for _, r, n in f if n != "link_range"] or [r for _, r, _ in f]
             return (-len(f), min(ratios, default=1.0))
 
-        nearest = max(cands, key=closeness)
-        near_fails = failures(nearest)
+        sampled_only = [c for c in cands if not checked(c)]  # every check and proof passes; only the sampled confidence falls short
+        if sampled_only:  # the nearest of all, ordered by the capability margins, then mass, then cost (search.tie_key), never by the sample
+            checks = tie_checks(sampled_only)
+            nearest = min(sampled_only, key=lambda c: tie_key(c, checks))
+        else:
+            nearest = max(cands, key=closeness)
+        # the constraint and what to relax are the nearest's failing checks and proofs; the confidence only where nothing else fails
+        near_fails = checked(nearest) or failures(nearest)
         name = near_fails[0][2] if near_fails else "unknown"
         failed_names = [n for _, _, n in near_fails]
         mt = pol.min_twr(req.wind.value)
@@ -663,7 +673,8 @@ class Engine:
                            reason="no pack in the catalogue holds the energy for this time at this mass", nearest_feasible=_summary(nearest),
                            what_to_relax=["endurance", "payload", "reserve"])
         if name == "budget":
-            ok_else = [c for c in cands if all(k.ok for k in c.checks if k.name != "budget") and not any(p.state == ProofState.FAIL for p in c.proofs) and not c.confidence.refused]
+            # the cheapest combination that meets every other check and proof (the sampled confidence decides none of it)
+            ok_else = [c for c in cands if all(k.ok for k in c.checks if k.name != "budget") and not any(p.state == ProofState.FAIL for p in c.proofs)]
             scope = req.budget_scope
 
             def in_scope(c: Candidate) -> float:
@@ -671,13 +682,27 @@ class Engine:
                         + ((c.cost_fleet + getattr(c, "cost_workshop", 0.0)) if scope.workshop else 0.0))
 
             cheapest = min(ok_else, key=in_scope, default=None)
-            min_cost = in_scope(cheapest) if cheapest is not None else float("nan")
             scope_text = ", ".join(k for k, v in (("aircraft", scope.aircraft), ("ground kit", scope.ground_kit), ("workshop", scope.workshop)) if v)
-            ws = getattr(cheapest, "cost_workshop", 0.0) if cheapest is not None else 0.0
-            ws_text = f"; the workshop that builds it is ${ws:,.0f} of that (WSH-014)" if scope.workshop and ws else ""
-            return Refusal(constraint="budget", asked=f"${req.budget_usd:,.0f} for {scope_text}", possible=f"${min_cost:,.0f} is the cheapest build that meets everything else{ws_text}",
+            if cheapest is None:  # none meets every other check and proof either: the nearest's cost and what else it fails
+                possible = (f"${in_scope(nearest):,.0f} is the nearest build's cost, and it also fails "
+                            + ", ".join(n for n in failed_names if n != "budget"))
+            else:
+                ws = getattr(cheapest, "cost_workshop", 0.0)
+                ws_text = f"; the workshop that builds it is ${ws:,.0f} of that (WSH-014)" if scope.workshop and ws else ""
+                possible = (f"${in_scope(cheapest):,.0f} is the cheapest build that meets every other check and proof{ws_text}; its confidence, "
+                            f"{cheapest.confidence.score * 100:.1f} %, is under the {pol.confidence_refuse_below * 100:.0f} % floor"
+                            if cheapest.confidence.refused else f"${in_scope(cheapest):,.0f} is the cheapest build that meets everything else{ws_text}")
+            return Refusal(constraint="budget", asked=f"${req.budget_usd:,.0f} for {scope_text}", possible=possible,
                            reason=f"every combination that meets the mission costs more than the budget with {scope_text} in scope", nearest_feasible=_summary(nearest),
                            what_to_relax=["budget", "objective: cheap", "quantity"] + (["budget_scope.workshop"] if scope.workshop else []))
+        if name == "confidence":  # the nearest passes every check and proof: the sampled confidence alone falls under the floor
+            top = max((c.confidence.score for c in sampled_only), default=nearest.confidence.score)
+            return Refusal(constraint="confidence", asked=f"confidence of at least {pol.confidence_refuse_below * 100:.0f} %",
+                           possible=f"{top * 100:.1f} % is the highest confidence of any combination that passes every requirement check and compatibility proof",
+                           reason=("every combination that meets the requirement checks and the compatibility proofs fails a check in too many of the "
+                                   f"{pol.monte_carlo_samples} confidence samples: its figures' uncertainty leaves too little margin"),
+                           nearest_feasible=_summary(nearest),
+                           what_to_relax=["confidence_refuse_below (margin override)", "payload", "range or endurance", "wind"])
         failing = next((p for p in nearest.proofs if p.state == ProofState.FAIL and f"compatibility: {p.interface}" == name), None)
         if failing is not None:  # rule 6: a compatibility refusal carries the failing proof's own figures, and what the user can change
             relax = list(failed_names) + [x for x in _gps_firmware_relax(req, nearest, failing) if x not in failed_names]

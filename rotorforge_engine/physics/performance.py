@@ -453,9 +453,9 @@ def rating_current(rotor: RotorUnit, pack: PackModel, rotors: int, rho: float) -
     max_current_a, the rule a figure without a current is bounded by (`RotorUnit._current_bound`), source 'model' or 'motor_rating'
     (a maker's rating, not a measured full-throttle current: the proofs name it so); None when neither exists, and the ratings are
     unverified. Never below a lower limit a point measured below full throttle sets (`RotorUnit.rating_minimums`): where the largest
-    candidate falls under one, the rating is that limit, source 'part_throttle', unverified (no upper estimate): the ESC proof is then
-    unverified, or fails below the limit with the headroom, and the leads carry the larger of it and the ESC's rating. The same inputs
-    give the same figure wherever it is read (assembly, the search's ESC options)."""
+    candidate falls under one, or no candidate exists, the rating is that limit, source 'part_throttle', unverified (no upper
+    estimate): the ESC proof is then unverified, or fails below the limit with the headroom, and the leads carry the larger of it and
+    the ESC's rating. The same inputs give the same figure wherever it is read (assembly, the search's ESC options)."""
     v_full = pack.ocv(1.0)
     r = pack.r_pack_ohm
     supply = rating_supply(v_full, r, rotors)
@@ -480,6 +480,11 @@ def rating_current(rotor: RotorUnit, pack: PackModel, rotors: int, rho: float) -
         note = (f"full-throttle current for the ratings {at}, an upper estimate on this propeller: {best.current_a:.2f} A, {best.words}"
                 + (f"; the largest of it and {'; '.join(others)}" if others else "") + limit)
         return RatingCurrent(best.current_a, best.source, v_full, r, rotors, cands, note, lows)
+    if low is not None:  # no candidate, but a point measured below full throttle proves the motor draws at least this much
+        return RatingCurrent(low.current_a, "part_throttle", v_full, r, rotors, cands,
+                             f"full-throttle current for the ratings {at} unverified: held at {low.current_a:.2f} A, {low.words} (no figure measured at full "
+                             "throttle on this propeller states a current, no coefficient model gives one and the motor states no rating): the full-throttle "
+                             "current is at least that, and nothing gives an upper estimate of it", lows)
     return RatingCurrent(None, "none", v_full, r, rotors, cands,
                          "full-throttle current for the ratings unknown: no figure measured at full throttle on this propeller states a current, no coefficient "
                          "model gives one and the motor states no rating" + limit, lows)

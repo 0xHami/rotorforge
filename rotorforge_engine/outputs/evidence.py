@@ -1696,14 +1696,15 @@ def rating_current_block(ctx: _Ctx) -> tuple[dict, list[FieldSpec], list[PolicyK
                      "voltage": {"value": c.v, "formula_value": v_again, "formula_equal": _close(v_again, c.v),
                                  "computation": "The pack at full charge under all rotors drawing that current (physics/performance.py rating_supply)"}})
         least.append(down)
-    want = max(max(pool), max(least, default=0.0)) if pool else None
+    want = max(max(pool, default=0.0), max(least, default=0.0)) if (pool or least) else None
     value = rc.current_a if rc is not None else None
     e: dict[str, Any] = {
         "value": value, "from": rc.source if rc is not None else "none", "pack_full_charge_v": v_full, "pack_resistance_ohm": r, "rotors": n,
         "candidates": rows, "minimums": lows, "formula_value": want, "formula_equal": _close(want, value),
         "computation": ("The largest candidate: the figures measured at full throttle on this propeller taken up to the pack at full charge and the coefficient "
                         "model's own current there without the ESC's drop; with no such figure, the larger of the model's and the motor's max_current_a; never "
-                        "below a point measured below full throttle taken down to the pack (minimums); else none (physics/performance.py rating_current)"),
+                        "below a point measured below full throttle taken down to the pack (minimums), which hold it, unverified, where the candidates fall "
+                        "under them or none exists; else none (physics/performance.py rating_current)"),
         "note": rc.note if rc is not None else "",
     }
     if not pool:
