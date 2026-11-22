@@ -43,3 +43,21 @@ def test_dual_channel_esc_counts_three_units_on_a_hexa(cat):
     opts = _escs_for(cat, Policy(), req, 6, motor, prop, 44.4, 12)
     assert any(e is not None and e.channels == 2 for e, _ in opts)
     assert not any(e is not None and e.channels == 4 for e, _ in opts)  # a 4-in-1 still cannot drive a hexa
+
+
+def test_a_pdb_is_proved_against_the_pack(engine):
+    """ENG-150: the PDB is picked per candidate for the pack it carries and proved: 'PDB to battery' compares the pack's cells with the
+    PDB's cells_max, 'Current to PDB' its continuous rating with the hover current times pdb_cont_margin and with the full-throttle
+    current within connector_peak_factor, and its BECs count as rails only when both pass. Both fibre builds carry the 14S 200 A PDB,
+    both proofs OK; re-evaluating one with the 6S PDB is refused on 'PDB to battery', naming 12S against 6S."""
+    from rotorforge_engine.schema import Refusal
+
+    for cs in ("fibre_human", "fibre_ai_ground"):
+        b = engine.build(RequirementSet(**{**FIBRE, "control_system": cs}))
+        assert isinstance(b, Build) and b.selection["avionics"]["pdb"] == "RF-PDB-S12S" and b.performance.cells == 12
+        proofs = {p.interface: p for p in b.proofs}
+        assert proofs["PDB to battery"].state is ProofState.OK and proofs["PDB to battery"].requirement == "12S pack"
+        assert proofs["Current to PDB"].state is ProofState.OK and "200 A continuous" in proofs["Current to PDB"].chosen
+    r = engine.reevaluate(b, {"pdb": "RF-PDB-S6S"})
+    assert isinstance(r, Refusal) and r.constraint == "compatibility: PDB to battery"
+    assert "12S" in r.asked and "6S" in r.possible

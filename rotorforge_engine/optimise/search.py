@@ -65,6 +65,7 @@ from .avionics import (
     gps_note,
     pick_charger,
     pick_gps,
+    pick_pdb,
     plan_avionics,
 )
 from .reliability import reliability_index
@@ -537,12 +538,16 @@ def _energy_hopeless(ac, req: RequirementSet, policy: Policy, rho: float, reserv
 
 
 def finish_selection(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection) -> list[str]:
-    """Per-candidate picks that depend on the propulsion: fleet charger (ENG-073), the GPS for the candidate's flight controller
-    (ENG-141) and stand-alone regulators (ENG-054)."""
+    """Per-candidate picks that depend on the propulsion: fleet charger (ENG-073), the PDB for the pack's cells (ENG-150), the GPS for
+    the candidate's flight controller (ENG-141) and stand-alone regulators (ENG-054)."""
     notes: list[str] = []
     ch = pick_charger(cat, policy, sel.battery, req.objective)
     if ch is not None:
         sel.fleet["charger"] = ch
+    if "pdb" in sel.avionics:
+        pdb = pick_pdb(cat, policy, sel.battery, req.objective)
+        if pdb is not None:
+            sel.avionics["pdb"] = pdb
     if "gps" in sel.avionics:
         firmware, listed = sel.firmware(req), sel.firmware_listed()
         gps = pick_gps(cat, policy, sel.fc_spec, req.objective, firmware, listed)
@@ -550,7 +555,8 @@ def finish_selection(cat: Catalogue, policy: Policy, req: RequirementSet, sel: S
             sel.avionics["gps"] = gps
             notes.append(gps_note(gps, sel.fc_spec, firmware, listed))
     v_nom = sel.battery.cells * (sel.battery.v_nom_per_cell or {"lipo": 3.7, "lihv": 3.8, "liion": 3.6, "semisolid": 3.7, "life": 3.2}[sel.battery.chemistry])
-    becs = board_becs(sel.esc_spec, sel.fc_spec, sel.avionics.get("pdb"))
+    pdb = sel.avionics.get("pdb")  # a PDB not rated for the pack's cells feeds no rail (ENG-150)
+    becs = board_becs(sel.esc_spec, sel.fc_spec, pdb if pdb is not None and (getattr(pdb, "cells_max", None) or 0) >= sel.battery.cells else None)
     regs, r_notes = add_regulators(cat, policy, sel.avionics, becs, sel.battery, v_nom, req.objective)
     sel.avionics.update(regs)
     notes += r_notes

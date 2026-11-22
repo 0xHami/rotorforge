@@ -475,8 +475,12 @@ class Engine:
             short = failing_links(c.sel.avionics_in_use(), c.sel.ground_kit, req, pol)
             sf = link_shortfall(short, best_of_catalogue=False) if short else None
             constraint, asked, possible = fails[0] if fails else "unknown", k.asked if k else "the swapped parts", k.got if k else "see the proofs"
+            bad = next((p for p in c.proofs if p.state == ProofState.FAIL and not is_link_proof(p)), None)
             if sf is not None and k is None:  # PHY-014: no requirement check fails, so the short radio link leads, with its numbers
                 constraint, asked, possible = "link_range", sf.asked, sf.possible
+            elif k is None and bad is not None:  # a failing proof leads with its own figures, as a compatibility refusal of a search does
+                constraint, asked = f"compatibility: {bad.interface}", f"{bad.interface}: {bad.requirement}"
+                possible = f"{bad.chosen}: {bad.result}" + (f"; {bad.margin}" if bad.margin else "")
             return Refusal(constraint=constraint, asked=asked, possible=possible,
                            reason="the swapped parts do not meet: " + ", ".join(fails) + (f"; at the mission's farthest point {sf.short}" if sf else ""),
                            nearest_feasible=_summary(c), what_to_relax=["swap back or choose another part for: " + ", ".join(swaps)] + list(sf.relax if sf else ()),

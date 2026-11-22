@@ -133,13 +133,14 @@ Radio links: FSPL(dB) = 20 log10(d / m) + 20 log10(f / Hz) − 147.55; received 
   ≥ `battery_c_margin` × hover current, burst ≥ the current at the mission thrust; the pack's full-throttle current above
   its burst is a WARN, which names what the current rests on where no full-throttle figure gives it (the ESC's continuous
   rating per channel, or the larger of a part-throttle lower limit and that rating), UNVERIFIED with no such current;
-  connector continuous ≥ 1.5 × hover and momentary ≤ 3 × rating; tip clearance ≥ max(10 % D, 15 mm) with spacing
+  connector continuous ≥ 1.5 × hover and momentary ≤ 3 × rating; a PDB rated for the pack's cells, its continuous rating ≥
+  `pdb_cont_margin` × hover and the full-throttle current ≤ `connector_peak_factor` × that rating; tip clearance ≥ max(10 % D, 15 mm) with spacing
   `W sin(π/N)`; pack ≤ `max_pack_mass_fraction` of all-up mass; frame rating ≥ all-up mass; max payload at the floor =
   `N T_ft derate / TWR_min − empty − fibre`; motor-out on a hexa: `(N − 2) T_ft derate / W ≥ motor_out_twr`.
 - Profiles (conservative, the defaults; standard; minimal): thrust derate 0.70 / 0.80 / 0.90; TWR floors
   calm, moderate, strong 1.9, 2.1, 2.5 / 1.7, 1.9, 2.2 / 1.4, 1.5, 1.8; hover current fraction 0.60 / 0.70 /
   0.85; hover duty 0.80 / 0.85 / 0.92; ESC headroom 0.25 / 0.15 / 0.05; battery C margin 1.25 / 1.15 /
-  1.05; connector margin 1.5 / 1.3 / 1.1; BEC headroom 0.30 / 0.20 / 0.10; pack fraction 0.70 / 0.75 /
+  1.05; connector margin 1.5 / 1.3 / 1.1; PDB margin 1.5 / 1.3 / 1.1; BEC headroom 0.30 / 0.20 / 0.10; pack fraction 0.70 / 0.75 /
   0.80; climb 3.0 / 2.0 / 1.0 m/s; tip clearance 0.10 / 0.08 / 0.05; confidence flag and refuse 0.60 and
   0.40 / 0.50 and 0.30 / 0.40 and 0.20. A floor below 1.15 is refused.
 - Derived from lifetime and mission (`margins.derive`): single flight keeps the per-flight thermal curve
@@ -263,7 +264,9 @@ A build stored without these figures is read with the ones its stored selection 
   long-range receiver, a release when there is cargo, a handset and a monitor taking the ground unit's output
   (for AI ground the same aircraft and handset with no monitor: its ground station is custom and not modelled, so no ground computer or input bridge is picked or required); `autonomous_onboard` compute, two global-shutter
   cameras, rangefinder, optical flow, a development receiver, a release when there is cargo, optional
-  development video; GPS when requested; a PDB on a hexa. Video system by objective when `auto`: digital for
+  development video; GPS when requested; a PDB on a hexa, picked per candidate for its pack's cells (`pick_pdb`; with none rated
+  the plan's stays and 'PDB to battery' fails), 'PDB to battery' and 'Current to PDB' proving it, its BECs counted as rails only
+  when both pass. Video system by objective when `auto`: digital for
   best reliable when a complete digital set exists, analog for cheap. A charger per candidate in the fleet
   bucket; regulators added for loads without a supply. Links rank the candidates: verified before unverified; a refuted pairing only when every pairing is refuted
   (the farthest-reaching, whose FAIL proof refuses the build); an analog VTX takes the antenna whose link reaches; the objective's video

@@ -66,7 +66,7 @@ export function checkLabel(check: string | null | undefined): string {
 
 const MARGINS: Record<string, string> = {
   battery_c_margin: "Battery C-rating margin", bec_headroom: "BEC headroom", confidence_flag_below: "Flag a confidence below",
-  confidence_refuse_below: "Refuse a confidence below", connector_cont_margin: "Connector continuous-current margin", esc_headroom: "ESC current headroom",
+  confidence_refuse_below: "Refuse a confidence below", connector_cont_margin: "Connector continuous-current margin", pdb_cont_margin: "PDB continuous-current margin", esc_headroom: "ESC current headroom",
   hover_current_fraction_max: "Hover current, share of the motor rating", link_fade_margin_db: "Radio link fade margin (dB)",
   max_duty_hover: "Throttle duty at hover, at most", max_pack_mass_fraction: "Battery share of the mass, at most", min_climb_rate_ms: "Climb rate, at least (m/s)",
   min_twr_calm: "Thrust-to-weight in calm air", min_twr_moderate: "Thrust-to-weight in moderate wind", min_twr_strong: "Thrust-to-weight in strong wind",

@@ -493,6 +493,13 @@ def pick_charger(cat: Catalogue, policy: Policy, bat: Battery, objective: Object
     return _pick(cat, policy, matching or chargers, objective)
 
 
+def pick_pdb(cat: Catalogue, policy: Policy, bat: Battery, objective: Objective) -> ComponentBase | None:
+    """The PDB for this candidate's pack (ENG-150): one rated for its cells (`cells_max` at or above the pack's), picked by the
+    objective; None when the catalogue holds none, so the plan's stays and its 'PDB to battery' proof fails naming both."""
+    rated = [p for p in cat.of(Category.PDB) if (getattr(p, "cells_max", None) or 0) >= bat.cells]
+    return _pick(cat, policy, rated, objective) if rated else None
+
+
 def add_regulators(cat: Catalogue, policy: Policy, avionics: dict[str, ComponentBase], becs: list[tuple[float, float]],
                    bat: Battery, v_pack: float, objective: Objective) -> tuple[dict[str, ComponentBase], list[str]]:
     """Stand-alone regulators for loads no pack voltage or board rail can feed, or whose rail is overloaded (ENG-054).

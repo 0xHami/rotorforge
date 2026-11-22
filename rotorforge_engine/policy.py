@@ -80,8 +80,9 @@ class Policy(BaseModel):
     battery_c_margin: float = Field(1.25, description="Pack continuous discharge (C x Ah) must exceed max total current by this factor.")
     bec_headroom: float = Field(0.30, description="Regulated-rail loads must stay under the BEC rating by this fraction.")
     wire_current_density_a_per_mm2: float = Field(13.0, description="Wire sizing: continuous current density for short silicone-insulated airframe runs (10 A -> 18 AWG, 100 A -> 8 AWG).")
-    connector_peak_factor: float = Field(3.0, description="A connector's momentary (full-throttle) limit relative to its continuous rating.")
+    connector_peak_factor: float = Field(3.0, description="A connector's or a PDB's momentary (full-throttle) limit relative to its continuous rating.")
     connector_cont_margin: float = Field(1.5, description="Connector continuous rating must exceed hover current by this factor.")
+    pdb_cont_margin: float = Field(1.5, description="A PDB's continuous rating must exceed the hover current by this factor (ENG-150).")
     pack_burst_factor_default: float = Field(1.5, description="Burst discharge relative to continuous when the datasheet gives no burst C rating.")
     connector_limits_a: dict[str, float] = Field(
         default_factory=lambda: {"XT30": 30, "XT60": 60, "XT90": 90, "AS150": 150, "XT150": 150, "EC5": 120},
@@ -279,20 +280,20 @@ class Policy(BaseModel):
             # "conservative" is the table's own defaults (listed here so the profile is explicit and editable).
             "conservative": {"thrust_derate": 0.70, "min_twr_calm": 1.9, "min_twr_moderate": 2.1, "min_twr_strong": 2.5,
                              "hover_current_fraction_max": 0.60, "max_duty_hover": 0.80, "esc_headroom": 0.25, "battery_c_margin": 1.25,
-                             "connector_cont_margin": 1.5, "bec_headroom": 0.30, "max_pack_mass_fraction": 0.70, "min_climb_rate_ms": 3.0,
+                             "connector_cont_margin": 1.5, "pdb_cont_margin": 1.5, "bec_headroom": 0.30, "max_pack_mass_fraction": 0.70, "min_climb_rate_ms": 3.0,
                              "tip_clearance_fraction": 0.10, "confidence_flag_below": 0.60, "confidence_refuse_below": 0.40,
                              "link_fade_margin_db": 20.0},
             # "standard": the margins a careful builder of a recoverable aircraft uses.
             "standard": {"thrust_derate": 0.80, "min_twr_calm": 1.7, "min_twr_moderate": 1.9, "min_twr_strong": 2.2,
                          "hover_current_fraction_max": 0.70, "max_duty_hover": 0.85, "esc_headroom": 0.15, "battery_c_margin": 1.15,
-                         "connector_cont_margin": 1.3, "bec_headroom": 0.20, "max_pack_mass_fraction": 0.75, "min_climb_rate_ms": 2.0,
+                         "connector_cont_margin": 1.3, "pdb_cont_margin": 1.3, "bec_headroom": 0.20, "max_pack_mass_fraction": 0.75, "min_climb_rate_ms": 2.0,
                          "tip_clearance_fraction": 0.08, "confidence_flag_below": 0.50, "confidence_refuse_below": 0.30,
                          "link_fade_margin_db": 20.0},  # the 3RF-F note gives no figure between its 20 dB goal and its 10 dB floor
             # "minimal": expendable one-way missions, bench and test platforms, cost-driven designs. Physics still rules;
             # the aircraft simply flies with little authority to spare. The engine says so on every output.
             "minimal": {"thrust_derate": 0.90, "min_twr_calm": 1.4, "min_twr_moderate": 1.5, "min_twr_strong": 1.8,
                         "hover_current_fraction_max": 0.85, "max_duty_hover": 0.92, "esc_headroom": 0.05, "battery_c_margin": 1.05,
-                        "connector_cont_margin": 1.1, "bec_headroom": 0.10, "max_pack_mass_fraction": 0.80, "min_climb_rate_ms": 1.0,
+                        "connector_cont_margin": 1.1, "pdb_cont_margin": 1.1, "bec_headroom": 0.10, "max_pack_mass_fraction": 0.80, "min_climb_rate_ms": 1.0,
                         "tip_clearance_fraction": 0.05, "confidence_flag_below": 0.40, "confidence_refuse_below": 0.20,
                         "link_fade_margin_db": 10.0},  # the 3RF-F note's floor
         },
@@ -300,7 +301,7 @@ class Policy(BaseModel):
     )
     user_adjustable: list[str] = Field(
         default_factory=lambda: ["thrust_derate", "min_twr_calm", "min_twr_moderate", "min_twr_strong", "hover_current_fraction_max",
-                                 "max_duty_hover", "esc_headroom", "battery_c_margin", "connector_cont_margin", "connector_peak_factor",
+                                 "max_duty_hover", "esc_headroom", "battery_c_margin", "connector_cont_margin", "pdb_cont_margin", "connector_peak_factor",
                                  "bec_headroom", "max_pack_mass_fraction", "min_climb_rate_ms", "tip_clearance_fraction", "tip_clearance_min_mm",
                                  "headwind_fraction_one_way", "headwind_fraction_round_trip", "wind_ms_calm", "wind_ms_moderate", "wind_ms_strong",
                                  "ceiling_twr", "confidence_flag_below", "confidence_refuse_below", "twr_at_voltage",
@@ -311,7 +312,7 @@ class Policy(BaseModel):
     override_limits: dict[str, list[float | None]] = Field(
         default_factory=lambda: dict[str, list[float | None]]({"thrust_derate": [0.5, 1.0], "min_twr_calm": [1.15, 5.0], "min_twr_moderate": [1.15, 5.0], "min_twr_strong": [1.15, 6.0],
                                  "hover_current_fraction_max": [0.3, 1.0], "max_duty_hover": [0.5, 0.98], "esc_headroom": [0.0, 1.0], "battery_c_margin": [1.0, 3.0],
-                                 "connector_cont_margin": [1.0, 3.0], "connector_peak_factor": [1.0, 4.0], "bec_headroom": [0.0, 1.0], "max_pack_mass_fraction": [0.3, 0.9],
+                                 "connector_cont_margin": [1.0, 3.0], "pdb_cont_margin": [1.0, 3.0], "connector_peak_factor": [1.0, 4.0], "bec_headroom": [0.0, 1.0], "max_pack_mass_fraction": [0.3, 0.9],
                                  "min_climb_rate_ms": [0.0, 15.0], "tip_clearance_fraction": [0.0, 0.5], "tip_clearance_min_mm": [0.0, 100.0],
                                  "headwind_fraction_one_way": [0.0, 1.0], "headwind_fraction_round_trip": [0.0, 1.0], "wind_ms_calm": [0.0, 30.0],
                                  "wind_ms_moderate": [0.0, 30.0], "wind_ms_strong": [0.0, 40.0], "ceiling_twr": [1.05, 3.0],

@@ -26,6 +26,7 @@ from ..physics import FullThrottle, full_throttle, hover_state, speed_of_sound_m
 from ..policy import Policy
 from ..roles import role_words
 from ..schema import (
+    PDB,
     RECEIVER_MODELS,
     VTX,
     AirUnit,
@@ -252,6 +253,25 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
     c = connector_check(bat.connector, hs.pack_current_a, i_required, policy)
     out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if (c.ok and "cannot" not in c.margin) else (ProofState.UNVERIFIED if "cannot" in c.margin else ProofState.FAIL),
                   "Rated for the current" if c.ok and "cannot" not in c.margin else ("Cannot verify" if "cannot" in c.margin else "Connector under-rated"), c.margin))
+    # 9b the PDB against the pack (ENG-150): its cells and its continuous rating against the hover current times the margin, the
+    # full-throttle current within the peak factor; its BECs count as rails only when both pass (below)
+    pdb = sel.avionics.get("pdb")
+    pdb_ok = False
+    if isinstance(pdb, PDB):
+        cells_ok = bat.cells <= pdb.cells_max
+        out.append(_p("PDB to battery", f"{bat.cells}S pack", f"{pdb.name}: up to {pdb.cells_max}S", ProofState.OK if cells_ok else ProofState.FAIL,
+                      "Rated for the pack" if cells_ok else "PDB not rated for the pack's cells", None if cells_ok else f"{bat.cells}S pack on a {pdb.cells_max}S PDB"))
+        need = hs.pack_current_a * policy.pdb_cont_margin
+        full = pc.current_a if pc is not None else None
+        cont_ok = pdb.cont_current_a >= need
+        peak_ok = full is None or pdb.cont_current_a * policy.connector_peak_factor >= full
+        state = (ProofState.OK if (cont_ok and peak_ok and full is not None) else ProofState.FAIL if not (cont_ok and peak_ok) else ProofState.UNVERIFIED)
+        full_text = f"; full throttle {full:.0f} A within {policy.connector_peak_factor:g} x the rating" if full is not None else "; full-throttle current not known"
+        out.append(_p("Current to PDB", f"hover {hs.pack_current_a:.0f} A x {policy.pdb_cont_margin:g} = {need:.0f} A continuous{full_text}",
+                      f"{pdb.name}: {pdb.cont_current_a:g} A continuous", state,
+                      "Rated for the current" if state == ProofState.OK else ("Cannot verify" if state == ProofState.UNVERIFIED else "PDB under-rated"),
+                      f"{pdb.cont_current_a - need:.0f} A spare at hover" if cont_ok else f"{need - pdb.cont_current_a:.0f} A short at hover"))
+        pdb_ok = cells_ok and cont_ok and peak_ok
 
     # 10 hover current against the motor's continuous rating (thermal; the policy carries the derived fraction, ENG-030/132)
     if motor.max_current_a:
@@ -429,7 +449,7 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
     # separate parts, a part on the stack draws from the board's own supply (30)
     v_pack = asm.aircraft.pack.v_nom
     v_full = bat.cells * (bat.v_max_per_cell or 4.2)
-    becs = board_becs(esc, fc, sel.avionics.get("pdb"))
+    becs = board_becs(esc, fc, sel.avionics.get("pdb") if pdb_ok else None)  # a PDB's BECs count only when it is proved for the pack (ENG-150)
     regs = {role: c for role, c in sel.avionics.items() if isinstance(c, Regulator)}
     becs += [(r.output_v, r.cont_current_a) for r in regs.values()]
     rails, _served, unmet = rail_assignment(loads_of(sel.avionics), becs, v_pack, bat.cells)

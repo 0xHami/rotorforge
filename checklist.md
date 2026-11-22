@@ -162,12 +162,8 @@ updated and its entry removed from docs/TODO.md.
 - [x] ENG-149 A fibre spool covers the mission
   - **Result:** the plan sizes the spool by the farther of `fibre_length_km` and `range_km` (else the longest, whose proof fails naming both, and the refusal leads with it); the range is the lower of energy and spool, the performance notes naming which governs, the Monte Carlo bounded too; the envelope probes the longest spool. The fibre goldens now read 10.0 km on their 10 km spool and take the 10,000 mAh pack. Test: `tests/test_proofs_explicit.py::test_a_fibre_spool_covers_the_mission_and_bounds_the_range`.
 
-- [ ] ENG-150 A PDB is proved against the pack
-  - **Goal:** A build with a PDB carries one rated for its pack's cells and current, proved by 'PDB to battery' and 'Current to PDB', and counts its BECs as rails only when both pass.
-  - **Code:** `rotorforge_engine/optimise/avionics.py:157` `plan_avionics()`; `rotorforge_engine/optimise/search.py:492` `finish_selection()`; `rotorforge_engine/optimise/search.py:791` `asm_quick`; `rotorforge_engine/compat/rules.py:111` `proofs()`; `rotorforge_engine/engine.py:377` `Engine.reevaluate`
-  - **Do:** First add `pdb_cont_margin` (profiles 1.5, 1.3, 1.1) beside `connector_cont_margin` and to `default.json` with a version bump; pick `connector_peak_factor` or `pdb_peak_factor`; approve the fibre goldens last with `pytest tests/test_golden.py --update-golden`.
-  - **Test:** New test in `tests/test_electrical_round.py`: both fibre builds carry RF-PDB-S12S with both proofs OK, and `engine.reevaluate(build, {"pdb": "RF-PDB-S6S"})` is refused on "compatibility: PDB to battery" naming 12S and 6S.
-  - **Doc:** docs/ENGINE.md "Policy", "Margins and checks" and "Assembly, proofs, avionics, reliability"
+- [x] ENG-150 A PDB is proved against the pack
+  - **Result:** `avionics.pick_pdb` picks per candidate a PDB rated for the pack's cells; 'PDB to battery' and 'Current to PDB' (new policy `pdb_cont_margin`, 1.5 / 1.3 / 1.1, version 14; full throttle within `connector_peak_factor`) prove it, and its BECs count only when both pass; a swap refusal leads with the failing proof's figures. Both fibre goldens now carry the 14S 200 A PDB, proofs OK. Test: `tests/test_electrical_round.py::test_a_pdb_is_proved_against_the_pack`.
 
 - [ ] ENG-151 Every load's supply voltage proved across the pack's charge window
   - **Goal:** A load runs off the pack, a rail or a regulator only when its input range holds the pack's own empty-to-full window, compared exactly; an absent bound is UNVERIFIED.

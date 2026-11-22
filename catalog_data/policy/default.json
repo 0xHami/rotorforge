@@ -1,5 +1,5 @@
 {
-  "version": 13,
+  "version": 14,
   "changelog": [
     {
       "version": 2,
@@ -72,6 +72,12 @@
       "date": "2026-11-22",
       "who": "Claude Code (OUT-025 round)",
       "change": "OUT-025: angle_max_tilt_fraction, ArduPilot ANGLE_MAX as a fraction of the tilt the derated thrust holds level (0.80, the literal the firmware writer used)"
+    },
+    {
+      "version": 14,
+      "date": "2026-11-22",
+      "who": "Claude Code (ENG-150 round)",
+      "change": "ENG-150: pdb_cont_margin, a PDB's continuous rating against the hover current (1.5, 1.3, 1.1 by profile), user-adjustable"
     }
   ],
   "thrust_derate": 0.7,
@@ -97,6 +103,7 @@
   "wire_current_density_a_per_mm2": 13.0,
   "connector_peak_factor": 3.0,
   "connector_cont_margin": 1.5,
+  "pdb_cont_margin": 1.5,
   "pack_burst_factor_default": 1.5,
   "connector_limits_a": {
     "XT30": 30.0,
@@ -533,6 +540,7 @@
       "esc_headroom": 0.25,
       "battery_c_margin": 1.25,
       "connector_cont_margin": 1.5,
+      "pdb_cont_margin": 1.5,
       "bec_headroom": 0.3,
       "max_pack_mass_fraction": 0.7,
       "min_climb_rate_ms": 3.0,
@@ -551,6 +559,7 @@
       "esc_headroom": 0.15,
       "battery_c_margin": 1.15,
       "connector_cont_margin": 1.3,
+      "pdb_cont_margin": 1.3,
       "bec_headroom": 0.2,
       "max_pack_mass_fraction": 0.75,
       "min_climb_rate_ms": 2.0,
@@ -569,6 +578,7 @@
       "esc_headroom": 0.05,
       "battery_c_margin": 1.05,
       "connector_cont_margin": 1.1,
+      "pdb_cont_margin": 1.1,
       "bec_headroom": 0.1,
       "max_pack_mass_fraction": 0.8,
       "min_climb_rate_ms": 1.0,
@@ -588,6 +598,7 @@
     "esc_headroom",
     "battery_c_margin",
     "connector_cont_margin",
+    "pdb_cont_margin",
     "connector_peak_factor",
     "bec_headroom",
     "max_pack_mass_fraction",
@@ -648,6 +659,10 @@
       3.0
     ],
     "connector_cont_margin": [
+      1.0,
+      3.0
+    ],
+    "pdb_cont_margin": [
       1.0,
       3.0
     ],
