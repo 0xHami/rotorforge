@@ -584,11 +584,8 @@ updated and its entry removed from docs/TODO.md.
   - **Test:** `tests/test_physics_validation.py`: the saved report equals `residual_report()` on the saved inputs and policy, each `inputs` sha256 matches its file's bytes, and `tests/test_evidence.py:1950` still finds 49 tables.
   - **Doc:** `docs/ENGINE.md` "Validation of the fallback model" (19 tables to 18); `docs/TESTING.md`
 
-- [ ] OUT-025 Firmware parameters from the build's chemistry and reserve
-  - **Goal:** The ArduPilot, PX4 and Betaflight sets warn and land at the voltage, capacity and reserve the engine flew the build to, for any chemistry and pack count; seeds are policy values.
-  - **Code:** `rotorforge_engine/outputs/firmware.py:136` `firmware_params()`; `rotorforge_engine/outputs/firmware.py:45` `ardupilot_params()`; `rotorforge_engine/outputs/firmware.py:19` `_capacity_mah()`; `rotorforge_engine/policy.py:94` `ocv_per_cell`; `rotorforge_api/routes/outputs.py:66` `get_firmware()`
-  - **Test:** `tests/test_outputs_round.py`: `AUTONOMOUS` writes MOT_BAT_VOLT_MAX 6 x 4.2, MOT_BAT_VOLT_MIN 6 x 2.8 and BATT_LOW_VOLT 6 x `landing_cell_v`; `P1_BUDGET` writes BATT_CAPACITY 2600; the single-flight build writes BAT_CRIT_THR 0.03.
-  - **Doc:** `docs/ENGINE.md` Outputs table, the `firmware.py` row
+- [x] OUT-025 Firmware parameters from the build's chemistry and reserve
+  - **Result:** `firmware.pack_settings` gives ArduPilot, PX4 and Betaflight the bank's capacity (record x packs in parallel), the record's full and empty cell (else the chemistry's OCV curve), the low-voltage failsafe at the loaded landing cell voltage and the warning at the derived reserve; `MOT_THST_HOVER` takes the build's thrust derate, ANGLE_MAX the new policy `angle_max_tilt_fraction` (version 13), and no rangefinder minimum is invented. Test: `tests/test_firmware_pack.py`.
 
 - [ ] OUT-026 The wiring list and guide from the build's own parts
   - **Goal:** Every wiring row and guide step names a part the build carries and a figure its record states, or says the figure is not in the catalogue; no guessed PDB, BEC, voltage or screw.

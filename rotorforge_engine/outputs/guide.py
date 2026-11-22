@@ -101,7 +101,7 @@ def flow_navigation_limits(rangefinder_range_m: float, ek3_flow_max: float = EK3
     return ceiling, max(0.0, (ek3_flow_max - 1.0) * ceiling)
 
 
-def software_section(build: Build, req: RequirementSet, cat: Catalogue | None = None) -> list[str]:
+def software_section(build: Build, req: RequirementSet, cat: Catalogue | None = None, policy: Policy | None = None) -> list[str]:
     """SIT-010: the software that flies this design and the tests that must pass before the first flight; for optical-flow autonomy, the
     height and speed ceilings the autopilot imposes, against this build's cruise speed."""
     p = build.performance
@@ -112,7 +112,7 @@ def software_section(build: Build, req: RequirementSet, cat: Catalogue | None = 
         lines += [("Betaflight build: validate the generated CLI against the flight controller's unified target with `rotorforge_sitl.betaflight_check.validate_betaflight_cli` (SIT-009) before flashing; "
                   "the mixer and the motor resources must match the board."), ""]
     else:
-        seed = ardupilot_params(build, req, cat)["MOT_THST_HOVER"] if fw == "ardupilot" else px4_params(build, req)["MPC_THR_HOVER"]
+        seed = ardupilot_params(build, req, cat, policy)["MOT_THST_HOVER"] if fw == "ardupilot" else px4_params(build, req, cat, policy)["MPC_THR_HOVER"]
         lines += [(f"{fw.capitalize()} build: fly the generated parameters in simulation first. `make sitl` builds the ArduPilot SITL image (`rotorforge_sitl/harness/Dockerfile`); "
                   f"`python -m rotorforge_sitl.harness --params <file> --frame {frame}` loads them, arms in GUIDED, hovers, flies a leg at {p.cruise_speed_kmh:.0f} km/h and lands. "
                   f"The report must show the arming checks passed, the learned hover throttle within 15 % of the seed {seed}, and the battery failsafe landing in place (never return-to-launch)."), ""]
@@ -231,12 +231,12 @@ def guide_markdown(build: Build, req: RequirementSet, policy: Policy, cat: Catal
     # 5 firmware
     lines += ["## 5. Firmware configuration", ""]
     if build.firmware == "betaflight":
-        lines += ["Betaflight CLI (verify on the bench, then `save`):", "", "```", *betaflight_cli(build, req, cat), "```", ""]
+        lines += ["Betaflight CLI (verify on the bench, then `save`):", "", "```", *betaflight_cli(build, req, cat, policy), "```", ""]
     elif build.firmware == "px4":
         lines += ["PX4 parameters (seed values for a flight controller that runs PX4; the bench and the first flight set the rest):", "",
-                  _table(["Parameter", "Value"], [[k, str(v)] for k, v in px4_params(build, req).items()]), ""]
+                  _table(["Parameter", "Value"], [[k, str(v)] for k, v in px4_params(build, req, cat, policy).items()]), ""]
     else:
-        params = ardupilot_params(build, req, cat)
+        params = ardupilot_params(build, req, cat, policy)
         lines += [f"{build.firmware or 'ArduPilot'} parameters (seed values; the bench and the first flight set the rest):", "",
                   _table(["Parameter", "Value"], [[k, str(v)] for k, v in params.items()]), ""]
     lines += ["Measure on the bench, do not copy: ESC calibration or DShot confirmation, compass calibration (if fitted), hover throttle learn, PID tune.", ""]
@@ -288,7 +288,7 @@ def guide_markdown(build: Build, req: RequirementSet, policy: Policy, cat: Catal
         lines += ["Warnings:", ""] + [f"- {w}" for w in build.warnings] + [""]
 
     # 9 software and simulation (SIT-010)
-    lines += software_section(build, req, cat)
+    lines += software_section(build, req, cat, policy)
     return "\n".join(lines)
 
 

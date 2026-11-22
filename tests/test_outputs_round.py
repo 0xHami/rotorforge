@@ -288,10 +288,10 @@ def test_ardupilot_params_carry_the_rangefinder_range_speed_and_lean_limits(engi
     assert isinstance(auto, Build)
     params = ardupilot_params(auto, AUTONOMOUS, cat)
     rf = cat.get(next(p.component_id for p in auto.parts if p.role == "rangefinder"))
-    assert params["RNGFND1_MAX"] == rf.range_m and params["RNGFND1_MIN"] == 0.05 and params["FS_GCS_ENABLE"] == 5
+    assert params["RNGFND1_MAX"] == rf.range_m and "RNGFND1_MIN" not in params and params["FS_GCS_ENABLE"] == 5  # no minimum the record does not state
     assert params["WPNAV_SPEED"] == round(auto.performance.cruise_speed_kmh / 3.6 * 100) and 1000 <= params["ANGLE_MAX"] <= 8000
     assert "RNGFND1_MAX" not in ardupilot_params(auto, AUTONOMOUS)  # without the catalogue the range is unknown: no invented figure
-    assert lean_angle_max_cdeg(1.0) == 1000 and lean_angle_max_cdeg(2.0) == round(60 * 0.8 * 100) and lean_angle_max_cdeg(50.0) == 7108 and lean_angle_max_cdeg(1e6) <= 8000
+    assert lean_angle_max_cdeg(1.0, 0.8) == 1000 and lean_angle_max_cdeg(2.0, 0.8) == round(60 * 0.8 * 100) and lean_angle_max_cdeg(50.0, 0.8) == 7108 and lean_angle_max_cdeg(1e6, 0.8) <= 8000
     ceiling, v_max = flow_navigation_limits(12.0)
     assert abs(ceiling - 7.4) < 1e-9 and abs(v_max - 11.1) < 1e-9  # 0.7 x 12 - 1; (2.5 - 1) x 7.4
     sw = "\n".join(software_section(auto, AUTONOMOUS, cat))

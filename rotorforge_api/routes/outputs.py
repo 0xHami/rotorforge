@@ -66,9 +66,9 @@ async def get_bom(run_id: str, quantity: int = 1, prop_sets: float = 0.0, extra_
 async def get_firmware(run_id: str, request: Request, session: AsyncSession = Depends(get_session)) -> JSONResponse:
     """The parameter set for the build's firmware (ArduPilot, PX4 or Betaflight, OUT-021/022) plus every set for comparison."""
     b, req = await _load(run_id, session)
-    cat = request.app.state.cat
-    out = firmware_params(b, req, cat)
-    out.update({"ardupilot": ardupilot_params(b, req), "betaflight": betaflight_cli(b, req, cat), "bench_steps": bench_steps(b, req)})
+    cat, policy = request.app.state.cat, request.app.state.policy
+    out = firmware_params(b, req, cat, policy)
+    out.update({"ardupilot": ardupilot_params(b, req, cat, policy), "betaflight": betaflight_cli(b, req, cat, policy), "bench_steps": bench_steps(b, req)})
     return respond(out)
 
 

@@ -9,26 +9,87 @@ from __future__ import annotations
 
 import math
 import re
+from dataclasses import dataclass, field
 
 from ..catalog.store import Catalogue
-from ..schema import Build, ControlSystem, RequirementSet
+from ..physics.battery import PackModel
+from ..policy import Policy
+from ..schema import Battery, Build, ControlSystem, RequirementSet
 
 PX4_AIRFRAMES = {4: 4001, 6: 6001}  # SYS_AUTOSTART: Generic Quadcopter X, Generic Hexarotor X
 
 
+CHEMISTRIES: tuple[str, ...] = ("lihv", "liion", "semisolid", "life", "lipo")  # 'lihv' before 'lipo': no chemistry's word holds another's
+
+
+@dataclass(frozen=True)
+class PackSettings:
+    """The pack figures every firmware's battery settings read (OUT-025), each with where it came from (`sources`)."""
+
+    cells: int
+    capacity_mah: int  # the bank: one pack's capacity times the packs in parallel; 0 when nothing states it
+    full_cell_v: float
+    empty_cell_v: float
+    low_cell_v: float  # the build's loaded landing cell voltage at its reserve: the low-voltage failsafe
+    reserve_pct: float  # the derived landing reserve the low-capacity warning sits at
+    sources: dict[str, str] = field(default_factory=dict)
+
+
+def pack_settings(build: Build, req: RequirementSet, cat: Catalogue | None = None, policy: Policy | None = None) -> PackSettings:
+    """The battery settings of a build from its own pack: the bank's capacity from the battery record (else the battery line's
+    stated capacity) times the packs in parallel; the full and empty cell voltages from the record, else the chemistry's OCV curve
+    at full and empty charge (the policy's `ocv_per_cell`, the chemistry the record or the battery line names); the low voltage at
+    the build's loaded landing cell voltage; the reserve the build derived (`margins.derived`, else the request's). Assumes the build
+    carries a performance and a battery line."""
+    pol = policy or Policy()
+    p = build.performance
+    line = next((pt for pt in build.parts if pt.role == "battery"), None)
+    packs = max(1, int(line.quantity or 1)) if line is not None else 1
+    rec = cat.components.get(line.component_id) if (cat is not None and line is not None) else None
+    bat = rec if isinstance(rec, Battery) else None
+    src: dict[str, str] = {}
+    chem: str
+    if bat is not None:
+        capacity = round(bat.capacity_mah) * packs
+        src["capacity_mah"] = f"the battery record's capacity_mah x {packs} pack{'s' if packs > 1 else ''} in parallel ({bat.name})"
+        chem = bat.chemistry
+    else:
+        m = re.search(r"(\d+) mAh", (line.why or "") if line is not None else "")
+        capacity = int(m.group(1)) * packs if m else 0
+        src["capacity_mah"] = (f"the battery line's stated capacity x {packs} pack{'s' if packs > 1 else ''} in parallel" if m
+                               else "not stated: the battery line names no capacity")
+        words = ((line.why or "") + " " + (line.name or "")).lower() if line is not None else ""
+        chem = next((c for c in CHEMISTRIES if c in words.replace("li-ion", "liion")), "lipo")  # the line's own word, else LiPo
+    curve = PackModel(chem, 1, 1.0, pol.ocv_per_cell[chem], ir_mohm_per_cell=0.0)  # one cell, for the OCV curve alone
+    if bat is not None and bat.v_max_per_cell:
+        full, src["full_cell_v"] = float(bat.v_max_per_cell), "the battery record's v_max_per_cell"
+    else:
+        full, src["full_cell_v"] = curve.ocv_cell(1.0), f"the policy's {chem} OCV curve at full charge (ocv_per_cell)"
+    if bat is not None and bat.v_min_per_cell:
+        empty, src["empty_cell_v"] = float(bat.v_min_per_cell), "the battery record's v_min_per_cell"
+    else:
+        empty, src["empty_cell_v"] = curve.ocv_cell(0.0), f"the policy's {chem} OCV curve at empty charge (ocv_per_cell)"
+    src["low_cell_v"] = "the build's loaded landing cell voltage at its reserve (Performance.landing_cell_v)"
+    derived = build.margins.derived if build.margins is not None else {}
+    reserve = float(derived["reserve_pct"]) if "reserve_pct" in derived else float(req.reserve_pct)
+    src["reserve_pct"] = "the build's derived landing reserve (margins.derived)" if "reserve_pct" in derived else "the request's reserve_pct"
+    return PackSettings(p.cells, capacity, full, empty, float(p.landing_cell_v), reserve, src)
+
+
 def _capacity_mah(build: Build) -> int:
-    """The capacity the battery monitor counts down from: one pack's mAh (as the battery line states it) times the packs flown in
-    parallel (the line's quantity), so two 10000 mAh packs are 20000 mAh; 0 when the line states no capacity."""
-    bat = next((pt for pt in build.parts if pt.role == "battery"), None)
-    if bat and bat.why:
-        m = re.search(r"(\d+) mAh", bat.why)
-        if m:
-            return int(m.group(1)) * max(1, int(bat.quantity or 1))
-    return 0
+    """The bank's capacity as the battery line states it (`pack_settings` without the catalogue)."""
+    line = next((pt for pt in build.parts if pt.role == "battery"), None)
+    m = re.search(r"(\d+) mAh", (line.why or "") if line is not None else "")
+    return int(m.group(1)) * max(1, int(line.quantity or 1)) if (m and line is not None) else 0
 
 
-def _hover_seed(build: Build) -> float:
-    return round(min(0.6, max(0.15, build.performance.hover_throttle_fraction * 0.7)), 2)
+def _hover_seed(build: Build, policy: Policy | None = None) -> float:
+    """The hover throttle seed: the hover fraction of derated thrust times the build's own thrust derate (its margin profile's,
+    `margins.values`, else the policy's), held inside 0.15 to 0.6 as ArduPilot's MOT_THST_HOVER range."""
+    pol = policy or Policy()
+    values = build.margins.values if build.margins is not None else {}
+    derate = float(values.get("thrust_derate", pol.thrust_derate))
+    return round(min(0.6, max(0.15, build.performance.hover_throttle_fraction * derate)), 2)
 
 
 def _rangefinder(build: Build, cat: Catalogue | None):
@@ -38,33 +99,37 @@ def _rangefinder(build: Build, cat: Catalogue | None):
     return cat.components.get(pt.component_id) if pt is not None else None
 
 
-def lean_angle_max_cdeg(twr_derated: float, fraction: float = 0.8) -> int:
-    """ANGLE_MAX in centidegrees: 80 % of the tilt at which the derated thrust just holds level flight (cos(tilt) = 1 / TWR), inside ArduPilot's 10-80 degree range."""
+def lean_angle_max_cdeg(twr_derated: float, fraction: float) -> int:
+    """ANGLE_MAX in centidegrees: `fraction` (the policy's angle_max_tilt_fraction) of the tilt at which the derated thrust just holds
+    level flight (cos(tilt) = 1 / TWR), inside ArduPilot's 10-80 degree range."""
     tilt = math.degrees(math.acos(min(1.0, 1.0 / max(twr_derated, 1.0001))))
     return int(min(8000, max(1000, round(tilt * fraction * 100))))
 
 
-def ardupilot_params(build: Build, req: RequirementSet, cat: Catalogue | None = None) -> dict[str, float | int | str]:
-    """ArduPilot parameter seeds from the build. With the catalogue, the rangefinder's range sets RNGFND1_MAX (the flow-navigation
-    height ceiling is 0.7 x that - 1 m); the cruise speed sets WPNAV_SPEED; the derated thrust margin sets ANGLE_MAX (SITL harness
-    findings, docs/SERVICE.md)."""
+def ardupilot_params(build: Build, req: RequirementSet, cat: Catalogue | None = None, policy: Policy | None = None) -> dict[str, float | int | str]:
+    """ArduPilot parameter seeds from the build. The battery settings are the pack's own (`pack_settings`): the bank's capacity, the
+    low-voltage failsafe at the loaded landing cell voltage, the critical one and MOT_BAT_VOLT_MIN at the empty cell, MOT_BAT_VOLT_MAX
+    at the full cell, the low-capacity warning at the derived reserve. With the catalogue, the rangefinder's range sets RNGFND1_MAX
+    (the flow-navigation height ceiling is 0.7 x that - 1 m); the cruise speed sets WPNAV_SPEED; the derated thrust margin and the
+    policy's angle_max_tilt_fraction set ANGLE_MAX (SITL harness findings, docs/SERVICE.md)."""
+    pol = policy or Policy()
     p = build.performance
-    cells = p.cells
-    capacity = _capacity_mah(build)
+    ps = pack_settings(build, req, cat, pol)
+    cells, capacity = ps.cells, ps.capacity_mah
     params: dict[str, float | int | str] = {
         "FRAME_CLASS": 2 if p.rotors == 6 else 1,  # 1 quad, 2 hexa
         "FRAME_TYPE": 1,  # X
         "BATT_MONITOR": 4,  # analog voltage and current
         "BATT_CAPACITY": capacity,
-        "BATT_LOW_VOLT": round(cells * 3.5, 1),
-        "BATT_CRT_VOLT": round(cells * 3.4, 1),
-        "BATT_LOW_MAH": int(capacity * req.reserve_pct / 100.0) if capacity else 0,
+        "BATT_LOW_VOLT": round(cells * ps.low_cell_v, 2),
+        "BATT_CRT_VOLT": round(cells * ps.empty_cell_v, 2),
+        "BATT_LOW_MAH": round(capacity * ps.reserve_pct / 100.0) if capacity else 0,
         "BATT_FS_LOW_ACT": 1,  # land
         "BATT_FS_CRT_ACT": 1,  # land
         "MOT_PWM_TYPE": 0,  # normal PWM for heavy-lift ESCs; set 6 (DShot600) for FPV-class stacks
-        "MOT_BAT_VOLT_MAX": round(cells * 4.2, 1),
-        "MOT_BAT_VOLT_MIN": round(cells * 3.3, 1),
-        "MOT_THST_HOVER": _hover_seed(build),  # seed; learned in flight with MOT_HOVER_LEARN
+        "MOT_BAT_VOLT_MAX": round(cells * ps.full_cell_v, 2),
+        "MOT_BAT_VOLT_MIN": round(cells * ps.empty_cell_v, 2),
+        "MOT_THST_HOVER": _hover_seed(build, pol),  # seed; learned in flight with MOT_HOVER_LEARN
         "MOT_HOVER_LEARN": 2,
         "FS_THR_ENABLE": 3 if req.control_system in (ControlSystem.FIBRE_HUMAN, ControlSystem.FIBRE_AI_GROUND) else 1,  # 3 = land (no GPS: never RTL)
         "FS_GCS_ENABLE": 0,
@@ -87,34 +152,36 @@ def ardupilot_params(build: Build, req: RequirementSet, cat: Catalogue | None = 
         })
         rf = _rangefinder(build, cat)
         if rf is not None and getattr(rf, "range_m", None):
-            params["RNGFND1_MAX"] = float(rf.range_m)  # metres (Copter 4.6+ names); the flow-navigation ceiling is 0.7 x this - 1 m
-            params["RNGFND1_MIN"] = 0.05
+            # metres (Copter 4.6+ names); the flow-navigation ceiling is 0.7 x this - 1 m. No minimum is written: the record states none,
+            # so ArduPilot's own default stands until the bench sets the sensor's
+            params["RNGFND1_MAX"] = float(rf.range_m)
     params["WPNAV_SPEED"] = round(p.cruise_speed_kmh / 3.6 * 100)  # cm/s; ArduPilot's default 1000 would cap the cruise leg
-    params["ANGLE_MAX"] = lean_angle_max_cdeg(p.twr_derated)
+    params["ANGLE_MAX"] = lean_angle_max_cdeg(p.twr_derated, pol.angle_max_tilt_fraction)
     if p.rotors == 6:
         params["MOT_YAW_HEADROOM"] = 200
     return params
 
 
-def px4_params(build: Build, req: RequirementSet) -> dict[str, float | int | str]:
-    """PX4 parameters for a flight controller that runs PX4 (OUT-021). Seed values: the airframe, battery, hover
-    throttle, speed limits and the failsafe actions (land, never return-to-launch without GPS); the bench sets the rest."""
+def px4_params(build: Build, req: RequirementSet, cat: Catalogue | None = None, policy: Policy | None = None) -> dict[str, float | int | str]:
+    """PX4 parameters for a flight controller that runs PX4 (OUT-021). Seed values: the airframe, the pack's own battery settings
+    (`pack_settings`: the bank's capacity, the full and empty cell, the critical threshold at the derived reserve), hover throttle,
+    speed limits and the failsafe actions (land, never return-to-launch without GPS); the bench sets the rest."""
+    pol = policy or Policy()
     p = build.performance
-    cells = p.cells
-    capacity = _capacity_mah(build)
-    reserve = req.reserve_pct / 100.0
+    ps = pack_settings(build, req, cat, pol)
+    reserve = ps.reserve_pct / 100.0
     params: dict[str, float | int | str] = {
         "SYS_AUTOSTART": PX4_AIRFRAMES.get(p.rotors, 4001),
-        "BAT1_N_CELLS": cells,
-        "BAT1_CAPACITY": capacity,
-        "BAT1_V_CHARGED": 4.05,
-        "BAT1_V_EMPTY": 3.5,
+        "BAT1_N_CELLS": ps.cells,
+        "BAT1_CAPACITY": ps.capacity_mah,
+        "BAT1_V_CHARGED": round(ps.full_cell_v, 2),
+        "BAT1_V_EMPTY": round(ps.empty_cell_v, 2),
         "BAT1_V_LOAD_DROP": 0.3,
         "BAT_LOW_THR": round(min(0.9, reserve + 0.05), 2),
         "BAT_CRIT_THR": round(reserve, 2),
         "BAT_EMERGEN_THR": round(max(0.03, reserve - 0.05), 2),
         "COM_LOW_BAT_ACT": 3,  # land
-        "MPC_THR_HOVER": _hover_seed(build),
+        "MPC_THR_HOVER": _hover_seed(build, pol),
         "MPC_XY_VEL_MAX": round(p.cruise_speed_kmh / 3.6, 1),
         "MPC_XY_CRUISE": round(p.cruise_speed_kmh / 3.6, 1),
         "COM_RC_LOSS_T": 0.5,
@@ -135,14 +202,14 @@ def px4_params(build: Build, req: RequirementSet) -> dict[str, float | int | str
     return params
 
 
-def firmware_params(build: Build, req: RequirementSet, cat: Catalogue | None = None) -> dict:
+def firmware_params(build: Build, req: RequirementSet, cat: Catalogue | None = None, policy: Policy | None = None) -> dict:
     """The parameter set that matches `Build.firmware`: ArduPilot or PX4 as a dict, Betaflight as CLI lines."""
     fw = build.firmware or "ardupilot"
     if fw == "betaflight":
-        return {"firmware": fw, "params": None, "cli": betaflight_cli(build, req, cat), "bench_steps": bench_steps(build, req)}
+        return {"firmware": fw, "params": None, "cli": betaflight_cli(build, req, cat, policy), "bench_steps": bench_steps(build, req)}
     if fw == "px4":
-        return {"firmware": fw, "params": px4_params(build, req), "cli": None, "bench_steps": bench_steps(build, req)}
-    return {"firmware": fw, "params": ardupilot_params(build, req, cat), "cli": None, "bench_steps": bench_steps(build, req)}
+        return {"firmware": fw, "params": px4_params(build, req, cat, policy), "cli": None, "bench_steps": bench_steps(build, req)}
+    return {"firmware": fw, "params": ardupilot_params(build, req, cat, policy), "cli": None, "bench_steps": bench_steps(build, req)}
 
 
 def _fc_record(build: Build, cat: Catalogue | None):
@@ -188,17 +255,18 @@ def serialrx_line(build: Build, cat: Catalogue | None = None) -> str:
     return f"# serialrx_provider: the receiver outputs {out}, which is no Betaflight serial receiver protocol; configure its input on the bench"
 
 
-def betaflight_cli(build: Build, req: RequirementSet, cat: Catalogue | None = None) -> list[str]:
-    """Betaflight CLI: voltages, protocol, failsafe, the serial receiver the receiver's output protocol names (`serialrx_line`), the
+def betaflight_cli(build: Build, req: RequirementSet, cat: Catalogue | None = None, policy: Policy | None = None) -> list[str]:
+    """Betaflight CLI: the pack's own cell voltages (`pack_settings`: minimum at the empty cell, warning at the loaded landing cell,
+    maximum at the full cell), protocol, failsafe, the serial receiver the receiver's output protocol names (`serialrx_line`), the
     mixer for the rotor count and, when the flight controller's unified target pins are in the catalogue (CAT-016), the
     `resource MOTOR n PIN` mapping for every rotor (OUT-022)."""
     p = build.performance
-    cells = p.cells
+    ps = pack_settings(build, req, cat, policy)
     lines = [
         "# Rotorforge generated Betaflight settings - verify on the bench, then save",
-        f"set vbat_min_cell_voltage = {int(3.3 * 100)}",
-        f"set vbat_warning_cell_voltage = {int(3.5 * 100)}",
-        f"set vbat_max_cell_voltage = {int(4.35 * 100) if cells and 'lihv' in (next((pt.why or '' for pt in build.parts if pt.role == 'battery'), '')) else int(4.2 * 100)}",
+        f"set vbat_min_cell_voltage = {round(ps.empty_cell_v * 100)}",
+        f"set vbat_warning_cell_voltage = {round(ps.low_cell_v * 100)}",
+        f"set vbat_max_cell_voltage = {round(ps.full_cell_v * 100)}",
         "set motor_pwm_protocol = DSHOT600",
         "set dshot_bidir = ON",
         "set failsafe_procedure = DROP" if not req.needs_gps else "set failsafe_procedure = GPS-RESCUE",

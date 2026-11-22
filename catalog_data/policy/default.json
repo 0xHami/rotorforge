@@ -1,5 +1,5 @@
 {
-  "version": 12,
+  "version": 13,
   "changelog": [
     {
       "version": 2,
@@ -66,6 +66,12 @@
       "date": "2026-11-20",
       "who": "Claude Code (PHY-012 round)",
       "change": "ENG-145, PHY-012 review round 4: monte_carlo_seed, the seed every confidence evaluation draws its samples from, 7 (the seed search.evaluate and confidence.evaluate default to): every request and every candidate draws the same samples, so a field no aircraft figure reads never changes the aircraft (DECISIONS.md section 5); score_tie_z's meaning states the variance floor of one sample in n and the capability checks a near tie is ranked by"
+    },
+    {
+      "version": 13,
+      "date": "2026-11-22",
+      "who": "Claude Code (OUT-025 round)",
+      "change": "OUT-025: angle_max_tilt_fraction, ArduPilot ANGLE_MAX as a fraction of the tilt the derated thrust holds level (0.80, the literal the firmware writer used)"
     }
   ],
   "thrust_derate": 0.7,
@@ -84,6 +90,7 @@
   "min_climb_rate_ms": 3.0,
   "ceiling_twr": 1.3,
   "max_duty_hover": 0.8,
+  "angle_max_tilt_fraction": 0.8,
   "esc_headroom": 0.25,
   "battery_c_margin": 1.25,
   "bec_headroom": 0.3,
