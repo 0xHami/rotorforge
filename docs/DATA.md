@@ -90,7 +90,7 @@ catalogue_hash, seed), `requirement`, `selection`, `score_terms`. `Part` carries
 - `validate.py`: motors (KV and mass ranges, cells order, power against V·I, Rm units, monotonic tables,
   thrust per mass 3 to 80, the momentum-theory ceiling that flags an electrical FM above 0.80 as an optimistic
   published figure, RPM ≤ KV·V, table prop against the stated range); propellers (pitch ratio 0.15 to 2.0, a misread unit rather than a real propeller: APC's 6x10E is 1.67,
-  ct0 0.04 to 0.40, cp0 0.01 to 0.30, implied FM 0.25 to 0.85, mass); batteries (cells, energy density per
+  ct0 0.04 to 0.40, cp0 0.01 to 0.30, implied FM 0.25 to 0.85, one propeller's mass 0.03 to 1.5 g times its diameter in inches squared, no size bound); batteries (cells, energy density per
   chemistry, marketing C ratings, burst ≥ continuous); frames (arms, overlap floor, mass band); cross-source
   disagreement above 8 % sets `source_conflict`.
 - `access.py`: `load_register`, `check_access`, `AccessDenied`, `rule_for_url` (the row of a URL's host, else of its nearest

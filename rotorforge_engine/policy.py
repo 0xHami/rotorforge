@@ -258,7 +258,7 @@ class Policy(BaseModel):
     prop_pin_tolerance_large_in: float = Field(1.0, description="... and within this many inches at or above the threshold.")
     prop_pin_large_threshold_in: float = Field(13.0, description="Propeller diameter from which the large pin tolerance applies.")
     alternatives_default: int = Field(4, description="Alternatives returned next to the best build when the caller does not say.")
-    search_beam_per_class: int = Field(3, description="Motor + propeller combinations evaluated per layout and propeller diameter, ranked by published thrust per unit mass and then by the objective (ENG-103). Raise it for a wider search; 0 evaluates every combination. Not a cap on what can be built: every class is still searched.")
+    search_beam_per_class: int = Field(3, description="Motor + propeller combinations evaluated per layout and propeller diameter and per ranking, each then by the objective (ENG-103): the strongest by the thrust per unit mass the motor can drive at its top cell count, and the most efficient (grams per watt) at the class's reference hover thrust among the pairs able to make it. Raise it for a wider search; 0 evaluates every combination. Not a cap on what can be built: every class is still searched.")
     search_batteries_per_cells: int = Field(6, description="Distinct capacity classes tried per cell count, smallest first, best of each class by the objective (ENG-103). 0 tries every pack.")
 
     # --- confidence and reliability inputs (ENG-111, ENG-091, ENG-092) ------------------

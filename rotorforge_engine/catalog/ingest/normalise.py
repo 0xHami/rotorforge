@@ -85,6 +85,8 @@ def _holds(syn: str, field: str, category: str | None) -> bool:
 
 AMBIGUOUS: dict[str, dict[str, str | None]] = {  # (synonym -> field) by category when a key means different things on different parts
     "mounting holes": {"motor": "mount_patterns", "flight_controller": "mount_mm", "esc": "mount_mm", "stack": "mount_mm", "frame": "motor_mount_patterns"},
+    # a part's bare 'Holes: 30.5mm x 30.5mm' (Lumenier's LUX F765) is its mounting holes; on a frame it names no one set of holes
+    "holes": {"motor": "mount_patterns", "flight_controller": "mount_mm", "esc": "mount_mm", "stack": "mount_mm"},
     "mounting": {"motor": "mount_patterns", "flight_controller": "mount_mm", "esc": "mount_mm", "stack": "mount_mm"},
     "prop size": {"motor": "prop_range", "frame": "max_prop_in", "propeller": "prop_size"},
     "propeller": {"motor": "prop_range", "frame": "max_prop_in"},
@@ -449,9 +451,10 @@ def stator_from_code(s: str) -> tuple[float, float] | None:
 
 
 def mount_pattern(s: str) -> list[str]:
-    """'16x16mm', '16*16 M3', '9x9 / 12x12', '30.5x30.5', '120x120' -> ['16x16', ...]: each figure whole."""
+    """'16x16mm', '16*16 M3', '9x9 / 12x12', '30.5x30.5', '120x120', '30.5mm x 30.5mm' (Lumenier, a unit after each figure) ->
+    ['16x16', ...]: each figure whole."""
     out = []
-    for a, b in re.findall(r"(?<![\d.])(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)(?![\d.])", s):
+    for a, b in re.findall(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:mm)?\s*[x×*]\s*(\d+(?:\.\d+)?)(?![\d.])", s, re.I):
         out.append(f"{a}x{b}")
     return out
 

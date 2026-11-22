@@ -18,6 +18,10 @@ RHO = TABLE_RHO  # the bench's density a published table is taken at, ISA sea le
 # pitch over diameter of a fixed-pitch propeller: makers publish pitch up to twice the diameter (APC's 8x10E 1.25, 6x10E 1.67);
 # the page parser reads no propeller size outside it either (html_tables)
 PITCH_RATIO_BAND = (0.15, 2.0)
+# one propeller's mass in grams over its diameter in inches squared: published masses run from 0.063 (APC's thin 9 in SF, HQProp's
+# 1.4 in whoop at 0.13 g) to 0.71 (APC's 10x10M); a figure a unit or decimal slip moves out of 0.03 to 1.5 is a misread, not a
+# propeller (HQProp's 8 in slow flyer printed at 0.41 g is 0.0064). No size bounds the check: the band scales with the diameter
+PROP_MASS_PER_D2 = (0.03, 1.5)
 
 
 @dataclass
@@ -107,8 +111,10 @@ def validate_propeller(p: Propeller, rep: ValidationReport) -> None:
         if fm < 0.25:
             rep.add(p.id, "warn", "fm_too_low", f"implied figure of merit {fm:.2f} is very low; check cp0 units")
     m = p.mass_g_each or p.mass_g
-    if m and (m < 0.3 or m > 400):
-        rep.add(p.id, "error", "mass_range", f"propeller mass {m} g implausible")
+    if m and p.diameter_in:
+        lo, hi = (k * p.diameter_in ** 2 for k in PROP_MASS_PER_D2)
+        if not lo <= m <= hi:
+            rep.add(p.id, "error", "mass_range", f"propeller mass {m} g implausible for {p.diameter_in:g} in: outside {lo:.2g} to {hi:.3g} g")
 
 
 def validate_battery(b: Battery, rep: ValidationReport) -> None:

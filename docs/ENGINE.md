@@ -267,8 +267,12 @@ A build stored without these figures is read with the ones its stored selection 
 
 ## Search and engine
 
-- `enumerate_candidates`: layouts × a beam of motor and prop combinations per diameter (ranked by published
-  thrust per unit mass, else the rotor model's static thrust at the motor's top cell count per unit mass, then the objective) × cells × one pack per capacity class × ESC, FC and frame options,
+- `enumerate_candidates`: layouts × a beam of motor and prop combinations per diameter, kept twice over (`search_beam_per_class`
+  each, then by the objective): the strongest by the thrust per unit mass the motor can drive at its top cell count (the rotor
+  model's thrust, a table measured on the propeller being the model's own figure, held to the power the motor's rated current draws,
+  power growing as thrust to the 3/2; a published thrust only where the model cannot run), and the most efficient in grams per watt
+  at the class's reference thrust (the median thrust over the thrust-to-weight floor) among the pairs that make it with the floor's
+  margin, so a range request keeps the efficient pairs lift alone would drop × cells × one pack per capacity class × ESC, FC and frame options,
   with per-run caches, a quick thrust gate on the full-throttle point (`screen_thrust_n`), an ideal-energy gate (a pack
   that cannot cover the endurance even at FM 1 is skipped with a stated reason), charger and regulator picks and a 2P
   retry when only energy fails. A motor takes every catalogue propeller inside its range or up to a maximum it states

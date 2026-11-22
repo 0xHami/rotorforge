@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field, replace
+from statistics import median
+from typing import Any
 
 from .. import margins as margins_mod
 from ..assembly import Assembled, Selection, assemble, build_pack, build_rotor_unit, rating_for
@@ -516,51 +518,87 @@ def _published_thrust_g(motor: Motor, prop: Propeller) -> float:
     return best
 
 
-def _modelled_thrust_g(cat: Catalogue, policy: Policy, req: RequirementSet, motor: Motor, prop: Propeller) -> float:
-    """The rotor model's largest static thrust of this motor on this propeller, at the motor's top cell count (3.7 V a cell, the
-    lipo nominal the search's voltages use), in grams; 0 when the model cannot run. A ranking proxy for the beam alone (a pair with
-    no published thrust at this diameter), never a figure of a build: the build's own rotor unit decides."""
+def _rotor_proxy(cat: Catalogue, policy: Policy, req: RequirementSet, motor: Motor, prop: Propeller) -> tuple[Any, float, float, float]:
+    """(rotor unit, pack voltage, air density, thrust in newtons) of this motor on this propeller at the motor's top cell count (3.7 V a
+    cell, the lipo nominal the search's voltages use). The thrust is what the motor can drive: above the power its rated current draws on
+    that pack, the thrust a propeller makes at that power, power growing as thrust to the 3/2 (momentum theory), so a 1200 KV motor on a
+    20 in propeller ranks by the thrust it can make, not the one its windings would burn at. (None, v, rho, 0) when the model cannot run.
+    A ranking proxy for the beam alone, never a figure of a build: the build's own rotor unit decides."""
     cells = motor.cells_max or motor.cells_min
+    rho = air_density(req.altitude_m, req.temperature_c)
+    v = (cells or 0) * 3.7
     if not cells:
-        return 0.0
+        return None, v, rho, 0.0
     try:
-        rho = air_density(req.altitude_m, req.temperature_c)
-        ru, _unc, _notes = build_rotor_unit(cat, motor, prop, cells * 3.7, policy, rho)
-        thrust_n, _ = ru.max_thrust_n(rho, cells * 3.7)
+        ru, _unc, _notes = build_rotor_unit(cat, motor, prop, v, policy, rho)
+        thrust_n, _ = ru.max_thrust_n(rho, v)
+        if not thrust_n or not math.isfinite(thrust_n) or thrust_n <= 0:
+            return None, v, rho, 0.0
+        if motor.max_current_a:
+            at_max = ru.state_for_thrust(thrust_n, rho, v).pack_w
+            if at_max and math.isfinite(at_max) and at_max > motor.max_current_a * v:
+                thrust_n *= (motor.max_current_a * v / at_max) ** (2.0 / 3.0)
+    except (ValueError, ZeroDivisionError, ArithmeticError, TypeError):
+        return None, v, rho, 0.0
+    return ru, v, rho, thrust_n
+
+
+def _modelled_thrust_g(cat: Catalogue, policy: Policy, req: RequirementSet, motor: Motor, prop: Propeller) -> float:
+    """The thrust in grams the motor can drive on this propeller at its top cell count (`_rotor_proxy`); 0 when the model cannot run."""
+    return _rotor_proxy(cat, policy, req, motor, prop)[3] / 9.80665 * 1000.0
+
+
+def _efficiency_g_w(ru: Any, rho: float, v: float, thrust_n: float) -> float:
+    """Grams of thrust per watt from the pack at `thrust_n`, by the rotor unit; 0 when it cannot say."""
+    try:
+        w = ru.state_for_thrust(thrust_n, rho, v).pack_w
     except (ValueError, ZeroDivisionError, ArithmeticError, TypeError):
         return 0.0
-    return thrust_n / 9.80665 * 1000.0 if thrust_n and math.isfinite(thrust_n) else 0.0
+    return thrust_n / 9.80665 * 1000.0 / w if w and math.isfinite(w) and w > 0 else 0.0
 
 
 def _beam(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int,
-          propulsion: list[tuple[Motor, Propeller, Powertrain | None]]) -> list[tuple[Motor, Propeller, Powertrain | None]]:
-    """Keep the policy's beam of motor + propeller combinations per propeller diameter (ENG-103).
-
-    Ranked by published thrust per unit of propulsion mass (the cheapest feasibility proxy there is, no
-    assembly needed) and then by the objective. Every diameter class survives; only the weaker duplicates
-    inside a class are dropped. `search_beam_per_class = 0` keeps everything."""
+          propulsion: list[tuple[Motor, Propeller, Powertrain | None]],
+          proxies: dict[tuple[str, str], tuple[Any, float, float, float]] | None = None) -> list[tuple[Motor, Propeller, Powertrain | None]]:
+    """Keep the policy's beam of motor + propeller combinations per propeller diameter (ENG-103), twice over, each ranking then by the
+    objective. By lift: thrust per unit of propulsion mass, the thrust the motor can drive at its top cell count by the rotor model (a
+    table measured on this propeller is the model's own figure; a published thrust at this diameter only where the model cannot run),
+    so every pair stands on one basis. By efficiency: grams per watt at one reference thrust for the class, the median of the class's
+    thrusts over the request's thrust-to-weight floor (where a build of a typical pair at that floor hovers), among the pairs that make
+    that thrust with the floor's margin. Lift alone drops the efficient pairs a range request needs, and efficiency at each pair's own
+    thrust would favour the pairs too weak to lift. Every diameter class survives; only the weaker duplicates inside a class are
+    dropped. `search_beam_per_class = 0` keeps everything. `proxies` holds the rotor proxies of the pairs already ranked in this
+    search, by motor and propeller id, so the layouts of one request model each pair once."""
     k = policy.search_beam_per_class
     if k <= 0:
         return propulsion
+    twr = max(policy.min_twr(req.wind.value), 1.0)
     classes: dict[float, list] = {}
     for m, p, pt in propulsion:
         classes.setdefault(round(p.diameter_in, 1), []).append((m, p, pt))
     out = []
     for combos in classes.values():
-        def proxy(c):
+        rows = []
+        for c in combos:
             m, p, pt = c
             unit_mass = (pt.mass_g if pt else (m.mass_g or 0.0)) + (p.mass_g_each or p.mass_g or 0.0)
-            # published thrust at this diameter, else the rotor model's: a class whose motors publish nothing there is ranked by
-            # physics, never by a reliability tie that drops the motors able to fly it
-            tpm = (_published_thrust_g(m, p) or _modelled_thrust_g(cat, policy, req, m, p)) / max(unit_mass, 1e-9)
-            comp = pt or m
-            if req.objective == Objective.CHEAP:
-                tie = -(cat.unit_price(comp.id) or 1e9)
+            key = (m.id, p.id)
+            if proxies is not None and key in proxies:
+                ru, v, rho, thrust_n = proxies[key]
             else:
-                tie = reliability_index(comp, cat, policy)[0]
-            return (round(tpm, 1), tie)
-        combos.sort(key=proxy, reverse=True)
-        out += combos[:k]
+                ru, v, rho, thrust_n = _rotor_proxy(cat, policy, req, m, p)
+                if proxies is not None:
+                    proxies[key] = (ru, v, rho, thrust_n)
+            thrust_g = thrust_n / 9.80665 * 1000.0 or _published_thrust_g(m, p)
+            comp = pt or m
+            tie = -(cat.unit_price(comp.id) or 1e9) if req.objective == Objective.CHEAP else reliability_index(comp, cat, policy)[0]
+            rows.append((c, ru, v, rho, thrust_n, round(thrust_g / max(unit_mass, 1e-9), 1), tie))
+        made = [r[4] for r in rows if r[4] > 0]
+        ref = median(made) / twr if made else 0.0
+        effs = [round(_efficiency_g_w(r[1], r[3], r[2], ref), 2) if r[1] is not None and ref > 0 and r[4] >= ref * twr else 0.0 for r in rows]
+        by_lift = [r[0] for r in sorted(rows, key=lambda r: (r[5], r[6]), reverse=True)[:k]]
+        by_eff = [r[0] for r, e in sorted(zip(rows, effs, strict=True), key=lambda x: (x[1], x[0][6]), reverse=True)[:k] if e > 0]
+        out += by_lift + [c for c in by_eff if not any(c is d for d in by_lift)]
     return out
 
 
@@ -661,6 +699,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
 
     tol = pin_tolerance_in(req.prop_size_in, policy) if req.prop_size_in else None
 
+    proxies: dict[tuple[str, str], tuple[Any, float, float, float]] = {}  # the beam's rotor proxies, one per pair for every layout
     for layout, rotors in layouts_for(req):
         propulsion: list[tuple[Motor, Propeller, Powertrain | None]] = []
         for m in motors:
@@ -681,7 +720,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
         if not propulsion:
             skipped.append(f"{layout}: no motor + propeller combination in the catalogue")
             continue
-        propulsion = _beam(cat, policy, req, rotors, propulsion)
+        propulsion = _beam(cat, policy, req, rotors, propulsion, proxies)
 
         for motor, prop, pt in propulsion:
             if budget_hit():

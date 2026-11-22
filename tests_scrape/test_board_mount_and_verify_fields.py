@@ -16,6 +16,15 @@ def test_a_boards_one_mounting_pattern_is_its_mount(category: str) -> None:
     assert normalise_record({"Mount pattern": "20*20 / 30*30"}, category) == ({}, {"Mount pattern": "20*20 / 30*30"})
 
 
+def test_a_boards_holes_printed_with_a_unit_after_each_figure_are_its_mount() -> None:
+    """Lumenier's LUX F765 flight controller prints 'Holes: 30.5mm x 30.5mm' and its ESC 22725 'Mounting holes: 30.5mm x 30.5mm' (the
+    saved pages of 2026-11-07): each is the board's one mounting pattern. A frame's bare 'Holes' names no one set of holes."""
+    assert normalise_record({"Holes": "30.5mm x 30.5mm"}, "flight_controller") == ({"mount_mm": "30.5x30.5"}, {})
+    assert normalise_record({"Mounting holes": "30.5mm x 30.5mm"}, "esc") == ({"mount_mm": "30.5x30.5"}, {})
+    assert normalise_record({"Holes": "30.5mm x 30.5mm"}, "frame") == ({}, {"Holes": "30.5mm x 30.5mm"})
+    assert normalise_record({"Hole Size": "5.6mm"}, "motor") == ({}, {"Hole Size": "5.6mm"})  # T-Motor GB4106's: a size, no pattern
+
+
 def test_a_motors_mounting_patterns_stay_a_list() -> None:
     assert normalise_record({"Mount pattern": "16x16mm"}, "motor") == ({"mount_patterns": ["16x16"]}, {})
 
