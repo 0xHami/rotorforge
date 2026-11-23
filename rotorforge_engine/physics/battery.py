@@ -64,6 +64,18 @@ class PackModel:
             return float("inf")  # pack cannot deliver this power at this SoC
         return (ocv - disc**0.5) / (2.0 * r)
 
+    def current_at_nominal(self, power_w: float) -> float:
+        """The current the pack gives for `power_w` at its nominal voltage behind its resistance, the resistance the discharge
+        uses (PHY-017): I = (V - sqrt(V^2 - 4 R P)) / (2 R) with V the nominal voltage; P / V for a stiff pack (no resistance);
+        inf when the pack cannot give the power at all."""
+        v, r = self.v_nom, self.r_pack_ohm
+        if r <= 0:
+            return power_w / v
+        disc = v * v - 4.0 * r * power_w
+        if disc < 0:
+            return float("inf")
+        return (v - disc**0.5) / (2.0 * r)
+
     def cell_voltage_under_load(self, soc: float, current_a: float) -> float:
         return self.terminal_voltage(soc, current_a) / self.cells
 

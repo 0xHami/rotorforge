@@ -847,11 +847,16 @@ def test_a_figure_off_the_table_names_its_path_the_part_fields_and_the_policy_va
         assert rpm["from"] == "model"
     assert all(f.get("recomputed_equal") is True for f in perf.values()) and b["unexplained"] == [] and b["not_reproduced"] == []
     # the hover duty the throttle_headroom check reads: off the table the hover point is the DC motor's, (V_m + I R_esc) / V at the
-    # nominal pack, the ESC's series resistance from eCalc's class, restated apart from the engine and named by the check
+    # pack's terminal voltage at the hover current (PHY-017), the ESC's series resistance from eCalc's class, restated apart from the
+    # engine and named by the check
     duty = perf["hover_duty"]
     block = duty["computation"]["duty"]
     assert duty["value"] == build.performance.hover_duty is not None and block["formula_equal"] is True and block["esc"]["value"] == want[0]
-    assert block["formula_value"] == pytest.approx((block["motor_voltage_v"] + block["current_a"] * want[0]) / build.performance.pack_v_nom, rel=1e-12)
+    v_loaded = build.performance.pack_v_nom - perf["hover_current_a"]["computation"]["pack_resistance_ohm"] * build.performance.hover_current_a
+    assert block["pack_voltage_v"] == pytest.approx(v_loaded, rel=1e-12) and v_loaded < build.performance.pack_v_nom
+    assert block["formula_value"] == pytest.approx((block["motor_voltage_v"] + block["current_a"] * want[0]) / v_loaded, rel=1e-12)
+    current = perf["hover_current_a"]["computation"]
+    assert current["formula_equal"] is True and current["formula_value"] > build.performance.hover_power_w / build.performance.pack_v_nom
     assert "esc_resistance_by_class" in {q["policy_key"] for q in duty["policy"]}
     check = next(c for c in b["build"]["requirement_checks"] if c["check"] == "throttle_headroom")
     assert check["got"] == f"{build.performance.hover_duty:.2f}" and check["value_from"].startswith("build.performance hover_duty")

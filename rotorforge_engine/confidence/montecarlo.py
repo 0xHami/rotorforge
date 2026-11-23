@@ -20,7 +20,11 @@ from ..schema import ConfidenceBreakdown
 
 
 def _sigma_margin(values: np.ndarray, limit: float, upper_is_pass: bool) -> float:
-    """(nominal distance to the limit) / (spread of the sampled value); positive = on the passing side."""
+    """(nominal distance to the limit) / (spread of the sampled value); positive = on the passing side. Samples that are not finite
+    (the infinite hover current of a power the pack cannot give, PHY-017) have no spread: the margin is infinite, on the side
+    their mean sits."""
+    if not np.isfinite(values).all():
+        return float("inf") if ((float(np.mean(values)) >= limit) == upper_is_pass) else float("-inf")
     sd = float(values.std())
     if sd < 1e-12:
         return float("inf") if ((values.mean() >= limit) == upper_is_pass) else float("-inf")

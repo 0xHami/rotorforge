@@ -82,17 +82,27 @@ def esc_check(full_throttle_current_a: float, esc_cont_a: float, policy: Policy,
     )
 
 
+BEYOND_PACK = "more than the pack can give at its nominal voltage (past its most power, V^2 / 4R)"
+
+
+def amps_words(current_a: float, digits: int = 0) -> str:
+    """A current as a proof states it: '41 A', or, for the infinite current of a power the pack cannot give at its nominal
+    voltage behind its resistance (`PackModel.current_at_nominal`, PHY-017), words saying so."""
+    return f"{current_a:.{digits}f} A" if math.isfinite(current_a) else BEYOND_PACK
+
+
 def pack_discharge_check(hover_current_a: float, max_total_current_a: float, pack_cont_a: float | None, pack_burst_a: float | None, policy: Policy) -> ElectricalCheck:
-    """Continuous rating against hover draw with margin; burst rating against the full-throttle draw."""
+    """Continuous rating against hover draw with margin; burst rating against the draw at the thrust the mission demands. Both
+    currents are the pack's at its nominal voltage behind its resistance (PHY-017); an infinite one is a power the pack cannot give."""
     if pack_cont_a is None:
-        return ElectricalCheck("Pack discharge rating", True, f"hover {hover_current_a:.0f} A, peak {max_total_current_a:.0f} A",
+        return ElectricalCheck("Pack discharge rating", True, f"hover {amps_words(hover_current_a)}, peak {amps_words(max_total_current_a)}",
                                "C rating not in catalogue", "cannot verify - C rating missing")
     burst = pack_burst_a if pack_burst_a is not None else pack_cont_a * policy.pack_burst_factor_default
     need_cont = hover_current_a * policy.battery_c_margin
     ok = pack_cont_a >= need_cont and burst >= max_total_current_a
     return ElectricalCheck(
         "Pack discharge rating", ok,
-        f"hover {hover_current_a:.0f} A x {policy.battery_c_margin:.2f} = {need_cont:.0f} A continuous; peak {max_total_current_a:.0f} A momentary",
+        f"hover {amps_words(hover_current_a)} x {policy.battery_c_margin:.2f} = {amps_words(need_cont)} continuous; peak {amps_words(max_total_current_a)} momentary",
         f"pack {pack_cont_a:.0f} A continuous, {burst:.0f} A burst",
         f"{pack_cont_a / max(hover_current_a, 1e-9):.1f} x hover draw continuous" if ok else ("continuous rating too low for hover" if pack_cont_a < need_cont else "burst rating below the full-throttle draw"),
     )
@@ -101,18 +111,18 @@ def pack_discharge_check(hover_current_a: float, max_total_current_a: float, pac
 def connector_check(pack_connector: str | None, hover_current_a: float, max_total_current_a: float, policy: Policy) -> ElectricalCheck:
     needed = connector_for_current(max(hover_current_a * policy.connector_cont_margin, max_total_current_a / policy.connector_peak_factor), policy)
     if pack_connector is None:
-        return ElectricalCheck("Battery connector", True, f"hover {hover_current_a:.0f} A, peak {max_total_current_a:.0f} A", "connector not in catalogue", "cannot verify")
+        return ElectricalCheck("Battery connector", True, f"hover {amps_words(hover_current_a)}, peak {amps_words(max_total_current_a)}", "connector not in catalogue", "cannot verify")
     fam = pack_connector.split("/")[0].strip().split(" ")[0].upper()
     limit = policy.connector_limits_a.get(fam)
     if limit is None:
-        return ElectricalCheck("Battery connector", True, f"hover {hover_current_a:.0f} A", pack_connector, "connector family not rated in policy")
+        return ElectricalCheck("Battery connector", True, f"hover {amps_words(hover_current_a)}", pack_connector, "connector family not rated in policy")
     ok_cont = limit >= hover_current_a * policy.connector_cont_margin
     ok_peak = limit * policy.connector_peak_factor >= max_total_current_a
     ok = ok_cont and ok_peak
     return ElectricalCheck("Battery connector", ok,
-                           f"hover {hover_current_a:.0f} A x {policy.connector_cont_margin:.1f}; peak {max_total_current_a:.0f} A within {policy.connector_peak_factor:.0f} x the rating",
+                           f"hover {amps_words(hover_current_a)} x {policy.connector_cont_margin:.1f}; peak {amps_words(max_total_current_a)} within {policy.connector_peak_factor:.0f} x the rating",
                            f"{pack_connector} rated {limit:.0f} A continuous",
-                           f"{limit - hover_current_a:.0f} A spare at hover" if ok else f"use {needed}")
+                           f"{limit - hover_current_a:.0f} A spare at hover" if ok else ("a pack that gives the current" if not math.isfinite(max_total_current_a) else f"use {needed}"))
 
 
 @dataclass

@@ -19,6 +19,7 @@ from ..catalog.store import Catalogue
 from ..compat import proofs as compat_proofs
 from ..compat.links import LINK_INTERFACES
 from ..confidence import evaluate as confidence_eval
+from ..electrical import BEYOND_PACK
 from ..geometry import frame_fits
 from ..physics import (
     FullThrottle,
@@ -285,12 +286,14 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
         checks.append(Check("climb", climb >= policy.min_climb_rate_ms, f"{policy.min_climb_rate_ms:g} m/s", f"{climb:.1f} m/s", climb / policy.min_climb_rate_ms))
     if sel.motor_spec.max_current_a:
         frac = hs.pack_current_a / sel.rotors / sel.motor_spec.max_current_a
-        checks.append(Check("motor_thermal", frac <= policy.hover_current_fraction_max, f"hover under {policy.hover_current_fraction_max*100:.0f} % of motor rating ({dm.thermal_origin.split(':')[0]})", f"{frac*100:.0f} %", policy.hover_current_fraction_max / max(frac, 1e-9)))
+        checks.append(Check("motor_thermal", frac <= policy.hover_current_fraction_max, f"hover under {policy.hover_current_fraction_max*100:.0f} % of motor rating ({dm.thermal_origin.split(':')[0]})",
+                            f"{frac*100:.0f} %" if math.isfinite(frac) else f"hover current {BEYOND_PACK}", policy.hover_current_fraction_max / max(frac, 1e-9)))
     else:  # no current rating: the check is not proved either way, named in the warnings, and the Monte Carlo does not sample it (ENG-146)
         checks.append(Check("motor_thermal", True, f"hover under {policy.hover_current_fraction_max*100:.0f} % of motor rating ({dm.thermal_origin.split(':')[0]})",
                             f"{sel.motor_spec.name} states no current rating", 1.0, unverified=True))
     if hs.duty is not None:
-        checks.append(Check("throttle_headroom", hs.duty <= policy.max_duty_hover, f"hover duty under {policy.max_duty_hover:.2f}", f"{hs.duty:.2f}", policy.max_duty_hover / max(hs.duty, 1e-9)))
+        checks.append(Check("throttle_headroom", hs.duty <= policy.max_duty_hover, f"hover duty under {policy.max_duty_hover:.2f}",
+                            f"{hs.duty:.2f}" if math.isfinite(hs.duty) else f"no duty holds hover: the hover current is {BEYOND_PACK}", policy.max_duty_hover / max(hs.duty, 1e-9)))
     if req.sub_250g:
         checks.append(Check("sub_250g", ac.takeoff_mass_g < 250, "under 250 g", f"{ac.takeoff_mass_g:.0f} g", 250 / max(ac.takeoff_mass_g, 1e-9)))
     if req.max_dimension_mm:

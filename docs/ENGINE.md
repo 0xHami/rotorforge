@@ -13,7 +13,7 @@ physics; grams, mm, inches and mAh at the boundaries. Air density ρ, g = 9.8066
 | `physics/atmosphere.py` | `air_density(alt_m, temp_c)`, `altitude_for_density`, `speed_of_sound_ms`; `RHO_SEA_LEVEL` |
 | `physics/motor.py` | `MotorModel(kv, rm_ohm, io_a, esc_r_ohm)`: `operating_point(rpm, shaft_w, v_pack)`, `max_rpm_at_voltage`; `esc_class_resistance` |
 | `physics/propeller.py` | `PropModel(d, pitch, blades, ct0, cp0, fm_fallback)`: thrust, power, torque, figure of merit; `calibrate_from_table`; `typical_ct0` |
-| `physics/battery.py` | `PackModel`: OCV(SoC), sag, `current_for_power`, usable energy; `default_ir_mohm` |
+| `physics/battery.py` | `PackModel`: OCV(SoC), sag, `current_for_power`, `current_at_nominal`, usable energy; `default_ir_mohm` |
 | `physics/rotor.py` | `RotorUnit`: `state_for_thrust` (table, model, fallback), `full_throttle(rho, supply)` (`max_thrust_n` and `max_rpm` its stiff-supply case), `rating_candidates`, `stand_candidates`, `tip_mach`; `match_table`, `published_maximum`, `TABLE_RHO` |
 | `physics/performance.py` | `Aircraft` mass model, `hover_state`, `cruise_power_w`, `simulate` (step discharge), `optimal_cruise_speed_ms`, climb, ceiling, max payload, thrust-to-weight, drag area, display clamps, `packs_over_life`; `pack_supply`, `full_throttle`, `rating_current`, `pack_full_throttle_current`, `stand_thrust` |
 | `physics/link.py` | free-space path loss, received power, the budget's reach, a stated range bounding it; `link_budget` names what governs |
@@ -107,7 +107,9 @@ such a value as the catalogue treats a component, and the public view empties it
   OCV(SoC) piecewise-linear per chemistry; `R_pack = cells × IR_cell`, datasheet or the policy default scaled
   by 1000 mAh / capacity, times `1 + ir_temp_coeff_per_c × max(0, ir_reference_c − T)` for cold packs;
   loaded current `I = (OCV − sqrt(OCV² − 4 R P)) / (2 R)`, no real root means the pack cannot deliver;
-  usable energy = capacity × (1 − reserve).
+  the hover current and the current at the thrust the mission demands are the same root at `V_nom`
+  (`current_at_nominal`), so the sag is in every check that reads them; a power past `V_nom² / 4R` is stated in
+  words, never as a number; usable energy = capacity × (1 − reserve).
 - Mass: empty = frame (catalogue or policy spec estimate `120 g (W / 0.224 m)^1.6`, ×1.35 for hexa) +
   N motors (+ ESCs or stack) + N props + FC + packs + avionics + spool canister + airborne unit + compute +
   hardware (`20 g + 5 % of frame, motors and ESCs + 0.8 g per amp` of the rotors' rating current). Take-off =
@@ -117,7 +119,8 @@ such a value as the catalogue treats a component, and the public view empties it
   proof is UNVERIFIED (`assembly.fibre_payout`). The canister is the spool less its fibre plus the airborne unit; a stated rate
   whose fibre outweighs the spool is refused, never clamped. Frame MTOW estimate when unrated: `1200 g (W / 0.224)^1.6`.
   Drag area `CdA = 0.012 m² (W / 0.224)^1.6` + cargo `1.05 × face area` (dimensions, or a 500 kg/m³ cube).
-- Flight: hover `T = m g / N`; pack power = N P_pack(T) + avionics + compute. Forward flight at airspeed v:
+- Flight: hover `T = m g / N`; pack power = N P_pack(T) + avionics + compute; hover current at the loaded pack
+  (above); ESC duty = the rotor's duty at `V_nom` × `V_nom / (V_nom − R I)`. Forward flight at airspeed v:
   `D = ½ ρ v² CdA`, `T = sqrt(W² + D²)`, Glauert induced velocity by fixed point; pack power = static pack
   power at that thrust × `(v_i + v sin α) / v_h` + continuous loads. Headwind: airspeed = cruise + wind ×
   (1.0 one way, 0.5 round trip). Discharge in 100 SoC steps with the fibre paid out; range = distance one way
@@ -197,19 +200,19 @@ xcopterCalc's inputs and compares the outputs.
 
 | Size class | Engine hover current against eCalc |
 |---|---|
-| 3 to 4 in | −12.1 % |
-| 5 to 6 in | −1.8 % |
-| 7 to 9 in | −23.2 % |
-| 10 to 14 in | −27.8 % |
-| 15 to 20 in | −25.2 % |
-| 21 in and up | −30.1 % |
-| all 39 | −25.4 %, 9 within eCalc's stated ±15 % |
+| 3 to 4 in | −10.3 % |
+| 5 to 6 in | +0.1 % |
+| 7 to 9 in | −22.6 % |
+| 10 to 14 in | −27.1 % |
+| 15 to 20 in | −24.5 % |
+| 21 in and up | −29.6 % |
+| all 39 | −24.7 %, 11 within eCalc's stated ±15 % |
 
-Overall, hover throttle is −8.4 % and flight time +38.8 %. The engine's hover shaft power is 23.6 % under
+Overall, hover throttle is −7.7 % and flight time +38.8 %. The engine's hover shaft power is 23.6 % under
 eCalc's; the drive efficiencies agree to +0.5 % at the median (2.8 % median absolute, 9.1 % at most). Acceptance,
 with tolerances others published: on UIUC's measured coefficients (3 setups) the engine's drive efficiency lies
-within eCalc's ±15 % (−2.1 %, −1.0 %, −1.6 %); its hover current and power there read −14.9 % to −15.9 % and its
-hover shaft power −16.7 % to −16.8 %, a comparison of the two sides' propeller data, not of the engine. Against
+within eCalc's ±15 % (−2.1 %, −1.0 %, −1.6 %); its hover current there reads −13.7 % to −14.7 % (8.890, 8.819 and
+9.695 A at the loaded pack), its hover power −15.0 % to −15.9 % and its hover shaft power −16.7 % to −16.8 %, a comparison of the two sides' propeller data, not of the engine. Against
 T-Motor's measured table (2 setups) the engine's fallback lies within the policy fallback uncertainty of 0.20
 (hover power −4.4 % and −3.3 %, rpm −11.8 % and −11.4 %), while eCalc's own hover power lies 41 to 44 % above
 that table.

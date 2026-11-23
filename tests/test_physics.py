@@ -133,3 +133,34 @@ def test_table_interpolation_matches_model_at_table_points(cat):
     st = rotor.state_for_thrust(pt.thrust_g / 1000 * 9.80665, TABLE_RHO, table.voltage_v)  # the table's own density: its own power
     assert st.mode == "table"
     assert st.pack_w == pytest.approx(pt.power_w, rel=1e-12)
+
+
+def test_hover_current_and_duty_are_the_loaded_packs():
+    """PHY-017: the hover current is the pack's at its nominal voltage behind its resistance (the root the discharge solves), above
+    P / V; the ESC's duty is the nominal one scaled by V / (V - R I); a stiff pack gives P / V and the nominal duty. A pack past its
+    most power gives an infinite current, which the checks state in words and the confidence's spread reads as the failing side."""
+    import math
+
+    import numpy as np
+
+    from rotorforge_engine.confidence.montecarlo import _sigma_margin
+    from rotorforge_engine.electrical import BEYOND_PACK, connector_check, pack_discharge_check
+
+    ac, pol = _aircraft()
+    hs = hover_state(ac, 1.225)
+    v, r = ac.pack.v_nom, ac.pack.r_pack_ohm
+    assert hs.pack_current_a == pytest.approx((v - math.sqrt(v * v - 4 * r * hs.pack_w)) / (2 * r), rel=1e-12) and hs.pack_current_a > hs.pack_w / v
+    nominal_duty = ac.rotor.state_for_thrust(hs.thrust_per_rotor_n, 1.225, v).duty
+    assert hs.duty == pytest.approx(nominal_duty * v / (v - r * hs.pack_current_a), rel=1e-12)
+    ac.pack.ir_mohm_per_cell = 0.0
+    stiff = hover_state(ac, 1.225)
+    assert stiff.pack_current_a == stiff.pack_w / v and stiff.duty == pytest.approx(nominal_duty, rel=1e-12)
+    ac.pack.ir_mohm_per_cell = 3.0
+    ac.avionics_w = v * v / (4 * r) * 1.01  # a load past the pack's most power at its nominal voltage
+    past = hover_state(ac, 1.225)
+    assert past.pack_current_a == math.inf and past.duty == math.inf
+    c = pack_discharge_check(past.pack_current_a, past.pack_current_a, 130.0, 260.0, pol)
+    assert not c.ok and BEYOND_PACK in c.requirement and "inf" not in c.requirement
+    k = connector_check("XT60", past.pack_current_a, past.pack_current_a, pol)
+    assert not k.ok and "inf" not in k.requirement + k.margin
+    assert _sigma_margin(np.full(10, math.inf), 0.8, False) == -math.inf and _sigma_margin(np.full(10, math.inf), 10.0, True) == math.inf

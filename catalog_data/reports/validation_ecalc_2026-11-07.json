@@ -80,9 +80,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 5.697,
+     "hover_current_a": 5.7698,
      "hover_power_w": 126.473,
-     "hover_throttle_pct": 24.97,
+     "hover_throttle_pct": 25.289,
      "hover_flight_time_min": 14.8388,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -107,9 +107,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.04413,
+     "hover_current": -0.03191,
      "hover_power": -0.04332,
-     "hover_throttle": -0.0012,
+     "hover_throttle": 0.01156,
      "flight_time": 0.08312,
      "hover_rpm": 0.0325
     },
@@ -202,9 +202,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 11.1,
      "esc_r_ohm": 0.015,
-     "hover_current_a": 2.5821,
+     "hover_current_a": 2.6364,
      "hover_power_w": 28.661,
-     "hover_throttle_pct": 35.186,
+     "hover_throttle_pct": 35.925,
      "hover_flight_time_min": 9.1406,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -229,9 +229,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.20306,
+     "hover_current": -0.1863,
      "hover_power": -0.20164,
-     "hover_throttle": -0.07405,
+     "hover_throttle": -0.05461,
      "flight_time": 0.28741,
      "hover_rpm": -0.01702
     },
@@ -324,9 +324,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 14.8,
      "esc_r_ohm": 0.01,
-     "hover_current_a": 3.7886,
+     "hover_current_a": 3.8499,
      "hover_power_w": 56.071,
-     "hover_throttle_pct": 41.422,
+     "hover_throttle_pct": 42.092,
      "hover_flight_time_min": 11.8182,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -351,9 +351,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.27002,
+     "hover_current": -0.25821,
      "hover_power": -0.27086,
-     "hover_throttle": -0.07951,
+     "hover_throttle": -0.06462,
      "flight_time": 0.42388,
      "hover_rpm": -0.03602
     },
@@ -446,9 +446,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 14.8,
      "esc_r_ohm": 0.008,
-     "hover_current_a": 6.1732,
+     "hover_current_a": 6.2887,
      "hover_power_w": 91.364,
-     "hover_throttle_pct": 41.256,
+     "hover_throttle_pct": 42.027,
      "hover_flight_time_min": 10.2164,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -473,9 +473,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.03844,
+     "hover_current": -0.02045,
      "hover_power": -0.03827,
-     "hover_throttle": 0.00624,
+     "hover_throttle": 0.02505,
      "flight_time": 0.07541,
      "hover_rpm": 0.04527
     },
@@ -568,9 +568,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 14.8,
      "esc_r_ohm": 0.008,
-     "hover_current_a": 5.3568,
+     "hover_current_a": 5.481,
      "hover_power_w": 79.281,
-     "hover_throttle_pct": 39.127,
+     "hover_throttle_pct": 40.035,
      "hover_flight_time_min": 8.3064,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -595,9 +595,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.03481,
+     "hover_current": -0.01243,
      "hover_power": -0.03551,
-     "hover_throttle": 0.00326,
+     "hover_throttle": 0.02654,
      "flight_time": 0.06492,
      "hover_rpm": 0.04521
     },
@@ -690,9 +690,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 7.0236,
+     "hover_current_a": 7.1738,
      "hover_power_w": 155.924,
-     "hover_throttle_pct": 25.819,
+     "hover_throttle_pct": 26.371,
      "hover_flight_time_min": 8.9581,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -717,9 +717,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": 0.08556,
+     "hover_current": 0.10878,
      "hover_power": 0.08507,
-     "hover_throttle": 0.03276,
+     "hover_throttle": 0.05484,
      "flight_time": -0.05704,
      "hover_rpm": 0.03558
     },
@@ -812,9 +812,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 14.8,
      "esc_r_ohm": 0.008,
-     "hover_current_a": 6.2814,
+     "hover_current_a": 6.3702,
      "hover_power_w": 92.965,
-     "hover_throttle_pct": 31.656,
+     "hover_throttle_pct": 32.104,
      "hover_flight_time_min": 13.4419,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -839,9 +839,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.14886,
+     "hover_current": -0.13683,
      "hover_power": -0.14945,
-     "hover_throttle": -0.01075,
+     "hover_throttle": 0.00325,
      "flight_time": 0.21098,
      "hover_rpm": 0.01357
     },
@@ -934,9 +934,9 @@
      "rho_kg_m3": 0.98799,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 7.0448,
+     "hover_current_a": 7.196,
      "hover_power_w": 156.395,
-     "hover_throttle_pct": 30.999,
+     "hover_throttle_pct": 31.664,
      "hover_flight_time_min": 8.9306,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -961,9 +961,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.01746,
+     "hover_current": 0.00363,
      "hover_power": -0.01762,
-     "hover_throttle": -3e-05,
+     "hover_throttle": 0.02142,
      "flight_time": 0.05066,
      "hover_rpm": 0.03257
     },
@@ -1077,9 +1077,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 6.4795,
+     "hover_current_a": 6.6069,
      "hover_power_w": 143.845,
-     "hover_throttle_pct": 28.512,
+     "hover_throttle_pct": 29.073,
      "hover_flight_time_min": 9.7252,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -1104,9 +1104,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.00925,
+     "hover_current": 0.01023,
      "hover_power": -0.00933,
-     "hover_throttle": 0.01829,
+     "hover_throttle": 0.03832,
      "flight_time": 0.0346,
      "hover_rpm": 0.0325
     },
@@ -1220,9 +1220,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 7.4167,
+     "hover_current_a": 7.5412,
      "hover_power_w": 164.651,
-     "hover_throttle_pct": 30.081,
+     "hover_throttle_pct": 30.586,
      "hover_flight_time_min": 11.3574,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -1247,9 +1247,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.01766,
+     "hover_current": -0.00117,
      "hover_power": -0.0176,
-     "hover_throttle": 0.0027,
+     "hover_throttle": 0.01953,
      "flight_time": 0.05161,
      "hover_rpm": 0.03256
     },
@@ -1363,9 +1363,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 5.9658,
+     "hover_current_a": 6.0237,
      "hover_power_w": 132.441,
-     "hover_throttle_pct": 26.114,
+     "hover_throttle_pct": 26.367,
      "hover_flight_time_min": 19.5382,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -1390,9 +1390,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.26257,
+     "hover_current": -0.25541,
      "hover_power": -0.26258,
-     "hover_throttle": -0.06736,
+     "hover_throttle": -0.05832,
      "flight_time": 0.40563,
      "hover_rpm": -0.05598
     },
@@ -1485,9 +1485,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 6.6721,
+     "hover_current_a": 6.7246,
      "hover_power_w": 148.12,
-     "hover_throttle_pct": 28.695,
+     "hover_throttle_pct": 28.921,
      "hover_flight_time_min": 23.8619,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -1512,9 +1512,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.23221,
+     "hover_current": -0.22617,
      "hover_power": -0.23214,
-     "hover_throttle": -0.07435,
+     "hover_throttle": -0.06706,
      "flight_time": 0.35579,
      "hover_rpm": -0.045
     },
@@ -1628,9 +1628,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 21.6,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 9.2664,
+     "hover_current_a": 9.518,
      "hover_power_w": 200.154,
-     "hover_throttle_pct": 33.136,
+     "hover_throttle_pct": 34.036,
      "hover_flight_time_min": 44.5259,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -1655,9 +1655,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.26921,
+     "hover_current": -0.24937,
      "hover_power": -0.26924,
-     "hover_throttle": -0.07956,
+     "hover_throttle": -0.05456,
      "flight_time": 0.38279,
      "hover_rpm": -0.04501
     },
@@ -1771,9 +1771,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 11.1,
      "esc_r_ohm": 0.01,
-     "hover_current_a": 8.7639,
+     "hover_current_a": 8.8899,
      "hover_power_w": 97.279,
-     "hover_throttle_pct": 61.312,
+     "hover_throttle_pct": 62.194,
      "hover_flight_time_min": 13.2444,
      "max_thrust_g": 2070.7,
      "max_thrust_source": "model",
@@ -1798,9 +1798,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.14914,
+     "hover_current": -0.1369,
      "hover_power": -0.14966,
-     "hover_throttle": -0.042,
+     "hover_throttle": -0.02822,
      "flight_time": 0.21508,
      "max_thrust": 0.27821,
      "hover_rpm": -0.01777,
@@ -1845,9 +1845,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 11.1,
      "esc_r_ohm": 0.01,
-     "hover_current_a": 9.156,
+     "hover_current_a": 9.2937,
      "hover_power_w": 101.632,
-     "hover_throttle_pct": 62.623,
+     "hover_throttle_pct": 63.565,
      "hover_flight_time_min": 12.6697,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -1872,9 +1872,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.11107,
+     "hover_current": -0.0977,
      "hover_power": -0.11161,
-     "hover_throttle": -0.02152,
+     "hover_throttle": -0.0068,
      "flight_time": 0.16236,
      "hover_rpm": 0.00315
     },
@@ -1963,9 +1963,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 14.8,
      "esc_r_ohm": 0.01,
-     "hover_current_a": 8.6949,
+     "hover_current_a": 8.8189,
      "hover_power_w": 128.685,
-     "hover_throttle_pct": 51.069,
+     "hover_throttle_pct": 51.797,
      "hover_flight_time_min": 13.3508,
      "max_thrust_g": 3341.19,
      "max_thrust_source": "model",
@@ -1990,9 +1990,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.1591,
+     "hover_current": -0.14711,
      "hover_power": -0.15892,
-     "hover_throttle": -0.03643,
+     "hover_throttle": -0.0227,
      "flight_time": 0.22484,
      "max_thrust": 0.2656,
      "hover_rpm": -0.01774,
@@ -2037,9 +2037,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 14.8,
      "esc_r_ohm": 0.01,
-     "hover_current_a": 9.0896,
+     "hover_current_a": 9.2253,
      "hover_power_w": 134.526,
-     "hover_throttle_pct": 52.163,
+     "hover_throttle_pct": 52.942,
      "hover_flight_time_min": 12.7635,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -2064,9 +2064,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.12093,
+     "hover_current": -0.1078,
      "hover_power": -0.12075,
-     "hover_throttle": -0.01579,
+     "hover_throttle": -0.00109,
      "flight_time": 0.17096,
      "hover_rpm": 0.00318
     },
@@ -2155,9 +2155,9 @@
      "rho_kg_m3": 0.98799,
      "v_pack_v": 11.1,
      "esc_r_ohm": 0.01,
-     "hover_current_a": 9.5449,
+     "hover_current_a": 9.6947,
      "hover_power_w": 105.948,
-     "hover_throttle_pct": 66.776,
+     "hover_throttle_pct": 67.824,
      "hover_flight_time_min": 12.1463,
      "max_thrust_g": 1790.73,
      "max_thrust_source": "model",
@@ -2182,9 +2182,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.15382,
+     "hover_current": -0.14054,
      "hover_power": -0.15377,
-     "hover_throttle": -0.04606,
+     "hover_throttle": -0.03109,
      "flight_time": 0.2269,
      "max_thrust": 0.24356,
      "hover_rpm": -0.01778,
@@ -2229,9 +2229,9 @@
      "rho_kg_m3": 0.98799,
      "v_pack_v": 11.1,
      "esc_r_ohm": 0.01,
-     "hover_current_a": 9.9718,
+     "hover_current_a": 10.1356,
      "hover_power_w": 110.687,
-     "hover_throttle_pct": 68.203,
+     "hover_throttle_pct": 69.324,
      "hover_flight_time_min": 11.6187,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -2256,9 +2256,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.11598,
+     "hover_current": -0.10145,
      "hover_power": -0.11592,
-     "hover_throttle": -0.02567,
+     "hover_throttle": -0.00966,
      "flight_time": 0.17361,
      "hover_rpm": 0.00312
     },
@@ -2347,9 +2347,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 10.0515,
+     "hover_current_a": 10.1603,
      "hover_power_w": 223.143,
-     "hover_throttle_pct": 30.751,
+     "hover_throttle_pct": 31.084,
      "hover_flight_time_min": 17.377,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -2374,9 +2374,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.32901,
+     "hover_current": -0.32174,
      "hover_power": -0.32889,
-     "hover_throttle": -0.09556,
+     "hover_throttle": -0.08576,
      "flight_time": 0.55152,
      "hover_rpm": -0.06117
     },
@@ -2469,9 +2469,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 12.1918,
+     "hover_current_a": 12.3273,
      "hover_power_w": 270.658,
-     "hover_throttle_pct": 30.103,
+     "hover_throttle_pct": 30.438,
      "hover_flight_time_min": 17.3608,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -2496,9 +2496,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.37574,
+     "hover_current": -0.3688,
      "hover_power": -0.37579,
-     "hover_throttle": -0.13991,
+     "hover_throttle": -0.13034,
      "flight_time": 0.66931,
      "hover_rpm": -0.08102
     },
@@ -2591,9 +2591,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 14.886,
+     "hover_current_a": 15.0201,
      "hover_power_w": 330.468,
-     "hover_throttle_pct": 32.506,
+     "hover_throttle_pct": 32.799,
      "hover_flight_time_min": 21.3686,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -2618,9 +2618,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.3813,
+     "hover_current": -0.37572,
      "hover_power": -0.38126,
-     "hover_throttle": -0.12146,
+     "hover_throttle": -0.11354,
      "flight_time": 0.68257,
      "hover_rpm": -0.0811
     },
@@ -2713,9 +2713,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.008,
-     "hover_current_a": 12.4231,
+     "hover_current_a": 12.5334,
      "hover_power_w": 275.792,
-     "hover_throttle_pct": 44.155,
+     "hover_throttle_pct": 44.547,
      "hover_flight_time_min": 21.3399,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -2740,9 +2740,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.18053,
+     "hover_current": -0.17326,
      "hover_power": -0.18065,
-     "hover_throttle": -0.0801,
+     "hover_throttle": -0.07194,
      "flight_time": 0.27023,
      "hover_rpm": -0.06778
     },
@@ -2835,9 +2835,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 14.8,
      "esc_r_ohm": 0.008,
-     "hover_current_a": 17.0375,
+     "hover_current_a": 17.2465,
      "hover_power_w": 252.154,
-     "hover_throttle_pct": 43.225,
+     "hover_throttle_pct": 43.756,
      "hover_flight_time_min": 15.5129,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -2862,9 +2862,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.17374,
+     "hover_current": -0.1636,
      "hover_power": -0.17354,
-     "hover_throttle": -0.08032,
+     "hover_throttle": -0.06902,
      "flight_time": 0.25104,
      "hover_rpm": -0.06766
     },
@@ -2957,9 +2957,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 15.1956,
+     "hover_current_a": 15.3614,
      "hover_power_w": 337.342,
-     "hover_throttle_pct": 37.615,
+     "hover_throttle_pct": 38.025,
      "hover_flight_time_min": 17.4145,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -2984,9 +2984,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.22826,
+     "hover_current": -0.21984,
      "hover_power": -0.22805,
-     "hover_throttle": -0.1044,
+     "hover_throttle": -0.09464,
      "flight_time": 0.33958,
      "hover_rpm": -0.06912
     },
@@ -3079,9 +3079,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 18.6846,
+     "hover_current_a": 18.838,
      "hover_power_w": 414.797,
-     "hover_throttle_pct": 40.57,
+     "hover_throttle_pct": 40.904,
      "hover_flight_time_min": 22.7154,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -3106,9 +3106,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.22695,
+     "hover_current": -0.2206,
      "hover_power": -0.22699,
-     "hover_throttle": -0.09844,
+     "hover_throttle": -0.09102,
      "flight_time": 0.34411,
      "hover_rpm": -0.06919
     },
@@ -3201,9 +3201,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 21.6263,
+     "hover_current_a": 21.7932,
      "hover_power_w": 480.104,
-     "hover_throttle_pct": 48.195,
+     "hover_throttle_pct": 48.567,
      "hover_flight_time_min": 24.5429,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -3228,9 +3228,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.21842,
+     "hover_current": -0.21239,
      "hover_power": -0.21845,
-     "hover_throttle": -0.09066,
+     "hover_throttle": -0.08364,
      "flight_time": 0.33385,
      "hover_rpm": -0.06914
     },
@@ -3323,9 +3323,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 23.5264,
+     "hover_current_a": 23.7242,
      "hover_power_w": 522.286,
-     "hover_throttle_pct": 51.527,
+     "hover_throttle_pct": 51.96,
      "hover_flight_time_min": 22.5467,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -3350,9 +3350,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.26572,
+     "hover_current": -0.25954,
      "hover_power": -0.26573,
-     "hover_throttle": -0.09602,
+     "hover_throttle": -0.08842,
      "flight_time": 0.41803,
      "hover_rpm": -0.07473
     },
@@ -3445,9 +3445,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.0045,
-     "hover_current_a": 31.8827,
+     "hover_current_a": 32.1908,
      "hover_power_w": 707.797,
-     "hover_throttle_pct": 37.277,
+     "hover_throttle_pct": 37.637,
      "hover_flight_time_min": 19.9421,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -3472,9 +3472,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.25403,
+     "hover_current": -0.24682,
      "hover_power": -0.25393,
-     "hover_throttle": -0.0908,
+     "hover_throttle": -0.08202,
      "flight_time": 0.39455,
      "hover_rpm": -0.07009
     },
@@ -3567,9 +3567,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 29.6,
      "esc_r_ohm": 0.0045,
-     "hover_current_a": 36.1877,
+     "hover_current_a": 36.4753,
      "hover_power_w": 1071.155,
-     "hover_throttle_pct": 43.033,
+     "hover_throttle_pct": 43.375,
      "hover_flight_time_min": 23.4626,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -3594,9 +3594,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.24968,
+     "hover_current": -0.24372,
      "hover_power": -0.24963,
-     "hover_throttle": -0.0844,
+     "hover_throttle": -0.07713,
      "flight_time": 0.38832,
      "hover_rpm": -0.06999
     },
@@ -3689,9 +3689,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
      "esc_r_ohm": 0.006,
-     "hover_current_a": 30.3512,
+     "hover_current_a": 30.5531,
      "hover_power_w": 1347.595,
-     "hover_throttle_pct": 64.395,
+     "hover_throttle_pct": 64.824,
      "hover_flight_time_min": 28.0072,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -3716,9 +3716,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.31176,
+     "hover_current": -0.30719,
      "hover_power": -0.31171,
-     "hover_throttle": -0.10563,
+     "hover_throttle": -0.09967,
      "flight_time": 0.5139,
      "hover_rpm": -0.07102
     },
@@ -3811,9 +3811,9 @@
      "rho_kg_m3": 0.98799,
      "v_pack_v": 22.2,
      "esc_r_ohm": 0.0045,
-     "hover_current_a": 34.4607,
+     "hover_current_a": 34.8211,
      "hover_power_w": 765.027,
-     "hover_throttle_pct": 40.291,
+     "hover_throttle_pct": 40.712,
      "hover_flight_time_min": 18.4371,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -3838,9 +3838,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.25458,
+     "hover_current": -0.24679,
      "hover_power": -0.25458,
-     "hover_throttle": -0.10464,
+     "hover_throttle": -0.09529,
      "flight_time": 0.39675,
      "hover_rpm": -0.06996
     },
@@ -3933,9 +3933,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
      "esc_r_ohm": 0.0045,
-     "hover_current_a": 35.5219,
+     "hover_current_a": 35.799,
      "hover_power_w": 1577.173,
-     "hover_throttle_pct": 39.423,
+     "hover_throttle_pct": 39.73,
      "hover_flight_time_min": 23.9055,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -3960,9 +3960,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.28369,
+     "hover_current": -0.2781,
      "hover_power": -0.28366,
-     "hover_throttle": -0.10402,
+     "hover_throttle": -0.09705,
      "flight_time": 0.44882,
      "hover_rpm": -0.07073
     },
@@ -4055,9 +4055,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
      "esc_r_ohm": 0.0045,
-     "hover_current_a": 44.598,
+     "hover_current_a": 44.9253,
      "hover_power_w": 1980.15,
-     "hover_throttle_pct": 58.133,
+     "hover_throttle_pct": 58.559,
      "hover_flight_time_min": 26.1917,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -4082,9 +4082,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.34492,
+     "hover_current": -0.34011,
      "hover_power": -0.34486,
-     "hover_throttle": -0.1451,
+     "hover_throttle": -0.13884,
      "flight_time": 0.58738,
      "hover_rpm": -0.09856
     },
@@ -4177,9 +4177,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 29.6,
      "esc_r_ohm": 0.0035,
-     "hover_current_a": 51.8756,
+     "hover_current_a": 52.3195,
      "hover_power_w": 1535.518,
-     "hover_throttle_pct": 56.237,
+     "hover_throttle_pct": 56.718,
      "hover_flight_time_min": 22.4925,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -4204,9 +4204,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.29044,
+     "hover_current": -0.28437,
      "hover_power": -0.29046,
-     "hover_throttle": -0.10735,
+     "hover_throttle": -0.09971,
      "flight_time": 0.4701,
      "hover_rpm": -0.07656
     },
@@ -4299,9 +4299,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
      "esc_r_ohm": 0.0035,
-     "hover_current_a": 45.411,
+     "hover_current_a": 45.7505,
      "hover_power_w": 2016.251,
-     "hover_throttle_pct": 47.723,
+     "hover_throttle_pct": 48.08,
      "hover_flight_time_min": 25.7196,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -4326,9 +4326,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.30148,
+     "hover_current": -0.29625,
      "hover_power": -0.30149,
-     "hover_throttle": -0.11624,
+     "hover_throttle": -0.10963,
      "flight_time": 0.48668,
      "hover_rpm": -0.08149
     },
@@ -4421,9 +4421,9 @@
      "rho_kg_m3": 0.87262,
      "v_pack_v": 44.4,
      "esc_r_ohm": 0.0035,
-     "hover_current_a": 51.9158,
+     "hover_current_a": 52.3604,
      "hover_power_w": 2305.06,
-     "hover_throttle_pct": 54.559,
+     "hover_throttle_pct": 55.026,
      "hover_flight_time_min": 22.475,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -4448,9 +4448,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.30108,
+     "hover_current": -0.29509,
      "hover_power": -0.30105,
-     "hover_throttle": -0.12002,
+     "hover_throttle": -0.11248,
      "flight_time": 0.48841,
      "hover_rpm": -0.08148
     },
@@ -4543,7 +4543,7 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
      "esc_r_ohm": 0.0045,
-     "hover_current_a": 19.7235,
+     "hover_current_a": 19.8083,
      "hover_power_w": 875.724,
      "hover_throttle_pct": null,
      "hover_flight_time_min": 43.1903,
@@ -4574,7 +4574,7 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.29306,
+     "hover_current": -0.29003,
      "hover_power": -0.29303,
      "flight_time": 0.47912,
      "max_thrust": 0.00298,
@@ -4617,9 +4617,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
      "esc_r_ohm": 0.0045,
-     "hover_current_a": 18.8635,
+     "hover_current_a": 18.9411,
      "hover_power_w": 837.541,
-     "hover_throttle_pct": 43.674,
+     "hover_throttle_pct": 43.853,
      "hover_flight_time_min": 45.167,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -4644,9 +4644,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.32389,
+     "hover_current": -0.32111,
      "hover_power": -0.32385,
-     "hover_throttle": -0.10869,
+     "hover_throttle": -0.10504,
      "flight_time": 0.54682,
      "hover_rpm": -0.07789
     },
@@ -4690,9 +4690,9 @@
      "fallback": -0.0436
     },
     "hover_current": {
-     "table": 19.724,
-     "calculator": 0.41456,
-     "fallback": -0.0436
+     "table": 19.808,
+     "calculator": 0.4085,
+     "fallback": -0.04378
     },
     "hover_rpm": {
      "table": 2023.306,
@@ -4754,7 +4754,7 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
      "esc_r_ohm": 0.0045,
-     "hover_current_a": 25.4119,
+     "hover_current_a": 25.5175,
      "hover_power_w": 1128.29,
      "hover_throttle_pct": null,
      "hover_flight_time_min": 46.0991,
@@ -4785,7 +4785,7 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.30701,
+     "hover_current": -0.30413,
      "hover_power": -0.30699,
      "flight_time": 0.50651,
      "max_thrust": 0.01402,
@@ -4828,9 +4828,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
      "esc_r_ohm": 0.0045,
-     "hover_current_a": 24.5662,
+     "hover_current_a": 24.6648,
      "hover_power_w": 1090.738,
-     "hover_throttle_pct": 48.14,
+     "hover_throttle_pct": 48.333,
      "hover_flight_time_min": 47.6923,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -4855,9 +4855,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.33007,
+     "hover_current": -0.32738,
      "hover_power": -0.33005,
-     "hover_throttle": -0.10852,
+     "hover_throttle": -0.10494,
      "flight_time": 0.55857,
      "hover_rpm": -0.07798
     },
@@ -4901,9 +4901,9 @@
      "fallback": -0.03328
     },
     "hover_current": {
-     "table": 25.412,
-     "calculator": 0.44302,
-     "fallback": -0.03328
+     "table": 25.517,
+     "calculator": 0.43705,
+     "fallback": -0.03342
     },
     "hover_rpm": {
      "table": 2208.351,
@@ -4965,9 +4965,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
      "esc_r_ohm": 0.0045,
-     "hover_current_a": 27.2531,
+     "hover_current_a": 27.3746,
      "hover_power_w": 1210.037,
-     "hover_throttle_pct": 58.576,
+     "hover_throttle_pct": 58.837,
      "hover_flight_time_min": 42.9729,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -4992,9 +4992,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.34598,
+     "hover_current": -0.34306,
      "hover_power": -0.34607,
-     "hover_throttle": -0.11248,
+     "hover_throttle": -0.10853,
      "flight_time": 0.59751,
      "hover_rpm": -0.07812
     },
@@ -5087,9 +5087,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
      "esc_r_ohm": 0.0025,
-     "hover_current_a": 68.6748,
+     "hover_current_a": 69.0615,
      "hover_power_w": 3049.16,
-     "hover_throttle_pct": 45.633,
+     "hover_throttle_pct": 45.89,
      "hover_flight_time_min": 34.0708,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -5114,9 +5114,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.30052,
+     "hover_current": -0.29658,
      "hover_power": -0.30056,
-     "hover_throttle": -0.12244,
+     "hover_throttle": -0.1175,
      "flight_time": 0.48781,
      "hover_rpm": -0.0853
     },
@@ -5209,9 +5209,9 @@
      "rho_kg_m3": 1.18393,
      "v_pack_v": 44.4,
      "esc_r_ohm": 0.002,
-     "hover_current_a": 91.5193,
+     "hover_current_a": 92.2087,
      "hover_power_w": 4063.456,
-     "hover_throttle_pct": 48.571,
+     "hover_throttle_pct": 48.937,
      "hover_flight_time_min": 25.5223,
      "max_thrust_g": null,
      "max_thrust_source": null,
@@ -5236,9 +5236,9 @@
      "reserve_pct": 15.0
     },
     "residuals": {
-     "hover_current": -0.29557,
+     "hover_current": -0.29027,
      "hover_power": -0.29557,
-     "hover_throttle": -0.13266,
+     "hover_throttle": -0.12613,
      "flight_time": 0.47528,
      "hover_rpm": -0.1063
     },
@@ -5304,15 +5304,15 @@
   "overall": {
    "hover_current": {
     "n": 39,
-    "median": -0.254,
-    "median_abs": 0.254,
-    "mean": -0.2163,
-    "min": -0.3813,
-    "max": 0.0856,
-    "p10": -0.3322,
-    "p90": -0.0314,
-    "max_abs": 0.3813,
-    "within_accuracy": 9
+    "median": -0.2468,
+    "median_abs": 0.2468,
+    "mean": -0.2066,
+    "min": -0.3757,
+    "max": 0.1088,
+    "p10": -0.3254,
+    "p90": -0.0102,
+    "max_abs": 0.3757,
+    "within_accuracy": 11
    },
    "hover_power": {
     "n": 39,
@@ -5328,14 +5328,14 @@
    },
    "hover_throttle": {
     "n": 37,
-    "median": -0.0844,
-    "median_abs": 0.0844,
-    "mean": -0.073,
-    "min": -0.1451,
-    "max": 0.0328,
-    "p10": -0.1219,
-    "p90": 0.0029,
-    "max_abs": 0.1451,
+    "median": -0.0771,
+    "median_abs": 0.0771,
+    "mean": -0.0614,
+    "min": -0.1388,
+    "max": 0.0548,
+    "p10": -0.1151,
+    "p90": 0.0229,
+    "max_abs": 0.1388,
     "within_accuracy": 37
    },
    "flight_time": {
@@ -5404,14 +5404,14 @@
     "setups": 4,
     "hover_current": {
      "n": 4,
-     "median": -0.1207,
-     "median_abs": 0.1207,
-     "mean": -0.1366,
-     "min": -0.27,
-     "max": -0.0348,
-     "p10": -0.2499,
-     "p90": -0.0359,
-     "max_abs": 0.27,
+     "median": -0.1034,
+     "median_abs": 0.1034,
+     "mean": -0.1193,
+     "min": -0.2582,
+     "max": -0.0124,
+     "p10": -0.2366,
+     "p90": -0.0148,
+     "max_abs": 0.2582,
      "within_accuracy": 2
     },
     "hover_power": {
@@ -5428,14 +5428,14 @@
     },
     "hover_throttle": {
      "n": 4,
-     "median": -0.0354,
-     "median_abs": 0.0401,
-     "mean": -0.036,
-     "min": -0.0795,
-     "max": 0.0062,
-     "p10": -0.0779,
-     "p90": 0.0053,
-     "max_abs": 0.0795,
+     "median": -0.0148,
+     "median_abs": 0.0406,
+     "mean": -0.0169,
+     "min": -0.0646,
+     "max": 0.0265,
+     "p10": -0.0616,
+     "p90": 0.0261,
+     "max_abs": 0.0646,
      "within_accuracy": 4
     },
     "flight_time": {
@@ -5476,14 +5476,14 @@
     "setups": 6,
     "hover_current": {
      "n": 6,
-     "median": -0.0176,
-     "median_abs": 0.0309,
-     "mean": -0.0253,
-     "min": -0.1489,
-     "max": 0.0856,
-     "p10": -0.0965,
-     "p90": 0.0382,
-     "max_abs": 0.1489,
+     "median": 0.0012,
+     "median_abs": 0.0211,
+     "mean": -0.0079,
+     "min": -0.1368,
+     "max": 0.1088,
+     "p10": -0.0844,
+     "p90": 0.0595,
+     "max_abs": 0.1368,
      "within_accuracy": 6
     },
     "hover_power": {
@@ -5500,14 +5500,14 @@
     },
     "hover_throttle": {
      "n": 6,
-     "median": 0.0013,
-     "median_abs": 0.0067,
-     "mean": 0.007,
-     "min": -0.0107,
-     "max": 0.0328,
-     "p10": -0.006,
-     "p90": 0.0255,
-     "max_abs": 0.0328,
+     "median": 0.0205,
+     "median_abs": 0.0205,
+     "mean": 0.0248,
+     "min": 0.0032,
+     "max": 0.0548,
+     "p10": 0.0074,
+     "p90": 0.0466,
+     "max_abs": 0.0548,
      "within_accuracy": 6
     },
     "flight_time": {
@@ -5548,15 +5548,15 @@
     "setups": 7,
     "hover_current": {
      "n": 7,
-     "median": -0.2322,
-     "median_abs": 0.2322,
-     "mean": -0.2222,
-     "min": -0.329,
-     "max": -0.1491,
-     "p10": -0.2931,
-     "p90": -0.1519,
-     "max_abs": 0.329,
-     "within_accuracy": 1
+     "median": -0.2262,
+     "median_abs": 0.2262,
+     "mean": -0.211,
+     "min": -0.3217,
+     "max": -0.1369,
+     "p10": -0.2819,
+     "p90": -0.1391,
+     "max_abs": 0.3217,
+     "within_accuracy": 3
     },
     "hover_power": {
      "n": 7,
@@ -5572,14 +5572,14 @@
     },
     "hover_throttle": {
      "n": 7,
-     "median": -0.0674,
-     "median_abs": 0.0674,
-     "mean": -0.063,
-     "min": -0.0956,
-     "max": -0.0364,
-     "p10": -0.086,
-     "p90": -0.0398,
-     "max_abs": 0.0956,
+     "median": -0.0546,
+     "median_abs": 0.0546,
+     "mean": -0.0497,
+     "min": -0.0858,
+     "max": -0.0227,
+     "p10": -0.0745,
+     "p90": -0.026,
+     "max_abs": 0.0858,
      "within_accuracy": 7
     },
     "flight_time": {
@@ -5647,14 +5647,14 @@
     "setups": 4,
     "hover_current": {
      "n": 4,
-     "median": -0.2781,
-     "median_abs": 0.2781,
-     "mean": -0.2778,
-     "min": -0.3813,
-     "max": -0.1737,
-     "p10": -0.3796,
-     "p90": -0.1758,
-     "max_abs": 0.3813,
+     "median": -0.271,
+     "median_abs": 0.271,
+     "mean": -0.2703,
+     "min": -0.3757,
+     "max": -0.1636,
+     "p10": -0.3736,
+     "p90": -0.1665,
+     "max_abs": 0.3757,
      "within_accuracy": 0
     },
     "hover_power": {
@@ -5671,14 +5671,14 @@
     },
     "hover_throttle": {
      "n": 4,
-     "median": -0.1009,
-     "median_abs": 0.1009,
-     "mean": -0.1054,
-     "min": -0.1399,
-     "max": -0.0801,
-     "p10": -0.1344,
-     "p90": -0.0802,
-     "max_abs": 0.1399,
+     "median": -0.0927,
+     "median_abs": 0.0927,
+     "mean": -0.0962,
+     "min": -0.1303,
+     "max": -0.069,
+     "p10": -0.1253,
+     "p90": -0.0699,
+     "max_abs": 0.1303,
      "within_accuracy": 4
     },
     "flight_time": {
@@ -5719,14 +5719,14 @@
     "setups": 8,
     "hover_current": {
      "n": 8,
-     "median": -0.2519,
-     "median_abs": 0.2519,
-     "mean": -0.2512,
-     "min": -0.3118,
-     "max": -0.2184,
-     "p10": -0.2795,
-     "p90": -0.2244,
-     "max_abs": 0.3118,
+     "median": -0.2453,
+     "median_abs": 0.2453,
+     "mean": -0.2446,
+     "min": -0.3072,
+     "max": -0.2124,
+     "p10": -0.2738,
+     "p90": -0.2176,
+     "max_abs": 0.3072,
      "within_accuracy": 0
     },
     "hover_power": {
@@ -5743,14 +5743,14 @@
     },
     "hover_throttle": {
      "n": 8,
-     "median": -0.0972,
-     "median_abs": 0.0972,
-     "mean": -0.0969,
-     "min": -0.1056,
-     "max": -0.0844,
-     "p10": -0.1049,
-     "p90": -0.0888,
-     "max_abs": 0.1056,
+     "median": -0.0897,
+     "median_abs": 0.0897,
+     "mean": -0.089,
+     "min": -0.0997,
+     "max": -0.0771,
+     "p10": -0.0966,
+     "p90": -0.0806,
+     "max_abs": 0.0997,
      "within_accuracy": 8
     },
     "flight_time": {
@@ -5791,14 +5791,14 @@
     "setups": 10,
     "hover_current": {
      "n": 10,
-     "median": -0.3008,
-     "median_abs": 0.3008,
-     "mean": -0.3064,
-     "min": -0.346,
-     "max": -0.2837,
-     "p10": -0.345,
-     "p90": -0.2898,
-     "max_abs": 0.346,
+     "median": -0.2957,
+     "median_abs": 0.2957,
+     "mean": -0.3018,
+     "min": -0.3431,
+     "max": -0.2781,
+     "p10": -0.3404,
+     "p90": -0.2837,
+     "max_abs": 0.3431,
      "within_accuracy": 0
     },
     "hover_power": {
@@ -5815,14 +5815,14 @@
     },
     "hover_throttle": {
      "n": 8,
-     "median": -0.1181,
-     "median_abs": 0.1181,
-     "mean": -0.12,
-     "min": -0.1451,
-     "max": -0.104,
-     "p10": -0.1364,
-     "p90": -0.1064,
-     "max_abs": 0.1451,
+     "median": -0.1111,
+     "median_abs": 0.1111,
+     "mean": -0.1137,
+     "min": -0.1388,
+     "max": -0.097,
+     "p10": -0.1299,
+     "p90": -0.0989,
+     "max_abs": 0.1388,
      "within_accuracy": 8
     },
     "flight_time": {
@@ -5892,14 +5892,14 @@
     "setups": 2,
     "hover_current": {
      "n": 2,
-     "median": -0.3,
-     "median_abs": 0.3,
-     "mean": -0.3,
-     "min": -0.307,
-     "max": -0.2931,
-     "p10": -0.3056,
-     "p90": -0.2945,
-     "max_abs": 0.307,
+     "median": -0.2971,
+     "median_abs": 0.2971,
+     "mean": -0.2971,
+     "min": -0.3041,
+     "max": -0.29,
+     "p10": -0.3027,
+     "p90": -0.2914,
+     "max_abs": 0.3041,
      "within_accuracy": 0
     },
     "hover_power": {
@@ -5973,15 +5973,15 @@
     "setups": 3,
     "hover_current": {
      "n": 3,
-     "median": -0.1538,
-     "median_abs": 0.1538,
-     "mean": -0.154,
-     "min": -0.1591,
-     "max": -0.1491,
-     "p10": -0.158,
-     "p90": -0.1501,
-     "max_abs": 0.1591,
-     "within_accuracy": 1
+     "median": -0.1405,
+     "median_abs": 0.1405,
+     "mean": -0.1415,
+     "min": -0.1471,
+     "max": -0.1369,
+     "p10": -0.1458,
+     "p90": -0.1376,
+     "max_abs": 0.1471,
+     "within_accuracy": 3
     },
     "hover_power": {
      "n": 3,
@@ -5997,14 +5997,14 @@
     },
     "hover_throttle": {
      "n": 3,
-     "median": -0.042,
-     "median_abs": 0.042,
-     "mean": -0.0415,
-     "min": -0.0461,
-     "max": -0.0364,
-     "p10": -0.0452,
-     "p90": -0.0375,
-     "max_abs": 0.0461,
+     "median": -0.0282,
+     "median_abs": 0.0282,
+     "mean": -0.0273,
+     "min": -0.0311,
+     "max": -0.0227,
+     "p10": -0.0305,
+     "p90": -0.0238,
+     "max_abs": 0.0311,
      "within_accuracy": 3
     },
     "flight_time": {
@@ -6072,14 +6072,14 @@
     "setups": 34,
     "hover_current": {
      "n": 34,
-     "median": -0.2543,
-     "median_abs": 0.2543,
-     "mean": -0.2169,
-     "min": -0.3813,
-     "max": 0.0856,
-     "p10": -0.3401,
-     "p90": -0.0228,
-     "max_abs": 0.3813,
+     "median": -0.2468,
+     "median_abs": 0.2468,
+     "mean": -0.207,
+     "min": -0.3757,
+     "max": 0.1088,
+     "p10": -0.3346,
+     "p90": -0.0045,
+     "max_abs": 0.3757,
      "within_accuracy": 8
     },
     "hover_power": {
@@ -6096,14 +6096,14 @@
     },
     "hover_throttle": {
      "n": 34,
-     "median": -0.0907,
-     "median_abs": 0.0907,
-     "mean": -0.0758,
-     "min": -0.1451,
-     "max": 0.0328,
-     "p10": -0.1221,
-     "p90": 0.0031,
-     "max_abs": 0.1451,
+     "median": -0.0828,
+     "median_abs": 0.0828,
+     "mean": -0.0644,
+     "min": -0.1388,
+     "max": 0.0548,
+     "p10": -0.1163,
+     "p90": 0.024,
+     "max_abs": 0.1388,
      "within_accuracy": 34
     },
     "flight_time": {
@@ -6146,14 +6146,14 @@
   "overall": {
    "hover_current": {
     "n": 39,
-    "median": -0.254,
-    "median_abs": 0.254,
-    "mean": -0.2148,
-    "min": -0.3813,
-    "max": 0.0856,
-    "p10": -0.333,
-    "p90": -0.0314,
-    "max_abs": 0.3813,
+    "median": -0.2468,
+    "median_abs": 0.2468,
+    "mean": -0.205,
+    "min": -0.3757,
+    "max": 0.1088,
+    "p10": -0.3299,
+    "p90": -0.0102,
+    "max_abs": 0.3757,
     "within_accuracy": 11
    },
    "hover_power": {
@@ -6170,14 +6170,14 @@
    },
    "hover_throttle": {
     "n": 39,
-    "median": -0.0907,
-    "median_abs": 0.0907,
-    "mean": -0.0732,
-    "min": -0.1451,
-    "max": 0.0328,
-    "p10": -0.1217,
-    "p90": 0.0028,
-    "max_abs": 0.1451,
+    "median": -0.082,
+    "median_abs": 0.082,
+    "mean": -0.062,
+    "min": -0.1388,
+    "max": 0.0548,
+    "p10": -0.1143,
+    "p90": 0.0221,
+    "max_abs": 0.1388,
     "within_accuracy": 39
    },
    "flight_time": {
@@ -6219,14 +6219,14 @@
     "setups": 4,
     "hover_current": {
      "n": 4,
-     "median": -0.1207,
-     "median_abs": 0.1207,
-     "mean": -0.1366,
-     "min": -0.27,
-     "max": -0.0348,
-     "p10": -0.2499,
-     "p90": -0.0359,
-     "max_abs": 0.27,
+     "median": -0.1034,
+     "median_abs": 0.1034,
+     "mean": -0.1193,
+     "min": -0.2582,
+     "max": -0.0124,
+     "p10": -0.2366,
+     "p90": -0.0148,
+     "max_abs": 0.2582,
      "within_accuracy": 2
     },
     "hover_power": {
@@ -6243,14 +6243,14 @@
     },
     "hover_throttle": {
      "n": 4,
-     "median": -0.0354,
-     "median_abs": 0.0401,
-     "mean": -0.036,
-     "min": -0.0795,
-     "max": 0.0062,
-     "p10": -0.0779,
-     "p90": 0.0053,
-     "max_abs": 0.0795,
+     "median": -0.0148,
+     "median_abs": 0.0406,
+     "mean": -0.0169,
+     "min": -0.0646,
+     "max": 0.0265,
+     "p10": -0.0616,
+     "p90": 0.0261,
+     "max_abs": 0.0646,
      "within_accuracy": 4
     },
     "flight_time": {
@@ -6291,14 +6291,14 @@
     "setups": 6,
     "hover_current": {
      "n": 6,
-     "median": -0.0176,
-     "median_abs": 0.0309,
-     "mean": -0.0253,
-     "min": -0.1489,
-     "max": 0.0856,
-     "p10": -0.0965,
-     "p90": 0.0382,
-     "max_abs": 0.1489,
+     "median": 0.0012,
+     "median_abs": 0.0211,
+     "mean": -0.0079,
+     "min": -0.1368,
+     "max": 0.1088,
+     "p10": -0.0844,
+     "p90": 0.0595,
+     "max_abs": 0.1368,
      "within_accuracy": 6
     },
     "hover_power": {
@@ -6315,14 +6315,14 @@
     },
     "hover_throttle": {
      "n": 6,
-     "median": 0.0013,
-     "median_abs": 0.0067,
-     "mean": 0.007,
-     "min": -0.0107,
-     "max": 0.0328,
-     "p10": -0.006,
-     "p90": 0.0255,
-     "max_abs": 0.0328,
+     "median": 0.0205,
+     "median_abs": 0.0205,
+     "mean": 0.0248,
+     "min": 0.0032,
+     "max": 0.0548,
+     "p10": 0.0074,
+     "p90": 0.0466,
+     "max_abs": 0.0548,
      "within_accuracy": 6
     },
     "flight_time": {
@@ -6363,14 +6363,14 @@
     "setups": 7,
     "hover_current": {
      "n": 7,
-     "median": -0.2322,
-     "median_abs": 0.2322,
-     "mean": -0.2059,
-     "min": -0.329,
-     "max": -0.1111,
-     "p10": -0.2931,
-     "p90": -0.114,
-     "max_abs": 0.329,
+     "median": -0.2262,
+     "median_abs": 0.2262,
+     "mean": -0.1942,
+     "min": -0.3217,
+     "max": -0.0977,
+     "p10": -0.2819,
+     "p90": -0.0999,
+     "max_abs": 0.3217,
      "within_accuracy": 3
     },
     "hover_power": {
@@ -6387,14 +6387,14 @@
     },
     "hover_throttle": {
      "n": 7,
-     "median": -0.0674,
-     "median_abs": 0.0674,
-     "mean": -0.0543,
-     "min": -0.0956,
-     "max": -0.0158,
-     "p10": -0.086,
-     "p90": -0.0192,
-     "max_abs": 0.0956,
+     "median": -0.0546,
+     "median_abs": 0.0546,
+     "mean": -0.0405,
+     "min": -0.0858,
+     "max": -0.0011,
+     "p10": -0.0745,
+     "p90": -0.0045,
+     "max_abs": 0.0858,
      "within_accuracy": 7
     },
     "flight_time": {
@@ -6435,14 +6435,14 @@
     "setups": 4,
     "hover_current": {
      "n": 4,
-     "median": -0.2781,
-     "median_abs": 0.2781,
-     "mean": -0.2778,
-     "min": -0.3813,
-     "max": -0.1737,
-     "p10": -0.3796,
-     "p90": -0.1758,
-     "max_abs": 0.3813,
+     "median": -0.271,
+     "median_abs": 0.271,
+     "mean": -0.2703,
+     "min": -0.3757,
+     "max": -0.1636,
+     "p10": -0.3736,
+     "p90": -0.1665,
+     "max_abs": 0.3757,
      "within_accuracy": 0
     },
     "hover_power": {
@@ -6459,14 +6459,14 @@
     },
     "hover_throttle": {
      "n": 4,
-     "median": -0.1009,
-     "median_abs": 0.1009,
-     "mean": -0.1054,
-     "min": -0.1399,
-     "max": -0.0801,
-     "p10": -0.1344,
-     "p90": -0.0802,
-     "max_abs": 0.1399,
+     "median": -0.0927,
+     "median_abs": 0.0927,
+     "mean": -0.0962,
+     "min": -0.1303,
+     "max": -0.069,
+     "p10": -0.1253,
+     "p90": -0.0699,
+     "max_abs": 0.1303,
      "within_accuracy": 4
     },
     "flight_time": {
@@ -6507,14 +6507,14 @@
     "setups": 8,
     "hover_current": {
      "n": 8,
-     "median": -0.2519,
-     "median_abs": 0.2519,
-     "mean": -0.2512,
-     "min": -0.3118,
-     "max": -0.2184,
-     "p10": -0.2795,
-     "p90": -0.2244,
-     "max_abs": 0.3118,
+     "median": -0.2453,
+     "median_abs": 0.2453,
+     "mean": -0.2446,
+     "min": -0.3072,
+     "max": -0.2124,
+     "p10": -0.2738,
+     "p90": -0.2176,
+     "max_abs": 0.3072,
      "within_accuracy": 0
     },
     "hover_power": {
@@ -6531,14 +6531,14 @@
     },
     "hover_throttle": {
      "n": 8,
-     "median": -0.0972,
-     "median_abs": 0.0972,
-     "mean": -0.0969,
-     "min": -0.1056,
-     "max": -0.0844,
-     "p10": -0.1049,
-     "p90": -0.0888,
-     "max_abs": 0.1056,
+     "median": -0.0897,
+     "median_abs": 0.0897,
+     "mean": -0.089,
+     "min": -0.0997,
+     "max": -0.0771,
+     "p10": -0.0966,
+     "p90": -0.0806,
+     "max_abs": 0.0997,
      "within_accuracy": 8
     },
     "flight_time": {
@@ -6579,14 +6579,14 @@
     "setups": 10,
     "hover_current": {
      "n": 10,
-     "median": -0.3013,
-     "median_abs": 0.3013,
-     "mean": -0.3118,
-     "min": -0.346,
-     "max": -0.2837,
-     "p10": -0.345,
-     "p90": -0.2898,
-     "max_abs": 0.346,
+     "median": -0.2964,
+     "median_abs": 0.2964,
+     "mean": -0.3072,
+     "min": -0.3431,
+     "max": -0.2781,
+     "p10": -0.3404,
+     "p90": -0.2837,
+     "max_abs": 0.3431,
      "within_accuracy": 0
     },
     "hover_power": {
@@ -6603,14 +6603,14 @@
     },
     "hover_throttle": {
      "n": 10,
-     "median": -0.1144,
-     "median_abs": 0.1144,
-     "mean": -0.1178,
-     "min": -0.1451,
-     "max": -0.104,
-     "p10": -0.1339,
-     "p90": -0.107,
-     "max_abs": 0.1451,
+     "median": -0.1091,
+     "median_abs": 0.1091,
+     "mean": -0.112,
+     "min": -0.1388,
+     "max": -0.097,
+     "p10": -0.1274,
+     "p90": -0.0994,
+     "max_abs": 0.1388,
      "within_accuracy": 10
     },
     "flight_time": {
@@ -6653,14 +6653,14 @@
     "setups": 39,
     "hover_current": {
      "n": 39,
-     "median": -0.254,
-     "median_abs": 0.254,
-     "mean": -0.2148,
-     "min": -0.3813,
-     "max": 0.0856,
-     "p10": -0.333,
-     "p90": -0.0314,
-     "max_abs": 0.3813,
+     "median": -0.2468,
+     "median_abs": 0.2468,
+     "mean": -0.205,
+     "min": -0.3757,
+     "max": 0.1088,
+     "p10": -0.3299,
+     "p90": -0.0102,
+     "max_abs": 0.3757,
      "within_accuracy": 11
     },
     "hover_power": {
@@ -6677,14 +6677,14 @@
     },
     "hover_throttle": {
      "n": 39,
-     "median": -0.0907,
-     "median_abs": 0.0907,
-     "mean": -0.0732,
-     "min": -0.1451,
-     "max": 0.0328,
-     "p10": -0.1217,
-     "p90": 0.0028,
-     "max_abs": 0.1451,
+     "median": -0.082,
+     "median_abs": 0.082,
+     "mean": -0.062,
+     "min": -0.1388,
+     "max": 0.0548,
+     "p10": -0.1143,
+     "p90": 0.0221,
+     "max_abs": 0.1388,
      "within_accuracy": 39
     },
     "flight_time": {
@@ -7460,9 +7460,9 @@
     "fallback": -0.0436
    },
    "hover_current": {
-    "table": 19.724,
-    "calculator": 0.41456,
-    "fallback": -0.0436
+    "table": 19.808,
+    "calculator": 0.4085,
+    "fallback": -0.04378
    },
    "hover_rpm": {
     "table": 2023.306,
@@ -7480,9 +7480,9 @@
     "fallback": -0.03328
    },
    "hover_current": {
-    "table": 25.412,
-    "calculator": 0.44302,
-    "fallback": -0.03328
+    "table": 25.517,
+    "calculator": 0.43705,
+    "fallback": -0.03342
    },
    "hover_rpm": {
     "table": 2208.351,
@@ -7528,7 +7528,7 @@
     {
      "setup": "s08_kde2315xf-965_apcsf-8x3.8_3s-2200",
      "hover_current": {
-      "residual": -0.14914,
+      "residual": -0.1369,
       "within": true
      },
      "hover_power": {
@@ -7543,8 +7543,8 @@
     {
      "setup": "s08_kde2315xf-965_apcsf-8x3.8_4s-2200",
      "hover_current": {
-      "residual": -0.1591,
-      "within": false
+      "residual": -0.14711,
+      "within": true
      },
      "hover_power": {
       "residual": -0.15892,
@@ -7558,8 +7558,8 @@
     {
      "setup": "s08alt_kde2315xf-965_apcsf-8x3.8_3s-2200_1500m",
      "hover_current": {
-      "residual": -0.15382,
-      "within": false
+      "residual": -0.14054,
+      "within": true
      },
      "hover_power": {
       "residual": -0.15377,
@@ -7584,7 +7584,7 @@
       "within": true
      },
      "hover_current": {
-      "residual": -0.0436,
+      "residual": -0.04378,
       "within": true
      },
      "hover_rpm": {
@@ -7599,7 +7599,7 @@
       "within": true
      },
      "hover_current": {
-      "residual": -0.03328,
+      "residual": -0.03342,
       "within": true
      },
      "hover_rpm": {
@@ -7621,7 +7621,7 @@
       "within": false
      },
      "hover_current": {
-      "residual": 0.41456,
+      "residual": 0.4085,
       "within": false
      },
      "hover_rpm": {
@@ -7636,7 +7636,7 @@
       "within": false
      },
      "hover_current": {
-      "residual": 0.44302,
+      "residual": 0.43705,
       "within": false
      },
      "hover_rpm": {
@@ -7653,40 +7653,40 @@
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-6000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.3813,
-    "engine": 14.886,
+    "residual": -0.37572,
+    "engine": 15.0201,
     "calculator": 24.06
    },
    {
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-4000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.37574,
-    "engine": 12.1918,
+    "residual": -0.3688,
+    "engine": 12.3273,
     "calculator": 19.53
    },
    {
     "setup": "s28_xing-x8108-87_tmotorcf-28x9.2_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.34598,
-    "engine": 27.2531,
+    "residual": -0.34306,
+    "engine": 27.3746,
     "calculator": 41.67
    },
    {
     "setup": "s22_mn6007ii-160_tmotorcf-22x6.6_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.34492,
-    "engine": 44.598,
+    "residual": -0.34011,
+    "engine": 44.9253,
     "calculator": 68.08
    },
    {
     "setup": "s09_eco2-3210-900_hqprop-9x5x3_6s-3300",
     "size_class": "7-9 in",
     "path": "fallback",
-    "residual": -0.32901,
-    "engine": 10.0515,
+    "residual": -0.32174,
+    "engine": 10.1603,
     "calculator": 14.98
    }
   ],
@@ -7737,40 +7737,40 @@
     "setup": "s22_mn6007ii-160_tmotorcf-22x6.6_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.1451,
-    "engine": 58.133,
+    "residual": -0.13884,
+    "engine": 58.559,
     "calculator": 68.0
    },
    {
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-4000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.13991,
-    "engine": 30.103,
+    "residual": -0.13034,
+    "engine": 30.438,
     "calculator": 35.0
    },
    {
     "setup": "s30_kde8218xf-120_kdecf-30.5x9.7x3_12s2p-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.13266,
-    "engine": 48.571,
+    "residual": -0.12613,
+    "engine": 48.937,
     "calculator": 56.0
    },
    {
     "setup": "s30_kde7215xf-135_kdecf-30.5x9.7_12s2p-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.12244,
-    "engine": 45.633,
+    "residual": -0.1175,
+    "engine": 45.89,
     "calculator": 52.0
    },
    {
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-6000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.12146,
-    "engine": 32.506,
+    "residual": -0.11354,
+    "engine": 32.799,
     "calculator": 37.0
    }
   ],
@@ -7991,40 +7991,40 @@
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-6000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.3813,
-    "engine": 14.886,
+    "residual": -0.37572,
+    "engine": 15.0201,
     "calculator": 24.06
    },
    {
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-4000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.37574,
-    "engine": 12.1918,
+    "residual": -0.3688,
+    "engine": 12.3273,
     "calculator": 19.53
    },
    {
     "setup": "s28_xing-x8108-87_tmotorcf-28x9.2_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.34598,
-    "engine": 27.2531,
+    "residual": -0.34306,
+    "engine": 27.3746,
     "calculator": 41.67
    },
    {
     "setup": "s22_mn6007ii-160_tmotorcf-22x6.6_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.34492,
-    "engine": 44.598,
+    "residual": -0.34011,
+    "engine": 44.9253,
     "calculator": 68.08
    },
    {
     "setup": "s28_u8iipro-100_tmotorcf-28x9.2_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.33007,
-    "engine": 24.5662,
+    "residual": -0.32738,
+    "engine": 24.6648,
     "calculator": 36.67
    }
   ],
@@ -8075,40 +8075,40 @@
     "setup": "s22_mn6007ii-160_tmotorcf-22x6.6_12s-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.1451,
-    "engine": 58.133,
+    "residual": -0.13884,
+    "engine": 58.559,
     "calculator": 68.0
    },
    {
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-4000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.13991,
-    "engine": 30.103,
+    "residual": -0.13034,
+    "engine": 30.438,
     "calculator": 35.0
    },
    {
     "setup": "s30_kde8218xf-120_kdecf-30.5x9.7x3_12s2p-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.13266,
-    "engine": 48.571,
+    "residual": -0.12613,
+    "engine": 48.937,
     "calculator": 56.0
    },
    {
     "setup": "s30_kde7215xf-135_kdecf-30.5x9.7_12s2p-22000",
     "size_class": "21 in and up",
     "path": "fallback",
-    "residual": -0.12244,
-    "engine": 45.633,
+    "residual": -0.1175,
+    "engine": 45.89,
     "calculator": 52.0
    },
    {
     "setup": "s10_xing2-3110-900_hqprop-10x5x3_6s-6000",
     "size_class": "10-14 in",
     "path": "fallback",
-    "residual": -0.12146,
-    "engine": 32.506,
+    "residual": -0.11354,
+    "engine": 32.799,
     "calculator": 37.0
    }
   ],

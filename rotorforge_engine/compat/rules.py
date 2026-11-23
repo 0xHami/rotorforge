@@ -6,8 +6,11 @@ regulators, receiver-handset, goggles-video, charger-pack, GPS placement).
 """
 from __future__ import annotations
 
+import math
+
 from ..assembly import Assembled
 from ..electrical import (
+    amps_words,
     assign_outputs,
     board_becs,
     board_outputs,
@@ -269,7 +272,8 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
     w_n = asm.aircraft.takeoff_mass_g / 1000.0 * 9.80665
     t_req_per = policy.min_twr(req.wind.value) * w_n / sel.rotors
     st_req = asm.aircraft.rotor.state_for_thrust(t_req_per, rho, asm.aircraft.pack.v_nom)
-    i_required = st_req.pack_current_a * sel.rotors + asm.aircraft.continuous_w / asm.aircraft.pack.v_nom
+    # the current at the thrust the mission demands, at the nominal voltage behind the pack's resistance as at hover (PHY-017)
+    i_required = asm.aircraft.pack.current_at_nominal(st_req.pack_w * sel.rotors + asm.aircraft.continuous_w)
     burst_a = (bat.c_rating_burst * bat.capacity_mah / 1000.0) if bat.c_rating_burst else None
     c = pack_discharge_check(hs.pack_current_a, i_required, asm.aircraft.pack.max_cont_current_a, burst_a, policy)
     out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if (c.ok and "cannot" not in c.margin) else (ProofState.UNVERIFIED if "cannot" in c.margin else ProofState.FAIL),
@@ -305,19 +309,21 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
         peak_ok = full is None or pdb.cont_current_a * policy.connector_peak_factor >= full
         state = (ProofState.OK if (cont_ok and peak_ok and full is not None) else ProofState.FAIL if not (cont_ok and peak_ok) else ProofState.UNVERIFIED)
         full_text = f"; full throttle {full:.0f} A within {policy.connector_peak_factor:g} x the rating" if full is not None else "; full-throttle current not known"
-        out.append(_p("Current to PDB", f"hover {hs.pack_current_a:.0f} A x {policy.pdb_cont_margin:g} = {need:.0f} A continuous{full_text}",
+        out.append(_p("Current to PDB", f"hover {amps_words(hs.pack_current_a)} x {policy.pdb_cont_margin:g} = {amps_words(need)} continuous{full_text}",
                       f"{pdb.name}: {pdb.cont_current_a:g} A continuous", state,
                       "Rated for the current" if state == ProofState.OK else ("Cannot verify" if state == ProofState.UNVERIFIED else "PDB under-rated"),
-                      f"{pdb.cont_current_a - need:.0f} A spare at hover" if cont_ok else f"{need - pdb.cont_current_a:.0f} A short at hover"))
+                      f"{pdb.cont_current_a - need:.0f} A spare at hover" if cont_ok else f"{amps_words(need - pdb.cont_current_a)} short at hover"))
         pdb_ok = cells_ok and cont_ok and peak_ok
 
     # 10 hover current against the motor's continuous rating (thermal; the policy carries the derived fraction, ENG-030/132)
     if motor.max_current_a:
         frac = hs.pack_current_a / sel.rotors / motor.max_current_a
         ok = frac <= policy.hover_current_fraction_max
-        out.append(_p("Hover current to motor rating", f"hover {hs.pack_current_a / sel.rotors:.1f} A per motor",
+        out.append(_p("Hover current to motor rating", f"hover {amps_words(hs.pack_current_a / sel.rotors, 1)} per motor",
                       f"motor max {motor.max_current_a:.0f} A continuous", ProofState.OK if ok else ProofState.FAIL,
-                      "Cool at hover" if ok else "Motor runs hot at hover", f"{frac*100:.0f} % of the rating, allowed {policy.hover_current_fraction_max*100:.0f} % (derived for this mission and ambient)"))
+                      "Cool at hover" if ok else "Motor runs hot at hover",
+                      (f"{frac*100:.0f} % of the rating" if math.isfinite(frac) else "the pack cannot give the hover power")
+                      + f", allowed {policy.hover_current_fraction_max*100:.0f} % (derived for this mission and ambient)"))
 
     # 11 control system vs firmware
     if fc is not None:

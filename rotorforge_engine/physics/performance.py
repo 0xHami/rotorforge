@@ -121,11 +121,21 @@ class MissionResult:
 
 
 def hover_state(ac: Aircraft, rho: float, mass_g: float | None = None) -> HoverState:
+    """Level hover at `mass_g` (the take-off mass by default): the rotor state at the hover thrust, the pack power (every rotor
+    and the continuous loads), and the pack current at the nominal voltage behind the pack's resistance, the loaded root the
+    discharge solves (`PackModel.current_at_nominal`, PHY-017), so the sag at hover is in the current the checks read. The ESC's
+    duty is the rotor's at the nominal voltage scaled to the loaded one, V / (V - R I): it switches the same motor voltage from a
+    lower supply. A pack that cannot give the power gives an infinite current and duty."""
     m = ac.takeoff_mass_g if mass_g is None else mass_g
     t_per = m / 1000.0 * G / ac.rotors
     st = ac.rotor.state_for_thrust(t_per, rho, ac.pack.v_nom)
     pack_w = st.pack_w * ac.rotors + ac.continuous_w
-    return HoverState(m, t_per, pack_w, pack_w / ac.pack.v_nom, st.rpm, st.duty, st.mode, st.uncertainty, st.notes)
+    current = ac.pack.current_at_nominal(pack_w)
+    duty = st.duty
+    if duty is not None:
+        loaded = ac.pack.v_nom - current * ac.pack.r_pack_ohm if math.isfinite(current) else 0.0
+        duty = duty * ac.pack.v_nom / loaded if loaded > 0 else float("inf")
+    return HoverState(m, t_per, pack_w, current, st.rpm, duty, st.mode, st.uncertainty, st.notes)
 
 
 def induced_velocity_forward(thrust_n: float, rho: float, disk_area: float, v: float, alpha: float) -> float:

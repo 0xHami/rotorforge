@@ -511,7 +511,8 @@ def test_the_engine_against_the_calculator_recomputes_to_the_report_and_its_driv
     engine's fallback lies within the policy's fallback uncertainty, and eCalc's hover power does not lie within its own accuracy of
     that table. On UIUC's measured propeller the two sides read the propeller from different measurements, so what eCalc's figures
     test there is the drive (motor, ESC as a series resistance, pack): its efficiency is within 2.1, 1.0 and 1.6 % of eCalc's on 3S, 4S
-    and at 1500 m, inside eCalc's stated 15 %. The hover current (-14.9, -15.9, -15.4 %), power (-15.0, -15.9, -15.4 %) and shaft power
+    and at 1500 m, inside eCalc's stated 15 %. The hover current at the loaded pack (-13.7, -14.7, -14.1 %, PHY-017: inside that accuracy on
+    all three), power (-15.0, -15.9, -15.4 %) and shaft power
     (-16.8, -16.7, -16.7 %) are the finding that the propeller data differ: the engine's hover shaft power on UIUC's coefficients is
     16.7 % below eCalc's on every one of the three, beyond that accuracy on all three for the shaft power. The unsourced 0.97 ESC
     efficiency (PHY-012) had held the hover inside on 4S and at 1500 m by putting 3 % of loss into the drive (its residual -3.4 to
@@ -548,13 +549,13 @@ def test_the_engine_against_the_calculator_recomputes_to_the_report_and_its_driv
     assert (a["measured_propeller"]["tolerance"], a["measured_table"]["tolerance"]) == (acc, fu)
     assert sorted(x["setup"] for x in a["measured_propeller"]["rows"]) == sorted(k for k in paths if "apcsf" in k)
     assert sorted(x["setup"] for x in a["measured_table"]["rows"]) == sorted(k for k in paths if "u8iipro" in k)
-    hover = {S08_3S: (-0.14914, -0.14966), S08_4S: (-0.1591, -0.15892), S08_ALT: (-0.15382, -0.15377)}  # hover current, hover power
+    hover = {S08_3S: (-0.1369, -0.14966), S08_4S: (-0.14711, -0.15892), S08_ALT: (-0.14054, -0.15377)}  # hover current, hover power
     drive = {S08_3S: (-0.16757, -0.02107), S08_4S: (-0.16741, -0.01008), S08_ALT: (-0.16712, -0.01577)}  # shaft power, drive efficiency
     for r in rep["rows"]:
         if r["engine"]["path"] == "model":
             res, dg = r["engine"]["residuals"], r["engine"]["diagnosis"]["residuals"]
             assert (res["hover_current"], res["hover_power"]) == hover[r["setup"]] and (dg["shaft_power"], dg["drive_efficiency"]) == drive[r["setup"]]
-            assert all((abs(res[q]) <= acc) == (r["setup"] == S08_3S) for q in ("hover_current", "hover_power")), r["setup"]
+            assert abs(res["hover_current"]) <= acc and (abs(res["hover_power"]) <= acc) == (r["setup"] == S08_3S), r["setup"]
             assert abs(dg["shaft_power"]) > acc > abs(dg["drive_efficiency"])  # the propeller, not the drive
         if "against_table" in r:
             assert all(abs(r["against_table"][q]["fallback"]) <= fu for q in ("hover_power", "hover_current", "hover_rpm")), r["setup"]
@@ -571,5 +572,26 @@ def test_the_engine_against_the_calculator_recomputes_to_the_report_and_its_driv
     assert "holds" not in a["measured_propeller_hover"] and set(found) == set(hover)
     for k, (current, power) in hover.items():
         assert (found[k]["hover_current"]["residual"], found[k]["hover_power"]["residual"], found[k]["hover_shaft_power"]["residual"]) == (current, power, drive[k][0])
-        assert found[k]["hover_shaft_power"]["within"] is False and found[k]["hover_current"]["within"] is (k == S08_3S)
+        assert found[k]["hover_shaft_power"]["within"] is False and found[k]["hover_current"]["within"] is True and found[k]["hover_power"]["within"] is (k == S08_3S)
     assert "bands" not in saved and "bands_fallback" not in saved  # no tolerance read off the data
+
+
+def test_the_hover_current_is_the_loaded_packs():
+    """PHY-017: the hover current is the pack's at its nominal voltage behind the resistance the discharge uses, the loaded root
+    I = (V - sqrt(V^2 - 4 R P)) / (2 R): on the saved s08 setups (eCalc's pack resistance read back) 8.890, 8.819 and 9.695 A where
+    the nominal voltage gave 8.764, 8.695 and 9.545 A, and P / V with no resistance; the ESC's duty rises by V / (V - R I)."""
+    import math
+
+    from rotorforge_engine.physics.battery import PackModel
+
+    setups, results, motors, props = _saved_run()
+    rows = {r["setup"]: r for r in calculator_residuals(setups, results, Policy(), motors, props)["rows"]}
+    got = {k: rows[k]["engine"]["prediction"]["hover_current_a"] for k in (S08_3S, S08_4S, S08_ALT)}
+    assert {k: round(v, 3) for k, v in got.items()} == {S08_3S: 8.89, S08_4S: 8.819, S08_ALT: 9.695}
+    pack = PackModel("lipo", 4, 2200, [[0.0, 3.3], [1.0, 4.2]], 30.0)
+    p = 200.0
+    i = pack.current_at_nominal(p)
+    assert math.isclose(i * (pack.v_nom - i * pack.r_pack_ohm), p) and i > p / pack.v_nom
+    stiff = PackModel("lipo", 4, 2200, [[0.0, 3.3], [1.0, 4.2]], 0.0)
+    assert stiff.current_at_nominal(p) == p / stiff.v_nom
+    assert pack.current_at_nominal(pack.v_nom ** 2 / (4 * pack.r_pack_ohm) * 1.01) == math.inf  # past the pack's most power

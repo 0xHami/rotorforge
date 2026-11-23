@@ -1837,9 +1837,10 @@ def hover_duty_block(ctx: _Ctx) -> dict:
     """The throttle the ESC applies at hover (Performance.hover_duty), the throttle_headroom check's value, restated apart from the
     engine on the hover rotor path (physics/rotor.py RotorUnit._model, physics/motor.py MotorModel.operating_point): the hover rpm from
     the propeller's thrust coefficient (typical_ct0 without one), the shaft power at the hover thrust, the motor current Q / Kt + Io
-    with Q the shaft power over omega, the motor's terminal voltage n / KV + I Rm, and the duty (V_m + I R_esc) / V at the nominal
-    pack, R_esc the ESC's series resistance (esc_block); on the fallback efficiency (no Rm and Io) the back-EMF over 0.9 over V. None on a
-    table path, which computes no duty."""
+    with Q the shaft power over omega, the motor's terminal voltage n / KV + I Rm, and the duty (V_m + I R_esc) / V, V the pack's terminal
+    voltage at the hover current (the nominal voltage less the pack's resistance times the loaded hover current, PHY-017), R_esc the ESC's
+    series resistance (esc_block); on the fallback efficiency (no Rm and Io) the back-EMF over 0.9 over V. None on a table path, which
+    computes no duty."""
     ac = ctx.cand.asm.aircraft
     mm, pm = ac.rotor.motor, ac.rotor.prop
     hs = hover_state(ac, ctx.rho)
@@ -1854,19 +1855,20 @@ def hover_duty_block(ctx: _Ctx) -> dict:
     rpm = n_s * 60.0
     shaft = pm.shaft_power(t, ctx.rho)
     omega = rpm * 2.0 * math.pi / 60.0
-    v_pack = ac.pack.v_nom
+    v_pack = ac.pack.v_nom - ac.pack.r_pack_ohm * hs.pack_current_a  # the pack's terminal voltage at the hover current (PHY-017)
     if mm.has_dc_model:
         i = (shaft / omega if omega > 0 else 0.0) / mm.kt + (mm.io_a or 0.0)
         v_m = rpm / mm.kv + i * (mm.rm_ohm or 0.0)
         duty = (v_m + i * mm.esc_r_ohm) / v_pack
         d.update({"rpm": rpm, "current_a": i, "motor_voltage_v": v_m, "pack_voltage_v": v_pack,
-                  "computation": ("(V_m + I R_esc) / V at the nominal pack: V_m = n / KV + I Rm, I = Q / Kt + Io with Q the shaft power at the hover thrust over "
-                                  "omega, n the hover rpm (the propeller's thrust coefficient, else typical_ct0); the ESC switches V_m plus its own drop from its "
-                                  "input (physics/motor.py MotorModel.operating_point)")})
+                  "computation": ("(V_m + I R_esc) / V, V the pack's terminal voltage at the hover current: V_m = n / KV + I Rm, I = Q / Kt + Io with Q the shaft "
+                                  "power at the hover thrust over omega, n the hover rpm (the propeller's thrust coefficient, else typical_ct0); the ESC switches V_m "
+                                  "plus its own drop from its input (physics/motor.py MotorModel.operating_point)")})
     else:
         duty = (rpm / mm.kv / 0.9) / v_pack
         d.update({"rpm": rpm, "pack_voltage_v": v_pack,
-                  "computation": "The back-EMF n / KV over 0.9 (the fallback's 10 % resistive drop, no Rm and Io) over the nominal pack (physics/motor.py MotorModel.operating_point)"})
+                  "computation": ("The back-EMF n / KV over 0.9 (the fallback's 10 % resistive drop, no Rm and Io) over the pack's terminal voltage at the hover "
+                                  "current (physics/motor.py MotorModel.operating_point)")})
     d["formula_value"] = duty
     d["formula_equal"] = _close(duty, hs.duty)
     return d
@@ -1974,7 +1976,14 @@ def performance_section(ctx: _Ctx, build: Build, recomputed: Mapping[str, Any] |
     add("hover_thrust_per_rotor_g", "auw_g / rotors", mass, inputs=["auw_g", "rotors"])
     add("hover_throttle_fraction", "Hover thrust per rotor / (the full-throttle thrust per rotor at the loaded pack x thrust_derate)", ["thrust_derate", *ft_keys, *mass],
         inputs=["hover_thrust_per_rotor_g"], full_throttle=ft_point)
-    add("hover_current_a", "hover_power_w / pack_v_nom", [*mass, *hover_keys, *loads], inputs=["hover_power_w", "pack_v_nom"], rotor=hover_path)
+    r_pack = ac.pack.r_pack_ohm
+    i_hover = ac.pack.current_at_nominal(pdump.get("hover_power_w") or 0.0)
+    add("hover_current_a", "The pack current at its nominal voltage behind its resistance, the loaded root the discharge solves (physics/battery.py "
+        "PackModel.current_at_nominal, PHY-017): (V - sqrt(V^2 - 4 R hover_power_w)) / (2 R), V = pack_v_nom, R = cells x ir_mohm_per_cell / 1000 "
+        "(the battery's stated resistance, else the policy default scaled by capacity; raised below the reference temperature); hover_power_w / V for a pack "
+        "with no resistance", [*mass, *hover_keys, *loads, *pack], inputs=["hover_power_w", "pack_v_nom"], fields=[("battery", "cells"), ("battery", "ir_mohm_per_cell",
+        f"policy default_ir_mohm_per_cell for {chem}, scaled by 1000 mAh over the capacity")], rotor=hover_path, pack_resistance_ohm=r_pack,
+        formula_value=i_hover, formula_equal=_close(i_hover, pdump.get("hover_current_a")))
     add("hover_power_w", "rotors x pack power per rotor at the hover thrust on the rotor path, plus the continuous loads (the policy avionics overhead and the "
         "itemised power_w of the avionics, the onboard computer's power_w_typ and a fibre kit's airborne_power_w)", [*mass, *hover_keys, *loads],
         inputs=["auw_g", "rotors"], fields=load_specs, rotor=hover_path)
@@ -1995,8 +2004,9 @@ def performance_section(ctx: _Ctx, build: Build, recomputed: Mapping[str, Any] |
         "draw", [*rating_keys, *pack_cur_keys], inputs=["motor_max_current_a", "rotors"],
         fields=[*rating_specs, *pack_cur_specs, *load_specs], pack_current=pack_cur)
     duty = hover_duty_block(ctx)
-    add("hover_duty", "The throttle the ESC applies at hover, (V_m + I R_esc) / V at the nominal pack on the hover rotor path, the throttle_headroom check's value "
-        "(physics/motor.py MotorModel.operating_point); none on a table path", [*mass, *hover_keys], inputs=["hover_thrust_per_rotor_g", "pack_v_nom"],
+    add("hover_duty", "The throttle the ESC applies at hover, (V_m + I R_esc) / V on the hover rotor path, V the pack's terminal voltage at the hover current "
+        "(pack_v_nom - R hover_current_a, PHY-017), the throttle_headroom check's value (physics/motor.py MotorModel.operating_point, physics/performance.py "
+        "hover_state); none on a table path", [*mass, *hover_keys, *pack], inputs=["hover_thrust_per_rotor_g", "pack_v_nom", "hover_current_a"],
         rotor=hover_path, duty=duty)
     stand, stand_specs, stand_keys = stand_block(ctx)
     add("stand_thrust_g", "The most thrust per motor a thrust stand carries on this propeller, an upper estimate (physics/performance.py stand_thrust, WSH-010): on "
