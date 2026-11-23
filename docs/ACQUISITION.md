@@ -18,7 +18,7 @@ saved pages, never on the network.
 | Redirects | a redirect is a new request: its target, as the session will send it, passes the register row, robots.txt or the row's override and its own host's pacing turn before it is requested, on HTTP and in the browser; a refused target is never requested. A URL with user info, one requests would send to another host than the checks read, or one it cannot send is never requested. |
 | Terms | `permits` and `silent`: read at the robots pacing inside the daily budget, nobody asked. `prohibits_automation`: API or paid route, or an owner override. `unknown`: no bulk fetch until read. `api_only`: the API. |
 | Blocks | 403, CAPTCHA or JavaScript challenge: stop the host, keep the body or a screenshot as evidence, mark `blocked`, report. No CAPTCHA services, no proxy pools. A page that is only a JavaScript shell marks that one record `blocked` for the browser route and the run goes on; the detector always reads the whole body. |
-| Verbatim | every fetched body under `catalog_data/raw/<host>/<sha256>.<ext>` with `index.jsonl` (url, sha, time, status, content type, caching headers, screenshot); parsers run on captures. The raw directory's root holds no capture: provenance verification reads a file only under its host's directory. |
+| Verbatim | every fetched body under `catalog_data/raw/<host>/<sha256>.<ext>` with `index.jsonl` (url, sha, time, status, content type, caching headers, screenshot, the route the request went out on, `http` or `browser`, and the User-Agent it carried: Rotorforge's own on HTTP, the browser's `navigator.userAgent` on the browser route; older lines without the two load with neither); parsers run on captures. The raw directory's root holds no capture: provenance verification reads a file only under its host's directory. |
 | Matching | identifier or brand + MPN with variant agreement only; ambiguity leaves a listing unattached and logged. |
 | Units | one unit unless the title or option text states a count; no per-category defaults. |
 | Tests | `tests_scrape/` on saved fixtures; the conftest blocks sockets and clears every gated variable; `--live` lifts it for the three live tests. |
@@ -44,7 +44,7 @@ http.py        HttpFetcher: register, robots, pacing, each redirect followed thr
                parsers)
 browser.py     UCSession (persistent profile, version from the binary, network prediction off; NavigationGuard and PopupGuard
                hold every navigation of a page for the checks), SeleniumBaseSession fallback, FakeBrowser, detect_block
-capture.py     CaptureStore (dedupe by sha256; as_raw_capture for the engine)
+capture.py     CaptureStore (dedupe by sha256; each index line names the route and the user agent; as_raw_capture for the engine)
 frontier.py    Frontier: JSON lines per source; kinds sitemap | category | product | pdf | image | json | dat | database | listing | fx;
                statuses discovered | fetched | blocked | gone; next_due from the cadence table or the failure backoff, which a
                record waits out even before its first fetch; meta (title, type, handle, sku, category, mpn; on a linked
@@ -154,7 +154,12 @@ as a path separator (IIS) or full-width dots; robots.txt is read once per host n
 
 One persistent profile per machine (`UC_PROFILE_DIR`) holds cookies and logins; headed once for a login or a
 challenge, headless for the night runs. `UCSession.get(url, wait_for)` waits for a selector or a settled
-document, scrolls, returns the DOM with a screenshot, raises `Blocked` on a challenge. `detect_block` is two-tier:
+document, scrolls, returns the DOM with a screenshot and the document's HTTP status (Navigation Timing
+`responseStatus`), raises `Blocked` on a 401, 403 or 429 or a challenge. `jobs.browser_fetch` runs the register and
+robots.txt checks, starts the session, then takes the host's pacing turn, so with no Chrome to drive (`NoBrowser`)
+nothing is requested or paced. It records the response with the pacer (a 429 or 503 backs the host off) and in the
+log before anything is saved; a 404 or 410 is gone and any error status returns without a capture, as on HTTP; a
+page that cannot tell its status is not kept (`RequestFailed`, no host charged). `detect_block` is two-tier:
 challenge-platform markers anywhere; the words CAPTCHA, access denied, verify you are human, unusual traffic only
 in the title or on a page under 200 visible words (a page with text of its own, 15 visible words or more, is read in its visible text and its markup outside inline script bodies, so a site runtime that names `captcha` in its code is not a challenge; a near-empty page is read whole); a CAPTCHA vendor's script or widget (reCAPTCHA, hCaptcha, Cloudflare Turnstile); an empty JavaScript shell. On Python 3.12+ the driver needs
 `setuptools`; a snap Chromium needs its profile under `~/snap/chromium/common/`; the driver version comes from
@@ -233,8 +238,10 @@ records through the HTTP fetcher or, for a `browser` route, the rendered DOM, ca
 defines `table_images(html, url)`: the pictures are fetched through the same fetcher (their host is one of the
 adapter's `file_hosts`, with its own register row), saved, and handed to `parse_specs(..., images=paths)`, which
 reads them through the gated transcriber (docs/SOURCES.md `anthropic_api`); with the gate closed the record is
-held and the run report says so (`held`, the reason). A request that gets no response, or fails otherwise
-(`RequestFailed`), fails that record and the run goes on; a host that fails `SCRAPE_MAX_NETWORK_FAILURES` times in a row sits out the rest of the run, its
+held and the run report says so (`held`, the reason). When no browser session can be started (`NoBrowser`), every
+browser-route record stays due at once for the next run (`left_due`), none is failed, the session is not tried again
+in the run and `no_browser` names why. A request that gets no response, or fails otherwise (`RequestFailed`), fails
+that record and the run goes on; a host that fails `SCRAPE_MAX_NETWORK_FAILURES` times in a row sits out the rest of the run, its
 records stay due (`left_due`) and the report names it under `paused_hosts`. An exception in an adapter's
 `name_from_page` or `table_images` holds that record and is listed under `errors`. The frontier and the
 candidates read so far are saved however the run ends. `jobs.refresh_listings` keeps the listings of a store
@@ -282,8 +289,7 @@ asked. Online (`--online`, a KRC machine) reads each source URL once
 on its own route through the register, robots and pacing (a Shopify store's `products.json` first, the browser for a
 browser-route page, else `HttpFetcher` conditional on the stored ETag and Last-Modified), saves the body and compares
 again: a 404 or 410 is `gone`; a 403, CAPTCHA or challenge is `blocked` and stops the host; a shell, a refusal, a missing
-response or an error status is `not_reread` with the reason. The browser route records 200 for every rendered page, so a
-page gone there reads `absent` or `not_reparsed`, never verified (SCR-055). Each run writes
+response or an error status is `not_reread` with the reason, on the browser route as on HTTP. Each run writes
 `<reports>/provenance_<date>_<catalogue>_<digest>[_<source>][_online].json` (default `STATUS_DIR`) with the counts in all
 and per source, every field that did not verify with its capture and reason, and online the requests, captures saved,
 blocked and paused hosts and gone URLs. Exit codes: 0 all verified; 1 a field did not; 2 a block, a paused host or no
@@ -335,8 +341,8 @@ rotorforge_scrape.cli browser` run where the operator logs in to the membership 
 not loaded, and the command exits 2 on a refusal); the window set; the
 timers (docs/SERVICE.md) run `discover`, `specs`, `listings` and `fx`; `python -m rotorforge_scrape.cli status`
 before and after each night. Every job prints its report, never a traceback for a refusal, a block or a missing
-response. The CLI exits 2 when discovery could not read a URL, when `specs` met a block or when a host sat out the
-run, and 3 when nothing could run; `scripts/jobs.py` exits 1 when any report lists an error, so the timer shows
+response. The CLI exits 2 when discovery could not read a URL, when `specs` met a block, when a host sat out the
+run or when no browser could be started, and 3 when nothing could run; `scripts/jobs.py` exits 1 when any report lists an error, a block, a paused host or no browser, so the timer shows
 as failed and the report is read. On a block: read the evidence under `catalog_data/raw/<host>/`, decide API, paid
 route or wait, record the decision on the register row, never retry blindly; a blocked frontier record stays
 blocked until a human clears it. Captures, frontier, candidates and listings live in `catalog_data/` and reach

@@ -30,7 +30,7 @@ from rotorforge_scrape import cli, jobs, verify
 from rotorforge_scrape.adapters import REGISTRY, adapters_for_host
 from rotorforge_scrape.adapters.databases.uiuc import VOLUME_PAGES
 from rotorforge_scrape.adapters.manufacturers import runcam
-from rotorforge_scrape.browser import FakeBrowser
+from rotorforge_scrape.browser import FakeBrowser, NoBrowser
 from rotorforge_scrape.capture import CaptureStore, redirect_note
 from rotorforge_scrape.frontier import Frontier
 from rotorforge_scrape.http import RedirectError
@@ -76,8 +76,8 @@ class ClockedStore(CaptureStore):
         super().__init__(raw_dir)
         self.at = at
 
-    def save(self, url, content, content_type, status=None, headers=None, screenshot=None, fetched_at=None):
-        return super().save(url, content, content_type, status, headers, screenshot, fetched_at or self.at)
+    def save(self, url, content, content_type, status=None, headers=None, screenshot=None, fetched_at=None, route=None, user_agent=None):
+        return super().save(url, content, content_type, status, headers, screenshot, fetched_at or self.at, route, user_agent)
 
 
 def runtime_at(tmp_path: Path, session, at: datetime, **over):
@@ -1427,13 +1427,14 @@ def test_online_a_browser_route_source_goes_through_the_headless_browser_path(tm
     assert sess.urls() == [] and later.browser.visited == [KDE_PRODUCT]
     assert {c.status for c in run.checks} == {"verified"} and checks_of(run)["kv"].capture["how"] == "re-read, unchanged"
     assert [r["headers"].get("x-rotorforge-route") for r in later.store.index(KDE_HOST) if r["url"] == KDE_PRODUCT] == [None, "browser"]
-    # the browser route gives no HTTP status (jobs.browser_fetch records 200 for every page it renders), so a page that is gone
-    # (constructed: the browser shows a not-found page) cannot be called gone there; none of its fields verifies
+    # the browser route reads the page's own HTTP status (SCR-055): a page that is gone (constructed: the browser shows a
+    # not-found page answering 404) is gone there too, none of its fields verifies and the not-found page is not kept
     not_found = "<html><head><title>404 Not Found</title></head><body><h1>Page not found</h1><p>The page you asked for does not exist.</p></body></html>"
     gone = runtime_at(tmp_path, FakeSession(), LATER)
     gone.browser = FakeBrowser({KDE_PRODUCT: (not_found, "404 Not Found", 404)})
+    kept = len(gone.store.index(KDE_HOST))
     rep = verify.verify(cands, online=True, rt=gone)
-    assert rep["gone"] == [] and "verified" not in rep["counts"] and set(rep["counts"]) <= {"absent", "not_reparsed"}
+    assert rep["gone"] == [KDE_PRODUCT] and "verified" not in rep["counts"] and len(gone.store.index(KDE_HOST)) == kept
 
 
 def test_online_a_page_the_browser_gives_nothing_for_is_not_reread_and_the_host_is_not_stopped(tmp_path, monkeypatch):
@@ -1483,9 +1484,9 @@ def test_online_pages_the_browser_gives_nothing_for_in_a_row_make_the_host_sit_o
 
 
 def test_online_a_browser_that_cannot_start_is_tried_once_and_named_in_the_report(tmp_path, monkeypatch, capsys):
-    """No browser session can be started (constructed: `make_browser` raising what it raises on a machine with neither
+    """No browser session can be started (constructed: `make_browser` raising `NoBrowser`, what it raises on a machine with neither
     undetected-chromedriver nor SeleniumBase): the browser route is tried once in the run, every page of it is not read again with the
-    reason, no request is counted and no host is charged or stopped for it, the report names it and the CLI exits 2."""
+    reason, no request is counted or paced and no host is charged or stopped for it, the report names it and the CLI exits 2."""
     both = with_second_kde_part(crawl_kde(tmp_path), tmp_path / "both.json")
     monkeypatch.setattr(REGISTRY["kde"], "route", AccessRoute.BROWSER)
     no_chrome = ("no browser session could be started; undetected-chromedriver: undetected-chromedriver is not importable (on Python 3.12+ it needs "
@@ -1495,7 +1496,7 @@ def test_online_a_browser_that_cannot_start_is_tried_once_and_named_in_the_repor
 
     def make_browser(settings, headed=False):
         starts.append(settings)
-        raise RuntimeError(no_chrome)
+        raise NoBrowser(no_chrome)
 
     monkeypatch.setattr(jobs, "make_browser", make_browser)
     rt = runtime_at(tmp_path, FakeSession(), LATER)
@@ -1504,16 +1505,16 @@ def test_online_a_browser_that_cannot_start_is_tried_once_and_named_in_the_repor
     assert cli.main(["verify", "--catalogue", str(both), "--online", "--reports-dir", str(tmp_path / "out")]) == 2
     rep = json.loads(capsys.readouterr().out)
     assert len(starts) == 1, "one attempt at starting a browser in the run"
-    assert rep["browser_unavailable"] == f"RuntimeError: {no_chrome}" and rep["counts"] == {"not_reread": KDE_FIELDS + 14}
+    assert rep["browser_unavailable"] == f"NoBrowser: {no_chrome}" and rep["counts"] == {"not_reread": KDE_FIELDS + 14}
     assert rep["requests"] == 0 and rep["blocked_hosts"] == rep["paused_hosts"] == {}
     state = rt.fetcher.pacer.state(KDE_HOST)
-    assert not state.blocked and state.network_failures == 0
+    assert not state.blocked and state.network_failures == 0 and state.requests == 0
     notes: dict[str, set[str]] = {}
     for d in json.loads(Path(rep["report"]).read_text())["not_verified"]:
         notes.setdefault(d["component"], set()).add(d["note"])
-    assert notes["RF-MOT-934037FA"] == {f"RuntimeError: {no_chrome}: no browser session could be started, so the browser route is not read in this run"}
+    assert notes["RF-MOT-934037FA"] == {f"NoBrowser: {no_chrome}: no browser session could be started, so the browser route is not read in this run"}
     [second] = notes["RF-MOT-19BB52C3"]
-    assert second.endswith(f"; no browser session could be started earlier in this run (RuntimeError: {no_chrome}), so the browser route is not read")
+    assert second.endswith(f"; no browser session could be started earlier in this run (NoBrowser: {no_chrome}), so the browser route is not read")
 
 
 # ================================================================= every request and every redirect through the checks (SCR-049)

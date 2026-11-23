@@ -201,6 +201,12 @@ def test_discover_and_specs_run_every_built_source_with_the_agreed_signatures(mo
     assert jobs.main(["specs", "--once", "--source", "kde"]) == 0 and calls[-1] == ("refresh_specs", {"source": "kde", "dry_run": False})
     capsys.readouterr()
     assert jobs.main(["specs", "--once"]) == 1, "a blocked source makes the timer show as failed"
+    capsys.readouterr()
+    for report in ({"source": "kde", "errors": [], "no_browser": "NoBrowser: no browser session could be started", "left_due": 2},
+                   {"source": "kde", "errors": [], "paused_hosts": {"www.kdedirect.com": "5 requests in a row got no response"}}):
+        monkeypatch.setattr(jobs, "load_scrape_job", lambda name, r=report: (lambda **kw: r))
+        assert jobs.main(["specs", "--once", "--source", "kde"]) == 1, "no browser, or a host that sat the run out, shows the timer as failed"
+    capsys.readouterr()
     monkeypatch.setattr(jobs, "load_scrape_job", lambda name: None)
     assert jobs.main(["discover", "--once"]) == 3 and "rotorforge_scrape.jobs.discover" in capsys.readouterr().err
 

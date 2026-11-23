@@ -42,7 +42,7 @@ def cmd_discover(a) -> int:
 def cmd_specs(a) -> int:
     rep = jobs.refresh_specs(a.source, limit=a.limit, dry_run=a.dry_run)
     _print(rep, True)
-    return 2 if rep.get("blocked") or rep.get("paused_hosts") else 0
+    return 2 if rep.get("blocked") or rep.get("paused_hosts") or rep.get("no_browser") else 0
 
 
 def cmd_reparse(a) -> int:

@@ -263,3 +263,57 @@ def test_refresh_specs_continues_past_an_empty_shell_page(tmp_path):
     assert fr.records[KDE_PRODUCT].status == "blocked"
     assert any("kdecan" in u for u in sess.urls()), "the run must go on to the next page"
     assert not rt.fetcher.pacer.state("www.kdedirect.com").blocked
+
+
+def test_a_spec_run_ends_with_its_report_when_no_browser_can_start(tmp_path, monkeypatch, capsys):
+    """SCR-056: with no Chrome to drive (`make_browser` raises `NoBrowser`), `cli specs` prints its report naming why
+    (`no_browser`), keeps every browser-route page due at once for the next run (`left_due`; none failed, none on the backoff),
+    tries to start a session once, takes no pacing turn and exits 2. A session whose page raises the driver's WebDriverException
+    fails that one record as a page without a response, the next record is read and the run ends with its report."""
+    from selenium.common.exceptions import WebDriverException
+
+    from rotorforge_engine.schema.provenance import AccessRoute
+    from rotorforge_scrape.adapters import REGISTRY, register
+    from rotorforge_scrape.adapters.base import SourceAdapter
+    from rotorforge_scrape.browser import FakeBrowser, NoBrowser
+
+    other = "https://www.kdedirect.com/products/kde-other"  # constructed: a second page of the source, due first (URL order)
+    no_chrome = "no browser session could be started; undetected-chromedriver: Chrome is not installed; seleniumbase-uc: seleniumbase is not installed"
+    register(SourceAdapter(name="kde_browser_test", hosts=("kdedirect.com",), publisher="KDE Direct", kind="manufacturer", route=AccessRoute.BROWSER, brand="KDE Direct",
+                           product_url_patterns=(r"kdedirect\.com/products/",), wait_for="table", status="built", seeds=()))
+    try:
+        rt = make_runtime(tmp_path, FakeSession(), NOW)
+        starts: list[object] = []
+
+        def make_browser(settings, headed=False):
+            starts.append(settings)
+            raise NoBrowser(no_chrome)
+
+        monkeypatch.setattr(jobs, "make_browser", make_browser)
+        monkeypatch.setattr(jobs, "runtime", lambda settings=None, session=None, now=None: rt)
+        fr = Frontier(rt.settings.frontier_dir, "kde_browser_test")
+        fr.add(KDE_PRODUCT, "product", meta={"category": "motor", "mpn": "KDE6213XF-108", "title": "KDE6213XF-108"})
+        fr.add(other, "product", meta={"category": "motor", "mpn": "KDE-OTHER", "title": "KDE-OTHER"})
+        fr.save()
+        assert cli.main(["specs", "--source", "kde_browser_test"]) == 2, "the report and exit 2, never a traceback"
+        rep = json.loads(capsys.readouterr().out)
+        assert rep["no_browser"] == f"NoBrowser: {no_chrome}" and rep["left_due"] == 2 and rep["failed"] == 0 and rep["fetched"] == 0
+        assert len(starts) == 1 and rt.fetcher.pacer.state("www.kdedirect.com").requests == 0 and rt.fetcher.log == []
+        recs = Frontier(rt.settings.frontier_dir, "kde_browser_test").records
+        assert all(recs[u].is_due(NOW) and recs[u].failures == 0 and recs[u].status == "discovered" for u in (KDE_PRODUCT, other))
+
+        class Crashing(FakeBrowser):
+            def get(self, url, wait_for=None, scroll=True, timeout_s=45.0, gate=None):
+                if url == other:
+                    self.visited.append(url)
+                    raise WebDriverException("unknown error: net::ERR_CONNECTION_RESET")
+                return super().get(url, wait_for=wait_for, scroll=scroll, timeout_s=timeout_s, gate=gate)
+
+        rt.browser = Crashing({KDE_PRODUCT: (fixture_text("kdedirect.com", "product_kde6213xf-108_excerpt.html"), "KDE6213XF-108 | KDE Direct", 200)})
+        assert cli.main(["specs", "--source", "kde_browser_test"]) == 0
+        rep = json.loads(capsys.readouterr().out)
+        assert rep["failed"] == 1 and rep["fetched"] == 1 and rep["candidates"] == 1 and "no_browser" not in rep and rt.browser.visited == [other, KDE_PRODUCT]
+        assert rep["errors"] == [f"NetworkError: {other}: WebDriverException: unknown error: net::ERR_CONNECTION_RESET (the browser brought no page back)"]
+        assert rt.fetcher.pacer.state("www.kdedirect.com").network_failures == 0, "the page that came back ended the run of failures"
+    finally:
+        REGISTRY.pop("kde_browser_test", None)

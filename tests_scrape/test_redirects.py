@@ -1043,6 +1043,81 @@ def test_the_browser_route_paces_an_allowed_navigation_and_records_the_final_url
     assert rt.fetcher.log[-1]["final_url"] == KDE_PRODUCT
 
 
+def test_a_capture_records_the_route_and_the_user_agent_its_request_carried(tmp_path, monkeypatch):
+    """SCR-054: every capture's index line names the route its request went out on and the User-Agent it carried: Rotorforge's
+    own on HTTP (the one `HttpFetcher` sends), the browser's own on the browser route (`navigator.userAgent`, which `UCSession`
+    reads once per session); an index line written before the fields existed still loads, with neither."""
+    sess = Session()
+    sess.add(KDE_PRODUCT, 200, kde_page(), ETag='"v1"')
+    f, _pacer, _clock = kde(tmp_path, sess)
+    cap = f.fetch(KDE_PRODUCT).capture
+    row = f.store.index(KDE_HOST)[-1]
+    carried = [h["User-Agent"] for _u, h in sess.calls] == [f.settings.user_agent]
+    recorded = cap is not None and cap.user_agent == row["user_agent"] == f.settings.user_agent
+    assert cap is not None and cap.route == row["route"] == "http" and carried and recorded, "the capture names the agent the request carried"
+    older = {k: v for k, v in row.items() if k not in ("route", "user_agent")}  # an index line from before SCR-054
+    assert (Capture(**older).route, Capture(**older).user_agent) == (None, None)
+    # the browser route, on the fake browser and on UCSession over a driver that answers navigator.userAgent
+    rt = make_runtime(tmp_path / "fake", Session(), NOW, robots_texts={KDE_HOST: fixture_text("kdedirect.com", "robots.txt")})
+    rt.browser = FakeBrowser({KDE_PRODUCT: (kde_page().decode(), KDE_TITLE, 200)}, user_agent="Mozilla/5.0 (synthetic)")
+    res = jobs.browser_fetch(rt, KDE_PRODUCT)
+    assert res.capture is not None and (res.capture.route, res.capture.user_agent) == ("browser", "Mozilla/5.0 (synthetic)")
+    assert [(r["route"], r["user_agent"]) for r in rt.store.index(KDE_HOST)] == [("browser", "Mozilla/5.0 (synthetic)")]
+    pytest.importorskip("selenium")
+    rt, driver = read_runtime(tmp_path, monkeypatch, "uc", FakeDriver)
+    res = jobs.browser_fetch(rt, READ_AT, wait_for="main")
+    assert res.capture is not None and (res.capture.route, res.capture.user_agent) == ("browser", FakeDriver.user_agent)
+
+
+@pytest.mark.parametrize("status,outcome", [(404, "gone"), (410, "gone"), (403, "blocked"), (401, "blocked"), (429, "blocked"), (503, "failed")])
+def test_the_browser_route_reads_the_pages_own_http_status(tmp_path, status, outcome):
+    """SCR-055: a browser page carries its document's status: a 404 or 410 is gone with no capture kept; a 401, 403 or 429 is a
+    block that stops the host; a 503 backs the host off and fails the record, with no capture kept; the response is logged with
+    its status before anything is saved. The spec refresh reads them as it reads HTTP's."""
+    adapter = SourceAdapter(name="kde_status_test", hosts=("kdedirect.com",), publisher="KDE Direct", kind="manufacturer", route=AccessRoute.BROWSER, brand="KDE Direct",
+                            product_url_patterns=(r"kdedirect\.com/products/",), status="built", seeds=())
+    register(adapter)
+    try:
+        rt = make_runtime(tmp_path, Session(), NOW, robots_texts={KDE_HOST: fixture_text("kdedirect.com", "robots.txt")})
+        rt.browser = FakeBrowser({KDE_PRODUCT: ("<html><head><title>Not here</title></head><body><h1>Not here</h1><p>" + "word " * 300 + "</p></body></html>", "Not here", status)})
+        fr = Frontier(rt.settings.frontier_dir, "kde_status_test")
+        fr.add(KDE_PRODUCT, "product", meta={"category": "motor", "mpn": "KDE6213XF-108"})
+        fr.save()
+        rep = jobs.refresh_specs("kde_status_test", rt=rt)
+        rec = Frontier(rt.settings.frontier_dir, "kde_status_test").records[KDE_PRODUCT]
+        state = rt.fetcher.pacer.state(KDE_HOST)
+        if outcome == "gone":
+            assert rep["gone"] == 1 and rec.status == "gone" and rt.store.index(KDE_HOST) == []
+            assert rt.fetcher.log[-1] == {"url": KDE_PRODUCT, "status": status, "action": "browser", "elapsed_s": 0.0}
+        elif outcome == "blocked":
+            assert rep["blocked"] == 1 and rec.status == "blocked" and state.blocked and state.blocked_reason == f"HTTP {status} in the browser"
+        else:
+            assert rep["failed"] == 1 and rec.failures == 1 and rt.store.index(KDE_HOST) == [] and state.paused_until is not None
+    finally:
+        REGISTRY.pop("kde_status_test", None)
+
+
+def test_ucsession_reads_the_status_from_navigation_timing_and_a_page_without_one_is_not_kept(tmp_path, monkeypatch):
+    """SCR-055: `UCSession` reads the document's status from Navigation Timing (`responseStatus`): a 404 there makes the page
+    gone; a page whose entry gives none (an older Chrome, a script that fails) is not kept and fails as a request that failed,
+    with no host charged, since a not-found page would read as content."""
+    pytest.importorskip("selenium")
+
+    class NotFound(FakeDriver):
+        status = 404
+
+    rt, _driver = read_runtime(tmp_path, monkeypatch, "404", NotFound)
+    res = jobs.browser_fetch(rt, READ_AT, wait_for="main")
+    assert res.status == 404 and res.capture is None and rt.store.index(KDE_HOST) == []
+
+    class Untold(FakeDriver):
+        status = 0  # what responseStatus gives when the browser cannot tell
+
+    rt, _driver = read_runtime(tmp_path, monkeypatch, "untold", Untold)
+    with pytest.raises(http.RequestFailed, match=re.escape(f"{READ_AT}: the browser gave no HTTP status for the page (Navigation Timing has none); nothing was kept")):
+        jobs.browser_fetch(rt, READ_AT, wait_for="main")
+    assert rt.store.index(KDE_HOST) == [] and rt.fetcher.log[-1]["action"] == "no status" and rt.fetcher.pacer.state(KDE_HOST).network_failures == 0
+
 def test_a_session_that_does_not_hold_navigations_keeps_nothing_from_a_refused_final_url(tmp_path):
     """The final URL is checked again before anything is saved: a session that followed a redirect without asking keeps nothing."""
 
@@ -1629,8 +1704,17 @@ class FakeDriver:
     def get_screenshot_as_png(self) -> bytes:
         return b"\x89PNG synthetic"
 
+    status = 200  # what Navigation Timing's responseStatus gives for the page shown
+    user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"  # synthetic
+
     def execute_script(self, script: str):
-        return "complete" if "readyState" in script else 0
+        if "readyState" in script:
+            return "complete"
+        if "responseStatus" in script:
+            return self.status
+        if "navigator.userAgent" in script:
+            return self.user_agent
+        return 0
 
     def find_element(self, by, value):
         return object()

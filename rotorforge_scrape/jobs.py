@@ -26,7 +26,7 @@ from .access import AccessDenied, Register
 from .adapters import REGISTRY, adapters, host_class_of
 from .adapters.base import SourceAdapter
 from .adapters.stores.shopify import ShopifyStore
-from .browser import Blocked, BrowserSession, EmptyShell, NoPage, describe_driver_error, driver_errors, driver_timeouts, make_browser, same_document
+from .browser import Blocked, BrowserSession, EmptyShell, NoBrowser, NoPage, describe_driver_error, driver_errors, driver_timeouts, make_browser, same_document
 from .capture import Capture, CaptureStore, attribute_redirect, capture_host, served_from
 from .discovery import discover_sitemaps, file_urls, kind_for_url, linked_files, links
 from .frontier import Frontier, FrontierRecord
@@ -144,26 +144,32 @@ def _reason(url: str, why: str | None) -> str:
 
 def browser_fetch(rt: Runtime, url: str, wait_for: str | None = None) -> FetchResult:
     """One page through the browser session (SCR-005) with the same gates as HTTP: `HttpFetcher.gate` (register, robots or the
-    row's override, pacing) → `get` → verbatim DOM and screenshot in the capture store. The browser follows redirects, refreshes
-    and scripts by itself, so every navigation after the URL asked passes the same gate before it is requested (SCR-049): a
-    refused one is not requested and the fetch stops with the refusal. The final URL is checked again before anything is kept,
-    so a page that ended where the register or robots.txt refuses is never saved. Each host is accounted where it answered: a
-    challenge page stops the host that served it (`Blocked.url`, where the browser ended) and raises `Blocked`; a page that came
-    back is a response from the host asked and from the host where it ended. A page that never comes back (the driver's
-    page-load timeout, a net:: error, a crashed tab: `NoPage`, or one of `driver_errors()` from a session that does not say
-    where) is a request without a response from the host whose request was out (SCR-039), and `NetworkError` fails this one
-    record, so the run goes on. A timeout during which a navigation of the page waited for its pacing turn, or that came while
-    the guard still held a navigation for its checks, ran out on Rotorforge's side, not evidence that a host did not answer:
-    the record fails and no host is counted. The result carries the register row of the host where the page ended
-    (`final_rule`). The session is created on first use (`make_browser`, or the one a test put on `rt.browser`)."""
-    rule = rt.fetcher.gate(url)
+    row's override) → the session → the host's pacing turn → `get` → verbatim DOM and screenshot in the capture store. The
+    session is created on first use (`make_browser`, or the one a test put on `rt.browser`) before the turn is taken, so with no
+    Chrome to drive (`NoBrowser`, SCR-056) nothing is requested or paced. The browser follows redirects, refreshes and scripts
+    by itself, so every navigation after the URL asked passes the same gate before it is requested (SCR-049): a refused one is
+    not requested and the fetch stops with the refusal. The final URL is checked again before anything is kept, so a page that
+    ended where the register or robots.txt refuses is never saved. The page carries its document's HTTP status (SCR-055): a
+    401, 403 or 429 is a block, as a challenge page is, which stops the host that served it (`Blocked.url`, where the browser
+    ended) and raises `Blocked`; the response is recorded with the pacer of the host where it ended (a 429 or 503 backs it off)
+    and of the host asked, and logged, before anything is saved; an error status returns without a capture, as `HttpFetcher`
+    does; a page that cannot tell its status is not kept (`RequestFailed`, no host charged), since a not-found page would read
+    as content. A page that never comes back (the driver's page-load timeout, a net:: error, a crashed tab: `NoPage`, or one of
+    `driver_errors()` from a session that does not say where) is a request without a response from the host whose request was
+    out (SCR-039), and `NetworkError` fails this one record, so the run goes on. A timeout during which a navigation of the
+    page waited for its pacing turn, or that came while the guard still held a navigation for its checks, ran out on
+    Rotorforge's side, not evidence that a host did not answer: the record fails and no host is counted. The capture records
+    the route and the browser's user agent (SCR-054); the result carries the register row of the host where the page ended
+    (`final_rule`)."""
+    rule = rt.fetcher.gate(url, pace=False)
     if rt.browser is None:
-        rt.browser = make_browser(rt.settings)
+        rt.browser = make_browser(rt.settings)  # NoBrowser propagates: nothing was requested, no turn was taken
+    rt.fetcher.pacer.acquire(host_of(url))
     waited = rt.fetcher.pacer.waited_s  # what the pacer adds from here are the turns of the navigations after `url`
     try:
         page = rt.browser.get(url, wait_for=wait_for, gate=lambda hop: rt.fetcher.gate_next(hop, f"the browser was sent on from {url} to {hop}, which was not requested"))
     except Blocked as e:
-        rt.fetcher.pacer.block(host_of(e.url or url), "challenge page in the browser")
+        rt.fetcher.pacer.block(host_of(e.url or url), _block_reason(e, url))
         raise
     except NoPage as e:
         raise _no_page(rt, url, e.url, e.cause, rt.fetcher.pacer.waited_s - waited, e.held) from e
@@ -171,13 +177,30 @@ def browser_fetch(rt: Runtime, url: str, wait_for: str | None = None) -> FetchRe
         raise _no_page(rt, url, url, e, rt.fetcher.pacer.waited_s - waited) from e
     final = page.final_url or url
     final_rule = rule if final == url else rt.fetcher.gate_next(final, f"the browser ended at {final} from {url}; nothing it read was kept", pace=False)
-    for answered in dict.fromkeys((host_of(url), host_of(final))):
-        rt.fetcher.pacer.record(answered, 200)
+    status = page.status
+    for answered in dict.fromkeys((host_of(url), host_of(final))):  # the host asked answered (a redirect, when it is not where the page ended)
+        rt.fetcher.pacer.record(answered, status if answered == host_of(final) else None)
     content = page.html.encode("utf-8")
+    ctype = "text/html; charset=utf-8"
     headers = {"x-rotorforge-route": "browser", "x-final-url": final}
-    cap = rt.store.save(url, content, "text/html; charset=utf-8", 200, headers, screenshot=page.screenshot_png)
-    rt.fetcher.log.append({"url": url, "status": 200, "action": "browser", "elapsed_s": round(page.elapsed_s, 3), **({"final_url": final} if final != url else {})})
-    return FetchResult(url, 200, content, "text/html; charset=utf-8", headers, cap, False, page.elapsed_s, rule, final, final_rule=final_rule)
+    rt.fetcher.log.append({"url": url, "status": status, "action": "browser" if status is not None else "no status", "elapsed_s": round(page.elapsed_s, 3),
+                           **({"final_url": final} if final != url else {})})
+    if status is None:
+        error = "the browser gave no HTTP status for the page (Navigation Timing has none)"
+        raise RequestFailed(f"{url}: {error}; nothing was kept", url, host_of(final), error)
+    if status >= 400:
+        return FetchResult(url, status, content, ctype, headers, None, False, page.elapsed_s, rule, final, final_rule=final_rule)
+    cap = rt.store.save(url, content, ctype, status, headers, screenshot=page.screenshot_png, route="browser", user_agent=page.user_agent)
+    return FetchResult(url, status, content, ctype, headers, cap, False, page.elapsed_s, rule, final, final_rule=final_rule)
+
+
+def _block_reason(e: Blocked, url: str) -> str:
+    """The pacer's reason for a block met in the browser at `url`: what `detect_block` named (an HTTP status, a challenge, a
+    CAPTCHA), without the URLs the message names, with the route named."""
+    text = str(e).removeprefix(f"{url}: ")
+    if e.url and e.url != url:
+        text = text.removesuffix(f" at {e.url}")
+    return f"{text or 'challenge page'} in the browser"
 
 
 def _no_page(rt: Runtime, url: str, where: str, cause: BaseException, held_s: float, holding: bool = False) -> NetworkError:
@@ -605,7 +628,9 @@ def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runti
     run when it is due here after the page, else at the next run.
     A request that gets no response fails that one record on the frontier's backoff and the run goes on; a host that fails
     `max_network_failures` times in a row sits out the rest of the run, its records stay due (`left_due`) and `paused_hosts`
-    names it (SCR-039). An exception in the adapter's naming or picture hook holds that record and is listed under `errors`.
+    names it (SCR-039). When no browser session can be started (`NoBrowser`), the browser-route records stay due at once for
+    the next run (`left_due`), none is failed, the session is not tried again in the run and `no_browser` names why (SCR-056).
+    An exception in the adapter's naming or picture hook holds that record and is listed under `errors`.
     However the loop ends, the frontier and the candidates read so far are saved together."""
     a = _adapter(source)
     rt = rt or runtime(settings)
@@ -624,11 +649,19 @@ def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runti
                 out["left_due"] += 1  # its host stopped answering earlier in this run; the record waits for the next run
                 continue
             url = _spec_url(a, rec)
+            browser = a.route == AccessRoute.BROWSER and rec.kind == "product"  # pages that need JavaScript; files stay on HTTP
+            if browser and "no_browser" in out:
+                out["left_due"] += 1  # no browser could be started earlier in this run: the record waits for the next run
+                continue
             try:
-                if a.route == AccessRoute.BROWSER and rec.kind == "product":
-                    res = browser_fetch(rt, url, wait_for=a.wait_for)  # pages that need JavaScript: the UC session behind the same register, robots and pacing; files stay on HTTP
+                if browser:
+                    res = browser_fetch(rt, url, wait_for=a.wait_for)  # the UC session behind the same register, robots and pacing
                 else:
                     res = rt.fetcher.fetch(url, etag=rec.etag, last_modified=rec.last_modified)
+            except NoBrowser as e:  # no Chrome to drive (SCR-056): nothing was requested; this and every later browser record stay due
+                out["no_browser"] = describe(e)
+                out["left_due"] += 1
+                continue
             except EmptyShell as e:
                 fr.mark_blocked(rec.url, str(e))  # this page needs the browser route; the host is fine and the run goes on
                 out["blocked"] += 1

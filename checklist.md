@@ -460,25 +460,14 @@ updated and its entry removed from docs/TODO.md.
   - **Doc:** docs/ACQUISITION.md "Discovery and the frontier"; docs/SOURCES.md, when the source's state changes
   - **Needs:** The KRC machine for the discover and specs runs that reach the frame pages past the first 16 cards.
 
-- [ ] SCR-054 The capture records the request's user agent and route
-  - **Goal:** Every capture's index line records its route (http or browser) and the user agent the request carried; older index lines without the fields still load.
-  - **Code:** `rotorforge_scrape/capture.py:52` `Capture`; `rotorforge_scrape/capture.py:78` `CaptureStore.save`; `rotorforge_scrape/http.py:326` `HttpFetcher.fetch`; `rotorforge_scrape/browser.py:731` `UCSession._load`; `rotorforge_scrape/jobs.py:144` `browser_fetch`
-  - **Test:** `tests_scrape/test_redirects.py`: an HTTP capture of KDE_PRODUCT gives route "http" and the configured user agent; `browser_fetch` on `FakeBrowser`, or a `FakeDriver` answering `navigator.userAgent`, gives route "browser" and that agent.
-  - **Doc:** docs/ACQUISITION.md "Rules", row "Verbatim", and the `capture.py` line of "Package"
+- [x] SCR-054 The capture records the request's user agent and route
+  - **Result:** `Capture` and every `index.jsonl` line carry `route` (`http` or `browser`) and `user_agent`: the one `HttpFetcher` sends on HTTP (block evidence included), `navigator.userAgent` read once per `UCSession` on the browser route; older lines load with neither. Test: `tests_scrape/test_redirects.py::test_a_capture_records_the_route_and_the_user_agent_its_request_carried`.
 
-- [ ] SCR-055 The browser route reads the page's HTTP status
-  - **Goal:** A browser-route page carries its server's status: 404 or 410 is gone, 401, 403 or 429 a block that stops the host, and an error page is never kept as a capture.
-  - **Code:** `rotorforge_scrape/browser.py:731` `UCSession._load`; `rotorforge_scrape/jobs.py:144` `browser_fetch`; `rotorforge_scrape/verify.py:817` `reread`; `tests_scrape/test_provenance_verify.py:1420` `test_online_a_browser_route_source_goes_through_the_headless_browser_path`
-  - **Do:** Read the status in `_load` from `performance.getEntriesByType('navigation')[0].responseStatus`. Reorder `browser_fetch` to `gate(url, pace=False)`, start the session, then `pacer.acquire`; SCR-056 shares this step, made by whichever item lands first.
-  - **Test:** `tests_scrape/test_jobs_cli.py`: `FakeBrowser` 404, 410 and 403 pages give `gone` 2, `blocked` 1, no capture of 404 or 410; `tests_scrape/test_provenance_verify.py:1430` gives `gone == [KDE_PRODUCT]`; no browser leaves pacer `requests` 0.
-  - **Doc:** docs/ACQUISITION.md "Browser sessions" and "Provenance re-verification" (drop the SCR-055 limit)
+- [x] SCR-055 The browser route reads the page's HTTP status
+  - **Result:** `UCSession._load` reads the document's status from Navigation Timing (`responseStatus`) into the page and `detect_block`; `browser_fetch` gates, starts the session, then paces, records the status with the pacer and the log before saving, returns 404, 410 and other error statuses without a capture, and keeps no page that cannot tell its status (`RequestFailed`). A browser-route page gone online now reads `gone`. Tests: `tests_scrape/test_redirects.py::test_the_browser_route_reads_the_pages_own_http_status` (404, 410 gone; 401, 403, 429 blocked; 503 failed), `::test_ucsession_reads_the_status_from_navigation_timing_and_a_page_without_one_is_not_kept`, `tests_scrape/test_provenance_verify.py::test_online_a_browser_route_source_goes_through_the_headless_browser_path`.
 
-- [ ] SCR-056 A spec run ends with its report when no browser can start
-  - **Goal:** With no drivable Chrome, `cli specs` prints its report naming why, keeps every browser-route record due for the next run and exits 2, with nothing pushed onto the 24 h backoff.
-  - **Code:** `rotorforge_scrape/browser.py:870` `make_browser`; `rotorforge_scrape/browser.py:194` `NoPage`; `rotorforge_scrape/jobs.py:144` `browser_fetch`; `rotorforge_scrape/jobs.py:586` `refresh_specs`; `rotorforge_scrape/cli.py:42` `cmd_specs`
-  - **Do:** Raise a new `NoBrowser(RuntimeError)` from `make_browser`. Reorder `browser_fetch` to `gate(url, pace=False)`, start the session, then `pacer.acquire`; this is SCR-055 step 2, made by whichever item lands first.
-  - **Test:** `tests_scrape/test_jobs_cli.py`: with `jobs.make_browser` raising `NoBrowser`, `cli.main(["specs", "--source", <adapter>])` returns 2 with `no_browser`, `left_due` 2, `failed` 0, both records due at once and pacer `requests` 0.
-  - **Doc:** docs/ACQUISITION.md "Discovery and the frontier" and "Operating on the KRC machine" (exit codes)
+- [x] SCR-056 A spec run ends with its report when no browser can start
+  - **Result:** `make_browser` raises `NoBrowser`; `browser_fetch` meets it before any pacing turn; `refresh_specs` keeps that record and every later browser-route record due at once (`left_due`, `failed` 0, no backoff), names `no_browser`, `cli specs` exits 2 and `scripts/jobs.py specs` exits 1 (as for a paused host). Tests: `tests_deploy/test_jobs.py::test_discover_and_specs_run_every_built_source_with_the_agreed_signatures`, `tests_scrape/test_jobs_cli.py::test_a_spec_run_ends_with_its_report_when_no_browser_can_start` (with a WebDriverException page failing one record as no response).
 
 - [x] SCR-057 Discovery survives a `products.json` of another shape
   - **Result:** `shopify_products` raises ValueError for an answer with no products list (an HTML page, a bare list, a null list, a list holding anything but product objects); discovery and the listings walk turn it into the line `<url>: not a products.json page (<type>: <message>)` and stop that walk, the pages before it kept; `cli discover` exits 2. Test: `tests_scrape/test_acq_jobs.py::test_discovery_survives_a_products_json_of_another_shape`.

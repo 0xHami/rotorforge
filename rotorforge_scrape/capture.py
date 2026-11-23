@@ -61,6 +61,8 @@ class Capture:
     screenshot_path: str | None = None
     duplicate: bool = False  # the body was already in the store
     size: int = 0
+    route: str | None = None  # how the request went out: "http" (HttpFetcher) or "browser" (the browser session); None on index lines older than SCR-054
+    user_agent: str | None = None  # the User-Agent the request carried: Rotorforge's own on HTTP, the browser's on the browser route
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -76,7 +78,9 @@ class CaptureStore:
         return d
 
     def save(self, url: str, content: bytes, content_type: str | None, status: int | None = None, headers: Mapping[str, str] | None = None,
-             screenshot: bytes | None = None, fetched_at: datetime | None = None) -> Capture:
+             screenshot: bytes | None = None, fetched_at: datetime | None = None, route: str | None = None, user_agent: str | None = None) -> Capture:
+        """The body under its sha256, with an index line naming the URL asked, the time, the status, the kept headers, the route
+        the request went out on and the user agent it carried (SCR-054), so a saved page shows how it was read."""
         host = capture_host(url)
         d = self.host_dir(host)
         sha = hashlib.sha256(content).hexdigest()
@@ -89,7 +93,8 @@ class CaptureStore:
             shot_path = str(d / f"{sha}.png")
             Path(shot_path).write_bytes(screenshot)
         kept = {k.lower(): v for k, v in (headers or {}).items() if k.lower() in KEEP_HEADERS}
-        cap = Capture(sha, str(path), url, host, (fetched_at or datetime.now(UTC)).isoformat(timespec="seconds"), status, content_type, kept, shot_path, duplicate, len(content))
+        cap = Capture(sha, str(path), url, host, (fetched_at or datetime.now(UTC)).isoformat(timespec="seconds"), status, content_type, kept, shot_path, duplicate, len(content),
+                      route, user_agent)
         with (d / "index.jsonl").open("a") as fh:
             fh.write(json.dumps(cap.as_dict()) + "\n")
         return cap

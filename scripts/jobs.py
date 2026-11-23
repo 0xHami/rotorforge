@@ -128,8 +128,9 @@ def built_sources() -> list[str]:
 def job_sources(job: str, source: str | None, dry_run: bool) -> int:
     """Run `discover(source=..)`, `refresh_specs(source=..)` or `reparse(source=..)` once per source and print the results as a JSON list.
 
-    Exit 1 when any source reports a block or an error (a URL not read, a request without a response, a parse failure),
-    so the timer shows as failed and the status report is read (docs/ACQUISITION.md); a block never retries by itself.
+    Exit 1 when any source reports a block, an error (a URL not read, a request without a response, a parse failure), a host
+    that sat the run out or no browser that could be started, so the timer shows as failed and the status report is read
+    (docs/ACQUISITION.md); a block never retries by itself.
     """
     name = SOURCE_JOBS[job]
     try:
@@ -148,7 +149,7 @@ def job_sources(job: str, source: str | None, dry_run: bool) -> int:
         except Exception as e:
             results.append({"source": n, "error": f"{type(e).__name__}: {e}"})
     print(json.dumps(results, indent=1, default=str, sort_keys=True))
-    bad = any(r.get("error") or r.get("errors") or r.get("blocked") for r in results)
+    bad = any(r.get("error") or r.get("errors") or r.get("blocked") or r.get("paused_hosts") or r.get("no_browser") for r in results)
     return EXIT_FAILED if bad else EXIT_OK
 
 

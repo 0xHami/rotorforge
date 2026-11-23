@@ -821,8 +821,9 @@ def reread(rt: Runtime, a: SourceAdapter, url: str, stored: Capture | None, st: 
     """The source read again on its own route (`route_of`), once per URL per run, through the register, robots and pacing; the
     body saved as every fetch saves it. Every redirect of an HTTP request and every navigation of a browser page passes the same
     checks before it is requested (SCR-049: `HttpFetcher.fetch`, `jobs.browser_fetch`). The stored capture's ETag and
-    Last-Modified make the GET conditional. A 404 or 410 is gone (the browser route gives no status to tell); a 403, CAPTCHA or
-    challenge stops the host that served it for the rest of the run (never retried, never routed around); a JavaScript shell
+    Last-Modified make the GET conditional. A 404 or 410 is gone, on the browser route too (the page's own status, SCR-055); a
+    401, 403, 429, CAPTCHA or challenge stops the host that served it for the rest of the run (never retried, never routed
+    around); a JavaScript shell
     needs the browser route and stops nothing; a refusal (of the URL or of a redirect or navigation from it), a redirect that
     cannot be followed through the checks, a body a redirect found on a host that does not speak for the adapter's publisher
     (kept as it came, never compared), a missing response (the browser's own failures included, `_browser_failed`), a request

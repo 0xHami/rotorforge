@@ -155,8 +155,9 @@ class PageCapture:
     title: str
     html: str
     screenshot_png: bytes | None
-    status: int | None = None
+    status: int | None = None  # the document's HTTP status (Navigation Timing `responseStatus`); None when the page cannot tell
     elapsed_s: float = 0.0
+    user_agent: str | None = None  # the browser's own User-Agent (`navigator.userAgent`), the one the request carried
 
 
 Gate = Callable[[str], object]  # the checks for one URL (`HttpFetcher.gate_next`): returns to let it be requested, raises to refuse it
@@ -189,6 +190,11 @@ def describe_driver_error(e: BaseException) -> str:
     text adds the session info and chromedriver's stack trace."""
     msg = str(getattr(e, "msg", None) or e)
     return f"{type(e).__name__}: {next((line.strip() for line in msg.splitlines() if line.strip()), '')}"
+
+
+class NoBrowser(RuntimeError):
+    """No browser session could be started here: neither undetected-chromedriver nor SeleniumBase could drive a Chrome. Raised
+    before anything is requested or paced; a spec run keeps every browser-route record due and names it (SCR-056)."""
 
 
 class NoPage(RuntimeError):
@@ -728,6 +734,25 @@ class UCSession:
         except Exception:
             return None
 
+    def _status(self) -> int | None:
+        """The document's HTTP status as Chrome records it (Navigation Timing `responseStatus`, Chrome 109 and later); None when
+        the page cannot tell (the script fails, or the entry gives 0)."""
+        try:
+            status = self.driver.execute_script("const n = performance.getEntriesByType('navigation')[0]; return n ? n.responseStatus : null")
+        except Exception:
+            return None
+        return int(status) if isinstance(status, int | float) and not isinstance(status, bool) and status > 0 else None
+
+    def _user_agent(self) -> str | None:
+        """The User-Agent the browser sends (`navigator.userAgent`), read once per session; None when the page cannot tell."""
+        if getattr(self, "_agent", None) is None:
+            try:
+                agent = self.driver.execute_script("return navigator.userAgent")
+            except Exception:
+                return None
+            self._agent = agent if isinstance(agent, str) and agent else None
+        return self._agent
+
     def _load(self, url: str, wait_for: str | None, scroll: bool, timeout_s: float, guard: NavigationGuard | None = None) -> PageCapture:
         """`url` loaded and settled, then read: its DOM, title and screenshot, between two reads of the address it shows and of
         its document's token (`_document`), and, with `guard`, of the count of main-frame navigations it let through. When a
@@ -736,7 +761,8 @@ class UCSession:
         in between: a page that left and came back from Chrome's back/forward cache shows its own document and token again,
         though what was read may be the other page's. An address a script rewrote in the same document is no navigation: the
         page is kept, named by the address it ended at. When the page cannot tell its document, two addresses that name different documents are taken as a
-        navigation. A block raises `Blocked` naming where the page ended."""
+        navigation. The document's own HTTP status (`_status`) is read with it, and a block, by status (401, 403, 429) or by
+        markup, raises `Blocked` naming where the page ended."""
         from selenium.webdriver.common.by import By
         from selenium.webdriver.support import expected_conditions as ec
         from selenium.webdriver.support.ui import WebDriverWait
@@ -760,6 +786,7 @@ class UCSession:
         before, before_doc = self.driver.current_url, self._document()
         html = self.driver.page_source
         title = self.driver.title or ""
+        status = self._status()
         shot = None
         try:
             shot = self.driver.get_screenshot_as_png()
@@ -776,8 +803,8 @@ class UCSession:
 
             how = f"moved from {before} to {after}" if moved else f"navigated to {went[0]} and shows {after} again"
             raise RedirectError(f"{url}: the page {how} while it was read; what was read may be either page's, so nothing is kept")
-        cap = PageCapture(url, after, title, html, shot, None, time.monotonic() - t0)
-        reason = detect_block(None, title, html)
+        cap = PageCapture(url, after, title, html, shot, status, time.monotonic() - t0, self._user_agent())
+        reason = detect_block(status, title, html)
         if reason:
             raise Blocked(f"{url}: {reason}" + (f" at {cap.final_url}" if cap.final_url != url else ""), cap.final_url)
         return cap
@@ -839,10 +866,11 @@ class FakeBrowser:
 
     name = "fake"
 
-    def __init__(self, pages: dict[str, tuple[str, str, int | None]], redirects: dict[str, str] | None = None) -> None:
+    def __init__(self, pages: dict[str, tuple[str, str, int | None]], redirects: dict[str, str] | None = None, user_agent: str | None = "FakeBrowser (synthetic)") -> None:
         self.pages = pages
         self.redirects = dict(redirects or {})
         self.visited: list[str] = []
+        self.user_agent = user_agent
 
     def get(self, url: str, wait_for: str | None = None, scroll: bool = True, timeout_s: float = 45.0, gate: Gate | None = None) -> PageCapture:
         self.visited.append(url)
@@ -861,7 +889,7 @@ class FakeBrowser:
         reason = detect_block(status, title, html)
         if reason:
             raise Blocked(f"{url}: {reason}" + (f" at {current}" if current != url else ""), current)
-        return PageCapture(url, current, title, html, None, status)
+        return PageCapture(url, current, title, html, None, status, user_agent=self.user_agent)
 
     def close(self) -> None:
         return None
@@ -875,4 +903,4 @@ def make_browser(settings: ScrapeSettings, headed: bool = False) -> BrowserSessi
             return cls(settings, headed=headed)
         except RuntimeError as e:
             errors.append(f"{cls.name}: {e}")
-    raise RuntimeError("no browser session could be started; " + "; ".join(errors) + "; nodriver is the third option (pip install nodriver; not wired yet)")
+    raise NoBrowser("no browser session could be started; " + "; ".join(errors) + "; nodriver is the third option (pip install nodriver; not wired yet)")

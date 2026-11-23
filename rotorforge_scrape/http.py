@@ -283,7 +283,8 @@ class HttpFetcher:
             hdrs = {k: v for k, v in r.headers.items() if k.lower() not in OWN_HEADERS}
             if r.content:  # the evidence a human reads; a full disk loses the evidence, never the block
                 with contextlib.suppress(OSError):
-                    self.store.save(url, r.content, header(hdrs, "Content-Type"), status, {**hdrs, "x-rotorforge-blocked": reason, **({"x-final-url": final} if final != url else {})})
+                    self.store.save(url, r.content, header(hdrs, "Content-Type"), status, {**hdrs, "x-rotorforge-blocked": reason, **({"x-final-url": final} if final != url else {})},
+                                    route="http", user_agent=self.settings.user_agent)
             self.pacer.block(answered, reason)
             action = "blocked"
         self.log.append({"url": url, "status": status, "checks": False, "action": action, **({"final_url": final} if final != url else {})})
@@ -410,7 +411,8 @@ class HttpFetcher:
         # and a prefix made the empty-shell rule call a normal product page a block (KDE, 2026-11-07)
         reason = detect_block(status, None, content.decode("utf-8", "replace") if ctype and "html" in ctype else None)
         if reason:
-            evidence = self.store.save(url, content, ctype, status, {**hdrs, "x-rotorforge-blocked": reason}) if save and content else None  # the page is kept: a human reads it
+            evidence = (self.store.save(url, content, ctype, status, {**hdrs, "x-rotorforge-blocked": reason}, route="http", user_agent=headers["User-Agent"])
+                        if save and content else None)  # the page is kept: a human reads it
             where = (f" at {current}" if current != url else "") + (f" (saved {evidence.path})" if evidence else "")
             if reason == EMPTY_SHELL:
                 raise EmptyShell(f"{url}: {reason}{where}", current)  # one page that needs the browser; the host is not stopped
@@ -418,7 +420,7 @@ class HttpFetcher:
             raise Blocked(f"{url}: {reason}{where}", current)
         if status >= 400:
             return FetchResult(url, status, content, ctype, hdrs, None, False, elapsed, rule, current, chain, final_rule)
-        cap = self.store.save(url, content, ctype, status, hdrs) if save else None
+        cap = self.store.save(url, content, ctype, status, hdrs, route="http", user_agent=headers["User-Agent"]) if save else None
         return FetchResult(url, status, content, ctype, hdrs, cap, False, elapsed, rule, current, chain, final_rule)
 
     def _failed(self, url: str, host: str, e: BaseException) -> RequestFailed:
