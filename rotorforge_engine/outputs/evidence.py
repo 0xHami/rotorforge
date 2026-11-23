@@ -81,10 +81,10 @@ from ..catalog.store import Catalogue
 from ..compat.links import CONTROL, CONTROL_VIDEO, LINK_INTERFACES, RF_BACKUP, VIDEO, LinkCheck, mission_links
 from ..engine import Engine, _summary
 from ..optimise import AvionicsPlan, Candidate, evaluate
-from ..physics import air_density, hover_state
+from ..physics import FullThrottle, air_density, hover_state
 from ..physics import atmosphere as atmosphere_mod
 from ..physics import performance as performance_mod
-from ..physics.atmosphere import G
+from ..physics.atmosphere import G, speed_of_sound_ms
 from ..physics.battery import V_NOM_PER_CELL
 from ..physics.link import SPEED_OF_LIGHT_MS, dbm_from_mw
 from ..physics.motor import MotorModel, esc_class_resistance
@@ -1489,14 +1489,14 @@ def full_throttle_point(ctx: _Ctx) -> dict:
     return d
 
 
-def _upper_estimate(ctx: _Ctx, fp: FigurePoint, least: float) -> float | None:
+def _upper_estimate(ctx: _Ctx, fp: FigurePoint, least: float, ft: FullThrottle | None = None) -> float | None:
     """The upper estimate of the full-throttle rpm from a measured figure, written out apart from the engine, never below `least`
     (the largest floor): with V the most the loaded voltage can be (the figure's loaded voltage where it states a current, else the
     pack at no rotor current), k = rho / rho0, the figure's current at V i = I_ref min(1, k) min(1, V
     / V_ref)^2 and its rpm (`_figure_rpms`), the ceiling KV (V - i R), R the figure's own resistance at the ESC input (V_ref - n_ref /
     KV) / I_ref (else the record's Rm with at least Io, else 0); below V_ref max(least, ceiling), else max(least, min(n_ref V / V_ref
-    sqrt(max(1, 1 / k)), ceiling))."""
-    ac, ft = ctx.cand.asm.aircraft, ctx.cand.full_throttle
+    sqrt(max(1, 1 / k)), ceiling)). `ft` is the full-throttle point it reads, the candidate's own by default."""
+    ac, ft = ctx.cand.asm.aircraft, ft or ctx.cand.full_throttle
     mm = ac.rotor.motor
     rpms = _figure_rpms(ctx, fp)
     if rpms is None:
@@ -1520,19 +1520,21 @@ def _upper_estimate(ctx: _Ctx, fp: FigurePoint, least: float) -> float | None:
     return max(least, min(raw, ceiling))
 
 
-def _upper_of(ctx: _Ctx, least: float) -> tuple[float | None, FigurePoint | None]:
+def _upper_of(ctx: _Ctx, least: float, ft: FullThrottle | None = None) -> tuple[float | None, FigurePoint | None]:
     """The estimate from above the figures give, written out apart from the engine: the smallest `_upper_estimate` of the figures that
-    are lower bounds (else the figure that gives the thrust), with the figure that gives it; None without an rpm to carry."""
-    ft = ctx.cand.full_throttle
+    are lower bounds (else the figure that gives the thrust), with the figure that gives it; None without an rpm to carry. `ft` is
+    the full-throttle point it reads, the candidate's own by default."""
+    ft = ft or ctx.cand.full_throttle
     figs = [fp for fp in ft.figures if _figure_standing(ctx, fp)[0]] or [fp for fp in ft.figures if fp.source == ft.source]
-    rows = [(u, fp) for fp in figs if (u := _upper_estimate(ctx, fp, least)) is not None]
+    rows = [(u, fp) for fp in figs if (u := _upper_estimate(ctx, fp, least, ft)) is not None]
     if not rows:
         return None, None
     return min(rows, key=lambda r: r[0])
 
 
-def full_throttle_rpm(ctx: _Ctx) -> dict:
-    """The full-throttle rpm the tip Mach reads: the full-throttle point's (full_throttle_point), with its source (physics/rotor.py
+def full_throttle_rpm(ctx: _Ctx, ft: FullThrottle | None = None) -> dict:
+    """The full-throttle rpm the tip Mach reads: the point's `ft` (the candidate's tip point at full charge, PHY-029; the candidate's
+    own full-throttle point, full_throttle_point, by default), with its source (physics/rotor.py
     RotorFullThrottle.rpm_source), the figure it is from (`rpm_figure`) and how that source computes it. `floor` restates the largest
     rpm the figures measured on this propeller prove here (each figure's `_figure_floor`), which holds whichever candidate gives the
     thrust. Where the source has a closed form, `formula_value` is that formula evaluated on the record's figures and `formula_equal`
@@ -1542,7 +1544,7 @@ def full_throttle_rpm(ctx: _Ctx) -> dict:
     The model's rpm is the bisection of MotorModel.max_rpm_at_voltage against the pack, restated in `model` (its own condition at its
     rpm), and it stands only where it turns at least the floor."""
     ac = ctx.cand.asm.aircraft
-    ru, ft = ac.rotor, ctx.cand.full_throttle
+    ru, ft = ac.rotor, ft or ctx.cand.full_throttle
     mm, src, rpm, v = ru.motor, ft.rpm_source, ft.rpm or 0.0, ft.v_loaded
     floors = [f for f in (_figure_floor(ctx, fp) for fp in ft.figures) if f is not None]
     floor = max(floors) if floors else None
@@ -1552,7 +1554,7 @@ def full_throttle_rpm(ctx: _Ctx) -> dict:
                       "computation": ("The largest rpm the figures measured on this propeller prove full throttle turns here: each bound's n_pt x sqrt(min(1, rho0 / "
                                       "rho)), a figure used as measured its own n_pt (physics/rotor.py RotorUnit.full_throttle)")}
     least = floor or 0.0
-    n_hi, hi_fig = _upper_of(ctx, least) if floor is not None or ft.figures else (None, None)
+    n_hi, hi_fig = _upper_of(ctx, least, ft) if floor is not None or ft.figures else (None, None)
     if src == "model":
         d["how"] = ("The coefficient model's own full-throttle point on the loaded pack: the rpm where E + I Rm equals the pack's terminal voltage at all "
                     "rotors' current less I R_esc, I from the propeller's torque at that rpm (physics/motor.py MotorModel.max_rpm_at_voltage)"
@@ -2049,8 +2051,10 @@ def performance_section(ctx: _Ctx, build: Build, recomputed: Mapping[str, Any] |
     add("max_payload_g", "rotors x the full-throttle thrust per rotor at the loaded pack x thrust_derate / the thrust-to-weight floor / g - empty_g - the fibre, "
         "at least 0", [*twr, *ft_keys, f"min_twr_{wind}", *mass], ["hover_floor"], inputs=["empty_g"], full_throttle=ft_point)
     add("ceiling_m", "Altitude where derated thrust-to-weight falls to ceiling_twr: thrust scales with density from the full-throttle thrust at sea level (the "
-        "full-throttle point at policy air_density_sea_level, the loaded pack at policy twr_at_voltage); ISA density at the requirement temperature (physics "
-        "service_ceiling_m)", ["ceiling_twr", "air_density_sea_level", *twr, *ft_keys, *mass], inputs=["auw_g"])
+        "full-throttle point at policy air_density_sea_level, the loaded pack at policy twr_at_voltage); ISA pressure, and the requirement temperature at its "
+        "altitude falling at the ISA lapse of 0.0065 K/m above it (physics service_ceiling_m, PHY-029); the lowest max_altitude_m the motor and the battery "
+        "state where it lies below", ["ceiling_twr", "air_density_sea_level", *twr, *ft_keys, *mass], inputs=["auw_g", "requirement.temperature_c",
+        "requirement.altitude_m"], fields=[("motor", "max_altitude_m"), ("battery", "max_altitude_m")])
     add("ceiling_display", f"The ceiling as shown: '> cap' at or above the lower of policy ceiling_display_cap_m and the solver's {altitude_solver_cap_m():g} m bound "
         "(physics/atmosphere.py ALTITUDE_SOLVER_CAP_M)", ["ceiling_display_cap_m"], inputs=["ceiling_m"])
     add("ceiling_clamped", "True when the ceiling is shown as '> cap'", ["ceiling_display_cap_m"], inputs=["ceiling_m"])
@@ -2069,9 +2073,15 @@ def performance_section(ctx: _Ctx, build: Build, recomputed: Mapping[str, Any] |
         add("footprint_folded_mm", "The frame's folded_dims (it folds)", source_field=("frame", "folded_dims"))
     else:
         add("footprint_folded_mm", "None: the frame does not fold or states no folded dimensions")
-    rpm_keys = [*ft_keys] if ctx.cand.full_throttle.rpm_source != "fallback" else ["twr_at_voltage", *pack]
-    add("tip_mach", "pi x D x the full-throttle point's rpm / 60 / the speed of sound at the requirement temperature", rpm_keys,
-        inputs=["prop_in", "requirement.temperature_c"], full_throttle_rpm=full_throttle_rpm(ctx))
+    tip_ft = ctx.cand.tip_full_throttle or ctx.cand.full_throttle
+    rpm_keys = [k for k in ft_keys if k != "twr_at_voltage"] if tip_ft.rpm_source != "fallback" else [*pack]
+    a_sound = speed_of_sound_ms(req.temperature_c)
+    tip_value = (math.pi * sel.prop.diameter_in * 0.0254 * (tip_ft.rpm or 0.0) / 60.0 + ctx.cand.tip_airspeed_ms) / a_sound
+    add("tip_mach", "(pi x D x n / 60 + V) / a: n the full-throttle rpm at full charge (the pack's open-circuit voltage at a full charge behind its "
+        "resistance, where the tips run fastest), V the cruise airspeed the advancing tip meets in edgewise flight (cruise speed plus the policy share of "
+        "the wind as headwind), a the speed of sound at the requirement temperature (PHY-029)", [*rpm_keys, f"wind_ms_{wind}", head],
+        inputs=["prop_in", "cruise_speed_kmh", "requirement.temperature_c"], full_throttle_rpm=full_throttle_rpm(ctx, tip_ft),
+        airspeed_ms=ctx.cand.tip_airspeed_ms, speed_of_sound_ms=a_sound, formula_value=tip_value, formula_equal=_close(tip_value, pdump.get("tip_mach")))
     add("cg_offset_mm_full", "Longitudinal CG from the policy placement fractions of half the wheelbase (pack, cargo, spool, forward avionics) at take-off", [*cg_keys, *mass],
         inputs=["mass_table", "wheelbase_mm"])
     add("cg_offset_mm_empty", "The same with the fibre paid out and the cargo released", [*cg_keys, *mass], inputs=["mass_table", "wheelbase_mm"])
@@ -2288,7 +2298,7 @@ def mass_section(ctx: _Ctx, build: Build, recomputed: Sequence[MassItem] | None 
 CHECK_BOUNDS: dict[str, str] = {
     "thrust_to_weight": "lower", "cruise_authority": "lower", "motor_out": "lower", "endurance": "lower", "range": "lower", "climb": "lower",
     "motor_thermal": "upper", "throttle_headroom": "upper", "sub_250g": "upper", "max_dimension": "upper", "frame_rating": "upper", "pack_fraction": "upper",
-    "budget": "upper", "pack_power": "pass_fail",
+    "budget": "upper", "pack_power": "pass_fail", "altitude_rating": "upper",
 }
 _ROUNDING = "rounded as Engine._to_build stores Check.margin (ENG-035)"
 MARGIN_FORMULAS: dict[str, str] = {
@@ -2319,6 +2329,7 @@ def _check_specs(ctx: _Ctx, name: str) -> tuple[list[PolicyKey], list[str], str]
         "pack_fraction": (["max_pack_mass_fraction"], [], "policy max_pack_mass_fraction"),
         "pack_power": ([], [], "the pack must be able to deliver hover power (a real root of the loaded-current equation)"),
         "budget": ([], [], "requirement budget_usd over the scopes in budget_scope"),
+        "altitude_rating": ([], [], "the lowest max_altitude_m the motor and the battery state, against requirement altitude_m"),
     }
     return table.get(name, ([], [], "not described by the evidence table"))
 

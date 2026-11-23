@@ -156,6 +156,18 @@ def _tip_proof(asm, req: RequirementSet, pol: Policy, rho: float):
     return next(p for p in compat_proofs(asm, req, pol, rho) if p.interface == "Propeller tip speed")
 
 
+def _tip_expected(ac, req: RequirementSet, pol: Policy, rho: float, cruise_ms: float = 0.0) -> tuple[float, str]:
+    """PHY-029's tip proof written out apart from the proof: the full-throttle point at full charge (`full_throttle` at the pack's
+    open-circuit voltage at a full charge, where the tips run fastest) and the cruise airspeed on the advancing tip (the cruise ground
+    speed plus the policy share of the wind as headwind; the proof called alone has no cruise speed, so the wind share alone),
+    (pi D n / 60 + V) / a. Returns (Mach, the proof's words)."""
+    ff = full_throttle(ac, rho, ac.pack.ocv(1.0))
+    air = cruise_ms + pol.wind_ms(req.wind.value) * (pol.headwind_fraction_one_way if req.one_way else pol.headwind_fraction_round_trip)
+    mach = (math.pi * ac.rotor.prop.diameter_m * (ff.rpm or 0.0) / 60.0 + air) / speed_of_sound_ms(req.temperature_c)
+    on_tip = f", plus {air:.0f} m/s cruise airspeed on the advancing tip" if air > 0 else ""
+    return mach, f"Mach {mach:.2f} ({ff.rpm_source.replace('_', ' ')} rpm at full charge{on_tip})"
+
+
 # ------------------------------------------------------------------ 1. a stiff supply reproduces the engine before PHY-012
 RHO_25C, RHO_2000M_30C = 1.1839251532625141, 0.9135340503244922  # air_density(0, 25) and air_density(2000, 30) when the figures were taken
 # (motor, propeller, cells, rho) -> (newtons per rotor, source then, source now, rpm then) from the engine before PHY-012 at cells x 3.7 V;
@@ -332,15 +344,17 @@ def test_every_caller_reads_the_one_full_throttle_figure(engine):
     assert max_climb_rate_ms(ac, pol2, rho) == best.climb_ms
     t0 = full_throttle(ac, pol2.air_density_sea_level, twr_voltage(ac, pol2)).thrust_per_rotor_n  # the ceiling's sea-level point
     twr0 = t0 * pol2.thrust_derate * ac.rotors / w
-    assert service_ceiling_m(ac, pol2, req.temperature_c) == altitude_for_density(pol2.air_density_sea_level * pol2.ceiling_twr / twr0, req.temperature_c) == best.ceiling_m
+    assert service_ceiling_m(ac, pol2, req.temperature_c, req.altitude_m) == altitude_for_density(  # the ISA lapse above the mission's air (PHY-029)
+        pol2.air_density_sea_level * pol2.ceiling_twr / twr0, req.temperature_c, lapse_from_m=req.altitude_m) == best.ceiling_m
     v_air = best.cruise_speed_ms + dm.gust_ms
     assert best.cruise_authority == pytest.approx(t * pol2.thrust_derate * ac.rotors / math.hypot(w, 0.5 * rho * v_air**2 * ac.cd_a_m2), rel=1e-12)
     assert screen_thrust_n(ac, pol, rho) == t
-    a = speed_of_sound_ms(req.temperature_c)
-    assert (best.tip_mach, best.tip_mach_source) == (math.pi * ac.rotor.prop.diameter_m * ft.rpm / 60.0 / a, ft.rpm_source)
+    # the tip Mach reads the full-throttle point at full charge and the cruise airspeed (PHY-029), the one full_throttle function there
+    mach, words = _tip_expected(ac, req, pol2, rho, best.cruise_speed_ms)
+    assert best.tip_mach == pytest.approx(mach, rel=1e-12) and best.tip_full_throttle is not None and best.tip_full_throttle.rpm == full_throttle(ac, rho, ac.pack.ocv(1.0)).rpm
     tip_proof = next(p for p in best.proofs if p.interface == "Propeller tip speed")
-    again = next(p for p in compat_proofs(best.asm, req, pol2, rho) if p.interface == "Propeller tip speed")  # the proof computing its own
-    assert again.chosen == tip_proof.chosen == f"Mach {best.tip_mach:.2f} ({ft.rpm_source.replace('_', ' ')} rpm)" and again.state == tip_proof.state
+    again = next(p for p in compat_proofs(best.asm, req, pol2, rho, cruise_speed_ms=best.cruise_speed_ms) if p.interface == "Propeller tip speed")  # the proof computing its own
+    assert again.chosen == tip_proof.chosen == words and again.state == tip_proof.state
     hover_fraction = (w / ac.rotors) / (t * pol.thrust_derate)
     assert best.score_terms["hover_fraction"] == round(hover_fraction, 3)
     perf = b.performance
@@ -497,7 +511,7 @@ def test_a_figure_held_below_the_loaded_voltage_is_a_lower_bound_with_the_models
             "the figures prove and within the 29770 rpm estimate from above") in ft.notes and ft.floor == ru.published_max_rpm
     a = speed_of_sound_ms(req.temperature_c)
     tip = math.pi * ru.prop.diameter_m * ft.rpm / 60.0 / a
-    assert _tip_proof(asm, req, pol, rho).chosen == f"Mach {tip:.2f} (model rpm)" and round(tip, 3) == 0.525
+    assert _tip_proof(asm, req, pol, rho).chosen == _tip_expected(asm.aircraft, req, pol, rho)[1] and round(tip, 3) == 0.525  # the proof reads full charge (PHY-029)
     assert round(math.pi * ru.prop.diameter_m * ru.published_max_rpm / 60.0 / a, 3) == 0.401  # the figure's 14.8 V rpm, the point before
     rpm_then = BEFORE_SYNTHETIC[("RF-MOT-S2306", "RF-PRP-S5146", 6, RHO_25C)][3]  # the engine before PHY-012: the model at the unloaded 22.2 V
     assert rho == RHO_25C and round(math.pi * ru.prop.diameter_m * rpm_then / 60.0 / a, 3) == 0.565
@@ -507,8 +521,8 @@ def test_a_model_that_contradicts_the_held_figure_gives_way_to_the_floor(cat):
     """The same held build with the propeller's coefficients tripled (test-only variant): the coefficient model alone now lifts 2743 g
     at 19679.8 rpm, more than the figure at fewer rpm than the figure's own 20459.5 rpm at 14.8 V, which full throttle at the 21.17 V
     loaded pack exceeds: its propeller is not the measured one and it contradicts the measurement. The rpm is min(upper estimate,
-    max(model, floor)) (PHY-012 review round 3): the floor, the figure's own 20459.5 rpm (rpm_source 'floor', the proof reads 'floor
-    rpm'), within the 29770.3 rpm estimate from above (the figure's scaled by V / 14.8 and by sqrt(rho0 / rho)), so the rpm moves
+    max(model, floor)) (PHY-012 review round 3): the floor, the figure's own 20459.5 rpm (rpm_source 'floor'; the tip proof reads the
+    point at full charge, PHY-029), within the 29770.3 rpm estimate from above (the figure's scaled by V / 14.8 and by sqrt(rho0 / rho)), so the rpm moves
     continuously as the model's crosses the floor; it lies below the 26799.6 rpm the measured propeller's own coefficients give on the
     same supply. A model of the measured propeller cannot reach this branch: the figure gives the thrust only where the model lifts more,
     and with the figure's thrust coefficient that takes more rpm than the figure's."""
@@ -534,7 +548,7 @@ def test_a_model_that_contradicts_the_held_figure_gives_way_to_the_floor(cat):
             "measured on this propeller prove: it contradicts the measurement, so the floor holds, the least full throttle turns here") in ft.notes
     assert not any(n.startswith(f"{what}: 29770 rpm, an upper estimate") for n in ft.notes)  # the estimate from above bounds it, it does not give it
     proof = _tip_proof(dataclasses.replace(asm, aircraft=ac3), req, pol, rho)
-    assert proof.chosen == f"Mach {math.pi * tripled.diameter_m * ft.rpm / 60.0 / speed_of_sound_ms(req.temperature_c):.2f} (floor rpm)"
+    assert proof.chosen == _tip_expected(ac3, req, pol, rho)[1]  # the tip proof reads the point at full charge (PHY-029), not this one
 
 
 # ------------------------------------------------------------------ 4c. off the bench's density the figure is a bound; denser air holds it
@@ -542,9 +556,10 @@ def test_in_thin_air_the_model_gives_the_rpm_and_the_tip_proof_reads_it(cat):
     """The S2306 build with its 22.2 V table on the 6S 1300 (25 C) at 4000 and 6000 m. The table's top point (2000 g at 36 A and
     28614.1 rpm at 22.2 V) is taken to the loaded voltage and density-scaled at its own rpm, which in that thin air is part throttle:
     its thrust, current and own rpm (27242 and 27540 rpm, scaled by V / V_ref) are lower bounds. The coefficient model's own point on
-    the same supply turns at least that, so the rpm is the model's: 29709 rpm at 4000 m and 31099 rpm at 6000 m. There the tip-Mach
-    proof reads 0.609, above the policy's 0.60: WARN, as the engine before PHY-012 did from 32692 rpm, the model at the unloaded 22.2 V.
-    The figure's own 27540 rpm read Mach 0.54 and passed."""
+    the same supply turns at least that, so the rpm is the model's: 29709 rpm at 4000 m and 31099 rpm at 6000 m. At 6000 m that point
+    reads Mach 0.609, above the policy's 0.60, as the engine before PHY-012 did from 32692 rpm, the model at the unloaded 22.2 V; the
+    figure's own 27540 rpm read Mach 0.54. The tip-Mach proof reads the point at full charge and the wind share on the advancing tip
+    (PHY-029), above either, and warns where that passes the limit."""
     pol = Policy()
     for alt, rpm_ft, fig_rpm, before, state in ((4000.0, 29708.9, 27242, 31469, ProofState.OK), (6000.0, 31098.7, 27540, 32692, ProofState.WARN)):
         asm, req, rho = _s2306_build(cat, pol, altitude_m=alt)
@@ -565,8 +580,10 @@ def test_in_thin_air_the_model_gives_the_rpm_and_the_tip_proof_reads_it(cat):
         prop, at = ru.prop, rho
         assert before == round(ru.motor.max_rpm_at_voltage(22.2, lambda n, prop=prop, at=at: prop.torque_at_rps(n / 60.0, at) or 0.0))  # the engine before's rpm
         proof = _tip_proof(asm, req, pol, rho)
-        tip = math.pi * ru.prop.diameter_m * ft.rpm / 60.0 / speed_of_sound_ms(req.temperature_c)
-        assert proof.chosen == f"Mach {tip:.2f} (model rpm)" and proof.state == state, alt
+        tip = math.pi * ru.prop.diameter_m * ft.rpm / 60.0 / speed_of_sound_ms(req.temperature_c)  # the policy-voltage point's Mach
+        mach, words = _tip_expected(ac, req, pol, rho)  # what the proof reads: full charge and the wind share (PHY-029)
+        assert proof.chosen == words and mach > tip and proof.state == (ProofState.OK if mach <= pol.max_tip_mach else ProofState.WARN), alt
+        assert (tip <= pol.max_tip_mach) == (state == ProofState.OK), alt
     assert round(tip, 3) == 0.609 > pol.max_tip_mach
     assert round(math.pi * ru.prop.diameter_m * fig_rpm / 60.0 / speed_of_sound_ms(25.0), 2) == 0.54  # the figure's own rpm: under the limit
 
@@ -1042,8 +1059,9 @@ def test_off_the_benchs_density_the_figure_is_a_lower_bound_and_the_model_gives_
     """The same winners in the request's air (25 C, 1.1839 kg/m3, thinner than the bench's): the figure, density-scaled at its own rpm,
     is part throttle there. Its own rpm lifts its thrust in that air (the synthetic table being the model's point at 1.225 kg/m3, x
     TABLE_RHO / 1.225), the coefficient model's own point on the same supply turns faster and lifts more, so the figure's thrust and
-    current are lower bounds and the rpm is the model's: 35379.0, 19791.7 and 11268.9 rpm. The candidate's tip Mach and its proof read
-    it ('model rpm'), where the figure's own rpm read 0.4022, 0.3858 and 0.2971 (-1.4, -0.5 and -2.0 %)."""
+    current are lower bounds and the rpm is the model's: 35379.0, 19791.7 and 11268.9 rpm, Mach 0.4078, 0.3878 and 0.3031, where the
+    figure's own rpm read 0.4022, 0.3858 and 0.2971 (-1.4, -0.5 and -2.0 %). The candidate's tip Mach and its proof read the point at
+    full charge with the cruise airspeed on the advancing tip (PHY-029), above both."""
     for inches, (v_loaded, rpm, tip) in REQUEST_AIR.items():
         best, req, pol, rho = _winner(engine, inches)
         ac = best.asm.aircraft
@@ -1060,10 +1078,12 @@ def test_off_the_benchs_density_the_figure_is_a_lower_bound_and_the_model_gives_
         what = f"thrust table top point {t_g:g} g" if src == "table" else f"published maximum {t_g:g} g"
         assert any(n.startswith(f"{what}: its thrust is a lower bound of the full-throttle thrust here") for n in ft.notes)
         a = speed_of_sound_ms(req.temperature_c)
-        assert best.full_throttle.rpm == ft.rpm and (best.tip_mach, best.tip_mach_source) == (math.pi * p.diameter_m * ft.rpm / 60.0 / a, "model")
-        assert round(best.tip_mach, 4) == tip and round(1.0 - n_fig * r / ft.rpm, 3) == {3: 0.014, 5: 0.005, 7: 0.020}[inches]
+        assert best.full_throttle.rpm == ft.rpm and round(math.pi * p.diameter_m * ft.rpm / 60.0 / a, 4) == tip  # the policy-voltage point's Mach
+        assert round(1.0 - n_fig * r / ft.rpm, 3) == {3: 0.014, 5: 0.005, 7: 0.020}[inches]
         assert round(math.pi * p.diameter_m * n_fig * r / 60.0 / a, 4) == {3: 0.4022, 5: 0.3858, 7: 0.2971}[inches]
-        assert next(x for x in best.proofs if x.interface == "Propeller tip speed").chosen == f"Mach {best.tip_mach:.2f} (model rpm)"
+        mach, words = _tip_expected(ac, req, pol, rho, best.cruise_speed_ms)  # the tip reads full charge and the cruise airspeed (PHY-029)
+        assert best.tip_mach == pytest.approx(mach, rel=1e-12) and best.tip_mach > tip and best.tip_mach_source == "model"
+        assert next(x for x in best.proofs if x.interface == "Propeller tip speed").chosen == words
 
 
 def test_standard_air_is_the_benchs_and_near_it_the_rpm_is_the_models_own(engine, cat):
@@ -1072,8 +1092,8 @@ def test_standard_air_is_the_benchs_and_near_it_the_rpm_is_the_models_own(engine
     there scales nothing by the density and no note names a density branch. The 5- and 7-inch radio_fpv winners at 15 C (the 5-inch's
     4S 1500 mAh LiPo, which a near tie with the 6S Li-ion pack gave it by thrust-to-weight; the 7-inch's 6S 8000 mAh Li-ion) take their
     thrust from their tables' top points (14.8 V and 22.2 V), measured above the loaded voltage, part throttle there, and the rpm is
-    the coefficient model's own point on the same supply, 19479.1 and 14584.1 rpm; the 5-inch's tip-Mach proof reads Mach 0.3883 from
-    it ('model rpm'). Near the bench's density
+    the coefficient model's own point on the same supply, 19479.1 and 14584.1 rpm, the 5-inch's Mach 0.3883 (its tip-Mach proof reads
+    the point at full charge with the cruise airspeed, PHY-029). Near the bench's density
     the rpm stays the model's own, continuous through rho0, with no switch to an estimate: the S2306 build on 6S with its 22.2 V table
     (part throttle below 22.2 V) and with only its 14.8 V table (held below the loaded pack) reads the model's rpm at 1.20, 1.2249,
     rho0, 1.2251 and 1.25 kg/m3, each density's own, the same for both figures."""
@@ -1090,7 +1110,9 @@ def test_standard_air_is_the_benchs_and_near_it_the_rpm_is_the_models_own(engine
         assert not any("thinner than the bench's" in n or "denser than the bench's" in n for n in ft.notes), inches
         if inches == 5:
             tip = next(x for x in best.proofs if x.interface == "Propeller tip speed")
-            assert (round(best.tip_mach, 4), best.tip_mach_source, tip.chosen, tip.state) == (0.3883, "model", "Mach 0.39 (model rpm)", ProofState.OK)
+            assert round(math.pi * ac.rotor.prop.diameter_m * ft.rpm / 60.0 / speed_of_sound_ms(15.0), 4) == 0.3883  # the policy-voltage point's Mach
+            mach, words = _tip_expected(ac, _req, p, rho, best.cruise_speed_ms)  # what the tip reads: full charge and the cruise airspeed (PHY-029)
+            assert best.tip_mach == pytest.approx(mach, rel=1e-12) and (best.tip_mach_source, tip.chosen, tip.state) == ("model", words, ProofState.OK)
             assert (best.sel.battery.id, best.tie["decided_by"]) == ("RF-BAT-S4S1500", "thrust-to-weight")
     rpms = {1.20: 26716.0, 1.2249: 26588.2, TABLE_RHO: 26587.6, 1.2251: 26587.2, 1.25: 26461.5}
     for only in (False, True):
@@ -1188,8 +1210,9 @@ def test_a_figure_without_an_rpm_takes_the_propellers_then_an_estimate_the_note_
     assert te.rpm == pytest.approx(top.rpm, rel=1e-12) and round(1.0 - hi.rpm / top.rpm, 3) == 0.077  # a lower point's rpm fell short
     assert (f"{what}: no rpm published with it; {te.rpm:.0f} rpm, where the thrust coefficient of the matched table's {hi.thrust_g:g} g point at "
             f"{hi.rpm:g} rpm gives that thrust (no coefficient for the propeller; thrust ~ rpm^2 at a fixed propeller), an estimate, not the figure's own") in te.notes
-    proof = _tip_proof(dataclasses.replace(best.asm, aircraft=variant_aircraft(top_only, bare, st)), req, pol, TABLE_RHO)
-    assert proof.chosen == f"Mach {math.pi * bare.diameter_m * te.rpm / 60.0 / speed_of_sound_ms(req.temperature_c):.2f} (table estimate rpm)"
+    variant_ac = variant_aircraft(top_only, bare, st)
+    proof = _tip_proof(dataclasses.replace(best.asm, aircraft=variant_ac), req, pol, TABLE_RHO)
+    assert proof.chosen == _tip_expected(variant_ac, req, pol, TABLE_RHO)[1]  # the tip proof reads the point at full charge (PHY-029)
     one = variant(no_rpm, bare, TABLE_RHO, st, 14.8)
     assert (one.rpm_source, one.rpm) == ("fallback", ru.motor.max_rpm_at_voltage(14.8, lambda n: 0.0))
     # in the request's air

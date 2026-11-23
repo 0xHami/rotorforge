@@ -835,11 +835,13 @@ class RotorUnit:
         ft = self.full_throttle(rho, lambda _i: v_pack)
         return ft.rpm or 0.0, ft.rpm_source
 
-    def tip_mach(self, rho: float, v_pack: float, speed_of_sound_ms: float, rpm: tuple[float, str] | None = None) -> tuple[float, str]:
-        """Propeller tip Mach at full throttle (ENG-034): pi D n / a. `rpm` (rpm, source) is the full-throttle point's
-        (`performance.full_throttle`, PHY-012), which the engine passes; without it, `max_rpm` from a stiff supply at v_pack."""
+    def tip_mach(self, rho: float, v_pack: float, speed_of_sound_ms: float, rpm: tuple[float, str] | None = None,
+                 airspeed_ms: float = 0.0) -> tuple[float, str]:
+        """Propeller tip Mach at full throttle (ENG-034): (pi D n / 60 + V) / a, V the airspeed the advancing tip meets in edgewise
+        flight (PHY-029: the cruise airspeed; 0 in hover). `rpm` (rpm, source) is the full-throttle point's (`performance.full_throttle`,
+        PHY-012), which the engine passes at full charge; without it, `max_rpm` from a stiff supply at v_pack."""
         rpm_v, src = rpm if rpm is not None else self.max_rpm(rho, v_pack)
-        tip_ms = math.pi * self.prop.diameter_m * rpm_v / 60.0
+        tip_ms = math.pi * self.prop.diameter_m * rpm_v / 60.0 + airspeed_ms
         return tip_ms / speed_of_sound_ms, src
 
 

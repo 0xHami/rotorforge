@@ -131,6 +131,10 @@ class Candidate:
     cost_items: dict[str, int] = field(default_factory=dict)
     unpriced: dict[str, list[str]] = field(default_factory=dict)
     range_notes: list[str] = field(default_factory=list)  # which governs a fibre build's range, its energy or its spool (ENG-149)
+    # the full-throttle point at full charge and the cruise airspeed the tip Mach reads (PHY-029); the candidate's own point when the
+    # policy already evaluates full throttle at full charge
+    tip_full_throttle: FullThrottle | None = None
+    tip_airspeed_ms: float = 0.0
 
     def cost_known(self, bucket: str) -> bool:
         """Whether the bucket's cost rests on at least one price: a bucket of parts none of which has a price has no cost (None), a
@@ -257,7 +261,14 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
     ft = full_throttle(ac, rho, v_pol)  # PHY-012: the one full-throttle point at the loaded pack, read by every check below
     twr_d, twr_p, _ = thrust_to_weight(ac, policy, rho, ft)
     climb = max_climb_rate_ms(ac, policy, rho, ft)
-    ceiling = service_ceiling_m(ac, policy, req.temperature_c)
+    ceiling = service_ceiling_m(ac, policy, req.temperature_c, req.altitude_m)  # the ISA lapse above the mission's air (PHY-029)
+    # a part rated to an altitude bounds the ceiling and the mission's operating altitude (PHY-029; DECISIONS.md section 2)
+    rated = sorted((c.max_altitude_m, f"{what} {c.name}") for what, c in (("motor", sel.motor_spec), ("battery", sel.battery))
+                   if c is not None and c.max_altitude_m is not None)
+    ceiling_notes: list[str] = []
+    if rated and ceiling > rated[0][0]:
+        ceiling_notes.append(f"service ceiling {rated[0][0]:g} m: the {rated[0][1]} is rated to {rated[0][0]:g} m (its thrust alone reaches {ceiling:.0f} m)")
+        ceiling = rated[0][0]
     maxpay = max_payload_g(ac, policy, rho, policy.min_twr(wind), ft)
     hs = hover_state(ac, rho)
 
@@ -273,6 +284,10 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
     cruise_auth = t_max_total * policy.thrust_derate * sel.rotors / max(t_cruise_req, 1e-9)
     checks.append(Check("cruise_authority", cruise_auth >= dm.cruise_authority_floor, f"{dm.cruise_authority_floor:.2f} at {v_air*3.6:.0f} km/h airspeed (cruise + gust)",
                         f"{cruise_auth:.2f}", cruise_auth / dm.cruise_authority_floor))
+    if rated and req.altitude_m > 0:  # an operating altitude above the lowest rating the motor and the battery state (PHY-029)
+        lim, who = rated[0]
+        checks.append(Check("altitude_rating", req.altitude_m <= lim, f"{req.altitude_m:g} m operating altitude", f"the {who} is rated to {lim:g} m",
+                            lim / req.altitude_m))
     if req.motor_out_tolerance and sel.rotors >= 6:  # PHY-006: one motor failed, its opposite idled for yaw balance
         lifting = sel.rotors - 2
         twr_mo = t_max_total * policy.thrust_derate * lifting / max(w_n, 1e-9)
@@ -387,9 +402,13 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
     margin = min(1.0, (twr_d / mt) - 0.0) if mt else 1.0
     rel_build = rel * (0.85 + 0.15 * min(1.0, max(0.0, margin - 1.0)))
 
-    # ---- proofs (tip Mach computed once here from the full-throttle point's rpm and shared with the result, ENG-034, PHY-012)
-    tip = ac.rotor.tip_mach(rho, v_pol, speed_of_sound_ms(req.temperature_c), (ft.rpm or 0.0, ft.rpm_source))
-    prf = compat_proofs(asm, req, policy, rho, tip_mach=tip, ft=ft, cruise_speed_ms=v_cruise)
+    # ---- proofs (tip Mach computed once here and shared with the result, ENG-034, PHY-012): the tips run fastest on a full pack, so at
+    # the full-throttle point at full charge, and the advancing tip meets the cruise airspeed besides (PHY-029)
+    v_full = ac.pack.ocv(1.0)
+    ft_tip = ft if math.isclose(v_pol, v_full) else full_throttle(ac, rho, v_full)
+    v_air_cruise = v_cruise + policy.wind_ms(wind) * (policy.headwind_fraction_one_way if req.one_way else policy.headwind_fraction_round_trip)
+    tip = ac.rotor.tip_mach(rho, v_full, speed_of_sound_ms(req.temperature_c), (ft_tip.rpm or 0.0, ft_tip.rpm_source), airspeed_ms=v_air_cruise)
+    prf = compat_proofs(asm, req, policy, rho, tip_mach=(tip[0], tip[1], v_air_cruise), ft=ft, cruise_speed_ms=v_cruise)
 
     # ---- confidence
     policy_mass = sum(m.mass_g for m in asm.mass_table if m.provenance == "policy")
@@ -415,7 +434,7 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
             "min_cruise_authority": dm.cruise_authority_floor}
     conf = confidence_eval(nominal, unc, reqs, policy, seed=policy.monte_carlo_seed if seed is None else seed)
 
-    warnings = list(dm.notes) + list(asm.notes) + list(mission.notes) + list(plan.notes)
+    warnings = list(dm.notes) + list(asm.notes) + list(mission.notes) + list(plan.notes) + ceiling_notes
     if unknown:
         warnings.append("no US-shipping price in the catalogue for: " + ", ".join(unknown))
     if sel.frame is None:
@@ -428,6 +447,7 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
                      v_cruise, v_origin, speed_notes, tip[0], tip[1], full_throttle=ft)
     cand.cost_workshop = cost_workshop  # WSH-014: the shop priced for this candidate when the budget scope asks for it
     cand.range_notes = range_notes
+    cand.tip_full_throttle, cand.tip_airspeed_ms = ft_tip, v_air_cruise
     cand.cost_items = {"aircraft": len(items_air), "ground_kit": len(sel.ground_kit), "fleet": len(sel.fleet)}
     cand.unpriced = {"aircraft": unk_air, "ground_kit": list(unk_g), "fleet": list(unk_f)}
     return cand

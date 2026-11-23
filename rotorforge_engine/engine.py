@@ -218,7 +218,7 @@ def _tie_words(a: Candidate, b: Candidate, checks: list[str], mine: str = "the b
 
 # The order a refusal names a candidate's failures in. Thrust comes first: when the aircraft cannot lift the mass, every other failure
 # is a consequence. A fibre spool shorter than the farthest point comes before the range, which it bounds (ENG-149).
-_FAILURE_ORDER: dict[str, float] = {"thrust_to_weight": 0, "pack_power": 1, "motor_out": 2, "cruise_authority": 3, "range": 4, "link_range": 4.5,
+_FAILURE_ORDER: dict[str, float] = {"thrust_to_weight": 0, "pack_power": 1, "altitude_rating": 1.5, "motor_out": 2, "cruise_authority": 3, "range": 4, "link_range": 4.5,
                                     "endurance": 5, "budget": 6, "sub_250g": 7, "max_dimension": 8, "pack_fraction": 9, "motor_thermal": 10,
                                     "throttle_headroom": 11, "climb": 12}
 
@@ -776,6 +776,24 @@ class Engine:
             return Refusal(constraint="budget", asked=f"${req.budget_usd:,.0f} for {scope_text}", possible=possible,
                            reason=f"every combination that meets the mission costs more than the budget with {scope_text} in scope", nearest_feasible=_summary(nearest),
                            what_to_relax=["budget", "objective: cheap", "quantity"] + (["budget_scope.workshop"] if scope.workshop else []))
+        if name == "altitude_rating":  # PHY-029: the motor or battery rated below the operating altitude, with the highest rating on offer
+            def rating(c: Candidate) -> tuple[float, str] | None:
+                rated = sorted((p.max_altitude_m, f"{what} {p.name}") for what, p in (("motor", c.sel.motor_spec), ("battery", c.sel.battery))
+                               if p is not None and p.max_altitude_m is not None)
+                return rated[0] if rated else None
+
+            ok_else = [c for c in cands if all(k.ok for k in c.checks if k.name != "altitude_rating") and not any(p.state == ProofState.FAIL for p in c.proofs)]
+            top_rated = max((r for c in (ok_else or cands) if (r := rating(c)) is not None), default=None)
+            near_rated = rating(nearest)
+            pool = "that meets every other check and proof" if ok_else else "in the catalogue for this request"
+            possible = (f"{top_rated[0]:g} m: the highest altitude rating of any combination {pool} (its {top_rated[1]})" if top_rated is not None
+                        else "no rating: none of the combinations states one")
+            return Refusal(constraint="altitude_rating", asked=f"{req.altitude_m:g} m operating altitude", possible=possible,
+                           reason=(f"the {near_rated[1]} is rated to {near_rated[0]:g} m, below the {req.altitude_m:g} m the mission flies at" if near_rated is not None
+                                   else "the closest combination's parts are rated below the operating altitude"),
+                           nearest_feasible=_summary(nearest),
+                           what_to_relax=[f"altitude_m: at most {top_rated[0]:g} m" if top_rated is not None else "altitude_m",
+                                          f"a motor and a battery rated to {req.altitude_m:g} m or more in the catalogue"])
         if name == "confidence":  # the nearest passes every check and proof: the sampled confidence alone falls under the floor
             sampled_only = [c for c in cands if not _checked(c, req, pol)]  # every check and proof passes; only the sample falls short
             top = max((c.confidence.score for c in sampled_only), default=nearest.confidence.score)

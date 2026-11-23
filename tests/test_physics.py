@@ -164,3 +164,22 @@ def test_hover_current_and_duty_are_the_loaded_packs():
     k = connector_check("XT60", past.pack_current_a, past.pack_current_a, pol)
     assert not k.ok and "inf" not in k.requirement + k.margin
     assert _sigma_margin(np.full(10, math.inf), 0.8, False) == -math.inf and _sigma_margin(np.full(10, math.inf), 10.0, True) == math.inf
+
+
+def test_the_ceiling_follows_the_isa_lapse():
+    """PHY-029: above the mission's air the temperature falls 0.0065 K/m: at 25 C the altitude where density falls to 0.6 of sea
+    level's lies 817 m above a reading that holds the temperature, and an aircraft's service ceiling is solved in that atmosphere
+    from the user's temperature at the mission altitude."""
+    from rotorforge_engine.physics import full_throttle, service_ceiling_m, twr_voltage
+    from rotorforge_engine.physics.atmosphere import RHO_SEA_LEVEL, temperature_at
+
+    lapse = altitude_for_density(0.6 * RHO_SEA_LEVEL, 25.0, lapse_from_m=0.0)
+    held = altitude_for_density(0.6 * RHO_SEA_LEVEL, 25.0)
+    assert round(lapse - held) == 817 and temperature_at(1000.0, 25.0, 0.0) == pytest.approx(18.5)
+    assert air_density(lapse, temperature_at(lapse, 25.0, 0.0)) == pytest.approx(0.6 * RHO_SEA_LEVEL, rel=1e-6)
+    ac, pol = _aircraft(empty_g=1800.0)  # heavy enough that its ceiling lies under the solver's bound
+    t0 = full_throttle(ac, pol.air_density_sea_level, twr_voltage(ac, pol)).thrust_per_rotor_n
+    rho_c = pol.air_density_sea_level * pol.ceiling_twr / (t0 * pol.thrust_derate * ac.rotors / (ac.takeoff_mass_g / 1000.0 * 9.80665))
+    for at in (0.0, 1500.0):
+        assert service_ceiling_m(ac, pol, 25.0, at) == pytest.approx(altitude_for_density(rho_c, 25.0, lapse_from_m=at), abs=1e-6)
+    assert altitude_for_density(rho_c, 25.0) < service_ceiling_m(ac, pol, 25.0, 0.0) < 12000.0

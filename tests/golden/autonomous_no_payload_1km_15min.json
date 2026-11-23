@@ -48,7 +48,7 @@
   "Pack discharge rating": "ok",
   "Propeller size to motor": "ok",
   "Propeller tip clearance": "ok",
-  "Propeller tip speed": "ok",
+  "Propeller tip speed": "warn",
   "Propeller to motor": "ok",
   "Rangefinder to flight controller": "ok",
   "Receiver to radio handset": "ok",

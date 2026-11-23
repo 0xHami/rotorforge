@@ -43,16 +43,26 @@ def speed_of_sound_ms(temperature_c: float = 15.0) -> float:
     return math.sqrt(GAMMA_AIR * R_AIR * (temperature_c + 273.15))
 
 
-def altitude_for_density(target_rho: float, temperature_c: float = 15.0) -> float:
-    """Altitude (m) at which density equals target_rho, holding the given temperature. Bisection."""
+def temperature_at(altitude_m: float, temperature_c: float, at_m: float) -> float:
+    """C at `altitude_m` in the ISA troposphere, the temperature falling L = 0.0065 K/m from `temperature_c` at `at_m` (PHY-029)."""
+    return temperature_c - L * (altitude_m - at_m)
+
+
+def altitude_for_density(target_rho: float, temperature_c: float = 15.0, lapse_from_m: float | None = None) -> float:
+    """Altitude (m) at which density equals target_rho. With `lapse_from_m`, the air's temperature follows the ISA lapse from
+    `temperature_c` at that altitude (`temperature_at`, the service ceiling's reading, PHY-029); without it, the temperature is held
+    at `temperature_c`. ISA pressure either way. Bisection between -500 m and ALTITUDE_SOLVER_CAP_M."""
+    def rho(h: float) -> float:
+        return air_density(h, temperature_c if lapse_from_m is None else temperature_at(h, temperature_c, lapse_from_m))
+
     lo, hi = -500.0, ALTITUDE_SOLVER_CAP_M
-    if air_density(lo, temperature_c) < target_rho:
+    if rho(lo) < target_rho:
         return lo
-    if air_density(hi, temperature_c) > target_rho:
+    if rho(hi) > target_rho:
         return hi
     for _ in range(60):
         mid = 0.5 * (lo + hi)
-        if air_density(mid, temperature_c) > target_rho:
+        if rho(mid) > target_rho:
             lo = mid
         else:
             hi = mid
@@ -60,4 +70,4 @@ def altitude_for_density(target_rho: float, temperature_c: float = 15.0) -> floa
 
 
 __all__ = ["ALTITUDE_SOLVER_CAP_M", "RHO_SEA_LEVEL", "G", "air_density", "altitude_for_density", "density_at", "density_ratio", "pressure_pa",
-           "speed_of_sound_ms"]
+           "speed_of_sound_ms", "temperature_at"]

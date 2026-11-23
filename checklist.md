@@ -252,6 +252,7 @@ updated and its entry removed from docs/TODO.md.
   - **Do:** Carry `rpm` and `throttle_pct` in the table curve first (rpm x sqrt(rho0 / rho); throttle x V_table / V_pack x that ratio). Before seeding `MOT_THST_HOVER` from `hover_duty`, check in ArduPilot's code whether it is throttle or thrust after `MOT_THST_EXPO`.
   - **Test:** `tests/test_acceptance.py:28` has `throttle_headroom` and a table `hover_duty`; `tests/test_physics_round.py`: 85 % hover fails `conservative`, passes `minimal`; `tests/test_outputs_round.py:283`: `MOT_THST_HOVER` ignores `thrust_derate`.
   - **Doc:** `docs/ENGINE.md` Physics (Rotor unit), Margins and checks, firmware row; `docs/SERVICE.md` SITL
+  - **Status:** Next item; not started. `RotorUnit._table_curve` gives (thrust N, pack W, current A) 3-tuples that `_interp_table` and `_table_top` unpack, so widening it to carry rpm and throttle touches both. `outputs/firmware.py` `_hover_seed` is today the hover fraction of derated thrust times the build's derate, held inside 0.15 to 0.6.
 
 - [ ] PHY-026 A thrust table carries its test conditions
   - **Goal:** Every thrust table carries the air it was measured in and is read at its own density (ISA sea level, named, when none is stated), and an estimate never pairs with measured power.
@@ -277,11 +278,8 @@ updated and its entry removed from docs/TODO.md.
   - **Test:** `tests/test_full_throttle.py:856`: a rotor without Rm and Io names the efficiency, drop and droop keys in its notes; `tests/test_physics_validation.py:50`: on the saved EMAX excerpt the under-4-in median and each page's sit within 0.20.
   - **Doc:** `docs/ENGINE.md` Physics (Motor), Validation (EMAX leg); `tests_scrape/fixtures/README.md` rows
 
-- [ ] PHY-029 Altitude in the standard atmosphere
-  - **Goal:** The service ceiling follows the ISA lapse from the user's temperature, tip Mach reads full charge at cruise airspeed, and a part's `max_altitude_m` refuses missions above it.
-  - **Code:** `rotorforge_engine/physics/atmosphere.py:46` `altitude_for_density`; `rotorforge_engine/physics/performance.py:564` `service_ceiling_m`; `rotorforge_engine/physics/rotor.py:838` `tip_mach`; `rotorforge_engine/optimise/search.py:209` `evaluate`; `rotorforge_engine/engine.py:572` `_refuse`
-  - **Test:** `tests/test_physics.py:23`: the 25 °C ceiling is 817 m above the isothermal one at density ratio 0.6; `tests/test_physics_round.py:51`: tip Mach rises with cruise airspeed, `RF-MOT-S2306` rated 3000 m refuses `altitude_m` 4000 naming it.
-  - **Doc:** `docs/ENGINE.md` Physics (Atmosphere), Margins and checks (altitude check, tip Mach basis)
+- [x] PHY-029 Altitude in the standard atmosphere
+  - **Result:** `altitude_for_density(..., lapse_from_m=)` and `service_ceiling_m(..., altitude_m)` solve the ceiling with the temperature falling 0.0065 K/m from the request's at its altitude (817 m above the isothermal reading at 25 C and density ratio 0.6); the tip Mach is `(π D n / 60 + V) / a` at the full-throttle rpm at full charge and the cruise airspeed on the advancing tip, so the 5-inch trainer and the 1 km autonomous goldens now carry a tip-speed WARN (Mach 0.62 and 0.66); a motor's or battery's `max_altitude_m` bounds the ceiling (named in the warnings) and, above sea level, is the `altitude_rating` check, whose refusal states the asked altitude, the highest rating on offer and `altitude_m: at most` it. Tests: `tests/test_physics.py::test_the_ceiling_follows_the_isa_lapse`, `tests/test_physics_round.py::test_tip_mach_reads_full_charge_and_the_cruise_airspeed`, `::test_a_part_rated_below_the_mission_altitude_refuses_it`, `tests/test_evidence.py` (the tip Mach's point at full charge restated; the margin formulas over fifteen checks), `tests/test_full_throttle.py` (the ceiling in the lapse; every tip proof against the full-charge oracle `_tip_expected`).
 
 - [ ] PHY-030 Motor-out on a hexa proves the firmware's layout
   - **Goal:** A motor-out hexa is proved on its firmware's spin order, each single failure allocated over five derated rotors for thrust, roll, pitch and yaw, and a yaw loss is reported.

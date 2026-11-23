@@ -54,7 +54,9 @@ such a value as the catalogue treats a component, and the public view empties it
 
 - Atmosphere: ISA pressure `p = p0 (1 − L h / T0)^(g/(R L))`; `ρ = p / (R T_actual)`, R = 287.05 J/(kg K); ISA sea level
   is `RHO_SEA_LEVEL`, 1.2250123 kg/m³ as this model computes it (101325 Pa / (287.05 × 288.15 K)), the engine's one sea-level
-  density (`TABLE_RHO`, `air_density_sea_level`); ceiling where derated thrust-to-weight equals `ceiling_twr` (bisection).
+  density (`TABLE_RHO`, `air_density_sea_level`); ceiling where derated thrust-to-weight equals `ceiling_twr` (bisection), in
+  air whose temperature is the request's at its altitude and falls 0.0065 K/m above it (`temperature_at`), bounded by the
+  lowest `max_altitude_m` the motor and the battery state, the warning naming the part.
 - Propeller: `T = ct0 ρ n² D⁴`, `P_shaft = cp0 ρ n³ D⁵`; momentum theory `v_h = sqrt(T / (2 ρ A))`,
   `P_ideal = T v_h`, `FM = P_ideal / P_shaft`. Calibration from a published table: `ct0 = median(T / (ρ n² D⁴))`,
   `cp0` from shaft power `(I − Io) RPM / KV` when Rm, Io and KV are known, else `P_elec η_fallback`.
@@ -143,7 +145,9 @@ Radio links: FSPL(dB) = 20 log10(d / m) + 20 log10(f / Hz) − 147.55; received 
   connector continuous ≥ 1.5 × hover and momentary ≤ 3 × rating; a PDB rated for the pack's cells, its continuous rating ≥
   `pdb_cont_margin` × hover and the full-throttle current ≤ `connector_peak_factor` × that rating; tip clearance ≥ max(10 % D, 15 mm) with spacing
   `W sin(π/N)`; pack ≤ `max_pack_mass_fraction` of all-up mass; frame rating ≥ all-up mass; max payload at the floor =
-  `N T_ft derate / TWR_min − empty − fibre`; motor-out on a hexa: `(N − 2) T_ft derate / W ≥ motor_out_twr`.
+  `N T_ft derate / TWR_min − empty − fibre`; motor-out on a hexa: `(N − 2) T_ft derate / W ≥ motor_out_twr`; above sea level,
+  the operating altitude ≤ the lowest `max_altitude_m` the motor and the battery state (`altitude_rating`; a refusal names
+  the part, the highest rating on offer and the altitude that passes).
 - Profiles (conservative, the defaults; standard; minimal): thrust derate 0.70 / 0.80 / 0.90; TWR floors
   calm, moderate, strong 1.9, 2.1, 2.5 / 1.7, 1.9, 2.2 / 1.4, 1.5, 1.8; hover current fraction 0.60 / 0.70 /
   0.85; hover duty 0.80 / 0.85 / 0.92; ESC headroom 0.25 / 0.15 / 0.05; battery C margin 1.25 / 1.15 /
@@ -275,8 +279,8 @@ A build stored without these figures is read with the ones its stored selection 
   ('12 V rail budget (the PDB)'); UART budget (a GPS counts by its interface; a part on the board, or a GPS whose interface or CAN port is unsettled, counts only as far as the ports allow, else UNVERIFIED with the reason); a rangefinder or optical-flow sensor to the flight controller by the interfaces it prints ('Rangefinder to flight controller', `sensor_port`: a UART when it prints one, counted in the serial ports proof; CAN when it prints CAN and no UART, judged as a GPS's; I2C alone, or RS-232 or RS-485 alone, UNVERIFIED); GPS to flight controller by its interface (a UART by the controller's count, a CAN port by its count and a firmware that drives a CAN GPS, ArduPilot or PX4, never Betaflight; an absent interface, count or listed firmware is UNVERIFIED); a part the build takes from its stack that a swapped stack lacks (FAIL); the board's supply for its own receiver and VTX (UNVERIFIED with their draw); battery to frame bay;
   frame take-off rating; each load without a stated draw ('Power draw of the receiver'), a fibre kit's airborne unit without a stated mass
   or draw, and a fibre kit's payout rate ('Fibre payout': no stated mass per metre, and no sourced density for a printed diameter), UNVERIFIED; receiver to handset protocol and band, or one closed link by its name (case and spacing aside); camera to a closed link's air unit by its video input; the handset's own screen when a closed link carries the video (OK with the stated screen, UNVERIFIED without); goggles or monitor to video system or fibre
-  ground unit; cargo to bay and gear; regulator to load and pack; tip Mach at the full-throttle rpm, its source named
-  (WARN); CG (WARN); charger to pack cells and connector; GPS and compass placement (WARN); camera body to the frame cage (WARN with the
+  ground unit; cargo to bay and gear; regulator to load and pack; tip Mach `(π D n / 60 + V) / a` at the full-throttle rpm at
+  full charge, its source named, V the cruise airspeed on the advancing tip (WARN); CG (WARN); charger to pack cells and connector; GPS and compass placement (WARN); camera body to the frame cage (WARN with the
   millimetres over and the printed-mount remedy); on an onboard-autonomy build that navigates on optical flow (no GPS), the cruise
   speed against ArduPilot EKF3's flow limit at the rangefinder's range (height up to 0.7 x range - 1 m, ground speed up to
   (EK3_FLOW_MAX - 1) x that height, `flow_navigation_limits`): OK inside it, WARN above it naming the limit and the rangefinder

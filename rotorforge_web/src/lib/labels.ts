@@ -54,7 +54,7 @@ const CHECKS: Record<string, string> = {
   motor_thermal: "Motor heat at hover", throttle_headroom: "Throttle headroom at hover", pack_fraction: "Battery share of the mass",
   pack_power: "Pack power", motor_out: "Motor-out survival", budget: "Budget", sub_250g: "Under 250 g", max_dimension: "Largest dimension",
   link_range: "Radio link range", confidence: "Confidence", frame_rating: "Frame rating", payload_and_range: "Payload and range",
-  payload: "Payload", catalogue: "Catalogue",
+  payload: "Payload", catalogue: "Catalogue", altitude_rating: "Altitude rating",
 };
 
 /** A requirement check or refusal constraint by its label ('thrust_to_weight' -> 'Thrust-to-weight'). */

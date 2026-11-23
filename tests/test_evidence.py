@@ -309,15 +309,19 @@ def _check_operands(cand, used: Policy, dm, req: RequirementSet, rho: float) -> 
     if sel.frame is not None:
         ops["frame_rating"] = (ac.takeoff_mass_g, sel.frame.max_takeoff_mass_g
                                or used.frame_mtow_ref_g * (sel.frame.wheelbase_mm / 1000.0 / used.wheelbase_ref_m) ** used.frame_mtow_exponent)
+    rated = [c.max_altitude_m for c in (sel.motor_spec, sel.battery) if c.max_altitude_m is not None]
+    if rated:  # PHY-029: the operating altitude against the lowest rating the motor and the battery state
+        ops["altitude_rating"] = (req.altitude_m, min(rated))
     return ops
 
 
 def test_each_check_margin_states_the_formula_search_evaluate_uses(six, cat, default_policy, tmp_path):
-    """Every Check of search.evaluate has a stated margin formula, and on builds that carry all fourteen checks between them (the six
-    profiles, a hexa with motor-out tolerance, a 3-inch build off its tables, a refused sub-250 g request's nearest build) the stated
-    formula applied to the check's value and limit gives the margin the build stores; the other direction would not."""
+    """Every Check of search.evaluate has a stated margin formula, and on builds that carry all fifteen checks between them (the six
+    profiles, a hexa with motor-out tolerance, a 3-inch build off its tables, a refused sub-250 g request's nearest build, the
+    5-inch trainer at 1000 m on a motor rated to 3000 m) the stated formula applied to the check's value and limit gives the margin
+    the build stores; the other direction would not."""
     names = set(re.findall(r'Check\("(\w+)"', SEARCH.read_text()))
-    assert len(names) == 14 and names == set(ev.CHECK_BOUNDS)
+    assert len(names) == 15 and names == set(ev.CHECK_BOUNDS)
     cases = [(name, req, result, b, cat) for name, (req, result, b) in six.items()]
     eng = Engine(cat, default_policy)
     for label, extra in (("motor out", {**json.loads(PROFILES[3].read_text())["requirement"], "motor_out_tolerance": True}),
@@ -334,6 +338,16 @@ def test_each_check_margin_states_the_formula_search_evaluate_uses(six, cat, def
     req = _req(PROFILES[0])
     result = Engine(model_cat, default_policy).build(req)
     cases.append(("off the tables", req, result, _bundle(result, model_cat, default_policy, req), model_cat))
+
+    def rated(c):  # the 5-inch motor states an altitude rating, as its own page would
+        c["RF-MOT-S2306"]["max_altitude_m"] = 3000.0
+        c["RF-MOT-S2306"]["provenance"]["max_altitude_m"] = c["RF-MOT-S2306"]["provenance"]["kv"]
+
+    rated_cat = Catalogue.load_dir(_fixture_dir(tmp_path / "rated", rated))
+    req = RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm", altitude_m=1000)
+    result = Engine(rated_cat, default_policy).build(req)
+    assert isinstance(result, Build) and result.selection["roles"]["motor"] == "RF-MOT-S2306"
+    cases.append(("rated to an altitude", req, result, _bundle(result, rated_cat, default_policy, req), rated_cat))
     seen: set[str] = set()
     for label, req, result, b, catalogue in cases:
         subject = b["build"] or b["refusal"]["nearest_build"]
@@ -813,10 +827,10 @@ def test_a_figure_off_the_table_names_its_path_the_part_fields_and_the_policy_va
         assert uiuc["statistic_for_build"].startswith("fallback_points (per point) and fallback (per file)")
         assert "fallback_diameter_only" in uiuc["statistic_for_build"] and uiuc["policy_compared"] == {"figure_of_merit_by_diameter": True, "figure_of_merit_pitch_factor": True}
         # no torque curve and no rpm with the figure or in a matched table, but the motor has Rm and Io: the engine's fallback is the DC
-        # model's no-load rpm at the loaded voltage, not 0.9 KV V
+        # model's no-load rpm at the loaded voltage, not 0.9 KV V; the tip Mach reads it at full charge (PHY-029), above the nominal point's
         v = rpm["loaded_voltage_v"]
         assert rpm["from"] == "fallback" and rpm["how"].startswith("The motor's no-load estimate at the loaded voltage, KV x (V - Io x Rm)")
-        assert v == top["loaded_voltage_v"] and rpm["formula_value"] == pytest.approx(motor.kv * (v - motor.io_a * motor.rm_ohm)) and rpm["formula_equal"] is True
+        assert v > top["loaded_voltage_v"] and rpm["formula_value"] == pytest.approx(motor.kv * (v - motor.io_a * motor.rm_ohm)) and rpm["formula_equal"] is True
         assert rpm["rpm"] == pytest.approx(rpm["formula_value"], rel=1e-9) and rpm["rpm"] != pytest.approx(0.9 * motor.kv * v, rel=1e-3)
         assert {f["field"] for f in rpm["fields"]} == {"motor.kv", "motor.rm_ohm", "motor.io_a"}
     else:
@@ -932,10 +946,12 @@ def test_the_constants_a_computation_names_follow_the_engine(monkeypatch, tmp_pa
 
 def test_an_upper_estimate_of_the_full_throttle_rpm_is_written_out_and_checked(monkeypatch, tmp_path, default_policy):
     """The 3-inch build with its propeller's coefficients taken out (so no coefficient model) on its matched 14.8 V table: the table's
-    top point, taken down to the sagging 4S pack, is part throttle, a lower bound, and the full-throttle rpm is an upper estimate, the
-    most the rotor turns at the loaded voltage while drawing at least the figure's current, with the figure's own resistance at the
-    ESC input (physics/rotor.py). The bundle writes that estimate out apart from the engine (evidence._upper_estimate) and it gives the
-    engine's rpm; changed in the engine (100 rpm more), the bundle lists the figure instead of passing it."""
+    top point, taken down to the sagging 4S pack at its nominal voltage, is part throttle, a lower bound, and the full-throttle rpm is
+    an upper estimate, the most the rotor turns at the loaded voltage while drawing at least the figure's current, with the figure's
+    own resistance at the ESC input (physics/rotor.py). The tip Mach reads the full-throttle point at full charge (PHY-029), above the
+    table's voltage, where the estimate is the figure's rpm taken up with the voltage, within that most. The bundle writes both
+    estimates out apart from the engine (evidence._upper_estimate) and each gives the engine's rpm; changed in the engine (100 rpm
+    more), the bundle lists the figure instead of passing it."""
     def edit(c):
         for k in ("ct0", "cp0"):
             c["RF-PRP-S3025"].pop(k)
@@ -951,19 +967,36 @@ def test_an_upper_estimate_of_the_full_throttle_rpm_is_written_out_and_checked(m
     assert (top["bound_by"], top["rpm_source"], rpm["from"]) == ("table", "upper_estimate", "upper_estimate")
     assert top["loaded_voltage_v"] < top["figure"]["voltage_v"] == 14.8  # below the table's voltage: part throttle
     t_g, i_a, n_fig, v_ref = (top["figure"][k] for k in ("thrust_g", "current_a", "rpm", "voltage_v"))
-    kv, v, k = cat.get("RF-MOT-S1404").kv, top["loaded_voltage_v"], min(1.0, air_density(req.altitude_m, req.temperature_c) / TABLE_RHO)
+    kv, k = cat.get("RF-MOT-S1404").kv, min(1.0, air_density(req.altitude_m, req.temperature_c) / TABLE_RHO)
     r_own = (v_ref - n_fig / kv) / i_a
-    assert rpm["formula_value"] == pytest.approx(kv * (v - i_a * k * (v / v_ref) ** 2 * r_own), rel=1e-12) and rpm["formula_equal"] is True
-    assert rpm["rpm"] > n_fig * v / v_ref and rpm["how"].startswith("An estimate from above, the smallest of the figures that are lower bounds here (no "
-                                                                    "coefficient model gives the rpm)")
+    cand, _rebuilt, eff = ev.reevaluate_selection(cat, default_policy, req, build.selection, build.run.seed)
+    at_nominal = ev.full_throttle_rpm(ev._context(cat, default_policy, req, cand, eff, build.parts))  # the candidate's own point, nominal voltage
+    v = top["loaded_voltage_v"]
+    assert at_nominal["loaded_voltage_v"] == v and at_nominal["from"] == "upper_estimate" and at_nominal["formula_equal"] is True
+    assert at_nominal["formula_value"] == pytest.approx(kv * (v - i_a * k * (v / v_ref) ** 2 * r_own), rel=1e-12)
+    assert at_nominal["rpm"] > n_fig * v / v_ref and at_nominal["how"].startswith("An estimate from above, the smallest of the figures that are lower "
+                                                                                  "bounds here (no coefficient model gives the rpm)")
+    v_tip = rpm["loaded_voltage_v"]  # full charge: above the table's voltage, the figure's rpm taken up with it within the ceiling
+    assert v_tip > v_ref > v and rpm["formula_equal"] is True
+    raw, ceiling = n_fig * v_tip / v_ref * math.sqrt(max(1.0, 1.0 / k)), kv * (v_tip - i_a * k * r_own)
+    assert rpm["formula_value"] == pytest.approx(max(rpm["floor"]["value"], min(raw, ceiling)), rel=1e-12)
     assert b["not_reproduced"] == [] and b["unexplained"] == []
-    real = RotorUnit._rpm_ceiling
-    monkeypatch.setattr(RotorUnit, "_rpm_ceiling", lambda self, v_in, i_min, own, words=True: (real(self, v_in, i_min, own, words)[0] + 100.0, "a changed ceiling"))
-    performance_mod._FT_CACHE.clear()  # the engine changed in place: its cached full-throttle points are not the changed engine's
+    # the engine changed in place, 100 rpm more where each point's estimate binds: the raw estimate at full charge, the ceiling at the
+    # nominal voltage; the bundle's restatement keeps its own number and lists the figure
+    real_raw, real_ceiling = RotorUnit._upper_rpm, RotorUnit._rpm_ceiling
+    monkeypatch.setattr(RotorUnit, "_upper_rpm", lambda self, fp, least, notes=None: real_raw(self, fp, least, notes) + 100.0)
+    performance_mod._FT_CACHE.clear()  # its cached full-throttle points are not the changed engine's
     drifted = _bundle(build, cat, default_policy, req, PROFILES[0])
     rpm2 = next(f for f in drifted["build"]["performance"] if f["figure"] == "tip_mach")["computation"]["full_throttle_rpm"]
     assert rpm2["formula_equal"] is False and rpm2["rpm"] == pytest.approx(rpm["rpm"] + 100.0, rel=1e-12) and rpm2["formula_value"] == rpm["formula_value"]
     assert any(u["path"].endswith(".computation.full_throttle_rpm") for u in drifted["not_reproduced"])
+    monkeypatch.setattr(RotorUnit, "_upper_rpm", real_raw)
+    monkeypatch.setattr(RotorUnit, "_rpm_ceiling", lambda self, v_in, i_min, own, words=True: (real_ceiling(self, v_in, i_min, own, words)[0] + 100.0, "a changed ceiling"))
+    performance_mod._FT_CACHE.clear()
+    cand2, _rebuilt2, eff2 = ev.reevaluate_selection(cat, default_policy, req, build.selection, build.run.seed)
+    drifted_nominal = ev.full_throttle_rpm(ev._context(cat, default_policy, req, cand2, eff2, build.parts))
+    assert drifted_nominal["formula_equal"] is False and drifted_nominal["rpm"] == pytest.approx(at_nominal["rpm"] + 100.0, rel=1e-12)
+    assert drifted_nominal["formula_value"] == at_nominal["formula_value"]
     assembly._ROTOR_CACHE.clear()
 
 
@@ -988,7 +1021,8 @@ def test_a_formula_the_engine_no_longer_runs_is_listed_as_not_reproduced(monkeyp
     b = _bundle(build, cat, default_policy, req, PROFILES[0])
     rpm = next(f for f in b["build"]["performance"] if f["figure"] == "tip_mach")["computation"]["full_throttle_rpm"]
     v, kv = rpm["loaded_voltage_v"], cat.get("RF-MOT-S1404").kv
-    assert rpm["thrust_from"] == "table" and v < build.performance.pack_v_nom  # the table's top point at the loaded pack
+    v_full = build.performance.cells * default_policy.ocv_per_cell["lipo"][-1][1]  # the pack's open-circuit voltage at a full charge: the tip Mach reads full throttle there (PHY-029)
+    assert rpm["thrust_from"] == "table" and build.performance.pack_v_nom < v < v_full  # the table's top point at the loaded full pack
     assert rpm["from"] == "fallback" and rpm["how"].startswith(f"{MotorModel(kv=1.0).max_rpm_at_voltage(1.0, lambda r: 0.0):g} x KV x the loaded voltage: the loaded-droop fallback")
     assert rpm["how"].startswith("0.9 x KV") and rpm["formula_equal"] is True and rpm["rpm"] == pytest.approx(0.9 * kv * v)
     assert b["not_reproduced"] == [] and b["unexplained"] == []
@@ -1441,8 +1475,9 @@ def test_points_measured_below_full_throttle_are_written_out_as_lower_bounds(tmp
     the stand, the coefficient model's 1265.91 g, each restate their lower limits from those points apart from the engine; nothing is
     unexplained or not reproduced. (b) Only the 14.8 V table, on 6S, the motor's Rm and Io left out (no coefficient model): the
     published maximum, measured at 14.8 V below the 21.17 V loaded pack, gives the thrust as a lower bound and the rpm is the estimate
-    from above at part throttle, the most the motor turns at the loaded voltage, KV V = 37146.9 rpm (a part-throttle point's own
-    resistance at the ESC input is the switching, no rotor's), which the bundle writes out apart from the engine and finds equal. (c) As
+    from above at part throttle, the most the motor turns at the loaded voltage, KV V: 42413.3 rpm at the 24.17 V the full pack gives
+    under load, where the tip Mach reads it (PHY-029; a part-throttle point's own resistance at the ESC input is the switching, no
+    rotor's), which the bundle writes out apart from the engine and finds equal. (c) As
     (b) with a test-only rated 15 A: the point's lower limit, 18.54 A, holds the rating (source 'part_throttle', which the ESC proof
     names), and the bundle restates it: the value is unverified (a lower limit, no upper estimate), so the ESC proof is unverified (an ESC
     short of the limit with the headroom fails), the leads carry the larger of the limit and the ESC's 40 A rating (the motor draws
@@ -1474,9 +1509,9 @@ def test_points_measured_below_full_throttle_are_written_out_as_lower_bounds(tmp
     ft = perf["twr_derated"]["computation"]["full_throttle"]
     rpm = perf["tip_mach"]["computation"]["full_throttle_rpm"]
     assert [f["from"] for f in ft["figures"]] == ["published"] and ft["figures"][0]["standing"].endswith("measured below full throttle, never one operating point")
-    kv, v = cat.get("RF-MOT-S2306").kv, ft["loaded_voltage_v"]
-    assert (rpm["from"], rpm["rpm_figure"], rpm["formula_equal"]) == ("upper_estimate", "published", True) and v > 14.8
-    assert rpm["rpm"] == pytest.approx(kv * v, rel=1e-12) and round(rpm["rpm"], 1) == 37146.9
+    kv, v = cat.get("RF-MOT-S2306").kv, rpm["loaded_voltage_v"]  # the tip Mach's point at full charge (PHY-029), above the nominal point's
+    assert (rpm["from"], rpm["rpm_figure"], rpm["formula_equal"]) == ("upper_estimate", "published", True) and v > ft["loaded_voltage_v"] > 14.8
+    assert rpm["rpm"] == pytest.approx(kv * v, rel=1e-12) and round(rpm["rpm"], 1) == 42413.3
     assert b["unexplained"] == [] and b["not_reproduced"] == []
 
     def rated_15(c):  # (c) as (b) with a test-only rated 15 A: the point's lower limit, 18.54 A, holds the rating

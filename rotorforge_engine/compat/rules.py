@@ -151,9 +151,10 @@ def flow_speed_proof(asm: Assembled, cruise_speed_ms: float) -> Proof | None:
               "or a GPS or visual-odometry velocity source")
 
 
-def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_mach: tuple[float, str] | None = None,
+def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_mach: tuple[float, str, float] | None = None,
            ft: FullThrottle | None = None, cruise_speed_ms: float | None = None) -> list[Proof]:
-    """All interface proofs for an assembled candidate. `tip_mach` (mach, source) and `ft`, the candidate's full-throttle point
+    """All interface proofs for an assembled candidate. `tip_mach` (mach, rpm source, the airspeed on the advancing tip: the
+    full-throttle rpm at full charge and the cruise airspeed, PHY-029) and `ft`, the candidate's full-throttle point
     (`physics.full_throttle` at the policy voltage, PHY-012), are passed in when the caller already computed them (ENG-034);
     otherwise they are computed here from the rotor unit at the request's temperature."""
     if ft is None:
@@ -701,12 +702,19 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
                           ProofState.WARN, "Frame spec must provide the clearance",
                           f"specify landing gear of at least {cd.h_mm:g} mm and a bay of {cd.l_mm:g} x {cd.w_mm:g} mm"))
 
-    # 21 propeller tip Mach at full throttle (ENG-034), at the full-throttle point's rpm (PHY-012)
+    # 21 propeller tip Mach at full throttle (ENG-034): the full-throttle rpm at full charge plus the cruise airspeed on the advancing tip
+    # (PHY-029), as search.evaluate gives it; computed here the same way when it does not
     if tip_mach is None:
-        tip_mach = asm.aircraft.rotor.tip_mach(rho, ft.v_policy, speed_of_sound_ms(req.temperature_c), (ft.rpm or 0.0, ft.rpm_source))
-    mach, src = tip_mach  # src: the rpm's source, an estimate's named as one ('table estimate', 'upper estimate'; RotorFullThrottle)
+        ac = asm.aircraft
+        v_full = ac.pack.ocv(1.0)
+        ft_full = ft if math.isclose(ft.v_policy, v_full) else full_throttle(ac, rho, v_full)
+        air = (cruise_speed_ms or 0.0) + policy.wind_ms(req.wind.value) * (policy.headwind_fraction_one_way if req.one_way else policy.headwind_fraction_round_trip)
+        mach0, src0 = ac.rotor.tip_mach(rho, v_full, speed_of_sound_ms(req.temperature_c), (ft_full.rpm or 0.0, ft_full.rpm_source), airspeed_ms=air)
+        tip_mach = (mach0, src0, air)
+    mach, src, airspeed = tip_mach  # src: the rpm's source, an estimate's named as one ('table estimate', 'upper estimate'; RotorFullThrottle)
     ok = mach <= policy.max_tip_mach
-    out.append(_p("Propeller tip speed", f"tip Mach under {policy.max_tip_mach:g} at full throttle", f"Mach {mach:.2f} ({src.replace('_', ' ')} rpm)",
+    on_tip = f", plus {airspeed:.0f} m/s cruise airspeed on the advancing tip" if airspeed > 0 else ""
+    out.append(_p("Propeller tip speed", f"tip Mach under {policy.max_tip_mach:g} at full throttle", f"Mach {mach:.2f} ({src.replace('_', ' ')} rpm at full charge{on_tip})",
                   ProofState.OK if ok else ProofState.WARN, "Tips stay subsonic with margin" if ok else "Tips run into compressibility and noise",
                   f"{policy.max_tip_mach - mach:+.2f} Mach to the limit"))
 

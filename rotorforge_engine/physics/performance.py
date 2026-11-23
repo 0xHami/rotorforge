@@ -571,16 +571,17 @@ def max_climb_rate_ms(ac: Aircraft, policy: Policy, rho: float, ft: FullThrottle
     return 0.5 * (lo + hi)
 
 
-def service_ceiling_m(ac: Aircraft, policy: Policy, temperature_c: float) -> float:
+def service_ceiling_m(ac: Aircraft, policy: Policy, temperature_c: float, altitude_m: float = 0.0) -> float:
     """Altitude where derated thrust-to-weight falls to policy.ceiling_twr (thrust ~ density), from the sea-level full-throttle
-    point at the policy voltage (`full_throttle`)."""
+    point at the policy voltage (`full_throttle`), in an atmosphere whose temperature is `temperature_c` at the mission's
+    `altitude_m` and falls at the ISA lapse above it (PHY-029). A part rated below it bounds it (`optimise.search.evaluate`)."""
     w = ac.takeoff_mass_g / 1000.0 * G
     t0 = full_throttle(ac, policy.air_density_sea_level, twr_voltage(ac, policy)).thrust_per_rotor_n
     twr0 = t0 * policy.thrust_derate * ac.rotors / w if w > 0 else 0.0
     if twr0 <= policy.ceiling_twr:
         return 0.0
     rho_c = policy.air_density_sea_level * policy.ceiling_twr / twr0
-    return altitude_for_density(rho_c, temperature_c)
+    return altitude_for_density(rho_c, temperature_c, lapse_from_m=altitude_m)
 
 
 def twr_voltage(ac: Aircraft, policy: Policy) -> float:

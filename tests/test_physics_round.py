@@ -60,3 +60,48 @@ def test_tip_mach_is_reported_and_warns_above_the_limit(engine):
     assert l.state == ProofState.OK
     if b.performance.tip_mach > 0.4:
         assert s.state == ProofState.WARN  # a WARN, never a FAIL: compressibility is a loss, not an incompatibility
+
+
+def test_tip_mach_reads_full_charge_and_the_cruise_airspeed(engine):
+    """PHY-029: the tips run fastest on a full pack, and in edgewise flight the advancing tip meets the cruise airspeed besides: the
+    tip Mach is (pi D n / 60 + V) / a with n the full-throttle rpm at full charge and V the cruise airspeed, so the same aircraft
+    flown faster reads a higher tip Mach, and the proof says both."""
+    req = RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm", cruise_speed_kmh=30)
+    slow = engine.build(req)
+    assert isinstance(slow, Build)
+    fast = engine.reevaluate(slow, {}, req=req.model_copy(update={"cruise_speed_kmh": 90}))
+    assert isinstance(fast, Build) and fast.selection == slow.selection
+    assert fast.performance.tip_mach > slow.performance.tip_mach
+    tip = next(p for p in fast.proofs if p.interface == "Propeller tip speed")
+    pol = Policy()
+    air = 90 / 3.6 + pol.wind_ms_calm * pol.headwind_fraction_round_trip  # the cruise airspeed: ground speed plus the policy share of calm air's wind
+    assert f"rpm at full charge, plus {air:.0f} m/s cruise airspeed on the advancing tip" in tip.chosen
+
+
+def test_a_part_rated_below_the_mission_altitude_refuses_it():
+    """PHY-029: a motor or battery's stated max_altitude_m is read (DECISIONS.md section 2): the synthetic 5-inch motor rated to 3000 m
+    passes a 2500 m mission with its altitude check and bounds the ceiling at its rating, naming it, and a 4000 m mission is refused
+    on that rating, with the asked and the highest rating on offer as numbers and the altitude that passes."""
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
+    from synthetic_catalogue import synthetic_catalogue
+
+    from rotorforge_engine.schema import Refusal
+
+    cat = synthetic_catalogue()
+    motor = cat.get("RF-MOT-S2306")
+    motor.max_altitude_m = 3000.0
+    motor.provenance["max_altitude_m"] = motor.provenance["kv"]  # stated on the motor's own page, as its KV is
+    cat.rebuild_summaries()
+    eng = Engine(cat, Policy())
+    ok = eng.build(RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm", altitude_m=2500))
+    assert isinstance(ok, Build)
+    check = next(c for c in ok.requirement_checks if c["check"] == "altitude_rating")
+    assert check["ok"] and check["got"] == "the motor Synthetic 2306 1755KV is rated to 3000 m" and check["margin"] == 0.2
+    assert ok.performance.ceiling_m == 3000.0 and any("the motor Synthetic 2306 1755KV is rated to 3000 m" in n for n in ok.warnings)
+    no = eng.build(RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm", altitude_m=4000))
+    assert isinstance(no, Refusal) and no.constraint == "altitude_rating" and no.asked == "4000 m operating altitude"
+    assert no.possible.startswith("3000 m: the highest altitude rating") and "motor Synthetic 2306 1755KV" in no.reason
+    assert no.what_to_relax[0] == "altitude_m: at most 3000 m"
