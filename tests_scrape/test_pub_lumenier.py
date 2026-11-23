@@ -274,26 +274,29 @@ def test_the_brand_rule_files_lumenier_and_the_fibre_line_and_holds_the_rest():
 # ---------------------------------------------------------------- parse_specs: the fibre canister and the antenna
 
 def test_the_10km_canister_gives_its_fibre_length_and_spool_mass():
+    """The canister's printed length, spool mass and fibre diameter (PHY-018: 'Wire diameter: 0.26 mm (30AWG)'; the page prints no
+    mass per metre, so the payout rate needs a sourced density)."""
     html = page(CANISTER).decode()
     for printed in ("<li>Fiber length: ~10,100 m (10 km)</li>", "<li>Weight (with fiber): 0.95kg</li>", "<li>Sky Module: Built-in</li>",
-                    "<li>Dimensions: 101 mm diameter × 355 mm height</li>"):
+                    "<li>Dimensions: 101 mm diameter × 355 mm height</li>", "<li>Wire diameter: 0.26 mm (30AWG)</li>"):
         assert printed in html
     rec = parse(CANISTER, "fibre_kit", "G24722CN1Z", "Fiber Optic Canister V2 - 10km")
     assert is_held(rec) is None and rec.category == "fibre_kit" and rec.brand == "Lumenier" and rec.name == "Fiber Optic Canister V2 - 10km"
-    assert rec.fields == {"mass_g": 950.0, "length_m": 10100.0, "spool_mass_g": 950.0, "gtin": "723326382703"}
+    assert rec.fields == {"mass_g": 950.0, "length_m": 10100.0, "spool_mass_g": 950.0, "fibre_diameter_mm": 0.26, "gtin": "723326382703"}
+    assert "fibre_g_per_m" not in rec.fields
     # the normaliser reads the weight in its printed unit (950 g), so the adapter has no mass to convert and no note to write
-    assert rec.derivation == Derivation.PARSED_HTML and rec.field_derivation == {f: Derivation.PARSED_HTML for f in ("length_m", "spool_mass_g", "gtin")}
+    assert rec.derivation == Derivation.PARSED_HTML and rec.field_derivation == {f: Derivation.PARSED_HTML for f in ("length_m", "spool_mass_g", "fibre_diameter_mm", "gtin")}
     assert rec.notes == [
         ("the page's JSON-LD brand is 'General', the store's vendor for products sold without a maker's name; the fibre-optic line is the one the store "
          "presents as its own: filed under Lumenier, the publisher of the page"),
         ("fibre fields read from Lumenier's labels: length_m 10100 ('Fiber length: ~10,100 m (10 km)'); spool_mass_g 950 ('Weight (with fiber): 0.95kg', "
-         "the canister with its fibre)"),
+         "the canister with its fibre); fibre_diameter_mm 0.26 ('Wire diameter: 0.26 mm (30AWG)')"),
         "gtin 723326382703 from the JSON-LD Product gtin",
         "the page names no video or control interface: video_in, control_out, ground_video_out and ground_control_in stay empty",
     ]
     # what the schema has no field for, and the size the normaliser cannot read (two figures, not three), travel in the notes unread
     assert rec.unmapped == {"Country of Origin": "China", "Note": "This is the V2 Canister. It is not compatible with V1 modules and components.",
-                            "Outlet nozzle": "Aluminum alloy for smooth payout", "Wire diameter": "0.26 mm (30AWG)", "Shell material": "ABS",
+                            "Outlet nozzle": "Aluminum alloy for smooth payout", "Shell material": "ABS",
                             "Sky Module": "Built-in", "Dimensions": "101 mm diameter × 355 mm height"}
     assert "dims" not in rec.fields and "fibre_g_per_m" not in rec.fields and "airborne_unit_mass_g" not in rec.fields
     d = rec.to_component_dict()

@@ -217,6 +217,42 @@ def _stated_mass(value: float | None, part: str, field_name: str = "mass_g") -> 
     return float(value)
 
 
+@dataclass(frozen=True)
+class FibrePayout:
+    """The rate a fibre kit's fibre pays out at and where it comes from (PHY-018): `stated` (the kit's fibre_g_per_m), `diameter`
+    (its printed fibre_diameter_mm through the policy's sourced fibre_density_g_cm3) or `none` (0 g/m: nothing pays out, the whole
+    spool stays aboard, the payout is UNVERIFIED). `fibre_g` is the fibre on the spool at take-off, `canister_g` what stays aboard."""
+
+    g_per_m: float
+    source: str
+    fibre_g: float
+    canister_g: float
+    note: str | None = None
+
+
+def fibre_payout(kit: FibreKit, policy: Policy) -> FibrePayout:
+    """The fibre's payout rate: the kit's stated mass per metre; else its printed diameter through the policy's fibre density
+    (density x pi d^2 / 4, g/cm3 and mm giving g/m), when the policy holds a sourced one; else none, and the whole spool is mass
+    that stays aboard. Never the spool mass over the length, which pays the canister out as fibre. The canister is the spool
+    without its fibre plus the airborne unit; a rate whose fibre outweighs the spool contradicts the kit's own figures and is
+    refused (`MissingFigure`), never clamped."""
+    airborne = kit.airborne_unit_mass_g or 0.0
+    note = None
+    if kit.fibre_g_per_m is not None:
+        rate, source = float(kit.fibre_g_per_m), "stated"
+    elif kit.fibre_diameter_mm is not None and policy.fibre_density_g_cm3 is not None:
+        rate, source = policy.fibre_density_g_cm3 * np.pi * kit.fibre_diameter_mm ** 2 / 4.0, "diameter"
+        note = (f"fibre kit {kit.name}: the fibre pays out at {rate:.4g} g/m, from its printed {kit.fibre_diameter_mm:g} mm diameter and the policy's "
+                f"fibre_density_g_cm3 {policy.fibre_density_g_cm3:g} (density x pi d^2 / 4): the kit states no mass per metre")
+    else:
+        return FibrePayout(0.0, "none", 0.0, kit.spool_mass_g + airborne)
+    fibre = kit.length_m * rate
+    if fibre > kit.spool_mass_g:
+        raise MissingFigure(f"fibre kit {kit.name}", "fibre_g_per_m",
+                            f"fibre mass per metre that fits its spool: {kit.length_m:g} m at {rate:.4g} g/m is {fibre:.0f} g, more than the {kit.spool_mass_g:g} g spool")
+    return FibrePayout(rate, source, fibre, kit.spool_mass_g - fibre + airborne, note)
+
+
 def prop_mass_g(prop: Propeller) -> float:
     """One propeller's mass: `mass_g_each`, else `mass_g` (the mass table reads either); `MissingFigure` when it states neither."""
     return float(prop.mass_g_each) if prop.mass_g_each is not None else _stated_mass(prop.mass_g, f"propeller {prop.name}", "mass_g_each or mass_g")
@@ -466,10 +502,13 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
     unstated: list[tuple[str, str, str]] = []
     for role, comp in sel.avionics.items():
         if isinstance(comp, FibreKit):
-            fibre_g_per_m = comp.fibre_g_per_m or (comp.spool_mass_g / comp.length_m)
-            fibre_mass = comp.length_m * fibre_g_per_m
-            canister = max(0.0, comp.spool_mass_g - fibre_mass) + (comp.airborne_unit_mass_g or 0.0)
-            mt.append(MassItem(item=f"fibre spool canister + airborne unit ({comp.name})", mass_g=canister, provenance="spec"))
+            payout = fibre_payout(comp, policy)  # a stated rate, a sourced diameter rate, or none: never the spool over its length (PHY-018)
+            fibre_g_per_m, fibre_mass = payout.g_per_m, payout.fibre_g
+            mt.append(MassItem(item=f"fibre spool canister + airborne unit ({comp.name})", mass_g=payout.canister_g, provenance="spec"))
+            if payout.source == "none":
+                unstated.append((role, comp.name, "fibre_g_per_m"))
+            if payout.note:
+                notes.append(payout.note)
             if comp.airborne_unit_mass_g is None:
                 unstated.append((role, comp.name, "airborne_unit_mass_g"))
             if comp.airborne_power_w is None:
@@ -532,7 +571,8 @@ def cg_for(sel: Selection, geo: Geometry, policy: Policy, bat_mass_g: float, car
 
     Assumes the motor circle, frame, ESCs, propellers, flight controller and hardware are symmetric about the
     centre; the pack, cargo, spool and forward avionics sit at the policy fractions of half the wheelbase. The
-    fibre pays out and the cargo is released by the end of the mission; the canister and airborne unit stay.
+    fibre pays out (at the rate `fibre_payout` gives; none without one) and the cargo is released by the end of the mission;
+    the canister and airborne unit stay.
     """
     half = geo.wheelbase_mm / 2.0
     items = [CGItem("airframe", centred_mass_g + hw_mass_g, 0.0),
@@ -542,8 +582,9 @@ def cg_for(sel: Selection, geo: Geometry, policy: Policy, bat_mass_g: float, car
     for role, comp in sel.avionics.items():
         m = comp.mass_g or 0.0
         if isinstance(comp, FibreKit):
-            canister = max(0.0, comp.spool_mass_g - fibre_mass_g) + (comp.airborne_unit_mass_g or 0.0)
-            items.append(CGItem("fibre", fibre_mass_g, policy.spool_position_fraction * half, True, False))
+            canister = fibre_payout(comp, policy).canister_g
+            if fibre_mass_g > 0:
+                items.append(CGItem("fibre", fibre_mass_g, policy.spool_position_fraction * half, True, False))
             items.append(CGItem("spool canister + airborne unit", canister, policy.spool_position_fraction * half))
             continue
         x = policy.compute_position_fraction * half if role in _FORWARD_ROLES else 0.0

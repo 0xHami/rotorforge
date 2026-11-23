@@ -38,7 +38,7 @@ flies states its mass (an ESC its `mass_g`, a propeller its `mass_g_each` or `ma
 | vtx | system, band_mhz, power_mw_max, antenna_connector, cells_max, input_v_min/max, power_w, camera_interface |
 | camera | system, body_width_mm, shutter, resolution, power_w, interface |
 | antenna | connector, band_mhz, polarisation |
-| fibre_kit | length_m, spool_mass_g, airborne_unit_mass_g, fibre_g_per_m, video_in[], control_out[], input_v_min/max, airborne_power_w, ground_video_out[], ground_control_in[], ground_unit_mass_g |
+| fibre_kit | length_m, spool_mass_g, airborne_unit_mass_g, fibre_g_per_m (the stated rate the fibre pays out at), fibre_diameter_mm (printed; a rate only through a sourced policy density), video_in[], control_out[], input_v_min/max, airborne_power_w, ground_video_out[], ground_control_in[], ground_unit_mass_g |
 | compute | model, tops, ram_gb, power_w_typ/max, input_v_min/max, csi_ports, usb_ports, uarts |
 | sensor | kind, interface, range_m, power_w |
 | gps | constellations[], has_compass, interface, power_w |
@@ -98,7 +98,7 @@ null the same way (ENG-159).
   published figure, RPM ≤ KV·V, table prop against the stated range); propellers (pitch ratio 0.15 to 2.0, a misread unit rather than a real propeller: APC's 6x10E is 1.67,
   ct0 0.04 to 0.40, cp0 0.01 to 0.30, implied FM 0.25 to 0.85, one propeller's mass 0.03 to 1.5 g times its diameter in inches squared, no size bound); batteries (cells, energy density per
   chemistry, marketing C ratings, burst ≥ continuous; at least one cell, more than 30 a warning); frames (arms, overlap floor, mass
-  band); two sources' figures set `source_conflict` when the spans they stand for at their printed precision share no point ('30'
+  band); fibre kits (a stated mass per metre whose fibre outweighs the spool is an error); two sources' figures set `source_conflict` when the spans they stand for at their printed precision share no point ('30'
   and '30.4' g agree, '30' and '31' g do not).
 - `access.py`: `load_register`, `check_access`, `AccessDenied`, `rule_for_url` (the row of a URL's host, else of its nearest
   parent domain), `licence_from_register` and `with_register_licence` (a source's licence from its row when a catalogue registers

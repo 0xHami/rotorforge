@@ -529,10 +529,19 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
                       ProofState.UNVERIFIED if unknown else ProofState.OK, "Cannot verify" if unknown else "Rail can feed it",
                       f"{a - need:.2f} A to spare" + (" before the loads whose draw is not stated" if unknown else "")))
     # 31 a figure no record states counts no number of its own (ENG-146): a load's draw (the pack power counts only the policy's
-    # overhead for small avionics in its place, and no rail budget holds it) and a fibre kit's airborne unit (the mass table carries
-    # the canister alone, the pack power no draw for it); each is UNVERIFIED, never a silent pass (rule 5)
+    # overhead for small avionics in its place, and no rail budget holds it), a fibre kit's airborne unit (the mass table carries
+    # the canister alone, the pack power no draw for it) and its fibre's payout rate (the whole spool stays aboard); each is
+    # UNVERIFIED, never a silent pass (rule 5)
     for role, name, field_name in asm.unstated:
-        if field_name == "airborne_unit_mass_g":
+        if field_name == "fibre_g_per_m":  # PHY-018: no stated rate and no sourced density for a printed diameter
+            spool = sel.avionics.get(role)
+            diameter = getattr(spool, "fibre_diameter_mm", None)
+            why = (f"not in the catalogue, and the printed {diameter:g} mm diameter gives none without a sourced fibre density in the policy" if diameter is not None
+                   else "not in the catalogue")
+            out.append(_p("Fibre payout", f"{name}: the fibre's mass per metre, the rate it pays out at",
+                          f"{why}: nothing pays out, the whole {getattr(spool, 'spool_mass_g', 0.0):g} g spool stays aboard for the mission",
+                          ProofState.UNVERIFIED, "Cannot verify", "find the fibre's mass per metre in the kit's documentation, or weigh a measured length, before ordering"))
+        elif field_name == "airborne_unit_mass_g":
             out.append(_p("Fibre airborne unit mass", f"{name}: the mass of the airborne unit", "not in the catalogue: the mass table carries the canister alone",
                           ProofState.UNVERIFIED, "Cannot verify", "weigh the airborne unit or find its mass in the kit's documentation before ordering"))
         elif field_name == "airborne_power_w":

@@ -11,7 +11,7 @@ import math
 from datetime import date
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .schema.provenance import AccessRoute, CostClass, Derivation, Licence, PublisherClass, Source, Terms
 
@@ -250,6 +250,12 @@ class Policy(BaseModel):
     pack_position_fraction: float = Field(0.0, description="Pack position along the fuselage as a fraction of half the wheelbase (0 = centred, positive aft).")
     cargo_position_fraction: float = Field(0.0, description="Cargo hook position as a fraction of half the wheelbase (0 = under the centre).")
     spool_position_fraction: float = Field(0.35, description="Fibre spool position aft of the centre, as a fraction of half the wheelbase.")
+    fibre_density_g_cm3: float | None = Field(
+        None, gt=0,
+        description=("Density of a coated optical fibre, g/cm3, a physical property and no margin: turns a fibre kit's printed diameter into "
+                     "the mass per metre it pays out at (density x pi d^2 / 4) when the kit states none. Unset until its reading is saved "
+                     "under value_sources['fibre_density_g_cm3']; unset, a kit that states only a diameter pays out nothing, the whole spool "
+                     "stays aboard and the Fibre payout proof is UNVERIFIED (PHY-018)."))
     compute_position_fraction: float = Field(-0.25, description="Onboard computer and forward avionics position, forward of the centre (negative), as a fraction of half the wheelbase; balances a spool.")
     compass_standoff_mm: float = Field(80.0, description="Distance a GPS/compass should keep from pack leads and ESCs; given as guidance on a WARN proof.")
 
@@ -325,6 +331,13 @@ class Policy(BaseModel):
                                  "link_fade_margin_db": [0.0, None]}),
         description="Allowed range [min, max] for each user override; null leaves that side open (a margin with a floor and no ceiling). A thrust-to-weight floor below 1.15 cannot hover with any authority, so it is refused.",
     )
+
+    @model_validator(mode="after")
+    def _density_has_its_source(self) -> Policy:
+        """A fibre density is a reading from a third party: set only with its source saved under value_sources (rule 3)."""
+        if self.fibre_density_g_cm3 is not None and "fibre_density_g_cm3" not in self.value_sources:
+            raise ValueError("fibre_density_g_cm3 is set without value_sources['fibre_density_g_cm3']: a density enters the policy only with its source")
+        return self
 
     @field_validator("figure_of_merit_pitch_factor")
     @classmethod

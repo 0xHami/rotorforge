@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from ..geometry import min_wheelbase_mm
 from ..physics.rotor import TABLE_RHO
-from ..schema import Battery, Category, ComponentBase, Frame, Motor, Propeller
+from ..schema import Battery, Category, ComponentBase, FibreKit, Frame, Motor, Propeller
 
 G = 9.80665
 RHO = TABLE_RHO  # the bench's density a published table is taken at, ISA sea level as the atmosphere model computes it
@@ -208,7 +208,17 @@ def cross_source_conflicts(records: list[dict]) -> list[Finding]:
     return out
 
 
+def validate_fibre_kit(k: FibreKit, rep: ValidationReport) -> None:
+    """A stated mass per metre whose fibre outweighs the spool that holds it contradicts the kit's own figures (a physics error,
+    PHY-018): one of them is wrong, and the engine refuses the kit rather than clamp the canister to zero."""
+    if k.fibre_g_per_m is not None and k.length_m * k.fibre_g_per_m > k.spool_mass_g:
+        rep.add(k.id, "error", "fibre_outweighs_spool",
+                f"{k.length_m:g} m at {k.fibre_g_per_m:g} g/m is {k.length_m * k.fibre_g_per_m:.0f} g of fibre, more than the {k.spool_mass_g:g} g spool")
+
+
 def validate_component(c: ComponentBase, rep: ValidationReport) -> None:
+    if c.category == Category.FIBRE_KIT:
+        validate_fibre_kit(c, rep)  # type: ignore[arg-type]
     if c.category == Category.MOTOR:
         validate_motor(c, rep)  # type: ignore[arg-type]
     elif c.category == Category.PROPELLER:

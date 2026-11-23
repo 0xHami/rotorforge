@@ -477,7 +477,8 @@ class FibreKit(ComponentBase):
     length_m: float
     spool_mass_g: float  # airborne spool incl. canister
     airborne_unit_mass_g: float | None = None
-    fibre_g_per_m: float | None = None
+    fibre_g_per_m: float | None = None  # the fibre's mass per metre as the kit's maker states it: the rate it pays out at
+    fibre_diameter_mm: float | None = None  # the fibre's printed diameter; a mass per metre only through a sourced density (PHY-018)
     video_in: list[str] = Field(default_factory=list)  # CVBS, HDMI, IP
     control_out: list[str] = Field(default_factory=list)  # SBUS, CRSF, PPM
     input_v_min: float | None = None

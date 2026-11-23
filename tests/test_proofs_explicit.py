@@ -32,11 +32,81 @@ def test_rail_budget_warns_when_no_regulator_exists():
 
 
 def test_fibre_kit_mass_is_split_into_payout_and_canister(engine):
+    """PHY-018: the synthetic 10 km kit states 0.08 g/m: its 800 g of fibre pays out, and the 950 g spool less its fibre plus the
+    60 g airborne unit, 210 g, stays aboard."""
     b = engine.build(RequirementSet(**FIBRE))
     assert isinstance(b, Build)
     canister = next(m.mass_g for m in b.mass_table if "canister" in m.item)
-    assert 0 < canister < 950  # the 10 km spool is 950 g; the fibre itself pays out and is not in the empty mass
+    assert abs(canister - 210.0) < 1e-9
     assert abs((b.performance.auw_g - b.performance.empty_g) - (3000 + 10000 * 0.08)) < 1e-6
+    assert "Fibre payout" not in {p.interface for p in b.proofs}
+
+
+def _density_policy(density: float) -> Policy:
+    """The policy with a fibre density and its source, both synthetic: the shape a sourced reading takes (value_sources)."""
+    from datetime import date
+
+    from rotorforge_engine.policy import ValueSource
+    from rotorforge_engine.schema.provenance import Derivation, Licence, PublisherClass, Source
+
+    src = Source(id="src-synthetic-fibre-density", url="https://fibre.example/datasheet", publisher="Synthetic", publisher_class=PublisherClass.MANUFACTURER,
+                 licence=Licence.COMMERCIAL_OK, retrieved_at=date(2026, 11, 22), title="Synthetic fibre datasheet")
+    vs = ValueSource(source=src, derivation=Derivation.PARSED_HTML, read_on=date(2026, 11, 22), note="synthetic")
+    return Policy().model_copy(update={"value_sources": {**Policy().value_sources, "fibre_density_g_cm3": vs}, "fibre_density_g_cm3": density})
+
+
+def test_a_fibre_kit_pays_out_at_its_stated_rate_else_from_a_sourced_diameter_else_not_at_all():
+    """PHY-018: a kit that states no mass per metre never pays its canister out as fibre. With only a printed diameter it pays out
+    at the policy's sourced density x pi d^2 / 4, with a note; with neither, nothing pays out, the 950 g spool and the 60 g
+    airborne unit stay aboard (1010 g) and the Fibre payout proof is UNVERIFIED with both figures named."""
+    import math
+
+    import pytest
+
+    from rotorforge_engine.assembly import MissingFigure, fibre_payout
+
+    cat = synthetic_catalogue()
+    kits = cat.of(Category.FIBRE_KIT)
+    for kit in kits:
+        kit.fibre_g_per_m = None
+        kit.fibre_diameter_mm = 0.26
+        kit.provenance["fibre_diameter_mm"] = kit.provenance["spool_mass_g"]  # printed on the kit's page, as its length and spool mass are
+    cat.rebuild_summaries()
+    b = Engine(cat, Policy()).build(RequirementSet(**FIBRE))
+    assert isinstance(b, Build)
+    assert next(m.mass_g for m in b.mass_table if "canister" in m.item) == 1010.0
+    assert abs((b.performance.auw_g - b.performance.empty_g) - 3000) < 1e-6, "no fibre pays out: the spool is empty mass"
+    payout = next(p for p in b.proofs if p.interface == "Fibre payout")
+    assert payout.state == ProofState.UNVERIFIED and "0.26 mm diameter gives none without a sourced fibre density" in payout.chosen and "950 g spool stays aboard" in payout.chosen
+    rate = 1.25 * math.pi * 0.26 ** 2 / 4  # g/cm3 x mm^2 gives g/m
+    b2 = Engine(cat, _density_policy(1.25)).build(RequirementSet(**FIBRE))
+    assert isinstance(b2, Build) and "Fibre payout" not in {p.interface for p in b2.proofs}
+    assert abs((b2.performance.auw_g - b2.performance.empty_g) - (3000 + 10000 * rate)) < 1e-6
+    assert any("from its printed 0.26 mm diameter and the policy's fibre_density_g_cm3 1.25" in n for n in b2.warnings + b2.performance.notes)
+    for kit in kits:
+        kit.fibre_diameter_mm = None
+        kit.provenance.pop("fibre_diameter_mm")
+    b3 = Engine(cat, _density_policy(1.25)).build(RequirementSet(**FIBRE))
+    assert isinstance(b3, Build)
+    assert next(p for p in b3.proofs if p.interface == "Fibre payout").chosen.startswith("not in the catalogue: nothing pays out")
+    # a stated rate whose fibre outweighs the spool contradicts the kit: refused, never clamped to an empty canister
+    kit = kits[0]
+    kit.fibre_g_per_m = kit.spool_mass_g / kit.length_m * 1.5
+    with pytest.raises(MissingFigure, match="more than the 475 g spool"):
+        fibre_payout(kit, Policy())
+    from rotorforge_engine.catalog.validate import validate_all
+
+    found = validate_all([kit]).findings
+    assert [(f.severity, f.check) for f in found] == [("error", "fibre_outweighs_spool")] and found[0].detail == "5000 m at 0.1425 g/m is 713 g of fibre, more than the 475 g spool"
+
+
+def test_a_fibre_density_enters_the_policy_only_with_its_source():
+    import pytest
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError, match="a density enters the policy only with its source"):
+        Policy(fibre_density_g_cm3=1.25)
+    assert _density_policy(1.25).fibre_density_g_cm3 == 1.25
 
 
 def test_every_interface_is_proved_and_missing_data_is_unverified():

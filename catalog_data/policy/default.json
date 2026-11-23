@@ -1,5 +1,5 @@
 {
-  "version": 15,
+  "version": 16,
   "changelog": [
     {
       "version": 2,
@@ -84,6 +84,12 @@
       "date": "2026-11-22",
       "who": "Claude Code (ENG-158 round)",
       "change": "ENG-158: reserve_pct_default (10 %) and mission_minutes_default (15 min), the defaults the request and the margins took as literals"
+    },
+    {
+      "version": 16,
+      "date": "2026-11-22",
+      "who": "Claude Code (PHY-018 round)",
+      "change": "PHY-018: fibre_density_g_cm3, unset until its reading is saved under value_sources: a fibre kit's printed diameter gives the rate its fibre pays out at only through a sourced density; the kit's stated mass per metre, else none (the whole spool aboard)"
     }
   ],
   "thrust_derate": 0.7,
@@ -510,6 +516,7 @@
   "pack_position_fraction": 0.0,
   "cargo_position_fraction": 0.0,
   "spool_position_fraction": 0.35,
+  "fibre_density_g_cm3": null,
   "compute_position_fraction": -0.25,
   "compass_standoff_mm": 80.0,
   "link_fade_margin_db": 20.0,

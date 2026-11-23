@@ -73,7 +73,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import margins as margins_mod
-from ..assembly import esc_resistance
+from ..assembly import esc_resistance, fibre_payout
 from ..calculator_check import SIZE_CLASSES as CALCULATOR_SIZE_CLASSES
 from ..calculator_check import chemistry_of
 from ..catalog.ingest.calc_match import BRAND_ALIASES, brand_key, kv_agrees, marks_agree, motor_key, record_key, series_agrees
@@ -494,6 +494,8 @@ def proof_fields(interface: str) -> tuple[tuple[str, str], ...] | None:
     """The (role, field) pairs an interface compares; None for an interface this table does not know."""
     if interface in PROOF_FIELDS:
         return PROOF_FIELDS[interface]
+    if interface == "Fibre payout":  # PHY-018: a kit that states no mass per metre, and no sourced density for its diameter
+        return (("fibre_kit", "fibre_g_per_m"), ("fibre_kit", "fibre_diameter_mm"), ("fibre_kit", "spool_mass_g"))
     if interface == "Fibre airborne unit mass":  # ENG-146: a kit that states no airborne unit
         return (("fibre_kit", "airborne_unit_mass_g"),)
     if interface == "Fibre airborne unit power":
@@ -963,7 +965,9 @@ ZERO_IN_PLACE = frozenset({ZERO_MASS, ZERO_POWER})
 MOTOR_CURRENT_UNKNOWN = ("none: no figure measured on this propeller states a current, no coefficient model gives one and the record states no max_current_a, "
                          "so the full-throttle current for the ratings is not known (physics/performance.py rating_current): the Motor current to ESC proof is "
                          "UNVERIFIED, and the leads and the wiring and hardware mass are sized on the ESC's continuous rating per channel")
-FIBRE_G_PER_M_IN_PLACE = "spool_mass_g / length_m: the whole spool counted as fibre (assembly.assemble)"
+FIBRE_G_PER_M_IN_PLACE = ("the policy's fibre_density_g_cm3 x pi fibre_diameter_mm^2 / 4 when the kit prints a diameter and the policy holds a sourced density, "
+                          "else 0 g/m: nothing pays out and the whole spool stays aboard, and the build's UNVERIFIED Fibre payout proof names it "
+                          "(assembly.fibre_payout)")
 
 
 def field_ref(ctx: _Ctx, role: str, fname: str, in_place: str | None = None) -> dict | None:
@@ -2223,14 +2227,17 @@ def mass_section(ctx: _Ctx, build: Build, recomputed: Sequence[MassItem] | None 
             e["formula_value"] = frame_spec_mass_g(ctx)
             e["formula_equal"] = math.isclose(m.mass_g, e["formula_value"], rel_tol=1e-9, abs_tol=1e-9)
         elif m.item.startswith("fibre spool canister"):
-            e["computation"] = ("max(0, spool_mass_g - length_m x fibre_g_per_m) + airborne_unit_mass_g: the spool without the fibre itself, which is carried as "
-                                "cargo-like mass that pays out, plus the airborne unit")
+            e["computation"] = ("spool_mass_g - length_m x fibre_g_per_m + airborne_unit_mass_g: the spool without the fibre itself, which is carried as "
+                                "cargo-like mass that pays out, plus the airborne unit; with no payout rate, the whole spool (assembly.fibre_payout)")
             kit = next((c for c in sel.avionics.values() if isinstance(c, FibreKit) and m.item.endswith(f"({c.name})")), None)
             e["fields"] = _refs(ctx, [("fibre_kit", "spool_mass_g"), ("fibre_kit", "length_m"), ("fibre_kit", "fibre_g_per_m", FIBRE_G_PER_M_IN_PLACE),
-                                      ("fibre_kit", "airborne_unit_mass_g", ZERO_MASS)])
-            if kit is not None and kit.length_m:
-                g_per_m = kit.fibre_g_per_m if kit.fibre_g_per_m else kit.spool_mass_g / kit.length_m
-                e["formula_value"] = max(0.0, kit.spool_mass_g - kit.length_m * g_per_m) + (kit.airborne_unit_mass_g or 0.0)
+                                      ("fibre_kit", "fibre_diameter_mm"), ("fibre_kit", "airborne_unit_mass_g", ZERO_MASS)])
+            if kit is not None:
+                payout = fibre_payout(kit, ctx.used)
+                e["payout"] = {"g_per_m": payout.g_per_m, "source": payout.source, "fibre_g": payout.fibre_g}
+                if payout.source == "diameter":
+                    e["policy"] = _policies(ctx, ["fibre_density_g_cm3"], "mass table: fibre payout from the printed diameter")
+                e["formula_value"] = payout.canister_g
                 e["formula_equal"] = math.isclose(m.mass_g, e["formula_value"], rel_tol=1e-9, abs_tol=1e-9)
         else:
             p = next((p for p in named if m.item.endswith(p.name)), None)

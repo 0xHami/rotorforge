@@ -135,6 +135,8 @@ PDF_HELD = (f"{HELD_PREFIX}a PDF linked from Lumenier's product pages is not rea
             "from every fibre page, so it is no one part's datasheet; the capture is kept for a reader")
 FIBRE_LENGTH_KEY = re.compile(r"^fib(?:er|re)\s+length\b", re.I)
 SPOOL_WEIGHT_KEY = re.compile(r"^weight\b.*\bwith\s+(?:the\s+)?fib(?:er|re)\b", re.I)  # the label Lumenier prints: 'Weight (with fiber)'
+FIBRE_DIAMETER_KEY = re.compile(r"^(?:wire|fib(?:er|re))\s+diameter\b", re.I)  # the label Lumenier prints: 'Wire diameter' (PHY-018)
+_MILLIMETRES = re.compile(_NUM + r"\s*mm\b", re.I)
 INTERFACE_FIELDS = ("video_in", "control_out", "ground_video_out", "ground_control_in")
 
 
@@ -153,6 +155,12 @@ def grams(text: str) -> float | None:
     """The first mass a value states with its unit, in grams ('0.95kg' 950, '2.4g' 2.4); None without a unit."""
     m = _MASS.search(text)
     return round(_num(m.group(1)) * _GRAMS_PER[m.group(2).lower()], 3) if m else None
+
+
+def millimetres(text: str) -> float | None:
+    """The first length a value states in millimetres ('0.26 mm (30AWG)' 0.26); None without the unit, so a gauge alone states none."""
+    m = _MILLIMETRES.search(text)
+    return _num(m.group(1)) if m else None
 
 
 def metres(text: str) -> float | None:
@@ -415,6 +423,15 @@ class LumenierAdapter(SourceAdapter):
             said.append(f"spool_mass_g {g:g} ('{weight_key}: {pairs[weight_key]}', the canister with its fibre)")
         elif weight_key is not None:
             notes.append(f"'{weight_key}: {pairs[weight_key]}' states no mass with a unit: spool_mass_g left out")
+        diameter_key = next((k for k in pairs if FIBRE_DIAMETER_KEY.match(k)), None)
+        d = millimetres(pairs[diameter_key]) if diameter_key is not None else None
+        if diameter_key is not None and d is not None:  # the fibre's printed diameter; its mass per metre needs a sourced density (PHY-018)
+            rec.fields["fibre_diameter_mm"] = d
+            rec.field_derivation["fibre_diameter_mm"] = Derivation.PARSED_HTML
+            rec.unmapped.pop(diameter_key, None)
+            said.append(f"fibre_diameter_mm {d:g} ('{diameter_key}: {pairs[diameter_key]}')")
+        elif diameter_key is not None:
+            notes.append(f"'{diameter_key}: {pairs[diameter_key]}' states no diameter in mm: fibre_diameter_mm left out")
         if said:
             notes.insert(0, "fibre fields read from Lumenier's labels: " + "; ".join(said))
         return notes

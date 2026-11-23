@@ -111,7 +111,11 @@ such a value as the catalogue treats a component, and the public view empties it
 - Mass: empty = frame (catalogue or policy spec estimate `120 g (W / 0.224 m)^1.6`, ×1.35 for hexa) +
   N motors (+ ESCs or stack) + N props + FC + packs + avionics + spool canister + airborne unit + compute +
   hardware (`20 g + 5 % of frame, motors and ESCs + 0.8 g per amp` of the rotors' rating current). Take-off =
-  empty + cargo + fibre (`length × g/m`, paid out with distance). Frame MTOW estimate when unrated: `1200 g (W / 0.224)^1.6`.
+  empty + cargo + fibre (`length × g/m`, paid out with distance). The fibre pays out at the kit's stated `fibre_g_per_m`, else
+  at `fibre_density_g_cm3 × π d² / 4` from its printed `fibre_diameter_mm` when the policy holds a sourced density (unset today:
+  no reading is saved under `value_sources`), else at none: the whole spool is empty mass for the mission and the Fibre payout
+  proof is UNVERIFIED (`assembly.fibre_payout`). The canister is the spool less its fibre plus the airborne unit; a stated rate
+  whose fibre outweighs the spool is refused, never clamped. Frame MTOW estimate when unrated: `1200 g (W / 0.224)^1.6`.
   Drag area `CdA = 0.012 m² (W / 0.224)^1.6` + cargo `1.05 × face area` (dimensions, or a 500 kg/m³ cube).
 - Flight: hover `T = m g / N`; pack power = N P_pack(T) + avionics + compute. Forward flight at airspeed v:
   `D = ½ ρ v² CdA`, `T = sqrt(W² + D²)`, Glauert induced velocity by fixed point; pack power = static pack
@@ -266,8 +270,8 @@ A build stored without these figures is read with the ones its stored selection 
   release rating to cargo, cameras to compute CSI ports; each load's supply ('Supply for the receiver': OK from the pack or a
   named board output, UNVERIFIED where its record states no input range on the side its supply needs); each output's own budget
   ('12 V rail budget (the PDB)'); UART budget (a GPS counts by its interface; a part on the board, or a GPS whose interface or CAN port is unsettled, counts only as far as the ports allow, else UNVERIFIED with the reason); a rangefinder or optical-flow sensor to the flight controller by the interfaces it prints ('Rangefinder to flight controller', `sensor_port`: a UART when it prints one, counted in the serial ports proof; CAN when it prints CAN and no UART, judged as a GPS's; I2C alone, or RS-232 or RS-485 alone, UNVERIFIED); GPS to flight controller by its interface (a UART by the controller's count, a CAN port by its count and a firmware that drives a CAN GPS, ArduPilot or PX4, never Betaflight; an absent interface, count or listed firmware is UNVERIFIED); a part the build takes from its stack that a swapped stack lacks (FAIL); the board's supply for its own receiver and VTX (UNVERIFIED with their draw); battery to frame bay;
-  frame take-off rating; each load without a stated draw ('Power draw of the receiver') and a fibre kit's airborne unit without a stated mass
-  or draw, UNVERIFIED; receiver to handset protocol and band, or one closed link by its name (case and spacing aside); camera to a closed link's air unit by its video input; the handset's own screen when a closed link carries the video (OK with the stated screen, UNVERIFIED without); goggles or monitor to video system or fibre
+  frame take-off rating; each load without a stated draw ('Power draw of the receiver'), a fibre kit's airborne unit without a stated mass
+  or draw, and a fibre kit's payout rate ('Fibre payout': no stated mass per metre, and no sourced density for a printed diameter), UNVERIFIED; receiver to handset protocol and band, or one closed link by its name (case and spacing aside); camera to a closed link's air unit by its video input; the handset's own screen when a closed link carries the video (OK with the stated screen, UNVERIFIED without); goggles or monitor to video system or fibre
   ground unit; cargo to bay and gear; regulator to load and pack; tip Mach at the full-throttle rpm, its source named
   (WARN); CG (WARN); charger to pack cells and connector; GPS and compass placement (WARN); camera body to the frame cage (WARN with the
   millimetres over and the printed-mount remedy); on an onboard-autonomy build that navigates on optical flow (no GPS), the cruise

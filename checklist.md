@@ -203,12 +203,8 @@ updated and its entry removed from docs/TODO.md.
   - **Test:** `tests/test_ecalc_check.py`: `S08_3S`, `S08_4S`, `S08_ALT` via `calculator_residuals` on `_saved_run()` give 8.890, 8.819 and 9.695 A hover current, P / V_nom at zero resistance, and all three inside 15 % at `:551`.
   - **Doc:** `docs/ENGINE.md` Physics (Battery, Flight hover line), Validation of the fallback model (eCalc)
 
-- [ ] PHY-018 Fibre mass per metre is never the whole spool
-  - **Goal:** A fibre kit pays out at its published rate, else at one from its printed diameter and a sourced policy density, else nothing, the whole spool aboard and an UNVERIFIED proof.
-  - **Code:** `rotorforge_engine/assembly.py:356` `assemble`, `:471` `cg_for`; `rotorforge_engine/schema/components.py:438` `FibreKit`; `rotorforge_scrape/adapters/manufacturers/lumenier.py:397` `_fibre_fields`; `rotorforge_engine/compat/rules.py:339` `proofs`; `rotorforge_engine/outputs/evidence.py:956` `FIBRE_G_PER_M_IN_PLACE`
-  - **Test:** `tests/test_proofs_explicit.py:34`, synthetic 10 km kit: 0.08 g/m leaves a 210 g canister, diameter alone uses the policy density, neither leaves 1010 g and UNVERIFIED "Fibre payout"; `tests_scrape/test_pub_lumenier.py:276` files 0.26 mm.
-  - **Doc:** `docs/ENGINE.md` Physics (Mass) and proof list; `docs/DATA.md` Components (fibre_kit row)
-  - **Needs:** A sourced fibre density (a maker's datasheet saved on the KRC machine, or KRC weighing a length); the other two paths build now.
+- [x] PHY-018 Fibre mass per metre is never the whole spool
+  - **Result:** `assembly.fibre_payout`: the kit's stated `fibre_g_per_m`; else `fibre_density_g_cm3 × π d² / 4` from the printed `fibre_diameter_mm` when the policy holds the density with its `value_sources` entry (a validator refuses one without); else none, the whole spool aboard and an UNVERIFIED 'Fibre payout' proof naming the printed diameter. A rate whose fibre outweighs the spool is refused by the engine and an error in `validate.py`. The Lumenier reader files 'Wire diameter: 0.26 mm (30AWG)' as `fibre_diameter_mm`; the pages label the three fibre figures. Policy version 16 adds the density key, unset: no reading is saved, so every sourced fibre kit (none states a mass per metre) now carries its whole spool and the UNVERIFIED proof. Tests: `tests/test_proofs_explicit.py::test_fibre_kit_mass_is_split_into_payout_and_canister` (210 g canister), `::test_a_fibre_kit_pays_out_at_its_stated_rate_else_from_a_sourced_diameter_else_not_at_all` (1010 g, UNVERIFIED; the diameter rate; the refusal), `::test_a_fibre_density_enters_the_policy_only_with_its_source`, `tests_scrape/test_pub_lumenier.py::test_the_10km_canister_gives_its_fibre_length_and_spool_mass`.
 
 - [ ] PHY-019 The fallback figure of merit depends on tip speed
   - **Goal:** The fallback figure of merit carries a tip-speed term fitted on the UIUC points and read at the operating point, so small fast propellers are not held to an 8 to 148 m/s fit.
