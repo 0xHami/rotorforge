@@ -377,11 +377,8 @@ updated and its entry removed from docs/TODO.md.
 - [x] CAT-049 The sourced gate reaches every record a build uses
   - **Result:** `Engine._check_swap` refuses a swap of another category, into no such role, or of an unsourced part (naming the fields); `Stack` and `Powertrain.unsourced_fields` read the nested records' own provenance; `Motor.unsourced_fields` and the thrust uncertainty read each table's own; `merge_candidates` leaves records that cite only unreliable sources (a contractor's) out of a part's merge and conflict check, so TBS's VTX RF-VTX-184A2457 now promotes (1,480 sourced). The fixture stacks' nested parts carry provenance; the evidence's parent fallback is gone. Tests: `test_search_round.py`, `test_avionics_links.py`, `test_catalogue_round.py`, `test_one_record_per_part.py`.
 
-- [ ] CAT-050 The catalogue hash covers the sources
-  - **Goal:** `Catalogue.hash` also covers every source's id, publisher class and licence (sorted by id), so a source change that changes the gate or the public view changes the hash and run id.
-  - **Code:** `rotorforge_engine/catalog/store.py:235` `Catalogue.hash`; `rotorforge_engine/engine.py:262` `Engine.run_meta`; `rotorforge_engine/catalog/store.py:46` `add_source`; `tests_db/test_db.py:96` `test_catalogue_round_trip_hash_and_stats_equal`
-  - **Test:** Beside `tests/test_search_round.py:536`: setting the fixture source to `PublisherClass.UNSOURCED` with `cat.add_source` changes `cat.hash()` and the run id, restoring it restores both, and a licence change alone changes the hash.
-  - **Doc:** `docs/DATA.md` "Catalogue store and validation" (`hash`, line 88)
+- [x] CAT-050 The catalogue hash covers the sources
+  - **Result:** `Catalogue.hash` folds in each source's id, publisher class and licence before the components and listings, so reclassifying a source changes the hash and every run id. Test: `tests/test_catalogue_round.py::test_the_catalogue_hash_covers_the_sources`.
 
 - [ ] CAT-051 A source's publisher and class come from the register
   - **Goal:** A source's publisher and publisher class are the ones its register row records, so no store page, CDN file or distributor page counts as manufacturer documentation by declaration.
@@ -483,18 +480,11 @@ updated and its entry removed from docs/TODO.md.
   - **Test:** `tests_scrape/test_jobs_cli.py`: with `jobs.make_browser` raising `NoBrowser`, `cli.main(["specs", "--source", <adapter>])` returns 2 with `no_browser`, `left_due` 2, `failed` 0, both records due at once and pacer `requests` 0.
   - **Doc:** docs/ACQUISITION.md "Discovery and the frontier" and "Operating on the KRC machine" (exit codes)
 
-- [ ] SCR-057 Discovery survives a `products.json` of another shape
-  - **Goal:** A `products.json` URL answered with HTML or JSON of another shape gives one error line in the discover report and exit 2, and the frontier filed so far is saved.
-  - **Code:** `rotorforge_scrape/jobs.py:231` `discover`; `rotorforge_scrape/platforms.py:65` `shopify_products`; `rotorforge_scrape/verify.py:798` (the guard to copy); `rotorforge_scrape/jobs.py:949` `refresh_listings` (optional, same guard)
-  - **Test:** `tests_scrape/test_acq_jobs.py`: page 2 answering HTML, `[]` or `{"products": null}` makes `cli.main(["discover", "--source", "kde"])` return 2 with one `not a products.json page` error, no page 3 asked and page 1's three products saved.
-  - **Doc:** docs/ACQUISITION.md "Discovery and the frontier"
+- [x] SCR-057 Discovery survives a `products.json` of another shape
+  - **Result:** `shopify_products` raises ValueError for an answer with no products list (an HTML page, a bare list, a null list, a list holding anything but product objects); discovery and the listings walk turn it into the line `<url>: not a products.json page (<type>: <message>)` and stop that walk, the pages before it kept; `cli discover` exits 2. Test: `tests_scrape/test_acq_jobs.py::test_discovery_survives_a_products_json_of_another_shape`.
 
-- [ ] SCR-058 A request that fails past the network errors is logged
-  - **Goal:** A request failing after its answer began (ContentDecodingError) is logged 'request failed', fails its record and is handled wherever `NetworkError` is, with no traceback.
-  - **Code:** `rotorforge_scrape/http.py:403` `HttpFetcher._get`; `rotorforge_scrape/http.py:96` `NetworkError`; `rotorforge_scrape/jobs.py:586` `refresh_specs`; `rotorforge_scrape/jobs.py:231` `discover`; `rotorforge_scrape/verify.py:918` `_request_failed`
-  - **Status:** The TODO's redirect loop case is out of date: `fetch` sends `allow_redirects=False` and stops a loop with `RedirectError`; ContentDecodingError is the case left.
-  - **Test:** `tests_scrape/test_acq_jobs.py`: ContentDecodingError on KDE_ESC makes `cli specs` return 0 with `failed` 1, no retry, a 24 h backoff, `network_failures` 0 and a `request failed` log line; on KDE_PJ1 `cli discover` returns 2.
-  - **Doc:** docs/ACQUISITION.md "Pacing" (the no-response row) and the `http.py` line of "Package"
+- [x] SCR-058 A request that fails past the network errors is logged
+  - **Result:** `HttpFetcher._get` raises `RequestFailed` for every requests error outside the network errors (ContentDecodingError, InvalidURL and the rest), logged `request failed` with requests' own words, never retried, not counted against the host; the spec refresh, discovery, the listings walk, the picture fetch, FX, `cli fetch` and the verifier handle it as they handle `NetworkError`. Test: `tests_scrape/test_acq_jobs.py::test_a_request_that_fails_past_the_network_errors_fails_its_record_and_the_run_goes_on`.
 
 - [ ] SCR-061 A page's subresources pass the checks on the browser route
   - **Goal:** What a guarded page loads by itself (fetch, XHR, pictures, beacons) meets the register and robots.txt as its documents do, so no barred path or refused host is requested.

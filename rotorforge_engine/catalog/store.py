@@ -241,10 +241,14 @@ class Catalogue:
         return min(dates).isoformat(), max(dates).isoformat()
 
     def hash(self) -> str:
-        """sha256 (16 hex) over the sorted components and listings: changes when any part or price changes (DAT-021)."""
+        """sha256 (16 hex) over the sorted sources (each id, publisher class and licence: what the sourced gate and the licence audit
+        read, CAT-050), components and listings: changes when any source's class or licence, any part or any price changes (DAT-021)."""
         if self._hash_cache is not None:
             return self._hash_cache
         h = hashlib.sha256()
+        for sid in sorted(self.sources):
+            src = self.sources[sid]
+            h.update(json.dumps([sid, src.publisher_class.value, src.licence.value], sort_keys=True).encode())
         for cid in sorted(self.components):
             h.update(cid.encode())
             h.update(json.dumps(self.components[cid].model_dump(mode="json"), sort_keys=True).encode())

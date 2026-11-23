@@ -354,7 +354,8 @@ A build stored without these figures is read with the ones its stored selection 
   role, evaluated without a search; a swap that breaks a check is a refusal; a swap of a part of another category, into a role
   the build does not hold, or of a part the sourced gate does not pass is refused with the reason, naming the fields without a
   reliable source. A thrust table's uncertainty is graded on its own provenance. `run_meta`: run id = sha256(request,
-  policy hash, catalogue hash, engine version); the Monte Carlo seed is the policy's `monte_carlo_seed`, the same for
+  policy hash, catalogue hash, engine version; the catalogue hash covers every source's id, publisher class and licence, the
+  components and the listings, so a source reclassified changes it); the Monte Carlo seed is the policy's `monte_carlo_seed`, the same for
   every request and candidate, so a field no aircraft figure reads (sorties per day, quantity, technicians) never
   changes the aircraft. A result stored before policy version 12 carries the seed its request gave it, and the
   evidence bundle re-draws its confidence from that seed and says so.

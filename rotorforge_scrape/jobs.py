@@ -30,7 +30,7 @@ from .browser import Blocked, BrowserSession, EmptyShell, NoPage, describe_drive
 from .capture import Capture, CaptureStore, attribute_redirect, capture_host, served_from
 from .discovery import discover_sitemaps, file_urls, kind_for_url, linked_files, links
 from .frontier import Frontier, FrontierRecord
-from .http import FetchResult, HttpFetcher, NetworkError, RedirectError, RobotsDisallowed, apply_rule, describe, redirect_refusal
+from .http import FetchResult, HttpFetcher, NetworkError, RedirectError, RequestFailed, RobotsDisallowed, apply_rule, describe, redirect_refusal
 from .listings.fx import ECB_URL, FxTable, parse_ecb
 from .listings.match import match
 from .listings.writer import ListingsWriter, to_listing
@@ -117,7 +117,7 @@ def _fetch_body(rt: Runtime, url: str, own_hosts: tuple[str, ...] = ()) -> Fetch
     lists is never filed under this one (SCR-049)."""
     try:
         r = rt.fetcher.fetch(url)
-    except (AccessDenied, RobotsDisallowed, RedirectError, PacingError, Blocked, NetworkError) as e:
+    except (AccessDenied, RobotsDisallowed, RedirectError, PacingError, Blocked, NetworkError, RequestFailed) as e:
         return Fetched(None, describe(e))
     foreign = r.refusal(own_hosts)
     if foreign:
@@ -266,7 +266,11 @@ def discover(source: str, settings: ScrapeSettings | None = None, rt: Runtime | 
                     if got.body is None:
                         out["errors"].append(_reason(url, got.why))
                         break
-                    products = shopify_products(got.body, base)
+                    try:
+                        products = shopify_products(got.body, base)
+                    except ValueError as e:  # an HTML page, a bare list, a null list: no products.json page (SCR-057); the walk stops here
+                        out["errors"].append(f"{url}: not a products.json page ({type(e).__name__}: {e})")
+                        break
                     if not products:
                         break
                     if a.kind == "store":
@@ -303,7 +307,7 @@ def discover(source: str, settings: ScrapeSettings | None = None, rt: Runtime | 
                     served = got.final_url or page_url  # the page's relative links resolve against the URL that served it (SCR-049)
                     _file_index_page(a, fr, html, page_url, out, served)
                     page_url = a.pager(html, served, len(seen))
-        except (AccessDenied, RobotsDisallowed, RedirectError, PacingError, Blocked, NetworkError) as e:
+        except (AccessDenied, RobotsDisallowed, RedirectError, PacingError, Blocked, NetworkError, RequestFailed) as e:
             out["errors"].append(_reason(seed, describe(e)))
     fr.save()
     out["added"] = len(fr.records) - before
@@ -640,7 +644,7 @@ def refresh_specs(source: str, settings: ScrapeSettings | None = None, rt: Runti
                 out["failed"] += 1
                 out["errors"].append(str(e))
                 continue
-            except NetworkError as e:
+            except (NetworkError, RequestFailed) as e:  # a request that failed past the network errors fails the record too (SCR-058)
                 fr.mark_failed(rec.url, describe(e), rt.now)  # the frontier's backoff: due again after 24 h, then 48 h, ...
                 out["failed"] += 1
                 out["errors"].append(describe(e))
@@ -713,7 +717,7 @@ def _fetch_pictures(rt: Runtime, urls: list[str], out: dict, own_hosts: tuple[st
     for u in urls:
         try:
             r = rt.fetcher.fetch(u)
-        except (AccessDenied, RobotsDisallowed, RedirectError, PacingError, Blocked, EmptyShell, NetworkError) as e:
+        except (AccessDenied, RobotsDisallowed, RedirectError, PacingError, Blocked, EmptyShell, NetworkError, RequestFailed) as e:
             out["errors"].append(f"{u}: {type(e).__name__}: {e}")
             continue
         foreign = r.refusal(own_hosts)
@@ -1002,7 +1006,11 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
                     break
                 if res.status >= 400 or not res.content:
                     break
-                products = a.products(res.content)
+                try:
+                    products = a.products(res.content)
+                except ValueError as e:  # no products.json page (SCR-057): the store's walk stops with the reason
+                    report["errors"].append(f"{a.products_json_url(page, size)}: not a products.json page ({type(e).__name__}: {e})")
+                    break
                 if not products:
                     break
                 report["pages"] += 1
@@ -1027,7 +1035,7 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
             complete = False
             fr.mark_blocked(seed.url, str(e))
             report["errors"].append(str(e))
-        except NetworkError as e:
+        except (NetworkError, RequestFailed) as e:
             complete = False
             fr.mark_failed(seed.url, describe(e), rt.now)  # the frontier's backoff; the next store is read meanwhile
             report["errors"].append(describe(e))
@@ -1145,7 +1153,7 @@ def refresh_fx(dry_run: bool = False, settings: ScrapeSettings | None = None, rt
         return out
     try:
         res = rt.fetcher.fetch(ECB_URL)
-    except (AccessDenied, RobotsDisallowed, RedirectError, PacingError, Blocked, NetworkError) as e:
+    except (AccessDenied, RobotsDisallowed, RedirectError, PacingError, Blocked, NetworkError, RequestFailed) as e:
         out["error"] = f"{type(e).__name__}: {e}"
         return out
     foreign = res.refusal()

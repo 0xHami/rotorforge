@@ -63,10 +63,17 @@ def shopify_products_url(base: str, page: int = 1, limit: int = 250, collection:
 
 
 def shopify_products(data: bytes | str | dict, base: str) -> list[PlatformProduct]:
-    """Products of one `products.json` page with their variants (sku, barcode, price, availability, option values)."""
+    """Products of one `products.json` page with their variants (sku, barcode, price, availability, option values). An answer that
+    is no products.json page (no JSON, JSON without a products list, or a list holding anything but product objects) raises
+    ValueError (`json.JSONDecodeError` for no JSON) with what it holds, so a caller can say so and stop (SCR-057)."""
     d = json.loads(data) if not isinstance(data, dict) else data
+    if not isinstance(d, dict) or not isinstance(d.get("products"), list):
+        raise ValueError(f"the JSON holds {type(d).__name__ if not isinstance(d, dict) else 'products: ' + type(d.get('products')).__name__}, not a products list")
+    other = next((p for p in d["products"] if not isinstance(p, dict)), None)
+    if other is not None:
+        raise ValueError(f"the products list holds a {type(other).__name__}, not a product object")
     out: list[PlatformProduct] = []
-    for p in d.get("products", []):
+    for p in d["products"]:
         variants = [PlatformVariant(str(v.get("id")) if v.get("id") is not None else None, v.get("title"), (v.get("sku") or None), (v.get("barcode") or None),
                                     _price(v.get("price")), v.get("available"), [x for x in (v.get("option1"), v.get("option2"), v.get("option3")) if x], v.get("grams"))
                     for v in p.get("variants", [])]

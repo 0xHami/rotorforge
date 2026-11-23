@@ -244,3 +244,20 @@ def test_each_thrust_table_keeps_its_own_source_and_is_gated_on_it():
     assert motor.is_sourced(pub) and [t.provenance.source_id for t in motor.thrust_tables] == ["src-a", "src-b"]
     motor.thrust_tables[1].provenance = motor.thrust_tables[1].provenance.model_copy(update={"source_id": "src-x"})
     assert motor.unsourced_fields(pub) == ["thrust_tables[1]"] and not motor.is_sourced(pub)
+
+
+def test_the_catalogue_hash_covers_the_sources():
+    """CAT-050: a source's publisher class or licence decides what the gate and the licence audit pass, so changing either changes
+    the catalogue hash and with it every run id."""
+    from rotorforge_engine import Engine, Policy, RequirementSet
+    from rotorforge_engine.schema.provenance import Licence, PublisherClass
+
+    cat = synthetic_catalogue()
+    req = RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm")
+    before, run = cat.hash(), Engine(cat, Policy()).run_meta(req, Policy()).run_id
+    sid = next(iter(cat.sources))
+    cat.add_source(cat.sources[sid].model_copy(update={"publisher_class": PublisherClass.PRO_DATABASE}))
+    assert cat.hash() != before and Engine(cat, Policy()).run_meta(req, Policy()).run_id != run
+    again = cat.hash()
+    cat.add_source(cat.sources[sid].model_copy(update={"licence": Licence.PRIVATE_USE}))
+    assert cat.hash() != again

@@ -103,6 +103,27 @@ class NetworkError(RuntimeError):
         self.url, self.host, self.paused = url, host, paused
 
 
+class RequestFailed(RuntimeError):
+    """A request that failed past the network errors (SCR-058): requests' TooManyRedirects, ContentDecodingError, InvalidURL and
+    every other RequestException `network_errors` does not name. It is logged ('request failed'), never retried and never counted
+    against the host by the pacer; the record fails and the run goes on."""
+
+    def __init__(self, message: str, url: str, host: str, error: str) -> None:
+        super().__init__(message)
+        self.url, self.host, self.error = url, host, error  # `error`: requests' own error, '<type>: <message>', as the log names it
+
+
+@functools.cache
+def request_errors() -> tuple[type[BaseException], ...]:
+    """requests' RequestException, the base of every error its session raises; empty without requests."""
+    try:
+        import requests
+
+        return (requests.exceptions.RequestException,)
+    except ImportError:
+        return ()
+
+
 @functools.cache
 def network_errors() -> tuple[type[BaseException], ...]:
     """The exceptions that mean no HTTP response came back: requests' ConnectionError (refused, reset, aborted, TLS), Timeout
@@ -400,6 +421,12 @@ class HttpFetcher:
         cap = self.store.save(url, content, ctype, status, hdrs) if save else None
         return FetchResult(url, status, content, ctype, hdrs, cap, False, elapsed, rule, current, chain, final_rule)
 
+    def _failed(self, url: str, host: str, e: BaseException) -> RequestFailed:
+        """The `RequestFailed` of a request that failed past the network errors, logged as 'request failed'."""
+        error = describe(e)
+        self.log.append({"url": url, "status": None, "action": "request failed", "error": error})
+        return RequestFailed(f"{url}: {error} (the request failed; not retried)", url, host, error)
+
     def _get(self, url: str, host: str, headers: dict[str, str], check: bool) -> Any:
         """The GET with one retry when no response comes back; the session never follows a redirect (`fetch` does, through the
         checks). The retry is a request like any other: it waits the host's whole pacing delay from the failure (never shorter
@@ -410,6 +437,8 @@ class HttpFetcher:
             return self.session.get(url, headers=headers, timeout=self.settings.timeout_s, allow_redirects=False)
         except errors as e:
             self.log.append({"url": url, "status": None, "action": "retry", "error": describe(e)})
+        except request_errors() as e:  # a request that failed past the network errors: logged, never retried (SCR-058)
+            raise self._failed(url, host, e) from e
         if check:
             self.pacer.acquire(host, full_delay=True)
         else:  # an unchecked fetch skips robots and pacing, so the pause is the host class's delay alone
@@ -418,6 +447,8 @@ class HttpFetcher:
             return self.session.get(url, headers=headers, timeout=self.settings.timeout_s, allow_redirects=False)
         except errors as e:
             error, cause = describe(e), e
+        except request_errors() as e:
+            raise self._failed(url, host, e) from e
         paused = self.pacer.network_failure(host, error) if check else None
         self.log.append({"url": url, "status": None, "action": "paused" if paused else "network error", "error": error})
         tail = f"; {host} sits out the rest of this run: {paused}" if paused else ""

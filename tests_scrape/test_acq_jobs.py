@@ -259,6 +259,38 @@ def test_a_host_that_stops_answering_sits_out_the_run_and_the_report_says_so(tmp
     assert can.status == "discovered" and can.failures == 0 and can.is_due(NOW), "a record of the paused host waits for the next run"
 
 
+def undecodable(url: str):
+    """requests' ContentDecodingError: a body its server says is gzip that does not decode. Neither answered nor missing a
+    response, so none of the network errors."""
+    raise requests.exceptions.ContentDecodingError("Received response with content-encoding: gzip, but failed to decode it.")
+
+
+UNDECODABLE = "ContentDecodingError: Received response with content-encoding: gzip, but failed to decode it."
+
+
+def test_a_request_that_fails_past_the_network_errors_fails_its_record_and_the_run_goes_on(tmp_path, monkeypatch, capsys):
+    """SCR-058: a request requests fails otherwise than with a network error is logged ('request failed', requests' own words),
+    never retried and never counted against the host; the spec refresh fails that record with the frontier's backoff and goes on
+    to the next (exit 0, the failure listed), and discovery names the URL and the reason (exit 2), never a traceback."""
+    sess = kde_session()
+    rt = make_runtime(tmp_path, sess, NOW)
+    jobs.discover("kde", rt=rt)
+    sess.routes[KDE_PRODUCT] = undecodable
+    monkeypatch.setattr(jobs, "runtime", lambda settings=None, session=None, now=None: rt)
+    assert cli.main(["specs", "--source", "kde"]) == 0
+    rep = json.loads(capsys.readouterr().out)
+    assert rep["failed"] == 1 and f"RequestFailed: {KDE_PRODUCT}: {UNDECODABLE} (the request failed; not retried)" in rep["errors"]
+    assert sess.urls().count(KDE_PRODUCT) == 1 and KDE_CAN in sess.urls(), "not retried, and the record after it is read"
+    assert [e for e in rt.fetcher.log if e["url"] == KDE_PRODUCT] == [{"url": KDE_PRODUCT, "status": None, "action": "request failed", "error": UNDECODABLE}]
+    assert rt.fetcher.pacer.state(KDE_HOST).network_failures == 0 and not rt.fetcher.pacer.state(KDE_HOST).blocked
+    rec = Frontier(rt.settings.frontier_dir, "kde").records[KDE_PRODUCT]
+    assert rec.status == "discovered" and rec.failures == 1 and not rec.is_due(NOW + timedelta(hours=23)) and rec.is_due(NOW + timedelta(hours=24))
+    sess.routes[KDE_PJ1] = undecodable
+    assert cli.main(["discover", "--source", "kde"]) == 2
+    rep = json.loads(capsys.readouterr().out)
+    assert rep["errors"] == [f"RequestFailed: {KDE_PJ1}: {UNDECODABLE} (the request failed; not retried)"] and sess.urls().count(KDE_PJ1) == 2
+
+
 def test_whatever_ends_refresh_specs_the_records_already_read_are_kept(tmp_path):
     """A fault outside every handled case (here the session raising ValueError on the last record) still leaves the frontier and
     the candidates of the records already read saved together, so nothing read is lost or read again."""
@@ -379,6 +411,27 @@ def test_a_store_read_in_part_is_not_marked_fetched(tmp_path, monkeypatch):
     kept = [json.loads(line) for line in (rt.settings.listings_dir / "listings_latest.jsonl").read_text().splitlines()]
     assert [(r["store"], r["url"]) for r in kept] == [("kde_store", KDE_PRODUCT)]
 
+
+
+@pytest.mark.parametrize("body,error", [(b"<html><body>Shop</body></html>", "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"),
+                                        (b"[]", "ValueError: the JSON holds list, not a products list"),
+                                        (b'{"products": null}', "ValueError: the JSON holds products: NoneType, not a products list")])
+def test_discovery_survives_a_products_json_of_another_shape(tmp_path, monkeypatch, capsys, body, error):
+    """SCR-057: at a page size of 3 KDE's saved page 1 is full, so page 2 is asked for; an HTML page, a bare list or a null product
+    list there is one error line naming the URL and the reason, the walk stops (no page 3), page 1's three products are filed and
+    saved, and the CLI exits 2 with the report, never a traceback. The listings walk of the same store stops on it the same way."""
+    monkeypatch.setattr(jobs, "SHOPIFY_PAGE_SIZE", 3)
+    sess = FakeSession()
+    sess.add(KDE_PJ1_OF3, 200, fixture_bytes("kdedirect.com", "products_limit3.json"), "application/json")
+    sess.add(KDE_PJ2_OF3, 200, body, "application/json")
+    rt = make_runtime(tmp_path, sess, NOW)
+    monkeypatch.setattr(jobs, "runtime", lambda settings=None, session=None, now=None: rt)
+    assert cli.main(["discover", "--source", "kde"]) == 2
+    rep = json.loads(capsys.readouterr().out)
+    assert rep["errors"] == [f"{KDE_PJ2_OF3}: not a products.json page ({error})"] and sess.urls() == [KDE_PJ1_OF3, KDE_PJ2_OF3]
+    assert rep["added"] == 3 and len(Frontier(rt.settings.frontier_dir, "kde").records) == 3
+    store = jobs.refresh_listings(store="kde_store", rt=rt)["stores"][0]
+    assert store["pages"] == 1 and store["errors"] == [f"{KDE_PJ2_OF3}: not a products.json page ({error})"] and store["attached"] == 1
 
 # ================================================================= SCR-040: name a page from the page
 def test_name_from_page_reads_the_saved_iflight_page():

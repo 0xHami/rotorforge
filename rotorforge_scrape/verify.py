@@ -60,7 +60,7 @@ from .browser import Blocked, EmptyShell
 from .capture import EXT, Capture, CaptureStore, capture_host, redirect_note
 from .discovery import kind_for_url
 from .frontier import Frontier, FrontierRecord, frontier_sources
-from .http import FetchResult, NetworkError, RedirectError, RobotsDisallowed, describe
+from .http import FetchResult, NetworkError, RedirectError, RequestFailed, RobotsDisallowed, describe
 
 # `_parse_capture` is the parser step `refresh_specs` and `reparse` share, `_spec_url` the URL they read a frontier entry at and
 # `served_capture` the register rows and the host a saved body is read under; the verifier re-parses through them so it gives what they give
@@ -780,6 +780,9 @@ def _shopify_listed(rt: Runtime, url: str, st: Online, own_hosts: tuple[str, ...
             break
         except (Blocked, HostBlocked):
             raise
+        except RequestFailed as e:  # logged by the fetcher (SCR-058); the product page is asked for next
+            sr.unavailable = e.error
+            break
         except (AccessDenied, RobotsDisallowed, RedirectError, NetworkError, PacingError) as e:  # every request it made is in the fetcher's log
             sr.unavailable = describe(e)
             break
@@ -860,6 +863,8 @@ def _reread_once(rt: Runtime, a: SourceAdapter, url: str, stored: Capture | None
         stopped = _stopped_host(e, url)
         st.blocked[stopped] = str(e)
         return Reread("blocked", note="; ".join([*notes, f"{describe(e)}: {stopped} is stopped for the rest of the run; a human decides (docs/ACQUISITION.md)"]), route=route)
+    except RequestFailed as e:  # logged by the fetcher, never retried, the host not charged (SCR-058)
+        return Reread("failed", note="; ".join([*notes, e.error]), route=route)
     except (AccessDenied, RobotsDisallowed, RedirectError, NetworkError, PacingError) as e:  # every request made is logged; nothing more to charge
         return Reread("failed", note="; ".join([*notes, describe(e)]), route=route)
     except Exception as e:  # past every gate's answer: the browser's own failure, or a request that failed otherwise
@@ -916,8 +921,8 @@ def _request_mark(rt: Runtime, url: str) -> _Mark:
 
 
 def _request_failed(rt: Runtime, url: str, mark: _Mark, e: BaseException) -> str:
-    """A fetch of `url` that raised past every gate's answer (an error requests raises for a request that is neither answered nor
-    missing a response, which `HttpFetcher` neither retries nor logs): the error's first line. Each request the pacer let out since
+    """A fetch of `url` that raised past every gate's answer and past `RequestFailed` (which `HttpFetcher` logs itself as 'request
+    failed', SCR-058): the error's first line. Each request the pacer let out since
     `mark` (the URL's, its retry's and each redirect's, on whatever host) has a line in the fetcher's log (its answer, or its retry
     and its missing response) except the one that raised; that one is logged here as the fetcher logs a request without a
     response, under the URL it went to (the last redirect target logged, else `url`), so the report's `requests` counts it, with

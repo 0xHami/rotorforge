@@ -39,8 +39,9 @@ pacing.py      Pacer: per-host lock, jittered delay never shorter than Crawl-del
                and the host paused for the run at SCRAPE_MAX_NETWORK_FAILURES; injectable clock and sleep
 http.py        HttpFetcher: register, robots, pacing, each redirect followed through the same checks on its own session
                (`FetcherSession`, requests' limit of 30 hops), conditional GET (ETag, If-Modified-Since), one retry when no
-               response comes back then NetworkError, block detection, capture; redirect_refusal; fetch_and_ingest (one URL to
-               one candidate through the engine's parsers)
+               response comes back then NetworkError, RequestFailed for any other request error (logged, never retried),
+               block detection, capture; redirect_refusal; fetch_and_ingest (one URL to one candidate through the engine's
+               parsers)
 browser.py     UCSession (persistent profile, version from the binary, network prediction off; NavigationGuard and PopupGuard
                hold every navigation of a page for the checks), SeleniumBaseSession fallback, FakeBrowser, detect_block
 capture.py     CaptureStore (dedupe by sha256; as_raw_capture for the engine)
@@ -117,6 +118,7 @@ or `unknown` when it names none.
 | Conditional GET | ETag / If-Modified-Since; an unchanged body is not re-parsed | same | same |
 | 429 / 503 | backoff 1, 4, 16 min, then pause the host 24 h | same | same |
 | No response (refused, dropped, reset, timed out) | one retry after the host's delay; then that record fails on the frontier backoff and the run goes on; `SCRAPE_MAX_NETWORK_FAILURES` (5) in a row pause the host for the rest of the run, named under `paused_hosts` | same | same |
+| A request that fails otherwise (requests' ContentDecodingError, InvalidURL and any other RequestException) | logged `request failed` with requests' own words, raised as `RequestFailed`; no retry, no count against the host; the record fails on the frontier backoff and the run goes on | same | same |
 | 403 / CAPTCHA / challenge | stop the host, evidence saved, `blocked`, report; no retry that day | same | same |
 | User agent | `Rotorforge/<version> (+contact email; catalogue research)`; the browser's own under UC | same | same |
 
@@ -182,8 +184,11 @@ only when none of them gave a sitemap, and after them. Relative links on index a
 `linked_files`) resolve against the document's first `<base href>`, itself resolved against the page URL, when that
 gives an http(s) URL, else against the page URL (T-Motor's category pages declare the site root and link
 `product/<slug>.html`). A URL discovery could not read (a seed, a child sitemap, a `products.json` page) is
-reported with the reason: the type and message of the refusal, block or network error, or the HTTP status. A child
-sitemap that answers 404 or 410 is not an error.
+reported with the reason: the type and message of the refusal, block, network error or failed request, or the HTTP
+status. A child sitemap that answers 404 or 410 is not an error. A `products.json` page that answers with no
+products list (an HTML page, a bare list, a null list, a list holding anything but product objects) is the line
+`<url>: not a products.json page (<type>: <message>)`; that walk stops there, the products of the pages before it
+stay filed, and `cli discover` exits 2. The listings walk of a store stops on such a page the same way.
 
 An index printed over several pages is read page after page while the adapter's `pager` names a page not yet read in the run (the miniquadtestbench motors index, ten tests a page). A product page also files the pages that hold its data where the adapter names them (`linked_pages`: a miniquadtestbench test page's full results page); the next refresh reads them. Discovery keeps what an earlier discovery knew wherever a new one states nothing, except for an adapter whose parser reads the frontier meta (`reads_frontier_meta`, UIUC): there each discovery's reading of an entry replaces the last one key by key, None included, so a record never keeps a size line its page has dropped. Category and MPN come from product type, title, tags, URL path or file name through the adapter. A category rule reads only a URL's words (`SourceAdapter.url_text`): its path, plus the handle an adapter reads off the query (EMAX's `?motor=<slug>`, Matek's `?portfolio=<slug>`), never the scheme, the host, the rest of the query or the fragment, so `motor` in store.tmotor.com and `prop` in hqprop.com name no part; a T-Motor store page whose path names none is named from its page (the JSON-LD Product name). Every adapter rule that reads a URL itself reads the same words. The slug `mpn_of` reads is the URL's handle (`handle_from_url`): the last path segment without the query, the fragment or a trailing slash, so `/products/<h>?variant=1` names `<h>`; EMAX's directory pages (`?motor=<slug>`) and Matek's portfolio pages (`?portfolio=<slug>`) name the product in the query and take the handle from there. A URL keeps its query on the frontier (it names the page on those sites) and never its fragment; a link that is only a fragment is not followed, and a datasheet linked at a page (`sheet.pdf#page=3`) is filed as the file. A fetched product page
 whose frontier entry lacks one is named from the page: `name_from_page` reads the JSON-LD Product (name, sku, mpn,
@@ -228,8 +233,8 @@ records through the HTTP fetcher or, for a `browser` route, the rendered DOM, ca
 defines `table_images(html, url)`: the pictures are fetched through the same fetcher (their host is one of the
 adapter's `file_hosts`, with its own register row), saved, and handed to `parse_specs(..., images=paths)`, which
 reads them through the gated transcriber (docs/SOURCES.md `anthropic_api`); with the gate closed the record is
-held and the run report says so (`held`, the reason). A request that gets no response fails that record and the
-run goes on; a host that fails `SCRAPE_MAX_NETWORK_FAILURES` times in a row sits out the rest of the run, its
+held and the run report says so (`held`, the reason). A request that gets no response, or fails otherwise
+(`RequestFailed`), fails that record and the run goes on; a host that fails `SCRAPE_MAX_NETWORK_FAILURES` times in a row sits out the rest of the run, its
 records stay due (`left_due`) and the report names it under `paused_hosts`. An exception in an adapter's
 `name_from_page` or `table_images` holds that record and is listed under `errors`. The frontier and the
 candidates read so far are saved however the run ends. `jobs.refresh_listings` keeps the listings of a store

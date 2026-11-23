@@ -20,7 +20,7 @@ from . import jobs, verify
 from .access import AccessDenied
 from .adapters import REGISTRY, adapter_for_url
 from .browser import Blocked, describe_driver_error
-from .http import NetworkError, RedirectError, RobotsDisallowed, fetch_and_ingest_variants
+from .http import NetworkError, RedirectError, RequestFailed, RobotsDisallowed, fetch_and_ingest_variants
 from .listings.extract import ListingCandidate
 from .listings.match import match
 from .pacing import PacingError
@@ -72,6 +72,9 @@ def cmd_fetch(a) -> int:
         return 2
     except NetworkError as e:
         print(f"no response: {e}")
+        return 2
+    except RequestFailed as e:  # logged by the fetcher; never retried (SCR-058)
+        print(f"request failed: {e}")
         return 2
     write_candidates(recs, a.out)
     for rec in recs:

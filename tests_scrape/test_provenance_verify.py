@@ -1188,8 +1188,8 @@ def test_online_an_unchanged_page_verifies_with_todays_date_after_the_structured
         unhashable = str({h: None for h in [["kde6213xf-108"]]})
     except TypeError as e:
         unhashable = f"TypeError: {e}"
-    for body, error in ((b"[]", "AttributeError: 'list' object has no attribute 'get'"), (b'{"products": null}', "TypeError: 'NoneType' object is not iterable"),
-                        (b'{"products": ["kde6213xf-108"]}', "AttributeError: 'str' object has no attribute 'get'"),
+    for body, error in ((b"[]", "ValueError: the JSON holds list, not a products list"), (b'{"products": null}', "ValueError: the JSON holds products: NoneType, not a products list"),
+                        (b'{"products": ["kde6213xf-108"]}', "ValueError: the products list holds a str, not a product object"),
                         (b'{"products": [{"handle": ["kde6213xf-108"]}]}', unhashable)):
         sess = kde_session()
         sess.add(KDE_PJ1, 200, body, "application/json")
