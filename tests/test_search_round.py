@@ -79,8 +79,8 @@ def test_a_two_pack_twin_takes_an_esc_that_carries_its_two_pack_current(engine, 
                 assert not any(_esc_carries(e, st, need) for e, st in options)
         signatures = [(c.sel.layout, c.sel.prop.id, c.sel.motor.id if c.sel.motor else None, c.sel.powertrain.id if c.sel.powertrain else None,
                        c.sel.battery.id, c.sel.packs_parallel, c.sel.esc.id if c.sel.esc else None, c.sel.stack.id if c.sel.stack else None,
-                       c.sel.fc.id if c.sel.fc else None, c.sel.frame.id if c.sel.frame else None) for c in cands]
-        assert len(signatures) == len(set(signatures))  # no twin evaluated twice
+                       c.sel.fc.id if c.sel.fc else None, c.sel.frame.id if c.sel.frame else None, "pdb" in c.sel.avionics) for c in cands]
+        assert len(signatures) == len(set(signatures))  # no twin evaluated twice (a build on a board and its harness variant are two aircraft)
 
 
 def test_powertrain_sold_without_a_prop_gets_a_catalogue_prop(cat, policy):
@@ -199,7 +199,7 @@ def test_a_budget_refusal_names_the_cheapest_by_its_checks_and_proofs(engine, ca
     spol = engine.effective_policy(strong)
     scands, sskipped = enumerate_candidates(cat, spol, strong)
     proof_too = [c for c in scands if not next(k for k in c.checks if k.name == "budget").ok and any(p.state == ProofState.FAIL for p in c.proofs)]
-    assert len(proof_too) == 23
+    assert len(proof_too) == 24  # one of them the harness variant of a hexa whose board is under-rated
     none_else = engine._refuse(strong, proof_too, sskipped, spol)
     assert (none_else.constraint, none_else.possible) == ("budget", "$2,580 is the nearest build's cost, and it also fails compatibility: Motor current to ESC")
 

@@ -295,9 +295,11 @@ def betaflight_cli(build: Build, req: RequirementSet, cat: Catalogue | None = No
 
 def bench_steps(build: Build, req: RequirementSet) -> list[str]:
     big = build.performance.rotors > 4 or build.performance.cells >= 8
+    roles = {pt.role: pt for pt in build.parts}  # the power layout the wiring list names (wiring.power_layout): a board, a harness, one ESC board
+    separate = "pdb" in roles or "powertrain" in roles or ("esc" in roles and roles["esc"].quantity > 1)
     steps = [
         "Fit motors to arms; dress wires before anything else.",
-        "Mount the power distribution and run the pack leads first." if big else "Solder the ESC pads and the battery lead first.",
+        "Mount the power distribution and run the pack leads first." if separate else "Solder the ESC pads and the battery lead first.",
         "Flash and configure the flight controller on the bench, not in the airframe; load the generated parameters, then set the ESC protocol the chosen ESC supports.",
         "Calibrate ESCs (PWM ESCs) or confirm DShot; check motor order and direction with propellers OFF.",
         "Bind the link and confirm the failsafe action (land, never cut) before the propellers go on.",

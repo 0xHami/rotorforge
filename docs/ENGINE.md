@@ -331,7 +331,9 @@ A build stored without these figures is read with the ones its stored selection 
   where no class flies it the one passed over that came closest, with its two-pack twin) × ESC, FC and frame options,
   with per-run caches, a quick thrust gate on the full-throttle point (`screen_thrust_n`), an ideal-energy gate (a pack
   that cannot cover the endurance even at FM 1 is skipped with a stated reason), charger and regulator picks and a 2P
-  retry when only energy fails: two packs halve the pack's resistance, so the twin's ESC must carry the two-pack full-throttle
+  retry when only energy fails (and, before it, a harness retry: a candidate whose power distribution board fails its cells or
+  current proof is evaluated again without the board, its ESC runs spliced to the pack leads in a harness the workshop builds,
+  named in the build's warnings; the candidate with the board stays, infeasible): two packs halve the pack's resistance, so the twin's ESC must carry the two-pack full-throttle
   current with the headroom; the twin keeps its option's ESC where it does, else takes the battery's first option in order whose ESC
   does (named in the build's warning), else is skipped with the reason; each twin is evaluated once. A motor takes every catalogue propeller inside its range or up to a maximum it states
   alone, else one at a size one of its tables was measured at, its mount or bore fitting the motor. The ESC options of

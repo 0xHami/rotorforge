@@ -78,7 +78,7 @@ from rotorforge_engine.schema.provenance import CostClass, Derivation, FieldProv
 from rotorforge_sitl.harness.runner import frame_json_from_build
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILES = sorted((ROOT / "catalog_data" / "profiles").glob("*.json"))
+PROFILES = sorted((ROOT / "catalog_data" / "profiles").glob("0*.json"))  # the six reference aircraft; the foundational types (tNN-*.json) are built on the sourced catalogue (tests/test_foundational_types.py)
 POLICY_FILE = ROOT / "catalog_data" / "policy" / "default.json"
 REPORTS = ROOT / "catalog_data" / "reports"
 FIX = Path(__file__).parent / "fixtures" / "evidence"
@@ -1550,8 +1550,8 @@ def test_points_measured_below_full_throttle_are_written_out_as_lower_bounds(tmp
     no_esc = Catalogue.load_dir(_fixture_dir(tmp_path / "c_no_esc", rated_15))
     del no_esc.components[esc_rec.id]  # the ESC record gone: a lower limit alone sizes no lead
     bare = next(w for w in wiring(build, req, default_policy, no_esc) if w.carries == "three phase")
-    assert (bare.current_a, bare.gauge) == (None, "n/a") and bare.note.startswith(
-        "motor leads unverified: at least 19 A, a lower limit a point measured below full throttle sets, and no ESC record to bound it")
+    assert (bare.current_a, bare.gauge) == (None, "n/a") and bare.note.startswith(  # one ESC per arm: each ESC's phase leads to its motor
+        "phase leads unverified: at least 19 A, a lower limit a point measured below full throttle sets, and no ESC record to bound it")
     pack = next(f for f in b["build"]["performance"] if f["figure"] == "pack_full_throttle_current_a")["computation"]["pack_current"]
     assert (pack["current_per_rotor_a"], pack["formula_equal"], pack["from"].split(":")[0]) == (40.0, True, "part_throttle")
     import dataclasses

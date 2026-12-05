@@ -13,7 +13,7 @@ How to work an item:
 4. Done: the tests pass, the item is gone from `docs/TODO.md`, the doc describes the result, the box here is ticked,
    main is pushed.
 5. Never read `.env`. Scraper commands run only on the KRC machine, by the owner.
-6. New IDs take the next number. Highest used: CAT-070, DAT-030, DEP-010, ENG-164, GAT-015, LLM-012, OUT-027,
+6. New IDs take the next number. Highest used: CAT-070, DAT-030, DEP-010, ENG-165, GAT-015, LLM-012, OUT-027,
    PHY-032, SCR-066, TST-013, WEB-029, WSH-014.
 
 ## 1. Prices
@@ -607,15 +607,15 @@ What went wrong on the first run of each type, what fixed it, and where it stand
 | 04 5-inch freestyle drone | built | ENG-161 (the action camera as equipment), ENG-162 | 0.87 kg, 12.6 min, 99.5 % |
 | 05 Long-range cruiser | refused on range, 82 % at half the range | ENG-164, the range read as the farthest point | 0.88 kg, 36 min, 10.3 km, 95.8 % |
 | 06 Developer and research drone | refused: no onboard computer for autonomy | ENG-160, ENG-161, ENG-162 | 2.22 kg, 29.9 min, 93.5 % |
-| 07 Heavy cinema hexacopter | refused: 5.6 kg payload at most | ENG-161, CAT-069, CAT-070, ENG-163, ENG-164 | refused: 87.6 % at most |
+| 07 Heavy cinema hexacopter | refused: 5.6 kg payload at most | ENG-161, CAT-069, CAT-070, ENG-163, ENG-164, ENG-165 | 18.76 kg, 25.5 min, 96.0 % |
 | 08 Mapping drone | refused: no onboard computer | ENG-160, ENG-161, ENG-162, ENG-164 | 3.49 kg, 52.5 min, 97.2 % |
 | 09 LiDAR survey hexacopter | refused: no onboard computer | ENG-160, ENG-161, ENG-163, ENG-164 | 11.48 kg, 41.1 min, 90.4 % |
 | 10 Close-range inspection drone | built at 28 in and 6.1 kg on another propeller's table | ENG-160, ENG-162, ENG-163, PHY-032 | 4.39 kg, 45.2 min, 96.1 % |
 | 11 Confined-space inspection drone | refused: no onboard computer | ENG-161 | 1.02 kg, 15.4 min, 98.7 % |
 | 12 Crop-scouting drone | refused: no onboard computer | ENG-160, ENG-161, ENG-162 | 2.89 kg, 46.4 min, 98.5 % |
-| 13 Agricultural sprayer and spreader | refused: no onboard computer | ENG-160, ENG-161, ENG-163 | refused: 49.2 % at most |
+| 13 Agricultural sprayer and spreader | refused: no onboard computer | ENG-160, ENG-161, ENG-163, ENG-165 | refused: 59.9 % at most |
 | 14 Parcel delivery drone | refused: no onboard computer | ENG-160 (the release at the far end), ENG-164 | 5.44 kg, 24.4 min, 95.1 % |
-| 15 Heavy-lift cargo hexacopter | refused: 13.8 kg at most | open: no power board for the current, no ESC above 100 A | refused: 12.9 kg at most |
+| 15 Heavy-lift cargo hexacopter | refused: 13.8 kg at most | open: no ESC above 100 A continuous is served | refused: 12.9 kg at most |
 | 16 Portable surveillance and public-safety drone | built at 22 in | ENG-160, ENG-161, ENG-162 | 3.75 kg, 46.9 min, 95.4 % |
 | 17 Drone-in-a-box security patrol | refused: no onboard computer | ENG-160, ENG-161, ENG-162 | 3.75 kg, 46.9 min, 95.4 % |
 | 18 Tethered overwatch drone | refused: 2.1 kg at most | open: power through a tether is not modelled | refused: 66 % at most on batteries |
@@ -655,4 +655,7 @@ a frame specification (one frame is served) and a workshop list whose tools are 
   - **Result:** the search evaluated the six smallest capacity classes of each cell count, so on the sourced catalogue (20 classes of 6S, 1,000 to 15,000 mAh) a large aircraft was built on small batteries in parallel or refused. `_battery_classes` returns every class; where the catalogue holds more than `search_batteries_per_cells`, `enumerate_candidates` passes over a pack that the mission's own cruise and energy simulation finds short (`_energy_ratio`) without an evaluation and counts its six classes from the first that can fly the mission, and where none can, evaluates the one passed over that came closest with its two-pack twin, so a refusal carries the best figure. With six classes or fewer nothing changes (the golden results stand). The sprayer, the heavy cinema hexacopter and the 60 minute overwatch type build on the sourced catalogue. Tests: `tests/test_battery_classes.py`.
 
 - [x] TST-013 The 21 foundational types are profiles, a script and a test on the sourced catalogue
-  - **Result:** `catalog_data/profiles/tNN-*.json` hold the 21 types as whole requests asking a confidence of 0.90; the service seeds them beside the six reference aircraft (27 profiles). `scripts/foundational_types.py` builds each on `catalog_data/sourced` with its workshop list and prints one line per type; `tests/test_foundational_types.py` pins the 15 types that build (confidence, no failed proof, propulsion, controller and battery, a take-off mass inside the type's range, a workshop list) and the 6 refused with their constraint and numbers, as a ratchet. docs/TESTING.md lists the expectations.
+  - **Result:** `catalog_data/profiles/tNN-*.json` hold the 21 types as whole requests asking a confidence of 0.90; the service seeds them beside the six reference aircraft (27 profiles). `scripts/foundational_types.py` builds each on `catalog_data/sourced` with its workshop list and prints one line per type; `tests/test_foundational_types.py` pins the types that build (confidence, no failed proof, propulsion, controller and battery, a take-off mass inside the type's range, a workshop list) and those refused with their constraint and numbers, as a ratchet. docs/TESTING.md lists the expectations.
+
+- [x] ENG-165 A harness where no power board carries the build, and a wiring list that names what the build carries
+  - **Result:** the catalogue serves one power distribution board (140 A), so every hexa whose full-throttle current passes three times that was refused on 'Current to PDB', among them the cinema type's best candidates at 96 % confidence. A candidate whose board fails its cells or current proof is evaluated again without it (`search._without_board`): the ESC runs are spliced to the pack leads in a harness the workshop builds, the build's warning names the board that could not carry it, and its two-pack twin is a harness too. `wiring.power_layout` reads what the build carries, and the wiring list, the guide and the bench steps follow it: 'Power distribution board' with a board among the parts, 'Power distribution harness' for separate ESCs without one (each run sized, a unit that drives several motors carrying them all), the pads of the one ESC board otherwise, where a quad on a four-in-one above 8S used to be told to wire a board and four ESCs it does not have. The heavy cinema hexacopter builds: 18.76 kg, 25.5 min, 96.0 %. Tests: `tests/test_power_harness.py` (3).

@@ -19,7 +19,7 @@ from .bom import SparesPolicy, bom
 from .cad import planned_parts
 from .explain import explain_build, explain_confidence
 from .firmware import ardupilot_params, bench_steps, betaflight_cli, pack_settings, px4_params
-from .wiring import live_build, wiring
+from .wiring import live_build, power_layout, wiring
 from .workshop import NO_STAND_FIGURE, awg_number, stand_figure_g
 
 
@@ -34,7 +34,6 @@ def per_part_steps(build: Build, req: RequirementSet, policy: Policy, cat: Catal
     standoffs from the mount pattern; propeller mount; ESC placement by frame class; release and spool fixing. When a
     figure is not in the catalogue the step says what to measure instead of guessing."""
     roles = {pt.role: pt for pt in build.parts}
-    p = build.performance
 
     def comp(role: str):
         pt = roles.get(role)
@@ -81,8 +80,10 @@ def per_part_steps(build: Build, req: RequirementSet, policy: Policy, cat: Catal
         if frame is not None and frame.stack_mounts and mount not in frame.stack_mounts:
             frame_note = f"; the frame offers {', '.join(frame.stack_mounts)}: use an adapter plate"
         out.append(f"Stack: {mount} mm mount pattern, {standoff} standoffs, flight controller soft-mounted on the top deck{frame_note}.")
-    big = p.rotors > 4 or p.cells >= 8
-    out.append("ESCs: one per arm under the motor, pack leads of equal length to the distribution board." if big else "ESC: in the stack under the flight controller, pack lead exits aft.")
+    layout, _units = power_layout(build)  # what the build carries: a board, a harness built in the workshop, or one ESC board
+    out.append({"board": "ESCs: one per arm under the motor, pack leads of equal length to the distribution board.",
+                "harness": "ESCs: one per arm under the motor, their pack runs of equal length to the harness joint at the pack leads (built in the workshop; "
+                           "the wiring list sizes every run)."}.get(layout, "ESC: in the stack under the flight controller, pack lead exits aft."))
     rel = comp("release")
     if rel is not None:
         out.append(f"Release: rated {rel.rated_load_kg:g} kg; on its printed bracket (section 7) under the centre, hook centred on the cargo.")

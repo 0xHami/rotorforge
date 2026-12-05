@@ -572,6 +572,13 @@ def _energy_hopeless(ac, req: RequirementSet, policy: Policy, rho: float, reserv
     return usable_wh / max(p_ideal, 1e-9) * 60.0 < req.endurance_min
 
 
+def _without_board(sel: Selection) -> Selection:
+    """The selection without its power distribution board, and without the regulators picked beside the board's outputs (they are
+    picked again for the outputs that remain): the ESC runs meet the pack in a harness the workshop builds."""
+    return replace(sel, avionics={role: part for role, part in sel.avionics.items() if role != "pdb" and not role.startswith("regulator_")},
+                   ground_kit=dict(sel.ground_kit), fleet=dict(sel.fleet))
+
+
 def _energy_ratio(asm: Assembled, req: RequirementSet, policy: Policy, rho: float) -> float:
     """How much of the endurance and the range asked the assembled aircraft's pack flies, the smaller of the two shares, by the
     cruise speed and the mission simulation `evaluate` runs for it (no proofs, no confidence): 1 or more when the pack covers both,
@@ -827,6 +834,21 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
         c = evaluate(cat, policy, req, sel, opt_plan, seed=seed)
         c.warnings += fin_notes
         cands.append(c)
+        # no board in the catalogue carries this pack or these currents (DECISIONS.md section 9): the same aircraft with its ESC runs
+        # spliced to the pack leads in a harness the workshop builds. The candidate with the board stays, infeasible, so a refusal can
+        # name it; the harness one goes on (its regulators picked again: the board's own outputs are gone)
+        board = sel.avionics.get("pdb")
+        harness: str | None = None  # the note of a build whose runs are a harness; its two-pack twin is one too
+        if board is not None and PDB_PROOFS & set(c.failing()):
+            why = "; ".join(f"{p.interface}: {p.result}" + (f" ({p.margin})" if p.margin else "") for p in c.proofs
+                            if p.state == ProofState.FAIL and f"compatibility: {p.interface}" in PDB_PROOFS)
+            harness = (f"no power distribution board in the catalogue carries this build ({board.name}: {why}): the ESC runs are spliced to the "
+                       "pack leads in a harness built in the workshop, each run sized in the wiring list")
+            sel = _without_board(sel)
+            fin_notes = [*finish_selection(cat, policy, req, sel), harness]
+            c = evaluate(cat, policy, req, sel, opt_plan, seed=seed)
+            c.warnings += fin_notes
+            cands.append(c)
         # parallel packs (ENG-032): when only energy fails (the confidence refusal that comes with it does not
         # count, nor a radio link short of the farthest point, which no pack changes) and the mass fraction allows, try 2P
         energy_only = set(c.failing()) - {"confidence"} - {f"compatibility: {i}" for i in LINK_INTERFACES}
@@ -856,7 +878,9 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                         sel2 = Selection(layout=layout, rotors=rotors, motor=None if pt else motor, prop=prop, battery=bat, esc=e2, fc=fc2,
                                          stack=st2, powertrain=pt, frame=fr2, packs_parallel=2, packs_series=series, avionics=dict(op2.aircraft),
                                          ground_kit=dict(op2.ground_kit), integrated=tuple(op2.integrated))
-                        notes2 = finish_selection(cat, policy, req, sel2)
+                        if harness is not None:  # two packs draw no less: the board that could not carry one pack's build carries none of two
+                            sel2 = _without_board(sel2)
+                        notes2 = finish_selection(cat, policy, req, sel2) + ([harness] if harness is not None else [])
                     else:
                         sel2 = replace(sel, packs_parallel=2, avionics=dict(sel.avionics), ground_kit=dict(sel.ground_kit), fleet=dict(sel.fleet))
                         notes2 = fin_notes
@@ -1017,6 +1041,9 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                     # leaves a candidate with its numbers, and its two-pack twin is tried
                     full(*passed_over)
     return cands, skipped
+
+
+PDB_PROOFS = frozenset({"compatibility: PDB to battery", "compatibility: Current to PDB"})  # a board failing either gives way to a harness
 
 
 # The score's weights for the best-reliable objective, and the confidence term's weight under each objective (the tie band reads it).

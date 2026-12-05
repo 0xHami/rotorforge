@@ -90,6 +90,22 @@ def live_build(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue
     return build.model_copy(update={"performance": p.model_copy(update=update)}) if update else build
 
 
+def power_layout(build: Build) -> tuple[str, int]:
+    """How the build's ESCs meet the pack, and the ESC units it carries: 'board' (a power distribution board is among its parts),
+    'harness' (separate ESC units and no board: their runs are spliced to the pack leads in the workshop) or 'single' (one ESC
+    board, a 4-in-1 or a stack, fed on its own pack pads). An integrated powertrain counts one ESC per rotor."""
+    roles = {pt.role: pt for pt in build.parts}
+    if "powertrain" in roles:
+        units = build.performance.rotors
+    elif "esc" in roles:
+        units = max(1, round(roles["esc"].quantity))
+    else:
+        units = 1  # a stack
+    if "pdb" in roles:
+        return "board", units
+    return ("harness", units) if units > 1 else ("single", 1)
+
+
 def wiring(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | None = None) -> list[Wire]:
     """Wiring rows for a build. With a catalogue the rail runs are sized from the components' published draw;
     without one they fall back to the small-signal gauge and say so.
@@ -105,7 +121,7 @@ def wiring(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | N
     p = build.performance
     roles = {pt.role: pt for pt in build.parts}
     rows: list[Wire] = []
-    big = p.rotors > 4 or p.cells >= 8
+    layout, esc_units = power_layout(build)
     i_hover = p.hover_current_a
     esc = esc_record(build, cat)
     i_motor: float | None
@@ -155,20 +171,30 @@ def wiring(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | N
 
     series = max(p.packs_series, 1)
     string_words = f" ({series} x {p.cells // series}S in series)" if series > 1 else ""
-    add("Battery pack", "Power distribution board" if big else "ESC pack pads", f"{p.cells}S pack voltage{string_words}, {conn}", main_awg,
-        f"{pack_note}; smoke stopper here on first power-up" + ("; keep both leads equal length" if big else ""), i_pack_sizing)
+    hub = {"board": "Power distribution board", "harness": "Power distribution harness"}.get(layout)  # where separate ESCs meet the pack
+    add("Battery pack", hub or "ESC pack pads", f"{p.cells}S pack voltage{string_words}, {conn}", main_awg,
+        f"{pack_note}; smoke stopper here on first power-up" + ("; keep both leads equal length" if hub else ""), i_pack_sizing)
     if series > 1:  # batteries in series: each link joins one battery's positive to the next one's negative and carries the pack current
         add("Battery positive", "next battery negative", f"series link, {conn}", main_awg,
             f"{series - 1} link{'s' if series > 2 else ''} join the {series} batteries end to end into the {p.cells}S pack; never join two batteries of "
             "the string in parallel, and charge each on its own", i_pack_sizing)
-    if big:
-        add("Power distribution board", f"each of {p.rotors} ESCs", "pack voltage", _awg(i_motor, policy),
-            (f"one motor's full-throttle current per run, {per_motor}" if per_motor else f"each run {unverified}") + "; equal-length runs so the current shares",
-            i_motor)
+    if hub:
+        per_unit = max(1, round(p.rotors / esc_units))  # the motors one ESC unit drives: its run carries them all
+        i_run = None if i_motor is None else i_motor * per_unit
+        add(hub, f"each of {esc_units} ESCs", "pack voltage", _awg(i_run, policy),
+            (f"one motor's full-throttle current per run, {per_motor}" if per_motor and per_unit == 1 else
+             f"{per_unit} motors' full-throttle current per run, each {per_motor}" if per_motor else f"each run {unverified}")
+            + "; equal-length runs so the current shares"
+            + ("" if layout == "board" else "; the runs are spliced to the pack leads in the workshop (no board in the catalogue carries the current): "
+               "solder and sleeve each joint, or bolt the lugs to a bus bar"), i_run)
         add("Each ESC", "its motor", "three phase", _awg(i_motor, policy),
             (f"phase leads carry the motor's full current, {per_motor}" if per_motor else f"phase leads {unverified}") + "; swap any two phases to reverse direction",
             i_motor)
-        add("PDB 5 V / 12 V BEC", "flight controller and avionics", "regulated rails", "22 AWG", "the flight controller never takes raw pack voltage on a 12S build")
+        if layout == "board":
+            add("PDB 5 V / 12 V BEC", "flight controller and avionics", "regulated rails", "22 AWG", "the flight controller never takes raw pack voltage on a 12S build")
+        else:
+            add("Regulated outputs (the checks name each load's supply)", "flight controller and avionics", "regulated rails", "22 AWG",
+                "the flight controller never takes raw pack voltage unless its record states that range")
     else:
         add("ESC", f"{p.rotors} motors", "three phase", _awg(i_motor, policy),
             (f"motor leads at {per_motor}" if per_motor else f"motor leads {unverified}") + "; swap any two phases to reverse direction", i_motor)

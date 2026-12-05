@@ -290,6 +290,11 @@ The rules the system is built to. Decided with the owner; change a decision here
   it, at most `search_series_max` (4) in one string: three 8S or four 6S make 24S, five 2S make no 10S. A string is one catalogue battery, repeated: every battery is counted in the parts list and the
   mass, each is charged on its own on a charger for its own cells, the wiring names the series links and
   the firmware reads the string's cells.
+- Separate ESCs meet the pack on a power distribution board where the catalogue holds one rated for the
+  pack's cells and the build's currents. Where it holds none that carries them, the ESC runs are spliced
+  to the pack leads in a harness the workshop builds, as on a quad with one ESC per arm: the build names
+  it, the board the catalogue could not rate stays out of the parts, and the wiring list sizes every run.
+  The wiring list names what the build carries: a board, a harness, or the pads of one ESC board.
 - A 4-in-1 ESC drives four motors; a hexa needs six ESC channels and a flight controller with at least
   six motor outputs.
 - Without GPS a failsafe cannot return home: on fibre break the aircraft goes to the RF backup link;
