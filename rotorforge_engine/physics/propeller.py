@@ -155,6 +155,12 @@ def calibrate_from_table(
     ct0 needs thrust and RPM. cp0 needs shaft power: if the motor's Rm/Io/KV are known
     the DC motor model converts electrical power to shaft power; otherwise a fallback
     electrical efficiency is applied and flagged. Returns (ct0, cp0, diagnostics).
+
+    A table states the supply's power (or its voltage and current), and below full throttle the windings carry more current
+    than the supply, the ESC stepping the voltage down. So the winding current i comes from the energy balance at the back-EMF
+    e = rpm / KV, electrical power = (e + i Rm) i, and the shaft power is e (i - Io): the electrical power less the copper and
+    the no-load loss. The supply current times the back-EMF, right only at full throttle, would give a part-throttle point a
+    shaft power far too small and the propeller a figure of merit no rotor has.
     """
     d_m = table.prop_diameter_in * IN_TO_M
     cts: list[float] = []
@@ -172,9 +178,11 @@ def calibrate_from_table(
             p_elec = v * p.current_a
         if p_elec is None or p_elec <= 0:
             continue
-        if motor_rm_ohm is not None and motor_io_a is not None and motor_kv and p.current_a:
+        if motor_rm_ohm is not None and motor_io_a is not None and motor_kv:
             e = p.rpm / motor_kv  # back-EMF
-            p_shaft = max(0.0, (p.current_a - motor_io_a) * e)
+            # the winding current from the energy balance p_elec = (e + i Rm) i, never the supply's current (see the docstring)
+            i_m = (math.sqrt(e * e + 4.0 * motor_rm_ohm * p_elec) - e) / (2.0 * motor_rm_ohm) if motor_rm_ohm > 0 else p_elec / e
+            p_shaft = max(0.0, (i_m - motor_io_a) * e)
             if p_shaft <= 0:
                 continue
         else:

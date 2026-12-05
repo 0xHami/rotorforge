@@ -778,7 +778,7 @@ def test_a_held_maximum_of_the_builds_propeller_gives_a_lower_bound_and_bounds_t
     the 43.454 V loaded pack it is held at 33.6 V and, in the setup's air, density-scaled: 6272.3 g, a lower bound, and its 2495 rpm a
     lower bound of the rpm. Above its own voltage the rpm rises less than the voltage, so the figure also bounds the rpm from above:
     2495 rpm x V / 33.6 x sqrt(rho0 / rho) = 3282.2 rpm at the 43.454 V pack under its current. The coefficient model's own point on the
-    same supply (its coefficients come from the 25.2 V table: it lifts 13600 g there, so the figure gives the thrust) turns 3763.2 rpm,
+    same supply (its coefficients come from the 25.2 V table: it lifts 11275 g there, so the figure gives the thrust) turns 3426.5 rpm,
     faster than the measurement allows, so the rpm is that estimate from above, min(upper, max(model, floor)) (rpm_source
     'upper_estimate'). The 2-blade build's own 42 V table carries the 2-blade's maximum: held, no coefficients, so an upper estimate,
     3075 rpm x V / 42 x sqrt(rho0 / rho) = 3225.7 rpm."""
@@ -795,10 +795,10 @@ def test_a_held_maximum_of_the_builds_propeller_gives_a_lower_bound_and_bounds_t
     assert f3.thrust_per_rotor_n == pytest.approx(6490.0 / 1000.0 * G * k, rel=1e-12) and f3.rotor_current_a == pytest.approx(25.5 * k, rel=1e-12)
     assert round(f3.thrust_per_rotor_n / G * 1000.0, 1) == 6272.3 and alone.thrust_per_rotor_n > f3.thrust_per_rotor_n
     assert f3.rpm == pytest.approx(2495.0 * f3.v_loaded / 33.6 * math.sqrt(1.0 / k), rel=1e-12) and round(f3.rpm, 1) == 3282.2
-    assert f3.floor == 2495.0 < f3.rpm < alone.rpm and round(alone.rpm, 1) == 3763.2 and round(alone.thrust_per_rotor_n / G * 1000.0) == 13600
+    assert f3.floor == 2495.0 < f3.rpm < alone.rpm and round(alone.rpm, 1) == 3426.5 and round(alone.thrust_per_rotor_n / G * 1000.0) == 11275
     assert "published maximum 6490 g, measured at 33.6 V, below the 43.45 V loaded pack: held at 33.6 V, never scaled up" in f3.notes
     assert "published maximum 6490 g: its own 2495 rpm, as measured; that is its rpm in the bench's air at 33.6 V, so full throttle here turns at least 2495 rpm" in f3.notes
-    assert ("published maximum 6490 g: the coefficient model's own point on this supply (13600 g at 42.902 V loaded) turns 3763 rpm, above the 3282 rpm "
+    assert ("published maximum 6490 g: the coefficient model's own point on this supply (11275 g at 42.413 V loaded) turns 3426 rpm, above the 3282 rpm "
             "the estimate from above allows, so that estimate") in f3.notes
     assert any(n.startswith("published maximum 6490 g: 3282 rpm, an upper estimate: the figure's 2495 rpm at 33.6 V x V/V_ref = 1.293 x sqrt(rho0/rho) = 1.017")
                for n in f3.notes)
@@ -1410,9 +1410,9 @@ def test_the_largest_measured_bound_is_the_full_throttle_thrust():
 
 def test_the_ratings_read_the_builds_own_full_throttle_current_at_full_charge(cat, engine):
     """KDE6213XF-108 with a test-only 30.5x9.7 3-blade record on eCalc's 12S 16000 mAh pack: the ratings read the full-throttle current on
-    this propeller at full charge, an upper estimate, 52.85 A per motor (its own published maximum, 25.5 A at 33.6 V, x (V/V_ref)^2 at
-    the 48.37 V pack; the coefficient model calibrated from its own 25.2 V table draws 48.24 A there without the ESC's drop), at least
-    the 39.02 A the model draws at the loaded nominal pack behind the ESC. The 2-blade's 42 V table (29.3 A), another propeller's, is
+    this propeller at full charge, an upper estimate, the larger of two: 63.41 A per motor, what the coefficient model calibrated from its
+    own 25.2 V table draws at the 47.97 V pack without the ESC's drop, and 52.85 A, its own published maximum, 25.5 A at 33.6 V, x
+    (V/V_ref)^2 at the 48.37 V pack; at least the 51.75 A the model draws at the loaded nominal pack behind the ESC. The 2-blade's 42 V table (29.3 A), another propeller's, is
     never read; a 40 A ESC fails the 25 % headroom (it passed on that table's figure). On the synthetic catalogue the search's ESC
     options, the build's ESC check, its Full-throttle current proof, its wiring runs and its hardware mass read the same figure."""
     pol = Policy()
@@ -1420,12 +1420,13 @@ def test_the_ratings_read_the_builds_own_full_throttle_current_at_full_charge(ca
     three = units[3]
     rc = rating_current(three, s28.pack, 4, rho)
     cands = {c.source: c for c in rc.candidates}
-    assert (rc.source, round(rc.current_a, 2), round(cands["model"].current_a, 2)) == ("published", 52.85, 48.24) and set(cands) == {"published", "model"}
+    assert (rc.source, round(rc.current_a, 2), round(cands["published"].current_a, 2)) == ("model", 63.41, 52.85) and set(cands) == {"published", "model"}
+    assert rc.current_a == cands["model"].current_a  # the larger of the two upper estimates
     assert (cands["published"].i_ref, cands["published"].v_ref) == (25.5, 33.6) and rc.v_full == pytest.approx(50.4)
     assert cands["published"].current_a == pytest.approx(25.5 * (cands["published"].v / 33.6) ** 2, rel=1e-12)
     assert cands["published"].v == pytest.approx(rc.v_full - rc.r_pack_ohm * 4 * cands["published"].current_a, rel=1e-12)
     ft = full_throttle(_same_aircraft(s28, three), rho, v)
-    assert round(ft.model.current_a, 2) == 39.02 <= rc.current_a
+    assert round(ft.model.current_a, 2) == 51.75 <= rc.current_a
     other = [t for t in kde.thrust_tables if abs(t.prop_diameter_in - 30.5) < 0.15 and t.prop_blades == 2 and t.voltage_v == 42.0]
     assert other and max(q.current_a for q in other[0].points) == 29.3 and all(c.i_ref != 29.3 for c in rc.candidates)
     assert not esc_check(rc.current_a, 40.0, pol).ok and esc_check(29.3, 40.0, pol).ok  # the other propeller's figure passed a 40 A ESC
@@ -1549,10 +1550,10 @@ def test_a_part_throttle_point_is_never_a_full_throttle_figure():
     shows 27.64 A at 100 %. As published, the ratings read 31.43 A (the 47 V top point's 27.64 A x (V/V_ref)^2 at full charge) and the
     stand carries 9708 g. With only the 48 V table the point stating 55 % is a lower bound of full throttle and nothing more: never one
     operating point (not even at its own 48 V in the bench's air), no candidate of the ratings or the stand. With no full-throttle figure
-    left the rating is the larger of the coefficient model's 19.65 A and the motor's rated 31 A (source 'motor_rating', which the ESC
-    proof names as the motor's rating, not a full-throttle figure), at least the 31 A, and the stand the model's 12499 g, at least the
-    9708 g; without Rm and Io no model exists, the rating is the rated 31 A and the stand is unverified (None), never the part-throttle
-    point taken up. The point is a lower limit of both, taken down, never up: at least its 7.24 A x rho / rho0 = 7.00 A at the 50.34 V
+    left the rating is the larger of the coefficient model's 38.14 A and the motor's rated 31 A (source 'model'), at least the 31 A, and
+    the stand the model's 11179 g, at least the 9708 g; without Rm and Io no model exists, the rating is the rated 31 A (source
+    'motor_rating', which the ESC proof names as the motor's rating, not a full-throttle figure) and the stand is unverified (None),
+    never the part-throttle point taken up. The point is a lower limit of both, taken down, never up: at least its 7.24 A x rho / rho0 = 7.00 A at the 50.34 V
     pack (above its 48 V) and its 3458 g at 50.4 V. Where the candidates fall under it (a test-only rated 5 A; a propeller lifting a
     fifth) the rating is held at it, unverified (source 'part_throttle': a lower limit, no upper estimate), and the stand is
     unverified, None: a lower limit sizes no stand. With no candidate at all (no Rm and Io, no rated current) the limit holds the
@@ -1565,7 +1566,7 @@ def test_a_part_throttle_point_is_never_a_full_throttle_figure():
         assert (ru.table, ru.published_max_thrust_g, ru.published_max_thrust_v, ru.published_max_current_a, ru.published_max_throttle_pct) == (None, 3458.0, 48.0, 7.24, 55.0)
         assert [f[6] for f in ru._measured_figures()] == [True]  # the point states 55 %: part throttle
         rc, st = rating_current(ru, pack, 4, rho), stand_thrust(ru, pack)
-        assert rc.current_a is not None and rc.current_a >= 31.0 and rc.source == "motor_rating", variant
+        assert rc.current_a is not None and rc.current_a >= 31.0 and rc.source == ("model" if variant == "part" else "motor_rating"), variant
         assert not any(c.source == "published" for c in rc.candidates) and not any(c[0] == "published" for c in ru.stand_candidates(st.v_full)), variant
         ft = full_throttle(Aircraft(4, ru, pack, 20000.0), rho, pack.v_nom)
         fig = ft.figures[0]
@@ -1579,22 +1580,22 @@ def test_a_part_throttle_point_is_never_a_full_throttle_figure():
         # with the record's Rm (its own (V_ref - n_ref / KV) / I_ref, 3.19 ohm, is the part-throttle switching, no resistance of the rotor), or KV V
         ceiling = 100.0 * (48.0 - 7.24 * 0.134) if variant == "part" else 100.0 * 48.0
         if variant == "part":  # the coefficient model's own point lies between: its rpm
-            assert (at_own.rpm_source, round(at_own.rpm, 1)) == ("model", 4544.3) and 2489.0 < at_own.rpm == at_own.model.rpm < ceiling
+            assert (at_own.rpm_source, round(at_own.rpm, 1)) == ("model", 4302.1) and 2489.0 < at_own.rpm == at_own.model.rpm < ceiling
         else:
             assert (at_own.rpm_source, at_own.rpm_figure) == ("upper_estimate", "published") and at_own.rpm == pytest.approx(ceiling, rel=1e-12)
     ru, pack, rho = _u8_27("part")
     rc, st = rating_current(ru, pack, 4, rho), stand_thrust(ru, pack)
-    assert [(c.source, round(c.current_a, 2)) for c in rc.candidates] == [("model", 19.65), ("motor_rating", 31.0)] and rc.current_a == 31.0
-    assert ("31.00 A, the motor's rated 31 A (no figure measured at full throttle on this propeller states a current); the largest of it and 19.65 A, the "
-            "coefficient model's own 19.65 A at the 50.22 V pack, without the ESC's drop; at least 7.00 A, published maximum 3458 g's 7.24 A measured below "
-            "full throttle, a lower limit") in rc.note
+    assert [(c.source, round(c.current_a, 2)) for c in rc.candidates] == [("model", 38.14), ("motor_rating", 31.0)] and round(rc.current_a, 2) == 38.14
+    assert ("38.14 A, the coefficient model's own 38.14 A at the 50.06 V pack, without the ESC's drop; the largest of it and 31.00 A, the motor's rated "
+            "31 A (no figure measured at full throttle on this propeller states a current); at least 7.00 A, published maximum 3458 g's 7.24 A measured "
+            "below full throttle, a lower limit") in rc.note
     k = rho / TABLE_RHO
     low = rc.minimums[0]
     assert (low.source, low.i_ref, low.v_ref, round(low.v, 2)) == ("published", 7.24, 48.0, 50.34) and low.current_a == pytest.approx(7.24 * k, rel=1e-12)
-    assert (st.source, round(st.thrust_g)) == ("model", 12499) and st.thrust_g >= 9708.0 and [m[2] for m in st.minimums] == [3458.0]
-    esc = esc_check(rc.current_a, 40.0, Policy(), rc.source)
-    assert esc.requirement.startswith("the motor's rated 31.0 A per motor (no figure measured at full throttle on this propeller states a current)")
-    assert esc.margin == "29 % above the motor's rated current" and esc_check(31.43, 40.0, Policy(), "table").requirement.startswith("full throttle 31.4 A per motor")
+    assert (st.source, round(st.thrust_g)) == ("model", 11179) and st.thrust_g >= 9708.0 and [m[2] for m in st.minimums] == [3458.0]
+    esc = esc_check(rc.current_a, 40.0, Policy(), rc.source)  # the model's current is a full-throttle figure: a 40 A ESC is short of the headroom
+    assert not esc.ok and esc.requirement.startswith("full throttle 38.1 A per motor at full charge, 47.7 A with the policy headroom of 25 %")
+    assert esc_check(31.43, 40.0, Policy(), "table").requirement.startswith("full throttle 31.4 A per motor")
     weak = dataclasses.replace(ru, prop=PropModel(ru.prop.diameter_in, ru.prop.pitch_in, ru.prop.blades, ct0=ru.prop.ct0 / 5.0, cp0=ru.prop.cp0))
     held = stand_thrust(weak, pack)  # a propeller record lifting a fifth: the model's stand falls under the measured point, which sizes no stand
     assert (held.thrust_g, held.source) == (None, "part_throttle") and held.candidates[0][2] < 3458.0
@@ -1603,6 +1604,9 @@ def test_a_part_throttle_point_is_never_a_full_throttle_figure():
     ru, pack, rho = _u8_27("part, no DC model")
     rc, st = rating_current(ru, pack, 4, rho), stand_thrust(ru, pack)
     assert [(c.source, c.current_a) for c in rc.candidates] == [("motor_rating", 31.0)] and (rc.current_a, rc.source) == (31.0, "motor_rating")
+    esc = esc_check(rc.current_a, 40.0, Policy(), rc.source)  # the motor's rating, named as that and never as a full-throttle figure
+    assert esc.requirement.startswith("the motor's rated 31.0 A per motor (no figure measured at full throttle on this propeller states a current)")
+    assert esc.margin == "29 % above the motor's rated current"
     assert (st.thrust_g, st.source, st.candidates) == (None, "none", []) and [m[2] for m in st.minimums] == [3458.0]
     assert st.note.endswith("; at least 3458 g, published maximum 3458 g measured below full throttle, a lower limit at 50.40 V")
     small = rating_current(dataclasses.replace(ru, motor=dataclasses.replace(ru.motor, max_current_a=5.0)), pack, 4, rho)  # a test-only rated 5 A

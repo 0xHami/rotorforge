@@ -74,7 +74,11 @@ such a value as the catalogue treats a component, and the public view empties it
   rpm. Below the first point, and in air denser than the table's above the top point up to that maximum, T^1.5 extrapolates,
   with the table's uncertainty plus 0.03. Second, the coefficient model with the DC motor (10 %); coefficients calibrated from
   the motor's table at the same diameter and blade count are fitted at `TABLE_RHO`, so the build's density acts once, through
-  the model; a table whose points give no ct0 or cp0 calibrates nothing, and the note says why. Third, momentum theory with
+  the model; a table whose points give no ct0 or cp0 calibrates nothing, and the note says why. The fit (`calibrate_from_table`)
+  is the median over the table's points of T / (ρ n² D⁴) and of the shaft power over ρ n³ D⁵. A table states the supply's power,
+  and below full throttle the windings carry more current than the supply, so the winding current i comes from the energy balance
+  at the back-EMF e = rpm / KV, `P_elec = (e + i Rm) i`, and the shaft power is `e (i − Io)`; on KDE's 30.5 in tables this gives one
+  cp0 across the throttle range and a figure of merit near 0.7. Third, momentum theory with
   `fallback_fm` and η_fallback (20 %).
 - Full throttle (`performance.full_throttle`, the one point every caller reads) is solved at the loaded pack,
   `V = V_pol − R_pack (N I + P_c / V)`: V_pol the policy voltage (`twr_voltage`: nominal, or full charge) behind the
@@ -321,7 +325,10 @@ A build stored without these figures is read with the ones its stored selection 
   margin, so a range request keeps the efficient pairs lift alone would drop × cells × one pack per capacity class (a battery of
   that cell count, else the fewest identical batteries in series that make it, at most `search_series_max`, `Selection.packs_series`: the string has their cells,
   resistance and mass added and one battery's capacity; `Selection.string_battery` is the record the voltage proofs read, the
-  charger and the connector proofs read the battery itself) × ESC, FC and frame options,
+  charger and the connector proofs read the battery itself; the search evaluates `search_batteries_per_cells` classes: every class
+  where the catalogue holds no more, else from the first whose pack flies the endurance and range asked by the mission's own cruise
+  and energy simulation (`_energy_ratio`, no proofs and no confidence), the smaller ones passed over without an evaluation, and
+  where no class flies it the one passed over that came closest, with its two-pack twin) × ESC, FC and frame options,
   with per-run caches, a quick thrust gate on the full-throttle point (`screen_thrust_n`), an ideal-energy gate (a pack
   that cannot cover the endurance even at FM 1 is skipped with a stated reason), charger and regulator picks and a 2P
   retry when only energy fails: two packs halve the pack's resistance, so the twin's ESC must carry the two-pack full-throttle

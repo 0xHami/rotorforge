@@ -1054,8 +1054,9 @@ _CALIBRATION = {
     "ct0": ("physics/propeller.py calibrate_from_table: the median, over the table's points that state rpm and thrust, of thrust / (rho n^2 D^4), n the rpm "
             "over 60 and D the table's propeller diameter, rho the density the table was taken at (calibrated_from.air_density_kg_m3)"),
     "cp0": ("physics/propeller.py calibrate_from_table: the median, over the table's points that state rpm and an electrical power (power_w, else voltage x "
-            "current), of shaft power / (rho n^3 D^5), rho the density the table was taken at; shaft power (current - Io) x rpm / KV when the motor states "
-            "Rm, Io and KV and the point its current, else the electrical power x policy electrical_efficiency_fallback"),
+            "current), of shaft power / (rho n^3 D^5), rho the density the table was taken at; shaft power (i - Io) x rpm / KV when the motor states "
+            "Rm, Io and KV, i the winding current of the energy balance electrical power = (rpm / KV + i Rm) i (the supply's current is the "
+            "windings' only at full throttle), else the electrical power x policy electrical_efficiency_fallback"),
 }
 
 

@@ -572,6 +572,25 @@ def _energy_hopeless(ac, req: RequirementSet, policy: Policy, rho: float, reserv
     return usable_wh / max(p_ideal, 1e-9) * 60.0 < req.endurance_min
 
 
+def _energy_ratio(asm: Assembled, req: RequirementSet, policy: Policy, rho: float) -> float:
+    """How much of the endurance and the range asked the assembled aircraft's pack flies, the smaller of the two shares, by the
+    cruise speed and the mission simulation `evaluate` runs for it (no proofs, no confidence): 1 or more when the pack covers both,
+    infinite when neither is asked. The search's screen for a catalogue with more capacity classes than it evaluates. A fibre spool
+    shorter than the range is no shortage of the pack and is left to the evaluation."""
+    if not req.endurance_min and not req.range_km:
+        return math.inf
+    ac = asm.aircraft
+    v_cruise, _origin, _notes = choose_cruise_speed(ac, req, policy, rho)
+    dm = margins_mod.derive(req, policy, cruise_speed_kmh=v_cruise * 3.6)
+    pol = margins_mod.apply(policy, dm, req.wind.value)
+    mission = simulate(ac, pol, req.altitude_m, req.temperature_c, v_cruise, pol.wind_ms(req.wind.value), bool(req.one_way), dm.reserve_pct,
+                       return_empty=bool(req.return_empty))
+    shares = [mission.hover_min / req.endurance_min] if req.endurance_min else []
+    if req.range_km:
+        shares.append(mission.range_km / req.range_km)
+    return min(s for s in shares) if all(math.isfinite(s) for s in shares) else 0.0
+
+
 def finish_selection(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection) -> list[str]:
     """Per-candidate picks that depend on the propulsion: fleet charger (ENG-073), the PDB for the pack's cells (ENG-150), the GPS for
     the candidate's flight controller (ENG-141) and stand-alone regulators (ENG-054)."""
@@ -691,8 +710,9 @@ def _beam(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int,
 
 
 def _battery_classes(policy: Policy, req: RequirementSet, cat: Catalogue, bats: list[Battery], cells: int | None = None) -> list[tuple[Battery, int]]:
-    """Smallest-first packs of `cells` in series, one per capacity class (best by the objective inside the class), up to the policy
-    count (ENG-103), each as (battery, batteries in series). Where the catalogue holds a battery of that cell count, the packs are
+    """Smallest-first packs of `cells` in series, one per capacity class (best by the objective inside the class), each as (battery,
+    batteries in series); the search evaluates the policy's count of them (`search_batteries_per_cells`, ENG-103), every class where
+    the catalogue holds no more than that, else from the first that can fly the mission's energy (`enumerate_candidates`). Where the catalogue holds a battery of that cell count, the packs are
     those batteries, one each; where it holds none, each class is the fewest identical batteries in series that make the count (two
     6S for 12S before three 4S; DECISIONS.md section 9), never more than the policy's `search_series_max` in one string. `cells`
     None: every battery given is one pack."""
@@ -710,8 +730,7 @@ def _battery_classes(policy: Policy, req: RequirementSet, cat: Catalogue, bats: 
     for key in sorted(groups):
         series = min(groups[key])
         chosen.append((_choose(cat, policy, groups[key][series], req.objective), series))
-    n = policy.search_batteries_per_cells
-    return chosen if n <= 0 else chosen[:n]
+    return chosen
 
 
 def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, max_batteries: int | None = None,
@@ -803,6 +822,53 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
             return True
         return False
 
+    def full(layout, rotors, motor, prop, pt, sel, opt_plan, fin_notes, bat, series, bat_words, esc, stack, fc, frame, options, takeoff_g) -> Candidate:
+        """One selection evaluated in full and filed, with its two-pack twin when only the energy fails (ENG-032)."""
+        c = evaluate(cat, policy, req, sel, opt_plan, seed=seed)
+        c.warnings += fin_notes
+        cands.append(c)
+        # parallel packs (ENG-032): when only energy fails (the confidence refusal that comes with it does not
+        # count, nor a radio link short of the farthest point, which no pack changes) and the mass fraction allows, try 2P
+        energy_only = set(c.failing()) - {"confidence"} - {f"compatibility: {i}" for i in LINK_INTERFACES}
+        if not c.feasible and energy_only and energy_only <= {"range", "endurance"} and sel.packs_parallel == 1:
+            frac2 = (bat.mass_g or 0.0) * series * 2 / (takeoff_g + (bat.mass_g or 0.0) * series)
+            if frac2 <= policy.max_pack_mass_fraction:
+                # two packs in parallel halve the pack's resistance, so the full-throttle current and the ESC the proof
+                # asks for rise: the twin keeps this option where its ESC carries the two-pack current with the headroom,
+                # else takes the first option of this battery's list, in its order, that does; with none it is skipped
+                twin = (esc, stack, fc, frame, opt_plan)
+                moved = False  # the twin takes another option's ESC
+                need2 = esc_need(rotors, motor, prop, bat, 2, series) if not pt else 0.0
+                if not pt and not _esc_carries(esc, stack, need2):
+                    hit = next(((e, st, f, fr, op) for _h, _r, e, st, f, fr, op in options if _esc_carries(e, st, need2)), None)
+                    if hit is None:
+                        skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} on {bat_words} x2: no ESC with the "
+                                       f"{dm0.esc_headroom * 100:.0f} % headroom over its {need2 / (1.0 + dm0.esc_headroom):.1f} A "
+                                       "full-throttle current at full charge on two packs")
+                    twin, moved = hit or twin, hit is not None
+                e2, st2, fc2, fr2, op2 = twin
+                seen_key = (layout, rotors, None if pt else motor.id, prop.id, bat.id, series, pt.id if pt else None, e2.id if e2 else None,
+                            st2.id if st2 else None, fc2.id if fc2 else None, fr2.id if fr2 else None)
+                carried = pt is not None or _esc_carries(e2, st2, need2)
+                if carried and seen_key not in twins_seen:  # another single-pack option may already have led to this twin
+                    twins_seen.add(seen_key)
+                    if moved:
+                        sel2 = Selection(layout=layout, rotors=rotors, motor=None if pt else motor, prop=prop, battery=bat, esc=e2, fc=fc2,
+                                         stack=st2, powertrain=pt, frame=fr2, packs_parallel=2, packs_series=series, avionics=dict(op2.aircraft),
+                                         ground_kit=dict(op2.ground_kit), integrated=tuple(op2.integrated))
+                        notes2 = finish_selection(cat, policy, req, sel2)
+                    else:
+                        sel2 = replace(sel, packs_parallel=2, avionics=dict(sel.avionics), ground_kit=dict(sel.ground_kit), fleet=dict(sel.fleet))
+                        notes2 = fin_notes
+                    c2 = evaluate(cat, policy, req, sel2, op2, seed=seed)
+                    c2.warnings += notes2
+                    unit2 = st2 if st2 is not None else e2
+                    c2.warnings.append("two packs in parallel (2P): a single pack met the thrust margin but not the energy"
+                                       + (f"; on the {unit2.name}, which carries the two-pack full-throttle current with the headroom"
+                                          if moved and unit2 is not None else ""))
+                    cands.append(c2)
+        return c
+
     tol = pin_tolerance_in(req.prop_size_in, policy) if req.prop_size_in else None
 
     proxies: dict[tuple[str, str], tuple[Any, float, float, float]] = {}  # the beam's rotor proxies, one per pair for every layout
@@ -846,7 +912,14 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                     # no board's own receiver or VTX completes the plan either (ENG-140): a part no board supplies is missing or unpaired
                     skipped.append(f"{req.control_system.value}: {plan.why_missing()}")
                     return cands, skipped
-                tried = 0
+                # More capacity classes than the search evaluates (policy search_batteries_per_cells): a pack the mission's own cruise
+                # and energy simulation finds short of the endurance or range asked (`_energy_ratio` under 1) is passed over without an
+                # evaluation, so the classes evaluated start at the first that can fly the mission, not at the smallest in the catalogue
+                n_classes = policy.search_batteries_per_cells
+                probing = 0 < n_classes < len(bats)
+                counted = 0
+                closest = (False, 0.0)  # the pack passed over that came closest: one that keeps the thrust margin first, then the larger share of the mission
+                passed_over: tuple | None = None  # that pack's selection, with what `full` needs
                 for bat, series in bats:
                     if budget_hit():
                         break
@@ -892,6 +965,8 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                             skipped.append(f"{layout} {rotors} rotors: no flight controller suits {cs_name}")
                         break
                     options.sort(key=lambda o: (o[0], o[1]), reverse=True)
+                    broke = evaluated = False  # the options loop ended on a break; a selection of this battery was evaluated in full
+                    twr_quick = math.inf
                     for has_frame, _, esc, stack, fc, frame, opt_plan in options[:2]:
                         sel = Selection(layout=layout, rotors=rotors, motor=None if pt else motor, prop=prop, battery=bat,
                                         esc=esc, fc=fc, stack=stack, powertrain=pt, frame=frame, packs_series=series,
@@ -907,63 +982,40 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                         if t_max_n <= 0:  # no figure measured on this propeller and no coefficient model: no pack gives thrust either
                             skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name}: no thrust figure in the catalogue for this propeller")
                             twr_quick = 0.0
+                            broke = True
                             break
                         twr_quick = t_max_n * policy.thrust_derate * rotors / w_n
-                        if _energy_hopeless(asm_quick.aircraft, req, policy, rho, dm0.reserve_pct) and twr_quick >= min_twr * 0.8:
+                        if probing:
+                            share = _energy_ratio(asm_quick, req, policy, rho)
+                            if share < 1.0:  # short of the mission: passed over, the closest one kept
+                                if (twr_quick >= min_twr, share) >= closest:
+                                    closest = (twr_quick >= min_twr, share)
+                                    passed_over = (layout, rotors, motor, prop, pt, sel, opt_plan, fin_notes, bat, series, bat_words, esc, stack, fc, frame, options,
+                                                   asm_quick.aircraft.takeoff_mass_g)
+                                broke = True
+                                break
+                        elif _energy_hopeless(asm_quick.aircraft, req, policy, rho, dm0.reserve_pct) and twr_quick >= min_twr * 0.8:
                             skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} {bat_words}: pack too small for {req.endurance_min:g} min even at ideal hover power")
+                            broke = True
                             break
-                        tried += 1
-                        c = evaluate(cat, policy, req, sel, opt_plan, seed=seed)
-                        c.warnings += fin_notes
-                        cands.append(c)
-                        # parallel packs (ENG-032): when only energy fails (the confidence refusal that comes with it does not
-                        # count, nor a radio link short of the farthest point, which no pack changes) and the mass fraction allows, try 2P
-                        energy_only = set(c.failing()) - {"confidence"} - {f"compatibility: {i}" for i in LINK_INTERFACES}
-                        if not c.feasible and energy_only and energy_only <= {"range", "endurance"} and sel.packs_parallel == 1:
-                            frac2 = (bat.mass_g or 0.0) * series * 2 / (asm_quick.aircraft.takeoff_mass_g + (bat.mass_g or 0.0) * series)
-                            if frac2 <= policy.max_pack_mass_fraction:
-                                # two packs in parallel halve the pack's resistance, so the full-throttle current and the ESC the proof
-                                # asks for rise: the twin keeps this option where its ESC carries the two-pack current with the headroom,
-                                # else takes the first option of this battery's list, in its order, that does; with none it is skipped
-                                twin = (esc, stack, fc, frame, opt_plan)
-                                moved = False  # the twin takes another option's ESC
-                                need2 = esc_need(rotors, motor, prop, bat, 2, series) if not pt else 0.0
-                                if not pt and not _esc_carries(esc, stack, need2):
-                                    hit = next(((e, st, f, fr, op) for _h, _r, e, st, f, fr, op in options if _esc_carries(e, st, need2)), None)
-                                    if hit is None:
-                                        skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} on {bat_words} x2: no ESC with the "
-                                                       f"{dm0.esc_headroom * 100:.0f} % headroom over its {need2 / (1.0 + dm0.esc_headroom):.1f} A "
-                                                       "full-throttle current at full charge on two packs")
-                                    twin, moved = hit or twin, hit is not None
-                                e2, st2, fc2, fr2, op2 = twin
-                                seen_key = (layout, rotors, None if pt else motor.id, prop.id, bat.id, series, pt.id if pt else None, e2.id if e2 else None,
-                                            st2.id if st2 else None, fc2.id if fc2 else None, fr2.id if fr2 else None)
-                                carried = pt is not None or _esc_carries(e2, st2, need2)
-                                if carried and seen_key not in twins_seen:  # another single-pack option may already have led to this twin
-                                    twins_seen.add(seen_key)
-                                    if moved:
-                                        sel2 = Selection(layout=layout, rotors=rotors, motor=None if pt else motor, prop=prop, battery=bat, esc=e2, fc=fc2,
-                                                         stack=st2, powertrain=pt, frame=fr2, packs_parallel=2, packs_series=series, avionics=dict(op2.aircraft),
-                                                         ground_kit=dict(op2.ground_kit), integrated=tuple(op2.integrated))
-                                        notes2 = finish_selection(cat, policy, req, sel2)
-                                    else:
-                                        sel2 = replace(sel, packs_parallel=2, avionics=dict(sel.avionics), ground_kit=dict(sel.ground_kit), fleet=dict(sel.fleet))
-                                        notes2 = fin_notes
-                                    c2 = evaluate(cat, policy, req, sel2, op2, seed=seed)
-                                    c2.warnings += notes2
-                                    unit2 = st2 if st2 is not None else e2
-                                    c2.warnings.append("two packs in parallel (2P): a single pack met the thrust margin but not the energy"
-                                                       + (f"; on the {unit2.name}, which carries the two-pack full-throttle current with the headroom"
-                                                          if moved and unit2 is not None else ""))
-                                    cands.append(c2)
+                        full(layout, rotors, motor, prop, pt, sel, opt_plan, fin_notes, bat, series, bat_words, esc, stack, fc, frame, options, asm_quick.aircraft.takeoff_mass_g)
+                        evaluated = True
                         if twr_quick < min_twr * 0.8:
+                            broke = True
                             break  # heavier packs only make it worse
                         if has_frame:
+                            broke = True
                             break  # one framed option per battery is enough; a spec-frame fallback only when no frame fits
-                    else:
-                        continue
-                    if twr_quick < min_twr * 0.8:
+                    if broke and twr_quick < min_twr * 0.8:
                         break
+                    if probing and evaluated:
+                        counted += 1
+                        if counted >= n_classes:
+                            break
+                if probing and counted == 0 and passed_over is not None and not budget_hit():
+                    # no class flies the mission's energy on this pair: the pack passed over that came closest is evaluated, so the pair
+                    # leaves a candidate with its numbers, and its two-pack twin is tried
+                    full(*passed_over)
     return cands, skipped
 
 

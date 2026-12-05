@@ -834,11 +834,17 @@ def test_a_figure_off_the_table_names_its_path_the_part_fields_and_the_policy_va
         assert rpm["rpm"] == pytest.approx(rpm["formula_value"], rel=1e-9) and rpm["rpm"] != pytest.approx(0.9 * motor.kv * v, rel=1e-3)
         assert {f["field"] for f in rpm["fields"]} == {"motor.kv", "motor.rm_ohm", "motor.io_a"}
     else:
-        # the oracle: the stated computation (medians of T / (rho n^2 D^4) and of (I - Io) rpm / KV / (rho n^3 D^5) at the table's density)
+        # the oracle: the stated computation (medians of T / (rho n^2 D^4) and of (i - Io) rpm / KV / (rho n^3 D^5) at the table's density,
+        # i the winding current of the energy balance electrical power = (rpm / KV + i Rm) i, PHY-032)
         table = motor.thrust_tables[0]
         d_m, pts = table.prop_diameter_in * 0.0254, [q for q in table.points if q.rpm and q.thrust_g > 0]
         ct0 = _median([q.thrust_g / 1000.0 * G / (TABLE_RHO * (q.rpm / 60.0) ** 2 * d_m**4) for q in pts])
-        cp0 = _median([(q.current_a - motor.io_a) * q.rpm / motor.kv / (TABLE_RHO * (q.rpm / 60.0) ** 3 * d_m**5) for q in pts])
+
+        def winding_a(q) -> float:
+            e, p_elec = q.rpm / motor.kv, q.power_w if q.power_w is not None else (q.voltage_v or table.voltage_v) * q.current_a
+            return (math.sqrt(e * e + 4.0 * motor.rm_ohm * p_elec) - e) / (2.0 * motor.rm_ohm)
+
+        cp0 = _median([(winding_a(q) - motor.io_a) * q.rpm / motor.kv / (TABLE_RHO * (q.rpm / 60.0) ** 3 * d_m**5) for q in pts])
         source = {"source_id": "src-synthetic-fixture", "derivation": "stated", "read_date": "2026-10-08", "url": "https://example.invalid/synthetic",
                   "publisher": "SYNTHETIC TEST FIXTURE", "publisher_class": "manufacturer", "licence": "commercial_ok"}
         assert "prop coefficients calibrated from the motor's 14.8 V table" in b["build"]["assembly_notes"]
