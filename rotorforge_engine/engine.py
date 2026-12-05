@@ -317,14 +317,16 @@ def _why_not(best: Candidate, alt: Candidate, objective: Objective) -> str:
             return f"a part without a price ({_cost_words(alt)}) against a fully priced build at {_cost_words(best)}"
         return f"costs {_cost_words(alt)} against {_cost_words(best)}"
     diffs = []
-    for k in ("reliability", "confidence", "cost", "performance_margin", "hover_band"):
+    for k in ("reliability", "confidence", "cost", "performance_margin", "hover_band", "mass"):
         d = best.score_terms.get(k, 0.0) - alt.score_terms.get(k, 0.0)
         if d > 1e-6:
             diffs.append((d, k))
     diffs.sort(reverse=True)
     labels = {"reliability": f"reliability {alt.reliability:.2f} vs {best.reliability:.2f}", "confidence": f"confidence {alt.confidence.score*100:.0f} % vs {best.confidence.score*100:.0f} %",
               "cost": f"cost {_cost_words(alt)} vs {_cost_words(best)}", "performance_margin": "less margin over the mission",
-              "hover_band": "hover throttle further from the preferred band"}
+              "hover_band": "hover throttle further from the preferred band",
+              "mass": (f"take-off mass {alt.asm.aircraft.takeoff_mass_g:.0f} g vs {best.asm.aircraft.takeoff_mass_g:.0f} g: heavier than the mission needs "
+                       f"(the lightest that flies it weighs {best.score_terms.get('lightest_feasible_g', 0.0):.0f} g)")}
     return "; ".join(labels[k] for _, k in diffs[:2]) or "equal score; ranked lower by order"
 
 

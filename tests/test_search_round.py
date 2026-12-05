@@ -460,7 +460,7 @@ def test_a_field_no_aircraft_figure_reads_never_changes_the_aircraft(engine, fie
 def test_the_fibre_requests_fly_one_aircraft_and_name_its_tie(engine):
     """ENG-145, DECISIONS.md sections 2 and 5: fibre_human, fibre_ai_ground (the same aircraft, another ground kit) and fibre_human
     with sorties_per_day=2 return the same aircraft. On 4 kg over 12 km in calm air it is the hexa on one 12S 16000 mAh pack with 60 A
-    HV ESCs, from the near tie with 12S 10000 mAh x2 (both at 0.6223, within 0.0058): the smallest capability margins decide, the
+    HV ESCs, from the near tie with 12S 10000 mAh x2 (both at 0.9223, within 0.0058): the smallest capability margins decide, the
     build's thrust-to-weight +10.2 % against the other's +3.9 %. The build names the tie and the tied alternative shows it."""
     base = dict(payload_kg=4, range_km=12, fibre_length_km=12, wind="calm")
     reqs = [RequirementSet(control_system="fibre_human", **base), RequirementSet(control_system="fibre_ai_ground", **base),
@@ -477,7 +477,7 @@ def test_the_fibre_requests_fly_one_aircraft_and_name_its_tie(engine):
     assert "1.96 standard errors at 2000 samples" in note  # the note names both builds' deciding margins, not the leader's alone
     alt = next(a for a in b.alternatives if a.why_not_chosen.startswith("a near tie"))
     assert (alt.selection["roles"]["battery"], alt.selection["packs_parallel"]) == ("RF-BAT-S12S10000", 2)
-    assert alt.why_not_chosen == ("a near tie: its score 0.6223 lies within 0.0058 of the top score 0.6223, the confidence term's sampling error, so the "
+    assert alt.why_not_chosen == ("a near tie: its score 0.9223 lies within 0.0058 of the top score 0.9223, the confidence term's sampling error, so the "
                                   "tie is ranked by thrust-to-weight: the build's +10.2 % against this one's +3.9 %")
     # the 3 kg, 10 km request, on its 10 km spool, has no tie left: the range past the spool earns nothing (ENG-149), so the 22000 mAh pack
     # the tie once kept is an alternative on cost
@@ -548,15 +548,18 @@ def test_catalogue_hash_changes_when_a_part_changes():
 
 
 def test_reevaluate_swaps_a_part_without_a_search(engine):
-    """The 7-inch 5 km build on its 8 Ah 6S Li-ion pack behind a 65 A four-in-one ESC: the 4 Ah Li-ion pack swaps in without a
-    search. The 10 Ah 6S LiPo, whose lower resistance lets each motor draw 59.8 A at full charge, is refused on the ESC's headroom
-    (25 % over that current is 74.7 A), and a tiny 4S pack cannot fly 5 km."""
+    """The 7-inch 5 km build flies its 4 Ah 6S Li-ion pack behind a 65 A four-in-one ESC, the aircraft sized to the mission (1.3 kg;
+    on the 8 Ah pack it weighs 2.6 kg, heavier than 5 km needs): the 8 Ah Li-ion pack swaps in without a search. The 10 Ah 6S LiPo,
+    whose lower resistance lets each motor draw 59.8 A at full charge, is refused on the ESC's headroom (25 % over that current is
+    74.7 A), and a tiny 4S pack cannot fly 5 km."""
     req = RequirementSet(control_system="radio_fpv", prop_size_in=7, wind="calm", range_km=5)
     b = engine.build(req)
     assert isinstance(b, Build) and b.selection and b.requirement
     roles = {p.role: p.component_id for p in b.parts}
-    assert (roles["battery"], roles["esc"]) == ("RF-BAT-S6S8000LI", "RF-ESC-S65x4")
-    other = "RF-BAT-S6S4000LI"
+    assert (roles["battery"], roles["esc"]) == ("RF-BAT-S6S4000LI", "RF-ESC-S65x4")
+    heavy = next(a for a in b.alternatives if a.selection["roles"]["battery"] == "RF-BAT-S6S8000LI")
+    assert heavy.why_not_chosen.startswith(f"take-off mass {heavy.auw_g:.0f} g vs {b.performance.auw_g:.0f} g: heavier than the mission needs")
+    other = "RF-BAT-S6S8000LI"
     again = engine.reevaluate(b, {"battery": other})
     assert isinstance(again, Build)
     assert next(p for p in again.parts if p.role == "battery").component_id == other

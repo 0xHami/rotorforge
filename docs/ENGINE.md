@@ -337,8 +337,11 @@ A build stored without these figures is read with the ones its stored selection 
   part in scope has no price (ENG-159).
 - A short link refuses as `link_range` (after range, before endurance) with, per short link, the distance needed, the reach of the best pairing the catalogue offers with its parts and limit, the shortfall and what to relax (range, the fade margin when the budget or a closed link's stated range governs, parts to add; for a closed link also the stated range that would reach and the budget figures that would let the stated range only bound the reach); `reevaluate` refuses a swap that leaves a link short the same way.
 - `rank`: objective (reliable or cheap), requirement-margin term, hover band term (the hover fraction from the
-  candidate's own full-throttle point); score terms kept on every candidate so each alternative says why it was not
-  chosen. A missing price is never a low one: under the cheap objective a candidate with an aircraft part without a
+  candidate's own full-throttle point) and, under the reliable objective, the mass term that sizes the aircraft to
+  the mission: `SCORE_WEIGHTS["mass"]` (0.30) times min(1, `ONE_SIZE` (1.5) × the lightest feasible candidate's
+  take-off mass over the candidate's own), so aircraft within 1.5 times the lightest are one size
+  (`takeoff_mass_g` and `lightest_feasible_g` in the score terms); score terms kept on every
+  candidate so each alternative says why it was not chosen (a heavier one: both take-off masses). A missing price is never a low one: under the cheap objective a candidate with an aircraft part without a
   price ranks after every fully priced one (`unpriced_parts` in its score terms), and under the reliable objective its
   cost term is 0; the why-not wording names the parts left unpriced. Candidates within `score_tie_z` (1.96) standard errors of the top score are a near tie the Monte Carlo
   sample cannot order (`score_band`: the confidence weight × the sampling error of the two scores' difference, each

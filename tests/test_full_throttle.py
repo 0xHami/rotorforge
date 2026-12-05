@@ -1090,9 +1090,9 @@ def test_standard_air_is_the_benchs_and_near_it_the_rpm_is_the_models_own(engine
     """ISA standard air at sea level (15 C) is the bench's air to the bit: the atmosphere model's air_density(0, 15) is the density a
     published table is taken at (TABLE_RHO, atmosphere RHO_SEA_LEVEL) and the policy's sea-level density, saved and in code, so a build
     there scales nothing by the density and no note names a density branch. The 5- and 7-inch radio_fpv winners at 15 C (the 5-inch's
-    4S 1500 mAh LiPo, which a near tie with the 6S Li-ion pack gave it by thrust-to-weight; the 7-inch's 6S 8000 mAh Li-ion) take their
-    thrust from their tables' top points (14.8 V and 22.2 V), measured above the loaded voltage, part throttle there, and the rpm is
-    the coefficient model's own point on the same supply, 19479.1 and 14584.1 rpm, the 5-inch's Mach 0.3883 (its tip-Mach proof reads
+    4S 1500 mAh LiPo and the 7-inch's 4S 850 mAh LiPo, each the top score among aircraft of its size, DECISIONS.md section 5) take their
+    thrust from their 14.8 V tables' top points, measured above the loaded voltage, part throttle there, and the rpm is
+    the coefficient model's own point on the same supply, 19479.1 and 10943.6 rpm, the 5-inch's Mach 0.3883 (its tip-Mach proof reads
     the point at full charge with the cruise airspeed, PHY-029). Near the bench's density
     the rpm stays the model's own, continuous through rho0, with no switch to an estimate: the S2306 build on 6S with its 22.2 V table
     (part throttle below 22.2 V) and with only its 14.8 V table (held below the loaded pack) reads the model's rpm at 1.20, 1.2249,
@@ -1100,7 +1100,7 @@ def test_standard_air_is_the_benchs_and_near_it_the_rpm_is_the_models_own(engine
     pol = Policy()
     saved = Policy.load(ROOT / "catalog_data" / "policy" / "default.json")
     assert air_density(0.0, 15.0) == RHO_SEA_LEVEL == TABLE_RHO == pol.air_density_sea_level == saved.air_density_sea_level
-    for inches, src, rpm in ((5, "table", 19479.1), (7, "table", 14584.1)):
+    for inches, src, rpm in ((5, "table", 19479.1), (7, "table", 10943.6)):
         best, _req, p, rho = _winner(engine, inches, 15.0)
         assert rho == TABLE_RHO
         ac = best.asm.aircraft
@@ -1113,7 +1113,7 @@ def test_standard_air_is_the_benchs_and_near_it_the_rpm_is_the_models_own(engine
             assert round(math.pi * ac.rotor.prop.diameter_m * ft.rpm / 60.0 / speed_of_sound_ms(15.0), 4) == 0.3883  # the policy-voltage point's Mach
             mach, words = _tip_expected(ac, _req, p, rho, best.cruise_speed_ms)  # what the tip reads: full charge and the cruise airspeed (PHY-029)
             assert best.tip_mach == pytest.approx(mach, rel=1e-12) and (best.tip_mach_source, tip.chosen, tip.state) == ("model", words, ProofState.OK)
-            assert (best.sel.battery.id, best.tie["decided_by"]) == ("RF-BAT-S4S1500", "thrust-to-weight")
+            assert best.sel.battery.id == "RF-BAT-S4S1500" and not best.tie  # the top score outright among aircraft of its size
     rpms = {1.20: 26716.0, 1.2249: 26588.2, TABLE_RHO: 26587.6, 1.2251: 26587.2, 1.25: 26461.5}
     for only in (False, True):
         asm, _req, _rho = _s2306_build(cat, pol, only_14v8=only)

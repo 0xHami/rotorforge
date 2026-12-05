@@ -938,8 +938,11 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
     return cands, skipped
 
 
-# The score's weights for the best-reliable objective, and the confidence term's weight under each objective (the tie band reads it)
-SCORE_WEIGHTS = {"reliability": 0.45, "confidence": 0.20, "cost": 0.15, "performance_margin": 0.10}
+# The score's weights for the best-reliable objective, and the confidence term's weight under each objective (the tie band reads it).
+# `mass` sizes the aircraft to the mission (DECISIONS.md section 5): full for a candidate of the lightest feasible aircraft's size, up to
+# ONE_SIZE times its take-off mass, and past that ONE_SIZE times the lightest mass over the candidate's own
+SCORE_WEIGHTS = {"reliability": 0.45, "confidence": 0.20, "cost": 0.15, "performance_margin": 0.10, "mass": 0.30}
+ONE_SIZE = 1.5  # aircraft up to this many times the lightest feasible take-off mass are one size: mass decides nothing between them
 CHEAP_CONFIDENCE_WEIGHT = 0.01
 # The checks a near tie is ranked by (ENG-145, DECISIONS.md section 5): those that measure what the aircraft can do, in the words the
 # result names them with. Never the pack's share of the mass (pack_fraction, whose margin dead mass beside the pack raises), a check
@@ -960,6 +963,7 @@ def rank(cands: list[Candidate], policy: Policy, objective: Objective, mission_c
         return []
     priced = [c for c in feas if not c.unpriced.get("aircraft")]
     cmax = max((c.cost_aircraft for c in priced), default=0.0) or 1.0
+    lightest_g = min(c.asm.aircraft.takeoff_mass_g for c in feas)  # the lightest aircraft that flies the mission with every margin
     for c in feas:
         # the candidate's own full-throttle point (PHY-012, at the request's density), so the ranking's hover fraction is the build's
         tmax_n = c.full_throttle.thrust_per_rotor_n
@@ -986,11 +990,14 @@ def rank(cands: list[Candidate], policy: Policy, objective: Objective, mission_c
             terms = {"reliability": w["reliability"] * c.reliability, "confidence": w["confidence"] * c.confidence.score,
                      # a cost resting on missing prices earns no cost credit (ENG-159)
                      "cost": w["cost"] * (1.0 - c.cost_aircraft / cmax) if not unpriced_n else 0.0, "performance_margin": w["performance_margin"] * perf_term,
-                     "hover_band": band_weight * band_term}
+                     "hover_band": band_weight * band_term,
+                     # sized to the mission: a candidate past one size of the lightest feasible aircraft gives up this term in proportion
+                     "mass": w["mass"] * min(1.0, ONE_SIZE * lightest_g / max(c.asm.aircraft.takeoff_mass_g, 1e-9))}
             c.score = sum(terms.values())
             c.score_terms = {k: round(v, 4) for k, v in terms.items()}
             c.score_terms.update({"reliability_raw": round(c.reliability, 3), "confidence_raw": round(c.confidence.score, 3),
-                                  "cost_usd": round(c.cost_aircraft, 2), "hover_fraction": round(hover_frac, 3)})
+                                  "cost_usd": round(c.cost_aircraft, 2), "hover_fraction": round(hover_frac, 3),
+                                  "takeoff_mass_g": round(c.asm.aircraft.takeoff_mass_g, 1), "lightest_feasible_g": round(lightest_g, 1)})
     feas.sort(key=lambda c: c.score, reverse=True)
     return near_tie(feas, policy, CHEAP_CONFIDENCE_WEIGHT if objective == Objective.CHEAP else SCORE_WEIGHTS["confidence"])
 

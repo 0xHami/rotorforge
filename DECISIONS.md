@@ -118,6 +118,13 @@ The rules the system is built to. Decided with the owner; change a decision here
   parts have no price at all has no cost (null). The cheap objective ranks a build with an aircraft part
   without a price after every fully priced one, and such a build earns no cost credit under the reliable
   objective.
+- The aircraft is sized to the mission. Under the best-reliable objective the score carries a mass term,
+  weighted 0.30 beside reliability 0.45, confidence 0.20, cost 0.15 and the margin over the mission 0.10.
+  The lightest candidate that flies the mission with every margin and the confidence asked sets the size:
+  aircraft up to 1.5 times its take-off mass are one size and keep the whole term, so reliability,
+  confidence, cost and margin alone decide between them; a heavier one keeps 1.5 times the lightest mass
+  over its own (three times the lightest mass keeps half). A light on a show drone is never answered with
+  a heavy-lift airframe. The why-not of a heavier alternative names both masses.
 - Reliability is computed per component, never brand tiers: completeness of the manufacturer's data,
   independent tests, store ratings and review volume, warranty and support, sourcing depth, price
   stability from the listing history; recorded field failure reports deduct a capped penalty. No

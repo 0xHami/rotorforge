@@ -13,7 +13,7 @@ How to work an item:
 4. Done: the tests pass, the item is gone from `docs/TODO.md`, the doc describes the result, the box here is ticked,
    main is pushed.
 5. Never read `.env`. Scraper commands run only on the KRC machine, by the owner.
-6. New IDs take the next number. Highest used: CAT-069, DAT-030, DEP-010, ENG-161, GAT-015, LLM-012, OUT-027,
+6. New IDs take the next number. Highest used: CAT-069, DAT-030, DEP-010, ENG-162, GAT-015, LLM-012, OUT-027,
    PHY-031, SCR-066, TST-012, WEB-029, WSH-014.
 
 ## 1. Prices
@@ -606,3 +606,6 @@ on `catalog_data/sourced` (the parts and the workshop list) at a confidence of 0
 
 - [x] CAT-069 T-Motor's one-piece propellers state their size and mass
   - **Result:** `tmotor.propeller_figures` reads a T-Motor propeller's size from its page's 'Model No.' line and its mass from 'Weight(Single Blade)' on a propeller the page calls one piece ('2blades-integrated', 'One-Piece Straight Propeller'), the nominal of a figure printed with a tolerance; a separated or folding propeller weighs one blade and stays held, and its series word joins a bare size code so it never merges with the one-piece part of the same code; a size code from the URL that prints another size than the page takes the page's figures ('19X5.7'). 44 T-Motor propellers from 11 to 62 in are served with a mass (none before). Tests: `tests_scrape/test_prop_counts.py` (five saved pages).
+
+- [x] ENG-162 The aircraft is sized to the mission
+  - **Result:** under the best-reliable objective the score carries a mass term (`SCORE_WEIGHTS["mass"]` 0.30, `ONE_SIZE` 1.5 in `rotorforge_engine/optimise/search.py`): candidates within 1.5 times the lightest feasible take-off mass are one size and keep the whole term, a heavier one keeps 1.5 times the lightest mass over its own; the why-not of a heavier alternative names both masses. Before, nothing in the score read the mass, so a 50 g light was answered with a 30 in, 6.2 kg quad built from the best-documented parts; now the light-show type weighs 772 g, the developer drone 2.3 kg, crop scouting 2.6 kg and mapping 4.4 kg on the sourced catalogue, each inside its type's weight range. The golden results stand; the 7-inch 5 km build flies its 4 Ah pack (1.3 kg) instead of the 8 Ah one (2.6 kg). Tests: `tests/test_rightsize.py`.

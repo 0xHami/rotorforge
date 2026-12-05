@@ -97,13 +97,13 @@ def test_feasibility_on_partial_input(client):
 
 # ----------------------------------------------------------------------------- API-005
 def test_reevaluate_swaps_a_part(client):
-    """The 7-inch 5 km build flies the 8 Ah 6S Li-ion pack behind a 65 A four-in-one ESC: the 4 Ah Li-ion pack swaps in; the 10 Ah LiPo,
-    whose lower resistance lets each motor draw 59.8 A at full charge (74.7 A with the 25 % headroom), is refused on the ESC proof, as
-    tests/test_search_round.py's engine test states (PHY-012)."""
+    """The 7-inch 5 km build flies the 4 Ah 6S Li-ion pack behind a 65 A four-in-one ESC, sized to the mission: the 8 Ah Li-ion pack
+    swaps in; the 10 Ah LiPo, whose lower resistance lets each motor draw 59.8 A at full charge (74.7 A with the 25 % headroom), is
+    refused on the ESC proof, as tests/test_search_round.py's engine test states (PHY-012)."""
     b = client.post("/api/build", json=build_request(prop_size_in=7, range_km=5)).json()
     parts = {p["role"]: p["component_id"] for p in b["parts"]}
-    assert (parts["battery"], parts["esc"]) == ("RF-BAT-S6S8000LI", "RF-ESC-S65x4")
-    other = "RF-BAT-S6S4000LI"
+    assert (parts["battery"], parts["esc"]) == ("RF-BAT-S6S4000LI", "RF-ESC-S65x4")
+    other = "RF-BAT-S6S8000LI"
     r = client.post("/api/reevaluate", json={"run_id": b["run"]["run_id"], "swaps": {"battery": other}})
     assert r.status_code == 200 and r.json()["ok"] is True
     assert next(p for p in r.json()["parts"] if p["role"] == "battery")["component_id"] == other

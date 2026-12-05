@@ -71,11 +71,13 @@ def test_a_gps_autopilot_without_a_gps_in_the_catalogue_is_refused_naming_it():
 
 
 def test_a_release_is_fitted_only_when_the_cargo_is_left_at_the_far_end(engine):
-    carried = engine.build(RequirementSet(control_system="gps_autopilot", payload_kg=1, range_km=3, wind="moderate"))
+    home = RequirementSet(control_system="gps_autopilot", payload_kg=1, range_km=3, wind="moderate")
+    carried = engine.build(home)
     dropped = engine.build(RequirementSet(control_system="gps_autopilot", payload_kg=1, range_km=3, wind="moderate", return_empty=True))
     assert isinstance(carried, Build) and isinstance(dropped, Build)
     assert "release" not in _roles(carried) and "release" in _roles(dropped)
-    assert dropped.performance.range_km > carried.performance.range_km  # the return leg flies empty
+    both_ways = engine.reevaluate(dropped, {}, req=home)  # the same aircraft carrying the cargo home
+    assert isinstance(both_ways, Build) and dropped.performance.range_km > both_ways.performance.range_km  # the return leg flies empty
 
 
 def test_the_firmware_returns_to_launch_on_gps(engine):
