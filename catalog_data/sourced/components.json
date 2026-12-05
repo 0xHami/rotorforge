@@ -75435,6 +75435,8 @@
   "burst_current_a": 20.0,
   "cells_min": 2,
   "cells_max": 4,
+  "input_v_min": null,
+  "input_v_max": null,
   "protocols": [],
   "firmware": null,
   "bec": [],
@@ -78932,6 +78934,8 @@
   "burst_current_a": 120.0,
   "cells_min": 6,
   "cells_max": 12,
+  "input_v_min": null,
+  "input_v_max": null,
   "protocols": [],
   "firmware": null,
   "bec": [],
@@ -79029,6 +79033,8 @@
   "burst_current_a": 120.0,
   "cells_min": 6,
   "cells_max": 12,
+  "input_v_min": null,
+  "input_v_max": null,
   "protocols": [],
   "firmware": null,
   "bec": [],
@@ -79112,6 +79118,8 @@
   "burst_current_a": 100.0,
   "cells_min": null,
   "cells_max": null,
+  "input_v_min": null,
+  "input_v_max": null,
   "protocols": [],
   "firmware": null,
   "bec": [],
@@ -79913,6 +79921,8 @@
   "burst_current_a": 120.0,
   "cells_min": null,
   "cells_max": null,
+  "input_v_min": null,
+  "input_v_max": null,
   "protocols": [],
   "firmware": null,
   "bec": [],
@@ -79985,6 +79995,8 @@
   "burst_current_a": 100.0,
   "cells_min": null,
   "cells_max": null,
+  "input_v_min": null,
+  "input_v_max": null,
   "protocols": [],
   "firmware": null,
   "bec": [],
@@ -80068,6 +80080,8 @@
   "burst_current_a": 65.0,
   "cells_min": null,
   "cells_max": null,
+  "input_v_min": null,
+  "input_v_max": null,
   "protocols": [],
   "firmware": null,
   "bec": [],
@@ -82655,6 +82669,8 @@
   "burst_current_a": 80.0,
   "cells_min": 3,
   "cells_max": 6,
+  "input_v_min": null,
+  "input_v_max": null,
   "protocols": [],
   "firmware": null,
   "bec": [],
@@ -82848,6 +82864,8 @@
   "burst_current_a": 55.0,
   "cells_min": 3,
   "cells_max": 6,
+  "input_v_min": null,
+  "input_v_max": null,
   "protocols": [],
   "firmware": null,
   "bec": [],
@@ -83034,6 +83052,8 @@
   "burst_current_a": 55.0,
   "cells_min": 3,
   "cells_max": 6,
+  "input_v_min": null,
+  "input_v_max": null,
   "protocols": [],
   "firmware": null,
   "bec": [],
@@ -83355,6 +83375,8 @@
   "burst_current_a": null,
   "cells_min": null,
   "cells_max": null,
+  "input_v_min": null,
+  "input_v_max": null,
   "protocols": [],
   "firmware": null,
   "bec": [],
@@ -83420,6 +83442,8 @@
   "burst_current_a": 85.0,
   "cells_min": null,
   "cells_max": null,
+  "input_v_min": null,
+  "input_v_max": null,
   "protocols": [],
   "firmware": null,
   "bec": [],
@@ -117235,6 +117259,8 @@
   "burst_current_a": 100.0,
   "cells_min": 2,
   "cells_max": 8,
+  "input_v_min": null,
+  "input_v_max": null,
   "protocols": [],
   "firmware": null,
   "bec": [],
@@ -170282,5 +170308,550 @@
   "ct_curve": null,
   "cp_curve": null,
   "units_per_pack": null
+ },
+ {
+  "id": "RF-ESC-C6C07716",
+  "category": "esc",
+  "brand": "T-Motor",
+  "mpn": "ALPHA 120A 12S",
+  "name": "T-Motor ALPHA 120A 12S",
+  "mass_g": 359.5,
+  "dims": {
+   "l_mm": 110.0,
+   "w_mm": 55.0,
+   "h_mm": 25.0
+  },
+  "provenance": {
+   "dims": {
+    "source_id": "src-9bafe4adf7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-9bafe4adf7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-9bafe4adf7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-9bafe4adf7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-9bafe4adf7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "cells_max 12 as named in 'Support Voltage(12S): 18-50.4V'; the line names no fewest count",
+    "derived_from": []
+   },
+   "input_v_min": {
+    "source_id": "src-9bafe4adf7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "input_v_min 18 as printed in 'Support Voltage(12S): 18-50.4V'",
+    "derived_from": []
+   },
+   "input_v_max": {
+    "source_id": "src-9bafe4adf7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "input_v_max 50.4 as printed in 'Support Voltage(12S): 18-50.4V'",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-9bafe4adf7",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'Motor Cable: Silicone wire-deep orange-12AWG-75MM*3PCS' prints 3 motor cables, the three phases of one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/alpha-120a-12s-esc.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"Signal Cable\": \"PVC flat cable-30 core wires--2-400MM (white, blank, black/JP 3P male connector)\", \"programming Cable\": \"PVC flat cable-30 core wires--3-400MM (black, red, white/JP 3P male connector)\", \"Motor Cable\": \"Silicone wire-deep orange-12AWG-75MM*3PCS\", \"IP\": \"67\", \"Power Cable\": \"Silicone wire-red/black-12AWG-130MM\", \"BEC\": \"NO\", \"Throttle Pos. Range\": \"1100-1940\\u03bcs\", \"Throttle Refresh Frequency\": \"500Hz\", \"Standby Consumption\": \"\\u226450mA\", \"Throttle Response Speed\": \"500ms at i",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 100.0,
+  "burst_current_a": 120.0,
+  "cells_min": null,
+  "cells_max": 12,
+  "input_v_min": 18.0,
+  "input_v_max": 50.4,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-C59518FA",
+  "category": "esc",
+  "brand": "T-Motor",
+  "mpn": "ALPHA 40A 6S",
+  "name": "T-Motor ALPHA 40A 6S",
+  "mass_g": 54.5,
+  "dims": {
+   "l_mm": 64.5,
+   "w_mm": 29.4,
+   "h_mm": 14.7
+  },
+  "provenance": {
+   "dims": {
+    "source_id": "src-dec8409dbc",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-dec8409dbc",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-dec8409dbc",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-dec8409dbc",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-dec8409dbc",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "cells_max 6 as named in 'Support Voltage(6S): 18-25.2V'; the line names no fewest count",
+    "derived_from": []
+   },
+   "input_v_min": {
+    "source_id": "src-dec8409dbc",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "input_v_min 18 as printed in 'Support Voltage(6S): 18-25.2V'",
+    "derived_from": []
+   },
+   "input_v_max": {
+    "source_id": "src-dec8409dbc",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "input_v_max 25.2 as printed in 'Support Voltage(6S): 18-25.2V'",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-dec8409dbc",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'Motor Cable: Silicone wire-deep orange-16AWG-65MM*3PCS' prints 3 motor cables, the three phases of one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/alpha-40a-6s-esc.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"Power Cable\": \"Silicone wire-red/black-14AWG-150MM\", \"Signal Cable\": \"PVC flat cable-30 core wires--2-300MM (white, blank, black/JP 3P male connector)\", \"Motor Cable\": \"Silicone wire-deep orange-16AWG-65MM*3PCS\", \"programming Cable\": \"PVC flat cable-30 core wires--3-300MM (black, red, white/JP 3P male connector)\", \"BEC\": \"NO\", \"Throttle Pos. Range\": \"1100-1940\\u03bcs\", \"Throttle Refresh Frequency\": \"500Hz\", \"Standby Consumption\": \"\\u226450mA\", \"Throttle Response Speed\": \"120ms\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 20.0,
+  "burst_current_a": 40.0,
+  "cells_min": null,
+  "cells_max": 6,
+  "input_v_min": 18.0,
+  "input_v_max": 25.2,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-E2E46296",
+  "category": "esc",
+  "brand": "T-Motor",
+  "mpn": "ALPHA 60A 12S",
+  "name": "T-Motor ALPHA 60A 12S",
+  "mass_g": 73.0,
+  "dims": {
+   "l_mm": 78.7,
+   "w_mm": 32.5,
+   "h_mm": 16.2
+  },
+  "provenance": {
+   "dims": {
+    "source_id": "src-4e9faed11e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-4e9faed11e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-4e9faed11e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-4e9faed11e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-4e9faed11e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "cells_max 12 as named in 'Support Voltage(12S): 18-50.4V'; the line names no fewest count",
+    "derived_from": []
+   },
+   "input_v_min": {
+    "source_id": "src-4e9faed11e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "input_v_min 18 as printed in 'Support Voltage(12S): 18-50.4V'",
+    "derived_from": []
+   },
+   "input_v_max": {
+    "source_id": "src-4e9faed11e",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "input_v_max 50.4 as printed in 'Support Voltage(12S): 18-50.4V'",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-4e9faed11e",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'Motor Cable: Silicone wire-deep orange-16AWG-65MM*3PCS' prints 3 motor cables, the three phases of one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/alpha-60a-12s-esc.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"Power Cable\": \"Silicone wire-red/black-14AWG-160MM\", \"Signal Cable\": \"PVC flat cable-30 core wires--2-300MM (white, blank, black/JP 3P male connector)\", \"Motor Cable\": \"Silicone wire-deep orange-16AWG-65MM*3PCS\", \"programming Cable\": \"PVC flat cable-30 core wires--3-300MM (black, red, white/JP 3P male connector)\", \"BEC\": \"NO\", \"Throttle Pos. Range\": \"1100-1940\\u03bcs\", \"Throttle Refresh Frequency\": \"500Hz\", \"Standby Consumption\": \"\\u226450mA\", \"Throttle Response Speed\": \"300ms\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 60.0,
+  "burst_current_a": 80.0,
+  "cells_min": null,
+  "cells_max": 12,
+  "input_v_min": 18.0,
+  "input_v_max": 50.4,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-F69BC2E1",
+  "category": "esc",
+  "brand": "T-Motor",
+  "mpn": "ALPHA 60A 24S",
+  "name": "T-Motor ALPHA 60A 24S",
+  "mass_g": 360.0,
+  "dims": {
+   "l_mm": 110.0,
+   "w_mm": 55.0,
+   "h_mm": 25.0
+  },
+  "provenance": {
+   "dims": {
+    "source_id": "src-d4880632de",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-d4880632de",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-d4880632de",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-d4880632de",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-d4880632de",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "cells_max 24 as named in 'Support Voltage(24S): 40-100V'; the line names no fewest count",
+    "derived_from": []
+   },
+   "input_v_min": {
+    "source_id": "src-d4880632de",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "input_v_min 40 as printed in 'Support Voltage(24S): 40-100V'; its top, 100 V, is below the 24 cells the line names at 4.2 V a cell (100.8 V), so no input_v_max is filed",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-d4880632de",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'Motor Cable: Silicone wire-deep orange-14AWG-70MM*3PCS' prints 3 motor cables, the three phases of one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/alpha-60a-24s-esc.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"Power Cable\": \"Silicone wire-red/black-14AWG-175MM\", \"Signal Cable\": \"PVC flat cable-30 core wires-2-355MM\\uff08white, blank, black/JR 3P male connector\\uff09\", \"Motor Cable\": \"Silicone wire-deep orange-14AWG-70MM*3PCS\", \"programming Cable\": \"PVC flat cable-30 core wires-3-50MM\\uff08black, red, white/JR 3P male connector\\uff09\", \"BEC\": \"NO\", \"Throttle Pos. Range\": \"1100-1900\\u03bcs\", \"Throttle Refresh Frequency\": \"500Hz\", \"Standby Consumption\": \"\\u226450mA\", \"Throttle Response Speed\": \"50ms\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 40.0,
+  "burst_current_a": 60.0,
+  "cells_min": null,
+  "cells_max": 24,
+  "input_v_min": 40.0,
+  "input_v_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-4FF9E473",
+  "category": "esc",
+  "brand": "T-Motor",
+  "mpn": "ALPHA 60A 6S",
+  "name": "T-Motor ALPHA 60A 6S",
+  "mass_g": 62.8,
+  "dims": {
+   "l_mm": 71.3,
+   "w_mm": 32.5,
+   "h_mm": 15.9
+  },
+  "provenance": {
+   "dims": {
+    "source_id": "src-ee90b6b3f1",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-ee90b6b3f1",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-ee90b6b3f1",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-ee90b6b3f1",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-ee90b6b3f1",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "cells_max 6 as named in 'Support Voltage(6S): 18-25.2V'; the line names no fewest count",
+    "derived_from": []
+   },
+   "input_v_min": {
+    "source_id": "src-ee90b6b3f1",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "input_v_min 18 as printed in 'Support Voltage(6S): 18-25.2V'",
+    "derived_from": []
+   },
+   "input_v_max": {
+    "source_id": "src-ee90b6b3f1",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "input_v_max 25.2 as printed in 'Support Voltage(6S): 18-25.2V'",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-ee90b6b3f1",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'Motor Cable: Silicone wire-deep orange-16AWG-70MM*3PCS' prints 3 motor cables, the three phases of one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/alpha-60a-6s-esc.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"Power Cable\": \"Silicone wire-red/black-14AWG-175MM\", \"Signal Cable\": \"PVC flat cable-30 core wires--2-355MM (white, blank, black/JP 3P male connector)\", \"Motor Cable\": \"Silicone wire-deep orange-16AWG-70MM*3PCS\", \"programming Cable\": \"PVC flat cable-30 core wires--3-50MM (black, red, white/JP 3P male connector)\", \"BEC\": \"NO\", \"Throttle Pos. Range\": \"1100-1940\\u03bcs\", \"Throttle Refresh Frequency\": \"500Hz\", \"Standby Consumption\": \"\\u226450mA\", \"Throttle Response Speed\": \"50ms\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 40.0,
+  "burst_current_a": 60.0,
+  "cells_min": null,
+  "cells_max": 6,
+  "input_v_min": 18.0,
+  "input_v_max": 25.2,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-A7EAD9CC",
+  "category": "esc",
+  "brand": "T-Motor",
+  "mpn": "ALPHA 80A 12S",
+  "name": "T-Motor ALPHA 80A 12S",
+  "mass_g": 110.0,
+  "dims": {
+   "l_mm": 88.5,
+   "w_mm": 36.6,
+   "h_mm": 19.0
+  },
+  "provenance": {
+   "dims": {
+    "source_id": "src-1871712bed",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-1871712bed",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "burst_current_a": {
+    "source_id": "src-1871712bed",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-1871712bed",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-1871712bed",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "cells_max 12 as named in 'Support Voltage(12S): 18-52.2V'; the line names no fewest count",
+    "derived_from": []
+   },
+   "input_v_min": {
+    "source_id": "src-1871712bed",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "input_v_min 18 as printed in 'Support Voltage(12S): 18-52.2V'",
+    "derived_from": []
+   },
+   "input_v_max": {
+    "source_id": "src-1871712bed",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "input_v_max 52.2 as printed in 'Support Voltage(12S): 18-52.2V'",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-1871712bed",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'Motor Cable: Silicone wire-deep orange-14AWG-110MM*3PCS' prints 3 motor cables, the three phases of one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/alpha-80a-12s-esc.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"Power Cable\": \"Silicone wire-red/black-12AWG-180MM\", \"Signal Cable\": \"PVC flat cable-30 core wires--2-450MM (white, blank, black/JP 3P male connector)\", \"Motor Cable\": \"Silicone wire-deep orange-14AWG-110MM*3PCS\", \"programming Cable\": \"PVC flat cable-30 core wires--3-50MM (black, red, white/JP 3P male connector)\", \"BEC\": \"NO\", \"Throttle Pos. Range\": \"1100-1940\\u03bcs\", \"Throttle Refresh Frequency\": \"500Hz\", \"Standby Consumption\": \"\\u226450mA\", \"Throttle Response Speed\": \"300ms\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 80.0,
+  "burst_current_a": 100.0,
+  "cells_min": null,
+  "cells_max": 12,
+  "input_v_min": 18.0,
+  "input_v_max": 52.2,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
  }
 ]

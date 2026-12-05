@@ -8,19 +8,19 @@ only be nice to have, and what each takes.
 
 | Source | Gives Rotorforge |
 |---|---|
-| 21 makers' sites (table below) | the specs of the 1,526 parts builds use |
+| 21 makers' sites (table below) | the specs of the 1,532 parts builds use |
 | Anthropic API, key set | the Mode 3 chat, the written explanations, spec tables published only as pictures |
 | eCalc, membership held | motor figures some makers do not print; a second opinion on the physics |
 | UIUC propeller data, miniquadtestbench, APC performance data | checks of the propeller and motor physics |
 | Betaflight, ArduPilot and PX4 board lists | flight controller ports and outputs |
 | ECB exchange rates | conversion of prices quoted in another currency |
-| Prices from KDE Direct, APC, CNHL (its US warehouse), Lumenier, T-Motor and iFlight | prices for 943 of those parts, read from the store pages saved 7 to 21 November 2026; 853 of them were in stock when read |
+| Prices from KDE Direct, APC, CNHL (its US warehouse), Lumenier, T-Motor and iFlight | prices for 949 of those parts, read from the store pages saved 7 to 21 November 2026; 859 of them were in stock when read |
 
 | Maker | Parts | Maker | Parts |
 |---|---|---|---|
 | APC | 716 propellers | RadioLink | 18 receivers, flight controllers, radios |
 | HQProp | 260 propellers | Benewake | 16 rangefinders |
-| T-Motor | 92 motors, 44 propellers | ISDT | 12 chargers |
+| T-Motor | 92 motors, 44 propellers, 6 ESCs | ISDT | 12 chargers |
 | CNHL | 102 batteries | SIYI | 9 cameras, radios, flight controllers |
 | Lumenier | 60 antennas, fibre kits, ESCs, batteries, motors, flight controllers | SpeedyBee | 9 flight controllers, ESCs, motors |
 | iFlight | 56 batteries, motors, flight controllers, propellers | RunCam | 8 cameras |

@@ -190,6 +190,16 @@ The rules the system is built to. Decided with the owner; change a decision here
   an ESC named 'N-in-1' (any spelling) has N channels and a 'Single ESC' one; a frame its maker calls a
   quad or quadcopter has 4 arms, a hexa or hexacopter 6; an X8, octo or coaxial frame is neither. A
   printed count wins; a printed count the name contradicts files none. The field quotes the words.
+- A count that follows from a printed count by a fact of the part is computed, with the line quoted: an
+  ESC whose page prints three motor cables ('Motor Cable: Silicone wire-deep orange-16AWG-65MM*3PCS',
+  T-Motor's ALPHA series) drives one motor, the three phases of one brushless motor. A page that prints
+  no count and no such line files none (T-Motor's V and THUNDER series), and the part is held.
+- An ESC's supply window is the voltage range its page states ('Support Voltage(12S): 18-50.4V' is
+  `input_v_min` 18 and `input_v_max` 50.4), and the cell count the same line names is its cells ('(12S)'
+  the most; '18~60V (6~14S)' and '12~24S' the fewest and the most). A top voltage below the line's own
+  cell count at 4.2 V a cell ('Support Voltage(24S): 40-100V', 100.8 V) is not filed: the two statements
+  disagree. The pack's voltage from empty to full charge must lie inside a stated window ('Pack voltage
+  to ESC'), and the search plans no ESC whose stated window the pack crosses.
 - APC's own classification gives its propellers' blades: a propeller in its '3 Bladed' or '4 Bladed'
   category, named '-3' or '-4', has that many; one in neither, with no blade mark, has two (APC files
   every multi-blade propeller there). A category and a name that disagree give none.

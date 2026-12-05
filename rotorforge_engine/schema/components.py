@@ -298,6 +298,9 @@ class ESC(ComponentBase):
     burst_current_a: float | None = None
     cells_min: int | None = None
     cells_max: int | None = None
+    input_v_min: float | None = Field(None, description="Lowest supply voltage the page states, volts ('Support Voltage(12S): 18-50.4V' is 18).")
+    input_v_max: float | None = Field(None, description="Highest supply voltage the page states, volts. The pack's voltage from empty to full "
+                                                        "charge must lie inside a stated window ('Pack voltage to ESC').")
     protocols: list[str] = Field(default_factory=list)  # DShot600, PWM, OneShot ...
     firmware: str | None = None  # BLHeli_32, AM32, proprietary
     bec: list[BECOutput] = Field(default_factory=list)

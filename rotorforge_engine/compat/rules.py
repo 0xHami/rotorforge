@@ -239,6 +239,16 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
                       ProofState.OK if ok else ProofState.FAIL, "Inside the rated range" if ok else "Outside the rated range",
                       f"{asm.aircraft.pack.v_nom:.1f} V nominal"))
 
+    # 6b the pack's voltage, empty to full charge, inside the supply window the ESC's page states (DECISIONS.md section 6); compared
+    # exactly, a bound the page does not state is UNVERIFIED on its side, and an ESC that states no window carries no such proof
+    if esc is not None and (esc.input_v_min is not None or esc.input_v_max is not None):
+        lo_v, hi_v = pack_window(bat, policy)
+        held = range_holds(lo_v, hi_v, esc.input_v_min, esc.input_v_max)
+        out.append(_p("Pack voltage to ESC", f"{esc.name}: {range_words(esc.input_v_min, esc.input_v_max)}", f"pack {lo_v:.1f}-{hi_v:.1f} V, empty to full",
+                      ProofState.OK if held else ProofState.FAIL if held is False else ProofState.UNVERIFIED,
+                      "Inside the supply window" if held else "Outside the supply window" if held is False else "Cannot verify",
+                      None if held is not None else "the page states one bound of the window only; check the ESC's manual for the other"))
+
     # 7 motor current to ESC
     if asm.motor_max_current_a > 0 and esc is not None:
         source = asm.rating.source if asm.rating is not None else ""

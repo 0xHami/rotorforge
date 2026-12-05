@@ -29,7 +29,7 @@ flies states its mass (an ESC its `mass_g`, a propeller its `mass_g_each` or `ma
 | motor | kv, rm_ohm, io_a, io_at_v, max_current_a, max_power_w, cells_min/max, stator_dia/len_mm, shaft_mm, mount_patterns[], mount_screw, prop_mount, prop_min/max_in, max_altitude_m, thrust_tables[] |
 | propeller | diameter_in, pitch_in, blades, mass_g_each, mount, bore_mm, material, ct0, cp0, j/ct/cp curves, units_per_pack (None when the page states no pack size: the part is served, the parts list counts propellers and that line is unpriced) |
 | powertrain | motor, esc, prop (optional), tube_diameter_mm, cells_min/max |
-| esc | channels, cont_current_a, burst_current_a, resistance_ohm (one channel's series resistance), cells_min/max, protocols[], firmware, bec[], mount_mm, telemetry, input_connector |
+| esc | channels, cont_current_a, burst_current_a, resistance_ohm (one channel's series resistance), cells_min/max, input_v_min/max (the supply window its page states), protocols[], firmware, bec[], mount_mm, telemetry, input_connector |
 | flight_controller | mount_mm, mcu, imus[], uarts, motor_outputs, motor_pins, firmware_support[], offboard_capable, cells_min/max, bec[], has_baro/osd/blackbox, can_ports, power_w |
 | stack | fc, esc, receiver, vtx (the receiver or VTX the maker's page states on the board, each a record of its schema with its own field provenance, `receiver.protocol`) |
 | frame | arms, wheelbase_mm, max_prop_in, material, arm_thickness_mm, arm_tube_diameter_mm, motor_mount_patterns[], stack_mounts[], camera_width_mm, battery_bay, payload_bay, landing_gear_height_mm, max_takeoff_mass_g, payload_rails, folding, folded_dims |
@@ -54,7 +54,9 @@ T-Motor's 180 s), and an ESC's `cont_current_a` one channel's. A propeller's `ma
 flies: a weight given for one blade is none (KDE's 'g/blade'), except on a T-Motor propeller its page calls one piece
 ('T-MOTOR Series: 2blades-integrated', 'Type: One-Piece Straight Propeller'), whose 'Weight(Single Blade)' weighs that
 piece (`tmotor.propeller_figures`). A T-Motor propeller's size is its page's 'Model No.' line ('21*6.3(533.4*160mm)');
-a size code the URL gave that prints another size takes the page's figures ('19X5.7', not the slug's 19.5).
+a size code the URL gave that prints another size takes the page's figures ('19X5.7', not the slug's 19.5). A T-Motor
+ESC's 'Support Voltage' line gives its supply window and its cells, and three motor cables ('…*3PCS') one channel,
+computed (`tmotor.esc_figures`, DECISIONS.md section 6).
 
 Thrust tables: `ThrustTable(voltage_v, prop_diameter_in, prop_pitch_in, prop_blades, prop_name, points[ThrustPoint(throttle_pct,
 thrust_g, current_a, power_w, rpm, voltage_v, efficiency_g_w)], provenance)`.

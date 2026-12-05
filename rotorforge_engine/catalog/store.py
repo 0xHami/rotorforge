@@ -48,8 +48,17 @@ class Catalogue:
         self._changed()
 
     def add_component(self, c: ComponentBase) -> None:
+        """File a component under its id. A record already filed under that id is replaced, in its place in its category's list
+        when the category is the same, so a part is listed once whatever the times it is added."""
+        old = self.components.get(c.id)
         self.components[c.id] = c
-        self._by_cat[c.category].append(c)
+        if old is not None and old.category == c.category and any(x is old for x in self._by_cat[c.category]):
+            rows = self._by_cat[c.category]
+            rows[next(i for i, x in enumerate(rows) if x is old)] = c
+        else:
+            if old is not None and any(x is old for x in self._by_cat[old.category]):
+                self._by_cat[old.category].remove(old)
+            self._by_cat[c.category].append(c)
         self._changed()
 
     def remove_component(self, cid: str) -> None:

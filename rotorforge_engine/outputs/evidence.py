@@ -427,6 +427,8 @@ PROOF_FIELDS: dict[str, tuple[tuple[str, str], ...]] = {
     "Flight controller to frame": (("flight_controller", "mount_mm"), ("frame", "stack_mounts")),
     "Battery to motor": (("battery", "cells"), ("motor", "cells_min"), ("motor", "cells_max")),
     "Battery to esc": (("battery", "cells"), ("esc", "cells_min"), ("esc", "cells_max")),
+    "Pack voltage to ESC": (("battery", "cells"), ("battery", "chemistry"), ("battery", "v_min_per_cell"), ("battery", "v_max_per_cell"),
+                            ("esc", "input_v_min"), ("esc", "input_v_max")),
     "Battery to flight controller": (("battery", "cells"), ("flight_controller", "cells_min"), ("flight_controller", "cells_max"), ("flight_controller", "bec")),
     "Motor current to ESC": (("motor", "thrust_tables"), ("propeller", "ct0"), ("propeller", "cp0"), ("motor", "rm_ohm"), ("motor", "io_a"),
                              ("motor", "max_current_a"), ("esc", "cont_current_a")),

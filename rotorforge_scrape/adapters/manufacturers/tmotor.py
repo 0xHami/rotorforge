@@ -29,7 +29,7 @@ from urllib.parse import urljoin
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
 from rotorforge_engine.catalog.ingest.fetch import HELD_PREFIX, capture_format, ingest_capture, ingest_variants
 from rotorforge_engine.catalog.ingest.normalise import grams, key_unit, size_fields
-from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
+from rotorforge_engine.schema.provenance import AccessRoute, Derivation, Licence, PublisherClass
 
 from .. import register
 from ..base import SourceAdapter, page_product, page_text, url_handle
@@ -170,9 +170,85 @@ def propeller_figures(fields: dict, unmapped: dict[str, str]) -> tuple[dict[str,
     return out, notes, used
 
 
+_SUPPORT_V = re.compile(r"^support\s*voltage\b", re.I)  # 'Support Voltage', 'Support Voltage(12S)'
+_V_WINDOW = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:-|~|to)\s*(\d+(?:\.\d+)?)\s*V\b", re.I)  # '18-25.2V', '18~60V'
+_V_TOP = re.compile(r"\bmax\.?\s*(\d+(?:\.\d+)?)\s*V\b", re.I)  # '(Max 105V)'
+_S_RANGE = re.compile(r"(?<![\d.])(\d+)\s*(?:-|~|to)\s*(\d+)\s*S\b", re.I)  # '6~14S', '12~24S'
+_S_NAMED = re.compile(r"\(\s*(\d+)\s*S\s*\)", re.I)  # the key's '(12S)'
+_MOTOR_CABLE = re.compile(r"^motor\s*(?:cable|wire)s?$", re.I)
+_PIECES = re.compile(r"\*\s*(\d+)\s*PCS\b", re.I)  # '...-65MM*3PCS'
+FULL_CELL_V = 4.2  # a lithium polymer cell at full charge, the figure T-Motor's own windows end on (25.2 V on 6S, 50.4 V on 12S)
+
+
+def esc_figures(fields: dict, unmapped: dict[str, str]) -> tuple[dict[str, float | int], dict[str, str], dict[str, Derivation], list[str]]:
+    """A T-Motor ESC's supply window, cells and channel count as its page prints them (DECISIONS.md section 6): the values, a note
+    each, the derivation of the computed ones and the raw lines read.
+
+    The one 'Support Voltage' line gives the window ('Support Voltage(12S): 18-50.4V' is 18 to 50.4 V; 'Max 105V' a top alone) and
+    the cells: a range in cells ('18~60V (6~14S)', '12~24S') the fewest and the most, else the count the key names ('(12S)') the
+    most. A top voltage below that count at 4.2 V a cell is not filed ('Support Voltage(24S): 40-100V': 24 cells are 100.8 V), the
+    line disagreeing with itself. The channel count is computed where the page prints its motor cables: three ('…*3PCS') are the
+    three phases of one motor, a multiple of three that many motors; no such line, no count. A typed value stands."""
+    out: dict[str, float | int] = {}
+    notes: dict[str, str] = {}
+    how: dict[str, Derivation] = {}
+    used: list[str] = []
+    lines = [(k, v) for k, v in unmapped.items() if _SUPPORT_V.match(k.strip())]
+    if len(lines) == 1:
+        k, v = lines[0]
+        line = f"'{k}: {v}'"
+        cells = _S_RANGE.search(v)
+        named = _S_NAMED.search(k)
+        most = int(cells.group(2)) if cells else int(named.group(1)) if named else None
+        if "cells_min" not in fields and "cells_max" not in fields:
+            if cells and int(cells.group(1)) <= int(cells.group(2)):
+                out.update(cells_min=int(cells.group(1)), cells_max=int(cells.group(2)))
+                notes["cells_min"] = notes["cells_max"] = f"cells {cells.group(1)} to {cells.group(2)} as printed in {line}"
+            elif named:
+                out["cells_max"] = int(named.group(1))
+                notes["cells_max"] = f"cells_max {named.group(1)} as named in {line}; the line names no fewest count"
+        if "input_v_min" not in fields and "input_v_max" not in fields:
+            window = _V_WINDOW.search(v)
+            top = _V_TOP.search(v)
+            if window and float(window.group(1)) < float(window.group(2)):
+                lo, hi = float(window.group(1)), float(window.group(2))
+                out["input_v_min"] = lo
+                notes["input_v_min"] = f"input_v_min {lo:g} as printed in {line}"
+                if most is not None and hi < most * FULL_CELL_V - 1e-9:
+                    notes["input_v_min"] += (f"; its top, {hi:g} V, is below the {most} cells the line names at {FULL_CELL_V:g} V a cell "
+                                             f"({most * FULL_CELL_V:g} V), so no input_v_max is filed")
+                else:
+                    out["input_v_max"] = hi
+                    notes["input_v_max"] = f"input_v_max {hi:g} as printed in {line}"
+            elif top and not window:
+                out["input_v_max"] = float(top.group(1))
+                notes["input_v_max"] = f"input_v_max {float(top.group(1)):g} as printed in {line}"
+        if out:
+            used.append(k)
+    if "channels" not in fields:
+        cables = [(k, v, int(m.group(1))) for k, v in unmapped.items() if _MOTOR_CABLE.match(k.strip()) and (m := _PIECES.search(v))]
+        if len(cables) == 1 and cables[0][2] >= 3 and cables[0][2] % 3 == 0:
+            k, v, n = cables[0]
+            out["channels"] = n // 3
+            how["channels"] = Derivation.COMPUTED
+            notes["channels"] = (f"channels {n // 3}: the page's '{k}: {v}' prints {n} motor cables, the three phases of "
+                                 + ("one motor" if n == 3 else f"each of {n // 3} motors"))
+    return out, notes, how, used
+
+
 def _counted(rec: CandidateRecord, category: str, name: str | None) -> CandidateRecord:
     """The record with a propeller page's size and mass (`propeller_figures`) and its blades and propellers per pack
-    (`propeller_counts`) as the page prints them, each with its note; any other part as it is."""
+    (`propeller_counts`) as the page prints them, each with its note; an ESC page's supply window, cells and channel count
+    (`esc_figures`); any other part as it is."""
+    if category == "esc":
+        values, e_notes, how, used = esc_figures(rec.fields, rec.unmapped)
+        for f, val in values.items():
+            rec.fields[f] = val
+            rec.field_note[f] = e_notes[f]
+            if f in how:
+                rec.field_derivation[f] = how[f]
+        for k in used:
+            rec.unmapped.pop(k, None)
     if category == "propeller":
         figures, f_notes, used = propeller_figures(rec.fields, rec.unmapped)
         for f, val in figures.items():

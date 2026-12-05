@@ -274,7 +274,9 @@ A build stored without these figures is read with the ones its stored selection 
 - Proofs (`OK` / `FAIL` / `WARN` / `UNVERIFIED`): motor bolt pattern to arms; prop mount to motor; prop size
   in the motor's range, up to a maximum the page states alone (the smallest size then UNVERIFIED, 'Propeller size to
   motor, smallest', never FAIL), or in a table; prop to frame max and tip clearance; FC mount to frame; cells to motor,
-  ESC and FC; the rating current to ESC headroom; the full-throttle thrust (UNVERIFIED where nothing bounds the figure's
+  ESC and FC; the pack's voltage from empty to full charge inside the ESC's stated supply window ('Pack voltage to ESC': FAIL
+  where a stated bound is crossed, UNVERIFIED where the page states one bound only, absent where it states none; the search
+  plans no ESC whose stated window the pack crosses); the rating current to ESC headroom; the full-throttle thrust (UNVERIFIED where nothing bounds the figure's
   current); motor outputs and ESC channels ≥ rotors (a count the catalogue does not hold, an output count or a stack ESC's channels, is UNVERIFIED, never a pass; the search plans no standalone ESC that states no channel count); pack discharge, the pack's full-throttle current against its burst
   (WARN) and connector; hover current to the motor's derived thermal fraction; control system to firmware; camera to
   VTX, antenna to VTX, VTX to pack, camera to fibre kit input, fibre kit to FC, fibre length to mission (the spool against the farther of the fibre length asked and the farthest point; the plan takes the shortest spool that covers it, else the longest, whose proof fails naming both),

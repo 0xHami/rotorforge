@@ -20,6 +20,7 @@ from ..compat import proofs as compat_proofs
 from ..compat.links import LINK_INTERFACES
 from ..confidence import evaluate as confidence_eval
 from ..electrical import BEYOND_PACK
+from ..electrical.sizing import pack_window, range_holds
 from ..geometry import frame_fits
 from ..physics import (
     FullThrottle,
@@ -540,6 +541,16 @@ def _esc_carries(esc: ESC | None, stack: Stack | None, need_a: float) -> bool:
     return unit is not None and unit.cont_current_a >= need_a
 
 
+def _esc_takes(esc: ESC | None, stack: Stack | None, bat: Battery, policy: Policy) -> bool:
+    """The pack's voltage from empty to full charge crosses no bound of the supply window the option's ESC states (the proof 'Pack
+    voltage to ESC' reads the same figures); an ESC that states no bound on a side is not refused on that side."""
+    unit = stack.esc if stack is not None else esc
+    if unit is None:
+        return True
+    lo, hi = pack_window(bat, policy)
+    return range_holds(lo, hi, unit.input_v_min, unit.input_v_max) is not False
+
+
 def pin_tolerance_in(pin_in: float, policy: Policy) -> float:
     """Tolerance around a pinned propeller size, by class (ENG-105)."""
     return policy.prop_pin_tolerance_large_in if pin_in >= policy.prop_pin_large_threshold_in else policy.prop_pin_tolerance_small_in
@@ -831,7 +842,12 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                         bat_opts = esc_opts
                     else:  # the ESCs that carry this battery's full-throttle current with the policy headroom (the proof's figure)
                         need_a = esc_need(rotors, motor, prop, bat)
-                        bat_opts = [(e, st) for e, st in esc_opts if _esc_carries(e, st, need_a)]
+                        in_window = [(e, st) for e, st in esc_opts if _esc_takes(e, st, bat, policy)]
+                        if not in_window:
+                            skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} on {bat.name}: no ESC whose stated supply window holds the pack's "
+                                           "voltage from empty to full charge")
+                            continue
+                        bat_opts = [(e, st) for e, st in in_window if _esc_carries(e, st, need_a)]
                         if not bat_opts:
                             skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} on {bat.name}: no ESC with the {dm0.esc_headroom * 100:.0f} % headroom "
                                            f"over its {need_a / (1.0 + dm0.esc_headroom):.1f} A full-throttle current at full charge")

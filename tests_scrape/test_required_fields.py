@@ -57,8 +57,8 @@ def test_an_escs_current_keys_read_as_its_maker_prints_them():
     """T-Motor's 'Con. Current' (ALPHA 40A 6S), iFlight's 'Max. Continuous Current' and 'Max. Burst Current' (Borg 60) and KDE's 'Maximum
     Continuous Current*' and 'Maximum Peak Current' (UAS35HVC) are the ESC's continuous and burst currents: the first four were not read,
     and KDE's continuous key was read as a motor's maximum, a field no ESC has. KDE's 'ESC Weight: 54 g (84 g with Wires/Bullets)' is the
-    weight as delivered, 84 g (DECISIONS.md section 6). None of the three pages prints a channel count, so each is held as missing that
-    one field, never on an assumed one; on a motor the continuous key stays its rated maximum."""
+    weight as delivered, 84 g (DECISIONS.md section 6). iFlight's and KDE's pages print no channel count, so each is held as missing
+    that one field, never on an assumed one; on a motor the continuous key stays its rated maximum."""
     assert "<td>Con. Current</td><td>20A</td>" in fixture_text("store.tmotor.com", "product_alpha-40a-6s-esc_excerpt.html")
     alpha = read(TMOTOR, "store.tmotor.com", "product_alpha-40a-6s-esc_excerpt.html", TM_ALPHA, "esc", "ALPHA 40A 6S", "T-Motor ALPHA 40A 6S")[0]
     assert (alpha.fields["cont_current_a"], alpha.fields["burst_current_a"]) == (20.0, 40.0)  # 'Peak Current(10s): 40A'
@@ -68,8 +68,10 @@ def test_an_escs_current_keys_read_as_its_maker_prints_them():
     kde = read(KDE, "kdedirect.com", "product_kde-uas35hvc_excerpt.html", KDE_UAS35, "esc", "KDE-UAS35HVC")[0]
     assert (kde.fields["cont_current_a"], kde.fields["burst_current_a"], kde.fields["mass_g"]) == (35.0, 60.0, 84.0)  # '35 A (180 s)', '60 A (5 s)'
     assert "max_current_a" not in kde.fields and "84 g with Wires/Bullets" in kde.field_note["mass_g"]
-    for rec in (alpha, borg, kde):
+    for rec in (borg, kde):
         assert "channels" not in rec.fields and is_held(rec) is None and held_for(rec) == ["missing required field 'channels'"], rec.mpn
+    # T-Motor's ALPHA page prints its three motor cables, so its one channel is computed and the part passes the gate (CAT-070)
+    assert alpha.fields["channels"] == 1 and is_held(alpha) is None and held_for(alpha) == []
     assert canonical_key("Maximum Continuous Current*", "motor") == "max_current_a" and canonical_key("Con. Current", "motor") is None
 
 
