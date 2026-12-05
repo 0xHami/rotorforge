@@ -671,7 +671,7 @@ def normalise_record(raw: dict[str, str], category: str | None = None) -> tuple[
     and no list names no one KV either and stays raw. A battery's `cells` is one pack's series count ('6S', '4S2P'); a range is a
     family and reads nothing. A propeller's weight is one propeller's (`mass_g_each`); a weight given for one blade, cell or arm
     ('Weight(Single Blade): 27.5g', '10.1 g/blade', '45g (Per Cell)') is no part's mass and stays raw on every part
-    (`component_weight`). The weight lines are read together (`_mass_decision`): the part's mass is its weight as delivered (DECISIONS.md
+    (`component_weight`; T-Motor's adapter reads its one-piece propellers' line, DECISIONS.md section 6). The weight lines are read together (`_mass_decision`): the part's mass is its weight as delivered (DECISIONS.md
     section 6), with its own cables where the page states it ('Weight Including Cables: 128g', '29 g (42 g with Wires/Bullets)' is 42
     g), else the weight stated for the part; a weight without them ('Weight Excluding Cables: 97g') or with the packing stays raw, and
     lines or statements that disagree file no mass: none is picked by its place. Every other field's lines are read together too
@@ -1248,8 +1248,10 @@ def component_weight(key: str, value: str) -> bool:
     T-Motor's store), or its key or value gives the figure for one blade, cell or arm ('Weight: 10.1 g/blade (design is FEA optimized
     ...)', KDE Direct; 'Weight: 45g (Per Cell)' beside a pack's 'WEIGHT: 205g', Lumenier's NAV packs; 'Weight/arm: 113G', Tarot). A
     propeller has two or more blades, a pack its cells, a frame its arms, so the line is no part's mass; nothing multiplies it by a
-    count either, since a propeller's hub or adapter is no blade and T-Motor prints 'Single Blade' on one-piece propellers too. A weight
-    per piece or per pack ('16.8g/pc', 'Approx. 275g each pack') weighs the part and reads."""
+    count either, since a propeller's hub or adapter is no blade and T-Motor prints 'Single Blade' on one-piece propellers too. This
+    reader files no mass from such a line on any part; the one maker whose label is settled by its own page reads it in its adapter
+    (T-Motor's one-piece propellers, `tmotor.propeller_figures`, DECISIONS.md section 6). A weight per piece or per pack ('16.8g/pc',
+    'Approx. 275g each pack') weighs the part and reads."""
     return bool(_BLADE.search(key) or _PER_COMPONENT.search(key) or _PER_COMPONENT.search(value))
 
 

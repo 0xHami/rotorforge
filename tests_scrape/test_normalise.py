@@ -332,7 +332,7 @@ def test_a_blades_weight_is_no_propellers_mass_on_the_saved_pages():
     'Weight: 10.1 g/blade (...)'. Each weighs one blade of a propeller with two (KDE's pack holds two matched pairs of blades, mounted on
     adapters sold apart), so the line stays raw and no mass_g_each is filed, titled or not; nothing multiplies it by a blade count.
     T-Motor's heading 'FA15.2*5 Prop-2PCS/PAIR' still gives 15.2 x 5 as printed, and no pack count: beside a blade's weight its two
-    pieces may be blades. KDE's blades, pack and size come from its 'Includes:' statement ('Two (2) ... (CW Matched Pair)' and its CCW
+    pieces may be blades; without a title the size is the page's 'Model No.' line (CAT-069). KDE's blades, pack and size come from its 'Includes:' statement ('Two (2) ... (CW Matched Pair)' and its CCW
     twin), never from the weight."""
     page = fixture_bytes("store.tmotor.com", "product_folding-carbon-fiber-15_2x5-prop_excerpt.html")
     assert "<td>Weight(Single Blade)</td><td>27.5g</td>" in page.decode() and f'<h1 class="title">{TM_FA15_NAME} ' in page.decode()
@@ -340,7 +340,10 @@ def test_a_blades_weight_is_no_propellers_mass_on_the_saved_pages():
     assert titled.fields == {"material": "CF+Epoxy", "diameter_in": 15.2, "pitch_in": 5.0} and titled.unmapped["Weight(Single Blade)"] == "27.5g"
     assert titled.field_derivation == {"diameter_in": Derivation.STATED, "pitch_in": Derivation.STATED}  # no mass, no units_per_pack
     untitled = TMOTOR.parse_specs(capture(TM_FA15), page, "propeller", "15.2X5")  # as the live run named it: discovery filed no title
-    assert untitled.fields == {"material": "CF+Epoxy"} and untitled.unmapped["Weight(Single Blade)"] == "27.5g"
+    # the size from the page's own 'Model No.' line (CAT-069); the folding propeller's series word joins its bare size code
+    assert untitled.fields == {"material": "CF+Epoxy", "diameter_in": 15.2, "pitch_in": 5.0} and untitled.unmapped["Weight(Single Blade)"] == "27.5g"
+    assert untitled.field_note["diameter_in"] == "diameter_in 15.2, pitch_in 5 as printed in the page's line 'Model No.: 15.2*5(386.1*127mm)'"
+    assert untitled.mpn == "15.2X5 (Foldable)" and "mass_g_each" not in untitled.fields
     kde_page = fixture_bytes("kdedirect.com", "product_kde-cf125-dp_excerpt.html")
     assert "10.1 g/blade (design is FEA optimized" in kde_page.decode() and kde_page.decode().count("<li>Two (2) KDE Direct Propeller Blades") == 2
     for name in (KDE_CF125_NAME, None):

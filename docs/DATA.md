@@ -50,7 +50,11 @@ flies states its mass (an ESC its `mass_g`, a propeller its `mass_g_each` or `ma
 
 A part's `mass_g` is its weight as delivered (DECISIONS.md section 6). A burst current (`burst_current_a`) is a current
 rated over 10 s or less; a motor's `max_current_a` is its rated maximum over the window the page states (KDE's and
-T-Motor's 180 s), and an ESC's `cont_current_a` one channel's.
+T-Motor's 180 s), and an ESC's `cont_current_a` one channel's. A propeller's `mass_g_each` is one propeller as it
+flies: a weight given for one blade is none (KDE's 'g/blade'), except on a T-Motor propeller its page calls one piece
+('T-MOTOR Series: 2blades-integrated', 'Type: One-Piece Straight Propeller'), whose 'Weight(Single Blade)' weighs that
+piece (`tmotor.propeller_figures`). A T-Motor propeller's size is its page's 'Model No.' line ('21*6.3(533.4*160mm)');
+a size code the URL gave that prints another size takes the page's figures ('19X5.7', not the slug's 19.5).
 
 Thrust tables: `ThrustTable(voltage_v, prop_diameter_in, prop_pitch_in, prop_blades, prop_name, points[ThrustPoint(throttle_pct,
 thrust_g, current_a, power_w, rpm, voltage_v, efficiency_g_w)], provenance)`.

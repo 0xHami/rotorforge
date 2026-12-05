@@ -76709,6 +76709,7 @@
   "spool_mass_g": 950.0,
   "airborne_unit_mass_g": null,
   "fibre_g_per_m": null,
+  "fibre_diameter_mm": null,
   "video_in": [],
   "control_out": [],
   "input_v_min": null,
@@ -76767,6 +76768,7 @@
   "spool_mass_g": 950.0,
   "airborne_unit_mass_g": null,
   "fibre_g_per_m": null,
+  "fibre_diameter_mm": null,
   "video_in": [],
   "control_out": [],
   "input_v_min": null,
@@ -76825,6 +76827,7 @@
   "spool_mass_g": 1250.0,
   "airborne_unit_mass_g": null,
   "fibre_g_per_m": null,
+  "fibre_diameter_mm": null,
   "video_in": [],
   "control_out": [],
   "input_v_min": null,
@@ -76883,6 +76886,7 @@
   "spool_mass_g": 370.0,
   "airborne_unit_mass_g": null,
   "fibre_g_per_m": null,
+  "fibre_diameter_mm": null,
   "video_in": [],
   "control_out": [],
   "input_v_min": null,
@@ -76941,6 +76945,7 @@
   "spool_mass_g": 1880.0,
   "airborne_unit_mass_g": null,
   "fibre_g_per_m": null,
+  "fibre_diameter_mm": null,
   "video_in": [],
   "control_out": [],
   "input_v_min": null,
@@ -76999,6 +77004,7 @@
   "spool_mass_g": 2270.0,
   "airborne_unit_mass_g": null,
   "fibre_g_per_m": null,
+  "fibre_diameter_mm": null,
   "video_in": [],
   "control_out": [],
   "input_v_min": null,
@@ -77057,6 +77063,7 @@
   "spool_mass_g": 420.0,
   "airborne_unit_mass_g": null,
   "fibre_g_per_m": null,
+  "fibre_diameter_mm": null,
   "video_in": [],
   "control_out": [],
   "input_v_min": null,
@@ -77115,6 +77122,7 @@
   "spool_mass_g": 2520.0,
   "airborne_unit_mass_g": null,
   "fibre_g_per_m": null,
+  "fibre_diameter_mm": null,
   "video_in": [],
   "control_out": [],
   "input_v_min": null,
@@ -77173,6 +77181,7 @@
   "spool_mass_g": 480.0,
   "airborne_unit_mass_g": null,
   "fibre_g_per_m": null,
+  "fibre_diameter_mm": null,
   "video_in": [],
   "control_out": [],
   "input_v_min": null,
@@ -77231,6 +77240,7 @@
   "spool_mass_g": 3580.0,
   "airborne_unit_mass_g": null,
   "fibre_g_per_m": null,
+  "fibre_diameter_mm": null,
   "video_in": [],
   "control_out": [],
   "input_v_min": null,
@@ -77289,6 +77299,7 @@
   "spool_mass_g": 4100.0,
   "airborne_unit_mass_g": null,
   "fibre_g_per_m": null,
+  "fibre_diameter_mm": null,
   "video_in": [],
   "control_out": [],
   "input_v_min": null,
@@ -77347,6 +77358,7 @@
   "spool_mass_g": 660.0,
   "airborne_unit_mass_g": null,
   "fibre_g_per_m": null,
+  "fibre_diameter_mm": null,
   "video_in": [],
   "control_out": [],
   "input_v_min": null,
@@ -150961,6 +150973,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-2ef8e6cb1a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 10 as printed in 'Weight(Single Blade): 10g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-intergeated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-2ef8e6cb1a",
     "derivation": "parsed_html",
@@ -150973,13 +150992,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "Named from the page: category propeller from the JSON-LD Product name, MPN MS1101 from the JSON-LD Product name; unmapped fields: {\"Model NO.\": \"MS1101\", \"T-MOTOR Series\": \"2blades-intergeated\", \"Package Weight\": \"82g\", \"Package Size\": \"317*41*37mm\", \"Recommended Thrust/RPM\": \"0.4~0.9kg/4700~7100RPM\", \"Recommended Max Thrust/RPM\": \"2kg/11000RPM\", \"Weight(Single Blade)\": \"10g\"}",
+  "notes": "Named from the page: category propeller from the JSON-LD Product name, MPN MS1101 from the JSON-LD Product name; unmapped fields: {\"Model NO.\": \"MS1101\", \"T-MOTOR Series\": \"2blades-intergeated\", \"Package Weight\": \"82g\", \"Package Size\": \"317*41*37mm\", \"Recommended Thrust/RPM\": \"0.4~0.9kg/4700~7100RPM\", \"Recommended Max Thrust/RPM\": \"2kg/11000RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 11.0,
   "pitch_in": 4.2,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 10.0,
   "mount": null,
   "bore_mm": null,
   "material": "Polymer+CF",
@@ -151020,6 +151039,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-a80e24c793",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 16 as printed in 'Weight(Single Blade): 16g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-intergeated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-a80e24c793",
     "derivation": "parsed_html",
@@ -151032,13 +151058,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "Named from the page: category propeller from the JSON-LD Product name, MPN MS1302 from the JSON-LD Product name; unmapped fields: {\"Model NO.\": \"MS1302\", \"T-MOTOR Series\": \"2blades-intergeated\", \"Package Weight\": \"107g\", \"Package Size\": \"363*45*40mm\", \"Recommended Thrust/RPM\": \"0.7~1.2kg/4300~5600RPM\", \"Recommended Max Thrust/RPM\": \"3.5kg/9600RPM\", \"Weight(Single Blade)\": \"16g\"}",
+  "notes": "Named from the page: category propeller from the JSON-LD Product name, MPN MS1302 from the JSON-LD Product name; unmapped fields: {\"Model NO.\": \"MS1302\", \"T-MOTOR Series\": \"2blades-intergeated\", \"Package Weight\": \"107g\", \"Package Size\": \"363*45*40mm\", \"Recommended Thrust/RPM\": \"0.7~1.2kg/4300~5600RPM\", \"Recommended Max Thrust/RPM\": \"3.5kg/9600RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 13.0,
   "pitch_in": 5.0,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 16.0,
   "mount": null,
   "bore_mm": null,
   "material": "Polymer+CF",
@@ -151079,6 +151105,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-8f2b148df9",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 25 as printed in 'Weight(Single Blade): 25g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-intergeated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-8f2b148df9",
     "derivation": "parsed_html",
@@ -151091,13 +151124,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "Named from the page: category propeller from the JSON-LD Product name, MPN MS1503 from the JSON-LD Product name; unmapped fields: {\"Model NO.\": \"MS1503\", \"T-MOTOR Series\": \"2blades-intergeated\", \"Package Weight\": \"135g\", \"Package Size\": \"419*52*43mm\", \"Recommended Thrust/RPM\": \"1~1.5kg/4100~5000RPM\", \"Recommended Max Thrust/RPM\": \"4.5kg/8400RPM\", \"Weight(Single Blade)\": \"25g\"}",
+  "notes": "Named from the page: category propeller from the JSON-LD Product name, MPN MS1503 from the JSON-LD Product name; unmapped fields: {\"Model NO.\": \"MS1503\", \"T-MOTOR Series\": \"2blades-intergeated\", \"Package Weight\": \"135g\", \"Package Size\": \"419*52*43mm\", \"Recommended Thrust/RPM\": \"1~1.5kg/4100~5000RPM\", \"Recommended Max Thrust/RPM\": \"4.5kg/8400RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 15.0,
   "pitch_in": 5.6,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 25.0,
   "mount": null,
   "bore_mm": null,
   "material": "Polymer+CF",
@@ -151138,6 +151171,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-ee5d5bf1ab",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 34 as printed in 'Weight(Single Blade): 34g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-intergeated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-ee5d5bf1ab",
     "derivation": "parsed_html",
@@ -151150,13 +151190,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "Named from the page: category propeller from the JSON-LD Product name, MPN MS1704 from the JSON-LD Product name; unmapped fields: {\"Model NO.\": \"MS1704\", \"T-MOTOR Series\": \"2blades-intergeated\", \"Package Weight\": \"185g\", \"Package Size\": \"470*57*49mm\", \"Recommended Thrust/RPM\": \"1.2~1.8kg/3400~4100RPM\", \"Recommended Max Thrust/RPM\": \"6kg/7300RPM\", \"Weight(Single Blade)\": \"34g\"}",
+  "notes": "Named from the page: category propeller from the JSON-LD Product name, MPN MS1704 from the JSON-LD Product name; unmapped fields: {\"Model NO.\": \"MS1704\", \"T-MOTOR Series\": \"2blades-intergeated\", \"Package Weight\": \"185g\", \"Package Size\": \"470*57*49mm\", \"Recommended Thrust/RPM\": \"1.2~1.8kg/3400~4100RPM\", \"Recommended Max Thrust/RPM\": \"6kg/7300RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 17.0,
   "pitch_in": 6.5,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 34.0,
   "mount": null,
   "bore_mm": null,
   "material": "Polymer+CF",
@@ -151197,6 +151237,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-11720cdbbd",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 10.5 as printed in 'Weight(Single Blade): 10.5g': the page calls the propeller one piece ('T-MOTOR Series: 2blades integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-11720cdbbd",
     "derivation": "parsed_html",
@@ -151209,13 +151256,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "unmapped fields: {\"Model NO.\": \"14*4.8\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"237.4g\", \"Package Size\": \"435*72*50mm\", \"Recommended Thrust/RPM\": \"0.7~1.3kg/4500~5980RPM\", \"Recommended Max Thrust/RPM\": \"3kg/8900RPM\", \"Weight(Single Blade)\": \"10.5g\"}",
+  "notes": "unmapped fields: {\"Model NO.\": \"14*4.8\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"237.4g\", \"Package Size\": \"435*72*50mm\", \"Recommended Thrust/RPM\": \"0.7~1.3kg/4500~5980RPM\", \"Recommended Max Thrust/RPM\": \"3kg/8900RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 14.0,
   "pitch_in": 4.8,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 10.5,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -151256,6 +151303,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-45eae55deb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 13 as printed in 'Weight(Single Blade): 13g': the page calls the propeller one piece ('T-MOTOR Series: 2blades integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-45eae55deb",
     "derivation": "parsed_html",
@@ -151268,13 +151322,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "unmapped fields: {\"Model NO.\": \"15*5\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"247g\", \"Package Size\": \"435*72*50mm\", \"Recommended Thrust/RPM\": \"0.8~1.8kg/ 4000~5900RPM\", \"Recommended Max Thrust/RPM\": \"4kg/8750RPM\", \"Weight(Single Blade)\": \"13g\"}",
+  "notes": "unmapped fields: {\"Model NO.\": \"15*5\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"247g\", \"Package Size\": \"435*72*50mm\", \"Recommended Thrust/RPM\": \"0.8~1.8kg/ 4000~5900RPM\", \"Recommended Max Thrust/RPM\": \"4kg/8750RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 15.0,
   "pitch_in": 5.0,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 13.0,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -151315,6 +151369,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-e9f172351c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 13 as printed in 'Weight(Single Blade): 13g': the page calls the propeller one piece ('T-MOTOR Series: 2blades integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-e9f172351c",
     "derivation": "parsed_html",
@@ -151327,13 +151388,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "unmapped fields: {\"Model NO.\": \"16*5.4\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"255.4g\", \"Package Size\": \"435*72*50mm\", \"Recommended Thrust/RPM\": \"0.9~2.5kg/3850~6300RPM\", \"Recommended Max Thrust/RPM\": \"5kg/8860RPM\", \"Weight(Single Blade)\": \"13g\"}",
+  "notes": "unmapped fields: {\"Model NO.\": \"16*5.4\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"255.4g\", \"Package Size\": \"435*72*50mm\", \"Recommended Thrust/RPM\": \"0.9~2.5kg/3850~6300RPM\", \"Recommended Max Thrust/RPM\": \"5kg/8860RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 16.0,
   "pitch_in": 5.4,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 13.0,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -151374,6 +151435,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-3e14a49a87",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 18.5 as printed in 'Weight(Single Blade): 18.5g': the page calls the propeller one piece ('T-MOTOR Series: 2blades integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-3e14a49a87",
     "derivation": "parsed_html",
@@ -151386,13 +151454,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "unmapped fields: {\"Model NO.\": \"16*6.1\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"260g\", \"Package Size\": \"435*72*50mm\", \"Recommended Thrust/RPM\": \"1.2~3.5kg/3750~6300RPM\", \"Recommended Max Thrust/RPM\": \"6.5kg/8500RPM\", \"Weight(Single Blade)\": \"18.5g\"}",
+  "notes": "unmapped fields: {\"Model NO.\": \"16*6.1\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"260g\", \"Package Size\": \"435*72*50mm\", \"Recommended Thrust/RPM\": \"1.2~3.5kg/3750~6300RPM\", \"Recommended Max Thrust/RPM\": \"6.5kg/8500RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 16.0,
   "pitch_in": 6.1,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 18.5,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -151433,6 +151501,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-7b2786331f",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 16.5 as printed in 'Weight(Single Blade): 16.5g': the page calls the propeller one piece ('T-MOTOR Series: 2blades integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-7b2786331f",
     "derivation": "parsed_html",
@@ -151445,13 +151520,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "unmapped fields: {\"Model NO.\": \"17*5.8\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"315g\", \"Package Size\": \"540*81*54mm\", \"Recommended Thrust/RPM\": \"1.1~3.0kg/3800~6500RPM\", \"Recommended Max Thrust/RPM\": \"6.0kg/8600RPM\", \"Weight(Single Blade)\": \"16.5g\"}",
+  "notes": "unmapped fields: {\"Model NO.\": \"17*5.8\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"315g\", \"Package Size\": \"540*81*54mm\", \"Recommended Thrust/RPM\": \"1.1~3.0kg/3800~6500RPM\", \"Recommended Max Thrust/RPM\": \"6.0kg/8600RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 17.0,
   "pitch_in": 5.8,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 16.5,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -151492,6 +151567,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-a17218f1e5",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 17 as printed in 'Weight(Single Blade): 17g': the page calls the propeller one piece ('T-MOTOR Series: 2blades integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-a17218f1e5",
     "derivation": "parsed_html",
@@ -151504,13 +151586,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "unmapped fields: {\"Model NO.\": \"18*6\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"336.2g\", \"Package Size\": \"540*81*54mm\", \"Recommended Thrust/RPM\": \"1.2~3.5kg /3350~5700RPM\", \"Recommended Max Thrust/RPM\": \"6.5kg /7750RPM\", \"Weight(Single Blade)\": \"17g\"}",
+  "notes": "unmapped fields: {\"Model NO.\": \"18*6\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"336.2g\", \"Package Size\": \"540*81*54mm\", \"Recommended Thrust/RPM\": \"1.2~3.5kg /3350~5700RPM\", \"Recommended Max Thrust/RPM\": \"6.5kg /7750RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 18.0,
   "pitch_in": 6.0,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 17.0,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -151551,6 +151633,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-de6fc79dfc",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 23 as printed in 'Weight(Single Blade): 23g': the page calls the propeller one piece ('T-MOTOR Series: 2blades integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-de6fc79dfc",
     "derivation": "parsed_html",
@@ -151563,13 +151652,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "unmapped fields: {\"Model NO.\": \"20*6.2\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"357.2g\", \"Package Size\": \"540*81*54mm\", \"Recommended Thrust/RPM\": \"1.7~5kg /3350~5600RPM\", \"Recommended Max Thrust/RPM\": \"8.5kg /7250RPM\", \"Weight(Single Blade)\": \"23g\"}",
+  "notes": "unmapped fields: {\"Model NO.\": \"20*6.2\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"357.2g\", \"Package Size\": \"540*81*54mm\", \"Recommended Thrust/RPM\": \"1.7~5kg /3350~5600RPM\", \"Recommended Max Thrust/RPM\": \"8.5kg /7250RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 20.0,
   "pitch_in": 6.2,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 23.0,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -151610,6 +151699,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-8240fe35be",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 33 as printed in 'Weight(Single Blade): 33g': the page calls the propeller one piece ('T-MOTOR Series: 2blades integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-8240fe35be",
     "derivation": "parsed_html",
@@ -151622,13 +151718,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "unmapped fields: {\"Model NO.\": \"22*6.6\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"466.2g\", \"Package Size\": \"646*95*58mm\", \"Recommended Thrust/RPM\": \"2.3~6kg /3220~5180RPM\", \"Recommended Max Thrust/RPM\": \"11kg /6970RPM\", \"Weight(Single Blade)\": \"33g\"}",
+  "notes": "unmapped fields: {\"Model NO.\": \"22*6.6\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"466.2g\", \"Package Size\": \"646*95*58mm\", \"Recommended Thrust/RPM\": \"2.3~6kg /3220~5180RPM\", \"Recommended Max Thrust/RPM\": \"11kg /6970RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 22.0,
   "pitch_in": 6.6,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 33.0,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -151669,6 +151765,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-e2d837c491",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 37 as printed in 'Weight(Single Blade): 37g': the page calls the propeller one piece ('T-MOTOR Series: 2blades integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-e2d837c491",
     "derivation": "parsed_html",
@@ -151681,13 +151784,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "unmapped fields: {\"Model NO.\": \"24*7.2-10mm Hole\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"503.4g\", \"Package Size\": \"646*95*58mm\", \"Recommended Thrust/RPM\": \"3~7kg /3020~4590RPM\", \"Recommended Max Thrust/RPM\": \"13kg /6170RPM\", \"Weight(Single Blade)\": \"37g\"}",
+  "notes": "unmapped fields: {\"Model NO.\": \"24*7.2-10mm Hole\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"503.4g\", \"Package Size\": \"646*95*58mm\", \"Recommended Thrust/RPM\": \"3~7kg /3020~4590RPM\", \"Recommended Max Thrust/RPM\": \"13kg /6170RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 24.0,
   "pitch_in": 7.2,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 37.0,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -151728,6 +151831,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-565523d00c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 48 as printed in 'Weight(Single Blade): 48g': the page calls the propeller one piece ('T-MOTOR Series: 2blades integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-565523d00c",
     "derivation": "parsed_html",
@@ -151740,13 +151850,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "unmapped fields: {\"Model NO.\": \"26*8.5\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"625.2g\", \"Package Size\": \"717*105*75mm\", \"Recommended Thrust/RPM\": \"4~8kg /2850~3970RPM\", \"Recommended Max Thrust/RPM\": \"16kg /5480RPM\", \"Weight(Single Blade)\": \"48g\"}",
+  "notes": "unmapped fields: {\"Model NO.\": \"26*8.5\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"625.2g\", \"Package Size\": \"717*105*75mm\", \"Recommended Thrust/RPM\": \"4~8kg /2850~3970RPM\", \"Recommended Max Thrust/RPM\": \"16kg /5480RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 26.0,
   "pitch_in": 8.5,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 48.0,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -151787,6 +151897,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-c22a3b69fc",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 54 as printed in 'Weight(Single Blade): 54g': the page calls the propeller one piece ('T-MOTOR Series: 2blades integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-c22a3b69fc",
     "derivation": "parsed_html",
@@ -151799,13 +151916,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "unmapped fields: {\"Model NO.\": \"27*8.8\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"643.2g\", \"Package Size\": \"717*105*75mm\", \"Recommended Thrust/RPM\": \"4.5~9kg /2840~3980RPM\", \"Recommended Max Thrust/RPM\": \"17.5kg /5100RPM\", \"Weight(Single Blade)\": \"54g\"}",
+  "notes": "unmapped fields: {\"Model NO.\": \"27*8.8\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"643.2g\", \"Package Size\": \"717*105*75mm\", \"Recommended Thrust/RPM\": \"4.5~9kg /2840~3980RPM\", \"Recommended Max Thrust/RPM\": \"17.5kg /5100RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 27.0,
   "pitch_in": 8.8,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 54.0,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -151846,6 +151963,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-f581022d48",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 59 as printed in 'Weight (Single Blade): 59g': the page calls the propeller one piece ('T-MOTOR Series: 2blades integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-f581022d48",
     "derivation": "parsed_html",
@@ -151858,13 +151982,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "unmapped fields: {\"Model NO.\": \"28*9.2\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"747.8g\", \"Package Size\": \"796*111*84mm\", \"Recommended Thrust/RPM\": \"5~9.5kg /2900~3940RPM\", \"Recommended Max Thrust/RPM\": \"19kg /5490RPM\", \"Weight (Single Blade)\": \"59g\"}",
+  "notes": "unmapped fields: {\"Model NO.\": \"28*9.2\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"747.8g\", \"Package Size\": \"796*111*84mm\", \"Recommended Thrust/RPM\": \"5~9.5kg /2900~3940RPM\", \"Recommended Max Thrust/RPM\": \"19kg /5490RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 28.0,
   "pitch_in": 9.2,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 59.0,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -151905,6 +152029,13 @@
     "note": null,
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-f0fa15ea33",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 72 as printed in 'Weight(Single Blade): 72g': the page calls the propeller one piece ('T-MOTOR Series: 2blades integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-f0fa15ea33",
     "derivation": "parsed_html",
@@ -151917,13 +152048,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "unmapped fields: {\"Model NO.\": \"30*10\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"783.2g\", \"Package Size\": \"796*111*84mm\", \"Recommended Thrust/RPM\": \"6~10.5\\u043ag /2580~3350RPM\", \"Recommended Max Thrust/RPM\": \"22kg /4710RPM\", \"Weight(Single Blade)\": \"72g\"}",
+  "notes": "unmapped fields: {\"Model NO.\": \"30*10\", \"T-MOTOR Series\": \"2blades integrated\", \"Package Weight\": \"783.2g\", \"Package Size\": \"796*111*84mm\", \"Recommended Thrust/RPM\": \"6~10.5\\u043ag /2580~3350RPM\", \"Recommended Max Thrust/RPM\": \"22kg /4710RPM\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 30.0,
   "pitch_in": 10.0,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 72.0,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -151964,6 +152095,13 @@
     "note": "diameter_in 47, pitch_in 18 as printed in the manufacturer's title 'NS47*18 UAV Propeller for Manned Aircraft / Heavy-Lift Drone'",
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-5c95c52c5c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 320 as printed in 'Weight(Single Blade): 320\u00b120g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-intergrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-5c95c52c5c",
     "derivation": "parsed_html",
@@ -151976,13 +152114,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "Named from the page: category propeller from the JSON-LD Product name; diameter_in 47, pitch_in 18 as printed in the manufacturer's title 'NS47*18 UAV Propeller for Manned Aircraft / Heavy-Lift Drone'; unmapped fields: {\"Model NO.\": \"47*18\", \"Suface Treatment\": \"Glossy\", \"T-MOTOR Series\": \"2blades-intergrated\", \"Weight(Single Blade)\": \"320\\u00b120g\"}",
+  "notes": "Named from the page: category propeller from the JSON-LD Product name; diameter_in 47, pitch_in 18 as printed in the manufacturer's title 'NS47*18 UAV Propeller for Manned Aircraft / Heavy-Lift Drone'; unmapped fields: {\"Model NO.\": \"47*18\", \"Suface Treatment\": \"Glossy\", \"T-MOTOR Series\": \"2blades-intergrated\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 47.0,
   "pitch_in": 18.0,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 320.0,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -152023,6 +152161,13 @@
     "note": "diameter_in 52, pitch_in 20 as printed in the manufacturer's title 'NS52*20 UAV Propeller for Manned Aircraft / Heavy-Lift Drone'",
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-f5afe1c4a7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 430 as printed in 'Weight(Single Blade): 430\u00b120g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-intergrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-f5afe1c4a7",
     "derivation": "parsed_html",
@@ -152035,13 +152180,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "Named from the page: category propeller from the JSON-LD Product name; diameter_in 52, pitch_in 20 as printed in the manufacturer's title 'NS52*20 UAV Propeller for Manned Aircraft / Heavy-Lift Drone'; unmapped fields: {\"Model NO.\": \"52*20\", \"Suface Treatment\": \"Glossy\", \"T-MOTOR Series\": \"2blades-intergrated\", \"Weight(Single Blade)\": \"430\\u00b120g\"}",
+  "notes": "Named from the page: category propeller from the JSON-LD Product name; diameter_in 52, pitch_in 20 as printed in the manufacturer's title 'NS52*20 UAV Propeller for Manned Aircraft / Heavy-Lift Drone'; unmapped fields: {\"Model NO.\": \"52*20\", \"Suface Treatment\": \"Glossy\", \"T-MOTOR Series\": \"2blades-intergrated\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 52.0,
   "pitch_in": 20.0,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 430.0,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -152082,6 +152227,13 @@
     "note": "diameter_in 57, pitch_in 22 as printed in the manufacturer's title 'NS57*22 UAV Propeller for Manned Aircraft / Heavy-Lift Drone'",
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-526a7bef36",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 530 as printed in 'Weight(Single Blade): 530\u00b120g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-intergrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-526a7bef36",
     "derivation": "parsed_html",
@@ -152094,13 +152246,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "Named from the page: category propeller from the JSON-LD Product name; diameter_in 57, pitch_in 22 as printed in the manufacturer's title 'NS57*22 UAV Propeller for Manned Aircraft / Heavy-Lift Drone'; unmapped fields: {\"Model NO.\": \"57*22\", \"Suface Treatment\": \"Glossy\", \"T-MOTOR Series\": \"2blades-intergrated\", \"Weight(Single Blade)\": \"530\\u00b120g\"}",
+  "notes": "Named from the page: category propeller from the JSON-LD Product name; diameter_in 57, pitch_in 22 as printed in the manufacturer's title 'NS57*22 UAV Propeller for Manned Aircraft / Heavy-Lift Drone'; unmapped fields: {\"Model NO.\": \"57*22\", \"Suface Treatment\": \"Glossy\", \"T-MOTOR Series\": \"2blades-intergrated\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 57.0,
   "pitch_in": 22.0,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 530.0,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -152141,6 +152293,13 @@
     "note": "diameter_in 62, pitch_in 24 as printed in the manufacturer's title 'NS62*24 UAV Propeller for Manned Aircraft / Heavy-Lift Drone'",
     "derived_from": []
    },
+   "mass_g_each": {
+    "source_id": "src-807fa99d60",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 920 as printed in 'Weight(Single Blade): 920\u00b140g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-intergrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
    "blades": {
     "source_id": "src-807fa99d60",
     "derivation": "parsed_html",
@@ -152153,13 +152312,13 @@
   "warranty_months": null,
   "independent_tests": 0,
   "source_conflict": false,
-  "notes": "Named from the page: category propeller from the JSON-LD Product name; diameter_in 62, pitch_in 24 as printed in the manufacturer's title 'NS62*24 UAV Propeller for Manned Aircraft / Heavy-Lift Drone'; unmapped fields: {\"Model NO.\": \"62*24\", \"Suface Treatment\": \"Glossy\", \"T-MOTOR Series\": \"2blades-intergrated\", \"Weight(Single Blade)\": \"920\\u00b140g\"}",
+  "notes": "Named from the page: category propeller from the JSON-LD Product name; diameter_in 62, pitch_in 24 as printed in the manufacturer's title 'NS62*24 UAV Propeller for Manned Aircraft / Heavy-Lift Drone'; unmapped fields: {\"Model NO.\": \"62*24\", \"Suface Treatment\": \"Glossy\", \"T-MOTOR Series\": \"2blades-intergrated\"}",
   "gtin": null,
   "sku_aliases": [],
   "diameter_in": 62.0,
   "pitch_in": 24.0,
   "blades": 2,
-  "mass_g_each": null,
+  "mass_g_each": 920.0,
   "mount": null,
   "bore_mm": null,
   "material": "CF+Epoxy",
@@ -168605,5 +168764,1523 @@
   "prop_max_in": null,
   "max_altitude_m": null,
   "thrust_tables": []
+ },
+ {
+  "id": "RF-PRP-CA163647",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "G18X5.9",
+  "name": "T-Motor G18X5.9",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-40c08a7b22",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-40c08a7b22",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 18, pitch_in 5.9 as printed in the page's line 'Model No.: 18*5.9(457.2mm*149.9mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-40c08a7b22",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 18, pitch_in 5.9 as printed in the page's line 'Model No.: 18*5.9(457.2mm*149.9mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-40c08a7b22",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 34 as printed in 'Weight(Single Blade): 34g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-40c08a7b22",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/g18x5_9-prop-2pcs-1pair-glossy-carbon-fiber.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"8.2kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Glossy\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 18.0,
+  "pitch_in": 5.9,
+  "blades": 2,
+  "mass_g_each": 34.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-F393D614",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "G20X6.5",
+  "name": "T-Motor G20X6.5",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-5cfdb95adb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-5cfdb95adb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 20, pitch_in 6.5 as printed in the page's line 'Model No.: 20*6.5(508*165.1mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-5cfdb95adb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 20, pitch_in 6.5 as printed in the page's line 'Model No.: 20*6.5(508*165.1mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-5cfdb95adb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 44 as printed in 'Weight(Single Blade): 44g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-5cfdb95adb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/g20x6_5-prop-2pcs-1pair-glossy-carbon-fiber.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"10kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Glossy\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 20.0,
+  "pitch_in": 6.5,
+  "blades": 2,
+  "mass_g_each": 44.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-6C0E848B",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "G22X7.2",
+  "name": "T-Motor G22X7.2",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-7602e5b974",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-7602e5b974",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 22, pitch_in 7.2 as printed in the page's line 'Model No.: 22*7.2 (558.8*182.9mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-7602e5b974",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 22, pitch_in 7.2 as printed in the page's line 'Model No.: 22*7.2 (558.8*182.9mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-7602e5b974",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 56 as printed in 'Weight(Single Blade): 56g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-7602e5b974",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/g22x7_2-prop-glossy-carbon-fiber.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"11.5kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Glossy\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 22.0,
+  "pitch_in": 7.2,
+  "blades": 2,
+  "mass_g_each": 56.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-2083B7CC",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "G24X7.8",
+  "name": "T-Motor G24X7.8",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-f24e508008",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-f24e508008",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 24, pitch_in 7.8 as printed in the page's line 'Model No.: 24*7.8 (609.6*198.1mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-f24e508008",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 24, pitch_in 7.8 as printed in the page's line 'Model No.: 24*7.8 (609.6*198.1mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-f24e508008",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 71 as printed in 'Weight(Single Blade): 71g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-f24e508008",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/g24x7_8-prop-2pcs-1pair-glossy-carbon-fiber.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"14.8kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Glossy\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 24.0,
+  "pitch_in": 7.8,
+  "blades": 2,
+  "mass_g_each": 71.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-EAAC2F4E",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "G26X8.5",
+  "name": "T-Motor G26X8.5",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-d02b00cc13",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-d02b00cc13",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 26, pitch_in 8.5 as printed in the page's line 'Model No.: 26*8.5 (660.4*215.9mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-d02b00cc13",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 26, pitch_in 8.5 as printed in the page's line 'Model No.: 26*8.5 (660.4*215.9mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-d02b00cc13",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 68 as printed in 'Weight(Single Blade): 68\u00b15g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-d02b00cc13",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/g26x8_5-prop-2pcs-1pair-glossy-carbon-fiber.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"19kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Glossy\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 26.0,
+  "pitch_in": 8.5,
+  "blades": 2,
+  "mass_g_each": 68.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-640DE04A",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "G27X8.8",
+  "name": "T-Motor G27X8.8",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-33bdbd8eaf",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-33bdbd8eaf",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 27, pitch_in 8.8 as printed in the page's line 'Model No.: 27*8.8 (685.8*223.5mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-33bdbd8eaf",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 27, pitch_in 8.8 as printed in the page's line 'Model No.: 27*8.8 (685.8*223.5mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-33bdbd8eaf",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 65 as printed in 'Weight(Single Blade): 65\u00b15g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-33bdbd8eaf",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/g27x8_8-prop-2pcs-1pair-glossy-carbon-fiber.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"23kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Glossy\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 27.0,
+  "pitch_in": 8.8,
+  "blades": 2,
+  "mass_g_each": 65.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-3BFB01A1",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "12X4",
+  "name": "T-Motor 12X4",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-cfdb4dbb0c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-cfdb4dbb0c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 12, pitch_in 4 as printed in the page's line 'Model No.: 12*4(304.8*101.6mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-cfdb4dbb0c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 12, pitch_in 4 as printed in the page's line 'Model No.: 12*4(304.8*101.6mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-cfdb4dbb0c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 14.5 as printed in 'Weight(Single Blade): 14.5g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-cfdb4dbb0c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-12x4-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"4kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 12.0,
+  "pitch_in": 4.0,
+  "blades": 2,
+  "mass_g_each": 14.5,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-B597E988",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "13X4.4",
+  "name": "T-Motor 13X4.4",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-ea877c47c8",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-ea877c47c8",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 13, pitch_in 4.4 as printed in the page's line 'Model No.: 13*4.4(330.2*111.8mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-ea877c47c8",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 13, pitch_in 4.4 as printed in the page's line 'Model No.: 13*4.4(330.2*111.8mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-ea877c47c8",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 14.2 as printed in 'Weight(Single Blade): 14.2g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-ea877c47c8",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-13x4_4-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"4.5kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 13.0,
+  "pitch_in": 4.4,
+  "blades": 2,
+  "mass_g_each": 14.2,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-3E4305E1",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "14X4.8",
+  "name": "T-Motor 14X4.8",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-14f1c70bf7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-14f1c70bf7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 14, pitch_in 4.8 as printed in the page's line 'Model No.: 14*4.8(355.6*121.9mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-14f1c70bf7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 14, pitch_in 4.8 as printed in the page's line 'Model No.: 14*4.8(355.6*121.9mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-14f1c70bf7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 15 as printed in 'Weight(Single Blade): 15\u00b11.5g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-14f1c70bf7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-14x4_8-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"5kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 14.0,
+  "pitch_in": 4.8,
+  "blades": 2,
+  "mass_g_each": 15.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-622128AB",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "15X5",
+  "name": "T-Motor 15X5",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-3252107f89",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-3252107f89",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 15, pitch_in 5 as printed in the page's line 'Model No.: 15*5(381*127mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-3252107f89",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 15, pitch_in 5 as printed in the page's line 'Model No.: 15*5(381*127mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-3252107f89",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 21 as printed in 'Weight(Single Blade): 21\u00b11.5g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-3252107f89",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-15x5-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"6kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 15.0,
+  "pitch_in": 5.0,
+  "blades": 2,
+  "mass_g_each": 21.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-339AA974",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "16X5.4",
+  "name": "T-Motor 16X5.4",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-3e82f41aae",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-3e82f41aae",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 16, pitch_in 5.4 as printed in the page's line 'Model No.: 16*5.4(406.4*137.2mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-3e82f41aae",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 16, pitch_in 5.4 as printed in the page's line 'Model No.: 16*5.4(406.4*137.2mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-3e82f41aae",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 25 as printed in 'Weight(Single Blade): 25\u00b11.5g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-3e82f41aae",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-16x5_4-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"7kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 16.0,
+  "pitch_in": 5.4,
+  "blades": 2,
+  "mass_g_each": 25.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-80B5F738",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "17X5.8",
+  "name": "T-Motor 17X5.8",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-c09b5517cb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-c09b5517cb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 17, pitch_in 5.8 as printed in the page's line 'Model No.: 17*5.8(431.8*147.3mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-c09b5517cb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 17, pitch_in 5.8 as printed in the page's line 'Model No.: 17*5.8(431.8*147.3mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-c09b5517cb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 26.5 as printed in 'Weight(Single Blade): 26.5\u00b11.5g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-c09b5517cb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-17x5_8-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"7.5kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 17.0,
+  "pitch_in": 5.8,
+  "blades": 2,
+  "mass_g_each": 26.5,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-BC3C72CB",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "18X6.1",
+  "name": "T-Motor 18X6.1",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-2cbcdea58a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-2cbcdea58a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 18, pitch_in 6.1 as printed in the page's line 'Model No.: 18*6.1(457.2*154.9mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-2cbcdea58a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 18, pitch_in 6.1 as printed in the page's line 'Model No.: 18*6.1(457.2*154.9mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-2cbcdea58a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 31.5 as printed in 'Weight(Single Blade): 31.5\u00b11.5g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-2cbcdea58a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-18x6_1-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"8.2kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 18.0,
+  "pitch_in": 6.1,
+  "blades": 2,
+  "mass_g_each": 31.5,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-5E1C63CA",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "19X5.7",
+  "name": "T-Motor 19X5.7",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-3e978e7f8d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-3e978e7f8d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 19, pitch_in 5.7 as printed in the page's line 'Model No.: 19*5.7(482.6*144.8mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-3e978e7f8d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 19, pitch_in 5.7 as printed in the page's line 'Model No.: 19*5.7(482.6*144.8mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-3e978e7f8d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 41 as printed in 'Weight(Single Blade): 41g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-3e978e7f8d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-19_5x5_7-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "Named 19X5.7: the code '19.5X5.7' the URL gave prints another size than the page's line (diameter_in 19, pitch_in 5.7 as printed in the page's line 'Model No.: 19*5.7(482.6*144.8mm)'); unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"9kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 19.0,
+  "pitch_in": 5.7,
+  "blades": 2,
+  "mass_g_each": 41.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-649701D2",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "20X6",
+  "name": "T-Motor 20X6",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-6ed864380b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-6ed864380b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 20, pitch_in 6 as printed in the page's line 'Model No.: 20*6(508*152.4mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-6ed864380b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 20, pitch_in 6 as printed in the page's line 'Model No.: 20*6(508*152.4mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-6ed864380b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 47 as printed in 'Weight(Single Blade): 47g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-6ed864380b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-20x6-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"10kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 20.0,
+  "pitch_in": 6.0,
+  "blades": 2,
+  "mass_g_each": 47.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-67851D37",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "21X6.3",
+  "name": "T-Motor 21X6.3",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-c9fc0ee11c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-c9fc0ee11c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 21, pitch_in 6.3 as printed in the page's line 'Model No.: 21*6.3(533.4*160mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-c9fc0ee11c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 21, pitch_in 6.3 as printed in the page's line 'Model No.: 21*6.3(533.4*160mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-c9fc0ee11c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 58 as printed in 'Weight(Single Blade): 58g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-c9fc0ee11c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-21x6_3-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"10.8kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 21.0,
+  "pitch_in": 6.3,
+  "blades": 2,
+  "mass_g_each": 58.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-5D566E87",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "22X6.6",
+  "name": "T-Motor 22X6.6",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-d317d396b7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-d317d396b7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 22, pitch_in 6.6 as printed in the page's line 'Model No.: 22*6.6 (558.8*167.6mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-d317d396b7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 22, pitch_in 6.6 as printed in the page's line 'Model No.: 22*6.6 (558.8*167.6mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-d317d396b7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 45 as printed in 'Weight(Single Blade): 45\u00b12g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-d317d396b7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-22x6_6-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"11.5kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 22.0,
+  "pitch_in": 6.6,
+  "blades": 2,
+  "mass_g_each": 45.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-82A0AD07",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "24X7.2",
+  "name": "T-Motor 24X7.2",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-337bb1bca3",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-337bb1bca3",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 24, pitch_in 7.2 as printed in the page's line 'Model No.: 24*7.2 10mm Hole(602.4*198.1mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-337bb1bca3",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 24, pitch_in 7.2 as printed in the page's line 'Model No.: 24*7.2 10mm Hole(602.4*198.1mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-337bb1bca3",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 56 as printed in 'Weight(Single Blade): 56\u00b12g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-337bb1bca3",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-24x7_2-10mm-hole-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"15kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 24.0,
+  "pitch_in": 7.2,
+  "blades": 2,
+  "mass_g_each": 56.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-445CCA62",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "26X7.8",
+  "name": "T-Motor 26X7.8",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-dc59d55c5a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-dc59d55c5a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 26, pitch_in 7.8 as printed in the page's line 'Model No.: 26*7.8 (660.4*198.1mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-dc59d55c5a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 26, pitch_in 7.8 as printed in the page's line 'Model No.: 26*7.8 (660.4*198.1mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-dc59d55c5a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 69 as printed in 'Weight(Single Blade): 69g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-dc59d55c5a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-26x7_8-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"18kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 26.0,
+  "pitch_in": 7.8,
+  "blades": 2,
+  "mass_g_each": 69.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-86DDD903",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "27X8.1",
+  "name": "T-Motor 27X8.1",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-964640ceaa",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-964640ceaa",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 27, pitch_in 8.1 as printed in the page's line 'Model No.: 27*8.1 (685.8*205.7mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-964640ceaa",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 27, pitch_in 8.1 as printed in the page's line 'Model No.: 27*8.1 (685.8*205.7mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-964640ceaa",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 83 as printed in 'Weight(Single Blade): 83g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-964640ceaa",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-27x8_1-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"20.5kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 27.0,
+  "pitch_in": 8.1,
+  "blades": 2,
+  "mass_g_each": 83.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-9A36C2C0",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "28X8.4",
+  "name": "T-Motor 28X8.4",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-067c041307",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-067c041307",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 28, pitch_in 8.4 as printed in the page's line 'Model No.: 28*8.4(711.2*213.4mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-067c041307",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 28, pitch_in 8.4 as printed in the page's line 'Model No.: 28*8.4(711.2*213.4mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-067c041307",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 74 as printed in 'Weight(Single Blade): 74\u00b13g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-067c041307",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-28x8_4-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"23kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 28.0,
+  "pitch_in": 8.4,
+  "blades": 2,
+  "mass_g_each": 74.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-8F9DBF65",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "29X8.7",
+  "name": "T-Motor 29X8.7",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-2f1f435f41",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-2f1f435f41",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 29, pitch_in 8.7 as printed in the page's line 'Model No.: 29*8.7(736.6*221mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-2f1f435f41",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 29, pitch_in 8.7 as printed in the page's line 'Model No.: 29*8.7(736.6*221mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-2f1f435f41",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 92 as printed in 'Weight(Single Blade): 92g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-2f1f435f41",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-29x8_7-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"25kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 29.0,
+  "pitch_in": 8.7,
+  "blades": 2,
+  "mass_g_each": 92.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
+ },
+ {
+  "id": "RF-PRP-3DA20574",
+  "category": "propeller",
+  "brand": "T-Motor",
+  "mpn": "30X10",
+  "name": "T-Motor 30X10",
+  "mass_g": null,
+  "dims": null,
+  "provenance": {
+   "material": {
+    "source_id": "src-f5d0014edb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "diameter_in": {
+    "source_id": "src-f5d0014edb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 30, pitch_in 10 as printed in the page's line 'Model No.: 30*10(762*254mm)'",
+    "derived_from": []
+   },
+   "pitch_in": {
+    "source_id": "src-f5d0014edb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "diameter_in 30, pitch_in 10 as printed in the page's line 'Model No.: 30*10(762*254mm)'",
+    "derived_from": []
+   },
+   "mass_g_each": {
+    "source_id": "src-f5d0014edb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g_each 93 as printed in 'Weight(Single Blade): 93g': the page calls the propeller one piece ('T-MOTOR Series: 2blades-integrated'), and T-Motor weighs one piece under this label",
+    "derived_from": []
+   },
+   "blades": {
+    "source_id": "src-f5d0014edb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-30x10-prop.html",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "unmapped fields: {\"T-MOTOR Series\": \"2blades-integrated\", \"Thrust Limitation\": \"28kg\", \"Ambient Temp\": \"-40\\u2103~65\\u2103\", \"Surface Treatment\": \"Polished\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "diameter_in": 30.0,
+  "pitch_in": 10.0,
+  "blades": 2,
+  "mass_g_each": 93.0,
+  "mount": null,
+  "bore_mm": null,
+  "material": "CF+Epoxy",
+  "ct0": null,
+  "cp0": null,
+  "j_curve": null,
+  "ct_curve": null,
+  "cp_curve": null,
+  "units_per_pack": null
  }
 ]

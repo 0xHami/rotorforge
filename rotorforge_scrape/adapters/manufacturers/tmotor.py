@@ -28,6 +28,7 @@ from urllib.parse import urljoin
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
 from rotorforge_engine.catalog.ingest.fetch import HELD_PREFIX, capture_format, ingest_capture, ingest_variants
+from rotorforge_engine.catalog.ingest.normalise import grams, key_unit, size_fields
 from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
 
 from .. import register
@@ -130,14 +131,76 @@ def propeller_counts(fields: dict, unmapped: dict[str, str], title: str | None) 
     return out, notes
 
 
+_CODE_LETTERS = re.compile(r"[A-Za-z]*")  # the series letters a size code opens with ('G26X8.5', 'NS28X9.2'; none on '21X6.3')
+_MODEL_NO = re.compile(r"^model\s*no\.?$", re.I)  # 'Model No.: 21*6.3(533.4*160mm)', 'Model NO.: 17*5.8'
+_SERIES_LINE = re.compile(r"^(?:t-motor\s+series|type)$", re.I)  # the lines that say how the propeller is made
+_ONE_PIECE = re.compile(r"integr|interg|\bone[\s-]*piece\b", re.I)  # '2blades-integrated' (also printed 'intergrated', 'intergeated'), 'One-Piece Straight Propeller'
+_TWO_PIECES = re.compile(r"separat|fold", re.I)  # '2blades-separated', 'Foldable', 'Folding': two blades and a hub
+_PIECE_WEIGHT = re.compile(r"^(?:average\s*)?single\s*blade\s*weight\b|^weight\s*\(\s*single\s*blade\s*\)", re.I)  # T-Motor's weight of one piece
+
+
+def propeller_figures(fields: dict, unmapped: dict[str, str]) -> tuple[dict[str, float], dict[str, str], list[str]]:
+    """A T-Motor propeller's size and mass as its page prints them (DECISIONS.md section 6), with a note each and the raw lines read.
+
+    Size: when the parse typed neither figure, the one 'Model No.' line that prints a size ('21*6.3(533.4*160mm)' is 21 by 6.3 in;
+    'MS1101' prints none). Mass: T-Motor weighs one piece under 'Weight(Single Blade)' and 'Average Single Blade Weight (g)'. On a
+    propeller the page calls one piece ('T-MOTOR Series: 2blades-integrated', 'Type: One-Piece Straight Propeller') that piece is the
+    propeller, so the line is its mass, the nominal of a figure printed with a tolerance ('320±20g' is 320 g); on a separated or
+    folding propeller it is one blade of two and nothing is read. A typed mass stands; two weight lines that differ give none."""
+    out: dict[str, float] = {}
+    notes: dict[str, str] = {}
+    used: list[str] = []
+    if "diameter_in" not in fields and "pitch_in" not in fields:
+        sized = [(k, v, sz) for k, v in unmapped.items() if _MODEL_NO.match(k.strip()) and (sz := size_fields(v)) and {"diameter_in", "pitch_in"} <= set(sz)]
+        if len(sized) == 1:
+            k, v, sz = sized[0]
+            out.update(diameter_in=float(sz["diameter_in"]), pitch_in=float(sz["pitch_in"]))
+            notes["diameter_in"] = notes["pitch_in"] = f"diameter_in {sz['diameter_in']:g}, pitch_in {sz['pitch_in']:g} as printed in the page's line '{k}: {v}'"
+            used.append(k)
+    if "mass_g_each" not in fields and "mass_g" not in fields:
+        made = [(k, v) for k, v in unmapped.items() if _SERIES_LINE.match(k.strip())]
+        one_piece = [(k, v) for k, v in made if _ONE_PIECE.search(v)]
+        weights = [(k, v, g) for k, v in unmapped.items() if _PIECE_WEIGHT.match(k.strip()) and (g := grams(v, key_unit(k))) is not None]
+        if one_piece and not any(_TWO_PIECES.search(v) for _, v in made) and len({g for *_, g in weights}) == 1:
+            k, v, g = weights[0]
+            out["mass_g_each"] = g
+            notes["mass_g_each"] = (f"mass_g_each {g:g} as printed in '{k}: {v}': the page calls the propeller one piece ('{one_piece[0][0]}: {one_piece[0][1]}'), "
+                                    "and T-Motor weighs one piece under this label")
+            used += [w[0] for w in weights]
+    return out, notes, used
+
+
 def _counted(rec: CandidateRecord, category: str, name: str | None) -> CandidateRecord:
-    """The record with a propeller page's blades and propellers per pack as the page prints them (`propeller_counts`), each with its note;
-    any other part as it is."""
+    """The record with a propeller page's size and mass (`propeller_figures`) and its blades and propellers per pack
+    (`propeller_counts`) as the page prints them, each with its note; any other part as it is."""
     if category == "propeller":
+        figures, f_notes, used = propeller_figures(rec.fields, rec.unmapped)
+        for f, val in figures.items():
+            rec.fields[f] = val
+            rec.field_note[f] = f_notes[f]
         values, notes = propeller_counts(rec.fields, rec.unmapped, name)
         for f, v in values.items():
             rec.fields[f] = v
             rec.field_note[f] = notes[f]
+        for k in used:  # read: no longer raw lines (the series line stays: it gave no field of its own)
+            rec.unmapped.pop(k, None)
+        # a size code read from the URL that prints another size than the page's own line ('19.5X5.7' from
+        # '.../polish-carbon-fiber-19_5x5_7-prop.html', on the page of 'Model No.: 19*5.7(482.6*144.8mm)'): the page stands, and the
+        # code takes the page's figures, so the part is named as its maker's page names it
+        own = size_fields(rec.mpn) if rec.mpn and PROP_RULE.fullmatch(rec.mpn.strip()) and "diameter_in" in figures else None
+        if own and (float(own["diameter_in"]), float(own["pitch_in"])) != (figures["diameter_in"], figures["pitch_in"]):
+            was = rec.mpn.strip()
+            named = f"{_CODE_LETTERS.match(was).group(0)}{figures['diameter_in']:g}X{figures['pitch_in']:g}"  # type: ignore[union-attr]
+            rec.notes.append(f"Named {named}: the code '{was}' the URL gave prints another size than the page's line ({f_notes['diameter_in']})")
+            rec.name = rec.name.replace(was, named) if rec.name else rec.name
+            rec.mpn = named
+        # a separated or folding propeller sold under the size code of a one-piece one ('G26X8.5': the 2PCS pair is one piece, the
+        # 4PCS pair two blades and a hub) is another part: its page's series word joins the code, so the two never merge
+        made = next((v.strip() for k, v in rec.unmapped.items() if _SERIES_LINE.match(k.strip()) and _TWO_PIECES.search(v)), None)
+        if made and rec.mpn and PROP_RULE.fullmatch(rec.mpn.strip()) and made.lower() not in rec.mpn.lower():
+            rec.mpn = f"{rec.mpn.strip()} ({made})"
+            if rec.name and rec.name.strip().endswith(rec.mpn.split(" (")[0]):
+                rec.name = f"{rec.name.strip()} ({made})"
     return rec
 
 

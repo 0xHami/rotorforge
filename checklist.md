@@ -13,7 +13,7 @@ How to work an item:
 4. Done: the tests pass, the item is gone from `docs/TODO.md`, the doc describes the result, the box here is ticked,
    main is pushed.
 5. Never read `.env`. Scraper commands run only on the KRC machine, by the owner.
-6. New IDs take the next number. Highest used: CAT-068, DAT-030, DEP-009, ENG-159, GAT-015, LLM-012, OUT-027,
+6. New IDs take the next number. Highest used: CAT-069, DAT-030, DEP-010, ENG-161, GAT-015, LLM-012, OUT-027,
    PHY-031, SCR-066, TST-012, WEB-029, WSH-014.
 
 ## 1. Prices
@@ -589,3 +589,20 @@ updated and its entry removed from docs/TODO.md.
   - **Test:** `tests_llm/test_llm.py` over `tests_llm/fixtures/*.json`: replayed through `ScriptedClient` with sockets blocked, each ends with no `missing_fields`, the profile's requirement, `result["ok"]` true and the script used up.
   - **Doc:** `docs/TESTING.md` the `tests_llm/` row; `docs/SERVICE.md` "Mode 3" (the recorder command)
   - **Needs:** Network access to the Anthropic API for the one recording run, billed at the `anthropic_api` prices in docs/SOURCES.md.
+
+## 5. The 21 foundational types
+
+`Rotorforge_Reference_Drone_Types.pdf` names 21 types; each founds a family. The goal of this section: every type builds
+on `catalog_data/sourced` (the parts and the workshop list) at a confidence of 0.90 or more.
+
+- [x] ENG-160 The GPS autopilot control system
+  - **Result:** `control_system: gps_autopilot` (DECISIONS.md section 2) is an ArduPilot or PX4 aircraft that flies waypoints on GPS under a radio link: it carries a GPS, a receiver and its handset, takes a controller that lists ArduPilot or PX4 before one that lists none and never one that lists Betaflight or INAV alone, fits video only when the catalogue pairs it (`video_system: none` leaves it out), proves its control and video links at the farthest point, and fits a release when the cargo is left at the far end (`return_empty`). Firmware: return to launch on a lost link, a lost ground station and a low pack, a geofence, `COM_ARM_WO_GPS 0`. Tests: `tests/test_gps_autopilot.py` (request semantics, parts, the refusal that names GPS, the release, the firmware seeds), `tests_llm/test_llm.py` (the tool's enum).
+
+- [x] ENG-161 Mission equipment the request states
+  - **Result:** `equipment_kg` and `equipment_w` state what the aircraft carries beside its cargo (a camera, a LiDAR, a light, a tank): a line of the mass table with the request as its provenance, part of the empty mass and never released, a body in the drag area and the centre of gravity, its draw in the pack power, its supply UNVERIFIED because no record states its input range. The evidence restates the line and the pack current with it. Tests: `tests/test_gps_autopilot.py::test_mission_equipment_is_aircraft_mass_power_and_drag_as_the_request_states`, `::test_equipment_counts_on_every_control_system`.
+
+- [x] DEP-010 The image answers requests on a fresh install
+  - **Result:** `opentelemetry-api<1.46` in `pyproject.toml` (the `api` extra) and `requirements.txt`: fastapi's request telemetry calls `get_logger` with positional arguments that 1.46 made keyword-only, so every request of a freshly built image answered 500. Proved by the Docker-backed tests of `tests_deploy/test_compose.py` and `tests_deploy/test_dockerfile.py` on a rebuilt image.
+
+- [x] CAT-069 T-Motor's one-piece propellers state their size and mass
+  - **Result:** `tmotor.propeller_figures` reads a T-Motor propeller's size from its page's 'Model No.' line and its mass from 'Weight(Single Blade)' on a propeller the page calls one piece ('2blades-integrated', 'One-Piece Straight Propeller'), the nominal of a figure printed with a tolerance; a separated or folding propeller weighs one blade and stays held, and its series word joins a bare size code so it never merges with the one-piece part of the same code; a size code from the URL that prints another size than the page takes the page's figures ('19X5.7'). 44 T-Motor propellers from 11 to 62 in are served with a mass (none before). Tests: `tests_scrape/test_prop_counts.py` (five saved pages).

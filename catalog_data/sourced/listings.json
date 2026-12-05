@@ -27858,5 +27858,33 @@
   "match_method": "brand_mpn",
   "match_score": 0.95,
   "stale": false
+ },
+ {
+  "component_id": "RF-MOT-D5E707FE",
+  "store": "tmotor_store",
+  "url": "https://store.tmotor.com/product/u15xxl-manned-aircraft-uav-motor.html",
+  "price_usd": 1999.0,
+  "currency_original": "USD",
+  "price_original": 1999.0,
+  "stock": null,
+  "in_stock": true,
+  "ships_to_us": true,
+  "ships_from": "CN",
+  "shipping_estimate_usd": 0.0,
+  "lead_days_min": null,
+  "lead_days_max": null,
+  "rating": null,
+  "review_count": null,
+  "units_per_listing": 1,
+  "retrieved_at": "2026-11-07",
+  "variant": null,
+  "sku": "AWD06010011",
+  "barcode": null,
+  "fx_rate": 1.0,
+  "fx_date": null,
+  "fx_source": null,
+  "match_method": "title_variant",
+  "match_score": 0.9,
+  "stale": false
  }
 ]
