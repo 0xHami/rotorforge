@@ -1,0 +1,14 @@
+{
+ "name": "Type 18: Tethered overwatch drone",
+ "requirement": {
+  "control_system": "gps_autopilot",
+  "equipment_kg": 3,
+  "equipment_w": 40,
+  "endurance_min": 60,
+  "range_km": 0.1,
+  "wind": "strong",
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ }
+}

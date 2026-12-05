@@ -1,0 +1,14 @@
+{
+ "name": "Type 10: Close-range inspection drone",
+ "requirement": {
+  "control_system": "gps_autopilot",
+  "equipment_kg": 1.0,
+  "equipment_w": 20,
+  "endurance_min": 30,
+  "range_km": 8,
+  "wind": "moderate",
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ }
+}

@@ -39,8 +39,23 @@ is generated from the engine's own physics with values where real part classes s
 | Altitude and heat | lower margin or refusal |
 | Cargo in strong wind | refused under `conservative` with `passes_under_profile`; builds under that profile with the margins recorded |
 
-The acceptance tests and the golden files run on the synthetic fixture only; no test runs them on
-`catalog_data/sourced` yet (CAT-034).
+The acceptance tests and the golden files run on the synthetic fixture only; the six reference requests are not pinned
+on `catalog_data/sourced` yet (CAT-034).
+
+## Foundational types (`tests/test_foundational_types.py`)
+
+The 21 types of `Rotorforge_Reference_Drone_Types.pdf` are profiles (`catalog_data/profiles/tNN-*.json`), each a whole
+request asking a confidence of 0.90. The test builds every one on `catalog_data/sourced` with the saved policy, three at a
+time, and `python scripts/foundational_types.py` prints the same table.
+
+| Types | Expected |
+|---|---|
+| 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 16, 17, 19, 20, 21 | a build at 0.90 or more with no failed proof, its propulsion, controller and battery, a take-off mass inside the type's range, and a workshop list of 30 lines or more |
+| 1, 2 | refused on the catalogue (CAT-064) |
+| 7, 13, 18 | refused on confidence, with the highest confidence the catalogue reaches |
+| 15 | refused on payload, with the heaviest cargo the catalogue lifts |
+
+The lists are a ratchet: a type that starts to build moves to the first row, and none moves back.
 
 ## Gates and tools
 

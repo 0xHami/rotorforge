@@ -39,7 +39,7 @@ def tool_definitions() -> list[dict[str, Any]]:
          "input_schema": {"type": "object", "properties": {"alternatives": {"type": "integer", "minimum": 0}}, "additionalProperties": False}},
         {"name": "explain_build", "description": "The deterministic English explanation of the last build in this session (or a stored build by run id).",
          "input_schema": {"type": "object", "properties": {"run_id": {"type": "string"}}, "additionalProperties": False}},
-        {"name": "list_profiles", "description": "The saved requirement profiles (the six reference aircraft and the user's own).", "input_schema": empty},
+        {"name": "list_profiles", "description": "The saved requirement profiles (the six reference aircraft, the 21 foundational types and the user's own).", "input_schema": empty},
         {"name": "load_profile", "description": "Fill the fields from a saved profile by name.",
          "input_schema": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"], "additionalProperties": False}},
     ]

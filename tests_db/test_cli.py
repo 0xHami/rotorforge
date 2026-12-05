@@ -58,9 +58,9 @@ def test_cli_upgrade_seed_current_downgrade(cli_url: str, capsys):
     assert main(["current", "--url", cli_url]) == 0
     assert "0001" in capsys.readouterr().out
     assert main(["seed", "--url", cli_url]) == 0
-    assert "seeded 6 profiles, 1 policy version(s)" in capsys.readouterr().out
-    assert main(["seed", "--url", cli_url]) == 0  # idempotent: the same six profiles, no new policy version
-    assert "seeded 6 profiles, 0 policy version(s)" in capsys.readouterr().out
+    assert "seeded 27 profiles, 1 policy version(s)" in capsys.readouterr().out  # the six reference aircraft and the 21 foundational types
+    assert main(["seed", "--url", cli_url]) == 0  # idempotent: the same profiles, no new policy version
+    assert "seeded 27 profiles, 0 policy version(s)" in capsys.readouterr().out
     assert main(["downgrade", "--url", cli_url]) == 0
     assert "downgraded to base" in capsys.readouterr().out
     assert main(["current", "--url", cli_url]) == 0

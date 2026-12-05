@@ -1,0 +1,14 @@
+{
+ "name": "Type 06: Developer and research drone",
+ "requirement": {
+  "control_system": "gps_autopilot",
+  "equipment_kg": 0.5,
+  "equipment_w": 25,
+  "endurance_min": 20,
+  "range_km": 1,
+  "wind": "moderate",
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ }
+}

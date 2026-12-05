@@ -1,7 +1,7 @@
 """Command line: `python -m rotorforge_db upgrade|downgrade|seed|current [--url URL]`.
 
 The URL comes from `--url`, else `DATABASE_URL`, else `sqlite+aiosqlite:///./rotorforge.db`.
-`seed` loads the six reference profiles from catalog_data/profiles/ (DAT-016) and the default
+`seed` loads the profiles of catalog_data/profiles/ (the six reference aircraft and the 21 foundational types, DAT-016) and the default
 policy table from catalog_data/policy/default.json as policy version history (DAT-017); both
 are idempotent. This module is the command line, so it prints; the library modules do not.
 """

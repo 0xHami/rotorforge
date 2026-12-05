@@ -6,7 +6,8 @@ FastAPI, async, the engine's Pydantic schemas. The service owns the catalogue in
 merged with the components the database holds; an empty catalogue when there are none, so every build
 refuses), the policy (the database's latest version wins when newer than the file) and the engine. Persistence
 is `rotorforge_db` (SQLite by default, Postgres by URL; migrations on start when `MIGRATE_ON_START`); profiles
-are seeded from `catalog_data/profiles/`.
+are seeded from `catalog_data/profiles/`: the six reference aircraft and the 21 foundational types of
+`Rotorforge_Reference_Drone_Types.pdf` (`tNN-*.json`, each a whole request asking a confidence of 0.90).
 
 ```
 main.py        create_app(settings, catalogue, policy): startup loads Catalogue and Policy, migrates, seeds, mounts routers, CORS, static; API-key middleware
@@ -24,7 +25,7 @@ ws/live.py     WebSocket /ws/live (Mode 2)
 | GET | `/api/builds`, `/api/builds/{run_id}` | stored runs with the requirement |
 | GET | `/api/components` (`category, q, cells, prop_in, sourced_only, limit, offset`), `/api/components/{id}`, `/api/listings/{id}`, `/api/stats` | catalogue pages, detail with provenance, listings and findings, stats |
 | GET, PUT | `/api/policy`; GET `/api/policy/history`, `/api/policy/margins` | the table with meanings; PUT creates a version (409 on a stale `expected_version`); the profiles' values and the user-adjustable keys with ranges |
-| GET, POST, DELETE | `/api/margin-presets`, `/api/profiles` | saved margin choices (`X-User`); the six seeded aircraft (delete needs ownership) |
+| GET, POST, DELETE | `/api/margin-presets`, `/api/profiles` | saved margin choices (`X-User`); the 27 seeded profiles (delete needs ownership) |
 | GET | `/api/builds/{run_id}/bom`, `/firmware`, `/wiring`, `/wiring.svg`, `/placement.svg?view=`, `/guide?format=md\|html\|pdf`, `/visual.json`, `/visual.html`, `/visual.glb`, `/cad`, `/cad/{part}.step\|.stl`, `/explain?llm=` | the outputs; 409 for a refusal; 501 without CadQuery |
 | GET | `/api/models`, `/api/models/{file}` | the manufacturer model store |
 | POST | `/api/workshop` `{run_ids, quantity, technicians, throughput_per_week, in_house_parts, charge_time_min}` | the workshop list |

@@ -1,0 +1,14 @@
+{
+ "name": "Type 05: Long-range cruiser",
+ "requirement": {
+  "control_system": "radio_fpv",
+  "prop_size_in": 7,
+  "needs_gps": true,
+  "endurance_min": 25,
+  "range_km": 5,
+  "wind": "moderate",
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ }
+}

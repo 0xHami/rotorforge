@@ -1,0 +1,15 @@
+{
+ "name": "Type 09: LiDAR survey hexacopter",
+ "requirement": {
+  "control_system": "gps_autopilot",
+  "layout": "hexa",
+  "equipment_kg": 2.5,
+  "equipment_w": 40,
+  "endurance_min": 25,
+  "range_km": 1.5,
+  "wind": "moderate",
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "name": "Type 11: Confined-space inspection drone",
+ "requirement": {
+  "control_system": "radio_fpv",
+  "equipment_kg": 0.25,
+  "equipment_w": 20,
+  "endurance_min": 8,
+  "range_km": 0.3,
+  "wind": "calm",
+  "max_dimension_mm": 400,
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ }
+}

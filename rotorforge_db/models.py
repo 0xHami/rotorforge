@@ -277,7 +277,7 @@ class MarginPresetRow(Base):
 
 
 class ProfileRow(Base):
-    """Mode 1 profiles: a named RequirementSet (the six reference aircraft are seeded from catalog_data/profiles/) (DAT-016)."""
+    """Mode 1 profiles: a named RequirementSet (the six reference aircraft and the 21 foundational types are seeded from catalog_data/profiles/) (DAT-016)."""
 
     __tablename__ = "profiles"
 

@@ -14,7 +14,7 @@ How to work an item:
    main is pushed.
 5. Never read `.env`. Scraper commands run only on the KRC machine, by the owner.
 6. New IDs take the next number. Highest used: CAT-070, DAT-030, DEP-010, ENG-164, GAT-015, LLM-012, OUT-027,
-   PHY-032, SCR-066, TST-012, WEB-029, WSH-014.
+   PHY-032, SCR-066, TST-013, WEB-029, WSH-014.
 
 ## 1. Prices
 
@@ -593,7 +593,39 @@ updated and its entry removed from docs/TODO.md.
 ## 5. The 21 foundational types
 
 `Rotorforge_Reference_Drone_Types.pdf` names 21 types; each founds a family. The goal of this section: every type builds
-on `catalog_data/sourced` (the parts and the workshop list) at a confidence of 0.90 or more.
+on `catalog_data/sourced` (the parts and the workshop list) at a confidence of 0.90 or more. The types are the profiles
+`catalog_data/profiles/tNN-*.json`; `python scripts/foundational_types.py` builds them all and
+`tests/test_foundational_types.py` pins each result.
+
+What went wrong on the first run of each type, what fixed it, and where it stands (take-off mass, hover, confidence):
+
+| Type | First run | Fixed by | Now |
+|---|---|---|---|
+| 01 Micro whoop | refused: no complete combination | open: CAT-064 (small motors state no propeller range), no 1S battery served | refused on the catalogue |
+| 02 Sub-250 g pocket FPV | refused, naming a 150 A heavy-lift motor on a 2.9 in propeller | open: CAT-064 | refused on the catalogue |
+| 03 5-inch racing drone | built at 969 g | ENG-162 | 0.60 kg, 20.5 min, 99.5 % |
+| 04 5-inch freestyle drone | built | ENG-161 (the action camera as equipment), ENG-162 | 0.87 kg, 12.6 min, 99.5 % |
+| 05 Long-range cruiser | refused on range, 82 % at half the range | ENG-164, the range read as the farthest point | 0.88 kg, 36 min, 10.3 km, 95.8 % |
+| 06 Developer and research drone | refused: no onboard computer for autonomy | ENG-160, ENG-161, ENG-162 | 2.22 kg, 29.9 min, 93.5 % |
+| 07 Heavy cinema hexacopter | refused: 5.6 kg payload at most | ENG-161, CAT-069, CAT-070, ENG-163, ENG-164 | refused: 87.6 % at most |
+| 08 Mapping drone | refused: no onboard computer | ENG-160, ENG-161, ENG-162, ENG-164 | 3.49 kg, 52.5 min, 97.2 % |
+| 09 LiDAR survey hexacopter | refused: no onboard computer | ENG-160, ENG-161, ENG-163, ENG-164 | 11.48 kg, 41.1 min, 90.4 % |
+| 10 Close-range inspection drone | built at 28 in and 6.1 kg on another propeller's table | ENG-160, ENG-162, ENG-163, PHY-032 | 4.39 kg, 45.2 min, 96.1 % |
+| 11 Confined-space inspection drone | refused: no onboard computer | ENG-161 | 1.02 kg, 15.4 min, 98.7 % |
+| 12 Crop-scouting drone | refused: no onboard computer | ENG-160, ENG-161, ENG-162 | 2.89 kg, 46.4 min, 98.5 % |
+| 13 Agricultural sprayer and spreader | refused: no onboard computer | ENG-160, ENG-161, ENG-163 | refused: 49.2 % at most |
+| 14 Parcel delivery drone | refused: no onboard computer | ENG-160 (the release at the far end), ENG-164 | 5.44 kg, 24.4 min, 95.1 % |
+| 15 Heavy-lift cargo hexacopter | refused: 13.8 kg at most | open: no power board for the current, no ESC above 100 A | refused: 12.9 kg at most |
+| 16 Portable surveillance and public-safety drone | built at 22 in | ENG-160, ENG-161, ENG-162 | 3.75 kg, 46.9 min, 95.4 % |
+| 17 Drone-in-a-box security patrol | refused: no onboard computer | ENG-160, ENG-161, ENG-162 | 3.75 kg, 46.9 min, 95.4 % |
+| 18 Tethered overwatch drone | refused: 2.1 kg at most | open: power through a tether is not modelled | refused: 66 % at most on batteries |
+| 19 Fibre-optic FPV reconnaissance drone | built at 88.8 % | ENG-162, ENG-164 | 3.38 kg, 26 min, 95.8 % |
+| 20 AI-flown fibre-optic drone | built at 77.4 % | ENG-162, ENG-163, ENG-164 | 5.66 kg, 29.7 min, 94.2 % |
+| 21 Light-show swarm drone | refused: no onboard computer; then built at 30 in and 6.2 kg | ENG-160, ENG-161, ENG-162 | 0.77 kg, 20.7 min, 95.8 % |
+
+Two faults touched every type: the ranking read no mass, so the best-documented parts won at any size (ENG-162), and a
+propeller calibrated from a motor's table hovered on 60 % of the power its maker measured (PHY-032). Every build stands on
+a frame specification (one frame is served) and a workshop list whose tools are unpriced (no tool is served).
 
 - [x] ENG-160 The GPS autopilot control system
   - **Result:** `control_system: gps_autopilot` (DECISIONS.md section 2) is an ArduPilot or PX4 aircraft that flies waypoints on GPS under a radio link: it carries a GPS, a receiver and its handset, takes a controller that lists ArduPilot or PX4 before one that lists none and never one that lists Betaflight or INAV alone, fits video only when the catalogue pairs it (`video_system: none` leaves it out), proves its control and video links at the farthest point, and fits a release when the cargo is left at the far end (`return_empty`). Firmware: return to launch on a lost link, a lost ground station and a low pack, a geofence, `COM_ARM_WO_GPS 0`. Tests: `tests/test_gps_autopilot.py` (request semantics, parts, the refusal that names GPS, the release, the firmware seeds), `tests_llm/test_llm.py` (the tool's enum).
@@ -621,3 +653,6 @@ on `catalog_data/sourced` (the parts and the workshop list) at a confidence of 0
 
 - [x] ENG-164 The search starts at the first battery size that can fly the mission
   - **Result:** the search evaluated the six smallest capacity classes of each cell count, so on the sourced catalogue (20 classes of 6S, 1,000 to 15,000 mAh) a large aircraft was built on small batteries in parallel or refused. `_battery_classes` returns every class; where the catalogue holds more than `search_batteries_per_cells`, `enumerate_candidates` passes over a pack that the mission's own cruise and energy simulation finds short (`_energy_ratio`) without an evaluation and counts its six classes from the first that can fly the mission, and where none can, evaluates the one passed over that came closest with its two-pack twin, so a refusal carries the best figure. With six classes or fewer nothing changes (the golden results stand). The sprayer, the heavy cinema hexacopter and the 60 minute overwatch type build on the sourced catalogue. Tests: `tests/test_battery_classes.py`.
+
+- [x] TST-013 The 21 foundational types are profiles, a script and a test on the sourced catalogue
+  - **Result:** `catalog_data/profiles/tNN-*.json` hold the 21 types as whole requests asking a confidence of 0.90; the service seeds them beside the six reference aircraft (27 profiles). `scripts/foundational_types.py` builds each on `catalog_data/sourced` with its workshop list and prints one line per type; `tests/test_foundational_types.py` pins the 15 types that build (confidence, no failed proof, propulsion, controller and battery, a take-off mass inside the type's range, a workshop list) and the 6 refused with their constraint and numbers, as a ratchet. docs/TESTING.md lists the expectations.

@@ -1,0 +1,14 @@
+{
+ "name": "Type 02: Sub-250 g pocket FPV",
+ "requirement": {
+  "control_system": "radio_fpv",
+  "sub_250g": true,
+  "prop_size_in": 3,
+  "endurance_min": 5,
+  "range_km": 0.5,
+  "wind": "calm",
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ }
+}

@@ -214,21 +214,26 @@ EXPECTED_PROFILES = {
 
 
 @pytest.mark.asyncio
-async def test_six_profiles_seeded(session: AsyncSession) -> None:
+async def test_the_reference_aircraft_and_the_foundational_types_are_seeded(session: AsyncSession) -> None:
     repo = ProfileRepo(session)
     rows = await repo.seed_from_dir(PROFILES_DIR)
     await session.commit()
-    assert len(rows) == 6
+    assert len(rows) == 27
     stored = await repo.list()
-    assert [r.name for r in stored] == list(EXPECTED_PROFILES)  # the six reference aircraft, in demo.py order
-    for r in stored:
+    assert [r.name for r in stored[:6]] == list(EXPECTED_PROFILES)  # the six reference aircraft, in demo.py order
+    for r in stored[:6]:
         assert r.requirement == EXPECTED_PROFILES[r.name]
         req = ProfileRepo.requirement(r)
         assert req == RequirementSet(**EXPECTED_PROFILES[r.name]) and req.missing_fields() == []
+    # then the 21 foundational types of the reference guide, in number order, each a whole request asking 90 % confidence
+    types = stored[6:]
+    assert [r.name[:8] for r in types] == [f"Type {n:02d}:" for n in range(1, 22)]
+    for r in types:
+        assert ProfileRepo.requirement(r).missing_fields() == [] and r.requirement["margin_overrides"] == {"confidence_refuse_below": 0.9}
     # idempotent
     await repo.seed_from_dir(PROFILES_DIR)
     await session.commit()
-    assert len(await repo.list()) == 6
+    assert len(await repo.list()) == 27
     fibre = await repo.get("fibre, human pilot, 3 kg, 10 km")
     assert fibre is not None and ProfileRepo.requirement(fibre).one_way is True
 

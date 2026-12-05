@@ -1,0 +1,14 @@
+{
+ "name": "Type 16: Portable surveillance and public-safety drone",
+ "requirement": {
+  "control_system": "gps_autopilot",
+  "equipment_kg": 0.8,
+  "equipment_w": 15,
+  "endurance_min": 30,
+  "range_km": 5,
+  "wind": "moderate",
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ }
+}

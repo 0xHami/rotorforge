@@ -1,0 +1,15 @@
+{
+ "name": "Type 13: Agricultural sprayer and spreader",
+ "requirement": {
+  "control_system": "gps_autopilot",
+  "payload_kg": 10,
+  "equipment_kg": 3,
+  "equipment_w": 100,
+  "endurance_min": 8,
+  "range_km": 0.5,
+  "wind": "moderate",
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ }
+}

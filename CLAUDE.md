@@ -96,6 +96,7 @@ python -m rotorforge_scrape.gated status         # which gated sources are open 
 pytest tests_scrape --live                       # the three live acquisition tests (KRC machine)
 python demo.py                                   # the acceptance scenarios on the synthetic fixture
 python scripts/checklist.py                      # open items in docs/TODO.md
+python scripts/foundational_types.py             # the 21 foundational types built on catalog_data/sourced, one line each
 ```
 
 ## 6. Conventions

@@ -1,0 +1,15 @@
+{
+ "name": "Type 08: Mapping drone",
+ "requirement": {
+  "control_system": "gps_autopilot",
+  "video_system": "none",
+  "equipment_kg": 0.6,
+  "equipment_w": 10,
+  "endurance_min": 35,
+  "range_km": 2,
+  "wind": "moderate",
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ }
+}

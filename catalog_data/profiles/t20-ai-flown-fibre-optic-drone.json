@@ -1,0 +1,13 @@
+{
+ "name": "Type 20: AI-flown fibre-optic drone",
+ "requirement": {
+  "control_system": "fibre_ai_ground",
+  "fibre_length_km": 10,
+  "range_km": 10,
+  "payload_kg": 1,
+  "wind": "moderate",
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ }
+}

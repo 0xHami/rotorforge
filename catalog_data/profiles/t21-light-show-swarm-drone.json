@@ -1,0 +1,15 @@
+{
+ "name": "Type 21: Light-show swarm drone",
+ "requirement": {
+  "control_system": "gps_autopilot",
+  "video_system": "none",
+  "equipment_kg": 0.05,
+  "equipment_w": 15,
+  "endurance_min": 12,
+  "range_km": 0.3,
+  "wind": "moderate",
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "name": "Type 14: Parcel delivery drone",
+ "requirement": {
+  "control_system": "gps_autopilot",
+  "payload_kg": 2,
+  "return_empty": true,
+  "range_km": 5,
+  "wind": "moderate",
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ }
+}

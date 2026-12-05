@@ -1,0 +1,15 @@
+{
+ "name": "Type 17: Drone-in-a-box security patrol",
+ "requirement": {
+  "control_system": "gps_autopilot",
+  "ip_rated": true,
+  "equipment_kg": 0.8,
+  "equipment_w": 15,
+  "endurance_min": 30,
+  "range_km": 3,
+  "wind": "moderate",
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ }
+}

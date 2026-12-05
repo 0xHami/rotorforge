@@ -1,4 +1,4 @@
-"""Mode 1 profiles: saved RequirementSets, seeded with the six reference aircraft (API-008)."""
+"""Mode 1 profiles: saved RequirementSets, seeded with the six reference aircraft and the 21 foundational types (API-008)."""
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Request
