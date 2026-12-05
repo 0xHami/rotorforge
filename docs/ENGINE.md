@@ -323,12 +323,16 @@ A build stored without these figures is read with the ones its stored selection 
 
 ## Search and engine
 
-- `enumerate_candidates`: layouts × a beam of motor and prop combinations per diameter, kept twice over (`search_beam_per_class`
-  each, then by the objective): the strongest by the thrust per unit mass the motor can drive at its top cell count (the rotor
+- `enumerate_candidates`: layouts × a beam of motor and prop combinations per diameter, kept three times over (`search_beam_per_class`
+  each, then by the objective; a pair whose derated thrust is under the weight of its own motor and propeller at the thrust-to-weight
+  floor, or that has no thrust figure at all, is left out before the ranking and named in the skip reasons, as is, for a pinned
+  propeller size, every motor that states neither a propeller range nor a test table and so pairs with nothing): the strongest by the thrust per unit mass the motor can drive at its top cell count (the rotor
   model's thrust, a table measured on the propeller being the model's own figure, held to the power the motor's rated current draws,
   power growing as thrust to the 3/2; a published thrust only where the model cannot run), and the most efficient in grams per watt
   at the class's reference thrust (the median thrust over the thrust-to-weight floor) among the pairs that make it with the floor's
-  margin, so a range request keeps the efficient pairs lift alone would drop × cells × one pack per capacity class (a battery of
+  margin, so a range request keeps the efficient pairs lift alone would drop, and the lightest pairs that still carry the request's
+  cargo, mission equipment and tether at the floor with the airframe at `AIRFRAME_SHARE` (1.6) times the propulsion's mass, so a
+  small mission keeps the small pairs that are enough for it × cells × one pack per capacity class (a battery of
   that cell count, else the fewest identical batteries in series that make it, at most `search_series_max`, `Selection.packs_series`: the string has their cells,
   resistance and mass added and one battery's capacity; `Selection.string_battery` is the record the voltage proofs read, the
   charger and the connector proofs read the battery itself; the search evaluates `search_batteries_per_cells` classes: every class

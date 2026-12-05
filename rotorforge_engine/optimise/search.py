@@ -698,20 +698,30 @@ def _efficiency_g_w(ru: Any, rho: float, v: float, thrust_n: float) -> float:
 
 def _beam(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int,
           propulsion: list[tuple[Motor, Propeller, Powertrain | None]],
-          proxies: dict[tuple[str, str], tuple[Any, float, float, float]] | None = None) -> list[tuple[Motor, Propeller, Powertrain | None]]:
-    """Keep the policy's beam of motor + propeller combinations per propeller diameter (ENG-103), twice over, each ranking then by the
-    objective. By lift: thrust per unit of propulsion mass, the thrust the motor can drive at its top cell count by the rotor model (a
+          proxies: dict[tuple[str, str], tuple[Any, float, float, float]] | None = None,
+          grounded: list[tuple[Motor, Propeller]] | None = None,
+          figureless: list[tuple[Motor, Propeller]] | None = None) -> list[tuple[Motor, Propeller, Powertrain | None]]:
+    """Keep the policy's beam of motor + propeller combinations per propeller diameter (ENG-103), three times over, each ranking then by
+    the objective. By lift: thrust per unit of propulsion mass, the thrust the motor can drive at its top cell count by the rotor model (a
     table measured on this propeller is the model's own figure; a published thrust at this diameter only where the model cannot run),
     so every pair stands on one basis. By efficiency: grams per watt at one reference thrust for the class, the median of the class's
     thrusts over the request's thrust-to-weight floor (where a build of a typical pair at that floor hovers), among the pairs that make
     that thrust with the floor's margin. Lift alone drops the efficient pairs a range request needs, and efficiency at each pair's own
-    thrust would favour the pairs too weak to lift. Every diameter class survives; only the weaker duplicates inside a class are
-    dropped. `search_beam_per_class = 0` keeps everything. `proxies` holds the rotor proxies of the pairs already ranked in this
-    search, by motor and propeller id, so the layouts of one request model each pair once."""
+    thrust would favour the pairs too weak to lift. By lightness: the lightest pairs that still carry what the request states (its
+    cargo, mission equipment and tether) at the floor, the airframe counted at `AIRFRAME_SHARE` times the propulsion's own mass; the
+    aircraft is sized to the mission (DECISIONS.md section 5), and neither other ranking keeps a small pair that is enough for a small
+    mission. Every diameter class survives; only the weaker duplicates inside a class are dropped. `search_beam_per_class = 0` keeps everything. `proxies` holds the rotor proxies of the pairs already ranked in this
+    search, by motor and propeller id, so the layouts of one request model each pair once.
+
+    A pair whose derated thrust is under the weight of its own motor and propeller at the request's thrust-to-weight floor builds no
+    aircraft, whatever is added to it (a heavy-lift motor on a 3 in propeller): it is left out and named in `grounded`. A pair with
+    no thrust figure at all (no table of the motor at the propeller's size, and no coefficient model) is left out too and named in
+    `figureless`: no pack gives it thrust."""
     k = policy.search_beam_per_class
     if k <= 0:
         return propulsion
     twr = max(policy.min_twr(req.wind.value), 1.0)
+    carried_g = (req.payload_kg + req.equipment_kg) * 1000.0 + ((req.tether_m or 0.0) * (req.tether_g_per_m or 0.0) if req.tethered() else 0.0)
     classes: dict[float, list] = {}
     for m, p, pt in propulsion:
         classes.setdefault(round(p.diameter_in, 1), []).append((m, p, pt))
@@ -729,15 +739,27 @@ def _beam(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int,
                 if proxies is not None:
                     proxies[key] = (ru, v, rho, thrust_n)
             thrust_g = thrust_n / 9.80665 * 1000.0 or _published_thrust_g(m, p)
+            if thrust_g <= 0.0:  # no figure measured at this size and no coefficient model: no pack gives thrust either
+                if figureless is not None:
+                    figureless.append((m, p))
+                continue
+            if thrust_g * policy.thrust_derate < unit_mass * twr:  # it cannot lift its own motor and propeller with the margin
+                if grounded is not None:
+                    grounded.append((m, p))
+                continue
             comp = pt or m
             tie = -(cat.unit_price(comp.id) or 1e9) if req.objective == Objective.CHEAP else reliability_index(comp, cat, policy)[0]
-            rows.append((c, ru, v, rho, thrust_n, round(thrust_g / max(unit_mass, 1e-9), 1), tie))
+            rows.append((c, ru, v, rho, thrust_n, round(thrust_g / max(unit_mass, 1e-9), 1), tie, unit_mass, thrust_g))
         made = [r[4] for r in rows if r[4] > 0]
         ref = median(made) / twr if made else 0.0
         effs = [round(_efficiency_g_w(r[1], r[3], r[2], ref), 2) if r[1] is not None and ref > 0 and r[4] >= ref * twr else 0.0 for r in rows]
         by_lift = [r[0] for r in sorted(rows, key=lambda r: (r[5], r[6]), reverse=True)[:k]]
         by_eff = [r[0] for r, e in sorted(zip(rows, effs, strict=True), key=lambda x: (x[1], x[0][6]), reverse=True)[:k] if e > 0]
-        out += by_lift + [c for c in by_eff if not any(c is d for d in by_lift)]
+        # the lightest pairs whose derated thrust carries the request's own load and the airframe their propulsion implies at the floor
+        able = [r for r in rows if r[8] * policy.thrust_derate * rotors >= twr * (rotors * r[7] * AIRFRAME_SHARE + carried_g)]
+        by_light = [r[0] for r in sorted(able, key=lambda r: (r[7], -r[6]))[:k]]
+        kept = by_lift + [c for c in by_eff if not any(c is d for d in by_lift)]
+        out += kept + [c for c in by_light if not any(c is d for d in kept)]
     return out
 
 
@@ -938,10 +960,21 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                     if tol is not None and abs(p.diameter_in - req.prop_size_in) > tol + 1e-9:
                         continue
                     propulsion.append((pt.motor, p, pt))
+        if tol is not None:  # a pinned size: the motors no propeller is ever paired with are named, so a refusal says what is missing (CAT-064)
+            for m in motors:
+                if m.prop_max_in is None and not m.thrust_tables:
+                    skipped.append(f"{layout} {req.prop_size_in:g} in {m.name}: the motor states neither a propeller range nor a test table, so no "
+                                   "propeller is paired with it")
         if not propulsion:
             skipped.append(f"{layout}: no motor + propeller combination in the catalogue")
             continue
-        propulsion = _beam(cat, policy, req, rotors, propulsion, proxies)
+        grounded: list[tuple[Motor, Propeller]] = []
+        figureless: list[tuple[Motor, Propeller]] = []
+        propulsion = _beam(cat, policy, req, rotors, propulsion, proxies, grounded, figureless)
+        for m, p in grounded:
+            skipped.append(f"{layout} {p.diameter_in:g} in {m.name}: the pair lifts less than its own motor and propeller at the thrust margin")
+        for m, p in figureless:
+            skipped.append(f"{layout} {p.diameter_in:g} in {m.name}: no thrust figure in the catalogue for this propeller")
 
         for motor, prop, pt in propulsion:
             if budget_hit():
@@ -1000,7 +1033,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                             unplanned.append(opt_plan.why_missing())
                             continue
                         mount = stack.fc.mount_mm if stack else (fc.mount_mm if fc else None)
-                        auw_est = (motor.mass_g or 0) * rotors * 1.6 + (bat.mass_g or 0) * series + cargo_g + 200
+                        auw_est = (motor.mass_g or 0) * rotors * AIRFRAME_SHARE + (bat.mass_g or 0) * series + cargo_g + 200
                         frame = frame_for(rotors, prop, motor, mount, auw_est)
                         unit = stack or esc
                         rel = reliability_index(unit, cat, policy)[0] if unit else 0.0
@@ -1068,6 +1101,10 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
     return cands, skipped
 
 
+# The search's estimate of an airframe from its propulsion, before a frame is chosen: frame, ESCs and wiring add this share to the
+# motors' own mass. It picks the frame class a candidate is offered and the pairs the beam keeps as light enough; no figure of a
+# build reads it.
+AIRFRAME_SHARE = 1.6
 PDB_PROOFS = frozenset({"compatibility: PDB to battery", "compatibility: Current to PDB"})  # a board failing either gives way to a harness
 
 

@@ -1,7 +1,7 @@
 """The search's beam ranks a motor and propeller pair by the rotor model's thrust the motor can drive, never by a reliability tie: a 2306
 FPV motor (2550 KV) on a 5 in propeller outranks a 2814 motor built for 12 to 15 in propellers (775 KV), which lifts a fraction of it
 there; a motor's thrust stops at the power its rated current draws; and beside the strongest pairs the beam keeps the most efficient
-pairs able to make the class's reference thrust. The KDE figures are KDE's published motor constants; the propeller's coefficients are
+pairs able to make the class's reference thrust and the lightest pairs able to carry the request. The KDE figures are KDE's published motor constants; the propeller's coefficients are
 APC's PER3 5x4.5E; the motors named by a letter are constructed."""
 from rotorforge_engine import Policy, RequirementSet
 from rotorforge_engine.catalog.store import Catalogue
@@ -43,15 +43,18 @@ def test_a_motors_thrust_stops_at_the_power_its_rated_current_draws() -> None:
     assert 0 < rated < 0.85 * free
 
 
-def test_the_beam_keeps_the_strongest_and_the_most_efficient_capable_pair() -> None:
-    """Five constructed motors on the 5x4.5E, a beam of one: D lifts most per gram and is kept by lift; B is the most efficient of
-    the pairs that make the class's reference thrust (the median thrust over the thrust-to-weight floor) and is kept beside it; A is
-    neither; the two weak motors, which the model rates efficient only past their own maximum, are no candidates for efficiency."""
+def test_the_beam_keeps_the_strongest_the_most_efficient_and_the_lightest_able_pair() -> None:
+    """Five constructed motors on the 5x4.5E, a beam of one. C lifts less than the weight of its own motor and propeller at the
+    thrust-to-weight floor and is left out, named. Of the four that fly, D lifts most per gram and is kept by lift; D is also the most
+    efficient of the pairs that make the class's reference thrust (the median thrust of the four over the floor, which A and D make
+    and B and E do not); A, the lightest pair that carries the empty aircraft, is kept by lightness (DECISIONS.md section 5); B and
+    the weak E are none of the three."""
     cat, pol, req = FPV
     motors = [_motor("A-2550", 2550.0, 0.044, 1.2, 33.0, (2, 5), 34.0), _motor("D-1950", 1950.0, 0.05, 0.8, 36.0, (4, 6), 33.0),
               _motor("B-1700", 1700.0, 0.06, 0.6, 38.0, (4, 6), 30.0), _motor("C-775", 775.0, 0.117, 0.4, 112.0, (3, 5), 30.0),
               _motor("E-900", 900.0, 0.1, 0.4, 90.0, (3, 5), 25.0)]
-    kept = _beam(cat, pol.model_copy(update={"search_beam_per_class": 1}), req, 4, [(m, PROP, None) for m in motors])
-    assert [m.mpn for m, _, _ in kept] == ["D-1950", "B-1700"]
+    grounded: list = []
+    kept = _beam(cat, pol.model_copy(update={"search_beam_per_class": 1}), req, 4, [(m, PROP, None) for m in motors], None, grounded)
+    assert [m.mpn for m, _, _ in kept] == ["D-1950", "A-2550"] and [m.mpn for m, _ in grounded] == ["C-775"]
     every = _beam(cat, pol.model_copy(update={"search_beam_per_class": 0}), req, 4, [(m, PROP, None) for m in motors])
     assert len(every) == 5  # no beam: every pair

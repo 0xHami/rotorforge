@@ -13,7 +13,7 @@ How to work an item:
 4. Done: the tests pass, the item is gone from `docs/TODO.md`, the doc describes the result, the box here is ticked,
    main is pushed.
 5. Never read `.env`. Scraper commands run only on the KRC machine, by the owner.
-6. New IDs take the next number. Highest used: CAT-071, DAT-030, DEP-010, ENG-166, GAT-015, LLM-012, OUT-027,
+6. New IDs take the next number. Highest used: CAT-071, DAT-030, DEP-010, ENG-167, GAT-015, LLM-012, OUT-027,
    PHY-032, SCR-066, TST-013, WEB-029, WSH-014.
 
 ## 1. Prices
@@ -603,25 +603,25 @@ What went wrong on the first run of each type, what fixed it, and where it stand
 |---|---|---|---|
 | 01 Micro whoop | refused: no complete combination | open: CAT-064 (small motors state no propeller range), no 1S battery served | refused on the catalogue |
 | 02 Sub-250 g pocket FPV | refused, naming a 150 A heavy-lift motor on a 2.9 in propeller | open: CAT-064 | refused on the catalogue |
-| 03 5-inch racing drone | built at 969 g | ENG-162 | 0.60 kg, 20.5 min, 99.5 % |
-| 04 5-inch freestyle drone | built | ENG-161 (the action camera as equipment), ENG-162 | 0.87 kg, 12.6 min, 99.5 % |
-| 05 Long-range cruiser | refused on range, 82 % at half the range | ENG-164, the range read as the farthest point | 0.88 kg, 36 min, 10.3 km, 95.8 % |
-| 06 Developer and research drone | refused: no onboard computer for autonomy | ENG-160, ENG-161, ENG-162 | 2.22 kg, 29.9 min, 93.5 % |
+| 03 5-inch racing drone | built at 969 g | ENG-162 | 0.62 kg, 17.4 min, 99.4 % |
+| 04 5-inch freestyle drone | built | ENG-161 (the action camera as equipment), ENG-162 | 0.91 kg, 8.1 min, 99.7 % |
+| 05 Long-range cruiser | refused on range, 82 % at half the range | ENG-164, the range read as the farthest point | 0.77 kg, 43.6 min, 98.0 % |
+| 06 Developer and research drone | refused: no onboard computer for autonomy | ENG-160, ENG-161, ENG-162 | 2.83 kg, 32.8 min, 98.6 % |
 | 07 Heavy cinema hexacopter | refused: 5.6 kg payload at most | ENG-161, CAT-069, CAT-070, ENG-163, ENG-164, ENG-165, CAT-071 | 17.98 kg, 23.4 min, 98.5 % |
 | 08 Mapping drone | refused: no onboard computer | ENG-160, ENG-161, ENG-162, ENG-164 | 3.49 kg, 52.5 min, 97.2 % |
-| 09 LiDAR survey hexacopter | refused: no onboard computer | ENG-160, ENG-161, ENG-163, ENG-164, CAT-071 | 13.52 kg, 33.6 min, 90.8 % |
+| 09 LiDAR survey hexacopter | refused: no onboard computer | ENG-160, ENG-161, ENG-163, ENG-164, CAT-071 | 11.43 kg, 37.7 min, 92.8 % |
 | 10 Close-range inspection drone | built at 28 in and 6.1 kg on another propeller's table | ENG-160, ENG-162, ENG-163, PHY-032 | 4.39 kg, 45.2 min, 96.1 % |
-| 11 Confined-space inspection drone | refused: no onboard computer | ENG-161 | 1.02 kg, 15.4 min, 98.7 % |
-| 12 Crop-scouting drone | refused: no onboard computer | ENG-160, ENG-161, ENG-162 | 2.89 kg, 46.4 min, 98.5 % |
+| 11 Confined-space inspection drone | refused: no onboard computer | ENG-161 | 1.26 kg, 16.7 min, 99.2 % |
+| 12 Crop-scouting drone | refused: no onboard computer | ENG-160, ENG-161, ENG-162 | 2.93 kg, 42.8 min, 95.6 % |
 | 13 Agricultural sprayer and spreader | refused: no onboard computer | ENG-160, ENG-161, ENG-163, ENG-165, CAT-071 | refused: 89.8 % at most |
-| 14 Parcel delivery drone | refused: no onboard computer | ENG-160 (the release at the far end), ENG-164 | 5.44 kg, 24.4 min, 95.1 % |
+| 14 Parcel delivery drone | refused: no onboard computer | ENG-160 (the release at the far end), ENG-164 | 5.80 kg, 32.8 min, 96.0 % |
 | 15 Heavy-lift cargo hexacopter | refused: 13.8 kg at most | CAT-071; open: no ESC above 125 A continuous is served | refused: 13.7 kg at most |
 | 16 Portable surveillance and public-safety drone | built at 22 in | ENG-160, ENG-161, ENG-162 | 3.75 kg, 46.9 min, 95.4 % |
 | 17 Drone-in-a-box security patrol | refused: no onboard computer | ENG-160, ENG-161, ENG-162 | 3.75 kg, 46.9 min, 95.4 % |
 | 18 Tethered overwatch drone | refused: 2.1 kg at most | ENG-166 (ground power through a tether), ENG-163, ENG-164 | 10.45 kg on ground power, 9.1 min of reserve, 98.0 % |
 | 19 Fibre-optic FPV reconnaissance drone | built at 88.8 % | ENG-162, ENG-164 | 3.38 kg, 26 min, 95.8 % |
 | 20 AI-flown fibre-optic drone | built at 77.4 % | ENG-162, ENG-163, ENG-164 | 5.66 kg, 29.7 min, 94.2 % |
-| 21 Light-show swarm drone | refused: no onboard computer; then built at 30 in and 6.2 kg | ENG-160, ENG-161, ENG-162 | 0.77 kg, 20.7 min, 95.8 % |
+| 21 Light-show swarm drone | refused: no onboard computer; then built at 30 in and 6.2 kg | ENG-160, ENG-161, ENG-162 | 0.84 kg, 19 min, 95.5 % |
 
 Two faults touched every type: the ranking read no mass, so the best-documented parts won at any size (ENG-162), and a
 propeller calibrated from a motor's table hovered on 60 % of the power its maker measured (PHY-032). Every build stands on
@@ -665,3 +665,6 @@ a frame specification (one frame is served) and a workshop list whose tools are 
 
 - [x] ENG-166 A tethered aircraft flies on ground power
   - **Result:** `tether_m`, `tether_g_per_m` and `tether_power_w` (all three or none) are the request's figures for a tether system the catalogue does not hold (DECISIONS.md section 2); a fibre aircraft takes none, and a tethered one is not one way and reaches no farther than its tether. The cable lifted at full height is a line of the mass table with the request as its provenance. The checks `tether_power` (hover power within `tether_power_fraction`, 0.8, of the tether's) and `tether_reserve` (the pack alone hovers `tether_reserve_min`, 3 min) stand in for endurance and range, the confidence samples both, the search sizes the pack for the reserve, and each refuses with numbers (the least power any lifting combination hovers on). 'Tether drag in wind' and 'Tether supply to the pack' are UNVERIFIED proofs; ArduPilot lands on a low pack; the guide, the evidence, the form and the labels carry the tether; policy version 18 adds the two margins, both user-adjustable. A payload refusal now counts the mission equipment and the tether the request states instead of answering '0 kg'. The tethered overwatch type builds: 10.45 kg with 3 kg of equipment and 100 m of cable, 893 W of the tether's 2,500 W at hover, 9.1 min of reserve, 98.0 %. Tests: `tests/test_tether.py` (5), `tests/test_evidence.py` (the two checks' margins).
+
+- [x] ENG-167 The search keeps the pairs that can fly the mission and says why the others cannot
+  - **Result:** `search._beam` leaves out a pair whose derated thrust is under the weight of its own motor and propeller at the thrust-to-weight floor (a 2 kg heavy-lift motor on a 3 in propeller, which the catalogue's 'up to' ranges allow) and a pair with no thrust figure at all, each named in the skip reasons before any ESC is tried; for a pinned propeller size every motor that states neither a propeller range nor a test table is named too. A refusal for a size nothing flies now says so: the micro whoop and the sub-250 g type read 'no thrust figure in the catalogue for this propeller' and 'the motor states neither a propeller range nor a test table, so no propeller is paired with it' where they quoted a 150 A heavy-lift motor short of an ESC. Beside the pairs that lift most and those that hover most efficiently, the beam keeps the lightest pairs that still carry the request's cargo, mission equipment and tether at the floor (`AIRFRAME_SHARE`), so a small mission keeps the small pair that is enough for it. Tests: `tests/test_beam_pairs.py` (4).
