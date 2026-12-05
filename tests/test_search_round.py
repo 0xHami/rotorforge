@@ -207,7 +207,7 @@ def test_a_budget_refusal_names_the_cheapest_by_its_checks_and_proofs(engine, ca
 def _named(c: SimpleNamespace, motor: str) -> SimpleNamespace:
     """A stand-in with a selection the build's note can name (layout, propeller, motor, pack, ESC)."""
     c.sel = SimpleNamespace(layout="quad", rotors=4, prop=SimpleNamespace(diameter_in=5.1), powertrain=None, motor_spec=SimpleNamespace(name=motor),
-                            stack=None, esc=SimpleNamespace(name="ESC"), battery=SimpleNamespace(name="pack"), packs_parallel=1)
+                            stack=None, esc=SimpleNamespace(name="ESC"), battery=SimpleNamespace(name="pack"), packs_parallel=1, packs_series=1)
     return c
 
 

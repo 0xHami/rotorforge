@@ -318,7 +318,10 @@ A build stored without these figures is read with the ones its stored selection 
   model's thrust, a table measured on the propeller being the model's own figure, held to the power the motor's rated current draws,
   power growing as thrust to the 3/2; a published thrust only where the model cannot run), and the most efficient in grams per watt
   at the class's reference thrust (the median thrust over the thrust-to-weight floor) among the pairs that make it with the floor's
-  margin, so a range request keeps the efficient pairs lift alone would drop × cells × one pack per capacity class × ESC, FC and frame options,
+  margin, so a range request keeps the efficient pairs lift alone would drop × cells × one pack per capacity class (a battery of
+  that cell count, else the fewest identical batteries in series that make it, at most `search_series_max`, `Selection.packs_series`: the string has their cells,
+  resistance and mass added and one battery's capacity; `Selection.string_battery` is the record the voltage proofs read, the
+  charger and the connector proofs read the battery itself) × ESC, FC and frame options,
   with per-run caches, a quick thrust gate on the full-throttle point (`screen_thrust_n`), an ideal-energy gate (a pack
   that cannot cover the endurance even at FM 1 is skipped with a stated reason), charger and regulator picks and a 2P
   retry when only energy fails: two packs halve the pack's resistance, so the twin's ESC must carry the two-pack full-throttle

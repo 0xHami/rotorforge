@@ -32,7 +32,7 @@ const rows = computed<Row[]>(() => {
     {
       label: "Hover current and power",
       value: `${num(p.hover_current_a, 1)} A, ${num(p.hover_power_w, 0)} W`,
-      note: `Pack ${p.cells}S, ${num(p.pack_v_nom, 1)} V nominal, ${num(p.pack_wh, 0)} Wh`,
+      note: `Pack ${p.cells}S${(p.packs_series ?? 1) > 1 ? ` (${p.packs_series} batteries in series)` : ""}, ${num(p.pack_v_nom, 1)} V nominal, ${num(p.pack_wh, 0)} Wh`,
     },
     { label: "Hover endurance", value: minutes(p.hover_min), note: "Down to the reserve" },
     { label: "Cruise speed", value: speed(p.cruise_speed_kmh), note: p.cruise_speed_origin ? `Origin: ${p.cruise_speed_origin}` : undefined },

@@ -62,9 +62,10 @@ def bom(build: Build, quantity: int, sp: SparesPolicy | None = None) -> tuple[li
             spares = p.quantity * sp.prop_sets_per_aircraft
             note = f"{sp.prop_sets_per_aircraft:g} spare set(s) per aircraft (user policy)"
         elif p.role == "battery":
-            rotation = (n_packs - 1) + sp.extra_packs_per_aircraft
+            # a pack in rotation is one flight's set: every battery the aircraft carries, in series and in parallel
+            rotation = ((n_packs - 1) + sp.extra_packs_per_aircraft) * p.quantity
             spares = rotation
-            note = pack_note
+            note = pack_note + (f", each a set of {p.quantity:g} batteries" if p.quantity > 1 else "")
             if life_packs:
                 over_life = life_packs * p.quantity - p.quantity  # replacements beyond the first set over the airframe's life
                 if over_life > spares:

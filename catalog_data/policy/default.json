@@ -1,5 +1,5 @@
 {
-  "version": 16,
+  "version": 17,
   "changelog": [
     {
       "version": 2,
@@ -90,6 +90,12 @@
       "date": "2026-11-22",
       "who": "Claude Code (PHY-018 round)",
       "change": "PHY-018: fibre_density_g_cm3, unset until its reading is saved under value_sources: a fibre kit's printed diameter gives the rate its fibre pays out at only through a sourced density; the kit's stated mass per metre, else none (the whole spool aboard)"
+    },
+    {
+      "version": 17,
+      "date": "2026-12-05",
+      "who": "Claude Code (foundational types round)",
+      "change": "ENG-163: search_series_max (4), the most identical batteries the search joins in series into one pack for a cell count the catalogue holds no battery of"
     }
   ],
   "thrust_derate": 0.7,
@@ -532,6 +538,7 @@
   "alternatives_default": 4,
   "search_beam_per_class": 3,
   "search_batteries_per_cells": 6,
+  "search_series_max": 4,
   "thrust_power_correlation": -0.5,
   "failure_report_penalty": 0.1,
   "failure_report_penalty_max": 0.4,

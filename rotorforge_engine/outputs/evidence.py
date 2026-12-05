@@ -1975,7 +1975,11 @@ def performance_section(ctx: _Ctx, build: Build, recomputed: Mapping[str, Any] |
     add("cargo_g", "Requirement payload_kg x 1000", inputs=["requirement.payload_kg"])
     add("rotors", f"Layout {build.layout}: {sel.rotors} rotors", inputs=["layout"])
     add("prop_in", "The propeller's diameter_in", source_field=("propeller", "diameter_in"))
-    add("cells", "The battery's cells", source_field=("battery", "cells"))
+    if sel.packs_series > 1:  # batteries in series add their cells (DECISIONS.md section 9)
+        add("cells", f"The battery's cells x {sel.packs_series} batteries in series", inputs=["packs_series"], fields=[("battery", "cells")])
+    else:
+        add("cells", "The battery's cells", source_field=("battery", "cells"))
+    add("packs_series", "Identical batteries in series: the fewest that make the pack's cells where the catalogue holds no single battery of that count")
     nominal = V_NOM_PER_CELL.get(chem)
     add("pack_v_nom", "cells x v_nom_per_cell: the battery's stated value, else the chemistry's nominal cell voltage in physics/battery.py "
         + ", ".join(f"{k} {v:g} V" for k, v in V_NOM_PER_CELL.items()),
@@ -2155,7 +2159,8 @@ def _quantity(role: str, bucket: str, ctx: _Ctx, comp: ComponentBase | None) -> 
     if role == "esc":
         return f"ceil(rotors / channels): ceil({sel.rotors} / {getattr(comp, 'channels', 1)})"
     if role == "battery":
-        return f"Packs in parallel: {sel.packs_parallel}"
+        return (f"Batteries in series x strings in parallel: {sel.packs_series} x {sel.packs_parallel}" if sel.packs_series > 1
+                else f"Packs in parallel: {sel.packs_parallel}")
     return {"ground_kit": "One per pilot or ground station", "fleet": "One for the fleet"}.get(bucket, "One per aircraft")
 
 
@@ -2237,7 +2242,7 @@ def mass_section(ctx: _Ctx, build: Build, recomputed: Sequence[MassItem] | None 
     same item comes out the same (mass and basis)."""
     sel = ctx.cand.sel
     named = sorted((p for p in build.parts if p.component_id in ctx.cat.components), key=lambda p: -len(p.name))
-    qty = {"motor": sel.rotors, "powertrain": sel.rotors, "propeller": sel.rotors, "esc": sel.esc_units, "battery": sel.packs_parallel}
+    qty = {"motor": sel.rotors, "powertrain": sel.rotors, "propeller": sel.rotors, "esc": sel.esc_units, "battery": sel.packs_total}
     pairs = pair_entries([m.item for m in build.mass_table], [m.item for m in recomputed])[0] if recomputed is not None else None
     out: list[dict] = []
     for i, m in enumerate(build.mass_table):
@@ -3130,7 +3135,7 @@ def ecalc_propeller_match(prop: Propeller | None, d: Mapping[str, Any]) -> tuple
                   + f"; {dia:g} x {pitch:g} in, {int(blades)} blades equal")
 
 
-def ecalc_pack_match(bat: Battery | None, packs_parallel: int, d: Mapping[str, Any]) -> tuple[bool, str]:
+def ecalc_pack_match(bat: Battery | None, packs_parallel: int, d: Mapping[str, Any], packs_series: int = 1) -> tuple[bool, str]:
     """The build's pack against an eCalc setup's: eCalc's cell is a class, so the match is the chemistry its label names (read by
     the calculator check's own rule, calculator_check.chemistry_of: a LiPo or HV-LiPo type, a branded 18650 or 21700 code, a LiFe
     type), the series cell count and the total capacity, all equal (a series or parallel count that is not a whole number is no
@@ -3154,8 +3159,8 @@ def ecalc_pack_match(bat: Battery | None, packs_parallel: int, d: Mapping[str, A
         cap = float(b["capacity_mah"]) / cells_p
     if chem != bat.chemistry:
         return False, f"chemistry differs: {bat.chemistry} against eCalc's {chem} ('{label}')"
-    if cells_s is None or cells_s != bat.cells:
-        return False, f"series cells differ: {bat.cells}S against eCalc's {_g(cells_s)}S"
+    if cells_s is None or cells_s != bat.cells * packs_series:
+        return False, f"series cells differ: {bat.cells * packs_series}S against eCalc's {_g(cells_s)}S"
     ours = packs_parallel * bat.capacity_mah
     if cells_p is None or cap is None:
         return False, f"eCalc's setup states no {'cells in parallel' if cells_p is None else 'capacity'} to total the pack with"
@@ -3168,7 +3173,8 @@ def ecalc_pack_match(bat: Battery | None, packs_parallel: int, d: Mapping[str, A
                   "and resistance are its own")
 
 
-def ecalc_cross_check(results: Sequence[LoadedFile], parts: Mapping[str, ComponentBase], packs_parallel: int, build: Build | None) -> dict:
+def ecalc_cross_check(results: Sequence[LoadedFile], parts: Mapping[str, ComponentBase], packs_parallel: int, build: Build | None,
+                      packs_series: int = 1) -> dict:
     """Every saved eCalc result against the build's motor, propeller and pack. A result joins when all three match (each with
     how it matched); it then brings eCalc's figures beside the build's. One that does not join says which element failed."""
     m = resolve_role(parts, "motor")
@@ -3185,7 +3191,7 @@ def ecalc_cross_check(results: Sequence[LoadedFile], parts: Mapping[str, Compone
             e.update({"joined": False, "reasons": {"format": f"not an eCalc result in the {ECALC_FORMAT} format" + (f" ({f.error})" if f.error else "")}})
             entries.append(e)
             continue
-        checks = {"motor": ecalc_motor_match(motor, d), "propeller": ecalc_propeller_match(prop, d), "pack": ecalc_pack_match(battery, packs_parallel, d)}
+        checks = {"motor": ecalc_motor_match(motor, d), "propeller": ecalc_propeller_match(prop, d), "pack": ecalc_pack_match(battery, packs_parallel, d, packs_series)}
         joined = all(ok for ok, _ in checks.values())
         e["joined"] = joined
         e["how" if joined else "reasons"] = {k: why for k, (_ok, why) in checks.items()}
@@ -3495,7 +3501,8 @@ def evidence_bundle(result: Build | Refusal, catalogue: Catalogue, policy: Polic
         "applies_to": "the build" if isinstance(result, Build) else ("the refusal's nearest build" if subject is not None else "nothing: the refusal carries no nearest build"),
         "validation": validation_cross_check(reports, prop_rec.diameter_in if prop_rec else None, prop_rec.pitch_in if prop_rec else None, hover_mode,
                                              ctx.used if ctx is not None else policy, catalogue.hash(), [c.id for c in parts.values()], coefficients),
-        "ecalc": ecalc_cross_check(ecalc, parts, ctx.cand.sel.packs_parallel if ctx is not None else 1, subject),
+        "ecalc": ecalc_cross_check(ecalc, parts, ctx.cand.sel.packs_parallel if ctx is not None else 1, subject,
+                                   ctx.cand.sel.packs_series if ctx is not None else 1),
         "simulator": simulator_cross_check(subject, sitl),
     }
     bundle["policy_values"] = sorted(ctx.policy_seen.values(), key=lambda e: (e["policy_key"], json.dumps(e.get("element", e.get("at_diameter_in"))))) if ctx is not None else []

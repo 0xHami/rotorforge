@@ -283,6 +283,13 @@ The rules the system is built to. Decided with the owner; change a decision here
 
 ## 9. Facts recorded so they are not surprises
 
+- A pack is one battery, or identical batteries in series, in parallel or both. Batteries in series add
+  their cells: two 6S batteries are a 12S string, with twice the voltage, resistance and mass and the same
+  capacity and current rating; batteries in parallel add their capacity. For a cell count the catalogue
+  holds no single battery of, the search builds the string from the fewest identical batteries that make
+  it, at most `search_series_max` (4) in one string: three 8S or four 6S make 24S, five 2S make no 10S. A string is one catalogue battery, repeated: every battery is counted in the parts list and the
+  mass, each is charged on its own on a charger for its own cells, the wiring names the series links and
+  the firmware reads the string's cells.
 - A 4-in-1 ESC drives four motors; a hexa needs six ESC channels and a flight controller with at least
   six motor outputs.
 - Without GPS a failsafe cannot return home: on fibre break the aircraft goes to the RF backup link;

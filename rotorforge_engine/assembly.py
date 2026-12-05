@@ -106,7 +106,35 @@ class Selection:
     ground_kit: dict[str, ComponentBase] = field(default_factory=dict)
     fleet: dict[str, ComponentBase] = field(default_factory=dict)
     packs_parallel: int = 1
+    packs_series: int = 1  # identical batteries in series: the string has their cells added and one battery's capacity (DECISIONS.md section 9)
     integrated: tuple[str, ...] = ()  # roles the stack's own receiver or VTX fills instead of a separate part (ENG-140)
+
+    @property
+    def cells(self) -> int:
+        """The pack's cells in series: the battery's own times the batteries in series."""
+        return self.battery.cells * self.packs_series
+
+    @property
+    def packs_total(self) -> int:
+        """The batteries the aircraft carries: those in series times the strings in parallel."""
+        return self.packs_series * self.packs_parallel
+
+    @property
+    def string_battery(self) -> Battery:
+        """The battery as the voltage proofs read it: the record itself, or for batteries in series the same record with the string's
+        cells (its id, capacity, chemistry and provenance unchanged). Mass, charging and connectors read `battery`."""
+        if self.packs_series == 1:
+            return self.battery
+        return self.battery.model_copy(update={"cells": self.cells})
+
+    def pack_words(self) -> str:
+        """The pack's arrangement in words where it is more than one battery: '2 in series', '2 in parallel', '2 in series, 2 strings
+        in parallel'; empty for one battery."""
+        if self.packs_series > 1 and self.packs_parallel > 1:
+            return f"{self.packs_series} in series, {self.packs_parallel} strings in parallel"
+        if self.packs_series > 1:
+            return f"{self.packs_series} in series"
+        return f"{self.packs_parallel} in parallel" if self.packs_parallel > 1 else ""
 
     def integrated_parts(self) -> dict[str, ComponentBase]:
         """The stack's own receiver and VTX in the roles the plan gave them (`integrated`), where no separate part fills the
@@ -411,10 +439,12 @@ def lead_current(esc: ESC | None, rating: RatingCurrent | None) -> tuple[float |
     return None, "none", "no full-throttle current on this propeller and no ESC rating"
 
 
-def build_pack(bat: Battery, packs_parallel: int, policy: Policy, temperature_c: float) -> tuple[PackModel, list[str], bool]:
-    """The pack model of a battery in `packs_parallel` (its internal resistance from the record, else the policy default scaled by
-    capacity, times the cold-pack factor below the policy reference temperature, PHY-005), the notes and whether the resistance is
-    the policy default. One construction for the build and for the search's ESC options, so both read the same pack."""
+def build_pack(bat: Battery, packs_parallel: int, policy: Policy, temperature_c: float, packs_series: int = 1) -> tuple[PackModel, list[str], bool]:
+    """The pack model of `packs_series` of a battery in series, `packs_parallel` such strings in parallel (its internal resistance
+    from the record, else the policy default scaled by capacity, times the cold-pack factor below the policy reference temperature,
+    PHY-005), the notes and whether the resistance is the policy default. Batteries in series add their cells, so the string has
+    their voltage and resistance added and one battery's capacity and current rating; strings in parallel add their capacity and
+    divide the resistance. One construction for the build and for the search's ESC options, so both read the same pack."""
     notes: list[str] = []
     ir = bat.ir_mohm_per_cell if bat.ir_mohm_per_cell is not None else default_ir_mohm(bat.chemistry, bat.capacity_mah, policy.default_ir_mohm_per_cell[bat.chemistry])
     cold = max(0.0, policy.ir_reference_c - temperature_c)
@@ -422,7 +452,7 @@ def build_pack(bat: Battery, packs_parallel: int, policy: Policy, temperature_c:
         factor = 1.0 + policy.ir_temp_coeff_per_c * cold
         ir *= factor
         notes.append(f"pack internal resistance x{factor:.2f} for {temperature_c:g} C ambient (policy ir_temp_coeff_per_c {policy.ir_temp_coeff_per_c:g} per C below {policy.ir_reference_c:g} C)")
-    pack = PackModel(bat.chemistry, bat.cells, bat.capacity_mah * packs_parallel, policy.ocv_per_cell[bat.chemistry],
+    pack = PackModel(bat.chemistry, bat.cells * packs_series, bat.capacity_mah * packs_parallel, policy.ocv_per_cell[bat.chemistry],
                      ir_mohm_per_cell=ir / packs_parallel, c_rating_cont=bat.c_rating_cont,
                      v_nom_per_cell=bat.v_nom_per_cell, v_min_per_cell=bat.v_min_per_cell)
     return pack, notes, bat.ir_mohm_per_cell is None
@@ -454,7 +484,7 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
         notes.append(sel.frame_spec.note)
 
     # ---- pack
-    pack, pack_notes, ir_default = build_pack(bat, sel.packs_parallel, policy, req.temperature_c)
+    pack, pack_notes, ir_default = build_pack(bat, sel.packs_parallel, policy, req.temperature_c, sel.packs_series)
     if ir_default:
         unc["pack_ir"] = policy.fallback_uncertainty
     notes += pack_notes
@@ -492,8 +522,8 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
         mt.append(MassItem(item=f"{n} x propeller {prop.name}", mass_g=prop_mass_g(prop) * n, provenance="spec"))
     if sel.powertrain and sel.fc:
         mt.append(MassItem(item=f"flight controller {sel.fc.name}", mass_g=_stated_mass(sel.fc.mass_g, f"flight controller {sel.fc.name}"), provenance="spec"))
-    bat_g = _stated_mass(bat.mass_g, f"battery {bat.name}") * sel.packs_parallel
-    mt.append(MassItem(item=f"{sel.packs_parallel} x battery {bat.name}", mass_g=bat_g, provenance="spec"))
+    bat_g = _stated_mass(bat.mass_g, f"battery {bat.name}") * sel.packs_total
+    mt.append(MassItem(item=f"{sel.packs_total} x battery {bat.name}", mass_g=bat_g, provenance="spec"))
 
     # continuous loads: each part's stated draw; one that states none adds nothing of its own beyond the policy's overhead for small
     # avionics, and is named so the proofs make its supply UNVERIFIED (ENG-146)

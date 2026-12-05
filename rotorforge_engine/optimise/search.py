@@ -148,7 +148,7 @@ class Candidate:
 
     @property
     def key(self) -> tuple:
-        return (self.sel.layout, self.sel.prop.diameter_in, self.sel.battery.cells, self.sel.packs_parallel)
+        return (self.sel.layout, self.sel.prop.diameter_in, self.sel.cells, self.sel.packs_parallel)
 
     def failing(self) -> list[str]:
         return [k.name for k in self.checks if not k.ok] + [f"compatibility: {p.interface}" for p in self.proofs if p.state == ProofState.FAIL] + (["confidence"] if self.confidence.refused else [])
@@ -321,13 +321,13 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
         rating = sel.frame.max_takeoff_mass_g or policy.frame_mtow_ref_g * (sel.frame.wheelbase_mm / 1000.0 / policy.wheelbase_ref_m) ** policy.frame_mtow_exponent
         src = "rated" if sel.frame.max_takeoff_mass_g else "estimated"
         checks.append(Check("frame_rating", ac.takeoff_mass_g <= rating, f"frame {src} for {rating:.0f} g", f"{ac.takeoff_mass_g:.0f} g all-up", rating / max(ac.takeoff_mass_g, 1e-9)))
-    pack_frac = (sel.battery.mass_g or 0.0) * sel.packs_parallel / max(ac.takeoff_mass_g, 1e-9)
+    pack_frac = (sel.battery.mass_g or 0.0) * sel.packs_total / max(ac.takeoff_mass_g, 1e-9)
     checks.append(Check("pack_fraction", pack_frac <= policy.max_pack_mass_fraction, f"battery under {policy.max_pack_mass_fraction*100:.0f} % of all-up mass", f"{pack_frac*100:.0f} %", policy.max_pack_mass_fraction / max(pack_frac, 1e-9)))
     # pack must be able to deliver
     checks.append(Check("pack_power", math.isfinite(mission.hover_min), "pack can supply hover power", "ok" if math.isfinite(mission.hover_min) else "pack cannot supply it", 1.0 if math.isfinite(mission.hover_min) else 0.0))
 
     # ---- cost
-    items_air: list[tuple[str, float]] = [(sel.battery.id, sel.packs_parallel)]
+    items_air: list[tuple[str, float]] = [(sel.battery.id, sel.packs_total)]
     if sel.powertrain:
         items_air.append((sel.powertrain.id, sel.rotors))
         if sel.powertrain.prop is None:
@@ -361,8 +361,8 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
 
         stand_g = stand_thrust(ac.rotor, ac.pack).thrust_g  # what the shop's thrust stand carries on this propeller (WSH-010); None: unverified
         lead_a = None if asm.pack_current is None else pack_lead_current(hs.pack_current_a, asm.pack_current.current_a, policy)  # the wiring's pack lead
-        cost_workshop, ws_unpriced = workshop_cost_estimate(sel.battery.cells, lead_a, stand_g, ac.takeoff_mass_g, sel.rotors,
-                                                            ac.wheelbase_mm, req.quantity, req.technicians, policy, cat)
+        cost_workshop, ws_unpriced = workshop_cost_estimate(sel.cells, lead_a, stand_g, ac.takeoff_mass_g, sel.rotors,
+                                                            ac.wheelbase_mm, req.quantity, req.technicians, policy, cat, pack_cells=sel.battery.cells)
         unknown += [f"workshop: {n}" for n in ws_unpriced]
         ws_unpriced = [f"workshop: {n}" for n in ws_unpriced]
     if req.budget_usd:
@@ -524,13 +524,13 @@ def _escs_for(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int, 
 
 
 def _esc_need_a(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int, motor: Motor, prop: Propeller, bat: Battery, rho: float,
-                headroom: float, packs: int = 1) -> float:
+                headroom: float, packs: int = 1, series: int = 1) -> float:
     """The continuous current an ESC channel must carry on this battery, `packs` of it in parallel: the full-throttle current the
     ratings read (`performance.rating_current`: at full charge on that pack, an upper estimate on this propeller, the same figure the
     build's 'Motor current to ESC' proof reads) with the ESC headroom the proof reads (`headroom`, the derived margin); 0 when
     nothing gives a current (the proof then says so). Packs in parallel divide the pack's resistance, so the current rises with
     them."""
-    pack, _notes, _default = build_pack(bat, packs, policy, req.temperature_c)
+    pack, _notes, _default = build_pack(bat, packs, policy, req.temperature_c, series)
     ru, _unc, _rnotes = build_rotor_unit(cat, motor, prop, pack.v_nom, policy, rho)
     return (rating_for(motor, prop, ru, pack, rotors, policy, rho).current_a or 0.0) * (1.0 + headroom)
 
@@ -541,13 +541,13 @@ def _esc_carries(esc: ESC | None, stack: Stack | None, need_a: float) -> bool:
     return unit is not None and unit.cont_current_a >= need_a
 
 
-def _esc_takes(esc: ESC | None, stack: Stack | None, bat: Battery, policy: Policy) -> bool:
+def _esc_takes(esc: ESC | None, stack: Stack | None, bat: Battery, policy: Policy, series: int = 1) -> bool:
     """The pack's voltage from empty to full charge crosses no bound of the supply window the option's ESC states (the proof 'Pack
     voltage to ESC' reads the same figures); an ESC that states no bound on a side is not refused on that side."""
     unit = stack.esc if stack is not None else esc
     if unit is None:
         return True
-    lo, hi = pack_window(bat, policy)
+    lo, hi = pack_window(bat if series == 1 else bat.model_copy(update={"cells": bat.cells * series}), policy)
     return range_holds(lo, hi, unit.input_v_min, unit.input_v_max) is not False
 
 
@@ -580,7 +580,7 @@ def finish_selection(cat: Catalogue, policy: Policy, req: RequirementSet, sel: S
     if ch is not None:
         sel.fleet["charger"] = ch
     if "pdb" in sel.avionics:
-        pdb = pick_pdb(cat, policy, sel.battery, req.objective)
+        pdb = pick_pdb(cat, policy, sel.string_battery, req.objective)
         if pdb is not None:
             sel.avionics["pdb"] = pdb
     if "gps" in sel.avionics:
@@ -590,8 +590,8 @@ def finish_selection(cat: Catalogue, policy: Policy, req: RequirementSet, sel: S
             sel.avionics["gps"] = gps
             notes.append(gps_note(gps, sel.fc_spec, firmware, listed))
     pdb = sel.avionics.get("pdb")  # a PDB not rated for the pack's cells feeds no rail (ENG-150)
-    outputs = board_outputs(sel.esc_spec, sel.fc_spec, pdb if pdb is not None and (getattr(pdb, "cells_max", None) or 0) >= sel.battery.cells else None)
-    regs, r_notes = add_regulators(cat, policy, sel.avionics, outputs, sel.battery, req.objective)
+    outputs = board_outputs(sel.esc_spec, sel.fc_spec, pdb if pdb is not None and (getattr(pdb, "cells_max", None) or 0) >= sel.cells else None)
+    regs, r_notes = add_regulators(cat, policy, sel.avionics, outputs, sel.string_battery, req.objective)
     sel.avionics.update(regs)
     notes += r_notes
     return notes
@@ -690,14 +690,26 @@ def _beam(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int,
     return out
 
 
-def _battery_classes(policy: Policy, req: RequirementSet, cat: Catalogue, bats: list[Battery]) -> list[Battery]:
-    """Smallest-first packs, one per capacity class (best by the objective inside the class), up to the policy count (ENG-103)."""
-    groups: dict[int, list[Battery]] = {}
+def _battery_classes(policy: Policy, req: RequirementSet, cat: Catalogue, bats: list[Battery], cells: int | None = None) -> list[tuple[Battery, int]]:
+    """Smallest-first packs of `cells` in series, one per capacity class (best by the objective inside the class), up to the policy
+    count (ENG-103), each as (battery, batteries in series). Where the catalogue holds a battery of that cell count, the packs are
+    those batteries, one each; where it holds none, each class is the fewest identical batteries in series that make the count (two
+    6S for 12S before three 4S; DECISIONS.md section 9), never more than the policy's `search_series_max` in one string. `cells`
+    None: every battery given is one pack."""
+    if cells is not None and any(b.cells == cells for b in bats):
+        bats = [b for b in bats if b.cells == cells]
+    groups: dict[int, dict[int, list[Battery]]] = {}
     for b in bats:
-        groups.setdefault(round(b.capacity_mah / 500.0), []).append(b)
-    chosen = []
+        if cells is not None and (not b.cells or cells % b.cells):
+            continue
+        series = 1 if cells is None else cells // b.cells
+        if policy.search_series_max > 0 and series > policy.search_series_max:
+            continue  # a longer string than the search builds (policy search_series_max): five 2S batteries are no 10S pack in practice
+        groups.setdefault(round(b.capacity_mah / 500.0), {}).setdefault(series, []).append(b)
+    chosen: list[tuple[Battery, int]] = []
     for key in sorted(groups):
-        chosen.append(_choose(cat, policy, groups[key], req.objective))
+        series = min(groups[key])
+        chosen.append((_choose(cat, policy, groups[key][series], req.objective), series))
     n = policy.search_batteries_per_cells
     return chosen if n <= 0 else chosen[:n]
 
@@ -730,7 +742,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
     esc_cache: dict[tuple, list] = {}
     fc_cache: dict[tuple, FlightController | None] = {}
     frame_cache: dict[tuple, Frame | None] = {}
-    bat_cache: dict[int, list[Battery]] = {}
+    bat_cache: dict[int, list[tuple[Battery, int]]] = {}
     boards = [s for s in cat.of(Category.STACK) if isinstance(s, Stack) and s.integrated()]  # ENG-140: boards that carry a receiver or VTX
 
     def plan_for(rotors: int, need_pdb: bool, stack: Stack | None = None) -> AvionicsPlan:
@@ -754,10 +766,10 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
 
     need_cache: dict[tuple, float] = {}
 
-    def esc_need(rotors, motor, prop, bat, packs=1):
-        k = (rotors, motor.id, prop.id, bat.id, packs)
+    def esc_need(rotors, motor, prop, bat, packs=1, series=1):
+        k = (rotors, motor.id, prop.id, bat.id, packs, series)
         if k not in need_cache:
-            need_cache[k] = _esc_need_a(cat, policy, req, rotors, motor, prop, bat, rho, dm0.esc_headroom, packs)
+            need_cache[k] = _esc_need_a(cat, policy, req, rotors, motor, prop, bat, rho, dm0.esc_headroom, packs, series)
         return need_cache[k]
 
     twins_seen: set[tuple] = set()  # the two-pack twins evaluated, each once whichever single-pack option leads to it
@@ -781,7 +793,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
 
     def bats_for(cells):
         if cells not in bat_cache:
-            bat_cache[cells] = _battery_classes(policy, req, cat, sorted([b for b in batteries if b.cells == cells], key=lambda b: b.capacity_mah))
+            bat_cache[cells] = _battery_classes(policy, req, cat, sorted(batteries, key=lambda b: b.capacity_mah), cells)
         return bat_cache[cells]
 
     def budget_hit() -> bool:
@@ -824,7 +836,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                 if not bats:
                     skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name}: no {cells}S battery in the catalogue")
                     continue
-                v_nom = cells * {"lipo": 3.7, "lihv": 3.8, "liion": 3.6, "semisolid": 3.7, "life": 3.2}[bats[0].chemistry]
+                v_nom = cells * {"lipo": 3.7, "lihv": 3.8, "liion": 3.6, "semisolid": 3.7, "life": 3.2}[bats[0][0].chemistry]
                 esc_opts = [(None, None)] if pt else escs_for(rotors, motor, prop, v_nom, cells)
                 if not esc_opts:
                     skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} {cells}S: no ESC for {cells}S on {rotors} rotors in the catalogue")
@@ -835,21 +847,22 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                     skipped.append(f"{req.control_system.value}: {plan.why_missing()}")
                     return cands, skipped
                 tried = 0
-                for bat in bats:
+                for bat, series in bats:
                     if budget_hit():
                         break
+                    bat_words = bat.name if series == 1 else f"{series} x {bat.name} in series"
                     if pt:
                         bat_opts = esc_opts
                     else:  # the ESCs that carry this battery's full-throttle current with the policy headroom (the proof's figure)
-                        need_a = esc_need(rotors, motor, prop, bat)
-                        in_window = [(e, st) for e, st in esc_opts if _esc_takes(e, st, bat, policy)]
+                        need_a = esc_need(rotors, motor, prop, bat, 1, series)
+                        in_window = [(e, st) for e, st in esc_opts if _esc_takes(e, st, bat, policy, series)]
                         if not in_window:
-                            skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} on {bat.name}: no ESC whose stated supply window holds the pack's "
+                            skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} on {bat_words}: no ESC whose stated supply window holds the pack's "
                                            "voltage from empty to full charge")
                             continue
                         bat_opts = [(e, st) for e, st in in_window if _esc_carries(e, st, need_a)]
                         if not bat_opts:
-                            skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} on {bat.name}: no ESC with the {dm0.esc_headroom * 100:.0f} % headroom "
+                            skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} on {bat_words}: no ESC with the {dm0.esc_headroom * 100:.0f} % headroom "
                                            f"over its {need_a / (1.0 + dm0.esc_headroom):.1f} A full-throttle current at full charge")
                             continue
                     options = []
@@ -865,7 +878,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                             unplanned.append(opt_plan.why_missing())
                             continue
                         mount = stack.fc.mount_mm if stack else (fc.mount_mm if fc else None)
-                        auw_est = (motor.mass_g or 0) * rotors * 1.6 + (bat.mass_g or 0) + cargo_g + 200
+                        auw_est = (motor.mass_g or 0) * rotors * 1.6 + (bat.mass_g or 0) * series + cargo_g + 200
                         frame = frame_for(rotors, prop, motor, mount, auw_est)
                         unit = stack or esc
                         rel = reliability_index(unit, cat, policy)[0] if unit else 0.0
@@ -881,7 +894,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                     options.sort(key=lambda o: (o[0], o[1]), reverse=True)
                     for has_frame, _, esc, stack, fc, frame, opt_plan in options[:2]:
                         sel = Selection(layout=layout, rotors=rotors, motor=None if pt else motor, prop=prop, battery=bat,
-                                        esc=esc, fc=fc, stack=stack, powertrain=pt, frame=frame,
+                                        esc=esc, fc=fc, stack=stack, powertrain=pt, frame=frame, packs_series=series,
                                         avionics=dict(opt_plan.aircraft), ground_kit=dict(opt_plan.ground_kit), integrated=tuple(opt_plan.integrated))
                         fin_notes = finish_selection(cat, policy, req, sel)
                         try:
@@ -897,7 +910,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                             break
                         twr_quick = t_max_n * policy.thrust_derate * rotors / w_n
                         if _energy_hopeless(asm_quick.aircraft, req, policy, rho, dm0.reserve_pct) and twr_quick >= min_twr * 0.8:
-                            skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} {bat.name}: pack too small for {req.endurance_min:g} min even at ideal hover power")
+                            skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} {bat_words}: pack too small for {req.endurance_min:g} min even at ideal hover power")
                             break
                         tried += 1
                         c = evaluate(cat, policy, req, sel, opt_plan, seed=seed)
@@ -907,30 +920,30 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                         # count, nor a radio link short of the farthest point, which no pack changes) and the mass fraction allows, try 2P
                         energy_only = set(c.failing()) - {"confidence"} - {f"compatibility: {i}" for i in LINK_INTERFACES}
                         if not c.feasible and energy_only and energy_only <= {"range", "endurance"} and sel.packs_parallel == 1:
-                            frac2 = (bat.mass_g or 0.0) * 2 / (asm_quick.aircraft.takeoff_mass_g + (bat.mass_g or 0.0))
+                            frac2 = (bat.mass_g or 0.0) * series * 2 / (asm_quick.aircraft.takeoff_mass_g + (bat.mass_g or 0.0) * series)
                             if frac2 <= policy.max_pack_mass_fraction:
                                 # two packs in parallel halve the pack's resistance, so the full-throttle current and the ESC the proof
                                 # asks for rise: the twin keeps this option where its ESC carries the two-pack current with the headroom,
                                 # else takes the first option of this battery's list, in its order, that does; with none it is skipped
                                 twin = (esc, stack, fc, frame, opt_plan)
                                 moved = False  # the twin takes another option's ESC
-                                need2 = esc_need(rotors, motor, prop, bat, 2) if not pt else 0.0
+                                need2 = esc_need(rotors, motor, prop, bat, 2, series) if not pt else 0.0
                                 if not pt and not _esc_carries(esc, stack, need2):
                                     hit = next(((e, st, f, fr, op) for _h, _r, e, st, f, fr, op in options if _esc_carries(e, st, need2)), None)
                                     if hit is None:
-                                        skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} on {bat.name} x2: no ESC with the "
+                                        skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} on {bat_words} x2: no ESC with the "
                                                        f"{dm0.esc_headroom * 100:.0f} % headroom over its {need2 / (1.0 + dm0.esc_headroom):.1f} A "
                                                        "full-throttle current at full charge on two packs")
                                     twin, moved = hit or twin, hit is not None
                                 e2, st2, fc2, fr2, op2 = twin
-                                seen_key = (layout, rotors, None if pt else motor.id, prop.id, bat.id, pt.id if pt else None, e2.id if e2 else None,
+                                seen_key = (layout, rotors, None if pt else motor.id, prop.id, bat.id, series, pt.id if pt else None, e2.id if e2 else None,
                                             st2.id if st2 else None, fc2.id if fc2 else None, fr2.id if fr2 else None)
                                 carried = pt is not None or _esc_carries(e2, st2, need2)
                                 if carried and seen_key not in twins_seen:  # another single-pack option may already have led to this twin
                                     twins_seen.add(seen_key)
                                     if moved:
                                         sel2 = Selection(layout=layout, rotors=rotors, motor=None if pt else motor, prop=prop, battery=bat, esc=e2, fc=fc2,
-                                                         stack=st2, powertrain=pt, frame=fr2, packs_parallel=2, avionics=dict(op2.aircraft),
+                                                         stack=st2, powertrain=pt, frame=fr2, packs_parallel=2, packs_series=series, avionics=dict(op2.aircraft),
                                                          ground_kit=dict(op2.ground_kit), integrated=tuple(op2.integrated))
                                         notes2 = finish_selection(cat, policy, req, sel2)
                                     else:

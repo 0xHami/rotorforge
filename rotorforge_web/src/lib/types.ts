@@ -41,6 +41,7 @@ export interface Performance {
   rotors: number;
   prop_in: number;
   cells: number;
+  packs_series?: number;
   pack_v_nom: number;
   hover_thrust_per_rotor_g: number;
   hover_throttle_fraction: number;
@@ -119,6 +120,7 @@ export interface Selection {
   layout: string;
   rotors: number;
   packs_parallel: number;
+  packs_series?: number;
   esc_units: number;
   roles: Record<string, string>;
   avionics?: Record<string, string>;

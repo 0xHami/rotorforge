@@ -28,7 +28,7 @@ HEAVY_CONNECTORS = ("AS150", "XT150", "QS8", "XT90")
 
 @dataclass
 class WorkshopInputs:
-    cells_max: int
+    cells_max: int  # the most cells in series any build's pack holds: what the bench sees (smoke stopper, meter, supply)
     pack_voltage_max_v: float
     pack_lead_awg: int | None  # thickest pack lead across the builds (smallest AWG number); None when no build's pack lead is verified
     max_motor_thrust_g: float | None  # the most thrust per motor the stand carries across the builds (stand_figure_g); None: unverified
@@ -49,6 +49,12 @@ class WorkshopInputs:
     wiring_rows: list[Wire] = field(default_factory=list)
     hours_per_aircraft: float = 0.0
     stand_note: str = ""  # why max_motor_thrust_g is unverified (the builds that carry no stand figure)
+    pack_cells_max: int | None = None  # the most cells one battery holds: what a charger balances; None: every pack is one battery
+
+    @property
+    def charge_cells(self) -> int:
+        """The cells a charger, a checker and a charging box must take: one battery's, since batteries in series are charged one by one."""
+        return self.pack_cells_max or self.cells_max
 
 
 # Why a build carries no stand figure (physics stand_thrust gives None), in the words the stand line and the guide say it with: nothing
@@ -115,6 +121,7 @@ def inputs_from_builds(builds: list[tuple[Build, RequirementSet]], policy: Polic
         raise ValueError("the workshop needs at least one build")
     builds = [(live_build(b, req, policy, cat), req) for b, req in builds]
     cells = max(b.performance.cells for b, _ in builds)
+    own_cells = max(b.performance.cells // max(b.performance.packs_series, 1) for b, _ in builds)  # one battery's cells: what a charger balances
     v_max = max(b.performance.cells * 4.35 for b, _ in builds)
     rows: list[Wire] = []
     awgs: list[int] = []
@@ -132,7 +139,7 @@ def inputs_from_builds(builds: list[tuple[Build, RequirementSet]], policy: Polic
         q = quantity if quantity is not None else req.quantity
         total_aircraft += q
         n_packs, _ = packs_needed(b, SparesPolicy(sorties_per_day=req.sorties_per_day, charge_time_min=charge_time_min))
-        packs_per_day += n_packs * q
+        packs_per_day += n_packs * q * max(b.performance.packs_series, 1)  # batteries in series are charged one by one
         hours += (policy.workshop_hours_per_large_aircraft if b.performance.auw_g >= 2000 else policy.workshop_hours_per_small_aircraft) * q
         if cat is not None:
             roles = {pt.role: pt for pt in b.parts}
@@ -149,7 +156,7 @@ def inputs_from_builds(builds: list[tuple[Build, RequirementSet]], policy: Polic
     stands = [(b, stand_figure_g(b)) for b, _ in builds]
     unstood = [build_words(b) for b, g in stands if g is None]
     return WorkshopInputs(
-        cells_max=cells, pack_voltage_max_v=round(v_max, 1), pack_lead_awg=min(awgs) if len(awgs) == len(builds) else None,
+        cells_max=cells, pack_cells_max=own_cells, pack_voltage_max_v=round(v_max, 1), pack_lead_awg=min(awgs) if len(awgs) == len(builds) else None,
         max_motor_thrust_g=None if unstood else max(g for _b, g in stands if g is not None),
         heaviest_auw_g=max(b.performance.auw_g for b, _ in builds), screw_sizes_mm=sorted(screws) or [3.0], connectors=sorted(connectors),
         packs_per_day=packs_per_day, charge_time_min=charge_time_min, aircraft_total=total_aircraft, technicians=max(1, technicians),
@@ -275,18 +282,18 @@ def charger_channels(packs_per_day: int, charge_time_min: float, hours_per_day: 
 
 
 def rule_charging(inp: WorkshopInputs, policy: Policy, cat: Catalogue | None, builds: list[tuple[Build, RequirementSet]] | None = None) -> list[WorkshopLine]:
-    cls = charger_class_for(inp.cells_max)
+    cls = charger_class_for(inp.charge_cells)
     channels, why = charger_channels(inp.packs_per_day, inp.charge_time_min, policy.workshop_charge_hours_per_day)
     lines: list[WorkshopLine] = []
     charger_part = None
     if cat is not None:
         carried = [pt for b, _ in (builds or []) for pt in b.parts if pt.role == "charger" and pt.component_id in cat.components]
-        covering = [pt for pt in carried if (getattr(cat.components[pt.component_id], "cells_max", 0) or 0) >= inp.cells_max]
+        covering = [pt for pt in carried if (getattr(cat.components[pt.component_id], "cells_max", 0) or 0) >= inp.charge_cells]
         if covering:  # the carried charger that covers the highest cell count, cheapest first: never the last build's by accident
             charger_part = min(covering, key=lambda pt: cat.unit_price(pt.component_id) or 1e9)
     chargers = []
     if cat is not None:
-        chargers = [c for c in cat.of(Category.CHARGER) if (c.cells_max or 0) >= inp.cells_max]
+        chargers = [c for c in cat.of(Category.CHARGER) if (c.cells_max or 0) >= inp.charge_cells]
     if charger_part is not None and cat is not None and charger_part.component_id in cat.components:
         ch = cat.components[charger_part.component_id]
         units = math.ceil(channels / max(ch.channels or 1, 1))
@@ -303,9 +310,9 @@ def rule_charging(inp: WorkshopInputs, policy: Policy, cat: Catalogue | None, bu
         lines.append(WorkshopLine("Charger", "charger", "shop", channels, "channels", "charging", "must", f"{cls}S class, {channels} channel(s): {why}"))
     packs = max(inp.packs_per_day, inp.aircraft_total)
     lines += [
-        _line(cat, "Battery checker", ToolCategory.BATTERY_SAFETY, "shop", 1, "pcs", "charging", f"≥ {inp.cells_max}S", pred=lambda t: "checker" in t.name.lower() and (t.cells_max or 0) >= inp.cells_max),
-        _line(cat, "Fireproof charging bags or boxes", ToolCategory.BATTERY_SAFETY, "shop", packs, "pcs", "charging", f"one per pack in rotation ({packs}); boxes for packs above 6S" if inp.cells_max > 6 else f"one per pack in rotation ({packs})",
-              pred=lambda t: ("bag" in t.name.lower() or "box" in t.name.lower()) and (inp.cells_max <= 6 or "box" in t.name.lower())),
+        _line(cat, "Battery checker", ToolCategory.BATTERY_SAFETY, "shop", 1, "pcs", "charging", f"≥ {inp.charge_cells}S", pred=lambda t: "checker" in t.name.lower() and (t.cells_max or 0) >= inp.charge_cells),
+        _line(cat, "Fireproof charging bags or boxes", ToolCategory.BATTERY_SAFETY, "shop", packs, "pcs", "charging", f"one per pack in rotation ({packs}); boxes for packs above 6S" if inp.charge_cells > 6 else f"one per pack in rotation ({packs})",
+              pred=lambda t: ("bag" in t.name.lower() or "box" in t.name.lower()) and (inp.charge_cells <= 6 or "box" in t.name.lower())),
         _line(cat, "Fire extinguisher", ToolCategory.BATTERY_SAFETY, "shop", max(1, math.ceil(benches_for(inp) / 2)), "pcs", "charging", "lithium-battery rated; one per two benches, at least one by the charging area",
               pred=lambda t: "extinguisher" in t.name.lower()),
     ]
@@ -423,13 +430,13 @@ def workshop(builds: list[tuple[Build, RequirementSet]], policy: Policy, cat: Ca
 
 
 def workshop_cost_estimate(cells: int, pack_lead_current_a: float | None, max_motor_thrust_g: float | None, auw_g: float, rotors: int, wheelbase_mm: float, quantity: int,
-                           technicians: int, policy: Policy, cat: Catalogue | None) -> tuple[float, list[str]]:
+                           technicians: int, policy: Policy, cat: Catalogue | None, pack_cells: int | None = None) -> tuple[float, list[str]]:
     """WSH-014: the priced must-have workshop lines for one candidate, from its numbers alone (no Build yet), for the budget
     check in the search: the pack lead sized for pack_lead_current_a (`wiring.pack_lead_current`, the rule the wiring applies; None: unverified) and
     the stand for max_motor_thrust_g (None: unverified, the stand unpriced). Consumables and storage are included at the given
     quantity; unpriced lines are named, never costed."""
     awg = None if pack_lead_current_a is None else wire_awg_for_current(pack_lead_current_a, policy)
-    inp = WorkshopInputs(cells_max=cells, pack_voltage_max_v=cells * 4.35, pack_lead_awg=awg, max_motor_thrust_g=max_motor_thrust_g, heaviest_auw_g=auw_g,
+    inp = WorkshopInputs(cells_max=cells, pack_cells_max=pack_cells, pack_voltage_max_v=cells * 4.35, pack_lead_awg=awg, max_motor_thrust_g=max_motor_thrust_g, heaviest_auw_g=auw_g,
                          screw_sizes_mm=[3.0], connectors=[], packs_per_day=quantity, charge_time_min=60.0, aircraft_total=quantity, technicians=technicians,
                          throughput_per_week=None, in_house_parts=False, footprint_mm=wheelbase_mm, part_types=8, rotors_max=rotors, wheelbase_mm_max=wheelbase_mm,
                          heavy=cells >= 8 or rotors > 4, hours_per_aircraft=policy.workshop_hours_per_large_aircraft if auw_g >= 2000 else policy.workshop_hours_per_small_aircraft)

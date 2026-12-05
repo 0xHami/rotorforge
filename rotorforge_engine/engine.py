@@ -86,11 +86,19 @@ def _grouped(skipped: list[str]) -> list[str]:
     return out
 
 
+def _pack_suffix(s: Selection) -> str:
+    """How many of the battery the pack holds, after its name: ' x2' in parallel (as before), ' x2 in series', ' x4 (2 in series, 2
+    strings in parallel)'; empty for one battery."""
+    if s.packs_series > 1:
+        return f" x{s.packs_total} ({s.pack_words()})" if s.packs_parallel > 1 else f" x{s.packs_series} in series"
+    return f" x{s.packs_parallel}" if s.packs_parallel > 1 else ""
+
+
 def _summary(c: Candidate, why_not: str | None = None) -> BuildSummary:
     s = c.sel
     return BuildSummary(
-        layout=s.layout, prop_in=s.prop.diameter_in, cells=s.battery.cells, rotors=s.rotors,
-        motor=(s.powertrain.name if s.powertrain else s.motor.name), battery=s.battery.name + (f" x{s.packs_parallel}" if s.packs_parallel > 1 else ""),
+        layout=s.layout, prop_in=s.prop.diameter_in, cells=s.cells, rotors=s.rotors,
+        motor=(s.powertrain.name if s.powertrain else s.motor.name), battery=s.battery.name + _pack_suffix(s),
         auw_g=c.asm.aircraft.takeoff_mass_g, hover_min=c.mission.hover_min if math.isfinite(c.mission.hover_min) else 0.0, range_km=c.mission.range_km,
         twr_derated=c.twr_derated, cost_aircraft_usd=c.cost_aircraft if c.cost_known("aircraft") else None, confidence=c.confidence.score,
         reliability=c.reliability,
@@ -131,6 +139,8 @@ def _selection_dict(c: Candidate) -> dict:
            "fleet": {r: c_.id for r, c_ in s.fleet.items()},
            "frame_spec": None if s.frame else {"arms": s.frame_spec.arms, "wheelbase_mm": s.frame_spec.wheelbase_mm, "max_prop_in": s.frame_spec.max_prop_in,
                                               "motor_mount_patterns": s.frame_spec.motor_mount_patterns, "mass_g": s.frame_spec.mass_g} if s.frame_spec else None}
+    if s.packs_series > 1:  # written only for batteries in series (DECISIONS.md section 9)
+        out["packs_series"] = s.packs_series
     if s.integrated:
         out["integrated"] = list(s.integrated)
     return out
@@ -174,7 +184,7 @@ def _selection_words(s: Selection) -> str:
     """A selection in a few words: layout, propeller, motor, pack (and how many in parallel) and ESC."""
     unit = s.powertrain.name if s.powertrain else s.motor_spec.name
     esc = s.stack.name if s.stack else (s.esc.name if s.esc else "")
-    return (f"{s.layout} on {s.prop.diameter_in:g} in, {unit}, {s.battery.name}" + (f" x{s.packs_parallel}" if s.packs_parallel > 1 else "")
+    return (f"{s.layout} on {s.prop.diameter_in:g} in, {unit}, {s.battery.name}" + _pack_suffix(s)
             + (f", {esc}" if esc else ""))
 
 
@@ -549,7 +559,7 @@ class Engine:
         return Selection(layout=layout, rotors=sd["rotors"], motor=motor if pt is None else None, prop=prop, battery=get(roles["battery"]),
                          esc=esc if stack is None else None, fc=fc if stack is None else None, stack=stack, powertrain=pt, frame=frame,
                          avionics={r: get(i) for r, i in av.items()}, ground_kit={r: get(i) for r, i in gk.items()}, fleet={r: get(i) for r, i in fl.items()},
-                         packs_parallel=sd.get("packs_parallel", 1), integrated=tuple(sd.get("integrated", ())))
+                         packs_parallel=sd.get("packs_parallel", 1), packs_series=sd.get("packs_series", 1), integrated=tuple(sd.get("integrated", ())))
 
     # ------------------------------------------------------------------ result assembly
     def _to_build(self, req: RequirementSet, c: Candidate, alts: list[BuildSummary], pol: Policy | None = None, meta: RunMeta | None = None) -> Build:
@@ -585,7 +595,7 @@ class Engine:
             if s.fc:
                 part("flight_controller", s.fc, 1, why=", ".join(s.fc.firmware_support) or None)
         else:
-            part("motor", s.motor, s.rotors, why=f"{s.motor.kv:g} KV, {s.battery.cells}S, {s.prop.diameter_in:g} in")
+            part("motor", s.motor, s.rotors, why=f"{s.motor.kv:g} KV, {s.cells}S, {s.prop.diameter_in:g} in")
             if s.stack:
                 own = s.integrated_parts()  # ENG-140: the receiver and VTX on the board serve the build; they are no parts of their own
                 carries = " and ".join(own_part.name for own_part in own.values())
@@ -598,7 +608,8 @@ class Engine:
             part("propeller", s.prop, packs, why=f"{s.prop.diameter_in:g} x {s.prop.pitch_in:g} x {s.prop.blades}"
                  + ("" if s.prop.units_per_pack else f"; {s.rotors} propellers: the page states no pack size, so the line is unpriced"),
                  priced=bool(s.prop.units_per_pack))
-        part("battery", s.battery, s.packs_parallel, why=f"{s.battery.cells}S {s.battery.capacity_mah:.0f} mAh {s.battery.chemistry}" + (" x2 in parallel" if s.packs_parallel > 1 else ""))
+        part("battery", s.battery, s.packs_total, why=f"{s.battery.cells}S {s.battery.capacity_mah:.0f} mAh {s.battery.chemistry}"
+             + (f", {s.pack_words()}" + (f": a {s.cells}S pack" if s.packs_series > 1 else "") if s.packs_total > 1 else ""))
         for role, comp in s.avionics.items():
             part(role, comp, 1)
         for role, comp in s.ground_kit.items():
@@ -640,7 +651,7 @@ class Engine:
             notes += c.asm.cg.notes
         perf = Performance(
             auw_g=ac.takeoff_mass_g, empty_g=ac.empty_mass_g, cargo_g=ac.cargo_g, rotors=s.rotors, prop_in=s.prop.diameter_in,
-            cells=s.battery.cells, pack_v_nom=ac.pack.v_nom, hover_thrust_per_rotor_g=hs.thrust_per_rotor_n / 9.80665 * 1000.0,
+            cells=s.cells, packs_series=s.packs_series, pack_v_nom=ac.pack.v_nom, hover_thrust_per_rotor_g=hs.thrust_per_rotor_n / 9.80665 * 1000.0,
             hover_throttle_fraction=(hs.thrust_per_rotor_n / (tmax_n * pol.thrust_derate)) if tmax_n else 0.0,
             hover_current_a=hs.pack_current_a, hover_power_w=hs.pack_w, motor_max_current_a=c.asm.motor_max_current_a or None, hover_duty=hs.duty,
             pack_full_throttle_current_a=c.asm.pack_current.current_a if c.asm.pack_current is not None else None,
@@ -726,7 +737,7 @@ class Engine:
                                reason="lifting the cargo and carrying the energy for the mission cannot both be met with the propulsion in the catalogue",
                                nearest_feasible=_summary(nearest), what_to_relax=["range or endurance", "payload", "wind", "add larger propulsion to the catalogue"])
             return Refusal(constraint="payload", asked=f"{req.payload_kg:g} kg cargo at thrust-to-weight {mt:.2f} in {req.wind.value} wind",
-                           possible=f"{best_pay/1000:.2f} kg is the most any catalogue combination lifts at that margin ({best.sel.layout}, {best.sel.prop.diameter_in:g} in, {best.sel.battery.cells}S, {best.sel.battery.capacity_mah:.0f} mAh)",
+                           possible=f"{best_pay/1000:.2f} kg is the most any catalogue combination lifts at that margin ({best.sel.layout}, {best.sel.prop.diameter_in:g} in, {best.sel.cells}S, {best.sel.battery.capacity_mah:.0f} mAh)",
                            reason="no motor and propeller combination in the catalogue produces enough thrust for this mass with the policy margin",
                            nearest_feasible=_summary(nearest), what_to_relax=["payload", "wind", "add larger propulsion to the catalogue"])
         lifters = [c for c in cands if all(k.ok for k in c.checks if k.name in ("thrust_to_weight", "pack_power"))

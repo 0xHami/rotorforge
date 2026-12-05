@@ -153,8 +153,14 @@ def wiring(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | N
         rows.append(Wire(n, frm, to, carries, gauge, note, current))
         n += 1
 
-    add("Battery pack", "Power distribution board" if big else "ESC pack pads", f"{p.cells}S pack voltage, {conn}", main_awg,
+    series = max(p.packs_series, 1)
+    string_words = f" ({series} x {p.cells // series}S in series)" if series > 1 else ""
+    add("Battery pack", "Power distribution board" if big else "ESC pack pads", f"{p.cells}S pack voltage{string_words}, {conn}", main_awg,
         f"{pack_note}; smoke stopper here on first power-up" + ("; keep both leads equal length" if big else ""), i_pack_sizing)
+    if series > 1:  # batteries in series: each link joins one battery's positive to the next one's negative and carries the pack current
+        add("Battery positive", "next battery negative", f"series link, {conn}", main_awg,
+            f"{series - 1} link{'s' if series > 2 else ''} join the {series} batteries end to end into the {p.cells}S pack; never join two batteries of "
+            "the string in parallel, and charge each on its own", i_pack_sizing)
     if big:
         add("Power distribution board", f"each of {p.rotors} ESCs", "pack voltage", _awg(i_motor, policy),
             (f"one motor's full-throttle current per run, {per_motor}" if per_motor else f"each run {unverified}") + "; equal-length runs so the current shares",

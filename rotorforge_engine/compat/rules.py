@@ -161,6 +161,10 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
         ft = full_throttle(asm.aircraft, rho, twr_voltage(asm.aircraft, policy))
     sel = asm.sel
     motor, prop, bat = sel.motor_spec, sel.prop, sel.battery
+    # the pack as the voltage proofs read it: batteries in series add their cells (DECISIONS.md section 9). `bat` stays the one
+    # battery for what is true of each battery alone: its discharge rating, its connector, its bay and its charger
+    string = sel.string_battery
+    series_words = f" ({sel.packs_series} x {bat.cells}S in series)" if sel.packs_series > 1 else ""
     esc, fc = sel.esc_spec, sel.fc_spec
     out: list[Proof] = []
 
@@ -229,20 +233,20 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
         cmin, cmax = getattr(comp, "cells_min", None), getattr(comp, "cells_max", None)
         if cmin is None or cmax is None:
             if label == "Flight controller" and fc is not None and fc.bec == [] and fc.cells_max is None:
-                out.append(_p("Battery to flight controller", f"{bat.cells}S", "input range not in catalogue",
+                out.append(_p("Battery to flight controller", f"{string.cells}S", "input range not in catalogue",
                               ProofState.UNVERIFIED, "Cannot verify", "confirm the board's input voltage or feed it from a BEC"))
             else:
-                out.append(_unverified(f"Battery to {label.lower()}", f"{bat.cells}S", None))
+                out.append(_unverified(f"Battery to {label.lower()}", f"{string.cells}S", None))
             continue
-        ok = cmin <= bat.cells <= cmax
-        out.append(_p(f"Battery to {label.lower()}", f"{label} rated {cmin}S to {cmax}S", f"battery is {bat.cells}S {bat.chemistry}",
+        ok = cmin <= string.cells <= cmax
+        out.append(_p(f"Battery to {label.lower()}", f"{label} rated {cmin}S to {cmax}S", f"battery is {string.cells}S {bat.chemistry}{series_words}",
                       ProofState.OK if ok else ProofState.FAIL, "Inside the rated range" if ok else "Outside the rated range",
                       f"{asm.aircraft.pack.v_nom:.1f} V nominal"))
 
     # 6b the pack's voltage, empty to full charge, inside the supply window the ESC's page states (DECISIONS.md section 6); compared
     # exactly, a bound the page does not state is UNVERIFIED on its side, and an ESC that states no window carries no such proof
     if esc is not None and (esc.input_v_min is not None or esc.input_v_max is not None):
-        lo_v, hi_v = pack_window(bat, policy)
+        lo_v, hi_v = pack_window(string, policy)
         held = range_holds(lo_v, hi_v, esc.input_v_min, esc.input_v_max)
         out.append(_p("Pack voltage to ESC", f"{esc.name}: {range_words(esc.input_v_min, esc.input_v_max)}", f"pack {lo_v:.1f}-{hi_v:.1f} V, empty to full",
                       ProofState.OK if held else ProofState.FAIL if held is False else ProofState.UNVERIFIED,
@@ -285,7 +289,7 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
     st_req = asm.aircraft.rotor.state_for_thrust(t_req_per, rho, asm.aircraft.pack.v_nom)
     # the current at the thrust the mission demands, at the nominal voltage behind the pack's resistance as at hover (PHY-017)
     i_required = asm.aircraft.pack.current_at_nominal(st_req.pack_w * sel.rotors + asm.aircraft.continuous_w)
-    burst_a = (bat.c_rating_burst * bat.capacity_mah / 1000.0) if bat.c_rating_burst else None
+    burst_a = (bat.c_rating_burst * bat.capacity_mah / 1000.0 * sel.packs_parallel) if bat.c_rating_burst else None  # strings in parallel share the current
     c = pack_discharge_check(hs.pack_current_a, i_required, asm.aircraft.pack.max_cont_current_a, burst_a, policy)
     out.append(_p(c.name, c.requirement, c.chosen, ProofState.OK if (c.ok and "cannot" not in c.margin) else (ProofState.UNVERIFIED if "cannot" in c.margin else ProofState.FAIL),
                   "Pack can deliver it" if c.ok and "cannot" not in c.margin else ("Cannot verify" if "cannot" in c.margin else "Pack cannot deliver the thrust the mission needs"), c.margin))
@@ -311,9 +315,9 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
     pdb = sel.avionics.get("pdb")
     pdb_ok = False
     if isinstance(pdb, PDB):
-        cells_ok = bat.cells <= pdb.cells_max
-        out.append(_p("PDB to battery", f"{bat.cells}S pack", f"{pdb.name}: up to {pdb.cells_max}S", ProofState.OK if cells_ok else ProofState.FAIL,
-                      "Rated for the pack" if cells_ok else "PDB not rated for the pack's cells", None if cells_ok else f"{bat.cells}S pack on a {pdb.cells_max}S PDB"))
+        cells_ok = string.cells <= pdb.cells_max
+        out.append(_p("PDB to battery", f"{string.cells}S pack", f"{pdb.name}: up to {pdb.cells_max}S", ProofState.OK if cells_ok else ProofState.FAIL,
+                      "Rated for the pack" if cells_ok else "PDB not rated for the pack's cells", None if cells_ok else f"{string.cells}S pack on a {pdb.cells_max}S PDB"))
         need = hs.pack_current_a * policy.pdb_cont_margin
         full = pc.current_a if pc is not None else None
         cont_ok = pdb.cont_current_a >= need
@@ -379,8 +383,8 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
                               ProofState.OK if ok else ProofState.FAIL, "Same fitting" if ok else "Different fitting"))
         if isinstance(vtx, VTX):
             if vtx.cells_max is not None:
-                ok = bat.cells <= vtx.cells_max
-                out.append(_p("Video transmitter to battery", f"VTX rated to {vtx.cells_max}S", f"battery {bat.cells}S",
+                ok = string.cells <= vtx.cells_max
+                out.append(_p("Video transmitter to battery", f"VTX rated to {vtx.cells_max}S", f"battery {string.cells}S",
                               ProofState.OK if ok else ProofState.WARN, "Can run from the pack" if ok else "Needs a regulated rail"))
             # 18 goggles to video system (ENG-072); with none in the catalogue that show it, the pilot's own goggles must (DECISIONS.md section 2)
             gog = gk.get(gog_role)
@@ -505,12 +509,12 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
     # every load's supply is proved across the pack's window, empty to full charge, compared exactly; a missing bound is UNVERIFIED
     # on its side (ENG-151). Each load runs on one output with its own budget; two outputs are never pooled, and a load on its own
     # regulator is proved by that regulator's proof (ENG-152)
-    lo, hi = pack_window(bat, policy)
+    lo, hi = pack_window(string, policy)
     outputs = board_outputs(esc, fc, sel.avionics.get("pdb") if pdb_ok else None)  # a PDB's BECs count only when it is proved for the pack (ENG-150)
     regs = {role: c for role, c in sel.avionics.items() if isinstance(c, Regulator)}
     own = {key.removeprefix("regulator_") for key in regs}
     loads = [ld for ld in loads_of(sel.avionics) if ld.role not in own]
-    plan = assign_outputs(loads, outputs, (lo, hi), bat.cells, policy.bec_headroom)
+    plan = assign_outputs(loads, outputs, (lo, hi), string.cells, policy.bec_headroom)
     pack_words = f"pack {lo:.1f}-{hi:.1f} V, empty to full"
     out_words = "; ".join(f"{n} {v:g} V {a:g} A" for v, a, n in outputs) or "no board output in the catalogue"
     for ld in loads:

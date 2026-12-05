@@ -44,7 +44,7 @@ def pack_settings(build: Build, req: RequirementSet, cat: Catalogue | None = Non
     pol = policy or Policy()
     p = build.performance
     line = next((pt for pt in build.parts if pt.role == "battery"), None)
-    packs = max(1, int(line.quantity or 1)) if line is not None else 1
+    packs = max(1, int(line.quantity or 1) // max(p.packs_series, 1)) if line is not None else 1  # the strings in parallel: batteries in series add no capacity
     rec = cat.components.get(line.component_id) if (cat is not None and line is not None) else None
     bat = rec if isinstance(rec, Battery) else None
     src: dict[str, str] = {}

@@ -271,6 +271,7 @@ class Policy(BaseModel):
     alternatives_default: int = Field(4, description="Alternatives returned next to the best build when the caller does not say.")
     search_beam_per_class: int = Field(3, description="Motor + propeller combinations evaluated per layout and propeller diameter and per ranking, each then by the objective (ENG-103): the strongest by the thrust per unit mass the motor can drive at its top cell count, and the most efficient (grams per watt) at the class's reference hover thrust among the pairs able to make it. Raise it for a wider search; 0 evaluates every combination. Not a cap on what can be built: every class is still searched.")
     search_batteries_per_cells: int = Field(6, description="Distinct capacity classes tried per cell count, smallest first, best of each class by the objective (ENG-103). 0 tries every pack.")
+    search_series_max: int = Field(4, description="The most identical batteries the search joins in series into one pack, for a cell count the catalogue holds no battery of (DECISIONS.md section 9): two 6S for 12S, three 8S for 24S; a count that would take more is not tried. 0 tries any count. A selection that states a longer string is still evaluated.")
 
     # --- confidence and reliability inputs (ENG-111, ENG-091, ENG-092) ------------------
     thrust_power_correlation: float = Field(-0.5, description="Correlation between a rotor unit's thrust error and its power error in the Monte Carlo: negative means a unit making less thrust than published also draws more power for the same thrust.")

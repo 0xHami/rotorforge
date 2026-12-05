@@ -56,7 +56,8 @@ class Performance(BaseModel):
     cargo_g: float
     rotors: int
     prop_in: float
-    cells: int
+    cells: int  # the pack's cells in series: the battery's own times the batteries in series
+    packs_series: int = 1  # identical batteries in series (DECISIONS.md section 9); each is charged on its own
     pack_v_nom: float
     hover_thrust_per_rotor_g: float
     hover_throttle_fraction: float  # of derated max thrust
@@ -169,7 +170,7 @@ class Build(BaseModel):
     margins: MarginsUsed | None = None
     run: RunMeta | None = None
     requirement: dict | None = Field(None, description="The RequirementSet this build answers, serialised, so reevaluate and persistence need nothing else.")
-    selection: dict | None = Field(None, description="Component ids by role plus layout, rotors, packs_parallel, esc_units: enough to rebuild the candidate for Engine.reevaluate (ENG-123).")
+    selection: dict | None = Field(None, description="Component ids by role plus layout, rotors, packs_parallel, packs_series (only above 1), esc_units: enough to rebuild the candidate for Engine.reevaluate (ENG-123).")
     score_terms: dict[str, float] = Field(default_factory=dict, description="The ranking terms of the chosen build (ENG-122).")
 
 

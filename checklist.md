@@ -13,7 +13,7 @@ How to work an item:
 4. Done: the tests pass, the item is gone from `docs/TODO.md`, the doc describes the result, the box here is ticked,
    main is pushed.
 5. Never read `.env`. Scraper commands run only on the KRC machine, by the owner.
-6. New IDs take the next number. Highest used: CAT-070, DAT-030, DEP-010, ENG-162, GAT-015, LLM-012, OUT-027,
+6. New IDs take the next number. Highest used: CAT-070, DAT-030, DEP-010, ENG-163, GAT-015, LLM-012, OUT-027,
    PHY-031, SCR-066, TST-012, WEB-029, WSH-014.
 
 ## 1. Prices
@@ -612,3 +612,6 @@ on `catalog_data/sourced` (the parts and the workshop list) at a confidence of 0
 
 - [x] CAT-070 T-Motor's single ESCs state their window, cells and channel, and the pack is proved inside the window
   - **Result:** `tmotor.esc_figures` reads the one 'Support Voltage' line as the ESC's supply window (`input_v_min`, `input_v_max`, new on the ESC record) and its cells ('(12S)' the most; '18~60V (6~14S)' and '12~24S' both), leaves out a top below the line's own cell count at 4.2 V a cell ('(24S): 40-100V'), and computes one channel from three printed motor cables ('…*3PCS'). The six ALPHA ESCs (20 to 100 A continuous, 6S to 24S) are served and priced; the V and THUNDER series print no motor cable count and stay held for their channels. The engine proves the pack's voltage from empty to full charge inside a stated window ('Pack voltage to ESC': FAIL on a crossed bound, UNVERIFIED on one stated bound) and the search plans no ESC whose window the pack crosses. `Catalogue.add_component` replaces a record filed again under its id (it listed the part twice). Tests: `tests_scrape/test_tmotor_esc.py`, `tests/test_esc_window.py`.
+
+- [x] ENG-163 A pack of identical batteries in series
+  - **Result:** `Selection.packs_series` (DECISIONS.md section 9): batteries in series add their cells, so the string has their voltage, resistance and mass added and one battery's capacity and current rating (`assembly.build_pack`). For a cell count the catalogue holds no battery of, `_battery_classes` builds each capacity class from the fewest identical batteries that make it, at most the policy's `search_series_max` (4, policy version 17) in one string; where a battery of the count exists, no string is built. The voltage proofs read the string (`Selection.string_battery`: cells to motor, ESC and controller, the ESC's supply window, the PDB, the rails), the charger and connector proofs the battery itself; the parts list and the mass count every battery, a pack in rotation is the whole set, the workshop charges each battery on a charger for its own cells, the wiring names the series link, the firmware reads the string's cells, and the evidence restates them. The sourced catalogue, whose batteries stop at 8S, now flies 12S aircraft on two 6S batteries. Also fixed on the way: a pack's burst rating counts the strings in parallel, and the rotation counts whole sets for two packs in parallel. Tests: `tests/test_series_packs.py` (6), among them a string of two 6S flying exactly as one 12S battery of the same cells would.
