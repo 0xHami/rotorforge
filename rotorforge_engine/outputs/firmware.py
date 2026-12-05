@@ -104,7 +104,8 @@ def lean_angle_max_cdeg(twr_derated: float, fraction: float) -> int:
 def ardupilot_params(build: Build, req: RequirementSet, cat: Catalogue | None = None, policy: Policy | None = None) -> dict[str, float | int | str]:
     """ArduPilot parameter seeds from the build. The battery settings are the pack's own (`pack_settings`): the bank's capacity, the
     low-voltage failsafe at the loaded landing cell voltage, the critical one and MOT_BAT_VOLT_MIN at the empty cell, MOT_BAT_VOLT_MAX
-    at the full cell, the low-capacity warning at the derived reserve. With the catalogue, the rangefinder's range sets RNGFND1_MAX
+    at the full cell, the low-capacity warning at the derived reserve. A GPS autopilot build returns to launch on a lost radio, a
+    lost ground station or a low battery and enables the geofence. With the catalogue, the rangefinder's range sets RNGFND1_MAX
     (the flow-navigation height ceiling is 0.7 x that - 1 m); the cruise speed sets WPNAV_SPEED; the derated thrust margin and the
     policy's angle_max_tilt_fraction set ANGLE_MAX (SITL harness findings, docs/SERVICE.md)."""
     pol = policy or Policy()
@@ -131,6 +132,15 @@ def ardupilot_params(build: Build, req: RequirementSet, cat: Catalogue | None = 
         "ARMING_CHECK": 1,
         "PILOT_THR_BHV": 0,
     }
+    if req.control_system == ControlSystem.GPS_AUTOPILOT:
+        params.update({
+            "FS_THR_ENABLE": 1,  # radio failsafe: return to launch on GPS
+            "FS_GCS_ENABLE": 1,  # ground-station heartbeat lost: return to launch
+            "BATT_FS_LOW_ACT": 2,  # low battery: return to launch while the reserve lasts
+            "FENCE_ENABLE": 1,  # the geofence the operator draws before the first mission
+            "FENCE_ACTION": 1,  # return to launch, else land
+            "RTL_ALT": 3000,  # cm; set above the site's obstacles before flying
+        })
     if req.control_system == ControlSystem.AUTONOMOUS_ONBOARD:
         params.update({
             "SERIAL1_PROTOCOL": 2,  # MAVLink2 to the companion computer
@@ -180,9 +190,10 @@ def px4_params(build: Build, req: RequirementSet, cat: Catalogue | None = None, 
         "MPC_XY_VEL_MAX": round(p.cruise_speed_kmh / 3.6, 1),
         "MPC_XY_CRUISE": round(p.cruise_speed_kmh / 3.6, 1),
         "COM_RC_LOSS_T": 0.5,
-        "NAV_RCL_ACT": 3,  # land on RC loss
-        "NAV_DLL_ACT": 0 if req.control_system != ControlSystem.AUTONOMOUS_ONBOARD else 3,  # datalink loss: land when the companion is the pilot
-        "COM_ARM_WO_GPS": 0 if req.needs_gps else 1,
+        "NAV_RCL_ACT": 2 if req.control_system == ControlSystem.GPS_AUTOPILOT else 3,  # RC loss: return on GPS, else land
+        # datalink loss: land when the companion is the pilot, return to launch on GPS, nothing otherwise
+        "NAV_DLL_ACT": 3 if req.control_system == ControlSystem.AUTONOMOUS_ONBOARD else (2 if req.control_system == ControlSystem.GPS_AUTOPILOT else 0),
+        "COM_ARM_WO_GPS": 0 if req.carries_gps() else 1,
     }
     if req.control_system == ControlSystem.AUTONOMOUS_ONBOARD:
         params.update({
@@ -264,7 +275,7 @@ def betaflight_cli(build: Build, req: RequirementSet, cat: Catalogue | None = No
         f"set vbat_max_cell_voltage = {round(ps.full_cell_v * 100)}",
         "set motor_pwm_protocol = DSHOT600",
         "set dshot_bidir = ON",
-        "set failsafe_procedure = DROP" if not req.needs_gps else "set failsafe_procedure = GPS-RESCUE",
+        "set failsafe_procedure = DROP" if not req.carries_gps() else "set failsafe_procedure = GPS-RESCUE",
         serialrx_line(build, cat),
         f"# rotors: {p.rotors} ({'hexa needs mixer HEXX' if p.rotors == 6 else 'mixer QUADX'})",
     ]
@@ -299,4 +310,6 @@ def bench_steps(build: Build, req: RequirementSet) -> list[str]:
         steps.insert(5, "Test the fibre link on the ground with the spool fitted; confirm the RF backup takes over when the fibre is disconnected.")
     if req.control_system == ControlSystem.AUTONOMOUS_ONBOARD:
         steps.insert(5, "Confirm MAVLink heartbeat from the companion computer and that GUIDED mode accepts a velocity setpoint on the bench (props off).")
+    if req.control_system == ControlSystem.GPS_AUTOPILOT:
+        steps.insert(5, "Calibrate the compass and the accelerometer, wait for a GPS fix, then confirm on the ground that a radio failsafe switches to return-to-launch (props off).")
     return steps

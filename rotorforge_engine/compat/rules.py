@@ -540,7 +540,11 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
     # the canister alone, the pack power no draw for it) and its fibre's payout rate (the whole spool stays aboard); each is
     # UNVERIFIED, never a silent pass (rule 5)
     for role, name, field_name in asm.unstated:
-        if field_name == "fibre_g_per_m":  # PHY-018: no stated rate and no sourced density for a printed diameter
+        if role == "equipment":  # the request's mission equipment (DECISIONS.md section 2): no record states what feeds it
+            out.append(_p("Supply for the mission equipment", f"{req.equipment_w:g} W, as stated in the request",
+                          "its input voltage is not in the catalogue: the pack power counts its draw, and no rail budget holds it",
+                          ProofState.UNVERIFIED, "Cannot verify", "check the equipment's input range against the pack's voltage, or feed it from its own regulator"))
+        elif field_name == "fibre_g_per_m":  # PHY-018: no stated rate and no sourced density for a printed diameter
             spool = sel.avionics.get(role)
             diameter = getattr(spool, "fibre_diameter_mm", None)
             why = (f"not in the catalogue, and the printed {diameter:g} mm diameter gives none without a sourced fibre density in the policy" if diameter is not None

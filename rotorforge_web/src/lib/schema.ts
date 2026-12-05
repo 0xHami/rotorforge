@@ -186,6 +186,8 @@ export const FIELD_GROUPS: Array<{ title: string; fields: string[] }> = [
     fields: [
       "payload_kg",
       "cargo_dims",
+      "equipment_kg",
+      "equipment_w",
       "range_km",
       "endurance_min",
       "one_way",

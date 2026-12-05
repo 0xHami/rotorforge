@@ -254,6 +254,11 @@ def guide_markdown(build: Build, req: RequirementSet, policy: Policy, cat: Catal
         specifics.append("Onboard computer on its own regulator; confirm the MAVLink heartbeat and a GUIDED velocity setpoint with props off before any autonomous flight.")
     if req.control_system == ControlSystem.AUTONOMOUS_ONBOARD:
         specifics.append("Failsafe without GPS is land-in-place; brief everyone that there is no return-to-home.")
+    if req.control_system == ControlSystem.GPS_AUTOPILOT:
+        specifics.append("GPS and compass on a mast, clear of the pack leads and ESCs; draw the geofence and set the return altitude above the site's obstacles before the first mission.")
+    if req.equipment_kg > 0:
+        specifics.append(f"Mission equipment ({req.equipment_kg:g} kg, {req.equipment_w:g} W, as stated in the request) under the centre of the motor circle; "
+                         "check its input voltage against the pack or its regulator before connecting it.")
     lines += ["## 7. Cargo, spool and computer specifics", ""] + ([f"- {s}" for s in specifics] or ["- none for this build"]) + [""]
     parts_to_print = planned_parts(build, req, cat, policy)
     if parts_to_print:

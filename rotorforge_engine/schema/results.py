@@ -47,7 +47,7 @@ class Part(BaseModel):
 class MassItem(BaseModel):
     item: str
     mass_g: float
-    provenance: str  # "spec" | "policy" | "computed"
+    provenance: str  # "spec" | "policy" | "computed" | "request" (the user's own figure: mission equipment)
 
 
 class Performance(BaseModel):

@@ -611,8 +611,11 @@ def thrust_to_weight(ac: Aircraft, policy: Policy, rho: float, ft: FullThrottle 
     return t_max_n * policy.thrust_derate * ac.rotors / w, t_max_n * ac.rotors / w, src
 
 
-def drag_area_m2(policy: Policy, wheelbase_mm: float, cargo_g: float, cargo_dims_mm: tuple[float, float, float] | None) -> float:
-    """Airframe CdA scaled from a reference quad, plus the cargo's own frontal area."""
+def drag_area_m2(policy: Policy, wheelbase_mm: float, cargo_g: float, cargo_dims_mm: tuple[float, float, float] | None,
+                 equipment_g: float = 0.0) -> float:
+    """Airframe CdA scaled from a reference quad, plus the cargo's own frontal area and that of the mission equipment the request
+    states (`equipment_g`): each a body under the airframe, the cargo by its dimensions when given, else, like the equipment, a cube
+    at the policy's cargo density."""
     wb = max(wheelbase_mm, 50.0) / 1000.0
     cda = policy.cd_a_ref_m2 * (wb / policy.wheelbase_ref_m) ** policy.cd_a_exponent
     if cargo_g > 0:
@@ -623,4 +626,7 @@ def drag_area_m2(policy: Policy, wheelbase_mm: float, cargo_g: float, cargo_dims
             side = (cargo_g / 1000.0 / policy.cargo_density_kg_m3) ** (1.0 / 3.0)
             face = side * side
         cda += policy.cd_cargo * face
+    if equipment_g > 0:
+        side = (equipment_g / 1000.0 / policy.cargo_density_kg_m3) ** (1.0 / 3.0)
+        cda += policy.cd_cargo * side * side
     return cda

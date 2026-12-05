@@ -174,7 +174,7 @@ class ScriptedClient:
 
 # ----------------------------------------------------------------------------- the rule-based stand-in
 _FIELD_WORDS: dict[str, str] = {
-    "payload": "payload_kg", "cargo": "payload_kg", "range": "range_km", "distance": "range_km", "endurance": "endurance_min",
+    "payload": "payload_kg", "cargo": "payload_kg", "equipment": "equipment_kg", "range": "range_km", "distance": "range_km", "endurance": "endurance_min",
     "flight time": "endurance_min", "fibre": "fibre_length_km", "fiber": "fibre_length_km", "spool": "fibre_length_km", "wind": "wind",
     "control": "control_system", "control system": "control_system", "prop": "prop_size_in", "propeller": "prop_size_in", "cells": "cells",
     "budget": "budget_usd", "quantity": "quantity", "altitude": "altitude_m", "temperature": "temperature_c", "speed": "cruise_speed_kmh",
@@ -183,6 +183,7 @@ _FIELD_WORDS: dict[str, str] = {
 }
 _ENUM_WORDS: dict[str, tuple[str, str]] = {
     "radio_fpv": ("control_system", "radio_fpv"), "radio fpv": ("control_system", "radio_fpv"), "fpv": ("control_system", "radio_fpv"),
+    "gps_autopilot": ("control_system", "gps_autopilot"), "gps autopilot": ("control_system", "gps_autopilot"), "waypoint": ("control_system", "gps_autopilot"),
     "fibre_human": ("control_system", "fibre_human"), "fibre human": ("control_system", "fibre_human"),
     "fibre_ai_ground": ("control_system", "fibre_ai_ground"), "fibre ai": ("control_system", "fibre_ai_ground"),
     "autonomous_onboard": ("control_system", "autonomous_onboard"), "autonomous": ("control_system", "autonomous_onboard"),

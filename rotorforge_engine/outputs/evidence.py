@@ -73,7 +73,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import margins as margins_mod
-from ..assembly import esc_resistance, fibre_payout
+from ..assembly import EQUIPMENT_ITEM, esc_resistance, fibre_payout
 from ..calculator_check import SIZE_CLASSES as CALCULATOR_SIZE_CLASSES
 from ..calculator_check import chemistry_of
 from ..catalog.ingest.calc_match import BRAND_ALIASES, brand_key, kv_agrees, marks_agree, motor_key, record_key, series_agrees
@@ -503,6 +503,8 @@ def proof_fields(interface: str) -> tuple[tuple[str, str], ...] | None:
     if interface.startswith("Power draw of the "):  # ENG-146: a load that states no draw, by its role's words (roles.role_words)
         role = role_of_words(interface.removeprefix("Power draw of the "))
         return ((role, "power_w_typ" if role == "compute" else "power_w"),)
+    if interface == "Supply for the mission equipment":  # the request's own equipment: no part of the catalogue, so no field to read
+        return ()
     if interface.startswith("Supply for the "):  # ENG-151: a load's supply across the pack's window, by its role's words
         role = role_of_words(interface.removeprefix("Supply for the "))
         return ((role, "input_v_min"), (role, "input_v_max"), (role, "cells_max"))
@@ -851,7 +853,7 @@ def _policies(ctx: _Ctx, specs: Iterable[PolicyKey], used_by: str) -> list[dict]
 
 # --------------------------------------------------------------------------------------------------------------- requirement
 _REQ_DERIVED = {
-    "mission_class": "Derived by RequirementSet from control_system: radio_fpv is training, fibre_human and fibre_ai_ground are cargo, autonomous_onboard is autonomous",
+    "mission_class": "Derived by RequirementSet from control_system: radio_fpv is training, fibre_human and fibre_ai_ground are cargo, gps_autopilot and autonomous_onboard are autonomous",
     "one_way": "Derived by RequirementSet: true on the fibre control systems, false otherwise",
     "pack_reused": "Derived by RequirementSet: false for a single-flight aircraft (design_life_flights 1), true otherwise",
 }
@@ -1747,8 +1749,8 @@ def pack_current_block(ctx: _Ctx, rating: Mapping[str, Any]) -> tuple[dict, list
     """The pack's current at full throttle the pack leads are sized for (Performance.pack_full_throttle_current_a; assembly.lead_current,
     physics/performance.py pack_full_throttle_current), restated apart from the engine: the current per rotor i, the rating current as
     `rating_current_block` restates it (`rating`), where it gives none the ESC record's cont_current_a; the continuous loads P_c, the
-    policy avionics_overhead_w and each avionics part's power (power_w, an onboard computer's power_w_typ, a fibre kit's
-    airborne_power_w; a receiver or VTX the build takes from its stack, ENG-140, with its own power_w); the pack at full charge, V_full behind R; V = (a + sqrt(a^2 - 4 R P_c)) / 2 with a = V_full - R N i (a / 2 where
+    policy avionics_overhead_w, each avionics part's power (power_w, an onboard computer's power_w_typ, a fibre kit's
+    airborne_power_w; a receiver or VTX the build takes from its stack, ENG-140, with its own power_w) and the request's equipment_w; the pack at full charge, V_full behind R; V = (a + sqrt(a^2 - 4 R P_c)) / 2 with a = V_full - R N i (a / 2 where
     the root vanishes, 0 where a is not positive), and I = N i + P_c / V (`formula_value`). Returns (entry, fields, policy values)."""
     sel, asm = ctx.cand.sel, ctx.cand.asm
     pack, n, pc = asm.aircraft.pack, sel.rotors, asm.pack_current
@@ -1758,6 +1760,7 @@ def pack_current_block(ctx: _Ctx, rating: Mapping[str, Any]) -> tuple[dict, list
     p_c = ctx.used.avionics_overhead_w
     for comp in [*sel.avionics.values(), *sel.integrated_parts().values()]:
         p_c += (comp.airborne_power_w or 0.0) if isinstance(comp, FibreKit) else (getattr(comp, "power_w", None) or getattr(comp, "power_w_typ", None) or 0.0)
+    p_c += ctx.req.equipment_w  # the request's mission equipment draws from the pack (DECISIONS.md section 2)
     want = v = None
     if i_rotor is not None:
         a = v_full - r * n * i_rotor
@@ -2245,6 +2248,12 @@ def mass_section(ctx: _Ctx, build: Build, recomputed: Sequence[MassItem] | None 
                                 + " at the frame specification's minimum wheelbase")
             e["policy"] = _policies(ctx, _frame_spec_keys(ctx), "mass table: frame specification")
             e["formula_value"] = frame_spec_mass_g(ctx)
+            e["formula_equal"] = math.isclose(m.mass_g, e["formula_value"], rel_tol=1e-9, abs_tol=1e-9)
+        elif m.item == EQUIPMENT_ITEM:
+            e["computation"] = ("Requirement equipment_kg x 1000: mission equipment the catalogue does not hold, the user's figure, carried and never "
+                                "released (assembly.assemble)")
+            e["inputs"] = ["requirement.equipment_kg"]
+            e["formula_value"] = ctx.req.equipment_kg * 1000.0
             e["formula_equal"] = math.isclose(m.mass_g, e["formula_value"], rel_tol=1e-9, abs_tol=1e-9)
         elif m.item.startswith("fibre spool canister"):
             e["computation"] = ("spool_mass_g - length_m x fibre_g_per_m + airborne_unit_mass_g: the spool without the fibre itself, which is carried as "

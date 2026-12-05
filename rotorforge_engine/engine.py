@@ -55,8 +55,8 @@ from .schema.components import required_any_for
 from .version import __version__
 
 # the words a refusal names a control system and an avionics role by, never their identifiers (docs/SERVICE.md: professional wording)
-CONTROL_LABELS = {"radio_fpv": "radio FPV", "fibre_human": "fibre-optic, human pilot", "fibre_ai_ground": "fibre-optic, AI ground station",
-                  "autonomous_onboard": "autonomous, onboard computer"}
+CONTROL_LABELS = {"radio_fpv": "radio FPV", "gps_autopilot": "GPS autopilot", "fibre_human": "fibre-optic, human pilot",
+                  "fibre_ai_ground": "fibre-optic, AI ground station", "autonomous_onboard": "autonomous, onboard computer"}
 
 
 def _joined(names: list[str], conjunction: str = "or") -> str:

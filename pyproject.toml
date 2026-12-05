@@ -19,7 +19,9 @@ dependencies = [
 dev = ["pytest>=8", "pytest-cov", "hypothesis", "pytest-asyncio", "httpx", "pytest-playwright", "ruff", "mypy"]
 ingest = ["requests", "beautifulsoup4", "lxml", "pdfplumber", "playwright", "anthropic"]
 db = ["sqlalchemy[asyncio]>=2.0", "alembic", "aiosqlite", "asyncpg"]
-api = ["fastapi", "uvicorn[standard]", "jinja2", "fpdf2", "sqlalchemy[asyncio]>=2.0", "alembic", "aiosqlite", "asyncpg", "anthropic"]
+# opentelemetry-api: fastapi's request telemetry calls its `_logs.get_logger` with positional arguments, which 1.46 made keyword-only
+# (every request then answers 500); held below 1.46 until fastapi follows (tests_deploy/test_dockerfile.py builds a fresh image)
+api = ["fastapi", "opentelemetry-api<1.46", "uvicorn[standard]", "jinja2", "fpdf2", "sqlalchemy[asyncio]>=2.0", "alembic", "aiosqlite", "asyncpg", "anthropic"]
 llm = ["anthropic"]
 scrape = ["requests", "undetected-chromedriver", "selenium", "setuptools", "beautifulsoup4", "lxml"]  # setuptools: distutils shim UC needs on Python 3.12+
 sitl = ["pymavlink>=2.4.50"]  # the companion and the harness; ultralytics, opencv-python and pyserial are lazy optionals (docs/SERVICE.md)

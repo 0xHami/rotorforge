@@ -1,6 +1,6 @@
 """Radio link range (PHY-014): every RF link the mission flies on, checked at the mission's farthest point.
 
-The links: on `radio_fpv` the control link (radio handset to receiver) and the video link (VTX, through the antenna
+The links: on `radio_fpv` and `gps_autopilot` the control link (radio handset to receiver) and the video link (VTX, through the antenna
 fitted to it when there is one, to the goggles or monitor); on a fibre build the RF backup link (radio handset to
 receiver) that takes over on a fibre break, its video going down the fibre. `autonomous_onboard` flies without RF:
 its receiver and development video are bench and development links, never checked against the mission.
@@ -213,7 +213,7 @@ def mission_links(avionics: dict[str, ComponentBase], ground_kit: dict[str, Comp
         link = RF_BACKUP if req.is_fibre() else (CONTROL_VIDEO if carries_video(avionics) else CONTROL)
         out.append(check_link(link, radio, rx, rx.band_mhz, need_m, fade))
     vtx, gog = avionics.get("vtx"), ground_kit.get("goggles")
-    if req.control_system == ControlSystem.RADIO_FPV and isinstance(vtx, VTX) and gog is not None:
+    if req.control_system in (ControlSystem.RADIO_FPV, ControlSystem.GPS_AUTOPILOT) and isinstance(vtx, VTX) and gog is not None:
         out.append(check_link(VIDEO, vtx, gog, vtx.band_mhz, need_m, fade, tx_antenna=avionics.get("antenna")))
     return out
 

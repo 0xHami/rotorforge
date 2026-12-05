@@ -97,7 +97,7 @@ export function proofStateLabel(state: string | null | undefined): string {
 }
 
 const CONTROL_SYSTEMS: Record<string, string> = {
-  radio_fpv: "Radio FPV", fibre_human: "Fibre-optic, human pilot", fibre_ai_ground: "Fibre-optic, AI ground station",
+  radio_fpv: "Radio FPV", gps_autopilot: "GPS autopilot, radio link", fibre_human: "Fibre-optic, human pilot", fibre_ai_ground: "Fibre-optic, AI ground station",
   autonomous_onboard: "Autonomous, onboard computer",
 };
 
@@ -125,6 +125,7 @@ const FIELDS: Record<string, string> = {
   video_in: "video input", control_out: "control output", input_v_min: "lowest input voltage", input_v_max: "highest input voltage",
   motor_outputs: "motor outputs", rated_load_kg: "rated load", wheelbase_mm: "wheelbase", power_w: "power", power_w_typ: "typical power",
   fibre_g_per_m: "fibre mass per metre", fibre_diameter_mm: "fibre diameter", fibre_density_g_cm3: "fibre density",
+  equipment_kg: "mission equipment mass", equipment_w: "mission equipment power",
 };
 // an identifier inside a phrase: lower-case words joined by underscores, not part of a path, a URL or a file name
 const IDENTIFIER = /(?<![\w/.:-])[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?![\w/.-])/g;
@@ -145,6 +146,7 @@ const FIELD_LABELS: Record<string, string> = {
   internal_resistance_mohm: "Internal resistance (milliohm)", gtin: "GTIN", ct0: "Thrust coefficient", cp0: "Power coefficient",
   units_per_pack: "Units per pack", control_system: "Control system", mission_class: "Mission class",
   fibre_g_per_m: "Fibre mass per metre (g/m)", fibre_diameter_mm: "Fibre diameter (mm)", fibre_density_g_cm3: "Fibre density (g/cm3)",
+  equipment_kg: "Mission equipment (kg)", equipment_w: "Mission equipment power (W)",
 };
 
 /** A requirement or catalogue field by its label ('range_km' -> 'Range (km)', 'rm_ohm' -> 'Winding resistance (ohm)'). */

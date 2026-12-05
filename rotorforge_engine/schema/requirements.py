@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field, model_validator
 
 class ControlSystem(str, Enum):
     RADIO_FPV = "radio_fpv"
+    GPS_AUTOPILOT = "gps_autopilot"  # an ArduPilot or PX4 autopilot on GPS (position hold, waypoints), supervised over a radio link
     FIBRE_HUMAN = "fibre_human"
     FIBRE_AI_GROUND = "fibre_ai_ground"
     AUTONOMOUS_ONBOARD = "autonomous_onboard"
@@ -45,6 +46,7 @@ class VideoSystem(str, Enum):
     AUTO = "auto"
     ANALOG = "analog"
     DIGITAL = "digital"
+    NONE = "none"  # no video downlink: a GPS autopilot aircraft flown by sight and telemetry
 
 
 class CargoDims(BaseModel):
@@ -77,8 +79,10 @@ class RequirementSet(BaseModel):
 
     # --- what it must do ----------------------------------------------------------
     payload_kg: float = Field(0.0, ge=0, description="Cargo mass only, beyond the aircraft's own parts.")
+    equipment_kg: float = Field(0.0, ge=0, description="Mission equipment the aircraft carries and never releases, which the catalogue does not hold: a gimbal camera, a laser scanner, a light, a sprayer's tank and pump. Counted as aircraft mass, itemised as stated here.")
+    equipment_w: float = Field(0.0, ge=0, description="Continuous power the mission equipment draws from the aircraft's pack, watts. Zero when it runs on its own battery.")
     cargo_dims: CargoDims | None = Field(None, description="Optional cargo box size for bay and CG.")
-    range_km: float | None = Field(None, ge=0, description="Distance the mission covers. A round trip unless the mission is one way.")
+    range_km: float | None = Field(None, ge=0, description="How far from the launch point the aircraft must reach, the farthest point. It flies there and back unless the mission is one way.")
     endurance_min: float | None = Field(None, ge=0, description="Time in the air required, hover-equivalent.")
     one_way: bool | None = Field(None, description="The aircraft flies out and does not come back. On by default for fibre control.")
     return_empty: bool = Field(False, description="Round trip only: the cargo is released at the far end and the return leg flies empty. Off by default (the cargo is assumed to come back); ignored one-way.")
@@ -88,8 +92,8 @@ class RequirementSet(BaseModel):
     reserve_pct: float | None = Field(None, ge=0, lt=100, description="Battery remaining at landing, percent: any share under the whole pack. The policy's reserve_pct_default when left empty.")
     fibre_length_km: float | None = Field(None, gt=0, description="Spool length for fibre control systems.")
     sub_250g: bool = Field(False, description="All-up mass must stay under 250 g.")
-    video_system: VideoSystem = Field(VideoSystem.AUTO, description="Analog, digital, or the engine's choice.")
-    needs_gps: bool = Field(False, description="GPS is optional; tick to include one.")
+    video_system: VideoSystem = Field(VideoSystem.AUTO, description="Analog, digital, or the engine's choice. None leaves the video downlink out, on a GPS autopilot aircraft only.")
+    needs_gps: bool = Field(False, description="GPS is optional; tick to include one. A GPS autopilot aircraft always carries one.")
     dev_video: bool = Field(False, description="Onboard autonomy only: fit an analog video transmitter and camera for development monitoring (plus goggles in the ground kit).")
     ip_rated: bool = Field(False, description="Weather resistance wanted. Recorded with the build; it does not change the parts chosen.")
 
@@ -132,6 +136,7 @@ class RequirementSet(BaseModel):
         if self.control_system is not None and self.mission_class is None:
             self.mission_class = {
                 ControlSystem.RADIO_FPV: MissionClass.TRAINING,
+                ControlSystem.GPS_AUTOPILOT: MissionClass.AUTONOMOUS,
                 ControlSystem.FIBRE_HUMAN: MissionClass.CARGO,
                 ControlSystem.FIBRE_AI_GROUND: MissionClass.CARGO,
                 ControlSystem.AUTONOMOUS_ONBOARD: MissionClass.AUTONOMOUS,
@@ -142,6 +147,9 @@ class RequirementSet(BaseModel):
             self.pack_reused = self.design_life_flights != 1
         if self.motor_out_tolerance and self.layout == Layout.QUAD:
             raise ValueError("motor_out_tolerance requires hexa; a quad cannot survive a motor failure")
+        if self.video_system == VideoSystem.NONE and self.control_system is not None and self.control_system != ControlSystem.GPS_AUTOPILOT:
+            raise ValueError("video_system none is for a GPS autopilot aircraft: radio FPV is flown through its video, a fibre kit carries its own, "
+                             "and onboard autonomy fits development video with dev_video")
         return self
 
     @property
@@ -154,6 +162,14 @@ class RequirementSet(BaseModel):
 
     def is_fibre(self) -> bool:
         return self.control_system in (ControlSystem.FIBRE_HUMAN, ControlSystem.FIBRE_AI_GROUND)
+
+    def carries_gps(self) -> bool:
+        """The aircraft carries a GPS: the user asked for one, or its control system flies on one (`gps_autopilot`)."""
+        return self.needs_gps or self.control_system == ControlSystem.GPS_AUTOPILOT
+
+    def flies_autopilot(self) -> bool:
+        """The mission needs an autopilot firmware (ArduPilot or PX4), whatever the layout: onboard autonomy and the GPS autopilot."""
+        return self.control_system in (ControlSystem.AUTONOMOUS_ONBOARD, ControlSystem.GPS_AUTOPILOT)
 
     def missing_fields(self) -> list[str]:
         """Fields that must be filled before a build can run (Mode 3 asks for these)."""

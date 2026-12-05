@@ -173,7 +173,8 @@ def _fc_ok(fc: FlightController, req: RequirementSet, rotors: int) -> bool:
     fw = [f.lower() for f in fc.firmware_support]
     if req.control_system == ControlSystem.AUTONOMOUS_ONBOARD and not fc.offboard_capable:
         return False
-    if (rotors == 6 or req.motor_out_tolerance) and fw and not ("ardupilot" in fw or "px4" in fw):
+    # a hexa, motor-out tolerance and the GPS autopilot fly ArduPilot or PX4: a controller that lists firmware and neither is out
+    if (rotors == 6 or req.motor_out_tolerance or req.control_system == ControlSystem.GPS_AUTOPILOT) and fw and not ("ardupilot" in fw or "px4" in fw):
         return False
     return not (fc.motor_outputs is not None and fc.motor_outputs < rotors)
 
@@ -703,7 +704,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
     skipped: list[str] = []
     wind = req.wind.value
     min_twr = policy.min_twr(wind)
-    cargo_g = req.payload_kg * 1000.0
+    cargo_g = (req.payload_kg + req.equipment_kg) * 1000.0  # what the frame estimate carries beyond the propulsion: cargo and mission equipment
     dm0 = margins_mod.derive(req, policy)
     if max_batteries is not None:
         policy = policy.model_copy(update={"search_batteries_per_cells": max_batteries})
@@ -754,6 +755,10 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
         k = (rotors, cells)
         if k not in fc_cache:
             opts = [f for f in fcs if _fc_ok(f, req, rotors) and (f.cells_max is None or f.cells_min is None or (f.cells_min <= cells <= f.cells_max))]
+            if req.flies_autopilot() or rotors == 6 or req.motor_out_tolerance:
+                # the mission flies ArduPilot or PX4: a controller that lists one of them before one that lists no firmware at all
+                # (whose firmware proofs are UNVERIFIED), by objective inside the tier
+                opts = [f for f in opts if {"ardupilot", "px4"} & {x.lower() for x in f.firmware_support}] or opts
             fc_cache[k] = _choose(cat, policy, opts, req.objective)
         return fc_cache[k]
 

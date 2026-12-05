@@ -38,6 +38,7 @@ asyncpg
 
 # api — FastAPI service, the server-rendered pages, the PDF build guide
 fastapi
+opentelemetry-api<1.46  # fastapi's request telemetry calls `_logs.get_logger` positionally; 1.46 made it keyword-only (every request answers 500)
 uvicorn[standard]
 jinja2
 fpdf2

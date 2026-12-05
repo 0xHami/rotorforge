@@ -18,19 +18,29 @@ The rules the system is built to. Decided with the owner; change a decision here
 
 ## 2. Control systems and missions
 
-- Four control systems: `radio_fpv` (training), `fibre_human`, `fibre_ai_ground` (same aircraft,
-  different ground kit), `autonomous_onboard` (GPS-denied). The AI ground station is the owner's
+- Five control systems: `radio_fpv` (training), `gps_autopilot` (an ArduPilot or PX4 autopilot that
+  holds position and flies waypoints on GPS, supervised over a radio link), `fibre_human`,
+  `fibre_ai_ground` (same aircraft, different ground kit), `autonomous_onboard` (GPS-denied). The AI ground station is the owner's
   custom equipment (a robot holds the handset) and is not modelled: an AI-ground build carries the
   fibre aircraft and the handset, picks no ground computer, input bridge or monitor, and is never
   refused for one. The ground station is not modelled beyond what pairs with the aircraft: goggles or
   a monitor are picked when the catalogue holds one that shows the aircraft's video; when none does,
   the build carries the aircraft, names the video system the pilot's display must show (UNVERIFIED),
-  and is never refused for it. GPS is an optional component, never a
-  requirement. Return-to-home is optional.
+  and is never refused for it. GPS is an optional component on every control system but
+  `gps_autopilot`, which requires one. Return-to-home is optional.
+- `gps_autopilot` carries a GPS, a receiver and its handset, and a flight controller that does not list
+  Betaflight or INAV alone. Its video is optional: a closed link's air unit that takes a camera carries it,
+  else a transmitter, camera and goggles are fitted when the catalogue pairs them; `video_system: none`
+  leaves it out. Its radio links are proved at the farthest point as on `radio_fpv`. A release is fitted
+  when the cargo is left at the far end (`return_empty`).
 - Fibre carries data only; the aircraft flies on its own battery. The spool is aircraft mass that pays
   out in flight (mass and CG move). RF backup link for fibre break. A fibre kit is spool + airborne
   transceiver + ground unit; its video and control interfaces are compatibility fields.
 - Payload = cargo only. Spool, compute, cameras, release servo and lights are aircraft mass, itemised.
+- Mission equipment the catalogue does not hold (a gimbal camera, a laser scanner, a light, a sprayer's
+  tank and pump) is the user's figure: `equipment_kg` and `equipment_w`. It is aircraft mass that is never
+  released, itemised as stated in the request, its draw counted in the pack power; its supply is
+  UNVERIFIED, since no record states its input range.
 - Cargo: mass required; dimensions optional (bay, landing-gear height, CG when given).
 - Range: round trip by default, one way for fibre. `return_empty` (off by default) flies the return leg
   without the cargo. Reserve at landing defaults to 10 %, user-adjustable; the landing cell voltage it
@@ -47,8 +57,8 @@ The rules the system is built to. Decided with the owner; change a decision here
 - Weather resistance is a flag; sub-250 g is a toggle; autonomy applies at every size.
 - Cruise speed defaults to the range-optimal speed when left blank (policy `optimise_cruise_speed`);
   the class default is the fallback and the result names the origin.
-- Firmware: Betaflight for training; ArduPilot (PX4 when the controller runs only PX4) for cargo and
-  autonomy. Parameter sets are generated for each; SITL tests the drone-side software.
+- Firmware: Betaflight for training; ArduPilot (PX4 when the controller runs only PX4) for cargo, the
+  GPS autopilot and autonomy. Parameter sets are generated for each; SITL tests the drone-side software.
 
 ## 3. Margins
 
@@ -159,8 +169,12 @@ The rules the system is built to. Decided with the owner; change a decision here
   current rating carries an unverified thermal check that the Monte Carlo does not sample. The wiring and
   hardware mass takes the current the leads are sized for: the rating current, else the ESC's continuous rating.
 - A propeller's mass is the mass of one propeller as it flies. A blade's weight is none: KDE's 'Weight: 10.1 g/blade'
-  weighs one blade of a propeller that mounts on an adapter sold apart, and T-Motor's 'Weight(Single Blade)' one
-  blade; such a propeller is held for its mass until the page states it.
+  weighs one blade of a propeller that mounts on an adapter sold apart; such a propeller is held for its mass until
+  the page states it. T-Motor weighs one piece under 'Weight(Single Blade)' and 'Average Single Blade Weight': on a
+  propeller its page calls one piece ('T-MOTOR Series: 2blades-integrated', 'Type: One-Piece Straight Propeller') that
+  piece is the propeller and the line is its mass (its one-piece HEP-L 28 in page prints the same 59 g as 'Single
+  Propeller Weight'); on a separated or folding propeller it is one blade of two, and the propeller is held.
+- A T-Motor propeller's size is its page's 'Model No.' line where that prints one ('21*6.3(533.4*160mm)').
 - A field holds the page's statement of what the field means: a controller's `motor_outputs` counts the
   outputs the page names for motors (its '8 motor outputs' beside '9x PWM outputs (8 motor, 1 LED)'), never
   an LED or servo output beside them; a total the page does not split is read as stated; two different

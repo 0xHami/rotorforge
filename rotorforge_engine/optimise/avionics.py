@@ -384,6 +384,27 @@ def plan_avionics(cat: Catalogue, req: RequirementSet, policy: Policy, rotors: i
             radio_for(CONTROL, rx)
         explain_unpaired()
 
+    elif cs == ControlSystem.GPS_AUTOPILOT:
+        # an autopilot on GPS, supervised over a radio link (DECISIONS.md section 2): the control link as on radio FPV, proved at the
+        # farthest point; the video optional (a closed link's air unit carries a camera's, else a transmitter, camera and goggles
+        # where the catalogue pairs them; none when the request asks for none); a release when the cargo is left at the far end
+        rx = take_receiver(CONTROL)
+        if req.video_system == VideoSystem.NONE:
+            plan.notes.append("video: none asked; the aircraft is flown by sight and telemetry")
+        else:
+            carried = closed_video(rx)
+            if isinstance(rx, AirUnit) and carried:
+                want("camera", carried)
+                plan.notes.append(f"video: {rx.name} carries the camera's video over the closed link {rx.closed_link} to its handset; no separate video transmitter")
+            else:
+                board_vtx = own_video()
+                video_kit("vtx", "camera", "antenna", "goggles", *video_choice(board_vtx), optional=True, own=board_vtx)
+        if req.payload_kg > 0 and req.return_empty and not req.one_way:
+            want("release", [r for r in cat.of(Category.RELEASE) if getattr(r, "rated_load_kg", 0) >= req.payload_kg])
+        if isinstance(rx, RECEIVER_MODELS):
+            radio_for(CONTROL, rx)
+        explain_unpaired()
+
     elif cs in (ControlSystem.FIBRE_HUMAN, ControlSystem.FIBRE_AI_GROUND):
         # the spool covers the farther of the fibre length asked and the farthest point (ENG-149, DECISIONS.md section 2); with no spool
         # that long the longest is planned, so its proof fails naming both distances
@@ -447,7 +468,7 @@ def plan_avionics(cat: Catalogue, req: RequirementSet, policy: Policy, rotors: i
             video_kit("dev_vtx", "dev_camera", "dev_antenna", "dev_goggles", [v for v in vtxs if v.system == "analog"], optional=True)
             plan.notes.append("development video transmitter fitted at the user's request; the mission does not use it")
 
-    if req.needs_gps:
+    if req.carries_gps():  # asked for, or the control system flies on one (`gps_autopilot`)
         want("gps", cat.of(Category.GPS))
     if need_pdb:
         want("pdb", cat.of(Category.PDB))

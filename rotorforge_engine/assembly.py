@@ -36,7 +36,6 @@ from .schema import (
     Battery,
     Category,
     ComponentBase,
-    ControlSystem,
     FibreKit,
     FlightController,
     Frame,
@@ -73,13 +72,13 @@ class FrameSpec:
 
 def firmware_for(req: RequirementSet, fc: FlightController | None, rotors: int) -> str:
     """The firmware a build flies (DECISIONS 2), picked from the firmware its flight controller lists (`firmware_support`): for an
-    onboard autonomous mission, a hexa or motor-out tolerance ArduPilot, else PX4, else the first listed (the firmware with
+    onboard autonomous mission, a GPS autopilot, a hexa or motor-out tolerance ArduPilot, else PX4, else the first listed (the firmware with
     motor-out handling and offboard control); otherwise Betaflight, else the first listed. A controller that lists no firmware
     gets the mission's own, ArduPilot or Betaflight: the outputs are made for it, and a proof that turns on whether the controller
     runs it (a CAN GPS, ENG-141) reads `lists_firmware` and is UNVERIFIED. The one rule the proofs, the GPS pick, the wiring and
     `Build.firmware` read."""
     fw = [f.lower() for f in (fc.firmware_support if fc else [])]
-    if req.control_system == ControlSystem.AUTONOMOUS_ONBOARD or rotors == 6 or req.motor_out_tolerance:
+    if req.flies_autopilot() or rotors == 6 or req.motor_out_tolerance:
         return "ardupilot" if ("ardupilot" in fw or not fw) else ("px4" if "px4" in fw else fw[0])
     return "betaflight" if ("betaflight" in fw or not fw) else fw[0]
 
@@ -198,6 +197,9 @@ class Assembled:
     # figures the build would count that no record states, each (role, part name, field): a load's draw, a fibre kit's airborne unit;
     # none counts as a number of its own, and the proofs make each UNVERIFIED (compat.rules.proofs, ENG-146)
     unstated: list[tuple[str, str, str]] = field(default_factory=list)
+
+
+EQUIPMENT_ITEM = "mission equipment (stated in the request)"  # the mass table's line for `RequirementSet.equipment_kg`
 
 
 class MissingFigure(ValueError):
@@ -533,6 +535,13 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
         if pw is None:
             unstated.append((role, comp.name, "power_w"))
         avionics_w += pw or 0.0
+    # mission equipment the catalogue does not hold (DECISIONS.md section 2): the user's figures, aircraft mass that is never released,
+    # its draw in the pack power; no record states its input range, so its supply is UNVERIFIED (compat proofs)
+    if req.equipment_kg > 0:
+        mt.append(MassItem(item=EQUIPMENT_ITEM, mass_g=req.equipment_kg * 1000.0, provenance="request"))
+    if req.equipment_w > 0:
+        avionics_w += req.equipment_w
+        unstated.append(("equipment", EQUIPMENT_ITEM, "input_v"))
     # the wiring and hardware mass is sized on the current the leads are sized for, never 0 A (ENG-146)
     i_lead, lead_src, lead_words = lead_current(sel.esc_spec, rating)
     if i_lead is None:
@@ -543,7 +552,7 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
     empty = sum(x.mass_g for x in mt)
 
     cargo_dims = (req.cargo_dims.l_mm, req.cargo_dims.w_mm, req.cargo_dims.h_mm) if req.cargo_dims else None
-    cda = drag_area_m2(policy, geo.wheelbase_mm, req.payload_kg * 1000.0, cargo_dims)
+    cda = drag_area_m2(policy, geo.wheelbase_mm, req.payload_kg * 1000.0, cargo_dims, req.equipment_kg * 1000.0)
     unc["cd_a"] = 0.30
     unc["avionics_w"] = 0.10
 
@@ -555,7 +564,7 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
     if lead_src == "esc_rating":
         notes.append(f"wiring and hardware mass sized on {lead_words}: nothing gives the motor's full-throttle current")
     pack_current = pack_full_throttle_current(i_lead, lead_src, lead_words, n, pack, ac.continuous_w)
-    cg = cg_for(sel, geo, policy, bat_mass_g=bat_g, cargo_g=req.payload_kg * 1000.0,
+    cg = cg_for(sel, geo, policy, bat_mass_g=bat_g, cargo_g=req.payload_kg * 1000.0, equipment_g=req.equipment_kg * 1000.0,
                 fibre_mass_g=fibre_mass, hw_mass_g=hw, centred_mass_g=frame_mass + motors_g + escs_g + (prop_mass_g(prop) * n if not sel.powertrain else 0.0)
                 + (_stated_mass(sel.fc.mass_g, f"flight controller {sel.fc.name}") if (sel.fc and not sel.stack) else 0.0))
     return Assembled(sel, ac, geo, mt, (ru.table and "table") or ("model" if (ru.prop.ct0 and ru.prop.cp0 and ru.motor.has_dc_model) else "fallback"),
@@ -566,7 +575,7 @@ _FORWARD_ROLES = ("compute", "camera", "cam_down", "cam_fwd", "vtx", "dev_vtx", 
 
 
 def cg_for(sel: Selection, geo: Geometry, policy: Policy, bat_mass_g: float, cargo_g: float, fibre_mass_g: float,
-           hw_mass_g: float, centred_mass_g: float) -> CGResult:
+           hw_mass_g: float, centred_mass_g: float, equipment_g: float = 0.0) -> CGResult:
     """Longitudinal CG from the policy placement rules (ENG-041).
 
     Assumes the motor circle, frame, ESCs, propellers, flight controller and hardware are symmetric about the
@@ -579,6 +588,8 @@ def cg_for(sel: Selection, geo: Geometry, policy: Policy, bat_mass_g: float, car
              CGItem("pack", bat_mass_g, policy.pack_position_fraction * half)]
     if cargo_g > 0:
         items.append(CGItem("cargo", cargo_g, policy.cargo_position_fraction * half, True, False))
+    if equipment_g > 0:  # the request's mission equipment hangs where the cargo does and stays aboard
+        items.append(CGItem("mission equipment", equipment_g, policy.cargo_position_fraction * half))
     for role, comp in sel.avionics.items():
         m = comp.mass_g or 0.0
         if isinstance(comp, FibreKit):
