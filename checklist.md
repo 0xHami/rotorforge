@@ -13,7 +13,7 @@ How to work an item:
 4. Done: the tests pass, the item is gone from `docs/TODO.md`, the doc describes the result, the box here is ticked,
    main is pushed.
 5. Never read `.env`. Scraper commands run only on the KRC machine, by the owner.
-6. New IDs take the next number. Highest used: CAT-071, DAT-030, DEP-010, ENG-165, GAT-015, LLM-012, OUT-027,
+6. New IDs take the next number. Highest used: CAT-071, DAT-030, DEP-010, ENG-166, GAT-015, LLM-012, OUT-027,
    PHY-032, SCR-066, TST-013, WEB-029, WSH-014.
 
 ## 1. Prices
@@ -618,7 +618,7 @@ What went wrong on the first run of each type, what fixed it, and where it stand
 | 15 Heavy-lift cargo hexacopter | refused: 13.8 kg at most | CAT-071; open: no ESC above 125 A continuous is served | refused: 13.7 kg at most |
 | 16 Portable surveillance and public-safety drone | built at 22 in | ENG-160, ENG-161, ENG-162 | 3.75 kg, 46.9 min, 95.4 % |
 | 17 Drone-in-a-box security patrol | refused: no onboard computer | ENG-160, ENG-161, ENG-162 | 3.75 kg, 46.9 min, 95.4 % |
-| 18 Tethered overwatch drone | refused: 2.1 kg at most | open: power through a tether is not modelled | refused: 66 % at most on batteries |
+| 18 Tethered overwatch drone | refused: 2.1 kg at most | ENG-166 (ground power through a tether), ENG-163, ENG-164 | 10.45 kg on ground power, 9.1 min of reserve, 98.0 % |
 | 19 Fibre-optic FPV reconnaissance drone | built at 88.8 % | ENG-162, ENG-164 | 3.38 kg, 26 min, 95.8 % |
 | 20 AI-flown fibre-optic drone | built at 77.4 % | ENG-162, ENG-163, ENG-164 | 5.66 kg, 29.7 min, 94.2 % |
 | 21 Light-show swarm drone | refused: no onboard computer; then built at 30 in and 6.2 kg | ENG-160, ENG-161, ENG-162 | 0.77 kg, 20.7 min, 95.8 % |
@@ -662,3 +662,6 @@ a frame specification (one frame is served) and a workshop list whose tools are 
 
 - [x] CAT-071 KDE's ESCs state one channel through their one control lead
   - **Result:** `kde._one_control_lead` computes one channel where a KDE ESC page prints one control lead of three wires ('ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)': one throttle signal); two control lead lines, a lead that is no three-wire lead and a typed count give nothing. The eleven KDE ESCs held for that one field are served and priced from the saved store pages: 20 to 125 A continuous, up to 14S, the largest ESC the catalogue serves (100 A before). The heavy cinema hexacopter gains margin (98.5 %) and the sprayer reaches 89.8 %. Tests: `tests_scrape/test_tmotor_esc.py::test_kdes_one_three_wire_control_lead_gives_one_channel`, `tests_scrape/test_required_fields.py`.
+
+- [x] ENG-166 A tethered aircraft flies on ground power
+  - **Result:** `tether_m`, `tether_g_per_m` and `tether_power_w` (all three or none) are the request's figures for a tether system the catalogue does not hold (DECISIONS.md section 2); a fibre aircraft takes none, and a tethered one is not one way and reaches no farther than its tether. The cable lifted at full height is a line of the mass table with the request as its provenance. The checks `tether_power` (hover power within `tether_power_fraction`, 0.8, of the tether's) and `tether_reserve` (the pack alone hovers `tether_reserve_min`, 3 min) stand in for endurance and range, the confidence samples both, the search sizes the pack for the reserve, and each refuses with numbers (the least power any lifting combination hovers on). 'Tether drag in wind' and 'Tether supply to the pack' are UNVERIFIED proofs; ArduPilot lands on a low pack; the guide, the evidence, the form and the labels carry the tether; policy version 18 adds the two margins, both user-adjustable. A payload refusal now counts the mission equipment and the tether the request states instead of answering '0 kg'. The tethered overwatch type builds: 10.45 kg with 3 kg of equipment and 100 m of cable, 893 W of the tether's 2,500 W at hover, 9.1 min of reserve, 98.0 %. Tests: `tests/test_tether.py` (5), `tests/test_evidence.py` (the two checks' margins).

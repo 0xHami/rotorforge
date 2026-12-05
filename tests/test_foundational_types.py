@@ -18,11 +18,11 @@ import foundational_types as ft
 from rotorforge_engine import RequirementSet
 
 # the types that build on the sourced catalogue at the confidence their profile asks
-BUILT = (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 17, 19, 20, 21)
+BUILT = (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 17, 18, 19, 20, 21)
 # the types refused today, each with the constraint the refusal names
-REFUSED = {1: "catalogue", 2: "catalogue", 13: "confidence", 15: "payload", 18: "confidence"}
+REFUSED = {1: "catalogue", 2: "catalogue", 13: "confidence", 15: "payload"}
 # a right-sized aircraft: the heaviest take-off mass a build of the type may have, kg (the top of the type's range in the book)
-HEAVIEST_KG = {3: 0.8, 4: 1.0, 5: 2.5, 6: 3.5, 7: 35.0, 8: 9.0, 9: 25.0, 10: 9.0, 11: 2.5, 12: 3.0, 14: 25.0, 16: 9.0, 17: 8.0, 19: 8.0, 20: 8.0, 21: 0.8}
+HEAVIEST_KG = {3: 0.8, 4: 1.0, 5: 2.5, 6: 3.5, 7: 35.0, 8: 9.0, 9: 25.0, 10: 9.0, 11: 2.5, 12: 3.0, 14: 25.0, 16: 9.0, 17: 8.0, 18: 30.0, 19: 8.0, 20: 8.0, 21: 0.8}
 
 
 @pytest.fixture(scope="module")

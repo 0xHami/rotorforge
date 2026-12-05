@@ -55,6 +55,16 @@ The rules the system is built to. Decided with the owner; change a decision here
   comes from the thrust margin at density altitude; a datasheet altitude limit is respected. Cold
   packs: internal resistance rises below the reference temperature by the policy coefficient.
 - Weather resistance is a flag; sub-250 g is a toggle; autonomy applies at every size.
+- A tethered aircraft flies on ground power. `tether_m` (the height the tether reaches), `tether_g_per_m`
+  (the cable's mass per metre) and `tether_power_w` (the continuous power the tether delivers at the
+  aircraft) are the request's figures for a system the catalogue does not hold, as mission equipment is;
+  the tether's airborne unit is part of `equipment_kg`. The aircraft lifts the whole cable at full height.
+  Its hover must fit inside `tether_power_fraction` (0.8) of the tether's power, the rest left for gusts
+  and climb; then the flight time is the ground supply's, and an endurance asked is met on ground power.
+  The pack is the reserve: it must hover `tether_reserve_min` (3 min), the time to come down and land when
+  the ground power fails. The cable's drag in wind is UNVERIFIED (the request states no diameter), and so
+  is the airborne unit's output to the pack. A fibre aircraft takes no tether, and a tethered one reaches
+  no farther than its tether.
 - Cruise speed defaults to the range-optimal speed when left blank (policy `optimise_cruise_speed`);
   the class default is the fallback and the result names the origin.
 - Firmware: Betaflight for training; ArduPilot (PX4 when the controller runs only PX4) for cargo, the

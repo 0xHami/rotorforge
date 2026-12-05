@@ -120,6 +120,12 @@ such a value as the catalogue treats a component, and the public view empties it
   mass is a line of the mass table with provenance `request`, part of the empty mass, never released, placed where the cargo
   hangs for the CG; the draw is in the continuous loads; the drag area counts it as a cube at the cargo density, as it counts
   cargo without dimensions; 'Supply for the mission equipment' is UNVERIFIED when it draws power.
+- Tether (`tether_m`, `tether_g_per_m`, `tether_power_w`, all three or none): the cable lifted at full height is a line of the
+  mass table with provenance `request`, hung at the centre. The checks `tether_power` (hover power within
+  `tether_power_fraction` of the tether's) and `tether_reserve` (the pack alone hovers `tether_reserve_min`) stand in for
+  endurance and range, the confidence samples both, and the search sizes the pack for the reserve. `Performance.tethered` is
+  set, `hover_min` is the pack's own, and the build says the flight time is the ground supply's. 'Tether drag in wind' and
+  'Tether supply to the pack' are UNVERIFIED proofs. ArduPilot and PX4 land on a low pack (the ground power has failed).
 - Mass: empty = frame (catalogue or policy spec estimate `120 g (W / 0.224 m)^1.6`, ×1.35 for hexa) +
   N motors (+ ESCs or stack) + N props + FC + packs + avionics + spool canister + airborne unit + compute +
   hardware (`20 g + 5 % of frame, motors and ESCs + 0.8 g per amp` of the rotors' rating current). Take-off =

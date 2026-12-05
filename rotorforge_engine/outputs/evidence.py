@@ -73,7 +73,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import margins as margins_mod
-from ..assembly import EQUIPMENT_ITEM, esc_resistance, fibre_payout
+from ..assembly import EQUIPMENT_ITEM, TETHER_ITEM, esc_resistance, fibre_payout
 from ..calculator_check import SIZE_CLASSES as CALCULATOR_SIZE_CLASSES
 from ..calculator_check import chemistry_of
 from ..catalog.ingest.calc_match import BRAND_ALIASES, brand_key, kv_agrees, marks_agree, motor_key, record_key, series_agrees
@@ -507,6 +507,10 @@ def proof_fields(interface: str) -> tuple[tuple[str, str], ...] | None:
         return ((role, "power_w_typ" if role == "compute" else "power_w"),)
     if interface == "Supply for the mission equipment":  # the request's own equipment: no part of the catalogue, so no field to read
         return ()
+    if interface == "Tether drag in wind":  # the request's own tether: no part of the catalogue
+        return ()
+    if interface == "Tether supply to the pack":  # the pack's window against an output no record states
+        return (("battery", "cells"), ("battery", "chemistry"), ("battery", "v_min_per_cell"), ("battery", "v_max_per_cell"))
     if interface.startswith("Supply for the "):  # ENG-151: a load's supply across the pack's window, by its role's words
         role = role_of_words(interface.removeprefix("Supply for the "))
         return ((role, "input_v_min"), (role, "input_v_max"), (role, "cells_max"))
@@ -2095,6 +2099,7 @@ def performance_section(ctx: _Ctx, build: Build, recomputed: Mapping[str, Any] |
     add("cg_offset_mm_full", "Longitudinal CG from the policy placement fractions of half the wheelbase (pack, cargo, spool, forward avionics) at take-off", [*cg_keys, *mass],
         inputs=["mass_table", "wheelbase_mm"])
     add("cg_offset_mm_empty", "The same with the fibre paid out and the cargo released", [*cg_keys, *mass], inputs=["mass_table", "wheelbase_mm"])
+    add("tethered", "Whether the request states a tether (tether_m): the aircraft then flies on ground power and hover_min is the pack's own", inputs=["requirement.tether_m"])
     add("packs_over_life", "ceil(design_life_flights / cycle_life); none when either is unknown", inputs=["requirement.design_life_flights"],
         fields=[("battery", "cycle_life", "none: packs_over_life is none without a cycle life")])
     add("pack_cycle_life", "The battery's cycle_life", source_field=("battery", "cycle_life", "none: the figure is none without a cycle life"))
@@ -2257,6 +2262,12 @@ def mass_section(ctx: _Ctx, build: Build, recomputed: Sequence[MassItem] | None 
             e["policy"] = _policies(ctx, _frame_spec_keys(ctx), "mass table: frame specification")
             e["formula_value"] = frame_spec_mass_g(ctx)
             e["formula_equal"] = math.isclose(m.mass_g, e["formula_value"], rel_tol=1e-9, abs_tol=1e-9)
+        elif m.item == TETHER_ITEM:
+            e["computation"] = ("Requirement tether_m x tether_g_per_m: the whole cable lifted at full height, the user's figures for a tether system "
+                                "the catalogue does not hold (assembly.assemble)")
+            e["inputs"] = ["requirement.tether_m", "requirement.tether_g_per_m"]
+            e["formula_value"] = (ctx.req.tether_m or 0.0) * (ctx.req.tether_g_per_m or 0.0)
+            e["formula_equal"] = math.isclose(m.mass_g, e["formula_value"], rel_tol=1e-9, abs_tol=1e-9)
         elif m.item == EQUIPMENT_ITEM:
             e["computation"] = ("Requirement equipment_kg x 1000: mission equipment the catalogue does not hold, the user's figure, carried and never "
                                 "released (assembly.assemble)")
@@ -2315,7 +2326,7 @@ def mass_section(ctx: _Ctx, build: Build, recomputed: Sequence[MassItem] | None 
 CHECK_BOUNDS: dict[str, str] = {
     "thrust_to_weight": "lower", "cruise_authority": "lower", "motor_out": "lower", "endurance": "lower", "range": "lower", "climb": "lower",
     "motor_thermal": "upper", "throttle_headroom": "upper", "sub_250g": "upper", "max_dimension": "upper", "frame_rating": "upper", "pack_fraction": "upper",
-    "budget": "upper", "pack_power": "pass_fail", "altitude_rating": "upper",
+    "budget": "upper", "pack_power": "pass_fail", "altitude_rating": "upper", "tether_power": "upper", "tether_reserve": "lower",
 }
 _ROUNDING = "rounded as Engine._to_build stores Check.margin (ENG-035)"
 MARGIN_FORMULAS: dict[str, str] = {
@@ -2347,6 +2358,8 @@ def _check_specs(ctx: _Ctx, name: str) -> tuple[list[PolicyKey], list[str], str]
         "pack_power": ([], [], "the pack must be able to deliver hover power (a real root of the loaded-current equation)"),
         "budget": ([], [], "requirement budget_usd over the scopes in budget_scope"),
         "altitude_rating": ([], [], "the lowest max_altitude_m the motor and the battery state, against requirement altitude_m"),
+        "tether_power": (["tether_power_fraction"], [], "requirement tether_power_w times policy tether_power_fraction: the hover power a tethered aircraft may draw"),
+        "tether_reserve": (["tether_reserve_min"], ["reserve_pct"], "policy tether_reserve_min: the pack alone, flown to the derived reserve, when the ground power fails"),
     }
     return table.get(name, ([], [], "not described by the evidence table"))
 
@@ -2355,7 +2368,7 @@ CHECK_KEYS = ("ok", "asked", "got", "margin")
 # The Performance figure whose number a check's `got` states, where it is one: the figure in the bundle's performance section carries
 # its computation (the hover duty, with the ESC's series resistance it reads, for throttle_headroom).
 CHECK_FIGURES: dict[str, str] = {"thrust_to_weight": "twr_derated", "cruise_authority": "cruise_authority", "endurance": "hover_min", "range": "range_km",
-                                 "climb": "climb_rate_ms", "throttle_headroom": "hover_duty"}
+                                 "climb": "climb_rate_ms", "throttle_headroom": "hover_duty", "tether_power": "hover_power_w", "tether_reserve": "hover_min"}
 
 
 def checks_section(ctx: _Ctx, checks: Sequence[Mapping[str, Any]], recomputed: Sequence[Mapping[str, Any]] | None = None) -> list[dict]:

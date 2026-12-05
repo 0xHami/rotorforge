@@ -50,9 +50,9 @@ time, and `python scripts/foundational_types.py` prints the same table.
 
 | Types | Expected |
 |---|---|
-| 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 17, 19, 20, 21 | a build at 0.90 or more with no failed proof, its propulsion, controller and battery, a take-off mass inside the type's range, and a workshop list of 30 lines or more |
+| 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 17, 18, 19, 20, 21 | a build at 0.90 or more with no failed proof, its propulsion, controller and battery, a take-off mass inside the type's range, and a workshop list of 30 lines or more |
 | 1, 2 | refused on the catalogue (CAT-064) |
-| 13, 18 | refused on confidence, with the highest confidence the catalogue reaches |
+| 13 | refused on confidence, with the highest confidence the catalogue reaches |
 | 15 | refused on payload, with the heaviest cargo the catalogue lifts |
 
 The lists are a ratchet: a type that starts to build moves to the first row, and none moves back.

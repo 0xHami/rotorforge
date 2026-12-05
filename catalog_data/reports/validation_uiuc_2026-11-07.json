@@ -80,8 +80,8 @@
   "statistics": "median, median absolute, p10 and p90 (linear interpolation), rounded to three decimals; per-file values to four; nothing tuned"
  },
  "policy": {
-  "version": 17,
-  "hash": "c454452edb569c82",
+  "version": 18,
+  "hash": "f661be2e2eaaa4a4",
   "figure_of_merit_by_diameter": [
    [
     3.0,

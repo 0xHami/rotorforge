@@ -136,7 +136,9 @@ def ardupilot_params(build: Build, req: RequirementSet, cat: Catalogue | None = 
         params.update({
             "FS_THR_ENABLE": 1,  # radio failsafe: return to launch on GPS
             "FS_GCS_ENABLE": 1,  # ground-station heartbeat lost: return to launch
-            "BATT_FS_LOW_ACT": 2,  # low battery: return to launch while the reserve lasts
+            # low battery: return to launch while the reserve lasts; on a tether the ground power has failed and the pack is the
+            # reserve that lands the aircraft where it hangs
+            "BATT_FS_LOW_ACT": 1 if req.tethered() else 2,
             "FENCE_ENABLE": 1,  # the geofence the operator draws before the first mission
             "FENCE_ACTION": 1,  # return to launch, else land
             "RTL_ALT": 3000,  # cm; set above the site's obstacles before flying

@@ -295,10 +295,19 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
         twr_mo = t_max_total * policy.thrust_derate * lifting / max(w_n, 1e-9)
         checks.append(Check("motor_out", twr_mo >= policy.motor_out_twr, f"{policy.motor_out_twr:.2f} with one motor out ({lifting} of {sel.rotors} rotors lifting)",
                             f"{twr_mo:.2f}", twr_mo / policy.motor_out_twr))
-    if req.endurance_min:
-        checks.append(Check("endurance", mission.hover_min >= req.endurance_min, f"{req.endurance_min:g} min", f"{mission.hover_min:.1f} min hover", mission.hover_min / req.endurance_min))
-    if req.range_km:
-        checks.append(Check("range", mission.range_km >= req.range_km, f"{req.range_km:g} km {'one way' if req.one_way else 'round trip'}", f"{mission.range_km:.1f} km", mission.range_km / req.range_km))
+    if req.tethered():
+        # on ground power (DECISIONS.md section 2): the hover inside the policy's share of the tether's power, and the pack alone the
+        # reserve that brings the aircraft down; they stand in for endurance and range, which the ground supply and the tether set
+        budget_w = (req.tether_power_w or 0.0) * policy.tether_power_fraction
+        checks.append(Check("tether_power", hs.pack_w <= budget_w, f"hover within {policy.tether_power_fraction * 100:.0f} % of the tether's {req.tether_power_w:g} W",
+                            f"{hs.pack_w:.0f} W at hover" if math.isfinite(hs.pack_w) else f"hover power {BEYOND_PACK}", budget_w / max(hs.pack_w, 1e-9)))
+        checks.append(Check("tether_reserve", mission.hover_min >= policy.tether_reserve_min, f"{policy.tether_reserve_min:g} min of hover on the pack alone",
+                            f"{mission.hover_min:.1f} min", mission.hover_min / max(policy.tether_reserve_min, 1e-9)))
+    else:
+        if req.endurance_min:
+            checks.append(Check("endurance", mission.hover_min >= req.endurance_min, f"{req.endurance_min:g} min", f"{mission.hover_min:.1f} min hover", mission.hover_min / req.endurance_min))
+        if req.range_km:
+            checks.append(Check("range", mission.range_km >= req.range_km, f"{req.range_km:g} km {'one way' if req.one_way else 'round trip'}", f"{mission.range_km:.1f} km", mission.range_km / req.range_km))
     if policy.min_climb_rate_ms > 0.0:  # a floor of 0 (an allowed override) asks no climb, so no check carries a distance to it
         checks.append(Check("climb", climb >= policy.min_climb_rate_ms, f"{policy.min_climb_rate_ms:g} m/s", f"{climb:.1f} m/s", climb / policy.min_climb_rate_ms))
     if sel.motor_spec.max_current_a:
@@ -430,13 +439,20 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
         nominal["range_cap_km"] = spool.length_m / 1000.0
     unc = dict(asm.uncertainties)
     unc["power"] = mission.uncertainty
-    reqs = {"min_twr": mt, "endurance_min": req.endurance_min or 0.0, "range_km": req.range_km or 0.0,
+    if req.tethered():  # the samples carry the hover power against the tether's share and the pack's own minutes against the reserve
+        nominal["hover_power_w"] = hs.pack_w if math.isfinite(hs.pack_w) else 0.0
+    reqs = {"min_twr": mt, "endurance_min": 0.0 if req.tethered() else req.endurance_min or 0.0, "range_km": 0.0 if req.tethered() else req.range_km or 0.0,
+            "tether_power_w": (req.tether_power_w or 0.0) * policy.tether_power_fraction if req.tethered() else 0.0,
+            "tether_reserve_min": policy.tether_reserve_min if req.tethered() else 0.0,
             "min_climb_ms": policy.min_climb_rate_ms, "hover_current_fraction_max": policy.hover_current_fraction_max,
             "sub_250": 1.0 if req.sub_250g else 0.0, "auw_g": ac.takeoff_mass_g, "max_duty": policy.max_duty_hover if hs.duty is not None else 0.0,
             "min_cruise_authority": dm.cruise_authority_floor}
     conf = confidence_eval(nominal, unc, reqs, policy, seed=policy.monte_carlo_seed if seed is None else seed)
 
     warnings = list(dm.notes) + list(asm.notes) + list(mission.notes) + list(plan.notes) + ceiling_notes
+    if req.tethered():
+        warnings.append(f"tethered: the flight time is the ground supply's; the hover draws {hs.pack_w:.0f} W of the tether's {req.tether_power_w:g} W, and "
+                        f"the pack alone hovers {mission.hover_min:.1f} min, the reserve to come down and land when the ground power fails")
     if unknown:
         warnings.append("no US-shipping price in the catalogue for: " + ", ".join(unknown))
     if sel.frame is None:
@@ -562,14 +578,21 @@ def screen_thrust_n(ac, policy: Policy, rho: float) -> float:
     return full_throttle(ac, rho, twr_voltage(ac, policy)).thrust_per_rotor_n
 
 
+def _pack_minutes(req: RequirementSet, policy: Policy) -> float | None:
+    """The hover minutes the pack itself must fly: the endurance asked, or on a tether the policy's reserve (the flight time is the
+    ground supply's)."""
+    return policy.tether_reserve_min if req.tethered() else req.endurance_min
+
+
 def _energy_hopeless(ac, req: RequirementSet, policy: Policy, rho: float, reserve_pct: float) -> bool:
     """A pack whose energy cannot cover the endurance even at ideal (figure of merit 1) hover power is skipped (ENG-103 pruning)."""
-    if not req.endurance_min:
+    minutes = _pack_minutes(req, policy)
+    if not minutes:
         return False
     t_total = ac.takeoff_mass_g / 1000.0 * G
     p_ideal = ac.rotors * (t_total / ac.rotors) * math.sqrt(t_total / ac.rotors / (2.0 * rho * ac.rotor.prop.disk_area_m2))
     usable_wh = ac.pack.energy_wh * (1.0 - reserve_pct / 100.0)
-    return usable_wh / max(p_ideal, 1e-9) * 60.0 < req.endurance_min
+    return usable_wh / max(p_ideal, 1e-9) * 60.0 < minutes
 
 
 def _without_board(sel: Selection) -> Selection:
@@ -584,7 +607,9 @@ def _energy_ratio(asm: Assembled, req: RequirementSet, policy: Policy, rho: floa
     cruise speed and the mission simulation `evaluate` runs for it (no proofs, no confidence): 1 or more when the pack covers both,
     infinite when neither is asked. The search's screen for a catalogue with more capacity classes than it evaluates. A fibre spool
     shorter than the range is no shortage of the pack and is left to the evaluation."""
-    if not req.endurance_min and not req.range_km:
+    minutes = _pack_minutes(req, policy)
+    km = None if req.tethered() else req.range_km  # a tethered aircraft holds over its station: the pack flies no range
+    if not minutes and not km:
         return math.inf
     ac = asm.aircraft
     v_cruise, _origin, _notes = choose_cruise_speed(ac, req, policy, rho)
@@ -592,9 +617,9 @@ def _energy_ratio(asm: Assembled, req: RequirementSet, policy: Policy, rho: floa
     pol = margins_mod.apply(policy, dm, req.wind.value)
     mission = simulate(ac, pol, req.altitude_m, req.temperature_c, v_cruise, pol.wind_ms(req.wind.value), bool(req.one_way), dm.reserve_pct,
                        return_empty=bool(req.return_empty))
-    shares = [mission.hover_min / req.endurance_min] if req.endurance_min else []
-    if req.range_km:
-        shares.append(mission.range_km / req.range_km)
+    shares = [mission.hover_min / minutes] if minutes else []
+    if km:
+        shares.append(mission.range_km / km)
     return min(s for s in shares) if all(math.isfinite(s) for s in shares) else 0.0
 
 

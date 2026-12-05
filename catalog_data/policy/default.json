@@ -1,5 +1,5 @@
 {
-  "version": 17,
+  "version": 18,
   "changelog": [
     {
       "version": 2,
@@ -96,6 +96,12 @@
       "date": "2026-12-05",
       "who": "Claude Code (foundational types round)",
       "change": "ENG-163: search_series_max (4), the most identical batteries the search joins in series into one pack for a cell count the catalogue holds no battery of"
+    },
+    {
+      "version": 18,
+      "date": "2026-12-05",
+      "who": "Claude Code (foundational types round)",
+      "change": "ENG-166: tether_power_fraction (0.8) and tether_reserve_min (3 min), the margins of an aircraft flown on ground power through a tether; both user-adjustable"
     }
   ],
   "thrust_derate": 0.7,
@@ -498,6 +504,8 @@
   "esc_headroom_single_flight": 0.05,
   "ir_temp_coeff_per_c": 0.03,
   "ir_reference_c": 25.0,
+  "tether_power_fraction": 0.8,
+  "tether_reserve_min": 3.0,
   "motor_out_twr": 1.2,
   "motor_thermal_derate_per_10c": 0.05,
   "motor_rating_reference_c": 25.0,
@@ -645,7 +653,9 @@
     "max_tip_mach",
     "cg_envelope_fraction",
     "motor_out_twr",
-    "link_fade_margin_db"
+    "link_fade_margin_db",
+    "tether_power_fraction",
+    "tether_reserve_min"
   ],
   "override_limits": {
     "thrust_derate": [
@@ -783,6 +793,14 @@
     "link_fade_margin_db": [
       0.0,
       null
+    ],
+    "tether_power_fraction": [
+      0.3,
+      1.0
+    ],
+    "tether_reserve_min": [
+      0.5,
+      30.0
     ]
   }
 }

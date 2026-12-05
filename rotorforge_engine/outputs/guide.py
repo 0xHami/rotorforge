@@ -257,6 +257,10 @@ def guide_markdown(build: Build, req: RequirementSet, policy: Policy, cat: Catal
         specifics.append("Failsafe without GPS is land-in-place; brief everyone that there is no return-to-home.")
     if req.control_system == ControlSystem.GPS_AUTOPILOT:
         specifics.append("GPS and compass on a mast, clear of the pack leads and ESCs; draw the geofence and set the return altitude above the site's obstacles before the first mission.")
+    if req.tethered():
+        specifics.append(f"Tether ({req.tether_m:g} m, {req.tether_g_per_m:g} g/m, {req.tether_power_w:g} W, as stated in the request): the airborne unit under the centre "
+                         "with a strain relief that takes the cable's pull off the connector; it feeds the pack leads, so check its output against the "
+                         "pack's voltage before connecting it. The pack stays fitted: it is the reserve that lands the aircraft when the ground power fails.")
     if req.equipment_kg > 0:
         specifics.append(f"Mission equipment ({req.equipment_kg:g} kg, {req.equipment_w:g} W, as stated in the request) under the centre of the motor circle; "
                          "check its input voltage against the pack or its regulator before connecting it.")

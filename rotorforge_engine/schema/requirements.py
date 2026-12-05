@@ -81,6 +81,9 @@ class RequirementSet(BaseModel):
     payload_kg: float = Field(0.0, ge=0, description="Cargo mass only, beyond the aircraft's own parts.")
     equipment_kg: float = Field(0.0, ge=0, description="Mission equipment the aircraft carries and never releases, which the catalogue does not hold: a gimbal camera, a laser scanner, a light, a sprayer's tank and pump. Counted as aircraft mass, itemised as stated here.")
     equipment_w: float = Field(0.0, ge=0, description="Continuous power the mission equipment draws from the aircraft's pack, watts. Zero when it runs on its own battery.")
+    tether_m: float | None = Field(None, gt=0, description="Tether length, metres: the aircraft hovers at up to this height on power sent up a tether from the ground, for as long as the ground supply runs. Leave empty for a free-flying aircraft. State the tether's airborne unit in the equipment mass.")
+    tether_g_per_m: float | None = Field(None, gt=0, description="Mass of the tether per metre, grams, as its maker states it. Needed with a tether: the aircraft lifts the whole cable at full height.")
+    tether_power_w: float | None = Field(None, gt=0, description="Continuous power the tether delivers at the aircraft, watts, as its maker states it. Needed with a tether: the hover must fit inside it with the policy's margin.")
     cargo_dims: CargoDims | None = Field(None, description="Optional cargo box size for bay and CG.")
     range_km: float | None = Field(None, ge=0, description="How far from the launch point the aircraft must reach, the farthest point. It flies there and back unless the mission is one way.")
     endurance_min: float | None = Field(None, ge=0, description="Time in the air required, hover-equivalent.")
@@ -147,6 +150,13 @@ class RequirementSet(BaseModel):
             self.pack_reused = self.design_life_flights != 1
         if self.motor_out_tolerance and self.layout == Layout.QUAD:
             raise ValueError("motor_out_tolerance requires hexa; a quad cannot survive a motor failure")
+        if self.tether_m is not None:
+            if self.control_system in (ControlSystem.FIBRE_HUMAN, ControlSystem.FIBRE_AI_GROUND):
+                raise ValueError("a fibre aircraft takes no tether: it flies out on its spool; a tether holds an aircraft over one point")
+            if self.one_way:
+                raise ValueError("a tethered aircraft is not one way: it holds over its ground station and lands there")
+            if self.range_km is not None and self.range_km * 1000.0 > self.tether_m:
+                raise ValueError(f"a tethered aircraft reaches no farther than its tether: range_km {self.range_km:g} km is beyond tether_m {self.tether_m:g} m")
         if self.video_system == VideoSystem.NONE and self.control_system is not None and self.control_system != ControlSystem.GPS_AUTOPILOT:
             raise ValueError("video_system none is for a GPS autopilot aircraft: radio FPV is flown through its video, a fibre kit carries its own, "
                              "and onboard autonomy fits development video with dev_video")
@@ -159,6 +169,10 @@ class RequirementSet(BaseModel):
     def reserve_was_set(self) -> bool:
         """Whether the request names a reserve (else the policy's reserve_pct_default stands, or the single-flight reserve)."""
         return self.reserve_pct is not None
+
+    def tethered(self) -> bool:
+        """The aircraft flies on ground power through a tether (`tether_m` is stated)."""
+        return self.tether_m is not None
 
     def is_fibre(self) -> bool:
         return self.control_system in (ControlSystem.FIBRE_HUMAN, ControlSystem.FIBRE_AI_GROUND)
@@ -181,6 +195,8 @@ class RequirementSet(BaseModel):
             missing.append("range_km or endurance_min")
         if self.is_fibre() and self.fibre_length_km is None:
             missing.append("fibre_length_km")
+        if any(v is not None for v in (self.tether_m, self.tether_g_per_m, self.tether_power_w)):  # a tether is its three figures or none
+            missing += [f for f in ("tether_m", "tether_g_per_m", "tether_power_w") if getattr(self, f) is None]
         return missing
 
 

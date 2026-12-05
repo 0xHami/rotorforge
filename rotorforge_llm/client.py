@@ -174,7 +174,7 @@ class ScriptedClient:
 
 # ----------------------------------------------------------------------------- the rule-based stand-in
 _FIELD_WORDS: dict[str, str] = {
-    "payload": "payload_kg", "cargo": "payload_kg", "equipment": "equipment_kg", "range": "range_km", "distance": "range_km", "endurance": "endurance_min",
+    "payload": "payload_kg", "cargo": "payload_kg", "equipment": "equipment_kg", "tether": "tether_m", "range": "range_km", "distance": "range_km", "endurance": "endurance_min",
     "flight time": "endurance_min", "fibre": "fibre_length_km", "fiber": "fibre_length_km", "spool": "fibre_length_km", "wind": "wind",
     "control": "control_system", "control system": "control_system", "prop": "prop_size_in", "propeller": "prop_size_in", "cells": "cells",
     "budget": "budget_usd", "quantity": "quantity", "altitude": "altitude_m", "temperature": "temperature_c", "speed": "cruise_speed_kmh",

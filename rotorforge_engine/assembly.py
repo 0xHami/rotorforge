@@ -228,6 +228,7 @@ class Assembled:
 
 
 EQUIPMENT_ITEM = "mission equipment (stated in the request)"  # the mass table's line for `RequirementSet.equipment_kg`
+TETHER_ITEM = "tether lifted at full height (stated in the request)"  # the mass table's line for `tether_m` x `tether_g_per_m`
 
 
 class MissingFigure(ValueError):
@@ -572,6 +573,12 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
     if req.equipment_w > 0:
         avionics_w += req.equipment_w
         unstated.append(("equipment", EQUIPMENT_ITEM, "input_v"))
+    # a tether (DECISIONS.md section 2): the aircraft lifts the whole cable at full height, the user's figures; its drag in wind and
+    # its airborne unit's output to the pack are stated by no record (compat proofs, UNVERIFIED)
+    tether_g = (req.tether_m or 0.0) * (req.tether_g_per_m or 0.0) if req.tethered() else 0.0
+    if tether_g > 0:
+        mt.append(MassItem(item=TETHER_ITEM, mass_g=tether_g, provenance="request"))
+        unstated.append(("tether", TETHER_ITEM, "drag"))
     # the wiring and hardware mass is sized on the current the leads are sized for, never 0 A (ENG-146)
     i_lead, lead_src, lead_words = lead_current(sel.esc_spec, rating)
     if i_lead is None:
@@ -596,7 +603,8 @@ def assemble(cat: Catalogue, sel: Selection, req: RequirementSet, policy: Policy
     pack_current = pack_full_throttle_current(i_lead, lead_src, lead_words, n, pack, ac.continuous_w)
     cg = cg_for(sel, geo, policy, bat_mass_g=bat_g, cargo_g=req.payload_kg * 1000.0, equipment_g=req.equipment_kg * 1000.0,
                 fibre_mass_g=fibre_mass, hw_mass_g=hw, centred_mass_g=frame_mass + motors_g + escs_g + (prop_mass_g(prop) * n if not sel.powertrain else 0.0)
-                + (_stated_mass(sel.fc.mass_g, f"flight controller {sel.fc.name}") if (sel.fc and not sel.stack) else 0.0))
+                + (_stated_mass(sel.fc.mass_g, f"flight controller {sel.fc.name}") if (sel.fc and not sel.stack) else 0.0)
+                + tether_g)  # the cable hangs from the centre
     return Assembled(sel, ac, geo, mt, (ru.table and "table") or ("model" if (ru.prop.ct0 and ru.prop.cp0 and ru.motor.has_dc_model) else "fallback"),
                      mmc or 0.0, notes, unc, cg, rating, pack_current, hardware_current_a=i_lead, hardware_current_source=lead_src, unstated=unstated)
 

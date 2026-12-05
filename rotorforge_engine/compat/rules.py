@@ -558,6 +558,13 @@ def proofs(asm: Assembled, req: RequirementSet, policy: Policy, rho: float, tip_
             out.append(_p("Supply for the mission equipment", f"{req.equipment_w:g} W, as stated in the request",
                           "its input voltage is not in the catalogue: the pack power counts its draw, and no rail budget holds it",
                           ProofState.UNVERIFIED, "Cannot verify", "check the equipment's input range against the pack's voltage, or feed it from its own regulator"))
+        elif role == "tether":  # a tether (DECISIONS.md section 2): its weight is counted; its drag in wind and its supply are stated nowhere
+            out.append(_p("Tether drag in wind", f"{req.tether_m:g} m of cable in {req.wind.value} wind",
+                          "the request states the cable's mass, not its diameter: its weight is in the mass table, its drag in no figure",
+                          ProofState.UNVERIFIED, "Cannot verify", "ask the tether's maker for the cable's drag or its wind limit at this height"))
+            out.append(_p("Tether supply to the pack", f"{req.tether_power_w:g} W continuous at the aircraft, as stated in the request",
+                          f"the airborne unit's output voltage is not in the catalogue; the pack runs {pack_window(string, policy)[0]:.1f}-{pack_window(string, policy)[1]:.1f} V",
+                          ProofState.UNVERIFIED, "Cannot verify", "check that the airborne unit's output matches the pack's voltage and floats it without overcharging"))
         elif field_name == "fibre_g_per_m":  # PHY-018: no stated rate and no sourced density for a printed diameter
             spool = sel.avionics.get(role)
             diameter = getattr(spool, "fibre_diameter_mm", None)

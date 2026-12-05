@@ -45,7 +45,9 @@ def evaluate(
                   policy_mass_share (share of AUW that is policy-estimated), parasite_share (of cruise power),
                   range_cap_km (optional: a fibre aircraft's spool, which bounds the range of every sample)
     uncertainties keys (relative 1-sigma): thrust, power, capacity, hardware_mass, frame_mass, cd_a, avionics_w
-    requirements keys: min_twr, endurance_min (optional), range_km (optional), min_climb_ms (0: no climb check),
+    requirements keys: min_twr, endurance_min (optional), range_km (optional), tether_power_w and tether_reserve_min (a tethered
+                       aircraft: its hover power, nominal hover_power_w, within the tether's share, and its pack's own minutes),
+                       min_climb_ms (0: no climb check),
                        hover_current_fraction_max, sub_250 (optional, 1/0), auw_g (nominal), max_duty (optional)
     The seed makes the result reproducible for a given run (ENG-121).
     """
@@ -96,6 +98,13 @@ def evaluate(
     if requirements.get("range_km"):
         checks["range"] = range_km >= requirements["range_km"]
         margins["range"] = _sigma_margin(range_km, requirements["range_km"], True)
+    if requirements.get("tether_power_w") and nominal.get("hover_power_w"):  # a tethered aircraft: the hover inside the tether's share
+        hover_w = nominal["hover_power_w"] * hover_power_factor
+        checks["tether_power"] = hover_w <= requirements["tether_power_w"]
+        margins["tether_power"] = _sigma_margin(hover_w, requirements["tether_power_w"], False)
+    if requirements.get("tether_reserve_min"):  # and the pack alone the reserve that brings it down
+        checks["tether_reserve"] = hover_min >= requirements["tether_reserve_min"]
+        margins["tether_reserve"] = _sigma_margin(hover_min, requirements["tether_reserve_min"], True)
     if requirements.get("min_climb_ms"):  # a floor of 0 asks no climb (search.evaluate carries no climb check either)
         checks["climb"] = climb >= requirements["min_climb_ms"]
         margins["climb"] = _sigma_margin(climb, requirements["min_climb_ms"], True)

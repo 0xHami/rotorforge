@@ -219,6 +219,8 @@ class Policy(BaseModel):
     # --- battery temperature and motor-out (PHY-005, PHY-006) --------------------------------
     ir_temp_coeff_per_c: float = Field(0.03, description="Fractional rise of a cell's internal resistance per degree C of ambient below the datasheet reference; a LiPo roughly doubles its resistance between 25 C and 0 C. Cold packs sag more and land earlier.")
     ir_reference_c: float = Field(25.0, description="Ambient temperature at which datasheet internal resistance is quoted.")
+    tether_power_fraction: float = Field(0.8, description="Share of a tether's continuous power the hover of a tethered aircraft may draw; the rest is left for gusts, climb and manoeuvre (DECISIONS.md section 2).")
+    tether_reserve_min: float = Field(3.0, description="Minutes of hover the pack of a tethered aircraft must hold on its own: the time to come down from its height and land when the ground power fails.")
     motor_out_twr: float = Field(1.2, description="With one motor failed on a hexa and its opposite throttled back for yaw balance, the four remaining rotors' derated thrust over weight must reach this to hold altitude and land under control.")
 
     # --- motor heat (ENG-030, ENG-132) ---------------------------------------------------
@@ -315,7 +317,7 @@ class Policy(BaseModel):
                                  "headwind_fraction_one_way", "headwind_fraction_round_trip", "wind_ms_calm", "wind_ms_moderate", "wind_ms_strong",
                                  "ceiling_twr", "confidence_flag_below", "confidence_refuse_below", "twr_at_voltage",
                                  "min_twr_transit", "min_cruise_authority", "hover_share_threshold", "gust_factor", "single_flight_reserve_pct", "esc_headroom_single_flight",
-                                 "max_tip_mach", "cg_envelope_fraction", "motor_out_twr", "link_fade_margin_db"],
+                                 "max_tip_mach", "cg_envelope_fraction", "motor_out_twr", "link_fade_margin_db", "tether_power_fraction", "tether_reserve_min"],
         description="Policy values a user may override for a single build (margins and assumptions, never physics constants).",
     )
     override_limits: dict[str, list[float | None]] = Field(
@@ -329,7 +331,7 @@ class Policy(BaseModel):
                                  "min_twr_transit": [1.15, 4.0], "min_cruise_authority": [1.05, 4.0], "hover_share_threshold": [0.0, 1.0], "gust_factor": [1.0, 3.0],
                                  "single_flight_reserve_pct": [0.0, 30.0], "esc_headroom_single_flight": [0.0, 1.0],
                                  "max_tip_mach": [0.4, 0.9], "cg_envelope_fraction": [0.02, 0.3], "motor_out_twr": [1.0, 3.0],
-                                 "link_fade_margin_db": [0.0, None]}),
+                                 "link_fade_margin_db": [0.0, None], "tether_power_fraction": [0.3, 1.0], "tether_reserve_min": [0.5, 30.0]}),
         description="Allowed range [min, max] for each user override; null leaves that side open (a margin with a floor and no ceiling). A thrust-to-weight floor below 1.15 cannot hover with any authority, so it is refused.",
     )
 

@@ -228,9 +228,25 @@ def _tie_words(a: Candidate, b: Candidate, checks: list[str], mine: str = "the b
 
 # The order a refusal names a candidate's failures in. Thrust comes first: when the aircraft cannot lift the mass, every other failure
 # is a consequence. A fibre spool shorter than the farthest point comes before the range, which it bounds (ENG-149).
-_FAILURE_ORDER: dict[str, float] = {"thrust_to_weight": 0, "pack_power": 1, "altitude_rating": 1.5, "motor_out": 2, "cruise_authority": 3, "range": 4, "link_range": 4.5,
-                                    "endurance": 5, "budget": 6, "sub_250g": 7, "max_dimension": 8, "pack_fraction": 9, "motor_thermal": 10,
+_FAILURE_ORDER: dict[str, float] = {"thrust_to_weight": 0, "pack_power": 1, "altitude_rating": 1.5, "motor_out": 2, "tether_power": 2.5, "cruise_authority": 3, "range": 4, "link_range": 4.5,
+                                    "endurance": 5, "tether_reserve": 5.5, "budget": 6, "sub_250g": 7, "max_dimension": 8, "pack_fraction": 9, "motor_thermal": 10,
                                     "throttle_headroom": 11, "climb": 12}
+
+
+def _mission_asked(req: RequirementSet, pol: Policy) -> tuple[float | None, float | None]:
+    """The endurance and the range the ranking's margin term reads: the request's, or on a tether the pack's reserve minutes and no
+    range (the flight time is the ground supply's and the aircraft holds over its station)."""
+    return (pol.tether_reserve_min, None) if req.tethered() else (req.endurance_min, req.range_km)
+
+
+def _carried_words(req: RequirementSet) -> str:
+    """What the request asks the aircraft to lift, in words: its cargo, and the mission equipment and tether it states."""
+    words = f"{req.payload_kg:g} kg cargo"
+    if req.equipment_kg:
+        words += f" and {req.equipment_kg:g} kg of mission equipment"
+    if req.tethered():
+        words += f" on {req.tether_m:g} m of tether ({(req.tether_m or 0.0) * (req.tether_g_per_m or 0.0) / 1000.0:.2f} kg)"
+    return words
 
 
 def _failures(c: Candidate, req: RequirementSet, pol: Policy) -> list[tuple[float, float, str]]:
@@ -388,7 +404,7 @@ class Engine:
         meta = self.run_meta(req, pol)
         margins = MarginsUsed(**self.policy.margins_used(req.margin_profile.value, req.margin_overrides))
         cands, skipped = enumerate_candidates(self.cat, pol, req, max_candidates=max_candidates, seed=meta.seed)
-        ranked = rank(cands, pol, req.objective, req.mission_class.value, req.endurance_min, req.range_km)
+        ranked = rank(cands, pol, req.objective, req.mission_class.value, *_mission_asked(req, pol))
         if not ranked:
             r = self._refuse(req, cands, skipped, pol)
             if cands:  # the margins of the build the refusal names, at its own cruise speed (ENG-147)
@@ -456,7 +472,7 @@ class Engine:
             except ValueError:
                 return None
             cands, _ = enumerate_candidates(self.cat, pol2, req)
-            if rank(cands, pol2, req.objective, req.mission_class.value, req.endurance_min, req.range_km):
+            if rank(cands, pol2, req.objective, req.mission_class.value, *_mission_asked(req, pol2)):
                 return name
         return None
 
@@ -497,7 +513,7 @@ class Engine:
                            reason="the swapped parts do not meet: " + ", ".join(fails) + (f"; at the mission's farthest point {sf.short}" if sf else ""),
                            nearest_feasible=_summary(c), what_to_relax=["swap back or choose another part for: " + ", ".join(swaps)] + list(sf.relax if sf else ()),
                            margins=margins, run=meta)
-        rank([c], pol, req.objective, req.mission_class.value, req.endurance_min, req.range_km)
+        rank([c], pol, req.objective, req.mission_class.value, *_mission_asked(req, pol))
         b = self._to_build(req, c, [], pol, meta)
         b.margins = margins
         b.warnings.insert(0, "re-evaluated with swapped parts: " + ", ".join(f"{k} now {v}" for k, v in swaps.items()))
@@ -665,7 +681,7 @@ class Engine:
             design_life_flights=req.design_life_flights, wheelbase_mm=c.asm.geometry.wheelbase_mm,
             tip_clearance_mm=c.asm.geometry.tip_clearance_mm, overall_diameter_mm=c.asm.geometry.footprint_mm, footprint_folded_mm=folded,
             tip_mach=c.tip_mach, cg_offset_mm_full=c.asm.cg.x_takeoff_mm if c.asm.cg else None, cg_offset_mm_empty=c.asm.cg.x_end_mm if c.asm.cg else None,
-            packs_over_life=life_packs, pack_cycle_life=s.battery.cycle_life, pack_wh=ac.pack.energy_wh,
+            packs_over_life=life_packs, pack_cycle_life=s.battery.cycle_life, pack_wh=ac.pack.energy_wh, tethered=req.tethered(),
             efficiency_g_per_w=ac.takeoff_mass_g / max(hs.pack_w, 1e-9), notes=notes,
         )
         return Build(
@@ -727,7 +743,7 @@ class Engine:
             best_pay = max(0.0, best.max_payload_g)
             lifters_twr = [c for c in cands if all(k.ok for k in c.checks if k.name in ("thrust_to_weight", "pack_power"))
                            and not any(p.state == ProofState.FAIL and not is_link_proof(p) for p in c.proofs)]  # a radio link lifts nothing
-            if lifters_twr and (req.range_km or req.endurance_min):
+            if lifters_twr and not req.tethered() and (req.range_km or req.endurance_min):
                 # the cargo can be lifted; the energy for the mission cannot also be carried
                 r_best = max(c.mission.range_km for c in lifters_twr)
                 e_best = max(c.mission.hover_min for c in lifters_twr)
@@ -736,10 +752,18 @@ class Engine:
                                possible=f"combinations that lift {req.payload_kg:g} kg at that margin reach at most {r_best:.1f} km / {e_best:.0f} min; a pack big enough for the mission pushes the mass over the thrust margin",
                                reason="lifting the cargo and carrying the energy for the mission cannot both be met with the propulsion in the catalogue",
                                nearest_feasible=_summary(nearest), what_to_relax=["range or endurance", "payload", "wind", "add larger propulsion to the catalogue"])
-            return Refusal(constraint="payload", asked=f"{req.payload_kg:g} kg cargo at thrust-to-weight {mt:.2f} in {req.wind.value} wind",
-                           possible=f"{best_pay/1000:.2f} kg is the most any catalogue combination lifts at that margin ({best.sel.layout}, {best.sel.prop.diameter_in:g} in, {best.sel.cells}S, {best.sel.battery.capacity_mah:.0f} mAh)",
+            stated_g = req.equipment_kg * 1000.0 + ((req.tether_m or 0.0) * (req.tether_g_per_m or 0.0) if req.tethered() else 0.0)
+            where = f"({best.sel.layout}, {best.sel.prop.diameter_in:g} in, {best.sel.cells}S, {best.sel.battery.capacity_mah:.0f} mAh)"
+            if stated_g > 0:  # the mass the request states beside the cargo is aircraft mass: the figure is all of it together
+                together = max(0.0, best.max_payload_g + stated_g)
+                possible = f"{together / 1000:.2f} kg of cargo, mission equipment and tether together is the most any catalogue combination lifts at that margin {where}"
+                relax = ["payload", *(["equipment_kg"] if req.equipment_kg else []), *(["tether_m"] if req.tethered() else []), "wind", "add larger propulsion to the catalogue"]
+            else:
+                possible = f"{best_pay/1000:.2f} kg is the most any catalogue combination lifts at that margin {where}"
+                relax = ["payload", "wind", "add larger propulsion to the catalogue"]
+            return Refusal(constraint="payload", asked=f"{_carried_words(req)} at thrust-to-weight {mt:.2f} in {req.wind.value} wind", possible=possible,
                            reason="no motor and propeller combination in the catalogue produces enough thrust for this mass with the policy margin",
-                           nearest_feasible=_summary(nearest), what_to_relax=["payload", "wind", "add larger propulsion to the catalogue"])
+                           nearest_feasible=_summary(nearest), what_to_relax=relax)
         lifters = [c for c in cands if all(k.ok for k in c.checks if k.name in ("thrust_to_weight", "pack_power"))
                    and not any(p.state == ProofState.FAIL and not is_link_proof(p) for p in c.proofs)]
         if name == "link_range":  # PHY-014: every pairing the catalogue offers falls short; the plan kept the farthest-reaching one
@@ -756,6 +780,22 @@ class Engine:
             return Refusal(constraint="cruise_authority", asked=k.asked, possible=f"{k.got} on the closest build; the aircraft lifts the mass but cannot push it through the air at that speed and gust with the policy margin",
                            reason="drag at cruise airspeed plus gust takes more thrust than the propulsion keeps in reserve",
                            nearest_feasible=_summary(nearest), what_to_relax=["cruise speed", "gust_ms / wind", "payload", "min_cruise_authority (margin override)"])
+        if name == "tether_power":  # a tethered aircraft whose hover does not fit inside the tether's share
+            def hover_w(c: Candidate) -> float:
+                k = next(k for k in c.checks if k.name == "tether_power")
+                return (req.tether_power_w or 0.0) * pol.tether_power_fraction / max(k.ratio, 1e-9)
+
+            least = min((hover_w(c) for c in lifters), default=hover_w(nearest))
+            return Refusal(constraint="tether_power", asked=f"hover within {pol.tether_power_fraction * 100:.0f} % of the tether's {req.tether_power_w:g} W, carrying {_carried_words(req)}",
+                           possible=f"{least:.0f} W is the least any combination that lifts it hovers on",
+                           reason="the tether delivers less power than the aircraft needs to hover with the policy's share kept for gusts and climb",
+                           nearest_feasible=_summary(nearest),
+                           what_to_relax=["tether_power_w", "equipment_kg", "tether_m", "tether_power_fraction (margin override)"])
+        if name == "tether_reserve":
+            best_min = max((c.mission.hover_min for c in lifters), default=0.0)
+            return Refusal(constraint="tether_reserve", asked=f"{pol.tether_reserve_min:g} min of hover on the pack alone, the reserve to land when the ground power fails",
+                           possible=f"{best_min:.1f} min is the most any combination that lifts the aircraft holds", reason="no pack in the catalogue holds the reserve at this mass",
+                           nearest_feasible=_summary(nearest), what_to_relax=["tether_reserve_min (margin override)", "equipment_kg", "tether_m"])
         if name == "range":
             best_rng = max((c.mission.range_km for c in lifters), default=0.0)
             return Refusal(constraint="range", asked=f"{req.range_km:g} km", possible=f"{best_rng:.1f} km is the most any combination that lifts the payload achieves",

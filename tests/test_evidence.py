@@ -301,7 +301,7 @@ def _check_operands(cand, used: Policy, dm, req: RequirementSet, rho: float) -> 
            "motor_out": (t_max * used.thrust_derate * (sel.rotors - 2) / (ac.takeoff_mass_g / 1000.0 * G), used.motor_out_twr),
            "endurance": (cand.mission.hover_min, req.endurance_min), "range": (cand.mission.range_km, req.range_km), "climb": (cand.climb_ms, used.min_climb_rate_ms),
            "throttle_headroom": (hs.duty, used.max_duty_hover), "sub_250g": (ac.takeoff_mass_g, 250.0), "max_dimension": (cand.asm.geometry.footprint_mm, req.max_dimension_mm),
-           "pack_fraction": ((sel.battery.mass_g or 0.0) * sel.packs_parallel / ac.takeoff_mass_g, used.max_pack_mass_fraction),
+           "pack_fraction": ((sel.battery.mass_g or 0.0) * sel.packs_total / ac.takeoff_mass_g, used.max_pack_mass_fraction),
            "budget": (cand.cost_aircraft + (cand.cost_ground if req.budget_scope.ground_kit else 0.0), req.budget_usd),
            "pack_power": (1.0 if math.isfinite(cand.mission.hover_min) else 0.0, 1.0)}
     if sel.motor_spec.max_current_a:
@@ -312,20 +312,25 @@ def _check_operands(cand, used: Policy, dm, req: RequirementSet, rho: float) -> 
     rated = [c.max_altitude_m for c in (sel.motor_spec, sel.battery) if c.max_altitude_m is not None]
     if rated:  # PHY-029: the operating altitude against the lowest rating the motor and the battery state
         ops["altitude_rating"] = (req.altitude_m, min(rated))
+    if req.tethered():  # the hover inside the tether's share, and the pack's own minutes against the reserve (DECISIONS.md section 2)
+        ops["tether_power"] = (hs.pack_w, req.tether_power_w * used.tether_power_fraction)
+        ops["tether_reserve"] = (cand.mission.hover_min, used.tether_reserve_min)
     return ops
 
 
 def test_each_check_margin_states_the_formula_search_evaluate_uses(six, cat, default_policy, tmp_path):
-    """Every Check of search.evaluate has a stated margin formula, and on builds that carry all fifteen checks between them (the six
-    profiles, a hexa with motor-out tolerance, a 3-inch build off its tables, a refused sub-250 g request's nearest build, the
-    5-inch trainer at 1000 m on a motor rated to 3000 m) the stated formula applied to the check's value and limit gives the margin
+    """Every Check of search.evaluate has a stated margin formula, and on builds that carry all seventeen checks between them (the six
+    profiles, a hexa with motor-out tolerance, a 3-inch build off its tables, a refused sub-250 g request's nearest build, a tethered
+    aircraft, the 5-inch trainer at 1000 m on a motor rated to 3000 m) the stated formula applied to the check's value and limit gives the margin
     the build stores; the other direction would not."""
     names = set(re.findall(r'Check\("(\w+)"', SEARCH.read_text()))
-    assert len(names) == 15 and names == set(ev.CHECK_BOUNDS)
+    assert len(names) == 17 and names == set(ev.CHECK_BOUNDS)
     cases = [(name, req, result, b, cat) for name, (req, result, b) in six.items()]
     eng = Engine(cat, default_policy)
     for label, extra in (("motor out", {**json.loads(PROFILES[3].read_text())["requirement"], "motor_out_tolerance": True}),
-                         ("sub 250 g", {"control_system": "radio_fpv", "prop_size_in": 3, "wind": "calm", "sub_250g": True, "max_dimension_mm": 400, "budget_usd": 2000})):
+                         ("sub 250 g", {"control_system": "radio_fpv", "prop_size_in": 3, "wind": "calm", "sub_250g": True, "max_dimension_mm": 400, "budget_usd": 2000}),
+                         ("tethered", {"control_system": "gps_autopilot", "equipment_kg": 1.0, "equipment_w": 20, "endurance_min": 480, "wind": "moderate",
+                                       "tether_m": 80, "tether_g_per_m": 12, "tether_power_w": 1500})):
         req = RequirementSet.model_validate(extra)
         result = eng.build(req)
         cases.append((label, req, result, _bundle(result, cat, default_policy, req), cat))

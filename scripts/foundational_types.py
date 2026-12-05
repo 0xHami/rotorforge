@@ -70,7 +70,7 @@ def build_type(profile: dict, root: str = str(ROOT)) -> dict:
         states[proof.state.value] = states.get(proof.state.value, 0) + 1
     out.update(
         kind="build", layout=str(result.layout), rotors=p.rotors, prop_in=p.prop_in, cells=p.cells, packs_series=p.packs_series, auw_g=round(p.auw_g),
-        hover_min=round(p.hover_min, 1), range_km=round(p.range_km, 2), twr=round(p.twr_derated, 2), confidence=result.confidence.score,
+        hover_min=round(p.hover_min, 1), range_km=round(p.range_km, 2), twr=round(p.twr_derated, 2), confidence=result.confidence.score, tethered=p.tethered,
         confidence_by_check=result.confidence.pass_fraction_by_check, firmware=result.firmware,
         parts=[{"role": x.role, "name": x.name, "quantity": x.quantity, "priced": x.unit_price_usd is not None, "component_id": x.component_id} for x in result.parts],
         proofs=states, unverified=[x.interface for x in result.proofs if x.state == ProofState.UNVERIFIED],
@@ -102,8 +102,10 @@ def line(result: dict) -> str:
     if result["kind"] == "build":
         w = result["workshop"]
         series = f" ({result['packs_series']} batteries in series)" if result["packs_series"] > 1 else ""
-        return (f"{head}: built. {result['layout']}, {result['prop_in']:g} in, {result['cells']}S{series}, {result['auw_g'] / 1000:.2f} kg, hover "
-                f"{result['hover_min']:g} min, range {result['range_km']:g} km, confidence {result['confidence'] * 100:.1f} %, "
+        flight = (f"on ground power, {result['hover_min']:g} min of reserve on the pack" if result.get("tethered")
+                  else f"hover {result['hover_min']:g} min, range {result['range_km']:g} km")
+        return (f"{head}: built. {result['layout']}, {result['prop_in']:g} in, {result['cells']}S{series}, {result['auw_g'] / 1000:.2f} kg, {flight}, "
+                f"confidence {result['confidence'] * 100:.1f} %, "
                 f"{result['proofs'].get('unverified', 0)} proofs unverified, workshop {w['lines']} lines ({w['priced']} priced), {result['seconds']:g} s")
     if result["kind"] == "refusal":
         return f"{head}: refused on {result['constraint']}. Asked: {result['asked']}. Possible: {result['possible']}. {result['seconds']:g} s"

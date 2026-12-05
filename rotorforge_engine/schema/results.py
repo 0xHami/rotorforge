@@ -108,6 +108,7 @@ class Performance(BaseModel):
     cg_offset_mm_full: float | None = None  # longitudinal CG offset from the motor-circle centre at take-off (ENG-041)
     cg_offset_mm_empty: float | None = None  # ... with the spool paid out and the cargo released
     packs_over_life: int | None = None  # packs consumed over design_life_flights at the datasheet cycle life (ENG-133)
+    tethered: bool = False  # flown on ground power through a tether: hover_min is the pack's own, the reserve; the flight time is the ground supply's
     pack_cycle_life: int | None = None
     pack_wh: float
     efficiency_g_per_w: float

@@ -191,28 +191,30 @@ def test_policy_value_cites_uiuc_and_the_date_and_the_saved_policy_moved():
     machine-readable source, the ESC headroom's and the stand margin's meanings), version 11 (score_tie_z, the near tie's band,
     ENG-145), version 12 (monte_carlo_seed, one seed for every request, ENG-145), version 13 (angle_max_tilt_fraction, OUT-025),
     version 14 (pdb_cont_margin, ENG-150), version 15 (reserve_pct_default, mission_minutes_default, ENG-158), version 16
-    (fibre_density_g_cm3, unset until sourced, PHY-018) and version 17 (search_series_max, ENG-163) followed."""
+    (fibre_density_g_cm3, unset until sourced, PHY-018), version 17 (search_series_max, ENG-163) and version 18 (tether_power_fraction,
+    tether_reserve_min, ENG-166) followed."""
     meaning = Policy.model_fields["figure_of_merit_pitch_factor"].description or ""
     for said in ("UIUC Propeller Database", "2026-11-07", "validation_uiuc_2026-11-07.json", "248 static files", "Rows at 3 and 7 in", "leave-one-brand-out",
                  "at least two brands", "least squares on the log", "PHY-002", "states no pitch"):
         assert said in meaning, said
     assert "figure_of_merit_pitch_factor" in (Policy.model_fields["figure_of_merit_by_diameter"].description or "")
     saved = Policy.load(REPO / "catalog_data" / "policy" / "default.json")
-    assert saved.version == 17 and saved.figure_of_merit_pitch_factor == TABLE and not saved.diff(Policy())
-    entry = saved.changelog[-11]
+    assert saved.version == 18 and saved.figure_of_merit_pitch_factor == TABLE and not saved.diff(Policy())
+    entry = saved.changelog[-12]
     assert entry["version"] == 7 and entry["change"].startswith("PHY-011: figure_of_merit_pitch_factor") and "leave-one-brand-out" in entry["change"]
-    assert saved.changelog[-12]["version"] == 6 and saved.changelog[-12]["change"].startswith("PHY-014")  # PHY-011 renumbered on top of PHY-014
-    assert saved.changelog[-10]["version"] == 8 and saved.changelog[-10]["change"].startswith("PHY-012")  # PHY-012 on top of PHY-011
-    assert saved.changelog[-9]["version"] == 9 and saved.changelog[-9]["change"].startswith("PHY-012 review fixes, PHY-016")
-    assert saved.changelog[-8]["version"] == 10 and saved.changelog[-8]["change"].startswith("PHY-012 review round 2: value_sources")
-    assert saved.changelog[-7]["version"] == 11 and saved.changelog[-7]["change"].startswith("ENG-145, PHY-012 review round 3: score_tie_z")
-    assert saved.changelog[-6]["version"] == 12 and saved.changelog[-6]["change"].startswith("ENG-145, PHY-012 review round 4: monte_carlo_seed")
-    assert saved.changelog[-5]["version"] == 13 and saved.changelog[-5]["change"].startswith("OUT-025: angle_max_tilt_fraction")
-    assert saved.changelog[-4]["version"] == 14 and saved.changelog[-4]["change"].startswith("ENG-150: pdb_cont_margin")
-    assert saved.changelog[-3]["version"] == 15 and saved.changelog[-3]["change"].startswith("ENG-158: reserve_pct_default")
-    assert saved.changelog[-2]["version"] == 16 and saved.changelog[-2]["change"].startswith("PHY-018: fibre_density_g_cm3")
-    assert saved.changelog[-1]["version"] == 17 and saved.changelog[-1]["change"].startswith("ENG-163: search_series_max")
-    assert [e["version"] for e in saved.changelog] == list(range(2, 18))  # the history is kept, nothing restarted
+    assert saved.changelog[-13]["version"] == 6 and saved.changelog[-13]["change"].startswith("PHY-014")  # PHY-011 renumbered on top of PHY-014
+    assert saved.changelog[-11]["version"] == 8 and saved.changelog[-11]["change"].startswith("PHY-012")  # PHY-012 on top of PHY-011
+    assert saved.changelog[-10]["version"] == 9 and saved.changelog[-10]["change"].startswith("PHY-012 review fixes, PHY-016")
+    assert saved.changelog[-9]["version"] == 10 and saved.changelog[-9]["change"].startswith("PHY-012 review round 2: value_sources")
+    assert saved.changelog[-8]["version"] == 11 and saved.changelog[-8]["change"].startswith("ENG-145, PHY-012 review round 3: score_tie_z")
+    assert saved.changelog[-7]["version"] == 12 and saved.changelog[-7]["change"].startswith("ENG-145, PHY-012 review round 4: monte_carlo_seed")
+    assert saved.changelog[-6]["version"] == 13 and saved.changelog[-6]["change"].startswith("OUT-025: angle_max_tilt_fraction")
+    assert saved.changelog[-5]["version"] == 14 and saved.changelog[-5]["change"].startswith("ENG-150: pdb_cont_margin")
+    assert saved.changelog[-4]["version"] == 15 and saved.changelog[-4]["change"].startswith("ENG-158: reserve_pct_default")
+    assert saved.changelog[-3]["version"] == 16 and saved.changelog[-3]["change"].startswith("PHY-018: fibre_density_g_cm3")
+    assert saved.changelog[-2]["version"] == 17 and saved.changelog[-2]["change"].startswith("ENG-163: search_series_max")
+    assert saved.changelog[-1]["version"] == 18 and saved.changelog[-1]["change"].startswith("ENG-166: tether_power_fraction")
+    assert [e["version"] for e in saved.changelog] == list(range(2, 19))  # the history is kept, nothing restarted
     assert sorted(_flat(saved).diff(Policy())) == ["figure_of_merit_pitch_factor"]  # the only value PHY-011 changed
 
 
