@@ -129,6 +129,7 @@ const FIELDS: Record<string, string> = {
   fibre_g_per_m: "fibre mass per metre", fibre_diameter_mm: "fibre diameter", fibre_density_g_cm3: "fibre density",
   equipment_kg: "mission equipment mass", equipment_w: "mission equipment power",
   tether_m: "tether length", tether_g_per_m: "tether mass per metre", tether_power_w: "tether power",
+  thrust_to_weight: "thrust-to-weight",
 };
 // an identifier inside a phrase: lower-case words joined by underscores, not part of a path, a URL or a file name
 const IDENTIFIER = /(?<![\w/.:-])[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?![\w/.-])/g;
@@ -151,6 +152,7 @@ const FIELD_LABELS: Record<string, string> = {
   fibre_g_per_m: "Fibre mass per metre (g/m)", fibre_diameter_mm: "Fibre diameter (mm)", fibre_density_g_cm3: "Fibre density (g/cm3)",
   equipment_kg: "Mission equipment (kg)", equipment_w: "Mission equipment power (W)",
   tether_m: "Tether length (m)", tether_g_per_m: "Tether mass per metre (g/m)", tether_power_w: "Tether power (W)",
+  thrust_to_weight: "Thrust-to-weight",
 };
 
 /** A requirement or catalogue field by its label ('range_km' -> 'Range (km)', 'rm_ohm' -> 'Winding resistance (ohm)'). */

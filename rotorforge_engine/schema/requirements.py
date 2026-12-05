@@ -91,6 +91,9 @@ class RequirementSet(BaseModel):
     return_empty: bool = Field(False, description="Round trip only: the cargo is released at the far end and the return leg flies empty. Off by default (the cargo is assumed to come back); ignored one-way.")
     cruise_speed_kmh: float | None = Field(None, gt=0, description="Cruise speed. The engine's default for the mission class when left empty.")
     wind: Wind = Field(Wind.MODERATE, description="Wind the aircraft must work in; sets the thrust margin.")
+    thrust_to_weight: float | None = Field(None, gt=0, description="Thrust-to-weight the aircraft is flown for: its static thrust at full throttle, all rotors, over its "
+                                                                     "take-off weight, as published. A racer asks 12 to 16. The wind's margin applies when left empty or when "
+                                                                     "it asks more.")
     motor_out_tolerance: bool = Field(False, description="Must survive one motor failure. Forces hexa.")
     reserve_pct: float | None = Field(None, ge=0, lt=100, description="Battery remaining at landing, percent: any share under the whole pack. The policy's reserve_pct_default when left empty.")
     fibre_length_km: float | None = Field(None, gt=0, description="Spool length for fibre control systems.")

@@ -50,8 +50,9 @@ time, and `python scripts/foundational_types.py` prints the same table.
 
 | Types | Expected |
 |---|---|
-| 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 17, 18, 19, 20, 21 | a build at 0.90 or more with no failed proof, its propulsion, controller and battery, a take-off mass inside the type's range, and a workshop list of 30 lines or more |
+| 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 17, 18, 19, 20, 21 | a build at 0.90 or more with no failed proof, its propulsion, controller and battery, a take-off mass inside the type's range, a workshop list of 30 lines or more, and every output the service gives of it made as its routes make them (`service_outputs`: the parts list, firmware, wiring, guide, placement, visual, printed parts, explanation) |
 | 1, 2 | refused on the catalogue (CAT-064) |
+| 3 | refused on thrust-to-weight: the racer asks 12 on published thrust, the figure the book defines it by, and the refusal names the highest the catalogue reaches on a 5 in propeller |
 | 13 | refused on confidence, with the highest confidence the catalogue reaches |
 | 15 | refused on payload, with the heaviest cargo the catalogue lifts |
 

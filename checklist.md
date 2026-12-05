@@ -13,8 +13,8 @@ How to work an item:
 4. Done: the tests pass, the item is gone from `docs/TODO.md`, the doc describes the result, the box here is ticked,
    main is pushed.
 5. Never read `.env`. Scraper commands run only on the KRC machine, by the owner.
-6. New IDs take the next number. Highest used: CAT-072, DAT-030, DEP-010, ENG-167, GAT-015, LLM-012, OUT-027,
-   PHY-032, SCR-067, TST-013, WEB-029, WSH-014.
+6. New IDs take the next number. Highest used: CAT-072, DAT-030, DEP-010, ENG-168, GAT-015, LLM-012, OUT-028,
+   PHY-032, SCR-067, TST-014, WEB-030, WSH-014.
 
 ## 1. Prices
 
@@ -674,3 +674,15 @@ a frame specification (one frame is served) and a workshop list whose tools are 
 
 - [x] CAT-072 T-Motor's one-piece propellers are sold two a pair
   - **Result:** `tmotor.page_heading` reads the page's own heading ('P21*6.3 Prop-2PCS/PAIR') and `propeller_counts` files a pack of two where the page calls the propeller one piece and the heading sells two pieces a pair; four pieces of a separated two-blade propeller stay one pair, and any other count of one-piece propellers files none. 40 T-Motor propellers (Polish, NS, glossy and polymer straight) state their pack, so their line in a parts list is priced: a hexa on NS28*9.2 pays three pairs at 315.99 USD. Tests: `tests_scrape/test_prop_counts.py::test_a_one_piece_propellers_pack_is_the_pieces_its_heading_sells_a_pair`.
+
+- [x] OUT-028 The guide of a build whose ground kit has no price, and costs in cents
+  - **Result:** every type was driven through the running app, with every output route of each build opened. The guide route answered a server error for all of them: a parts bucket none of whose lines has a price has no total, and `guide_markdown` formatted it as a number. It now reads 'Aircraft $775; ground kit unpriced; fleet $98' with the unpriced parts named (`guide._bucket_usd`), in Markdown, HTML and PDF. A build's costs are rounded to cents where the result is made (the API returned 5637.329999999999). Tests: `tests/test_guide.py::test_a_bucket_with_no_priced_line_reads_unpriced_in_the_guide`.
+
+- [x] TST-014 Every output the service gives is made for each type that builds
+  - **Result:** `scripts/foundational_types.py::service_outputs` makes, as the routes make them, the parts list, the firmware sets with the bench steps, the wiring list and drawing, the guide, the placement drawings, the 3D scene, the printed parts and the explanation of each built type; the table prints 'outputs 8 of 8' and `tests/test_foundational_types.py` fails on any that raises. Through the app itself the built types answer on all 24 routes (the guide as Markdown, HTML and PDF, both placement views, the STEP and STL files of each printed part, the workshop list).
+
+- [x] ENG-168 A request states the thrust-to-weight the aircraft is flown for
+  - **Result:** the book defines the 5-inch racer by its thrust, 12 to 16 times its weight, and a request could ask no more than 5 on derated thrust (a margin's upper limit), so the racing type 'built' as a 0.61 kg 3S quad at 5.3. `thrust_to_weight` is a request field with no upper limit: the published static thrust over the take-off weight. Times the derate it is the build's thrust floor where it is above the wind's (`margins.thrust_floor`), on a transit mission too, with its origin on the result and in the check's words. The beam grounds a pair at the wind's floor only and the search tries every pack of a pair, so a figure none reaches is refused on thrust-to-weight with the highest published figure any combination reaches and the build that reaches it. The racer's profile asks 12 and is refused with numbers: 9.46 is the most the catalogue reaches on a 5 in propeller (0.97 kg on 6S); asking 6 builds at 9.46 and 96.7 % confidence. The type table's take-off masses are the book's (the racer's 0.48 kg and the freestyle's 0.8 kg were set at 0.8 and 1.0). 16 of the 21 types build at 90 % or more. Tests: `tests/test_thrust_to_weight.py`, `tests/test_foundational_types.py`.
+
+- [x] WEB-030 The form asks the thrust-to-weight and the refusal banner prints no identifier
+  - **Result:** 'Thrust-to-weight' is a field of the form's 'What it must do' group with the engine's help text, and a refusal on it marks that field. The banner names a margin a line leads with by the margin's label, a request field by its own (mission equipment, tether length, tether power, GPS, video system, gust and cells were printed as identifiers) and any identifier left in the line in words.

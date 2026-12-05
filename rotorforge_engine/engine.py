@@ -15,6 +15,7 @@ import hashlib
 import math
 from collections.abc import Callable
 
+from . import margins as margins_mod
 from .assembly import Selection
 from .catalog.store import Catalogue
 from .compat.links import VIDEO, failing_links, is_link_proof, link_shortfall
@@ -100,7 +101,7 @@ def _summary(c: Candidate, why_not: str | None = None) -> BuildSummary:
         layout=s.layout, prop_in=s.prop.diameter_in, cells=s.cells, rotors=s.rotors,
         motor=(s.powertrain.name if s.powertrain else s.motor.name), battery=s.battery.name + _pack_suffix(s),
         auw_g=c.asm.aircraft.takeoff_mass_g, hover_min=c.mission.hover_min if math.isfinite(c.mission.hover_min) else 0.0, range_km=c.mission.range_km,
-        twr_derated=c.twr_derated, cost_aircraft_usd=c.cost_aircraft if c.cost_known("aircraft") else None, confidence=c.confidence.score,
+        twr_derated=c.twr_derated, cost_aircraft_usd=round(c.cost_aircraft, 2) if c.cost_known("aircraft") else None, confidence=c.confidence.score,
         reliability=c.reliability,
         score_terms=dict(c.score_terms), why_not_chosen=why_not, selection=_selection_dict(c),
     )
@@ -231,6 +232,18 @@ def _tie_words(a: Candidate, b: Candidate, checks: list[str], mine: str = "the b
 _FAILURE_ORDER: dict[str, float] = {"thrust_to_weight": 0, "pack_power": 1, "altitude_rating": 1.5, "motor_out": 2, "tether_power": 2.5, "cruise_authority": 3, "range": 4, "link_range": 4.5,
                                     "endurance": 5, "tether_reserve": 5.5, "budget": 6, "sub_250g": 7, "max_dimension": 8, "pack_fraction": 9, "motor_thermal": 10,
                                     "throttle_headroom": 11, "climb": 12}
+
+
+# the proofs that read the thrust the request demands (the pack's burst and its connector against the current at that thrust): on a
+# request for more thrust than a combination makes they fail for that reason alone, and say nothing of the thrust it does make
+DEMAND_PROOFS = frozenset({"Pack discharge rating", "Battery connector"})
+
+
+def _floor_words(req: RequirementSet, pol: Policy) -> str:
+    """The thrust floor before any mission relief, in words: the wind's, or the request's own thrust-to-weight."""
+    if margins_mod.asks_thrust(req, pol):
+        return f"{margins_mod.thrust_floor(req, pol):.2f} on derated thrust, the request's thrust-to-weight {req.thrust_to_weight:g} on published thrust"
+    return f"{pol.min_twr(req.wind.value):g} in {req.wind.value} wind"
 
 
 def _mission_asked(req: RequirementSet, pol: Policy) -> tuple[float | None, float | None]:
@@ -644,7 +657,7 @@ class Engine:
             folded = [s.frame.folded_dims.l_mm, s.frame.folded_dims.w_mm, s.frame.folded_dims.h_mm]
         life_packs = packs_over_life(req.design_life_flights, s.battery.cycle_life)
         notes = [f"propulsion figures from: {c.asm.rotor_source}",
-                 f"thrust derate {pol.thrust_derate:g}; thrust-to-weight floor {pol.min_twr(req.wind.value):g} in {req.wind.value} wind"] + hs.notes + list(c.speed_notes) + list(c.range_notes)
+                 f"thrust derate {pol.thrust_derate:g}; thrust-to-weight floor {_floor_words(req, pol)}"] + hs.notes + list(c.speed_notes) + list(c.range_notes)
         origin = {"table": "the matched thrust table", "published": "the published maximum", "model": "the coefficient model"}.get(ft.source, ft.source)
         notes += [f"full-throttle thrust {ft.thrust_per_rotor_n / 9.80665 * 1000.0:.0f} g per rotor from {origin}, {ft.rpm or 0.0:.0f} rpm ({ft.rpm_source.replace('_', ' ')})"] + ft.notes
         if ac.rotor.esc_note:  # where the ESC resistance came from (the record or eCalc's class), PHY-012
@@ -688,9 +701,10 @@ class Engine:
             layout=s.layout, parts=parts, mass_table=c.asm.mass_table, performance=perf, proofs=c.proofs,
             requirement_checks=[{"check": k.name, "ok": k.ok, "asked": k.asked, "got": k.got, "margin": round(k.margin, 4), "unverified": k.unverified}
                                 for k in c.checks],
-            cost_aircraft_usd=c.cost_aircraft if c.cost_known("aircraft") else None,
-            cost_ground_kit_usd=c.cost_ground if c.cost_known("ground_kit") else None,
-            cost_fleet_usd=c.cost_fleet if c.cost_known("fleet") else None,
+            # dollars and cents at the boundary: the sum of the lines' prices carries binary dust (5637.329999999999)
+            cost_aircraft_usd=round(c.cost_aircraft, 2) if c.cost_known("aircraft") else None,
+            cost_ground_kit_usd=round(c.cost_ground, 2) if c.cost_known("ground_kit") else None,
+            cost_fleet_usd=round(c.cost_fleet, 2) if c.cost_known("fleet") else None,
             unpriced_parts=[p.name for p in parts if p.line_usd is None],
             confidence=c.confidence, warnings=c.warnings + _budget_note(c) + _tie_note(c), alternatives=alts, firmware=_firmware(req, c),
             run=meta, requirement=req.model_dump(mode="json"), selection=_selection_dict(c), score_terms=dict(c.score_terms),
@@ -737,7 +751,22 @@ class Engine:
         near_fails = _checked(nearest, req, pol) or _failures(nearest, req, pol)
         name = near_fails[0][2] if near_fails else "unknown"
         failed_names = [n for _, _, n in near_fails]
-        mt = pol.min_twr(req.wind.value)
+        mt = margins_mod.thrust_floor(req, pol)
+        if name == "thrust_to_weight" and margins_mod.asks_thrust(req, pol):
+            # the floor is the request's own thrust-to-weight: what is possible is the highest any combination reaches, and the build
+            # that reaches it, among those whose pack feeds the thrust and whose proofs hold
+            fed = [c for c in cands if all(k.ok for k in c.checks if k.name == "pack_power")
+                   and not any(p.state == ProofState.FAIL and not is_link_proof(p) and p.interface not in DEMAND_PROOFS for p in c.proofs)] or cands
+            reach = max(fed, key=lambda c: c.twr_published)
+            where = f"{reach.sel.layout}, {reach.sel.prop.diameter_in:g} in, {reach.sel.cells}S, {reach.asm.aircraft.takeoff_mass_g / 1000:.2f} kg"
+            return Refusal(constraint="thrust_to_weight",
+                           asked=f"thrust-to-weight {req.thrust_to_weight:g} on published thrust ({mt:.2f} after the derate)"
+                                 + (f", carrying {_carried_words(req)}" if req.payload_kg or req.equipment_kg or req.tethered() else ""),
+                           possible=f"{reach.twr_published:.2f} is the highest any catalogue combination reaches ({where}), {reach.twr_derated:.2f} after the derate",
+                           reason="no motor and propeller combination in the catalogue produces that much thrust for the weight of the aircraft it builds",
+                           nearest_feasible=_summary(reach),
+                           what_to_relax=["thrust_to_weight", *(["payload"] if req.payload_kg else []), *(["equipment_kg"] if req.equipment_kg else []),
+                                          "add propulsion with more thrust for its mass to the catalogue"])
         if name == "thrust_to_weight" or name == "pack_power":
             best = max(cands, key=lambda c: c.max_payload_g)
             best_pay = max(0.0, best.max_payload_g)

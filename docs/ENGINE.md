@@ -120,6 +120,12 @@ such a value as the catalogue treats a component, and the public view empties it
   mass is a line of the mass table with provenance `request`, part of the empty mass, never released, placed where the cargo
   hangs for the CG; the draw is in the continuous loads; the drag area counts it as a cube at the cargo density, as it counts
   cargo without dimensions; 'Supply for the mission equipment' is UNVERIFIED when it draws power.
+- Thrust-to-weight (`thrust_to_weight`): the published static thrust at full throttle, all rotors, over the take-off weight,
+  that the aircraft is flown for; no upper limit. Times `thrust_derate` it is the build's thrust floor where it is above the
+  wind's (`margins.thrust_floor`, `margins.asks_thrust`), on a transit mission too. The beam grounds a pair at the wind's floor
+  only and the search tries every pack of a pair, so a figure none reaches is refused on `thrust_to_weight` with the highest
+  published figure any combination reaches, read among the candidates whose pack feeds full throttle and whose proofs hold apart
+  from the two that read the demanded thrust ('Pack discharge rating', 'Battery connector').
 - Tether (`tether_m`, `tether_g_per_m`, `tether_power_w`, all three or none): the cable lifted at full height is a line of the
   mass table with provenance `request`, hung at the centre. The checks `tether_power` (hover power within
   `tether_power_fraction` of the tether's) and `tether_reserve` (the pack alone hovers `tether_reserve_min`) stand in for
@@ -173,7 +179,9 @@ Radio links: FSPL(dB) = 20 log10(d / m) + 20 log10(f / Hz) − 147.55; received 
   ESC headroom `esc_headroom_single_flight` and reserve `single_flight_reserve_pct` when the pack is not
   reused; reusable keeps min(per-flight, cumulative heat model, profile cap) with the binding one named;
   ambient above `motor_rating_reference_c` derates the allowed fraction by `motor_thermal_derate_per_10c`;
-  hover share below `hover_share_threshold` without a precision landing uses `min_twr_transit`; every
+  hover share below `hover_share_threshold` without a precision landing uses `min_twr_transit`; a request's
+  `thrust_to_weight` (published static thrust over take-off weight) times `thrust_derate` is the floor when it is
+  above that one (`margins.thrust_floor`), with its origin on the result; every
   mission needs cruise authority `N T_ft derate / sqrt(W² + D²)` at cruise + gust ≥ `min_cruise_authority`.
   Mission minutes = endurance, else range / speed (× 2 round trip) / (1 − hover share, a share under 1, never clamped), else
   the policy's `mission_minutes_default`. A request that names no reserve lands at the policy's `reserve_pct_default`.
@@ -394,7 +402,7 @@ A build stored without these figures is read with the ones its stored selection 
   confidence (fewest failures, then the best ratio among them; a short link orders none): a candidate that fails only the
   confidence comes first, ordered as a tie is (the capability margins, then mass, then cost), and gives a confidence refusal
   naming the highest confidence of any candidate that passes every check and proof; the constraint by priority (a fibre spool shorter than the farthest point before the range it bounds); the refusal's `margins.derived` are its nearest build's, at that build's own cruise speed; `passes_under_profile` from a re-run under the less
-  conservative profiles, pins in `what_to_relax`. A compatibility refusal carries the failing proof's figures (asked: the interface and its requirement; possible: the parts, the result and the margin); a CAN GPS refused because the build's firmware has no CAN driver adds a GPS on a UART and `needs_gps` to what to relax. `feasibility`: max payload, max range and endurance among lifters,
+  conservative profiles, pins in `what_to_relax`. A request whose own `thrust_to_weight` sets the floor and is not reached is refused on `thrust_to_weight`: asked, the figure on published thrust with what the aircraft carries; possible, the highest published thrust-to-weight of any combination whose pack feeds it and whose proofs hold, with that build. A compatibility refusal carries the failing proof's figures (asked: the interface and its requirement; possible: the parts, the result and the margin); a CAN GPS refused because the build's firmware has no CAN driver adds a GPS on a UART and `needs_gps` to what to relax. `feasibility`: max payload, max range and endurance among lifters,
   min cost, feasible layouts and prop sizes, missing fields; a fibre request without a fibre length is probed on the catalogue's longest spool, never an assumed one. `reevaluate`: the stored selection with parts swapped by
   role, evaluated without a search; a swap that breaks a check is a refusal; a swap of a part of another category, into a role
   the build does not hold, or of a part the sourced gate does not pass is refused with the reason, naming the fields without a
@@ -415,7 +423,7 @@ A build stored without these figures is read with the ones its stored selection 
 | `placement.py` | `placement()`: every item's size, position, role and component id from the policy fractions, the geometry and the catalogue dimensions, each labelled in words ("Power distribution board", never a role key); the engine's own CG; top and side SVG with dimensions. The drawn outputs follow the pages' copy rules: no arrow, bullet, dash or ellipsis glyph (a wiring row reads "from to to", a long legend "and N more") |
 | `visual.py`, `models.py`, `glb.py` | the scene JSON from `placement()`, the self-contained three.js page with two-column callouts and a legend; the manufacturer model store `catalog_data/models/index.json` (glTF, licence per file); GLB export through trimesh |
 | `cad.py`, `materials.py` | `planned_parts()`: spool mount, release bracket, camera mount, computer tray, landing-gear extension, frame-spec plates, each dimension with its source; STEP and STL through CadQuery (optional `cad` extra); print settings per material (PETG, ASA, PA-CF) |
-| `guide.py` | the nine-section build guide (summary, parts, tools, build order with per-part steps from dimensions, firmware, first flight, cargo, spool and computer specifics with the printed parts, bench checks, software and simulation) as Markdown, HTML and PDF |
+| `guide.py` | the nine-section build guide (summary, parts, tools, build order with per-part steps from dimensions, firmware, first flight, cargo, spool and computer specifics with the printed parts, bench checks, software and simulation) as Markdown, HTML and PDF; a parts bucket none of whose lines has a price reads 'unpriced' in the totals line, with its parts named |
 | `explain.py` | deterministic English for builds, confidence and refusals; the LLM-off fallback. A cost is stated over priced lines only: an aircraft with no priced part reads unpriced, never $0, and a partly priced one names the parts left out |
 | `evidence.py` | the evidence bundle per build, JSON and Markdown (`python -m rotorforge_engine.outputs.evidence --profile P --catalogue DIR --policy FILE [--ecalc DIR] [--reports DIR] [--sitl FILE] --out DIR`), below |
 

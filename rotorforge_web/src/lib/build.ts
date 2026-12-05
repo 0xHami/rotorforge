@@ -21,6 +21,7 @@ const CONSTRAINT_FIELDS: Record<string, string[]> = {
   payload_and_range: ["payload_kg", "range_km"],
   budget: ["budget_usd"],
   twr: ["wind", "payload_kg"],
+  thrust_to_weight: ["thrust_to_weight"],
   fibre: ["fibre_length_km"],
   dimension: ["max_dimension_mm"],
   prop: ["prop_size_in"],

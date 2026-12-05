@@ -276,7 +276,9 @@ def evaluate(cat: Catalogue, policy: Policy, req: RequirementSet, sel: Selection
 
     checks: list[Check] = []
     mt = policy.min_twr(wind)
-    checks.append(Check("thrust_to_weight", twr_d >= mt, f"{mt:.2f} ({'transit floor' if 'transit' in dm.hover_floor_origin else wind + ' wind'})", f"{twr_d:.2f} on derated thrust", twr_d / mt))
+    floor_of = (f"the request's {req.thrust_to_weight:g} on published thrust" if dm.hover_floor_origin.startswith("the request's thrust-to-weight")
+                else "transit floor" if "transit" in dm.hover_floor_origin else wind + " wind")
+    checks.append(Check("thrust_to_weight", twr_d >= mt, f"{mt:.2f} ({floor_of})", f"{twr_d:.2f} on derated thrust", twr_d / mt))
     # cruise authority: derated max thrust against the thrust needed at cruise airspeed plus gust
     v_air = v_cruise + dm.gust_ms
     w_n = ac.takeoff_mass_g / 1000.0 * G
@@ -720,7 +722,10 @@ def _beam(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int,
     k = policy.search_beam_per_class
     if k <= 0:
         return propulsion
-    twr = max(policy.min_twr(req.wind.value), 1.0)
+    twr = max(margins_mod.thrust_floor(req, policy), 1.0)
+    # a pair is grounded at the wind's floor, the least any aircraft flies at; a thrust-to-weight the request asks beyond it ranks the
+    # pairs and leaves them in, so a figure none reaches is still refused with the highest one a build reaches
+    ground = max(policy.min_twr(req.wind.value), 1.0)
     carried_g = (req.payload_kg + req.equipment_kg) * 1000.0 + ((req.tether_m or 0.0) * (req.tether_g_per_m or 0.0) if req.tethered() else 0.0)
     classes: dict[float, list] = {}
     for m, p, pt in propulsion:
@@ -743,7 +748,7 @@ def _beam(cat: Catalogue, policy: Policy, req: RequirementSet, rotors: int,
                 if figureless is not None:
                     figureless.append((m, p))
                 continue
-            if thrust_g * policy.thrust_derate < unit_mass * twr:  # it cannot lift its own motor and propeller with the margin
+            if thrust_g * policy.thrust_derate < unit_mass * ground:  # it cannot lift its own motor and propeller with the margin
                 if grounded is not None:
                     grounded.append((m, p))
                 continue
@@ -798,8 +803,11 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
     rho = air_density(req.altitude_m, req.temperature_c)
     cands: list[Candidate] = []
     skipped: list[str] = []
-    wind = req.wind.value
-    min_twr = policy.min_twr(wind)
+    min_twr = margins_mod.thrust_floor(req, policy)  # the wind's floor, or the request's own thrust-to-weight after the derate
+    # a pair well short of the wind's floor is tried on one pack and left: more pack only weighs more. Short of a thrust-to-weight
+    # the request asks, every pack is tried: a larger one sags less and may make more thrust for its weight, and a figure none
+    # reaches is refused with the highest one any reaches
+    short_of = 0.0 if margins_mod.asks_thrust(req, policy) else min_twr * 0.8
     cargo_g = (req.payload_kg + req.equipment_kg) * 1000.0  # what the frame estimate carries beyond the propulsion: cargo and mission equipment
     dm0 = margins_mod.derive(req, policy)
     if max_batteries is not None:
@@ -1076,19 +1084,19 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                                                    asm_quick.aircraft.takeoff_mass_g)
                                 broke = True
                                 break
-                        elif _energy_hopeless(asm_quick.aircraft, req, policy, rho, dm0.reserve_pct) and twr_quick >= min_twr * 0.8:
+                        elif _energy_hopeless(asm_quick.aircraft, req, policy, rho, dm0.reserve_pct) and twr_quick >= short_of:
                             skipped.append(f"{layout} {prop.diameter_in:g} in {motor.name} {bat_words}: pack too small for {req.endurance_min:g} min even at ideal hover power")
                             broke = True
                             break
                         full(layout, rotors, motor, prop, pt, sel, opt_plan, fin_notes, bat, series, bat_words, esc, stack, fc, frame, options, asm_quick.aircraft.takeoff_mass_g)
                         evaluated = True
-                        if twr_quick < min_twr * 0.8:
+                        if twr_quick < short_of:
                             broke = True
                             break  # heavier packs only make it worse
                         if has_frame:
                             broke = True
                             break  # one framed option per battery is enough; a spec-frame fallback only when no frame fits
-                    if broke and twr_quick < min_twr * 0.8:
+                    if broke and twr_quick < short_of:
                         break
                     if probing and evaluated:
                         counted += 1

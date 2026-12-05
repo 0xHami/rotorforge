@@ -3,6 +3,7 @@
 // build and what to relax. `passes_under_profile` offers a one-click re-run when the caller knows the fields.
 import { CircleX, RefreshCw } from "lucide-vue-next";
 
+import { fieldWords, marginLabel } from "../lib/labels";
 import type { Refusal } from "../lib/types";
 import { mass, usd, distance, pct, num, ratio } from "../lib/units";
 
@@ -21,7 +22,9 @@ const FIELDS: Record<string, string> = {
   prop_size_in: "Propeller size", payload_kg: "Payload", range_km: "Range", endurance_min: "Endurance", fibre_length_km: "Fibre length",
   budget_usd: "Budget", layout: "Layout", control_system: "Control system", wind: "Wind", margin_profile: "Margin profile",
   cruise_speed_kmh: "Cruise speed", altitude_m: "Altitude", temperature_c: "Temperature", max_dimension_mm: "Largest dimension",
-  sub_250g: "Under 250 g", rotors: "Rotors",
+  sub_250g: "Under 250 g", rotors: "Rotors", thrust_to_weight: "Thrust-to-weight", equipment_kg: "Mission equipment",
+  tether_m: "Tether length", tether_power_w: "Tether power", needs_gps: "GPS", video_system: "Video system", gust_ms: "Gust",
+  cells: "Cells",
 };
 
 function constraintLabel(c: string): string {
@@ -31,7 +34,12 @@ function constraintLabel(c: string): string {
 
 // one line of a refusal as a sentence: a leading request field named by its label, the first letter in capitals
 function sentence(s: string): string {
-  const named = s.replace(/^([a-z][a-z0-9_]*)(?=[\s:(]|$)/, (m) => FIELDS[m] ?? m);
+  // a margin the line names ('tether_reserve_min (margin override)') by the margin's label, a request field by its own, and any
+  // identifier left in the line in words: the banner never prints one
+  const lead = s
+    .replace(/^([a-z][a-z0-9_]*)(?= \(margin override\))/, (m) => marginLabel(m))
+    .replace(/^([a-z][a-z0-9_]*)(?=[\s:(]|$)/, (m) => FIELDS[m] ?? m);
+  const named = fieldWords(lead);
   return named.charAt(0).toUpperCase() + named.slice(1);
 }
 </script>

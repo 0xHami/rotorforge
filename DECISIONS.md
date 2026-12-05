@@ -88,6 +88,12 @@ The rules the system is built to. Decided with the owner; change a decision here
   checked for cruise authority: derated max thrust against the thrust needed at cruise airspeed plus gust.
   Motor heat is derated with ambient above the rating reference and, for reusable airframes, bounded by a
   cumulative heat model; the binding limit is named. Derived values and their origin are on the result.
+- A request may state the thrust-to-weight the aircraft is flown for (`thrust_to_weight`): its static
+  thrust at full throttle, all rotors, over its take-off weight, as published, before the derate. It is a
+  requirement, not a margin, so it has no upper limit: a racer asks 12. The thrust floor of the build is
+  the greater of the wind's floor and this figure times the derate, also on a transit mission; every
+  check, the confidence and the search read that floor. A figure no combination reaches is refused on
+  thrust-to-weight with the highest figure any combination reaches and the build that reaches it.
 - Admin edits live in the conservative profile: `standard` and `minimal` are deltas on the live table.
 - Search breadth is policy, never a hidden cap (`search_beam_per_class`, `search_batteries_per_cells`;
   0 = exhaustive). A candidate budget passed by a caller is reported when it bites.

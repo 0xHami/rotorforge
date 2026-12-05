@@ -73,8 +73,9 @@ price. `FailureReport(component_id, count, source)`.
 
 ## Requirements and results
 
-`RequirementSet`: control_system, mission_class (derived), layout, payload_kg, cargo_dims, range_km, endurance_min,
-one_way (derived), cruise_speed_kmh, wind, motor_out_tolerance, reserve_pct (any share under 100 %, the policy's reserve_pct_default when empty), fibre_length_km, sub_250g, video_system,
+`RequirementSet`: control_system, mission_class (derived), layout, payload_kg, equipment_kg, equipment_w, tether_m,
+tether_g_per_m, tether_power_w, cargo_dims, range_km, endurance_min,
+one_way (derived), cruise_speed_kmh, wind, thrust_to_weight (published static thrust over take-off weight, no upper limit), motor_out_tolerance, reserve_pct (any share under 100 %, the policy's reserve_pct_default when empty), fibre_length_km, sub_250g, video_system,
 needs_gps, ip_rated, altitude_m, temperature_c, prop_size_in, cells, max_dimension_mm, design_life_flights,
 pack_reused, hover_share, precision_landing, gust_ms, margin_profile, margin_overrides, return_empty, dev_video,
 objective, budget_usd, budget_scope, quantity, sorties_per_day, technicians; `missing_fields()`, `schema_for_llm()`.
@@ -87,7 +88,7 @@ alternatives (`BuildSummary` with score terms, why not chosen, selection), warni
 values, defaults, overrides, derived with origins), `RunMeta` (run_id, engine_version, policy_hash,
 catalogue_hash, seed), `requirement`, `selection`, `score_terms`. `Part` carries the price date and `price_stale`; a
 part whose every live US listing was out of stock when read has no unit price, `out_of_stock` and its `last_price_usd`
-with that listing's store, URL and date. The cost fields sum each bucket's priced lines and are null when the bucket's
+with that listing's store, URL and date. The cost fields sum each bucket's priced lines, in dollars and cents, and are null when the bucket's
 parts have no price at all; `unpriced_parts` names every line without a price, and `BuildSummary.cost_aircraft_usd` is
 null the same way (ENG-159).
 `Refusal`: constraint, asked, possible, nearest build, what_to_relax, `passes_under_profile`, margins, run.

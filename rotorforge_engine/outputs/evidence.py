@@ -914,8 +914,11 @@ def derived_section(ctx: _Ctx) -> list[dict]:
         row("reserve_pct", dm.reserve_pct, "Policy single_flight_reserve_pct: the pack is not reused (in place of the policy's reserve_pct_default)",
             ["single_flight_reserve_pct", "reserve_pct_default"])
     transit = "transit" in dm.hover_floor_origin
-    row("hover_floor", dm.hover_floor, "The profile's thrust-to-weight floor for the wind, or the transit floor for a mission with little hovering and no precision landing",
-        [f"min_twr_{wind}", "hover_share_threshold"] + (["min_twr_transit"] if transit else []), dm.hover_floor_origin)
+    asked = dm.hover_floor_origin.startswith("the request's thrust-to-weight")  # the request's own figure governs (margins.derive)
+    row("hover_floor", dm.hover_floor,
+        "Requirement thrust_to_weight (published static thrust over take-off weight) times policy thrust_derate, above the profile's floor" if asked else
+        "The profile's thrust-to-weight floor for the wind, or the transit floor for a mission with little hovering and no precision landing",
+        [f"min_twr_{wind}", "hover_share_threshold"] + (["min_twr_transit"] if transit else []) + (["thrust_derate"] if asked else []), dm.hover_floor_origin)
     row("cruise_authority_floor", dm.cruise_authority_floor, "Policy min_cruise_authority", ["min_cruise_authority"])
     thermal: list[PolicyKey] = ["thermal_fraction_by_minutes", "motor_rating_reference_c"]
     if not dm.single_flight:
@@ -2342,7 +2345,8 @@ def _check_specs(ctx: _Ctx, name: str) -> tuple[list[PolicyKey], list[str], str]
     wind = ctx.req.wind.value
     sel = ctx.cand.sel
     table: dict[str, tuple[list[PolicyKey], list[str], str]] = {
-        "thrust_to_weight": (["thrust_derate", f"min_twr_{wind}"], ["hover_floor"], "the derived hover floor (the profile's floor for the wind, or the transit floor)"),
+        "thrust_to_weight": (["thrust_derate", f"min_twr_{wind}"], ["hover_floor"],
+                             "the derived hover floor (the profile's floor for the wind, the transit floor, or the request's thrust_to_weight after the derate)"),
         "cruise_authority": (["thrust_derate", "min_cruise_authority"], ["cruise_authority_floor", "gust_ms"], "policy min_cruise_authority at cruise speed plus the gust"),
         "motor_out": (["thrust_derate", "motor_out_twr"], [], "policy motor_out_twr with one motor out and its opposite idled for yaw balance"),
         "endurance": ([], ["reserve_pct"], "requirement endurance_min, flown to the derived reserve"),

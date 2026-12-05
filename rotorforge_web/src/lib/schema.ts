@@ -77,6 +77,7 @@ const LABEL_OVERRIDES: Record<string, string> = {
   margin_profile: "Margin profile",
   margin_overrides: "Margin overrides",
   max_dimension_mm: "Max dimension (mm)",
+  thrust_to_weight: "Thrust-to-weight",
 };
 
 export function unitOf(name: string): string | undefined {
@@ -197,6 +198,7 @@ export const FIELD_GROUPS: Array<{ title: string; fields: string[] }> = [
       "return_empty",
       "cruise_speed_kmh",
       "wind",
+      "thrust_to_weight",
       "motor_out_tolerance",
       "reserve_pct",
       "fibre_length_km",

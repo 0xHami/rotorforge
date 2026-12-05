@@ -168,6 +168,12 @@ def tools_for(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue 
     return tools
 
 
+def _bucket_usd(total: dict) -> str:
+    """A parts-list bucket's total as the guide prints it: its dollars, or 'unpriced' when none of its lines has a price (the
+    total is None then: a ground kit whose every part is unpriced)."""
+    return f"${total['usd']:,.0f}" if total["usd"] is not None else "unpriced"
+
+
 def guide_markdown(build: Build, req: RequirementSet, policy: Policy, cat: Catalogue | None = None, quantity: int = 1) -> str:
     p = build.performance
     lines: list[str] = [f"# Rotorforge build guide: {build.layout} {p.prop_in:g} in, {p.cells}S, {p.auw_g / 1000:.2f} kg", ""]
@@ -202,7 +208,7 @@ def guide_markdown(build: Build, req: RequirementSet, policy: Policy, cat: Catal
         store = f"[{line.store}]({line.url})" if line.url else (line.store or "n/a")
         rows.append([line.bucket, line.role, line.name, f"{line.per_aircraft:g}", f"{line.total_units:g}", price, store])
     lines += [_table(["Bucket", "Role", "Part", "Per aircraft", f"Total for {quantity}", "Unit price", "Store"], rows), ""]
-    lines += [f"Aircraft ${totals['aircraft']['usd']:,.0f}; ground kit ${totals['ground_kit']['usd']:,.0f}; fleet ${totals['fleet']['usd']:,.0f}."
+    lines += [f"Aircraft {_bucket_usd(totals['aircraft'])}; ground kit {_bucket_usd(totals['ground_kit'])}; fleet {_bucket_usd(totals['fleet'])}."
               + (" Unpriced: " + ", ".join(totals["aircraft"]["unpriced"] + totals["ground_kit"]["unpriced"] + totals["fleet"]["unpriced"]) + "." if any(totals[b]["unpriced"] for b in ("aircraft", "ground_kit", "fleet")) else ""), ""]
 
     # 3 tools

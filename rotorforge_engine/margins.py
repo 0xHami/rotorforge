@@ -47,6 +47,17 @@ class DerivedMargins:
         }
 
 
+def thrust_floor(req: RequirementSet, policy: Policy) -> float:
+    """The thrust-to-weight floor on derated thrust that the request sets before any mission relief: the wind's floor, or the
+    request's own thrust-to-weight (published static thrust over take-off weight) times the derate when that is higher."""
+    return max(policy.min_twr(req.wind.value), (req.thrust_to_weight or 0.0) * policy.thrust_derate)
+
+
+def asks_thrust(req: RequirementSet, policy: Policy) -> bool:
+    """Whether the request's own thrust-to-weight, after the derate, is above the wind's floor: the floor is then the request's."""
+    return (req.thrust_to_weight or 0.0) * policy.thrust_derate > policy.min_twr(req.wind.value)
+
+
 def estimate_mission_minutes(req: RequirementSet, policy: Policy, hover_share: float, cruise_speed_kmh: float | None = None) -> float:
     """Time in the air implied by the request: transit from range and cruise speed over the share of the mission not spent at hover
     (a share under 1, never clamped), else the policy's mission_minutes_default.
@@ -115,6 +126,13 @@ def derive(req: RequirementSet, policy: Policy, cruise_speed_kmh: float | None =
     else:
         hover_floor = wind_floor
         origin = f"hover/landing phases in {req.wind.value} wind: profile floor"
+    # the thrust-to-weight the request is flown for is a requirement: it holds on a transit mission too, and it has no upper limit
+    asked_floor = (req.thrust_to_weight or 0.0) * policy.thrust_derate
+    if asked_floor > hover_floor:
+        origin = (f"the request's thrust-to-weight {req.thrust_to_weight:g} on published thrust, {asked_floor:.2f} after the derate "
+                  f"({policy.thrust_derate:g}): above the {hover_floor:g} of the {'transit mission' if hover_floor < wind_floor else req.wind.value + ' wind'}")
+        notes.append(f"thrust-to-weight floor {asked_floor:.2f} on derated thrust: the request asks {req.thrust_to_weight:g} on published thrust")
+        hover_floor = asked_floor
 
     # thermal: per-flight heat always; for a reusable airframe also the cumulative heat model and the profile cap
     per_flight = thermal_fraction(minutes, policy)
