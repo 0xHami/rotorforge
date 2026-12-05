@@ -73,6 +73,8 @@ def test_opengraph_and_selector_paths_and_the_order():
     ('KDE-CF245-TP Propeller Blades, 24.5" x 8.1, Triple-Edition Series (CW/CCW Set)', 1, False),
     ('KDE-CF125-DP Propeller Blades, 12.5" x 4.3, Dual-Edition Series (CW/CCW Pair)', 2, True), ("KDE-CF125-DP & 2x KDE-DPA-ML", 1, False),
     ('24.5" x 8.1 propeller', 1, False), ("HQ MacroQuad Prop 10X4.5X3(2CCW+2CW) Black", 4, True),
+    # 'N pcs/pair' is one pair, whatever the pieces that make it (SCR-067): four separated blades, two one-piece propellers
+    ("G26*8.5 UAV Propellers 4PCS/Pair – Carbon Fiber Glossy", 2, True), ("P21*6.3 Prop-2PCS/PAIR", 2, True), ("Props 4 pcs", 4, True),
 ])
 def test_units_from_text(text, units, inferred):
     n, matched = units_from_text(text)
@@ -184,6 +186,28 @@ def test_saved_apc_feed_attaches_each_propeller_to_its_own_part():
         m = match(cand, comps)
         assert m.attached and m.component_id == by_mpn[cand.mpn], (cand.title, m.reason)
         assert cand.price is not None and cand.price < 10 and cand.currency == "USD"  # the Store API's minor units read as dollars
+        assert cand.brand == "APC"  # the Store API names no brand: the store sells APC's own parts (SCR-067)
+
+
+def test_a_makers_own_store_names_its_brand_and_its_part_number_is_not_rivalled_by_a_shorter_code():
+    """SCR-067. APC's store names no brand in its feed: its listing of '12x4' is APC's, so T-Motor's propeller of the same code is
+    no rival. The store's own part number 'B14X10E-T' names that part, and the shorter 'B14X10E' its title holds as the start of the
+    number does not make it ambiguous; a part the title names beside the number, whose code is no part of it, still does."""
+    from rotorforge_scrape.adapters.stores import APC_STORE
+
+    assert APC_STORE.brand_rule is not None and APC_STORE.brand_rule("12x4") == "APC"
+    twelve = [comp("RF-PRP-apc", "propeller", "APC", "12X4"), comp("RF-PRP-tm", "propeller", "T-Motor", "12X4")]
+    unbranded = ex.ListingCandidate(store="apc_store", url="https://www.apcprop.com/product/12x4/", title="12x4", mpn="12X4")
+    assert not match(unbranded, twelve).attached  # no brand shown: the two parts of the same code both qualify
+    named = ex.ListingCandidate(store="apc_store", url=unbranded.url, title="12x4", mpn="12X4", brand=APC_STORE.brand_rule("12x4"))
+    assert match(named, twelve).component_id == "RF-PRP-apc"
+    comps = [comp("RF-PRP-t", "propeller", "APC", "B14X10E-T"), comp("RF-PRP-e", "propeller", "APC", "B14X10E"), comp("RF-PRP-o", "propeller", "APC", "14X10")]
+    m = match(ex.ListingCandidate(store="apc_store", url="u", title="B14x10E-T", mpn="B14X10E-T", brand="APC"), comps)
+    assert (m.component_id, m.method) == ("RF-PRP-t", "brand_mpn") and [c.method for c in m.considered] == ["brand_mpn", "title_variant", "inside"]
+    assert match(ex.ListingCandidate(store="apc_store", url="u", title="B14x10E", mpn="B14X10E", brand="APC"), comps).component_id == "RF-PRP-e"
+    rival = comps + [comp("RF-PRP-r", "propeller", "APC", "LP14010")]
+    amb = match(ex.ListingCandidate(store="apc_store", url="u", title="B14x10E-T replaces LP14010", mpn="B14X10E-T", brand="APC"), rival)
+    assert not amb.attached and amb.reason.startswith("ambiguous")
 
 
 def test_a_propeller_listing_counts_packs():
@@ -246,7 +270,7 @@ def test_writer_keeps_history_latest_stale_and_gone(tmp_path):
     l2, _ = to_listing(_cand(url="https://www.kdedirect.com/products/kde6213xf-108?variant=2", day=day0), MatchResult("RF-MOT-bbbbbbbb", "title", 0.85), None, None)
     l3, _ = to_listing(_cand(store="other_store", url="https://other.example/p", day=day0), m, None, None)
     rep = w.write([l1, l2, l3], day0)
-    assert rep == {"written": 3, "latest": 3, "newly_stale": 0, "stale_total": 0} and len(w.latest()) == 3
+    assert rep == {"written": 3, "latest": 3, "newly_stale": 0, "stale_total": 0, "withdrawn": 0} and len(w.latest()) == 3
     # fifteen days later only kde_store is refreshed and shows l1 alone: l2 (weekly cadence, 2 cycles = 14 d) goes stale, the other store is untouched
     l1b, _ = to_listing(_cand(day=day0 + timedelta(days=15), price=289.0), m, None, None)
     rep = w.write([l1b], day0 + timedelta(days=15), stores_refreshed={"kde_store"})
@@ -268,3 +292,96 @@ def test_writer_keeps_history_latest_stale_and_gone(tmp_path):
     c = w.counts()
     assert c["history"] == 4 and c["latest"] == 3 and c["stale"] == 1 and c["out_of_stock"] == 1 and c["unmatched"] == 1 and c["unpriced"] == 1 and c["gone"] == 1
     assert json.loads((tmp_path / "listings" / "listings_unmatched.jsonl").read_text().splitlines()[0])["reason"] == "no catalogue part"
+
+
+def test_a_size_printed_with_a_star_names_its_part():
+    """T-Motor's store prints 'G26*8.5 UAV Propellers - Carbon Fiber Glossy': the star is the x of the size code, so the listing names
+    G26X8.5 as a whole code. 'P21*6.3' is a longer code than 21X6.3 and names it only inside (0.80); another size names nothing."""
+    comps = [comp("RF-PRP-g26", "propeller", "T-Motor", "G26X8.5"), comp("RF-PRP-p21", "propeller", "T-Motor", "21X6.3")]
+
+    def sold(title):
+        return match(ex.ListingCandidate(store="tmotor_store", url="u", title=title, brand="T-Motor"), comps)
+
+    m = sold("G26*8.5 UAV Propellers - Carbon Fiber Glossy")
+    assert m.attached and m.component_id == "RF-PRP-g26" and m.method == "title_variant"
+    assert sold("G26×8.5 Propellers").component_id == "RF-PRP-g26"
+    inside = sold("P21*6.3 UAV CF Polish Propellers - longer Flight Time")
+    assert not inside.attached and inside.score == 0.80
+    assert sold("G27*8.8 UAV Propellers - Carbon Fiber Glossy").considered == []
+
+
+def test_two_spellings_of_a_page_are_one_page():
+    """SCR-067: 'www.', the scheme, a trailing slash, the fragment and Shopify's variant parameter aside; a query that names the
+    product is part of the page."""
+    key = listing_match.page_key
+    assert key("https://www.kdedirect.com/products/kde-cf305-tp?variant=26558927875") == key("http://KDEdirect.com/products/kde-cf305-tp/") == "kdedirect.com/products/kde-cf305-tp"
+    assert key("https://store.tmotor.com/product/a.html#reviews") == "store.tmotor.com/product/a.html"
+    one = key("https://shop.iflight.com/index.php?route=product/product&product_id=2155")
+    assert one == "shop.iflight.com/index.php?route=product/product&product_id=2155" and one != key("https://shop.iflight.com/index.php?route=product/product&product_id=2141")
+    assert key("https://store.tmotor.com") == "store.tmotor.com/" and key(None) == "/"
+
+
+def test_a_part_is_sold_on_the_page_it_was_read_from():
+    """SCR-067: a part read from a product page of a store is sold on that page. Another page of the store that names it sells
+    another product (the separated blades of the same size, a combo with the motor) and attaches to nothing; the page's only
+    listing is the page's only part, whatever its title prints. A page two parts were read from, a page with several listings, a
+    variant and a part with no page on the store are matched by their words."""
+    store = "https://store.tmotor.com/product/"
+    srcs = {"s1": SimpleNamespace(url=store + "g26x8_5-prop-2pcs-1pair-glossy-carbon-fiber.html"), "s2": SimpleNamespace(url=store + "u15l-manned-aircraft-uav-motor.html"),
+            "s3": SimpleNamespace(url=store + "polish-carbon-fiber-21x6_3-prop.html"), "s4": SimpleNamespace(url="https://uav-en.tmotor.com/2019/Motors_0429/250.html"),
+            "s5": SimpleNamespace(url=store + "mn805-s.html"), "s6": SimpleNamespace(url="https://store.tmotor.com/uploads/g26.pdf")}
+
+    def part(cid, category, mpn, *sources, kv=None):
+        c = comp(cid, category, "T-Motor", mpn, kv=kv)
+        c.provenance = {f"f{i}": SimpleNamespace(source_id=s) for i, s in enumerate(sources)}
+        return c
+
+    comps = [part("RF-PRP-g26", "propeller", "G26X8.5", "s1", "s6", "s-unknown"), part("RF-MOT-u15", "motor", "U15L KV43", "s2", kv=43),
+             part("RF-PRP-p21", "propeller", "21X6.3", "s3"), part("RF-MOT-mn5", "motor", "MN501-S KV240", "s4", kv=240),
+             part("RF-MOT-120", "motor", "MN805-S KV120", "s5", kv=120), part("RF-MOT-170", "motor", "MN805-S KV170", "s5", kv=170)]
+    pages = listing_match.own_pages(comps, srcs, lambda u: "store.tmotor.com/product/" in u)
+    assert pages.of_part["RF-PRP-g26"] == {"store.tmotor.com/product/g26x8_5-prop-2pcs-1pair-glossy-carbon-fiber.html"}  # the product page; no file, no unknown source
+    assert "RF-MOT-mn5" not in pages.of_part and pages.parts_of["store.tmotor.com/product/mn805-s.html"] == {"RF-MOT-120", "RF-MOT-170"}
+
+    def on(page, title, brand="T-Motor", **kw):
+        return ex.ListingCandidate(store="tmotor_store", url=store + page, title=title, brand=brand, **kw)
+
+    own = match(on("g26x8_5-prop-2pcs-1pair-glossy-carbon-fiber.html", "G26*8.5 UAV Propellers - Carbon Fiber Glossy"), comps, pages=pages)
+    assert (own.component_id, own.method, own.score) == ("RF-PRP-g26", "own_page", 1.0)
+    # another page of the store that names the part: the separated blades, a combo with the motor
+    separated = on("g26x8_5-prop-4pcs-1pair-glossy-carbon-fiber.html", "G26*8.5 UAV Propellers 4PCS/Pair – Carbon Fiber Glossy")
+    combo = on("u15l-manned-aircraft-combo.html", "U15L KV43 Manned Aircraft Combo")
+    assert not match(separated, comps, pages=pages).attached and not match(combo, comps, pages=pages).attached
+    assert match(combo, comps).component_id == "RF-MOT-u15"  # by its words alone the combo names its motor: the page is what tells them apart
+    # the page's only listing is the page's only part, whatever the title prints
+    polish = on("polish-carbon-fiber-21x6_3-prop.html", "P21*6.3 UAV CF Polish Propellers - longer Flight Time")
+    m = match(polish, comps, pages=pages)
+    assert (m.component_id, m.method) == ("RF-PRP-p21", "own_page") and m.reason == "the listing is the page the part was read from, the only part read from it"
+    assert not match(polish, comps, pages=pages, alone=False).attached  # the page printed several offers: which one is the part's is not said
+    assert not match(on("polish-carbon-fiber-21x6_3-prop.html", polish.title, variant="10mm hole"), comps, pages=pages).attached
+    assert not match(on("polish-carbon-fiber-21x6_3-prop.html", polish.title, brand="HQProp"), comps, pages=pages).attached
+    # a page two parts were read from is matched by its words: a KV resolves it, no KV names neither
+    kv = match(on("mn805-s.html", "MN805-S KV170 Heavy Lift Motor"), comps, pages=pages)
+    assert (kv.component_id, kv.method) == ("RF-MOT-170", "title_variant") and not match(on("mn805-s.html", "MN805-S Heavy Lift Motor"), comps, pages=pages).attached
+    # a part with no page on the store is matched by its words on any page of it
+    assert match(on("mn501-s.html", "MN501-S KV240 Motor"), comps, pages=pages).component_id == "RF-MOT-mn5"
+    # the part's own page wins over a part only its title names
+    comps.append(comp("RF-PRP-x", "propeller", "T-Motor", "G26X8.5 V2"))
+    assert match(on("g26x8_5-prop-2pcs-1pair-glossy-carbon-fiber.html", "G26X8.5 V2 and G26*8.5"), comps, pages=pages).component_id == "RF-PRP-g26"
+
+
+def test_a_listing_its_page_no_longer_gives_is_withdrawn(tmp_path):
+    """SCR-067: a run names the pages it read; a latest row on one of them that the run did not write again leaves the file. Rows
+    on pages the run did not read stay, and so does the history of every observation."""
+    w = ListingsWriter(tmp_path / "listings")
+    day = date(2026, 11, 7)
+    motor, combo = MatchResult("RF-MOT-aaaaaaaa", "title_variant", 0.90), "https://store.tmotor.com/product/u15l-manned-aircraft-combo.html"
+    wrong, _ = to_listing(_cand(store="tmotor_store", url=combo, day=day), motor, None, None)
+    right, _ = to_listing(_cand(store="tmotor_store", url="https://store.tmotor.com/product/u15l-manned-aircraft-uav-motor.html", day=day), motor, None, None)
+    unread, _ = to_listing(_cand(store="tmotor_store", url="https://store.tmotor.com/product/other.html", day=day), MatchResult("RF-MOT-bbbbbbbb", "title", 0.85), None, None)
+    assert w.write([wrong, right, unread], day)["withdrawn"] == 0
+    key = listing_match.page_key
+    rep = w.write([right], day, stores_refreshed=set(), reread={("tmotor_store", key(combo)), ("tmotor_store", key(right.url)), ("kde_store", key(unread.url))})
+    assert rep["withdrawn"] == 1 and rep["latest"] == 2 and {l.url for l in w.latest()} == {right.url, unread.url}
+    assert len(w.history.read_text().splitlines()) == 4  # every observation stays in the history file
+    assert w.write([right], day, stores_refreshed=set())["withdrawn"] == 0  # no page named: nothing is withdrawn

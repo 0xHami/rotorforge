@@ -2,7 +2,8 @@
 `catalog_data/listings/`: `listings_history.jsonl` (every observation, append-only), `listings_latest.jsonl` (one row per
 component × store × URL, what the engine loads), `listings_unmatched.jsonl` (candidates with their considered parts, for a
 human), `listings_unpriced.jsonl` (matched but no USD price), `listings_gone.jsonl` (404/410). A listing not seen for two
-refresh cycles is marked `stale`; a gone one is out of stock with quantity 0 and stays for the record."""
+refresh cycles is marked `stale`; a gone one is out of stock with quantity 0 and stays for the record; one whose page was read
+again and no longer gives it is withdrawn from the latest file (SCR-067)."""
 from __future__ import annotations
 
 import json
@@ -15,7 +16,7 @@ from rotorforge_engine.schema.listings import Listing
 
 from .extract import ListingCandidate
 from .fx import FxTable, convert
-from .match import MatchResult
+from .match import MatchResult, page_key
 from .shipping import ShippingRule
 
 STALE_CYCLES = 2
@@ -86,9 +87,11 @@ class ListingsWriter:
                     fh.write(json.dumps(r, default=str) + "\n")
 
     def write(self, listings: list[Listing], today: date | None = None, hot_ids: set[str] | None = None, cycle_days: float = 7.0, hot_cycle_days: float = 1.0,
-              stores_refreshed: set[str] | None = None) -> dict:
+              stores_refreshed: set[str] | None = None, reread: set[tuple[str, str]] | None = None) -> dict:
         """Append observations to history, rebuild latest, and mark stale what a refreshed store did not show again. Only the
-        stores refreshed in this run are judged for staleness (a store that was not fetched cannot have lost a listing)."""
+        stores refreshed in this run are judged for staleness (a store that was not fetched cannot have lost a listing).
+        `reread` names the pages this run read, as (store, `page_key`): a latest row on one of them that the run did not write
+        again is withdrawn, since its page no longer gives that listing for that part."""
         today = today or date.today()
         hot_ids = hot_ids or set()
         stores_refreshed = stores_refreshed if stores_refreshed is not None else {l.store for l in listings}
@@ -98,6 +101,9 @@ class ListingsWriter:
         for l in listings:
             current[_key(l)] = l
             seen_now.add(_key(l))
+        withdrawn = [k for k, l in current.items() if k not in seen_now and reread and (l.store, page_key(l.url)) in reread]
+        for k in withdrawn:
+            del current[k]
         stale_n = 0
         for k, l in current.items():
             if k in seen_now or l.store not in stores_refreshed:
@@ -108,7 +114,7 @@ class ListingsWriter:
                 stale_n += 1
         rows = sorted(current.values(), key=lambda l: (l.component_id, l.store, l.url))
         write_listing_lines(rows, self.latest_path)
-        return {"written": len(listings), "latest": len(rows), "newly_stale": stale_n, "stale_total": sum(1 for l in rows if l.stale)}
+        return {"written": len(listings), "latest": len(rows), "newly_stale": stale_n, "stale_total": sum(1 for l in rows if l.stale), "withdrawn": len(withdrawn)}
 
     def record_unmatched(self, cand: ListingCandidate, m: MatchResult) -> None:
         self._append(self.unmatched_path, [{"store": cand.store, "url": cand.url, "title": cand.title, "brand": cand.brand, "sku": cand.sku, "barcode": cand.barcode,

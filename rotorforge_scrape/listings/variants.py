@@ -1,5 +1,5 @@
 """Variants and units (SCR-020): a listing's option values become one label; the number of parts in the listing comes from the
-title or the option text ("2 pcs", "set of 4", "pair", "4-pack") and is otherwise 1 with `units_inferred=False`. No category
+title or the option text ("2 pcs", "set of 4", "pair", "4-pack"; "4PCS/Pair" is one pair) and is otherwise 1 with `units_inferred=False`. No category
 default is invented: a propeller listing that does not say how many blades it sells is one unit until it says otherwise."""
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ _SIZE_FORM = re.compile(r"\d+(?:\.\d+)?\s*(?:\"|”|″|''|in\b|inch(?:es)?\b)?\
 _ADD_ON = re.compile(r"(?:&|\+|\bwith\b|\band\b)\s*\d+\s*[x×]\s*[a-z][\w-]*")
 
 UNIT_PATTERNS: tuple[tuple[str, int | None], ...] = (
+    (r"\b\d{1,3}\s*(?:pcs?|pieces?)\s*/\s*pairs?\b", 2),  # '4PCS/Pair': the pieces one pair is made of; the listing sells the pair
     (r"\b(\d{1,3})\s*(?:pcs?|pieces?|units?|count|ct)\b", None),
     (r"\b(?:set|pack|box|bag|lot|bundle|kit)\s+of\s+(\d{1,3})\b", None),
     (r"\b(\d{1,3})[\s-]*(?:pack|set)\b", None),

@@ -37,7 +37,7 @@ class Listing(BaseModel):
     fx_rate: float | None = Field(None, description="Rate used to convert price_original to USD; 1 for USD listings.")
     fx_date: date | None = None
     fx_source: str | None = Field(None, description="Where the rate came from, e.g. 'ecb'.")
-    match_method: str | None = Field(None, description="How the listing was attached: identifier | brand_mpn | title_variant | title | manual.")
+    match_method: str | None = Field(None, description="How the listing was attached: identifier | own_page | brand_mpn | title_variant | title | manual.")
     match_score: float | None = Field(None, ge=0, le=1)
     stale: bool = Field(False, description="Not seen for two refresh cycles; excluded from the best price.")
 

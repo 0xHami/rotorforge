@@ -234,7 +234,7 @@ def cmd_nightly(a) -> int:
 
 def cmd_listings(a) -> int:
     cat = Catalogue.load_dir(a.catalogue)
-    counts = apply_listings(cat, load_listing_lines(a.lines))
+    counts = apply_listings(cat, load_listing_lines(a.lines), whole=a.whole)
     cat.save_dir(a.catalogue)
     print(json.dumps(counts))
     return 0
@@ -285,6 +285,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("listings")
     p.add_argument("--catalogue", required=True)
     p.add_argument("--lines", required=True)
+    p.add_argument("--whole", action="store_true", help="the lines are every current listing: one the catalogue holds that they do not carry is dropped with its history")
     p = sub.add_parser("measured")
     p.add_argument("--csv", required=True)
     p.add_argument("--brand", required=True)

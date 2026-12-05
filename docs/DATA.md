@@ -54,7 +54,8 @@ T-Motor's 180 s), and an ESC's `cont_current_a` one channel's. A propeller's `ma
 flies: a weight given for one blade is none (KDE's 'g/blade'), except on a T-Motor propeller its page calls one piece
 ('T-MOTOR Series: 2blades-integrated', 'Type: One-Piece Straight Propeller'), whose 'Weight(Single Blade)' weighs that
 piece (`tmotor.propeller_figures`). A T-Motor propeller's size is its page's 'Model No.' line ('21*6.3(533.4*160mm)');
-a size code the URL gave that prints another size takes the page's figures ('19X5.7', not the slug's 19.5). A T-Motor
+a size code the URL gave that prints another size takes the page's figures ('19X5.7', not the slug's 19.5); its pack
+is the pair its page's heading sells ('P21*6.3 Prop-2PCS/PAIR': two one-piece propellers; `tmotor.propeller_counts`). A T-Motor
 ESC's 'Support Voltage' line gives its supply window and its cells, and three motor cables ('…*3PCS') one channel,
 computed (`tmotor.esc_figures`, DECISIONS.md section 6); a KDE ESC's one three-wire control lead gives one channel
 (`kde._one_control_lead`).
@@ -110,7 +111,8 @@ null the same way (ENG-159).
 - `access.py`: `load_register`, `check_access`, `AccessDenied`, `rule_for_url` (the row of a URL's host, else of its nearest
   parent domain), `licence_from_register` and `with_register_licence` (a source's licence from its row when a catalogue registers
   it, docs/ACQUISITION.md): the access and cost register `catalog_data/access_register.json`, one row per publisher host.
-- `listings_io.py`: `apply_listings` (newest per store and URL is current, older captures to history).
+- `listings_io.py`: `apply_listings` (newest per store and URL is current, older captures to history; `whole=True`, the CLI's
+  `listings --whole`, takes the lines as every current listing and drops any other with its history: a withdrawn listing).
 - `jobs.py`: `nightly_validation` (validator, conflicts, listing age, licence flags) to a dated JSON report.
 
 ## Ingestion (`catalog/ingest/`)

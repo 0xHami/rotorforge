@@ -151012,6 +151012,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-intergeated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-2ef8e6cb1a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'MS1101-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ms1101-polymer-straight.html",
@@ -151033,7 +151040,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-50B020EA",
@@ -151078,6 +151085,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-intergeated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-a80e24c793",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'MS1302-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ms1302-polymer-straight.html",
@@ -151099,7 +151113,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-917027A6",
@@ -151144,6 +151158,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-intergeated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-8f2b148df9",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'MS1503-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ms1503-polymer-straight.html",
@@ -151165,7 +151186,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-A3E2AFAE",
@@ -151210,6 +151231,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-intergeated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-ee5d5bf1ab",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'MS1704-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ms1704-polymer-straight.html",
@@ -151231,7 +151259,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-2252D11F",
@@ -151276,6 +151304,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-11720cdbbd",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'NS14*4.8 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ns14x4_8-prop-uav-carbon-fiber.html",
@@ -151297,7 +151332,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-90704FA0",
@@ -151342,6 +151377,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-45eae55deb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'NS15*5 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ns15x5-prop-uav-carbon-fiber.html",
@@ -151363,7 +151405,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-BC2A59A8",
@@ -151408,6 +151450,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-e9f172351c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'NS16*5.4 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ns16x5_4-prop-uav-carbon-fiber.html",
@@ -151429,7 +151478,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-F6ED057A",
@@ -151474,6 +151523,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-3e14a49a87",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'NS16*6.1 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ns16x6_1-prop-uav-carbon-fiber.html",
@@ -151495,7 +151551,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-41A812C3",
@@ -151540,6 +151596,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-7b2786331f",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'NS17*5.8 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ns17x5_8-prop-uav-carbon-fiber.html",
@@ -151561,7 +151624,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-044D07B9",
@@ -151606,6 +151669,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-a17218f1e5",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'NS18*6 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ns18x6-prop-uav-carbon-fiber.html",
@@ -151627,7 +151697,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-E9D5509E",
@@ -151672,6 +151742,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-de6fc79dfc",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'NS20*6.2 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ns20x6_2-prop-uav-carbon-fiber.html",
@@ -151693,7 +151770,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-64825ED4",
@@ -151738,6 +151815,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-8240fe35be",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'NS22*6.6 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ns22x6_6-prop-uav-carbon-fiber.html",
@@ -151759,7 +151843,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-CB9828FE",
@@ -151804,6 +151888,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-e2d837c491",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'NS24*7.2-10mm Hole Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ns24x7_2-10mm-hole-prop-uav-carbon-fiber.html",
@@ -151825,7 +151916,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-EB1FDF5D",
@@ -151870,6 +151961,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-565523d00c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'NS26*8.5 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ns26x8_5-prop-uav-carbon-fiber.html",
@@ -151891,7 +151989,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-B882A18E",
@@ -151936,6 +152034,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-c22a3b69fc",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'NS27*8.8 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ns27x8_8-prop-uav-carbon-fiber.html",
@@ -151957,7 +152062,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-483DAB0E",
@@ -152002,6 +152107,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-f581022d48",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'NS28*9.2 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ns28x9_2-prop-uav-carbon-fiber.html",
@@ -152023,7 +152135,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-68436D52",
@@ -152068,6 +152180,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-f0fa15ea33",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'NS30*10 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/ns30x10-prop-uav-carbon-fiber.html",
@@ -152089,7 +152208,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-ECB3F662",
@@ -168834,6 +168953,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-40c08a7b22",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'G18*5.9 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/g18x5_9-prop-2pcs-1pair-glossy-carbon-fiber.html",
@@ -168855,7 +168981,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-F393D614",
@@ -168900,6 +169026,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-5cfdb95adb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'G20*6.5 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/g20x6_5-prop-2pcs-1pair-glossy-carbon-fiber.html",
@@ -168921,7 +169054,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-6C0E848B",
@@ -168966,6 +169099,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-7602e5b974",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'G22*7.2 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/g22x7_2-prop-glossy-carbon-fiber.html",
@@ -168987,7 +169127,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-2083B7CC",
@@ -169032,6 +169172,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-f24e508008",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'G24*7.8 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/g24x7_8-prop-2pcs-1pair-glossy-carbon-fiber.html",
@@ -169053,7 +169200,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-EAAC2F4E",
@@ -169098,6 +169245,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-d02b00cc13",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'G26*8.5 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/g26x8_5-prop-2pcs-1pair-glossy-carbon-fiber.html",
@@ -169119,7 +169273,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-640DE04A",
@@ -169164,6 +169318,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-33bdbd8eaf",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'G27*8.8 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/g27x8_8-prop-2pcs-1pair-glossy-carbon-fiber.html",
@@ -169185,7 +169346,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-3BFB01A1",
@@ -169230,6 +169391,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-cfdb4dbb0c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P12*4 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-12x4-prop.html",
@@ -169251,7 +169419,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-B597E988",
@@ -169296,6 +169464,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-ea877c47c8",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P13*4.4 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-13x4_4-prop.html",
@@ -169317,7 +169492,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-3E4305E1",
@@ -169362,6 +169537,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-14f1c70bf7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P14*4.8 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-14x4_8-prop.html",
@@ -169383,7 +169565,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-622128AB",
@@ -169428,6 +169610,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-3252107f89",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P15*5 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-15x5-prop.html",
@@ -169449,7 +169638,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-339AA974",
@@ -169494,6 +169683,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-3e82f41aae",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P16*5.4 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-16x5_4-prop.html",
@@ -169515,7 +169711,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-80B5F738",
@@ -169560,6 +169756,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-c09b5517cb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P17*5.8 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-17x5_8-prop.html",
@@ -169581,7 +169784,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-BC3C72CB",
@@ -169626,6 +169829,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-2cbcdea58a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P18*6.1 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-18x6_1-prop.html",
@@ -169647,7 +169857,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-5E1C63CA",
@@ -169692,6 +169902,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-3e978e7f8d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P19*5.7 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-19_5x5_7-prop.html",
@@ -169713,7 +169930,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-649701D2",
@@ -169758,6 +169975,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-6ed864380b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P20*6 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-20x6-prop.html",
@@ -169779,7 +170003,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-67851D37",
@@ -169824,6 +170048,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-c9fc0ee11c",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P21*6.3 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-21x6_3-prop.html",
@@ -169845,7 +170076,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-5D566E87",
@@ -169890,6 +170121,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-d317d396b7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P22*6.6 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-22x6_6-prop.html",
@@ -169911,7 +170149,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-82A0AD07",
@@ -169956,6 +170194,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-337bb1bca3",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P24*7.2-10mm Hole Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-24x7_2-10mm-hole-prop.html",
@@ -169977,7 +170222,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-445CCA62",
@@ -170022,6 +170267,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-dc59d55c5a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P26*7.8 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-26x7_8-prop.html",
@@ -170043,7 +170295,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-86DDD903",
@@ -170088,6 +170340,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-964640ceaa",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P27*8.1 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-27x8_1-prop.html",
@@ -170109,7 +170368,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-9A36C2C0",
@@ -170154,6 +170413,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-067c041307",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P28*8.4 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-28x8_4-prop.html",
@@ -170175,7 +170441,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-8F9DBF65",
@@ -170220,6 +170486,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-2f1f435f41",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P29*8.7 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-29x8_7-prop.html",
@@ -170241,7 +170514,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-PRP-3DA20574",
@@ -170286,6 +170559,13 @@
     "retrieved_at": "2026-11-07",
     "note": "blades 2 as printed in 'T-MOTOR Series: 2blades-integrated'",
     "derived_from": []
+   },
+   "units_per_pack": {
+    "source_id": "src-f5d0014edb",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "units_per_pack 2: the page's heading 'P30*10 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller",
+    "derived_from": []
    }
   },
   "datasheet_url": "https://store.tmotor.com/product/polish-carbon-fiber-30x10-prop.html",
@@ -170307,7 +170587,7 @@
   "j_curve": null,
   "ct_curve": null,
   "cp_curve": null,
-  "units_per_pack": null
+  "units_per_pack": 2
  },
  {
   "id": "RF-ESC-C6C07716",

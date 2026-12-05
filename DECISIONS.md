@@ -217,6 +217,9 @@ The rules the system is built to. Decided with the owner; change a decision here
   every multi-blade propeller there). A category and a name that disagree give none.
 - A propeller's pack size is no flight figure: a page that states none leaves it unstated, the part is
   served, the parts list counts propellers and that line stays unpriced (a listing's price is per pack).
+  T-Motor prints the pieces a pair in the page's heading ('P21*6.3 Prop-2PCS/PAIR'): two pieces of a
+  propeller the page calls one piece are two propellers, four pieces of a separated two-blade one are
+  two as well; any other count of one-piece propellers is no pair and files none.
 - A maker's page of another maker's part is a reseller copy (a CNHL page of a Hobbywing ESC), and a
   firmware project is no board's maker: either part is held at promote with the reason.
 - Extraction is automated from any format (HTML, PDF, image, `.dat`, calculator UI). Every field
@@ -262,11 +265,23 @@ The rules the system is built to. Decided with the owner; change a decision here
 - Matching never guesses: GTIN or a known store SKU (1.00), brand + MPN (0.95), MPN in the title with
   the variant resolved (0.90) or not (0.85); a contradicting category, brand or variant KV excludes;
   attach at ≥ 0.85 with the runner-up below 0.85, except that a GTIN or SKU match is never made
-  ambiguous by a part named only in the title. A store SKU names a part only when it equals the MPN, and
-  an MPN counts in a title only as a whole code, never inside a longer code or number. No fuzzy titles,
-  no LLM matching.
+  ambiguous by a part named only in the title, nor a part number the store itself states by a part whose
+  shorter code the title holds only as the start of that number ('B14X10E' in the listing of
+  'B14X10E-T'). A maker's own store that names no brand sells the maker's parts (APC's store: every
+  listing is APC's). A store SKU names a part only when it equals the MPN, and
+  an MPN counts in a title only as a whole code, never inside a longer code or number; a size printed
+  with a star or a times sign is the size ('G26*8.5' names G26X8.5). No fuzzy titles, no LLM matching.
+- A part read from a product page of a store is sold on that page. Another page of that store that
+  names it sells another product (a combo with the motor, a stack with the flight controller, the
+  separated blades of the same size) and attaches to nothing. The page's one listing attaches to the
+  one part read from it, whatever its title prints (1.00); a page that printed several parts or several
+  offers is matched by its words as any other.
+- A listing its page no longer gives is withdrawn: when a page is read again and the listing is not
+  matched to the part again, the row leaves the latest file and the catalogue, with its history. A
+  price that was another product's is not kept as a record.
 - Units are never assumed: a listing sells one unit unless its title or option text states a count. A
-  size ('24.5" x 8.1') and a part bundled with the listing are no count. A propeller listing counts the
+  size ('24.5" x 8.1') and a part bundled with the listing are no count, and 'N pcs/pair' is one pair,
+  whatever the pieces that make it ('4PCS/Pair' of separated blades). A propeller listing counts the
   part's packs: no count, or the pack's own count, is one pack; another count that is no whole number of
   packs leaves the listing unpriced.
 - A price may be read from a store page already saved: it is dated by its capture, and only stores whose

@@ -133,3 +133,24 @@ def test_a_size_code_from_the_url_gives_way_to_the_pages_own_line() -> None:
     g26 = read(TMOTOR, "store.tmotor.com", "product_g26x8_5-2pcs-prop_excerpt.html", TM + "g26x8_5-prop-2pcs-1pair-glossy-carbon-fiber.html", "propeller", "G26X8.5")[0]
     assert g26.mpn == "G26X8.5" and not any(n.startswith("Named ") for n in g26.notes)
     assert g26.field_note["diameter_in"] == "diameter_in 26, pitch_in 8.5 as printed in the page's line 'Model No.: 26*8.5 (660.4*215.9mm)'"
+
+
+def test_a_one_piece_propellers_pack_is_the_pieces_its_heading_sells_a_pair() -> None:
+    """T-Motor's page heading 'P21*6.3 Prop-2PCS/PAIR' sells two pieces a pair; on a propeller the page calls one piece each piece
+    is a propeller, so the pack is 2, read from the page's own heading where the title handed over prints no pieces. The separated
+    G26*8.5 ('Prop-4PCS/PAIR', 2-blade) is one pair of two propellers by its blades, as before; a page without the statement files
+    no pack."""
+    from rotorforge_scrape.adapters.manufacturers.tmotor import page_heading
+
+    page = (Path(__file__).parent / "fixtures" / "store.tmotor.com" / "product_polish-21x6_3-prop_excerpt.html").read_bytes()
+    assert page_heading(page) == "P21*6.3 Prop-2PCS/PAIR"
+    polish = _tm_prop("product_polish-21x6_3-prop_excerpt.html", "polish-carbon-fiber-21x6_3-prop.html", "21X6.3", None)
+    assert polish.fields["units_per_pack"] == 2 and held_for(polish) == []
+    assert polish.field_note["units_per_pack"] == "units_per_pack 2: the page's heading 'P21*6.3 Prop-2PCS/PAIR' sells 2 pieces a pair, each a one-piece propeller"
+    g26 = _tm_prop("product_g26x8_5-2pcs-prop_excerpt.html", "g26x8_5-prop-2pcs-1pair-glossy-carbon-fiber.html", "G26X8.5", None)
+    assert g26.fields["units_per_pack"] == 2
+    sep = _tm_prop("product_g26x8_5-4pcs-prop_excerpt.html", "g26x8_5-prop-4pcs-1pair-glossy-carbon-fiber.html", "G26X8.5", None)
+    assert (sep.fields["units_per_pack"], sep.fields["blades"]) == (2, 2) and "4 pieces of 2-blade propellers" in sep.field_note["units_per_pack"]
+    assert propeller_counts({"blades": 2}, {"T-MOTOR Series": "2blades-integrated"}, "NS47*18", one_piece=True)[0] == {}  # no pieces stated: no pack
+    assert propeller_counts({"blades": 2}, {}, "P21*6.3 Prop-2PCS/PAIR")[0] == {}  # not known to be one piece: two pieces may be two blades
+    assert propeller_counts({"blades": 2}, {}, "G26*8.5 Prop-4PCS/PAIR", one_piece=True)[0] == {}  # four one-piece propellers are no pair: nothing is filed

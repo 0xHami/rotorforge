@@ -70,6 +70,33 @@ def test_listing_lines_load_into_the_catalogue_with_history_and_stale(tmp_path):
         load_listing_lines(tmp_path / "bad.jsonl")
 
 
+def test_listing_lines_taken_as_the_whole_state_drop_a_withdrawn_listing_with_its_history(tmp_path):
+    """CAT-072: with `whole`, the lines are every current listing. One the catalogue holds that they do not carry was withdrawn by
+    the writer (its page no longer gives it for that part): it leaves the catalogue with the history of its key, and the part is
+    priced by what stays. Without `whole` the same lines merge and nothing leaves. No lines at all is refused."""
+    cat = synthetic_catalogue()
+    m = cat.get("RF-MOT-S2306")
+    kept, gone = cat.listings[m.id][0], cat.listings[m.id][1]
+    cat.add_listing_history(gone.model_copy(update={"price_usd": gone.price_usd + 1, "retrieved_at": date(2026, 9, 1)}))
+    cat.add_listing_history(kept.model_copy(update={"retrieved_at": date(2026, 9, 1)}))
+    lines = [l for ls in cat.listings.values() for l in ls if not (l.component_id == m.id and (l.store, l.url) == (gone.store, gone.url))]
+    total = sum(len(ls) for ls in cat.listings.values())
+    merged = apply_listings(cat, lines)
+    assert merged["withdrawn"] == 0 and sum(len(ls) for ls in cat.listings.values()) == total
+    counts = apply_listings(cat, lines, whole=True)
+    assert counts["withdrawn"] == 1 and sum(len(ls) for ls in cat.listings.values()) == total - 1
+    assert (gone.store, gone.url) not in {(l.store, l.url) for l in cat.listings[m.id]} and (kept.store, kept.url) in {(l.store, l.url) for l in cat.listings[m.id]}
+    assert all((h.store, h.url) != (gone.store, gone.url) for h in cat.listing_history[m.id]) and any((h.store, h.url) == (kept.store, kept.url) for h in cat.listing_history[m.id])
+    assert cat.summary(m.id).seller_count == len({l.store for l in cat.listings[m.id] if not l.stale})
+    with pytest.raises(ValueError, match="whole state of no listing"):
+        apply_listings(cat, [], whole=True)
+    # the command takes the flag
+    from rotorforge_engine.catalog.ingest.cli import build_parser
+
+    a = build_parser().parse_args(["listings", "--catalogue", "c", "--lines", "l", "--whole"])
+    assert a.whole is True and build_parser().parse_args(["listings", "--catalogue", "c", "--lines", "l"]).whole is False
+
+
 def test_nightly_validation_writes_a_report_and_marks_stale(tmp_path):
     cat = synthetic_catalogue()
     cat.save_dir(tmp_path / "cat")

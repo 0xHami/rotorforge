@@ -49,9 +49,16 @@ def _cnhl_brand(title: str | None) -> str:
     return next((x for x in OTHER_MAKERS if x.lower() == m.group(1).lower()), m.group(1)) if m else "CNHL"
 
 
+def _apc_brand(title: str | None) -> str:
+    """The maker of an APC store listing: APC. The store sells APC's own propellers and accessories, and its Store API names no
+    brand, so without this a part of another maker with the same code (T-Motor's '12X4') would rival APC's."""
+    return "APC"
+
+
 APC_STORE = shopify_store(name="apc_store", host="apcprop.com", publisher="APC Propellers", ships_from="US", policy_url="https://www.apcprop.com/shipping-faq/",
                           status="built", seeds=(), note=SAVED_ONLY, cls=WooCommerceStore, platform="woocommerce", mpn_rule=_apc_code,
-                          category_rule=APC.category_of, capture_hosts=("www.apcprop.com",), product_url_patterns=(r"apcprop\.com/product/",))
+                          category_rule=APC.category_of, capture_hosts=("www.apcprop.com",), product_url_patterns=(r"apcprop\.com/product/",),
+                          brand_rule=_apc_brand)
 CNHL_STORE = shopify_store(name="cnhl_store", host="chinahobbyline.com", publisher="CNHL", ships_from="US",
                            policy_url="https://chinahobbyline.com/pages/shipping-policy", status="built", seeds=(), note=SAVED_ONLY, www=False,
                            mpn_rule=CNHL.mpn_of, category_rule=CNHL.category_of, variant_filter=_us_warehouse, capture_hosts=("chinahobbyline.com",),

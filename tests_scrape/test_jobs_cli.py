@@ -104,7 +104,8 @@ def test_refresh_listings_matches_the_kde_store_against_the_sourced_catalogue(tm
     latest = (rt.settings.listings_dir / "listings_latest.jsonl").read_text().splitlines()
     rows = [json.loads(l) for l in latest]
     motor = next(r for r in rows if r["sku"] == "KDE6213XF-108")
-    assert motor["store"] == "kde_store" and motor["price_usd"] > 0 and motor["match_method"] == "brand_mpn" and motor["fx_rate"] == 1.0 and motor["component_id"].startswith("RF-MOT-")
+    # the product's page is the page the motor was read from, the only part read from it (SCR-067)
+    assert motor["store"] == "kde_store" and motor["price_usd"] > 0 and motor["match_method"] == "own_page" and motor["fx_rate"] == 1.0 and motor["component_id"].startswith("RF-MOT-")
     assert (rt.settings.listings_dir / "listings_unmatched.jsonl").exists()
     assert Frontier(rt.settings.frontier_dir, "kde_store").records[PJ1].status == "fetched"
     again = jobs.refresh_listings(store="kde_store", rt=rt)
@@ -161,6 +162,39 @@ def test_listings_from_saved_pages_price_parts_with_no_request(tmp_path):
 
     cands = IFLIGHT_STORE.listings_from_capture(fixture_bytes("shop.iflight.com", "product_xing2-2207_excerpt.html"), "https://shop.iflight.com/x", NOW.date())
     assert any(c.price == 20.99 and c.currency == "USD" for c in cands) and IFLIGHT_STORE.shipping.ships_from == "CN" and IFLIGHT_STORE.shipping.ships_to_us
+
+
+def test_a_saved_page_prices_the_part_read_from_it_and_another_products_price_is_withdrawn(tmp_path):
+    """SCR-067 on the sourced catalogue and three saved T-Motor pages. The one-piece G26X8.5 was read from its 2PCS page and is
+    priced there, one pair a pack. The 4PCS page of the separated blades names the same size and prices nothing: the price an
+    earlier run took from it for the one-piece propeller is withdrawn. The Polish propeller's page prints 'P21*6.3' and is the page
+    the part 21X6.3 was read from, the only part read from it, so it prices that part."""
+    from datetime import date
+
+    from rotorforge_engine.schema.listings import Listing
+    from rotorforge_scrape.listings.writer import ListingsWriter
+
+    rt = make_runtime(tmp_path, FakeSession(), NOW)
+    day = datetime(2026, 11, 7, 12, 0, tzinfo=UTC)
+    base = "https://store.tmotor.com/product/"
+    one_piece, separated, polish_page = "g26x8_5-prop-2pcs-1pair-glossy-carbon-fiber.html", "g26x8_5-prop-4pcs-1pair-glossy-carbon-fiber.html", "polish-carbon-fiber-21x6_3-prop.html"
+    for slug, name in ((one_piece, "product_g26x8_5-2pcs-prop_excerpt.html"), (separated, "product_g26x8_5-4pcs-prop_excerpt.html"), (polish_page, "product_polish-21x6_3-prop_excerpt.html")):
+        rt.store.save(base + slug, fixture_bytes("store.tmotor.com", name), "text/html", status=200, fetched_at=day)
+    cat = Catalogue.load_dir(rt.settings.catalogue_dir)
+    ids = {(c.brand, c.mpn): c.id for c in cat.components.values()}
+    g26, polish = ids[("T-Motor", "G26X8.5")], ids[("T-Motor", "21X6.3")]
+    assert cat.get(g26).units_per_pack == 2 and cat.get(polish).units_per_pack == 2  # the pair each page's heading sells (CAT-072)
+    wrong = Listing(component_id=g26, store="tmotor_store", url=base + separated, price_usd=235.9, units_per_listing=2, retrieved_at=date(2026, 11, 7), match_method="title_variant")
+    ListingsWriter(rt.settings.listings_dir).write([wrong], date(2026, 11, 7))
+    rep = jobs.listings_from_captures(store="tmotor_store", rt=rt)
+    store = rep["stores"][0]
+    assert (store["candidates"], store["attached"], store["unmatched"], store["withdrawn"]) == (3, 2, 1, 1) and rep["written"] == 2
+    rows = {r["component_id"]: r for r in map(json.loads, (rt.settings.listings_dir / "listings_latest.jsonl").read_text().splitlines())}
+    assert set(rows) == {g26, polish}
+    assert (rows[g26]["url"], rows[g26]["price_usd"], rows[g26]["units_per_listing"], rows[g26]["match_method"]) == (base + one_piece, 282.9, 1, "own_page")
+    assert (rows[polish]["url"], rows[polish]["price_usd"], rows[polish]["units_per_listing"], rows[polish]["match_method"]) == (base + polish_page, 124.9, 1, "own_page")
+    unmatched = [json.loads(line) for line in (rt.settings.listings_dir / "listings_unmatched.jsonl").read_text().splitlines()]
+    assert [u["url"] for u in unmatched] == [base + separated] and unmatched[0]["candidates"] == []  # the one-piece part is no candidate on another page
 
 
 def test_refresh_fx_saves_the_days_table(tmp_path):

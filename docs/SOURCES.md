@@ -14,7 +14,7 @@ only be nice to have, and what each takes.
 | UIUC propeller data, miniquadtestbench, APC performance data | checks of the propeller and motor physics |
 | Betaflight, ArduPilot and PX4 board lists | flight controller ports and outputs |
 | ECB exchange rates | conversion of prices quoted in another currency |
-| Prices from KDE Direct, APC, CNHL (its US warehouse), Lumenier, T-Motor and iFlight | prices for 960 of those parts, read from the store pages saved 7 to 21 November 2026; 870 of them were in stock when read |
+| Prices from KDE Direct, APC, CNHL (its US warehouse), Lumenier, T-Motor and iFlight | prices for 1,062 of those parts, read from the store pages saved 7 to 21 November 2026; 972 of them were in stock when read |
 
 | Maker | Parts | Maker | Parts |
 |---|---|---|---|
@@ -34,10 +34,10 @@ only be nice to have, and what each takes.
 
 | Need | Why | What it takes |
 |---|---|---|
-| Prices from HQProp's and Team BlackSheep's own stores | 583 parts still have no price: HQProp's 260 propellers, 97 T-Motor parts whose saved store pages the price reader does not yet match to them, and Team BlackSheep's 40. | Their saved pages say nothing about shipping to the US: each store's shipping policy page is read first, then its prices, on the KRC machine. |
+| Prices from HQProp's and Team BlackSheep's own stores, and T-Motor's price for each KV option | 481 parts still have no price: HQProp's 260 propellers, Team BlackSheep's 39 parts, and 57 T-Motor motors whose page prints one price for several KV options (the store answers each option's own price when it is picked, and that answer is not saved). | HQProp and Team BlackSheep: their saved pages say nothing about shipping to the US, so each store's shipping policy page is read first, then its prices, on the KRC machine. T-Motor: the option's price request, read on the KRC machine. |
 | Fresh prices | Today's prices are as old as the saved pages (7 to 21 November 2026), and 90 listed parts were out of stock then. | You run the price job on the KRC machine and install its nightly timer. |
 | The mass of 57 propellers and 3 ESCs | Their pages state no weight, so builds leave them out: 31 HQProp, 15 KDE Direct, 8 EMAX, 2 iFlight and 1 T-Motor propellers, Lumenier's Siege 100A and TBS's Lucid 6S and 8S ESCs. KDE's pages weigh one blade, not the propeller, and so do T-Motor's pages of separated and folding propellers. | KDE: code that adds the blade adapter KDE sells apart to the blades, from the adapter's own page. The others: the makers' pages print none, so each maker's datasheet is needed. |
-| Pack sizes for APC's propellers | APC's 655 priced propellers state no pack size, so their price shows in the catalogue but cannot count in a build's cost. | Code: read the pack size where APC's pages state it. |
+| Pack sizes for APC's propellers | APC's 716 priced propellers state no pack size, so their price shows in the catalogue but cannot count in a build's cost. | Code: read the pack size where APC's pages state it. |
 | An onboard computer: NVIDIA Jetson or Raspberry Pi 5 | The autonomous drone cannot be built without one. | NVIDIA's terms forbid reading or copying its site, so it needs NVIDIA's written permission. For Raspberry Pi, you read raspberrypi.com's terms in a browser and, if they allow it, save the Raspberry Pi 5 product brief; filing a hand-saved document still needs code. |
 | Two global-shutter cameras: Arducam or the Raspberry Pi camera | The autonomous drone needs them. | Arducam blocks every program from its site, so it needs Arducam's permission; or use the Raspberry Pi camera, as above. |
 | An optical-flow sensor | The autonomous drone needs one. | No maker of a current sensor is known yet (Matek's only one is discontinued): someone has to find one. |

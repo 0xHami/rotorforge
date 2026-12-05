@@ -109,11 +109,12 @@ _BLADES_LINE = re.compile(r"^\s*(\d+)\s*-?\s*blades?\b", re.I)  # 'T-MOTOR Serie
 _PCS_PER_PAIR = re.compile(r"(?<![\d.])(\d+)\s*pcs\s*/\s*pair\b", re.I)  # 'G27*8.8 UAV Propellers 4PCS/Pair'
 
 
-def propeller_counts(fields: dict, unmapped: dict[str, str], title: str | None) -> tuple[dict[str, int], dict[str, str]]:
+def propeller_counts(fields: dict, unmapped: dict[str, str], title: str | None, one_piece: bool = False) -> tuple[dict[str, int], dict[str, str]]:
     """A T-Motor propeller's blades and propellers per pack as its page prints them, with a note each: the blades from a line whose
     value opens with the count ('T-MOTOR Series: 2blades-separated' gives 2), one count every such line agrees on; the pack from the
-    title's pieces per pair ('4PCS/Pair') when the pieces are the pair's blades (4 pieces of 2-blade propellers is one pair, 2
-    propellers). A field the parse typed stands; nothing else is read."""
+    title's pieces per pair: on a propeller the page calls one piece (`one_piece`) the pair is two pieces, each a propeller
+    ('P21*6.3 Prop-2PCS/PAIR'; any other count of one-piece propellers is no pair and files none), else the pieces are the pair's
+    blades ('4PCS/Pair' of 2-blade propellers is one pair, 2 propellers). A field the parse typed stands; nothing else is read."""
     out: dict[str, int] = {}
     notes: dict[str, str] = {}
     blades = fields.get("blades")
@@ -125,7 +126,11 @@ def propeller_counts(fields: dict, unmapped: dict[str, str], title: str | None) 
             out["blades"] = blades
             notes["blades"] = "blades {} as printed in {}".format(blades, " and ".join(sorted(f"'{k}: {v}'" for k, v, _ in said)))
     pieces = {int(m.group(1)) for m in _PCS_PER_PAIR.finditer(title or "")}
-    if fields.get("units_per_pack") is None and blades and len(pieces) == 1 and pieces == {2 * int(blades)}:
+    if fields.get("units_per_pack") is None and one_piece:
+        if pieces == {2}:
+            out["units_per_pack"] = 2
+            notes["units_per_pack"] = f"units_per_pack 2: the page's heading '{title}' sells 2 pieces a pair, each a one-piece propeller"
+    elif fields.get("units_per_pack") is None and blades and len(pieces) == 1 and pieces == {2 * int(blades)}:
         out["units_per_pack"] = 2
         notes["units_per_pack"] = f"units_per_pack 2: the title '{title}' sells one pair, {2 * int(blades)} pieces of {int(blades)}-blade propellers"
     return out, notes
@@ -236,7 +241,17 @@ def esc_figures(fields: dict, unmapped: dict[str, str]) -> tuple[dict[str, float
     return out, notes, how, used
 
 
-def _counted(rec: CandidateRecord, category: str, name: str | None) -> CandidateRecord:
+_HEADING = re.compile(r"<h1[^>]*>(.*?)</h1>", re.S | re.I)
+
+
+def page_heading(content: bytes) -> str | None:
+    """The product page's own heading, its first <h1> as text ('P21*6.3 Prop-2PCS/PAIR'); None without one."""
+    m = _HEADING.search(content.decode("utf-8", "replace"))
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(1))).strip() if m else ""
+    return text or None
+
+
+def _counted(rec: CandidateRecord, category: str, name: str | None, heading: str | None = None) -> CandidateRecord:
     """The record with a propeller page's size and mass (`propeller_figures`) and its blades and propellers per pack
     (`propeller_counts`) as the page prints them, each with its note; an ESC page's supply window, cells and channel count
     (`esc_figures`); any other part as it is."""
@@ -254,7 +269,11 @@ def _counted(rec: CandidateRecord, category: str, name: str | None) -> Candidate
         for f, val in figures.items():
             rec.fields[f] = val
             rec.field_note[f] = f_notes[f]
-        values, notes = propeller_counts(rec.fields, rec.unmapped, name)
+        made_of = [v for k, v in rec.unmapped.items() if _SERIES_LINE.match(k.strip())]
+        one_piece = any(_ONE_PIECE.search(v) for v in made_of) and not any(_TWO_PIECES.search(v) for v in made_of)
+        # the pieces a pair: the title handed over where it prints them, else the page's own heading
+        said = name if name and _PCS_PER_PAIR.search(name) else heading if heading and _PCS_PER_PAIR.search(heading) else name
+        values, notes = propeller_counts(rec.fields, rec.unmapped, said, one_piece)
         for f, v in values.items():
             rec.fields[f] = v
             rec.field_note[f] = notes[f]
@@ -299,7 +318,7 @@ class TMotorAdapter(SourceAdapter):
         """The engine's parse, and on a propeller page the blades and the propellers per pack the page prints (`propeller_counts`). A
         product whose name names no aircraft part (`NOT_PARTS`: the V LINK data box) is held whatever category it was filed under
         (`_held_if_no_part`)."""
-        return _held_if_no_part(_counted(super().parse_specs(cap, content, category, mpn, name), category, name), cap, content, category, name)
+        return _held_if_no_part(_counted(super().parse_specs(cap, content, category, mpn, name), category, name, page_heading(content)), cap, content, category, name)
 
     def category_of(self, url=None, product_type=None, title=None, tags=()):
         """T-Motor's own words (`keyword_category`: product type, title, the URL's last path segment), else the shared guess (the
@@ -315,7 +334,7 @@ class TMotorAdapter(SourceAdapter):
         own test sweeps, the 'Type' cell naming the variant: one candidate per variant through the engine (`ingest_variants`), named
         by the page's MPN with the variant's KV. A page of one variant, or of a part without a KV, gives the one record `parse_specs`
         gives. `jobs.refresh_specs` and `jobs.reparse` call this."""
-        return [_held_if_no_part(_counted(r, category, name), cap, content, category, name)
+        return [_held_if_no_part(_counted(r, category, name, page_heading(content)), cap, content, category, name)
                 for r in ingest_variants(cap, content, category, self.brand or self.publisher, mpn, self.publisher, self.publisher_class, self.licence, name)]
 
     def mpn_of(self, title, sku=None, handle=None):

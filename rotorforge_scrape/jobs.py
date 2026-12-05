@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field, fields
 from datetime import UTC, date, datetime
@@ -32,7 +33,7 @@ from .discovery import discover_sitemaps, file_urls, kind_for_url, linked_files,
 from .frontier import Frontier, FrontierRecord
 from .http import FetchResult, HttpFetcher, NetworkError, RedirectError, RequestFailed, RobotsDisallowed, apply_rule, describe, redirect_refusal
 from .listings.fx import ECB_URL, FxTable, parse_ecb
-from .listings.match import match
+from .listings.match import match, own_pages, page_key
 from .listings.writer import ListingsWriter, to_listing
 from .pacing import Pacer, PacingError
 from .platforms import shopify_products, shopify_products_url
@@ -1026,6 +1027,8 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
         listings = []
         matched_ids: set[str] = set()
         complete = True
+        pages = own_pages(components, cat.sources if cat else {}, a.is_product_url)
+        reread: set[tuple[str, str]] = set()  # the product pages read in this run: a listing one of them no longer gives is withdrawn
         try:
             for page in range(1, 41):
                 res = rt.fetcher.fetch(a.products_json_url(page, size))
@@ -1047,9 +1050,12 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
                 if not products:
                     break
                 report["pages"] += 1
-                for cand in a.listings_from_products(products, rt.today):
+                cands = list(a.listings_from_products(products, rt.today))
+                shared = Counter(page_key(c.url) for c in cands)
+                reread.update((a.name, key) for key in shared)
+                for cand in cands:
                     report["candidates"] += 1
-                    m = match(cand, components)
+                    m = match(cand, components, pages=pages, alone=shared[page_key(cand.url)] == 1)
                     if not m.attached:
                         writer.record_unmatched(cand, m)
                         report["unmatched"] += 1
@@ -1079,7 +1085,7 @@ def refresh_listings(store: str | None = None, dry_run: bool = False, settings: 
             if complete:
                 fr.mark_fetched(seed.url, None, now=rt.now, hot=bool(matched_ids & hot))
             # a catalogue read in part judges no listing stale: the pages not read may still show it
-            report["write"] = writer.write(listings, rt.today, hot, stores_refreshed={a.name} if complete else set())
+            report["write"] = writer.write(listings, rt.today, hot, stores_refreshed={a.name} if complete else set(), reread=reread)
         fr.save()
         out["written"] += report["attached"]
         out["unmatched"] += report["unmatched"]
@@ -1102,7 +1108,9 @@ def listings_from_captures(store: str | None = None, settings: ScrapeSettings | 
     newest saved capture of each of its listing pages (a `products.json` page, a WooCommerce Store API page, a product page with
     a JSON-LD offer) is read, matched and priced as `refresh_listings` does it, and written through the same writer. No request is
     made. Each listing is dated by the capture it was read from; a capture whose register row refuses since, or whose body came
-    from a host that does not speak for the store, gives none. No store is judged stale: a page not saved may still sell a part."""
+    from a host that does not speak for the store, gives none. No store is judged stale: a page not saved may still sell a part.
+    A part is matched on its own page (`own_pages`, SCR-067), and a latest row on a page read here that the run did not write
+    again is withdrawn (`reread`)."""
     rt = rt or runtime(settings)
     s = rt.settings
     wanted = [a for a in adapters(kind="store") if getattr(a, "capture_hosts", ()) and a.status == "built" and (store is None or a.name == store)]
@@ -1137,6 +1145,8 @@ def listings_from_captures(store: str | None = None, settings: ScrapeSettings | 
             out["stores"].append(report)
             continue
         kept: dict[tuple[str, str, str], Listing] = {}
+        pages = own_pages(components, cat.sources if cat else {}, a.is_product_url)
+        reread: set[tuple[str, str]] = set()  # the pages read in this run: a listing one of them no longer gives is withdrawn
         for url, cap in sorted(newest.items()):
             try:
                 served = served_capture(rt, a, cap)
@@ -1147,9 +1157,12 @@ def listings_from_captures(store: str | None = None, settings: ScrapeSettings | 
                 report["refused"] += 1
                 continue
             day = date.fromisoformat(cap.fetched_at[:10])
-            for cand in a.listings_from_capture(Path(cap.path).read_bytes(), url, day):  # type: ignore[attr-defined]
+            cands = list(a.listings_from_capture(Path(cap.path).read_bytes(), url, day))  # type: ignore[attr-defined]
+            shared = Counter(page_key(c.url) for c in cands)
+            reread.update((a.name, key) for key in (*shared, page_key(url)))
+            for cand in cands:
                 report["candidates"] += 1
-                m = match(cand, components)
+                m = match(cand, components, pages=pages, alone=shared[page_key(cand.url)] == 1)
                 if not m.attached:
                     writer.record_unmatched(cand, m)  # type: ignore[union-attr]
                     report["unmatched"] += 1
@@ -1163,7 +1176,8 @@ def listings_from_captures(store: str | None = None, settings: ScrapeSettings | 
                 if key not in kept or kept[key].retrieved_at <= listing.retrieved_at:
                     kept[key] = listing
                 report["attached"] += 1
-        report["write"] = writer.write(list(kept.values()), rt.today, set(), stores_refreshed=set())  # type: ignore[union-attr]
+        report["write"] = writer.write(list(kept.values()), rt.today, set(), stores_refreshed=set(), reread=reread)  # type: ignore[union-attr]
+        report["withdrawn"] = report["write"]["withdrawn"]
         out["written"] += len(kept)
         out["unmatched"] += report["unmatched"]
         out["unpriced"] += report["unpriced"]
