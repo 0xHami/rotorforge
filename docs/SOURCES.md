@@ -8,13 +8,13 @@ only be nice to have, and what each takes.
 
 | Source | Gives Rotorforge |
 |---|---|
-| 21 makers' sites (table below) | the specs of the 1,532 parts builds use |
+| 21 makers' sites (table below) | the specs of the 1,543 parts builds use |
 | Anthropic API, key set | the Mode 3 chat, the written explanations, spec tables published only as pictures |
 | eCalc, membership held | motor figures some makers do not print; a second opinion on the physics |
 | UIUC propeller data, miniquadtestbench, APC performance data | checks of the propeller and motor physics |
 | Betaflight, ArduPilot and PX4 board lists | flight controller ports and outputs |
 | ECB exchange rates | conversion of prices quoted in another currency |
-| Prices from KDE Direct, APC, CNHL (its US warehouse), Lumenier, T-Motor and iFlight | prices for 949 of those parts, read from the store pages saved 7 to 21 November 2026; 859 of them were in stock when read |
+| Prices from KDE Direct, APC, CNHL (its US warehouse), Lumenier, T-Motor and iFlight | prices for 960 of those parts, read from the store pages saved 7 to 21 November 2026; 870 of them were in stock when read |
 
 | Maker | Parts | Maker | Parts |
 |---|---|---|---|
@@ -24,7 +24,7 @@ only be nice to have, and what each takes.
 | CNHL | 102 batteries | SIYI | 9 cameras, radios, flight controllers |
 | Lumenier | 60 antennas, fibre kits, ESCs, batteries, motors, flight controllers | SpeedyBee | 9 flight controllers, ESCs, motors |
 | iFlight | 56 batteries, motors, flight controllers, propellers | RunCam | 8 cameras |
-| KDE Direct | 36 motors | Matek | 6 regulators, GPS, flight controller, PDB |
+| KDE Direct | 36 motors, 11 ESCs | Matek | 6 regulators, GPS, flight controller, PDB |
 | Team BlackSheep | 41 antennas, VTX, radios, propellers and more | Tarot | 4 cargo releases, 1 frame |
 | EMAX | 21 propellers, motors | CubePilot | 5 radios, receivers, GPS |
 | Happymodel | 5 motors, ESC | Jumper | 3 radios |

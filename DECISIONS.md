@@ -192,8 +192,10 @@ The rules the system is built to. Decided with the owner; change a decision here
   printed count wins; a printed count the name contradicts files none. The field quotes the words.
 - A count that follows from a printed count by a fact of the part is computed, with the line quoted: an
   ESC whose page prints three motor cables ('Motor Cable: Silicone wire-deep orange-16AWG-65MM*3PCS',
-  T-Motor's ALPHA series) drives one motor, the three phases of one brushless motor. A page that prints
-  no count and no such line files none (T-Motor's V and THUNDER series), and the part is held.
+  T-Motor's ALPHA series) drives one motor, the three phases of one brushless motor; an ESC whose page
+  prints one control lead of three wires ('ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)', KDE's UAS
+  series) takes one throttle signal and drives one motor. A page that prints no count and no such line
+  files none (T-Motor's V and THUNDER series), and the part is held.
 - An ESC's supply window is the voltage range its page states ('Support Voltage(12S): 18-50.4V' is
   `input_v_min` 18 and `input_v_max` 50.4), and the cell count the same line names is its cells ('(12S)'
   the most; '18~60V (6~14S)' and '12~24S' the fewest and the most). A top voltage below the line's own

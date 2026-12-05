@@ -396,7 +396,7 @@ def test_refresh_listings_fails_the_store_not_the_run_on_a_network_error(tmp_pat
 
 def test_a_store_read_in_part_is_not_marked_fetched(tmp_path, monkeypatch):
     """KDE's saved catalogue page was read with `limit=3` and holds three products: at a page size of 3 it is a full page, so
-    page 2 is asked for, and page 2 never answers. The store waits out the backoff, the listing matched on page 1 is kept, and
+    page 2 is asked for, and page 2 never answers. The store waits out the backoff, the listings matched on page 1 are kept, and
     no listing is judged stale from a catalogue read in part."""
     monkeypatch.setattr(jobs, "SHOPIFY_PAGE_SIZE", 3)
     sess = FakeSession({KDE_PJ2_OF3: dropped})
@@ -404,12 +404,13 @@ def test_a_store_read_in_part_is_not_marked_fetched(tmp_path, monkeypatch):
     rt = make_runtime(tmp_path, sess, NOW)
     rep = jobs.refresh_listings(store="kde_store", rt=rt)
     store = rep["stores"][0]
-    assert sess.urls() == [KDE_PJ1_OF3, KDE_PJ2_OF3, KDE_PJ2_OF3] and store["pages"] == 1 and store["candidates"] == 3 and store["attached"] == 1
+    # two of the page's three products are served parts: the KDE6213XF-108 motor and the KDE-125UVC-USA ESC (CAT-071)
+    assert sess.urls() == [KDE_PJ1_OF3, KDE_PJ2_OF3, KDE_PJ2_OF3] and store["pages"] == 1 and store["candidates"] == 3 and store["attached"] == 2
     assert len(store["errors"]) == 1 and store["errors"][0].startswith(f"NetworkError: {KDE_PJ2_OF3}: ConnectionError: ") and store["write"]["newly_stale"] == 0
     seed = Frontier(rt.settings.frontier_dir, "kde_store").records[KDE_PJ1_OF3]
     assert seed.status != "fetched" and seed.failures == 1 and seed.next_due == (NOW + timedelta(hours=24)).isoformat(timespec="seconds")
     kept = [json.loads(line) for line in (rt.settings.listings_dir / "listings_latest.jsonl").read_text().splitlines()]
-    assert [(r["store"], r["url"]) for r in kept] == [("kde_store", KDE_PRODUCT)]
+    assert sorted((r["store"], r["url"]) for r in kept) == [("kde_store", "https://www.kdedirect.com/products/kde-125uvc-usa"), ("kde_store", KDE_PRODUCT)]
 
 
 
@@ -431,7 +432,7 @@ def test_discovery_survives_a_products_json_of_another_shape(tmp_path, monkeypat
     assert rep["errors"] == [f"{KDE_PJ2_OF3}: not a products.json page ({error})"] and sess.urls() == [KDE_PJ1_OF3, KDE_PJ2_OF3]
     assert rep["added"] == 3 and len(Frontier(rt.settings.frontier_dir, "kde").records) == 3
     store = jobs.refresh_listings(store="kde_store", rt=rt)["stores"][0]
-    assert store["pages"] == 1 and store["errors"] == [f"{KDE_PJ2_OF3}: not a products.json page ({error})"] and store["attached"] == 1
+    assert store["pages"] == 1 and store["errors"] == [f"{KDE_PJ2_OF3}: not a products.json page ({error})"] and store["attached"] == 2
 
 # ================================================================= SCR-040: name a page from the page
 def test_name_from_page_reads_the_saved_iflight_page():

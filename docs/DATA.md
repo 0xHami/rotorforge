@@ -56,7 +56,8 @@ flies: a weight given for one blade is none (KDE's 'g/blade'), except on a T-Mot
 piece (`tmotor.propeller_figures`). A T-Motor propeller's size is its page's 'Model No.' line ('21*6.3(533.4*160mm)');
 a size code the URL gave that prints another size takes the page's figures ('19X5.7', not the slug's 19.5). A T-Motor
 ESC's 'Support Voltage' line gives its supply window and its cells, and three motor cables ('…*3PCS') one channel,
-computed (`tmotor.esc_figures`, DECISIONS.md section 6).
+computed (`tmotor.esc_figures`, DECISIONS.md section 6); a KDE ESC's one three-wire control lead gives one channel
+(`kde._one_control_lead`).
 
 Thrust tables: `ThrustTable(voltage_v, prop_diameter_in, prop_pitch_in, prop_blades, prop_name, points[ThrustPoint(throttle_pct,
 thrust_g, current_a, power_w, rpm, voltage_v, efficiency_g_w)], provenance)`.

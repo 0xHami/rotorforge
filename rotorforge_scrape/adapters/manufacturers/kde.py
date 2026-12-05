@@ -15,7 +15,7 @@ import html as _html
 import re
 
 from rotorforge_engine.catalog.ingest.base import CandidateRecord, RawCapture
-from rotorforge_engine.schema.provenance import AccessRoute, Licence, PublisherClass
+from rotorforge_engine.schema.provenance import AccessRoute, Derivation, Licence, PublisherClass
 
 from .. import register
 from ..base import SourceAdapter
@@ -57,6 +57,26 @@ TITLE_CATEGORY: tuple[tuple[str, str | None], ...] = (
 )
 
 
+_CONTROL_LEAD = re.compile(r"^esc\s+control\s+leads?$", re.I)  # 'ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)'
+_THREE_WIRE = re.compile(r"\b(?:3|three)[\s-]*wire\b", re.I)
+
+
+def _one_control_lead(rec: CandidateRecord) -> CandidateRecord:
+    """An ESC's channel count where its page prints its control lead (DECISIONS.md section 6): one control lead of three wires
+    ('ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)': signal, supply and ground) takes one throttle signal, so the ESC drives one
+    motor; computed, with the line quoted. A typed count stands; two control lead lines, or a lead that is no three-wire lead,
+    file none."""
+    if "channels" in rec.fields:
+        return rec
+    leads = [(k, v) for k, v in rec.unmapped.items() if _CONTROL_LEAD.match(k.strip())]
+    if len(leads) == 1 and _THREE_WIRE.search(leads[0][1]):
+        k, v = leads[0]
+        rec.fields["channels"] = 1
+        rec.field_derivation["channels"] = Derivation.COMPUTED
+        rec.field_note["channels"] = f"channels 1: the page's '{k}: {v}' prints one control lead of three wires, which takes one throttle signal for one motor"
+    return rec
+
+
 class KDEAdapter(SourceAdapter):
     def category_of(self, url=None, product_type=None, title=None, tags=()):
         t = (title or "").lower()
@@ -71,8 +91,10 @@ class KDEAdapter(SourceAdapter):
     def parse_specs(self, cap: RawCapture, content: bytes, category: str, mpn: str, name: str | None = None) -> CandidateRecord:
         """The engine's parse, and on a propeller page the blades, the propellers per pack and the size its 'Includes:' statement
         prints (`includes_fields`), each with the statement in its note; a field the parse already typed stands, and one the statement
-        contradicts is left out with both named."""
+        contradicts is left out with both named. On an ESC page, the one channel its one control lead gives (`_one_control_lead`)."""
         rec = super().parse_specs(cap, content, category, mpn, name)
+        if category == "esc":
+            return _one_control_lead(rec)
         if category != "propeller":
             return rec
         read = includes_fields(page_words(content))

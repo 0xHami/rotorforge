@@ -52,3 +52,25 @@ def test_esc_figures_read_only_what_the_line_settles() -> None:
     assert esc_figures({}, {"Motor Cable": "Silicone wire-16AWG-65MM*6PCS"})[0] == {"channels": 2}  # six cables: two motors
     assert esc_figures({}, {"Motor Cable": "Silicone wire-16AWG-65MM*4PCS"})[0] == {}  # no whole number of three-phase motors
     assert esc_figures({}, {"Motor Wire": "Silicone wire-black-10AWG-150mm", "Power Cable": "x*3PCS"})[0] == {}  # no count on the motor line
+
+
+def test_kdes_one_three_wire_control_lead_gives_one_channel() -> None:
+    """KDE's UAS35HVC prints 'ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)': one control lead of three wires takes one throttle signal,
+    so the ESC drives one motor (computed, CAT-071). Two control lead lines, a lead that is no three-wire lead and a typed count give
+    nothing."""
+    from rotorforge_engine.catalog.ingest.base import CandidateRecord
+    from rotorforge_scrape.adapters.manufacturers.kde import KDE, _one_control_lead
+
+    assert "ESC Control Lead" in fixture_text("kdedirect.com", "product_kde-uas35hvc_excerpt.html")
+    kde = read(KDE, "kdedirect.com", "product_kde-uas35hvc_excerpt.html", "https://www.kdedirect.com/products/kde-uas35hvc", "esc", "KDE-UAS35HVC")[0]
+    assert (kde.fields["channels"], kde.field_derivation["channels"], kde.fields["cont_current_a"]) == (1, Derivation.COMPUTED, 35.0)
+    assert held_for(kde) == []
+
+    def rec(unmapped: dict[str, str], fields: dict | None = None) -> CandidateRecord:
+        return _one_control_lead(CandidateRecord("esc", "KDE Direct", "X", "X", fields=dict(fields or {}), unmapped=unmapped))
+
+    assert rec({"ESC Control Lead": "22 AWG, 3-Wire JR (W-R-B)"}).fields == {"channels": 1}
+    assert rec({"ESC Control Lead": "22 AWG, 3-Wire JR", "ESC Control Leads": "22 AWG, 3-Wire JR"}).fields == {}
+    assert rec({"ESC Control Lead": "CAN bus, 4-pin"}).fields == {}
+    assert rec({"ESC Programming Lead": "22 AWG, 3-Wire JR (O-R-B)"}).fields == {}
+    assert rec({"ESC Control Lead": "22 AWG, 3-Wire JR"}, {"channels": 4}).fields == {"channels": 4}

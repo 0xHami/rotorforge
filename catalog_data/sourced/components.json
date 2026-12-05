@@ -170853,5 +170853,819 @@
   "telemetry": null,
   "input_connector": null,
   "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-D2A1A371",
+  "category": "esc",
+  "brand": "KDE Direct",
+  "mpn": "KDE-125UVC-USA",
+  "name": "KDE-125UVC-USA Electronic Speed Controller (ESC) for Multi-Rotor (UAS) Series",
+  "mass_g": 224.0,
+  "dims": null,
+  "provenance": {
+   "burst_current_a": {
+    "source_id": "src-b3cc6a1e5a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-b3cc6a1e5a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-b3cc6a1e5a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-b3cc6a1e5a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-b3cc6a1e5a",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-b3cc6a1e5a",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)' prints one control lead of three wires, which takes one throttle signal for one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-125uvc-usa",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 5 documents: https://www.kdedirect.com/products/kde-125uvc-usa; https://cdn.shopify.com/s/files/1/0496/8205/files/DroneCAN_QuickStart_1.0.6_KDE-125UVC-USA.pdf?v=1748635755; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-125UVC-USA-Datasheet_v3.pdf?v=1771010604; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-125UVC-USA_KDE_Direct_Design_Geometry_Sheet.pdf?v=1748625460; https://cdn.shopify.com/s/files/1/0496/8205/files/KDECAN_Bus_Protocol_1.1.2_KDE-125UVC-USA.pdf?v=1748635744; kept raw: 'Maximum Continuous Power*' reads as max_power_w, which a esc does not carry; unmapped fields: {\"NDAA Compliant\": \"Made in USA\", \"Refresh Rate\": \"600 Hz (50 - 600Hz Adaptive)\", \"Maximum Peak Power\": \"11,395 W (5 s)\", \"Maximum Temperature*\": \"95\\u00b0C\", \"Maximum DC wire length*\": \"12 inches\", \"Internal BEC\": \"None (Opto-Isolation)\", \"Maximum RPM\": \"360,000 rpm (2-Pole)\", \"PWM Rate\": \"Auto Recognition Algorithm\", \"Advance Timing\": \"12\\u00b0 - 30\\u00b0\", \"ESC Size\": \"47 mm (W) x 113 mm (L)\", \"Power Leads\": \"10 AWG, 200\\u00b0C\", \"Motor Leads\": \"10 AWG, 200\\u00b0C\", \"ESC Control Lead\": \"22 AW; unmapped fields: {\"Warning\": \"Incorrect wiring can result in damage to the flight controller or ESC.\", \"Note\": \"3.3V CAN transceivers are fully interoperable with 5V CAN transceivers.\"}; unmapped fields: {\"Specifications\": \"The UAS UVC series ESCs bring to life next generation\", \"Data logging\": \"On board high speed EEPROM allows for\", \"Regenerative Braking (S.R.)\": \"Synchronous Rectification\", \"Anti-Spark Circuitry\": \"Protects the integrity and lifespan\"}; unmapped fields: {\"Selectable Baud Rate\": \"1000K (default) / 500K / 250K / 125K / 100K bps\", \"Frame Format\": \"Extended Frame Format (CAN 2.0B) 29-bit identifier or\", \"Endianness\": \"Big Endian\", \"KDE ESC series\": \"UVC\", \"ESC minimum firmware version required\": \"D460115_0404\", \"Default CAN master ID\": \"0x00\", \"Default ESC ID\": \"0x01\", \"Note\": \"3.3V CAN transceivers are fully interoperable with 5V CAN transceivers.\", \"Data\": \"FB C1 57 15 20 33 33 37\", \"Decimal Value\": \"1000\", \"Hex Value in Big Endian\": \"0x03E8\", \"M",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 125.0,
+  "burst_current_a": 220.0,
+  "cells_min": 4,
+  "cells_max": 14,
+  "input_v_min": null,
+  "input_v_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-AC4E4254",
+  "category": "esc",
+  "brand": "KDE Direct",
+  "mpn": "KDE-UAS125UVC-HE",
+  "name": "KDE-UAS125UVC-HE 125A+UHV Electronic Speed Controller (ESC) for Multi-Rotor (UAS) Series",
+  "mass_g": 220.0,
+  "dims": null,
+  "provenance": {
+   "burst_current_a": {
+    "source_id": "src-ebcfabc526",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-ebcfabc526",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-ebcfabc526",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-ebcfabc526",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-ebcfabc526",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g 220 as printed in 'ESC Weight: 172 g (220 g with Wires/Bullets)', the part's weight with its cables; the line's 172 g weighs it without them; weights the page states: 172 g, 220 g",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-ebcfabc526",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)' prints one control lead of three wires, which takes one throttle signal for one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-uas125uvc-he",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 4 documents: https://www.kdedirect.com/products/kde-uas125uvc-he; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE-UAS125UVC-HE_Design_Geometry_Dimensions_V2.pdf?v=1697581136; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_125A_UVC_ESC_-_PRS2.pdf?1078; https://cdn.shopify.com/s/files/1/0496/8205/files/UAS_UVC_125A-Datasheet.pdf?v=1746649439; kept raw: 'Maximum Continuous Power*' reads as max_power_w, which a esc does not carry; mass_g 220 as printed in 'ESC Weight: 172 g (220 g with Wires/Bullets)', the part's weight with its cables; the line's 172 g weighs it without them; weights the page states: 172 g, 220 g; unmapped fields: {\"Refresh Rate\": \"600 Hz (50 - 600Hz Adaptive)\", \"Maximum Peak Power\": \"11,395 W (5 s)\", \"Maximum Temperature*\": \"95\\u00b0C\", \"Maximum DC wire length*\": \"12 inches\", \"Internal BEC\": \"None\", \"Control Lead (W-R-BLK)\": \"Opto-Isolation\", \"CAN Bus Port\": \"Non-Isolated\", \"Maximum RPM\": \"360,000 rpm (2-Pole)\", \"PWM Rate\": \"Auto Recognition Algorithm\", \"Advance Timing\": \"12\\u00b0 - 30\\u00b0\", \"ESC Size\": \"46 mm (W) x 108 mm (L)\", \"Power Leads\": \"10 AWG, 200\\u00b0C\", \"Motor Leads\": \"10 AWG, 200\\u00b0C\", ; unmapped fields: {\"Specifications\": \"The UAS UVC series ESCs bring to life next generation\", \"Data logging\": \"On board high speed EEPROM allows for\", \"Regenerative Braking (S.R.)\": \"Synchronous Rectification\", \"Anti-Spark Circuitry\": \"Protects the integrity and lifespan\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 125.0,
+  "burst_current_a": 220.0,
+  "cells_min": 4,
+  "cells_max": 14,
+  "input_v_min": null,
+  "input_v_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-16B3250E",
+  "category": "esc",
+  "brand": "KDE Direct",
+  "mpn": "KDE-UAS35HVC",
+  "name": "KDE-UAS35HVC 35A+HV Electronic Speed Controller (ESC) for Electric Multi-Rotor (UAS) Series",
+  "mass_g": 84.0,
+  "dims": null,
+  "provenance": {
+   "burst_current_a": {
+    "source_id": "src-f7eb033485",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-f7eb033485",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-f7eb033485",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-f7eb033485",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-f7eb033485",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g 84 as printed in 'ESC Weight: 54 g (84 g with Wires/Bullets)', the part's weight with its cables; the line's 54 g weighs it without them; weights the page states: 54 g, 84 g",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-f7eb033485",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)' prints one control lead of three wires, which takes one throttle signal for one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-uas35hvc",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 2 documents: https://www.kdedirect.com/products/kde-uas35hvc; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_XF_UAS_35A_HVC_ESC_-_PRS.pdf?8691036834371109334; kept raw: 'Maximum Continuous Power*' reads as max_power_w, which a esc does not carry; mass_g 84 as printed in 'ESC Weight: 54 g (84 g with Wires/Bullets)', the part's weight with its cables; the line's 54 g weighs it without them; weights the page states: 54 g, 84 g; unmapped fields: {\"Refresh Rate\": \"600 Hz (50 - 600Hz Adaptive)\", \"Maximum Peak Power\": \"2,665 W (5 s)\", \"Maximum Temperature*\": \"95\\u00b0C\", \"Maximum DC wire length*\": \"12 inches\", \"Internal BEC\": \"None (Opto-Isolation)\", \"Maximum RPM\": \"360,000 rpm (2-Pole)\", \"PWM Rate\": \"Auto Recognition Algorithm\", \"Advance Timing\": \"22\\u00b0 - 30\\u00b0\", \"ESC Size\": \"35 mm (W) x 63 mm (L)\", \"Power Leads\": \"13 AWG, 200\\u00b0C\", \"Motor Leads\": \"14 AWG, 200\\u00b0C\", \"ESC Control Lead\": \"22 AWG, 3-Wire JR (W-R-B)\", \"ESC Program",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 35.0,
+  "burst_current_a": 60.0,
+  "cells_min": 3,
+  "cells_max": 12,
+  "input_v_min": null,
+  "input_v_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-8EF01162",
+  "category": "esc",
+  "brand": "KDE Direct",
+  "mpn": "KDE-UAS40UVC",
+  "name": "KDE-UAS40UVC 40A+UHV Electronic Speed Controller (ESC) for Multi-Rotor (UAS) Series",
+  "mass_g": 110.0,
+  "dims": null,
+  "provenance": {
+   "burst_current_a": {
+    "source_id": "src-8029174865",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-8029174865",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-8029174865",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-8029174865",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-8029174865",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g 110 as printed in 'ESC Weight: 80 g (110 g with Wires/Bullets)', the part's weight with its cables; the line's 80 g weighs it without them; weights the page states: 80 g, 110 g",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-8029174865",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)' prints one control lead of three wires, which takes one throttle signal for one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-uas40uvc",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 3 documents: https://www.kdedirect.com/products/kde-uas40uvc; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_40A_UHV_ESC_-_AC_EDITION_-_PR3.pdf?v=1749146845; https://cdn.shopify.com/s/files/1/0496/8205/files/UAS_UVC_40A-Datasheet.pdf?v=1746654873; kept raw: 'Maximum Continuous Power*' reads as max_power_w, which a esc does not carry; mass_g 110 as printed in 'ESC Weight: 80 g (110 g with Wires/Bullets)', the part's weight with its cables; the line's 80 g weighs it without them; weights the page states: 80 g, 110 g; unmapped fields: {\"Refresh Rate\": \"600 Hz (50 - 600Hz Adaptive)\", \"Maximum Peak Power\": \"3,910 W (5 s)\", \"Maximum Temperature*\": \"95\\u00b0C\", \"Maximum DC wire length*\": \"12 inches\", \"Internal BEC\": \"None\", \"Control Lead (W-R-BLK)\": \"Opto-Isolation\", \"CAN Bus Port\": \"Non-Isolated\", \"Maximum RPM\": \"360,000 rpm (2-Pole)\", \"PWM Rate\": \"Auto Recognition Algorithm\", \"Advance Timing\": \"12\\u00b0 - 30\\u00b0\", \"ESC Size\": \"36.5 mm (W) x 71.5 mm (L)\", \"Power Leads\": \"13 AWG, 200\\u00b0C\", \"Motor Leads\": \"14 AWG, 200\\u00b0C\"; unmapped fields: {\"MOSFET Spec\": \"FDMS86300DC\"}; unmapped fields: {\"Specifications\": \"The UAS UVC series ESCs bring to life next generation\", \"Data logging\": \"On board high speed EEPROM allows for\", \"Regenerative Braking (S.R.)\": \"Synchronous Rectification\", \"Anti-Spark Circuitry\": \"Protects the integrity and lifespan\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 40.0,
+  "burst_current_a": 60.0,
+  "cells_min": 4,
+  "cells_max": 14,
+  "input_v_min": null,
+  "input_v_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-F6FEC553",
+  "category": "esc",
+  "brand": "KDE Direct",
+  "mpn": "KDE-UAS55HVC",
+  "name": "KDE-UAS55HVC 55A+HV Electronic Speed Controller (ESC) for Electric Multi-Rotor (UAS) Series",
+  "mass_g": 96.0,
+  "dims": null,
+  "provenance": {
+   "burst_current_a": {
+    "source_id": "src-0c5305f41b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-0c5305f41b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-0c5305f41b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-0c5305f41b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-0c5305f41b",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g 96 as printed in 'ESC Weight: 64 g (96 g with Wires/Bullets)', the part's weight with its cables; the line's 64 g weighs it without them; weights the page states: 64 g, 96 g",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-0c5305f41b",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)' prints one control lead of three wires, which takes one throttle signal for one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-uas55hvc",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 2 documents: https://www.kdedirect.com/products/kde-uas55hvc; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_XF_UAS_55A_HVC_ESC_-_PRS.pdf?8691036834371109334; kept raw: 'Maximum Continuous Power*' reads as max_power_w, which a esc does not carry; mass_g 96 as printed in 'ESC Weight: 64 g (96 g with Wires/Bullets)', the part's weight with its cables; the line's 64 g weighs it without them; weights the page states: 64 g, 96 g; unmapped fields: {\"Refresh Rate\": \"600 Hz (50 - 600Hz Adaptive)\", \"Maximum Peak Power\": \"4,220 W (5 s)\", \"Maximum Temperature*\": \"95\\u00b0C\", \"Maximum DC wire length*\": \"12 inches\", \"Internal BEC\": \"None (Opto-Isolation)\", \"Maximum RPM\": \"360,000 rpm (2-Pole)\", \"PWM Rate\": \"Auto Recognition Algorithm\", \"Advance Timing\": \"22\\u00b0 - 30\\u00b0\", \"ESC Size\": \"35 mm (W) x 72 mm (L)\", \"Power Leads\": \"13 AWG, 200\\u00b0C\", \"Motor Leads\": \"14 AWG, 200\\u00b0C\", \"ESC Control Lead\": \"22 AWG, 3-Wire JR (W-R-B)\", \"ESC Program",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 55.0,
+  "burst_current_a": 95.0,
+  "cells_min": 3,
+  "cells_max": 12,
+  "input_v_min": null,
+  "input_v_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-0DCF9749",
+  "category": "esc",
+  "brand": "KDE Direct",
+  "mpn": "KDE-UAS75HVC",
+  "name": "KDE-UAS75HVC 75A+HV Electronic Speed Controller (ESC) for Electric Multi-Rotor (UAS) Series",
+  "mass_g": 114.0,
+  "dims": null,
+  "provenance": {
+   "burst_current_a": {
+    "source_id": "src-1121054af2",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-1121054af2",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-1121054af2",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-1121054af2",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-1121054af2",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g 114 as printed in 'ESC Weight: 78 g (114 g with Wires/Bullets)', the part's weight with its cables; the line's 78 g weighs it without them; weights the page states: 78 g, 114 g",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-1121054af2",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)' prints one control lead of three wires, which takes one throttle signal for one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-uas75hvc",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 2 documents: https://www.kdedirect.com/products/kde-uas75hvc; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_XF_UAS_75A_HVC_ESC_-_PRS.pdf?8691036834371109334; kept raw: 'Maximum Continuous Power*' reads as max_power_w, which a esc does not carry; mass_g 114 as printed in 'ESC Weight: 78 g (114 g with Wires/Bullets)', the part's weight with its cables; the line's 78 g weighs it without them; weights the page states: 78 g, 114 g; unmapped fields: {\"Refresh Rate\": \"600 Hz (50 - 600Hz Adaptive)\", \"Maximum Peak Power\": \"5,770 W (5 s)\", \"Maximum Temperature*\": \"95\\u00b0C\", \"Maximum DC wire length*\": \"12 inches\", \"Internal BEC\": \"None (Opto-Isolation)\", \"Maximum RPM\": \"360,000 rpm (2-Pole)\", \"PWM Rate\": \"Auto Recognition Algorithm\", \"Advance Timing\": \"22\\u00b0 - 30\\u00b0\", \"ESC Size\": \"37 mm (W) x 82 mm (L)\", \"Power Leads\": \"12 AWG, 200\\u00b0C\", \"Motor Leads\": \"13 AWG, 200\\u00b0C\", \"ESC Control Lead\": \"22 AWG, 3-Wire JR (W-R-B)\", \"ESC Program",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 75.0,
+  "burst_current_a": 130.0,
+  "cells_min": 3,
+  "cells_max": 12,
+  "input_v_min": null,
+  "input_v_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-053BB80D",
+  "category": "esc",
+  "brand": "KDE Direct",
+  "mpn": "KDE-UAS85UVC",
+  "name": "KDE-UAS85UVC 85A+UHV Electronic Speed Controller (ESC) for Multi-Rotor (UAS) Series",
+  "mass_g": 150.0,
+  "dims": null,
+  "provenance": {
+   "burst_current_a": {
+    "source_id": "src-25893e3ea7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-25893e3ea7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-25893e3ea7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-25893e3ea7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-25893e3ea7",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g 150 as printed in 'ESC Weight: 110 g (150 g with Wires/Bullets)', the part's weight with its cables; the line's 110 g weighs it without them; weights the page states: 110 g, 150 g",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-25893e3ea7",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)' prints one control lead of three wires, which takes one throttle signal for one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-uas85uvc",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 6 documents: https://www.kdedirect.com/products/kde-uas85uvc; https://cdn.shopify.com/s/files/1/0496/8205/files/DroneCAN_QuickStart_1.0.3.pdf?v=1700527036; https://cdn.shopify.com/s/files/1/0496/8205/files/DroneCAN_QuickStart_1.0.8.pdf?v=1756323277; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_85A_UHV_ESC_-_AC_EDITION_-_PR_12102024.pdf?v=1733942070; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_UVC_ESC_Instruction_Manual_REVPR18.pdf?v=1764886956; https://cdn.shopify.com/s/files/1/0496/8205/files/UAS_UVC_85A-Datasheet.pdf?v=1746651767; kept raw: 'Maximum Continuous Power*' reads as max_power_w, which a esc does not carry; mass_g 150 as printed in 'ESC Weight: 110 g (150 g with Wires/Bullets)', the part's weight with its cables; the line's 110 g weighs it without them; weights the page states: 110 g, 150 g; unmapped fields: {\"Refresh Rate\": \"600 Hz (50 - 600Hz Adaptive)\", \"Maximum Peak Power\": \"9,065 W (5 s)\", \"Maximum Temperature*\": \"95\\u00b0C\", \"Maximum DC wire length*\": \"12 inches\", \"Internal BEC\": \"None\", \"Control Lead (W-R-BLK)\": \"Opto-Isolation\", \"CAN Bus Port\": \"Non-Isolated\", \"Maximum RPM\": \"360,000 rpm (2-Pole)\", \"PWM Rate\": \"Auto Recognition Algorithm\", \"Advance Timing\": \"12\\u00b0 - 30\\u00b0\", \"ESC Size\": \"46 mm (W) x 71 mm (L)\", \"Power Leads\": \"12 AWG, 200\\u00b0C\", \"Motor Leads\": \"13 AWG, 200\\u00b0C\", \"E; unmapped fields: {\"Warning\": \"Incorrect wiring can result in damage to the flight controller or ESC.\", \"Note\": \"3.3V CAN transceivers are fully interoperable with 5V CAN transceivers.\"}; unmapped fields: {\"Zoom\": \"Leftclickonthechartanddragthemousetothebottom-right\", \"Pan\": \"The pan is controlled with the right mouse button. To pan the graph,\", \"https\": \"//www.kdedirect.com/pages/warranty-and-returns-policy.\", \"http\": \"//www.kdedirect.com/pages/liability-policy. To the extent permitted by\"}; unmapped fields: {\"Specifications\": \"The UAS UVC series ESCs bring to life next generation\", \"Data logging\": \"On board high speed EEPROM allows for\", \"Regenerative Braking (S.R.)\": \"Synchronous Rectification\", \"Anti-Spark Circuitry\": \"Protects the integrity and lifespan\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 85.0,
+  "burst_current_a": 175.0,
+  "cells_min": 4,
+  "cells_max": 14,
+  "input_v_min": null,
+  "input_v_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-C8DFB5D6",
+  "category": "esc",
+  "brand": "KDE Direct",
+  "mpn": "KDE-UAS95HVC",
+  "name": "KDE-UAS95HVC 95A+HV Electronic Speed Controller (ESC) for Electric Multi-Rotor (UAS) Series",
+  "mass_g": 114.0,
+  "dims": null,
+  "provenance": {
+   "burst_current_a": {
+    "source_id": "src-d3b3d45d2d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-d3b3d45d2d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-d3b3d45d2d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-d3b3d45d2d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-d3b3d45d2d",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g 114 as printed in 'ESC Weight: 78 g (114 g with Wires/Bullets)', the part's weight with its cables; the line's 78 g weighs it without them; weights the page states: 78 g, 114 g",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-d3b3d45d2d",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)' prints one control lead of three wires, which takes one throttle signal for one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kde-uas95hvc",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 3 documents: https://www.kdedirect.com/products/kde-uas95hvc; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_HVC_ESC_Series_Technology_Review.pdf?8691036834371109334; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_XF_UAS_95A_HVC_ESC_-_PRS.pdf?8691036834371109334; kept raw: 'Maximum Continuous Power*' reads as max_power_w, which a esc does not carry; mass_g 114 as printed in 'ESC Weight: 78 g (114 g with Wires/Bullets)', the part's weight with its cables; the line's 78 g weighs it without them; weights the page states: 78 g, 114 g; unmapped fields: {\"Refresh Rate\": \"600 Hz (50 - 600Hz Adaptive)\", \"Maximum Peak Power\": \"7,325 W (5 s)\", \"Maximum Temperature*\": \"95\\u00b0C\", \"Maximum DC wire length*\": \"12 inches\", \"Internal BEC\": \"None (Opto-Isolation)\", \"Maximum RPM\": \"360,000 rpm (2-Pole)\", \"PWM Rate\": \"Auto Recognition Algorithm\", \"Advance Timing\": \"22\\u00b0 - 30\\u00b0\", \"ESC Size\": \"37 mm (W) x 82 mm (L)\", \"Power Leads\": \"12 AWG, 200\\u00b0C\", \"Motor Leads\": \"13 AWG, 200\\u00b0C\", \"ESC Control Lead\": \"22 AWG, 3-Wire JR (W-R-B)\", \"ESC Program",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 95.0,
+  "burst_current_a": 165.0,
+  "cells_min": 3,
+  "cells_max": 12,
+  "input_v_min": null,
+  "input_v_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-367D69B1",
+  "category": "esc",
+  "brand": "KDE Direct",
+  "mpn": "KDEXF-UAS20LV",
+  "name": "KDEXF-UAS20LV 20A+ Electronic Speed Controller (ESC) for Electric Multi-Rotor (UAS) Series",
+  "mass_g": 26.0,
+  "dims": null,
+  "provenance": {
+   "burst_current_a": {
+    "source_id": "src-e460140021",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-e460140021",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-e460140021",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-e460140021",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-e460140021",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g 26 as printed in 'ESC Weight: 10 g (26 g with Wires/Bullets)', the part's weight with its cables; the line's 10 g weighs it without them; weights the page states: 10 g, 26 g",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-e460140021",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)' prints one control lead of three wires, which takes one throttle signal for one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kdexf-uas20lv",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 2 documents: https://www.kdedirect.com/products/kdexf-uas20lv; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_XF_UAS_20A_LV_ESC_-_PRS.pdf?18297291043617797307; kept raw: 'Maximum Continuous Power*' reads as max_power_w, which a esc does not carry; mass_g 26 as printed in 'ESC Weight: 10 g (26 g with Wires/Bullets)', the part's weight with its cables; the line's 10 g weighs it without them; weights the page states: 10 g, 26 g; unmapped fields: {\"Refresh Rate\": \"600 Hz (50 - 600Hz Adaptive)\", \"Maximum Peak Power\": \"775 W (5 s)\", \"Maximum Temperature*\": \"95\\u00b0C\", \"Maximum DC wire length*\": \"12 inches\", \"Internal BEC\": \"None (Opto-Isolation)\", \"Maximum RPM\": \"360,000 rpm (2-Pole)\", \"PWM Rate\": \"Auto Recognition Algorithm\", \"Advance Timing\": \"22\\u00b0 - 30\\u00b0\", \"PCB Size\": \"22.5 mm (W) x 32 mm (L)\", \"Power Leads\": \"16 AWG, 200\\u00b0C\", \"Motor Leads\": \"18 AWG, 200\\u00b0C\", \"ESC Control Lead\": \"22 AWG, 3-Wire JR (W-R-B)\", \"ESC Program",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 20.0,
+  "burst_current_a": 35.0,
+  "cells_min": 2,
+  "cells_max": 6,
+  "input_v_min": null,
+  "input_v_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-D76E51AC",
+  "category": "esc",
+  "brand": "KDE Direct",
+  "mpn": "KDEXF-UAS35",
+  "name": "KDEXF-UAS35 35A+ Electronic Speed Controller (ESC) for Electric Multi-Rotor (UAS) Series",
+  "mass_g": 50.0,
+  "dims": null,
+  "provenance": {
+   "burst_current_a": {
+    "source_id": "src-f7857ebe49",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-f7857ebe49",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-f7857ebe49",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-f7857ebe49",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-f7857ebe49",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g 50 as printed in 'ESC Weight: 24 g (50 g with Wires/Bullets)', the part's weight with its cables; the line's 24 g weighs it without them; weights the page states: 24 g, 50 g",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-f7857ebe49",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)' prints one control lead of three wires, which takes one throttle signal for one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kdexf-uas35",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 2 documents: https://www.kdedirect.com/products/kdexf-uas35; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_XF_UAS_35A_ESC_-_PRS.pdf?5764693564376329102; kept raw: 'Maximum Continuous Power*' reads as max_power_w, which a esc does not carry; mass_g 50 as printed in 'ESC Weight: 24 g (50 g with Wires/Bullets)', the part's weight with its cables; the line's 24 g weighs it without them; weights the page states: 24 g, 50 g; unmapped fields: {\"Refresh Rate\": \"600 Hz (50 - 600Hz Adaptive)\", \"Maximum Peak Power\": \"1,775 W (5 s)\", \"Maximum Temperature*\": \"95\\u00b0C\", \"Maximum DC wire length*\": \"12 inches\", \"Internal BEC\": \"None (Opto-Isolation)\", \"Maximum RPM\": \"360,000 rpm (2-Pole)\", \"PWM Rate\": \"Auto Recognition Algorithm\", \"Advance Timing\": \"22\\u00b0 - 30\\u00b0\", \"PCB Size\": \"25 mm (W) x 48 mm (L)\", \"Power Leads\": \"14 AWG, 200\\u00b0C\", \"Motor Leads\": \"15 AWG, 200\\u00b0C\", \"ESC Control Lead\": \"22 AWG, 3-Wire JR (W-R-B)\", \"ESC Program",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 35.0,
+  "burst_current_a": 60.0,
+  "cells_min": 2,
+  "cells_max": 8,
+  "input_v_min": null,
+  "input_v_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
+ },
+ {
+  "id": "RF-ESC-37F62D3A",
+  "category": "esc",
+  "brand": "KDE Direct",
+  "mpn": "KDEXF-UAS55",
+  "name": "KDEXF-UAS55 55A+ Electronic Speed Controller (ESC) for Electric Multi-Rotor (UAS) Series",
+  "mass_g": 60.0,
+  "dims": null,
+  "provenance": {
+   "burst_current_a": {
+    "source_id": "src-8318101263",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cont_current_a": {
+    "source_id": "src-8318101263",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_min": {
+    "source_id": "src-8318101263",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "cells_max": {
+    "source_id": "src-8318101263",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": null,
+    "derived_from": []
+   },
+   "mass_g": {
+    "source_id": "src-8318101263",
+    "derivation": "parsed_html",
+    "retrieved_at": "2026-11-07",
+    "note": "mass_g 60 as printed in 'ESC Weight: 32 g (60 g with Wires/Bullets)', the part's weight with its cables; the line's 32 g weighs it without them; weights the page states: 32 g, 60 g",
+    "derived_from": []
+   },
+   "channels": {
+    "source_id": "src-8318101263",
+    "derivation": "computed",
+    "retrieved_at": "2026-11-07",
+    "note": "channels 1: the page's 'ESC Control Lead: 22 AWG, 3-Wire JR (W-R-B)' prints one control lead of three wires, which takes one throttle signal for one motor",
+    "derived_from": []
+   }
+  },
+  "datasheet_url": "https://www.kdedirect.com/products/kdexf-uas55",
+  "warranty_months": null,
+  "independent_tests": 0,
+  "source_conflict": false,
+  "notes": "merged from 6 documents: https://www.kdedirect.com/products/kdexf-uas55; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_-_ESC_-_Pixhawk_PX4_Instructions_rev3.pdf?v=1685555045; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_ESC_-_Pixhawk_2.1_CUBE_Instructions_rev3.pdf?v=1632945743; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_ESC_Instruction_Manual_REVPRO13.pdf?v=1756920402; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_UAS_ESC_Series_Technology_Review.pdf?17512587181227161939; https://cdn.shopify.com/s/files/1/0496/8205/files/KDE_Direct_XF_UAS_55A_ESC_-_PRS.pdf?5764693564376329102; kept raw: 'Maximum Continuous Power*' reads as max_power_w, which a esc does not carry; mass_g 60 as printed in 'ESC Weight: 32 g (60 g with Wires/Bullets)', the part's weight with its cables; the line's 32 g weighs it without them; weights the page states: 32 g, 60 g; unmapped fields: {\"Refresh Rate\": \"600 Hz (50 - 600Hz Adaptive)\", \"Maximum Peak Power\": \"2,810 W (5 s)\", \"Maximum Temperature*\": \"95\\u00b0C\", \"Maximum DC wire length*\": \"12 inches\", \"Internal BEC\": \"None (Opto-Isolation)\", \"Maximum RPM\": \"360,000 rpm (2-Pole)\", \"PWM Rate\": \"Auto Recognition Algorithm\", \"Advance Timing\": \"22\\u00b0 - 30\\u00b0\", \"PCB Size\": \"25 mm (W) x 58 mm (L)\", \"Power Leads\": \"13 AWG, 200\\u00b0C\", \"Motor Leads\": \"15 AWG, 200\\u00b0C\", \"ESC Control Lead\": \"22 AWG, 3-Wire JR (W-R-B)\", \"ESC Program; unmapped fields: {\"NOTE\": \"The Device Manager Software allows for the adjustment of advanced ESC\", \"https\": \"//www.kdedirect.com/pages/warranty-and-returns-policy.\", \"http\": \"//www.kdedirect.com/pages/liability-policy. To the extent permitted by\"}",
+  "gtin": null,
+  "sku_aliases": [],
+  "channels": 1,
+  "cont_current_a": 55.0,
+  "burst_current_a": 95.0,
+  "cells_min": 2,
+  "cells_max": 8,
+  "input_v_min": null,
+  "input_v_max": null,
+  "protocols": [],
+  "firmware": null,
+  "bec": [],
+  "mount_mm": null,
+  "telemetry": null,
+  "input_connector": null,
+  "resistance_ohm": null
  }
 ]
