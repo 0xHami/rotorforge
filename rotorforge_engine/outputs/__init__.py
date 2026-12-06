@@ -1,4 +1,5 @@
 from .bom import BomLine, SparesPolicy, bom, packs_needed  # noqa: F401
+from .brand import logo_inline, logo_svg  # noqa: F401
 from .cad import PartSpec, planned_parts  # noqa: F401  (build_part / export_part need CadQuery; import them from .cad)
 from .explain import explain_build, explain_confidence, explain_refusal  # noqa: F401
 from .firmware import (  # noqa: F401

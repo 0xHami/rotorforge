@@ -98,6 +98,7 @@ python demo.py                                   # the acceptance scenarios on t
 python scripts/checklist.py                      # open items in docs/TODO.md
 python scripts/designs.py --help                 # the design library: verify | check | generate | pictures | status (docs/ENGINE.md, Designs)
 python scripts/designs.py check                  # the 27 seeded profiles built on catalog_data/sourced, one line each, against the library
+python scripts/trace_logo.py                     # rotorforge_logo.png to the logo's vector paths (run when the picture changes; --check measures them)
 ```
 
 ## 6. Conventions
@@ -113,7 +114,8 @@ python scripts/designs.py check                  # the 27 seeded profiles built 
   library code.
 - User interface copy and look (`docs/SERVICE.md`): every user-visible string starts with a capital
   letter and reads as professional, complete wording; no em dashes, emojis, arrow or bullet glyphs; icons
-  are Lucide SVGs; colours only from the theme tokens in `rotorforge_web/src/styles.css`; fonts Geist and
+  are Lucide SVGs; the logo is the one mark `rotorforge_engine/outputs/brand.py` draws from `rotorforge_logo.png`'s traced paths,
+  never redrawn by hand; colours only from the theme tokens in `rotorforge_web/src/styles.css`; fonts Geist and
   Geist Mono from Google Fonts; sentence case with no forced capitals (labels, table headers and badges
   included); a page shows labels (`rotorforge_web/src/lib/labels.ts`), never engine identifiers. No page
   carries a catalogue status line. Missing values read `n/a`.

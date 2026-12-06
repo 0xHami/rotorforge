@@ -15,6 +15,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -156,7 +157,12 @@ def create_app(settings: Settings | None = None, catalogue: Catalogue | None = N
         finally:
             await shutdown(app)
 
-    app = FastAPI(title="Rotorforge", version=__version__, lifespan=lifespan, docs_url="/docs", openapi_url="/openapi.json")
+    app = FastAPI(title="Rotorforge", version=__version__, lifespan=lifespan, docs_url=None, openapi_url="/openapi.json")
+
+    @app.get("/docs", include_in_schema=False)
+    async def api_docs():  # the interactive documentation, with the Rotorforge mark in its tab instead of the framework's
+        return get_swagger_ui_html(openapi_url=app.openapi_url or "/openapi.json", title="Rotorforge API", swagger_favicon_url="/favicon.svg")
+
     app.state.settings = settings
     app.state.cat_override = catalogue
     app.state.policy_override = policy

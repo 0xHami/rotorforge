@@ -7,6 +7,7 @@
   <title>{% block title %}Rotorforge{% endblock %} · Rotorforge</title>
   <meta name="description" content="Rotorforge: a deterministic, physics-based drone parts picker by Kohi Research Corporation.">
   <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   {# The theme is applied before the first paint: the stored choice, else the system preference (docs/SERVICE.md). #}
   <script>
     (function () {
@@ -31,7 +32,7 @@
   <header class="sticky top-0 z-40 border-b border-edge bg-paper/85 backdrop-blur-md">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
       <a href="/" class="flex items-center gap-2.5 no-underline" aria-label="Rotorforge home">
-        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-action text-on-action">{{ icon("logo", "h-5 w-5") }}</span>
+        {{ logo("h-8 w-auto shrink-0", label=None) | safe }}
         <span class="text-base font-semibold tracking-tight text-ink">Rotorforge</span>
       </a>
 

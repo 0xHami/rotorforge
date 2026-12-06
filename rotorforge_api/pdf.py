@@ -23,8 +23,10 @@ def _font_dir() -> Path | None:
 
 
 def _body(html_doc: str) -> str:
+    """The guide's text: the document's body without its masthead (the logo is SVG, which this renderer does not draw)."""
     m = re.search(r"<body>(.*)</body>", html_doc, re.DOTALL)
-    return m.group(1) if m else html_doc
+    body = m.group(1) if m else html_doc
+    return re.sub(r'<header class="brand">.*?</header>', "", body, count=1, flags=re.DOTALL)
 
 
 def guide_pdf(markdown_text: str, title: str = "Rotorforge build guide") -> bytes:

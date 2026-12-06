@@ -6,8 +6,13 @@
 <section class="rf-card overflow-hidden">
   <div class="grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-center">
     <div>
-      <p class="rf-kicker">Deterministic, physics-based parts picking</p>
-      <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Rotorforge</h1>
+      <div class="flex items-center gap-4">
+        {{ logo("h-16 w-auto shrink-0 sm:h-20", label=None, testid="logo-hero") | safe }}
+        <div>
+          <p class="rf-kicker">Deterministic, physics-based parts picking</p>
+          <h1 class="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Rotorforge</h1>
+        </div>
+      </div>
       <p class="mt-3 max-w-2xl text-base text-muted">
         A mission in, a complete, compatible, sourced and buildable multirotor out, with every number traceable to its source,
         every assumption explicit and a computed confidence. Quad and hexa, any size: the only limits are physics and what the

@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 
 from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
+
+from rotorforge_engine.outputs.brand import logo_inline, logo_svg
 
 router = APIRouter(tags=["pages"])
 
@@ -26,6 +28,7 @@ def _templates(request: Request):
 
             tpl = Jinja2Templates(directory=str(tdir))
             tpl.env.globals["vite"] = vite_tags(st.settings)
+            tpl.env.globals["logo"] = logo_inline  # the mark set into a page, in the theme's colours (rotorforge_engine/outputs/brand.py)
         else:
             tpl = False
         st.templates = tpl
@@ -53,7 +56,7 @@ def vite_tags(settings):
 def _placeholder(request: Request, path: str) -> HTMLResponse:
     """Served only when the front end is not built: the pages carry no catalogue status line (owner's instruction, 2026-10-10);
     the catalogue state is /health and the documentation."""
-    return HTMLResponse(f"<!doctype html><html><head><meta charset='utf-8'><title>Rotorforge</title></head><body>"
+    return HTMLResponse(f"<!doctype html><html><head><meta charset='utf-8'><title>Rotorforge</title><link rel='icon' type='image/svg+xml' href='/favicon.svg'></head><body>"
                         f"<h1>Rotorforge</h1><p>The front end is not built for {path}. "
                         f"The API is live: <a href='/docs'>/docs</a>, <a href='/health'>/health</a>.</p></body></html>")
 
@@ -63,6 +66,18 @@ def _render(request: Request, template: str, **ctx):
     if tpl is None or not (Path(tpl.env.loader.searchpath[0]) / template).exists():  # type: ignore[union-attr]
         return _placeholder(request, request.url.path)
     return tpl.TemplateResponse(request, template, {"settings": request.app.state.settings, **ctx})
+
+
+@router.get("/favicon.svg", include_in_schema=False)
+async def favicon() -> Response:
+    """The still mark in a square, for the browser's tab; its colours follow the reader's scheme."""
+    return Response(logo_svg(animated=False, square=True), media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
+
+
+@router.get("/logo.svg", include_in_schema=False)
+async def logo_file() -> Response:
+    """The animated mark as a file."""
+    return Response(logo_svg(), media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @router.get("/", response_class=HTMLResponse)

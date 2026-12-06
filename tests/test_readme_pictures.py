@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import readme_assets as ra
 
+from rotorforge_engine.outputs.brand import logo_data, logo_svg
 from rotorforge_engine.outputs.card import card_svg
 
 ASSETS = ROOT / "docs" / "assets"
@@ -46,7 +47,7 @@ def test_every_picture_is_the_one_drawn_from_the_records_today(facts):
     expected = {ASSETS / "designs" / f"{d['id']}.svg": card_svg(d) for d in facts["designs"]}
     expected.update({ASSETS / "designs" / f"{Path(p['file']).stem}.svg": card_svg(p) for p in facts["profiles"] if p["outcome"] != "build"})
     expected.update({ASSETS / "badges" / f"{name}.svg": text for name, text in ra.badges(facts).items()})
-    expected.update({ASSETS / "hero.svg": ra.hero_svg(facts, shown["t07-heavy-cinema-hexacopter"]), ASSETS / "pipeline.svg": ra.pipeline_svg(facts),
+    expected.update({ASSETS / "hero.svg": ra.hero_svg(facts, shown["t07-heavy-cinema-hexacopter"]), ASSETS / "logo.svg": logo_svg(), ASSETS / "pipeline.svg": ra.pipeline_svg(facts),
                      ASSETS / "fleet.svg": ra.fleet_svg(facts), ASSETS / "scale.svg": ra.scale_svg(facts)})
     on_disk = {p for sub in ("", "designs", "badges") for p in (ASSETS / sub).glob("*.svg")}
     assert on_disk == set(expected), "run `python scripts/designs.py pictures`: " + ", ".join(sorted(p.name for p in on_disk ^ set(expected)))
@@ -72,7 +73,10 @@ def test_the_banner_the_badges_and_the_chart_state_the_librarys_own_numbers(fact
     assert f"{facts['profiles_built']} of 27" in hero and f"{facts['by_origin'].get('generated', 0)}" in hero and f"{facts['parts']:,}" in hero
     heavy = next(d for d in facts["designs"] if d["id"] == "t07-heavy-cinema-hexacopter")
     assert f"{heavy['aircraft']['auw_g'] / 1000:.2f} kg" in hero and f"{heavy['confidence']['score'] * 100:.1f} %" in hero and "Heavy cinema hexacopter" in hero
-    assert "prefers-reduced-motion: reduce" in (ASSETS / "hero.svg").read_text()  # the propellers stand still for a reader who asks for less motion
+    banner = (ASSETS / "hero.svg").read_text()
+    assert "prefers-reduced-motion: reduce" in banner  # the propellers stand still for a reader who asks for less motion
+    assert logo_data()["parts"]["body"]["d"] in banner and "@keyframes rfl-spin" in banner and "M12 2v6" not in banner  # the logo, not the former star
+    assert (ASSETS / "logo.svg").read_text() == logo_svg() + "\n"
     assert f"{facts['types_built']} of 21" in _words((ASSETS / "badges" / "types.svg").read_text())
     assert f"{facts['reference_built']} of 6" in _words((ASSETS / "badges" / "reference.svg").read_text())
     assert "90 % or more" in _words((ASSETS / "badges" / "confidence.svg").read_text())

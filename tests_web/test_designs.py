@@ -39,7 +39,9 @@ def test_the_picker_groups_the_profiles_and_gives_each_verified_one_its_answer(p
     expect(line).to_have_attribute("data-outcome", "build")
     expect(line).to_contain_text(f"Builds at {percent} confidence: {v['aircraft']}.")
     expect(page.get_by_test_id("verified-by")).to_have_text("Verified by Fixture verifier on 1 December 2026.")
-    expect(page.get_by_test_id("verified-stale")).to_have_count(0)
+    # the answer is dated: it says so once the policy or the catalogue served is no longer the one it was computed on (another test of
+    # this session's server may have saved a policy version), and only then
+    expect(page.get_by_test_id("verified-stale")).to_have_count(0 if v["current"] else 1)
     # the answer is the profile's: a changed field takes it away, the profile's own value brings it back
     page.get_by_label("Prop size (in)", exact=True).fill("4")
     expect(page.get_by_test_id("verified-line")).to_have_count(0)
@@ -80,7 +82,7 @@ def test_the_designs_page_lists_the_verified_designs_on_their_cards(page: Page, 
     expect(card).to_have_attribute("alt", f"{BUILT}: {d['line']}, confidence {d['confidence'] * 100:.1f} %, verified by Fixture verifier on 1 December 2026")
     expect(card).to_have_attribute("src", re.compile(rf"/api/designs/{DESIGN}/card\.svg\?theme=(light|dark)$"))
     page.wait_for_function("id => { const i = document.querySelector(`[data-testid='design-${id}'] img`); return !!i && i.complete && i.naturalWidth > 0; }", arg=DESIGN)  # the drawing loaded
-    expect(page.get_by_test_id("design-stale")).to_have_count(0)
+    expect(page.get_by_test_id("design-stale")).to_have_count(0 if d["current"] else 1)  # said only when the catalogue or the policy has changed since
     # the card follows the page's theme
     before = card.get_attribute("src")
     page.get_by_test_id("island-ThemeToggle").get_by_role("button").click()
@@ -107,4 +109,5 @@ def test_a_design_opens_in_the_parts_picker_with_its_request_and_its_verificatio
     expect(page.get_by_test_id("margins-badge")).to_contain_text("1 override")  # the confidence the design asks came with it
     page.get_by_test_id("build-button").click()
     page.wait_for_url(re.compile(r"/build/[0-9a-f]+$"), timeout=60_000)
-    assert page.url.rsplit("/", 1)[1] == d["computed"]["run_id"]  # the same request on the same catalogue: the same run
+    if d["current"]:  # the same request on the same catalogue and policy: the same run
+        assert page.url.rsplit("/", 1)[1] == d["computed"]["run_id"]

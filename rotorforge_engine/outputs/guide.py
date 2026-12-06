@@ -16,6 +16,7 @@ from ..compat.rules import EK3_FLOW_MAX_DEFAULT_RAD_S, flow_navigation_limits
 from ..policy import Policy
 from ..schema import Build, ControlSystem, ProofState, RequirementSet
 from .bom import SparesPolicy, bom
+from .brand import logo_svg
 from .cad import planned_parts
 from .explain import explain_build, explain_confidence
 from .firmware import ardupilot_params, bench_steps, betaflight_cli, pack_settings, px4_params
@@ -374,8 +375,13 @@ def guide_html(markdown_text: str, title: str = "Rotorforge build guide") -> str
         i += 1
     close_lists()
     body = "\n".join(out)
+    # the document's masthead: the still logo in its own colours (the page is a white sheet) beside the name
+    masthead = f'<header class="brand">{logo_svg(animated=False, scheme="light", size=72)}<span>Rotorforge</span></header>'
     return (f"<!doctype html><html><head><meta charset=\"utf-8\"><title>{_html.escape(title)}</title>"
+            '<link rel="icon" type="image/svg+xml" href="/favicon.svg">'
             "<style>body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;line-height:1.45}"
+            ".brand{display:flex;align-items:center;gap:.7rem;margin-bottom:1.2rem;padding-bottom:.8rem;border-bottom:1px solid #ddd;font-size:1.25rem;font-weight:650;color:#364761}"
+            ".brand svg{height:44px;width:auto}"
             "table{border-collapse:collapse;width:100%;font-size:.92em}td,th{border:1px solid #ccc;padding:.3em .5em;text-align:left}"
             "pre{background:#f4f4f4;padding:.8em;overflow:auto}blockquote{border-left:4px solid #c33;padding:.3em .8em;background:#fff4f4}</style></head>"
-            f"<body>{body}</body></html>")
+            f"<body>{masthead}{body}</body></html>")

@@ -2,7 +2,8 @@
 `docs/assets/`.
 
     designs/<id>.svg     one card per design and per refused profile (rotorforge_engine/outputs/card.py)
-    hero.svg             the banner: the library's counts beside one design as the engine built it
+    hero.svg             the banner: the logo, the library's counts and one design as the engine built it
+    logo.svg             the logo on its own, animated (rotorforge_engine/outputs/brand.py)
     badges/<name>.svg    the counts as badges
     pipeline.svg         a request's way through the engine
     fleet.svg            the seeded profiles that build, from above at one scale
@@ -20,6 +21,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from rotorforge_engine.outputs.brand import BLUE_ON_DARK, SLATE_ON_DARK, logo_data, logo_embedded, logo_svg
 from rotorforge_engine.outputs.card import CONSTRAINT_WORDS, DARK, LIGHT, MONO, SANS, capital, card_svg, esc, rotor_positions, top_view, wrap
 
 # the three origins as chart series: the first three slots of the chart palette, which hold apart for every pair of them in both
@@ -32,8 +34,11 @@ def _style(extra: str = "") -> str:
     def block(colours: dict[str, str]) -> str:
         return "".join(f"--{k}:{v};" for k, v in colours.items())
 
-    light = block(LIGHT) + "".join(f"--s-{k}:{v[0]};" for k, v in SERIES.items()) + "--onaction:#ffffff;--actionbg:#0d7094;--okbg:#1f7a58;--inkbg:#3a3f63;--dangerbg:#b23b30;"
-    dark = block(DARK) + "".join(f"--s-{k}:{v[1]};" for k, v in SERIES.items()) + "--onaction:#04121c;--actionbg:#38bdf8;--okbg:#4ade80;--inkbg:#c9cdd6;--dangerbg:#f87171;"
+    brand = logo_data()["colours"]
+    light = (block(LIGHT) + "".join(f"--s-{k}:{v[0]};" for k, v in SERIES.items()) + "--onaction:#ffffff;--actionbg:#0d7094;--okbg:#1f7a58;--inkbg:#3a3f63;--dangerbg:#b23b30;"
+             + f"--rfl-slate:{brand['slate']};--rfl-blue:{brand['blue']};")
+    dark = (block(DARK) + "".join(f"--s-{k}:{v[1]};" for k, v in SERIES.items()) + "--onaction:#04121c;--actionbg:#38bdf8;--okbg:#4ade80;--inkbg:#c9cdd6;--dangerbg:#f87171;"
+            + f"--rfl-slate:{SLATE_ON_DARK};--rfl-blue:{BLUE_ON_DARK};")
     return (f"<style>svg{{{light}}}@media (prefers-color-scheme: dark){{svg{{{dark}}}}}"
             f"text{{font-family:{SANS};fill:var(--text)}}.mono{{font-family:{MONO}}}.muted{{fill:var(--muted)}}.faint{{fill:var(--faint)}}.ink{{fill:var(--ink)}}{extra}</style>")
 
@@ -109,10 +114,6 @@ def badges(facts: dict[str, Any]) -> dict[str, str]:
 
 
 # ----------------------------------------------------------------------------- the banner
-LOGO = ('<path d="M12 2v6"/><path d="M12 16v6"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="M2 12h6"/><path d="M16 12h6"/>'
-        '<path d="m4.93 19.07 4.24-4.24"/><path d="m14.83 9.17 4.24-4.24"/><circle cx="12" cy="12" r="2.5"/>')
-
-
 def _spinning_view(geometry: dict[str, Any], cx: float, cy: float, s: float) -> str:
     """The aircraft from above with its propellers turning, each rotor against its neighbour; still for a reader who asks for less motion."""
     rotors, arm = int(geometry["rotors"]), float(geometry["arm_length_mm"])
@@ -145,13 +146,12 @@ def hero_svg(facts: dict[str, Any], shown: dict[str, Any]) -> str:
     stats = [(f"{facts['profiles_built']} of {len(facts['profiles'])}", "seeded profiles build", f"at {asked:g} % confidence or more"),
              (f"{facts['by_origin'].get('generated', 0)}", "new designs: a model", "proposed, physics built"),
              (f"{facts['parts']:,}", "sourced parts, each field", "with its source and date")]
-    body = [(f'<rect x="64" y="58" width="60" height="60" rx="15" fill="var(--actionbg)"/>'
-            f'<g transform="translate(76 70) scale(1.5)" fill="none" stroke="var(--onaction)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{LOGO}</g>'
-            f'<text x="142" y="104" font-size="54" font-weight="700" class="ink" letter-spacing="-1.5">Rotorforge</text>'
-            f'<text x="64" y="166" font-size="24" font-weight="600" class="ink">A mission in, a proven aircraft out.</text>'
-            f'<text x="64" y="197" font-size="16" class="muted">Deterministic, physics-based parts picker for quad and hexa</text>'
-            f'<text x="64" y="220" font-size="16" class="muted">multirotors, with the workshop to build them. Every number is</text>'
-            f'<text x="64" y="243" font-size="16" class="muted">sourced, and what the numbers do not support is refused.</text>')]
+    mark, mark_css, _mark_h = logo_embedded(56, 34, 132)  # the logo, alive: its drone hovers and its rotors turn
+    body = [(mark + '<text x="204" y="104" font-size="54" font-weight="700" class="ink" letter-spacing="-1.5">Rotorforge</text>'
+            '<text x="64" y="166" font-size="24" font-weight="600" class="ink">A mission in, a proven aircraft out.</text>'
+            '<text x="64" y="197" font-size="16" class="muted">Deterministic, physics-based parts picker for quad and hexa</text>'
+            '<text x="64" y="220" font-size="16" class="muted">multirotors, with the workshop to build them. Every number is</text>'
+            '<text x="64" y="243" font-size="16" class="muted">sourced, and what the numbers do not support is refused.</text>')]
     for i, (value, line1, line2) in enumerate(stats):
         x = 64 + i * 210
         body.append(f'<rect x="{x}" y="278" width="196" height="108" rx="14" fill="var(--surface)" stroke="var(--edge)"/>'
@@ -176,7 +176,7 @@ def hero_svg(facts: dict[str, Any], shown: dict[str, Any]) -> str:
                 f'<text x="742" y="390" font-size="12.5" class="muted">as the engine built it</text>')
     spin = ("@keyframes turn{to{transform:rotate(360deg)}}.spin{animation:turn 1.6s linear infinite}.spin.back{animation-direction:reverse}"
             "@media (prefers-reduced-motion: reduce){.spin{animation:none}}")
-    return _svg(W, h, "Rotorforge: a mission in, a proven aircraft out", "".join(body), spin)
+    return _svg(W, h, "Rotorforge: a mission in, a proven aircraft out", "".join(body), spin + mark_css)
 
 
 # ----------------------------------------------------------------------------- the pipeline
@@ -362,6 +362,7 @@ def write_all(root: Path) -> list[Path]:
     shown = by_id.get("t07-heavy-cinema-hexacopter") or (max(facts["designs"], key=lambda d: d["aircraft"]["rotors"] * 100 + d["aircraft"]["auw_g"] / 1e6) if facts["designs"] else None)
     if shown is not None:
         put(assets / "hero.svg", hero_svg(facts, shown))
+    put(assets / "logo.svg", logo_svg())  # the logo on its own: animated, in the reader's light or dark scheme
     put(assets / "pipeline.svg", pipeline_svg(facts))
     put(assets / "fleet.svg", fleet_svg(facts))
     put(assets / "scale.svg", scale_svg(facts))
