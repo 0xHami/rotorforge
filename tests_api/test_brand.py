@@ -43,3 +43,14 @@ def test_the_guide_is_headed_by_the_logo_and_still_comes_as_a_pdf(client):
     assert page.status_code == 200 and '<header class="brand"><svg ' in page.text and "<span>Rotorforge</span>" in page.text
     pdf = client.get(f"/api/builds/{rid}/guide", params={"format": "pdf"})
     assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf" and pdf.content[:5] == b"%PDF-" and len(pdf.content) > 5000
+
+
+def test_every_page_ends_with_the_footer_and_its_contact(client):
+    """WEB-033: the footer names the company with its site and gives the founder's address."""
+    for path in ("/", "/build", "/designs", "/workshop", "/catalogue", "/admin/policy"):
+        page = client.get(path).text
+        if "front end is not built" in page:
+            continue
+        assert 'data-testid="site-footer"' in page and 'href="https://kohirc.com"' in page and 'href="mailto:hkohi@kohirc.com"' in page, path
+        assert "Hamed Kohi, founder of KRC and builder of Rotorforge" in page and "Rotorforge is a product of" in page, path
+        assert 'class="flex min-h-screen flex-col' in page and "flex-1" in page and 'class="mt-auto' in page, path  # a column the main area fills: the footer rests at the bottom

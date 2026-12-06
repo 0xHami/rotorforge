@@ -98,11 +98,15 @@ def logo_svg(animated: bool = True, scheme: str = "auto", square: bool = False, 
 def logo_inline(css_class: str = "", animated: bool = True, label: str | None = "Rotorforge", testid: str = "logo") -> str:
     """The logo set into a page: its colours are the page's own (`--rf-logo-body` and `--rf-logo-ring`, the theme's tokens, so the
     mark follows the theme the reader chose), its size is the page's (`css_class`). With `label` None it is decoration beside a name
-    that is already written out."""
+    that is already written out. A style set into a page is the whole page's, so a still mark beside an animated one (a footer's
+    under a header's) says so itself: it carries the class `rfl-still`, under which no part moves."""
     x, y, w, h = view_box()
     a11y = f'role="img" aria-label="{html.escape(label)}"' if label else 'aria-hidden="true"'
     css = logo_css(animated, body="var(--rf-logo-body)", ring="var(--rf-logo-ring)")
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x:g} {y:g} {w:g} {h:g}" class="{html.escape(css_class)}" data-testid="{html.escape(testid)}" {a11y}>'
+    if not animated:
+        css += ".rfl-still .rfl-drone,.rfl-still .rfl-blades,.rfl-still .rfl-arc,.rfl-still .rfl-signal{animation:none}"
+    classes = " ".join(c for c in (css_class, "" if animated else "rfl-still") if c)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x:g} {y:g} {w:g} {h:g}" class="{html.escape(classes)}" data-testid="{html.escape(testid)}" {a11y}>'
             f"<style>{css}</style>{logo_parts()}</svg>")
 
 

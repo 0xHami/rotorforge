@@ -106,6 +106,11 @@ def test_the_mark_set_into_a_page_takes_the_pages_colours():
     assert ".rfl-slate{fill:var(--rf-logo-body)}" in text and ".rfl-blue{fill:var(--rf-logo-ring)}" in text and "#364761" not in text
     named = _root(brand.logo_inline("h-16", testid="logo-hero"))
     assert named.get("role") == "img" and named.get("aria-label") == "Rotorforge" and named.get("data-testid") == "logo-hero"
+    # a style set into a page is the whole page's: a still mark beside an animated one stands still under a class of its own
+    still = brand.logo_inline("h-9", animated=False, label=None, testid="logo-footer")
+    assert _root(still).get("class") == "h-9 rfl-still" and "@keyframes" not in still
+    assert ".rfl-still .rfl-drone,.rfl-still .rfl-blades,.rfl-still .rfl-arc,.rfl-still .rfl-signal{animation:none}" in still
+    assert "rfl-still" not in text
     # the theme's two logo colours are the logo's own on the light theme and the brand module's on the dark one
     css = (ROOT / "rotorforge_web" / "src" / "styles.css").read_text()
     light, dark = css.split(':root[data-theme="dark"]', 1)

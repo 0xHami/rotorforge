@@ -264,6 +264,9 @@
     @apply text-action underline decoration-1 hover:text-action-strong;
     text-decoration-color: color-mix(in srgb, var(--rf-action) 40%, transparent);
   }
+  .rf-footer-link {
+    @apply inline-flex items-center gap-1 text-muted no-underline transition-colors hover:text-action;
+  }
   .rf-kicker {
     @apply text-sm font-medium text-action;
   }

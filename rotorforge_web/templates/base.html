@@ -26,7 +26,7 @@
   {% block head %}{% endblock %}
   {{ vite(entry) | safe }}
 </head>
-<body class="min-h-screen bg-paper text-text">
+<body class="flex min-h-screen flex-col bg-paper text-text">
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:shadow">Skip to content</a>
 
   <header class="sticky top-0 z-40 border-b border-edge bg-paper/85 backdrop-blur-md">
@@ -66,17 +66,52 @@
     </div>
   </header>
 
-  <main id="main" class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+  <main id="main" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="mt-8 border-t border-edge">
-    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-      <p>Rotorforge is a product of Kohi Research Corporation. Deterministic physics; every number is sourced or labelled as a policy estimate; refusals carry numbers.</p>
-      <p class="flex items-center gap-3">
-        <a href="/docs" class="rf-link inline-flex items-center gap-1">API documentation {{ icon("external-link", "h-3.5 w-3.5") }}</a>
-        <a href="/health" class="rf-link inline-flex items-center gap-1">Service health {{ icon("external-link", "h-3.5 w-3.5") }}</a>
-      </p>
+  {# The footer rests at the bottom of the window on a short page and ends a long one (docs/SERVICE.md). #}
+  <footer class="mt-auto border-t border-edge bg-surface" data-testid="site-footer">
+    <div class="h-0.5 bg-linear-to-r from-action via-accent to-transparent" aria-hidden="true"></div>
+    <div class="mx-auto grid max-w-7xl grid-cols-2 gap-x-10 gap-y-8 px-4 py-10 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1.6fr]">
+      <div class="col-span-2 md:col-span-1">
+        <div class="flex items-center gap-2.5">
+          {{ logo("h-9 w-auto shrink-0", animated=False, label=None, testid="logo-footer") | safe }}
+          <span class="text-base font-semibold tracking-tight text-ink">Rotorforge</span>
+        </div>
+        <p class="mt-3 max-w-sm text-sm text-muted">A mission in, a proven aircraft out. Deterministic physics; every number is sourced or labelled as a policy estimate; refusals carry numbers.</p>
+      </div>
+      <nav aria-label="Footer, pages">
+        <p class="text-sm font-semibold text-ink">Pages</p>
+        <ul class="mt-3 space-y-2 text-sm">
+          {% for href, label in [("/build", "Build a drone"), ("/designs", "Design library"), ("/workshop", "Workshop list"), ("/catalogue", "Parts catalogue")] %}
+          <li><a href="{{ href }}" class="rf-footer-link">{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+      <nav aria-label="Footer, service">
+        <p class="text-sm font-semibold text-ink">Service</p>
+        <ul class="mt-3 space-y-2 text-sm">
+          <li><a href="/docs" class="rf-footer-link">API documentation {{ icon("external-link", "h-3.5 w-3.5") }}</a></li>
+          <li><a href="/health" class="rf-footer-link">Service health {{ icon("external-link", "h-3.5 w-3.5") }}</a></li>
+        </ul>
+      </nav>
+      <div class="col-span-2 md:col-span-1" data-testid="footer-contact">
+        <p class="text-sm font-semibold text-ink">Contact</p>
+        <ul class="mt-3 space-y-3 text-sm">
+          <li class="flex items-start gap-2.5">
+            <span class="mt-0.5 text-action">{{ icon("globe", "h-4 w-4") }}</span>
+            <span><a href="https://kohirc.com" class="rf-footer-link font-medium" rel="noopener">Kohi Research Corporation</a><span class="block text-xs text-muted">The company behind Rotorforge, at kohirc.com</span></span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-0.5 text-action">{{ icon("mail", "h-4 w-4") }}</span>
+            <span><a href="mailto:hkohi@kohirc.com" class="rf-footer-link font-medium">hkohi@kohirc.com</a><span class="block text-xs text-muted">Hamed Kohi, founder of KRC and builder of Rotorforge</span></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-edge">
+      <p class="mx-auto max-w-7xl px-4 py-4 text-xs text-muted sm:px-6">Rotorforge is a product of <a href="https://kohirc.com" class="rf-link" rel="noopener">Kohi Research Corporation</a>.</p>
     </div>
   </footer>
 
