@@ -71,8 +71,8 @@ async def home(request: Request):
 
 
 @router.get("/build", response_class=HTMLResponse)
-async def build_page(request: Request, mode: str = "profiles", profile: str | None = None):
-    return _render(request, "build/index.html", mode=mode, profile=profile)
+async def build_page(request: Request, mode: str = "profiles", profile: str | None = None, design: str | None = None):
+    return _render(request, "build/index.html", mode=mode, profile=profile, design=design)
 
 
 @router.get("/build/{run_id}", response_class=HTMLResponse)

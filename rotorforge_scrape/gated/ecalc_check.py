@@ -112,12 +112,15 @@ def run_setups(page: ecalc.XcopterPage, setups: Sequence[ecalc.CalculatorSetup],
 # diameter; nothing in a requirement names a motor, a pitch, a cell or an all-up weight).
 SETUP_INPUTS: tuple[str, ...] = ("motor", "propeller diameter", "propeller pitch", "propeller blades", "cell type", "cells in series and parallel", "all-up weight")
 FIXED_BY_REQUIREMENT: dict[str, str] = {"prop_size_in": "propeller diameter"}
+MARGIN_FIELDS: tuple[str, ...] = ("margin_profile", "margin_overrides")  # what a profile asks of the engine's margins: no part of a calculator setup
 
 
 def profile_facts(purpose: str | None, profiles_dir: str | Path = PROFILES_DIR) -> dict | None:
-    """What the mission profile a setup's purpose cites (`catalog_data/profiles/<file>.json`) states, which of the setup's inputs
-    that fixes (`FIXED_BY_REQUIREMENT`) and which it leaves open: a setup at a profile's propeller size whose other inputs the profile
-    does not state is a class setup for that profile, not an engine build of it. None when the purpose cites no profile."""
+    """What the mission profile a setup's purpose cites (`catalog_data/profiles/<file>.json`) states of the mission, which of the
+    setup's inputs that fixes (`FIXED_BY_REQUIREMENT`) and which it leaves open: a setup at a profile's propeller size whose other
+    inputs the profile does not state is a class setup for that profile, not an engine build of it. The profile's margin fields
+    (the confidence it asks of the engine) are left out: a margin is the engine's and no input of a calculator. None when the
+    purpose cites no profile."""
     m = _PROFILE_REF.search(purpose or "")
     if m is None:
         return None
@@ -125,7 +128,7 @@ def profile_facts(purpose: str | None, profiles_dir: str | Path = PROFILES_DIR) 
     if not path.exists():
         return {"file": f"catalog_data/profiles/{m.group(1)}", "missing": True}
     prof = json.loads(path.read_text(encoding="utf-8"))
-    req = prof.get("requirement") or {}
+    req = {k: v for k, v in (prof.get("requirement") or {}).items() if k not in MARGIN_FIELDS}
     fixes = [FIXED_BY_REQUIREMENT[k] for k in req if k in FIXED_BY_REQUIREMENT]
     return {"file": f"catalog_data/profiles/{m.group(1)}", "name": prof.get("name"), "requirement": req, "fixes": fixes,
             "not_fixed": [i for i in SETUP_INPUTS if i not in fixes]}

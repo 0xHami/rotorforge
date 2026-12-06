@@ -24,6 +24,7 @@ class Settings:
     catalog_dir: str = "catalog_data/sourced"  # the only catalogue the service serves: sourced parts, or nothing (the synthetic fixture lives in tests/ and never reaches a page)
     policy_path: str = "catalog_data/policy/default.json"
     profiles_dir: str = "catalog_data/profiles"
+    designs_dir: str = "catalog_data/designs"  # the design library: verified designs and what the engine answers to each seeded profile
     models_dir: str = "catalog_data/models"  # manufacturer 3D models by component id with their licence (OUT-016)
     api_key: str | None = None  # when set, every /api and /ws call needs X-API-Key (API-014)
     llm_enabled: bool = False
@@ -44,6 +45,7 @@ class Settings:
         s.catalog_dir = _env("CATALOG_DIR", s.catalog_dir) or s.catalog_dir
         s.policy_path = _env("POLICY_PATH", s.policy_path) or s.policy_path
         s.profiles_dir = _env("PROFILES_DIR", s.profiles_dir) or s.profiles_dir
+        s.designs_dir = _env("DESIGNS_DIR", s.designs_dir) or s.designs_dir
         s.models_dir = _env("MODELS_DIR", s.models_dir) or s.models_dir
         s.api_key = _env("API_KEY")
         s.llm_enabled = _flag("LLM_ENABLED", False)

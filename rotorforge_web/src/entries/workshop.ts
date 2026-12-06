@@ -1,5 +1,4 @@
-// The workshop page (WSH-013) and the Designs / Contractors placeholders share this entry; the placeholders mount
-// only the nav islands.
+// The workshop page (WSH-013).
 import "./workshop.css";
 
 import Workshop from "../islands/Workshop.vue";

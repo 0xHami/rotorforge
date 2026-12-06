@@ -12,8 +12,8 @@ from .conftest import ROOT
 
 ENV_EXAMPLE = ROOT / ".env.example"
 
-DEPLOYMENT_NAMES = ["DATABASE_URL", "CATALOG_DIR", "POLICY_PATH", "PROFILES_DIR", "MODELS_DIR", "API_KEY", "LLM_ENABLED",
-                    "LLM_PROVIDER", "ROTORFORGE_LLM_MODEL", "WEB_DIR", "VITE_DEV_URL", "MIGRATE_ON_START", "SEED_ON_START", "CORS_ORIGINS"]
+DEPLOYMENT_NAMES = ["DATABASE_URL", "CATALOG_DIR", "POLICY_PATH", "PROFILES_DIR", "DESIGNS_DIR", "MODELS_DIR", "API_KEY", "LLM_ENABLED",
+                    "LLM_PROVIDER", "ROTORFORGE_LLM_MODEL", "ROTORFORGE_DESIGN_MODEL", "WEB_DIR", "VITE_DEV_URL", "MIGRATE_ON_START", "SEED_ON_START", "CORS_ORIGINS"]
 SCRAPE_HOST_NAMES = ["RAW_DIR", "CHROME_BINARY", "UC_PROFILE_DIR", "SCRAPE_WINDOW", "FX_SOURCE"]
 
 
@@ -55,7 +55,7 @@ def test_settings_load_from_the_example_environment_with_the_documented_defaults
     # the defaults docs/SERVICE.md's table documents
     assert s.database_url == "sqlite+aiosqlite:///./rotorforge.db"
     assert s.catalog_dir == "catalog_data/sourced" and s.policy_path == "catalog_data/policy/default.json"
-    assert not hasattr(s, "catalogue_source") and s.profiles_dir == "catalog_data/profiles" and s.models_dir == "catalog_data/models"  # no fixture switch: the service serves sourced parts or nothing
+    assert not hasattr(s, "catalogue_source") and s.profiles_dir == "catalog_data/profiles" and s.designs_dir == "catalog_data/designs" and s.models_dir == "catalog_data/models"  # no fixture switch: the service serves sourced parts or nothing
     assert s.api_key is None and s.llm_enabled is False and s.anthropic_api_key is None and s.llm_provider is None
     assert s.web_dir == "rotorforge_web" and s.vite_dev_url is None
     assert s.migrate_on_start is True and s.seed_on_start is True

@@ -1,0 +1,3862 @@
+{
+ "run": "2026-12-05-seed1",
+ "on": "2026-12-05",
+ "seed": 1,
+ "count": 100,
+ "round": 25,
+ "provider": "exchange",
+ "proposed_by": "claude-mythos-5-2",
+ "confidence_asked": 0.9,
+ "verified_by": "Claude Mythos 5.2",
+ "verified_kind": "model",
+ "catalogue_hash": "c28bd57d9dda3bb9",
+ "policy_version": 18,
+ "policy_hash": "f661be2e2eaaa4a4",
+ "complete": true,
+ "seconds": 4606,
+ "usage": {
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "calls": 9
+ },
+ "summary": {
+  "proposed": 100,
+  "kept": 68,
+  "outcomes": {
+   "build": 68,
+   "refusal": 32
+  },
+  "refused_on": {
+   "endurance": 8,
+   "range": 8,
+   "confidence": 7,
+   "payload": 6,
+   "max_dimension": 1,
+   "payload_and_range": 1,
+   "compatibility: Fibre length to mission": 1
+  },
+  "by_scale": {
+   "0.25": {
+    "drawn": 8,
+    "kept": 7,
+    "refused": 1
+   },
+   "0.35": {
+    "drawn": 9,
+    "kept": 8,
+    "refused": 1
+   },
+   "0.5": {
+    "drawn": 9,
+    "kept": 9,
+    "refused": 0
+   },
+   "0.7": {
+    "drawn": 4,
+    "kept": 4,
+    "refused": 0
+   },
+   "1": {
+    "drawn": 14,
+    "kept": 13,
+    "refused": 1
+   },
+   "1.4": {
+    "drawn": 14,
+    "kept": 8,
+    "refused": 6
+   },
+   "2": {
+    "drawn": 12,
+    "kept": 10,
+    "refused": 2
+   },
+   "2.8": {
+    "drawn": 10,
+    "kept": 2,
+    "refused": 8
+   },
+   "4": {
+    "drawn": 8,
+    "kept": 3,
+    "refused": 5
+   },
+   "6": {
+    "drawn": 12,
+    "kept": 4,
+    "refused": 8
+   }
+  },
+  "take_off_mass_kg": {
+   "lightest": 0.58,
+   "median": 3.67,
+   "heaviest": 19.53
+  },
+  "prop_in": {
+   "smallest": 4.2,
+   "largest": 30.0
+  },
+  "cells": [
+   3,
+   4,
+   6,
+   8,
+   12
+  ],
+  "layouts": {
+   "quad": 42,
+   "hexa": 26
+  },
+  "distinct_aircraft": 63
+ },
+ "proposals": [
+  {
+   "slot": 0,
+   "parents": [
+    "Type 21: Light-show swarm drone",
+    "fibre, human pilot, 3 kg, 10 km"
+   ],
+   "scale": 2.0,
+   "twist": "high",
+   "name": "Fibre-flown mountain scene light",
+   "purpose": "Lights a mountain rescue scene at 2500 m for 24 minutes under a pilot flying over fibre, carrying a 0.1 kg lamp that draws 30 W.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "equipment_kg": 0.1,
+    "equipment_w": 30,
+    "endurance_min": 24,
+    "range_km": 0.6,
+    "fibre_length_km": 1.2,
+    "one_way": false,
+    "wind": "moderate",
+    "altitude_m": 2500,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 35.2,
+   "outcome": "build",
+   "design": "g-85592809-fibre-flown-mountain-scene-light",
+   "confidence": 0.957,
+   "aircraft": "quad, 11 in, 6S, 2.40 kg",
+   "auw_g": 2402.4951,
+   "prop_in": 11.0,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-19BB52C3|RF-PRP-DB0A159B|RF-BAT-2880CCE5|1"
+  },
+  {
+   "slot": 1,
+   "parents": [
+    "Type 20: AI-flown fibre-optic drone",
+    "Type 12: Crop-scouting drone"
+   ],
+   "scale": 1.0,
+   "twist": "calm",
+   "name": "Fibre-guided tunnel survey drone",
+   "purpose": "Surveys a 10 km tunnel from end to end in still air, flown by a ground-station AI over fibre and carrying a 1 kg imaging sensor that draws 8 W.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "equipment_kg": 1,
+    "equipment_w": 8,
+    "range_km": 10,
+    "fibre_length_km": 10,
+    "one_way": true,
+    "wind": "calm",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 36.4,
+   "outcome": "build",
+   "design": "g-b8a9fb4d-fibre-guided-tunnel-survey-drone",
+   "confidence": 0.9425,
+   "aircraft": "quad, 21 in, 12S (2 batteries in series), 5.66 kg",
+   "auw_g": 5655.01,
+   "prop_in": 21.0,
+   "cells": 12,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-E3119B8C|RF-PRP-67851D37|RF-BAT-4332A96E|2"
+  },
+  {
+   "slot": 2,
+   "parents": [
+    "Type 01: Micro whoop",
+    "Type 09: LiDAR survey hexacopter"
+   ],
+   "scale": 0.5,
+   "twist": "hot",
+   "name": "Short-hop indoor scanning drone",
+   "purpose": "Scans a hot plant room at 40 degrees C in a 1.5 minute hop under a pilot's radio control, carrying a 0.1 kg laser scanner that draws 5 W.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 0.1,
+    "equipment_w": 5,
+    "endurance_min": 1.5,
+    "range_km": 0.05,
+    "wind": "calm",
+    "temperature_c": 40,
+    "max_dimension_mm": 300,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 64.6,
+   "outcome": "build",
+   "design": "g-4d154a9f-short-hop-indoor-scanning-drone",
+   "confidence": 0.9915,
+   "aircraft": "quad, 4.5 in, 4S, 0.68 kg",
+   "auw_g": 676.0958,
+   "prop_in": 4.5,
+   "cells": 4,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-8113FA74|RF-PRP-F006FB64|RF-BAT-476A8A0C|1"
+  },
+  {
+   "slot": 3,
+   "parents": [
+    "Type 03: 5-inch racing drone",
+    "Type 05: Long-range cruiser"
+   ],
+   "scale": 1.4,
+   "twist": "far_reach",
+   "name": "Long-course racing drone",
+   "purpose": "Races a long outdoor course out to 1.12 km under radio control at thrust-to-weight 8, carrying a GPS so a downed aircraft can be found.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "needs_gps": true,
+    "endurance_min": 2.8,
+    "range_km": 1.12,
+    "wind": "moderate",
+    "thrust_to_weight": 8,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 73.3,
+   "outcome": "build",
+   "design": "g-839eca49-long-course-racing-drone",
+   "confidence": 0.9735,
+   "aircraft": "quad, 10 in, 8S, 1.48 kg",
+   "auw_g": 1475.2441,
+   "prop_in": 10.0,
+   "cells": 8,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-46160813|RF-PRP-137A0D3B|RF-BAT-C71B0DF0|1"
+  },
+  {
+   "slot": 4,
+   "parents": [
+    "fibre, human pilot, 3 kg, 10 km",
+    "Type 20: AI-flown fibre-optic drone"
+   ],
+   "scale": 1.4,
+   "twist": "long_stay",
+   "name": "Loitering fibre resupply drone",
+   "purpose": "Carries 4.2 kg of supplies 14 km over fibre under a ground-station AI and can stay up 28 minutes to wait over the drop point.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "payload_kg": 4.2,
+    "range_km": 14,
+    "fibre_length_km": 14,
+    "endurance_min": 28,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 28.1,
+   "outcome": "refusal",
+   "constraint": "confidence",
+   "asked": "confidence of at least 90 %",
+   "possible": "88.2 % is the highest confidence of any combination that passes every requirement check and compatibility proof",
+   "reason": "every combination that meets the requirement checks and the compatibility proofs fails a check in too many of the 2000 confidence samples: its figures' uncertainty leaves too little margin",
+   "what_to_relax": [
+    "margin profile: the nearest build passes under 'standard'",
+    "confidence_refuse_below (margin override)",
+    "payload",
+    "range or endurance",
+    "wind"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 29.0,
+    "cells": 12,
+    "auw_g": 16534,
+    "hover_min": 51.1,
+    "range_km": 20.1,
+    "confidence": 0.8825
+   }
+  },
+  {
+   "slot": 5,
+   "parents": [
+    "autonomous, no payload, 1 km, 15 min",
+    "fibre, AI ground station, 3 kg, 10 km"
+   ],
+   "scale": 0.7,
+   "twist": "calm",
+   "name": "Indoor fibre autonomy testbed",
+   "purpose": "Tests self-flying software in a sheltered hall with the computer on the ground and a fibre link to the aircraft, flying 0.7 km out and back with no cargo.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "range_km": 0.7,
+    "endurance_min": 10.5,
+    "fibre_length_km": 1.4,
+    "one_way": false,
+    "wind": "calm",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 49.0,
+   "outcome": "build",
+   "design": "g-2cfab71a-indoor-fibre-autonomy-testbed",
+   "confidence": 0.961,
+   "aircraft": "quad, 8 in, 6S, 1.63 kg",
+   "auw_g": 1632.4794,
+   "prop_in": 8.0,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-19BB52C3|RF-PRP-160759A0|RF-BAT-9ED844E6|1"
+  },
+  {
+   "slot": 6,
+   "parents": [
+    "Type 21: Light-show swarm drone",
+    "autonomous, no payload, 1 km, 15 min"
+   ],
+   "scale": 1.4,
+   "twist": "hot",
+   "name": "Hot-climate marker light drone",
+   "purpose": "Flies itself to a point up to 0.42 km out and holds there as a marker light on a 40 degrees C day, carrying a 0.07 kg lamp that draws 21 W and sending video back to the crew.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "equipment_kg": 0.07,
+    "equipment_w": 21,
+    "endurance_min": 16.8,
+    "range_km": 0.42,
+    "wind": "moderate",
+    "temperature_c": 40,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 50.0,
+   "outcome": "build",
+   "design": "g-8a368c51-hot-climate-marker-light-drone",
+   "confidence": 0.9655,
+   "aircraft": "quad, 7 in, 3S, 0.84 kg",
+   "auw_g": 840.6883,
+   "prop_in": 7.0,
+   "cells": 3,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-33D156C8|RF-PRP-9A054B1C|RF-BAT-95615162|1"
+  },
+  {
+   "slot": 7,
+   "parents": [
+    "Type 13: Agricultural sprayer and spreader",
+    "Type 15: Heavy-lift cargo hexacopter"
+   ],
+   "scale": 6.0,
+   "twist": "six_rotors",
+   "name": "Broad-acre hexa sprayer",
+   "purpose": "Sprays broad-acre fields up to 3 km from the fill point on six rotors, carrying 60 kg of liquid in an 18 kg tank and pump set that draws 600 W and returning empty.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "layout": "hexa",
+    "payload_kg": 60,
+    "equipment_kg": 18,
+    "equipment_w": 600,
+    "endurance_min": 48,
+    "range_km": 3,
+    "return_empty": true,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 16.2,
+   "outcome": "refusal",
+   "constraint": "payload",
+   "asked": "60 kg cargo and 18 kg of mission equipment at thrust-to-weight 2.10 in moderate wind",
+   "possible": "21.31 kg of cargo, mission equipment and tether together is the most any catalogue combination lifts at that margin (hexa, 25 in, 14S, 6000 mAh)",
+   "reason": "no motor and propeller combination in the catalogue produces enough thrust for this mass with the policy margin",
+   "what_to_relax": [
+    "payload",
+    "equipment_kg",
+    "wind",
+    "add larger propulsion to the catalogue",
+    "layout (pinned to hexa)"
+   ],
+   "nearest": {
+    "layout": "hexa",
+    "prop_in": 30.0,
+    "cells": 12,
+    "auw_g": 87838,
+    "hover_min": 0.0,
+    "range_km": 0.01,
+    "confidence": 0.0
+   }
+  },
+  {
+   "slot": 8,
+   "parents": [
+    "Type 16: Portable surveillance and public-safety drone",
+    "Type 09: LiDAR survey hexacopter"
+   ],
+   "scale": 2.8,
+   "twist": "strong_wind",
+   "name": "Storm-watch survey hexacopter",
+   "purpose": "Watches and scans a storm-hit area up to 14 km out for 84 minutes in strong wind on six rotors, carrying a 2.24 kg camera and laser scanner that draw 42 W.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "layout": "hexa",
+    "equipment_kg": 2.24,
+    "equipment_w": 42,
+    "endurance_min": 84,
+    "range_km": 14,
+    "wind": "strong",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 30.5,
+   "outcome": "refusal",
+   "constraint": "endurance",
+   "asked": "84 min",
+   "possible": "58.5 min is the most any combination that lifts the payload achieves",
+   "reason": "no pack in the catalogue holds the energy for this time at this mass",
+   "what_to_relax": [
+    "endurance",
+    "payload",
+    "reserve",
+    "layout (pinned to hexa)"
+   ],
+   "nearest": {
+    "layout": "hexa",
+    "prop_in": 19.0,
+    "cells": 12,
+    "auw_g": 13888,
+    "hover_min": 47.1,
+    "range_km": 14.76,
+    "confidence": 0.0115
+   }
+  },
+  {
+   "slot": 9,
+   "parents": [
+    "Type 10: Close-range inspection drone",
+    "3-inch trainer"
+   ],
+   "scale": 1.4,
+   "twist": "weatherproof",
+   "name": "Wet-weather piloted inspection drone",
+   "purpose": "Lets a pilot fly close inspections of lines and structures out to 11.2 km in rain under radio control, carrying a 1.4 kg sealed camera that draws 28 W.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 1.4,
+    "equipment_w": 28,
+    "endurance_min": 42,
+    "range_km": 11.2,
+    "wind": "moderate",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 22.2,
+   "outcome": "build",
+   "design": "g-f1e35858-wet-weather-piloted-inspection-drone",
+   "confidence": 0.9195,
+   "aircraft": "quad, 20 in, 12S (2 batteries in series), 10.63 kg",
+   "auw_g": 10633.2709,
+   "prop_in": 20.0,
+   "cells": 12,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-FD6C6E66|RF-PRP-EDDCAB58|RF-BAT-2CE7A9AE|2"
+  },
+  {
+   "slot": 10,
+   "parents": [
+    "Type 19: Fibre-optic FPV reconnaissance drone",
+    "Type 11: Confined-space inspection drone"
+   ],
+   "scale": 2.0,
+   "twist": "gps",
+   "name": "Long-reach fibre inspection drone",
+   "purpose": "Lets a pilot inspect a pipeline or valley route out to 20 km over fibre, carrying a 0.25 kg lit inspection camera that draws 20 W and a GPS to place what it finds.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "equipment_kg": 0.25,
+    "equipment_w": 20,
+    "range_km": 20,
+    "fibre_length_km": 20,
+    "needs_gps": true,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 25.1,
+   "outcome": "build",
+   "design": "g-cf7ee9e1-long-reach-fibre-inspection-drone",
+   "confidence": 0.9525,
+   "aircraft": "quad, 24 in, 12S (2 batteries in series), 10.50 kg",
+   "auw_g": 10499.5981,
+   "prop_in": 24.0,
+   "cells": 12,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-83D7BD6B|RF-PRP-7803CC3A|RF-BAT-2CE7A9AE|2"
+  },
+  {
+   "slot": 11,
+   "parents": [
+    "Type 04: 5-inch freestyle drone",
+    "Type 01: Micro whoop"
+   ],
+   "scale": 0.25,
+   "twist": "none",
+   "name": "Indoor trick practice drone",
+   "purpose": "Lets a pilot practise freestyle moves in a hall in 1 minute flights under radio control, carrying a 0.0375 kg camera.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 0.0375,
+    "endurance_min": 1,
+    "range_km": 0.125,
+    "wind": "calm",
+    "max_dimension_mm": 250,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 218.0,
+   "outcome": "refusal",
+   "constraint": "max_dimension",
+   "asked": "span under 250 mm",
+   "possible": "273 mm on the closest combination",
+   "reason": "the closest combination still fails: max_dimension",
+   "what_to_relax": [
+    "max_dimension"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 4.1,
+    "cells": 3,
+    "auw_g": 581,
+    "hover_min": 3.8,
+    "range_km": 1.55,
+    "confidence": 0.602
+   }
+  },
+  {
+   "slot": 12,
+   "parents": [
+    "Type 04: 5-inch freestyle drone",
+    "Type 03: 5-inch racing drone"
+   ],
+   "scale": 4.0,
+   "twist": "hot",
+   "name": "Hot-weather camera chase drone",
+   "purpose": "Follows race vehicles for film on a 40 degrees C day out to 2 km under radio control at thrust-to-weight 5, carrying a 0.6 kg cinema camera.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 0.6,
+    "endurance_min": 16,
+    "range_km": 2,
+    "wind": "moderate",
+    "thrust_to_weight": 5,
+    "temperature_c": 40,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 64.0,
+   "outcome": "build",
+   "design": "g-6e804055-hot-weather-camera-chase-drone",
+   "confidence": 0.956,
+   "aircraft": "quad, 14 in, 12S (2 batteries in series), 3.05 kg",
+   "auw_g": 3050.1866,
+   "prop_in": 14.0,
+   "cells": 12,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-5BA92985|RF-PRP-595FF063|RF-BAT-957FF103|2"
+  },
+  {
+   "slot": 13,
+   "parents": [
+    "Type 11: Confined-space inspection drone",
+    "Type 08: Mapping drone"
+   ],
+   "scale": 6.0,
+   "twist": "strong_wind",
+   "name": "Wind turbine inspection drone",
+   "purpose": "Flies programmed close passes along turbine blades and towers up to 1.8 km out in strong wind for 48 minutes, carrying a 1.5 kg lit camera that draws 120 W and records on board.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "video_system": "none",
+    "equipment_kg": 1.5,
+    "equipment_w": 120,
+    "endurance_min": 48,
+    "range_km": 1.8,
+    "wind": "strong",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 41.6,
+   "outcome": "refusal",
+   "constraint": "confidence",
+   "asked": "confidence of at least 90 %",
+   "possible": "89.8 % is the highest confidence of any combination that passes every requirement check and compatibility proof",
+   "reason": "every combination that meets the requirement checks and the compatibility proofs fails a check in too many of the 2000 confidence samples: its figures' uncertainty leaves too little margin",
+   "what_to_relax": [
+    "margin profile: the nearest build passes under 'standard'",
+    "confidence_refuse_below (margin override)",
+    "payload",
+    "range or endurance",
+    "wind"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 29.0,
+    "cells": 12,
+    "auw_g": 11817,
+    "hover_min": 61.9,
+    "range_km": 15.04,
+    "confidence": 0.8985
+   }
+  },
+  {
+   "slot": 14,
+   "parents": [
+    "Type 06: Developer and research drone",
+    "Type 20: AI-flown fibre-optic drone"
+   ],
+   "scale": 4.0,
+   "twist": "none",
+   "name": "Fibre-linked research platform",
+   "purpose": "Carries 2 kg of experimental sensors that draw 100 W for research into flight computed on the ground, linked to a ground-station AI over fibre and flying out to 4 km and back for 80 minutes.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "equipment_kg": 2,
+    "equipment_w": 100,
+    "endurance_min": 80,
+    "range_km": 4,
+    "fibre_length_km": 8,
+    "one_way": false,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 61.4,
+   "outcome": "refusal",
+   "constraint": "endurance",
+   "asked": "80 min",
+   "possible": "67.8 min is the most any combination that lifts the payload achieves",
+   "reason": "no pack in the catalogue holds the energy for this time at this mass",
+   "what_to_relax": [
+    "endurance",
+    "payload",
+    "reserve"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 28.0,
+    "cells": 12,
+    "auw_g": 11178,
+    "hover_min": 67.8,
+    "range_km": 10.1,
+    "confidence": 0.1525
+   }
+  },
+  {
+   "slot": 15,
+   "parents": [
+    "autonomous, no payload, 1 km, 15 min",
+    "fibre, human pilot, 3 kg, 10 km"
+   ],
+   "scale": 2.0,
+   "twist": "single_flight",
+   "name": "Single-flight fibre observation drone",
+   "purpose": "Flies out 2 km over fibre under a pilot's hand and watches a point for up to 30 minutes on its only flight, carrying no cargo and not coming back.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "range_km": 2,
+    "endurance_min": 30,
+    "fibre_length_km": 2,
+    "one_way": true,
+    "design_life_flights": 1,
+    "precision_landing": false,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 45.3,
+   "outcome": "build",
+   "design": "g-0b7ba2ad-single-flight-fibre-observation-drone",
+   "confidence": 0.968,
+   "aircraft": "quad, 18 in, 6S, 2.77 kg",
+   "auw_g": 2769.5995,
+   "prop_in": 18.0,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-F43274F2|RF-PRP-044D07B9|RF-BAT-B74412DB|1"
+  },
+  {
+   "slot": 16,
+   "parents": [
+    "Type 19: Fibre-optic FPV reconnaissance drone",
+    "fibre, AI ground station, 3 kg, 10 km"
+   ],
+   "scale": 1.0,
+   "twist": "weatherproof",
+   "name": "All-weather fibre route scout",
+   "purpose": "Scouts a route out to 10 km in rain and strong wind, flown by a ground-station AI over fibre and carrying no cargo.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "range_km": 10,
+    "fibre_length_km": 10,
+    "wind": "strong",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 28.6,
+   "outcome": "build",
+   "design": "g-ce00f58a-all-weather-fibre-route-scout",
+   "confidence": 0.9635,
+   "aircraft": "quad, 9 in, 8S, 3.25 kg",
+   "auw_g": 3252.3433,
+   "prop_in": 9.0,
+   "cells": 8,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-520402F7|RF-PRP-8EA8528E|RF-BAT-71A6110B|1"
+  },
+  {
+   "slot": 17,
+   "parents": [
+    "Type 19: Fibre-optic FPV reconnaissance drone",
+    "Type 05: Long-range cruiser"
+   ],
+   "scale": 0.35,
+   "twist": "single_flight",
+   "name": "Expendable short-range fibre scout",
+   "purpose": "Gives a pilot a single look at a point up to 3.5 km away over fibre on 7 inch propellers, flying once and not coming back.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "range_km": 3.5,
+    "fibre_length_km": 3.5,
+    "prop_size_in": 7,
+    "one_way": true,
+    "design_life_flights": 1,
+    "precision_landing": false,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 1.3,
+   "outcome": "build",
+   "design": "g-689b9cc0-expendable-short-range-fibre-scout",
+   "confidence": 0.9645,
+   "aircraft": "quad, 7 in, 4S, 1.54 kg",
+   "auw_g": 1540.4046,
+   "prop_in": 7.0,
+   "cells": 4,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-33D156C8|RF-PRP-9A054B1C|RF-BAT-99A37024|1"
+  },
+  {
+   "slot": 18,
+   "parents": [
+    "Type 04: 5-inch freestyle drone",
+    "Type 11: Confined-space inspection drone"
+   ],
+   "scale": 0.7,
+   "twist": "calm",
+   "name": "Indoor fly-through film drone",
+   "purpose": "Films one-take fly-throughs inside buildings in still air under a pilot's radio control, carrying a 0.105 kg action camera within a 400 mm span to clear doorways.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 0.105,
+    "endurance_min": 2.8,
+    "range_km": 0.35,
+    "wind": "calm",
+    "max_dimension_mm": 400,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 62.7,
+   "outcome": "build",
+   "design": "g-57ad8bfe-indoor-fly-through-film-drone",
+   "confidence": 0.99,
+   "aircraft": "quad, 4.75 in, 4S, 0.80 kg",
+   "auw_g": 804.5688,
+   "prop_in": 4.75,
+   "cells": 4,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-8113FA74|RF-PRP-89476CEA|RF-BAT-99FE4AC0|1"
+  },
+  {
+   "slot": 19,
+   "parents": [
+    "Type 04: 5-inch freestyle drone",
+    "Type 02: Sub-250 g pocket FPV"
+   ],
+   "scale": 1.0,
+   "twist": "strong_wind",
+   "name": "Packable windy-day freestyle drone",
+   "purpose": "Lets a travelling pilot fly freestyle on exposed ridges and coasts in strong wind under radio control, carrying a 0.15 kg action camera within a 300 mm span that fits a day pack.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 0.15,
+    "endurance_min": 4,
+    "range_km": 0.5,
+    "wind": "strong",
+    "max_dimension_mm": 300,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 51.1,
+   "outcome": "build",
+   "design": "g-7f7d71de-packable-windy-day-freestyle-drone",
+   "confidence": 0.956,
+   "aircraft": "quad, 4.5 in, 6S, 1.01 kg",
+   "auw_g": 1005.9324,
+   "prop_in": 4.5,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-85C13B52|RF-PRP-F006FB64|RF-BAT-B1A194BC|1"
+  },
+  {
+   "slot": 20,
+   "parents": [
+    "Type 12: Crop-scouting drone",
+    "3-inch trainer"
+   ],
+   "scale": 2.0,
+   "twist": "far_reach",
+   "name": "Estate-wide piloted crop scout",
+   "purpose": "Lets an agronomist fly live over a large estate out to 8 km in calm morning air for 60 minutes under radio control, carrying a 0.8 kg multispectral camera that draws 16 W.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 0.8,
+    "equipment_w": 16,
+    "endurance_min": 60,
+    "range_km": 8,
+    "wind": "calm",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 27.4,
+   "outcome": "build",
+   "design": "g-cb2fd246-estate-wide-piloted-crop-scout",
+   "confidence": 0.932,
+   "aircraft": "quad, 28 in, 12S (2 batteries in series), 6.46 kg",
+   "auw_g": 6456.5995,
+   "prop_in": 28.0,
+   "cells": 12,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-CADD209B|RF-PRP-483DAB0E|RF-BAT-2CE7A9AE|2"
+  },
+  {
+   "slot": 21,
+   "parents": [
+    "Type 09: LiDAR survey hexacopter",
+    "Type 06: Developer and research drone"
+   ],
+   "scale": 2.8,
+   "twist": "high",
+   "name": "Mountain research scanning platform",
+   "purpose": "Surveys glaciers and slopes from a base at 2500 m out to 4.2 km for 70 minutes, carrying a 7 kg experimental laser scanner and logging computer that draw 112 W.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "equipment_kg": 7,
+    "equipment_w": 112,
+    "endurance_min": 70,
+    "range_km": 4.2,
+    "wind": "moderate",
+    "altitude_m": 2500,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 37.9,
+   "outcome": "refusal",
+   "constraint": "endurance",
+   "asked": "70 min",
+   "possible": "25.9 min is the most any combination that lifts the payload achieves",
+   "reason": "no pack in the catalogue holds the energy for this time at this mass",
+   "what_to_relax": [
+    "endurance",
+    "payload",
+    "reserve"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 29.0,
+    "cells": 12,
+    "auw_g": 13968,
+    "hover_min": 25.9,
+    "range_km": 10.16,
+    "confidence": 0.0
+   }
+  },
+  {
+   "slot": 22,
+   "parents": [
+    "Type 13: Agricultural sprayer and spreader",
+    "Type 02: Sub-250 g pocket FPV"
+   ],
+   "scale": 1.0,
+   "twist": "long_stay",
+   "name": "Pilot-aimed spot sprayer",
+   "purpose": "Lets a pilot aim spray at single trees and weed patches in calm air under radio control for 16 minutes, carrying 10 kg of liquid in a 3 kg tank and pump set that draws 100 W.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "payload_kg": 10,
+    "equipment_kg": 3,
+    "equipment_w": 100,
+    "endurance_min": 16,
+    "range_km": 0.5,
+    "wind": "calm",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 34.6,
+   "outcome": "refusal",
+   "constraint": "payload_and_range",
+   "asked": "10 kg cargo over 0.5 km at thrust-to-weight 1.90 in calm wind",
+   "possible": "combinations that lift 10 kg at that margin reach at most 5.6 km / 12 min; a pack big enough for the mission pushes the mass over the thrust margin",
+   "reason": "lifting the cargo and carrying the energy for the mission cannot both be met with the propulsion in the catalogue",
+   "what_to_relax": [
+    "range or endurance",
+    "payload",
+    "wind",
+    "add larger propulsion to the catalogue"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 26.0,
+    "cells": 12,
+    "auw_g": 24753,
+    "hover_min": 18.8,
+    "range_km": 9.96,
+    "confidence": 0.3455
+   }
+  },
+  {
+   "slot": 23,
+   "parents": [
+    "Type 13: Agricultural sprayer and spreader",
+    "Type 08: Mapping drone"
+   ],
+   "scale": 4.0,
+   "twist": "far_reach",
+   "name": "Remote-block grid seed spreader",
+   "purpose": "Spreads seed over blocks up to 4 km from the loading point on a programmed grid with no video link, carrying 40 kg of seed in a 12 kg hopper and spreader that draws 400 W and returning empty.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "video_system": "none",
+    "payload_kg": 40,
+    "equipment_kg": 12,
+    "equipment_w": 400,
+    "endurance_min": 32,
+    "range_km": 4,
+    "return_empty": true,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 25.0,
+   "outcome": "refusal",
+   "constraint": "payload",
+   "asked": "40 kg cargo and 12 kg of mission equipment at thrust-to-weight 2.10 in moderate wind",
+   "possible": "21.36 kg of cargo, mission equipment and tether together is the most any catalogue combination lifts at that margin (hexa, 25 in, 14S, 6000 mAh)",
+   "reason": "no motor and propeller combination in the catalogue produces enough thrust for this mass with the policy margin",
+   "what_to_relax": [
+    "payload",
+    "equipment_kg",
+    "wind",
+    "add larger propulsion to the catalogue"
+   ],
+   "nearest": {
+    "layout": "hexa",
+    "prop_in": 25.0,
+    "cells": 14,
+    "auw_g": 64236,
+    "hover_min": 1.5,
+    "range_km": 0.99,
+    "confidence": 0.0
+   }
+  },
+  {
+   "slot": 24,
+   "parents": [
+    "Type 20: AI-flown fibre-optic drone",
+    "Type 08: Mapping drone"
+   ],
+   "scale": 0.5,
+   "twist": "motor_out",
+   "name": "Redundant fibre mapping hexacopter",
+   "purpose": "Maps a 5 km corridor where radio cannot be used, flown by a ground-station AI over fibre on six rotors that keep it flying after a motor failure, carrying a 0.5 kg mapping camera that draws 10 W.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "layout": "hexa",
+    "motor_out_tolerance": true,
+    "equipment_kg": 0.5,
+    "equipment_w": 10,
+    "range_km": 5,
+    "fibre_length_km": 5,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 18.5,
+   "outcome": "build",
+   "design": "g-3302a674-redundant-fibre-mapping-hexacopter",
+   "confidence": 0.9105,
+   "aircraft": "hexa, 17 in, 6S, 6.17 kg",
+   "auw_g": 6172.8329,
+   "prop_in": 17.0,
+   "cells": 6,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-85F9514E|RF-PRP-41A812C3|RF-BAT-E3713E42|1"
+  },
+  {
+   "slot": 25,
+   "parents": [
+    "Type 01: Micro whoop",
+    "Wet-weather piloted inspection drone"
+   ],
+   "scale": 2.0,
+   "twist": "six_rotors",
+   "name": "Damp-room indoor inspection hexacopter",
+   "purpose": "A small radio FPV hexacopter that passes a doorway and looks over pipework in wet plant rooms and wash bays with its own camera, carrying nothing else.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "layout": "hexa",
+    "endurance_min": 6,
+    "range_km": 0.2,
+    "wind": "calm",
+    "ip_rated": true,
+    "max_dimension_mm": 600,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 35.5,
+   "outcome": "build",
+   "design": "g-f08bdfd3-damp-room-indoor-inspection-hexacopter",
+   "confidence": 0.9895,
+   "aircraft": "hexa, 6 in, 3S, 0.89 kg",
+   "auw_g": 889.0927,
+   "prop_in": 6.0,
+   "cells": 3,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-33D156C8|RF-PRP-06B151C3|RF-BAT-2A68F7BE|1"
+  },
+  {
+   "slot": 26,
+   "parents": [
+    "Hot-weather camera chase drone",
+    "Expendable short-range fibre scout"
+   ],
+   "scale": 0.25,
+   "twist": "motor_out",
+   "name": "Fibre-flown chase camera hexacopter",
+   "purpose": "Follows vehicles and riders through radio-dead ground on a fibre link with a 0.15 kg action camera, and finishes the shot after a motor failure.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "layout": "hexa",
+    "motor_out_tolerance": true,
+    "equipment_kg": 0.15,
+    "endurance_min": 4,
+    "range_km": 0.5,
+    "fibre_length_km": 1,
+    "one_way": false,
+    "thrust_to_weight": 5,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 33.0,
+   "outcome": "build",
+   "design": "g-9e85398c-fibre-flown-chase-camera-hexacopter",
+   "confidence": 0.918,
+   "aircraft": "hexa, 15.5 in, 12S (2 batteries in series), 8.26 kg",
+   "auw_g": 8263.5644,
+   "prop_in": 15.5,
+   "cells": 12,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-24516FF7|RF-PRP-1680AE60|RF-BAT-957FF103|2"
+  },
+  {
+   "slot": 27,
+   "parents": [
+    "Type 02: Sub-250 g pocket FPV",
+    "Hot-climate marker light drone"
+   ],
+   "scale": 2.0,
+   "twist": "none",
+   "name": "Packable hot-climate pocket cruiser",
+   "purpose": "A small radio FPV aircraft that packs into a day bag and flies a 1 km outing in 40 degree C heat on its own camera alone.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "endurance_min": 10,
+    "range_km": 1,
+    "wind": "calm",
+    "temperature_c": 40,
+    "max_dimension_mm": 300,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 64.5,
+   "outcome": "build",
+   "design": "g-cbf8c18b-packable-hot-climate-pocket-cruiser",
+   "confidence": 0.975,
+   "aircraft": "quad, 4.2 in, 6S, 0.78 kg",
+   "auw_g": 782.862,
+   "prop_in": 4.2,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-85C13B52|RF-PRP-8A060548|RF-BAT-A366D22B|1"
+  },
+  {
+   "slot": 28,
+   "parents": [
+    "Fibre-flown mountain scene light",
+    "Type 06: Developer and research drone"
+   ],
+   "scale": 4.0,
+   "twist": "none",
+   "name": "Autopilot-held night work floodlight",
+   "purpose": "Holds a 0.4 kg floodlight drawing 120 W over a night work site up to 2.4 km out for 96 min, keeping station on GPS with no video link.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "video_system": "none",
+    "equipment_kg": 0.4,
+    "equipment_w": 120,
+    "endurance_min": 96,
+    "range_km": 2.4,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 93.4,
+   "outcome": "refusal",
+   "constraint": "confidence",
+   "asked": "confidence of at least 90 %",
+   "possible": "38.6 % is the highest confidence of any combination that passes every requirement check and compatibility proof",
+   "reason": "every combination that meets the requirement checks and the compatibility proofs fails a check in too many of the 2000 confidence samples: its figures' uncertainty leaves too little margin",
+   "what_to_relax": [
+    "confidence_refuse_below (margin override)",
+    "payload",
+    "range or endurance",
+    "wind"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 29.0,
+    "cells": 12,
+    "auw_g": 8790,
+    "hover_min": 96.2,
+    "range_km": 25.08,
+    "confidence": 0.3865
+   }
+  },
+  {
+   "slot": 29,
+   "parents": [
+    "fibre, human pilot, 3 kg, 10 km",
+    "Type 08: Mapping drone"
+   ],
+   "scale": 1.4,
+   "twist": "far_reach",
+   "name": "Autopilot long-haul supply drone",
+   "purpose": "Carries 4.2 kg of supplies along a planned GPS route to a hut 28 km away and lands there to be unloaded, with no video link.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "video_system": "none",
+    "payload_kg": 4.2,
+    "range_km": 28,
+    "one_way": true,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 72.2,
+   "outcome": "refusal",
+   "constraint": "confidence",
+   "asked": "confidence of at least 90 %",
+   "possible": "42.7 % is the highest confidence of any combination that passes every requirement check and compatibility proof",
+   "reason": "every combination that meets the requirement checks and the compatibility proofs fails a check in too many of the 2000 confidence samples: its figures' uncertainty leaves too little margin",
+   "what_to_relax": [
+    "confidence_refuse_below (margin override)",
+    "payload",
+    "range or endurance",
+    "wind"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 19.0,
+    "cells": 12,
+    "auw_g": 12328,
+    "hover_min": 47.4,
+    "range_km": 28.84,
+    "confidence": 0.385
+   }
+  },
+  {
+   "slot": 30,
+   "parents": [
+    "fibre, human pilot, 3 kg, 10 km",
+    "Type 03: 5-inch racing drone"
+   ],
+   "scale": 2.8,
+   "twist": "weatherproof",
+   "name": "Weatherproof piloted freight runner",
+   "purpose": "A radio-flown freight aircraft that takes 8.4 kg of spares to an island jetty 28 km away in wet weather and stays there.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "payload_kg": 8.4,
+    "range_km": 28,
+    "one_way": true,
+    "ip_rated": true,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 53.9,
+   "outcome": "refusal",
+   "constraint": "range",
+   "asked": "28 km",
+   "possible": "20.5 km is the most any combination that lifts the payload achieves",
+   "reason": "the energy the pack can carry does not cover the distance at this mass and speed",
+   "what_to_relax": [
+    "range",
+    "payload",
+    "cruise speed",
+    "reserve"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 29.0,
+    "cells": 12,
+    "auw_g": 18762,
+    "hover_min": 42.4,
+    "range_km": 20.48,
+    "confidence": 0.1155
+   }
+  },
+  {
+   "slot": 31,
+   "parents": [
+    "Type 18: Tethered overwatch drone",
+    "All-weather fibre route scout"
+   ],
+   "scale": 0.35,
+   "twist": "calm",
+   "name": "Sheltered-dock tethered watch drone",
+   "purpose": "Hovers on a 35 m tether over a sheltered dock basin for 168 min watches with a 1.05 kg camera and tether air unit drawing 14 W, sealed against spray.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "equipment_kg": 1.05,
+    "equipment_w": 14,
+    "endurance_min": 168,
+    "wind": "calm",
+    "ip_rated": true,
+    "tether_m": 35,
+    "tether_g_per_m": 15,
+    "tether_power_w": 2500,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 44.6,
+   "outcome": "build",
+   "design": "g-e67b086f-sheltered-dock-tethered-watch-drone",
+   "confidence": 0.995,
+   "aircraft": "quad, 20 in, 6S, 3.92 kg",
+   "auw_g": 3921.8613,
+   "prop_in": 20.0,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-63765915|RF-PRP-E9D5509E|RF-BAT-A366D22B|1"
+  },
+  {
+   "slot": 32,
+   "parents": [
+    "Single-flight fibre observation drone",
+    "Hot-climate marker light drone"
+   ],
+   "scale": 2.0,
+   "twist": "far_reach",
+   "name": "Hot-desert single-flight fibre observer",
+   "purpose": "A single-flight fibre-flown observer that goes 8 km out in 40 degree C heat, watches for the rest of its 60 min in the air, and is not recovered.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "range_km": 8,
+    "endurance_min": 60,
+    "fibre_length_km": 8,
+    "one_way": true,
+    "design_life_flights": 1,
+    "precision_landing": false,
+    "wind": "moderate",
+    "temperature_c": 40,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 27.9,
+   "outcome": "build",
+   "design": "g-dc79fa55-hot-desert-single-flight-fibre-observer",
+   "confidence": 0.945,
+   "aircraft": "quad, 28 in, 12S (2 batteries in series), 6.59 kg",
+   "auw_g": 6591.9408,
+   "prop_in": 28.0,
+   "cells": 12,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-CADD209B|RF-PRP-483DAB0E|RF-BAT-2CE7A9AE|2"
+  },
+  {
+   "slot": 33,
+   "parents": [
+    "Type 21: Light-show swarm drone",
+    "All-weather fibre route scout"
+   ],
+   "scale": 6.0,
+   "twist": "single_flight",
+   "name": "Expendable storm beacon drone",
+   "purpose": "A single-flight beacon that flies 1.8 km out in strong wind and rain, shows a 0.3 kg signal light drawing 90 W for 72 min, and is not recovered.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "video_system": "none",
+    "equipment_kg": 0.3,
+    "equipment_w": 90,
+    "endurance_min": 72,
+    "range_km": 1.8,
+    "one_way": true,
+    "design_life_flights": 1,
+    "precision_landing": false,
+    "wind": "strong",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 28.4,
+   "outcome": "build",
+   "design": "g-b50c86e6-expendable-storm-beacon-drone",
+   "confidence": 0.919,
+   "aircraft": "quad, 28 in, 12S (2 batteries in series), 9.63 kg",
+   "auw_g": 9632.3649,
+   "prop_in": 28.0,
+   "cells": 12,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-F4AC007F|RF-PRP-9A36C2C0|RF-BAT-2CE7A9AE|2"
+  },
+  {
+   "slot": 34,
+   "parents": [
+    "Type 02: Sub-250 g pocket FPV",
+    "Type 16: Portable surveillance and public-safety drone"
+   ],
+   "scale": 6.0,
+   "twist": "six_rotors",
+   "name": "Backpack search hexacopter",
+   "purpose": "A hexacopter small enough to carry to a search area on foot, flown by radio FPV with GPS for 30 min sweeps out to 3 km on its own camera alone.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "layout": "hexa",
+    "needs_gps": true,
+    "endurance_min": 30,
+    "range_km": 3,
+    "wind": "moderate",
+    "max_dimension_mm": 700,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 24.9,
+   "outcome": "build",
+   "design": "g-a6bb73bd-backpack-search-hexacopter",
+   "confidence": 0.9735,
+   "aircraft": "hexa, 6 in, 4S, 1.38 kg",
+   "auw_g": 1379.9654,
+   "prop_in": 6.0,
+   "cells": 4,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-33D156C8|RF-PRP-38CF051F|RF-BAT-C5927BCA|1"
+  },
+  {
+   "slot": 35,
+   "parents": [
+    "Type 08: Mapping drone",
+    "Indoor fibre autonomy testbed"
+   ],
+   "scale": 2.8,
+   "twist": "high",
+   "name": "High-altitude pit mapping drone",
+   "purpose": "Maps the floor of a sheltered open pit 2500 m above sea level with a 1.68 kg survey camera drawing 28 W, flying 98 min out to 5.6 km on autopilot with no video link.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "video_system": "none",
+    "equipment_kg": 1.68,
+    "equipment_w": 28,
+    "endurance_min": 98,
+    "range_km": 5.6,
+    "wind": "calm",
+    "altitude_m": 2500,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 67.8,
+   "outcome": "refusal",
+   "constraint": "endurance",
+   "asked": "98 min",
+   "possible": "76.1 min is the most any combination that lifts the payload achieves",
+   "reason": "no pack in the catalogue holds the energy for this time at this mass",
+   "what_to_relax": [
+    "endurance",
+    "payload",
+    "reserve"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 29.0,
+    "cells": 12,
+    "auw_g": 11163,
+    "hover_min": 76.1,
+    "range_km": 34.81,
+    "confidence": 0.1155
+   }
+  },
+  {
+   "slot": 36,
+   "parents": [
+    "Indoor fibre autonomy testbed",
+    "Wet-weather piloted inspection drone"
+   ],
+   "scale": 1.4,
+   "twist": "long_stay",
+   "name": "Wet-gallery fibre autonomy testbed",
+   "purpose": "A ground-station-flown fibre aircraft for developing autonomous flights through wet treatment galleries, staying up 29.4 min and reaching 0.98 km on a 1.96 km spool with no extra equipment.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "range_km": 0.98,
+    "endurance_min": 29.4,
+    "fibre_length_km": 1.96,
+    "one_way": false,
+    "wind": "calm",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 42.5,
+   "outcome": "build",
+   "design": "g-09ea557d-wet-gallery-fibre-autonomy-testbed",
+   "confidence": 0.9185,
+   "aircraft": "quad, 18 in, 4S, 2.48 kg",
+   "auw_g": 2483.9413,
+   "prop_in": 18.0,
+   "cells": 4,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-9B3EC65B|RF-PRP-044D07B9|RF-BAT-C5927BCA|1"
+  },
+  {
+   "slot": 37,
+   "parents": [
+    "Type 13: Agricultural sprayer and spreader",
+    "Type 05: Long-range cruiser"
+   ],
+   "scale": 0.5,
+   "twist": "motor_out",
+   "name": "Redundant piloted orchard sprayer",
+   "purpose": "A pilot-flown hexacopter with GPS that sprays 5 kg of liquid along orchard rows from a 1.5 kg tank and pump drawing 50 W, and keeps flying after a motor failure.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "layout": "hexa",
+    "motor_out_tolerance": true,
+    "needs_gps": true,
+    "payload_kg": 5,
+    "equipment_kg": 1.5,
+    "equipment_w": 50,
+    "endurance_min": 4,
+    "range_km": 0.25,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 12.8,
+   "outcome": "build",
+   "design": "g-057f477b-redundant-piloted-orchard-sprayer",
+   "confidence": 0.951,
+   "aircraft": "hexa, 30 in, 12S (2 batteries in series), 15.82 kg",
+   "auw_g": 15823.2399,
+   "prop_in": 30.0,
+   "cells": 12,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-C086CC50|RF-PRP-68436D52|RF-BAT-02D1BD20|2"
+  },
+  {
+   "slot": 38,
+   "parents": [
+    "Type 18: Tethered overwatch drone",
+    "Indoor fly-through film drone"
+   ],
+   "scale": 2.0,
+   "twist": "cold",
+   "name": "Tethered winter broadcast camera drone",
+   "purpose": "Holds a 6 kg broadcast camera and tether air unit drawing 80 W on a 200 m tether above a winter sports course through a 960 min day in hard frost, with a pilot framing the shot by radio FPV.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 6,
+    "equipment_w": 80,
+    "endurance_min": 960,
+    "wind": "moderate",
+    "temperature_c": -15,
+    "tether_m": 200,
+    "tether_g_per_m": 15,
+    "tether_power_w": 2500,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 11.9,
+   "outcome": "build",
+   "design": "g-1186fa38-tethered-winter-broadcast-camera-drone",
+   "confidence": 0.9285,
+   "aircraft": "quad, 30 in, 12S (2 batteries in series), 13.94 kg",
+   "auw_g": 13938.7393,
+   "prop_in": 30.0,
+   "cells": 12,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-438C11D9|RF-PRP-68436D52|RF-BAT-A366D22B|2"
+  },
+  {
+   "slot": 39,
+   "parents": [
+    "Fibre-flown mountain scene light",
+    "Type 09: LiDAR survey hexacopter"
+   ],
+   "scale": 0.25,
+   "twist": "weatherproof",
+   "name": "Rain-proof fibre spot lamp hexacopter",
+   "purpose": "A pilot-flown fibre hexacopter that holds a 0.025 kg spot lamp drawing 7.5 W over a roadside casualty for 6 min in rain, within 0.15 km of the rescue vehicle.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "layout": "hexa",
+    "equipment_kg": 0.025,
+    "equipment_w": 7.5,
+    "endurance_min": 6,
+    "range_km": 0.15,
+    "fibre_length_km": 0.3,
+    "one_way": false,
+    "wind": "moderate",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 21.4,
+   "outcome": "build",
+   "design": "g-6da1e774-rain-proof-fibre-spot-lamp-hexacopter",
+   "confidence": 0.9895,
+   "aircraft": "hexa, 17 in, 6S, 4.16 kg",
+   "auw_g": 4161.3354,
+   "prop_in": 17.0,
+   "cells": 6,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-85F9514E|RF-PRP-41A812C3|RF-BAT-9ED844E6|1"
+  },
+  {
+   "slot": 40,
+   "parents": [
+    "Type 17: Drone-in-a-box security patrol",
+    "Estate-wide piloted crop scout"
+   ],
+   "scale": 0.5,
+   "twist": "far_reach",
+   "name": "Piloted perimeter alarm responder",
+   "purpose": "A weather-resistant aircraft a guard flies by radio FPV to an alarm point up to 3 km along the perimeter, carrying a 0.4 kg spotlight camera drawing 7.5 W on 15 min sorties.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 0.4,
+    "equipment_w": 7.5,
+    "endurance_min": 15,
+    "range_km": 3,
+    "wind": "moderate",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 46.1,
+   "outcome": "build",
+   "design": "g-d86f1bf6-piloted-perimeter-alarm-responder",
+   "confidence": 0.99,
+   "aircraft": "quad, 9 in, 6S, 1.86 kg",
+   "auw_g": 1855.6672,
+   "prop_in": 9.0,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-19BB52C3|RF-PRP-37CD66FE|RF-BAT-02D1BD20|1"
+  },
+  {
+   "slot": 41,
+   "parents": [
+    "Type 08: Mapping drone",
+    "Type 16: Portable surveillance and public-safety drone"
+   ],
+   "scale": 1.0,
+   "twist": "motor_out",
+   "name": "Incident-scene mapping hexacopter",
+   "purpose": "Maps an incident scene above responders with a 0.6 kg mapping camera drawing 10 W while sending live video to the command post, and keeps flying after a motor failure.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "layout": "hexa",
+    "motor_out_tolerance": true,
+    "equipment_kg": 0.6,
+    "equipment_w": 10,
+    "endurance_min": 35,
+    "range_km": 2,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 14.0,
+   "outcome": "build",
+   "design": "g-247ad425-incident-scene-mapping-hexacopter",
+   "confidence": 0.9,
+   "aircraft": "hexa, 27 in, 12S (2 batteries in series), 10.15 kg",
+   "auw_g": 10149.5945,
+   "prop_in": 27.0,
+   "cells": 12,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-CADD209B|RF-PRP-B882A18E|RF-BAT-2CE7A9AE|2"
+  },
+  {
+   "slot": 42,
+   "parents": [
+    "7-inch long range, 10 km",
+    "Type 18: Tethered overwatch drone"
+   ],
+   "scale": 2.8,
+   "twist": "single_flight",
+   "name": "Single-flight wildfire front scout",
+   "purpose": "A 7 in radio FPV aircraft for a single flight 28 km out through strong wind to show a fire front on its own camera, not recovered afterwards.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "prop_size_in": 7,
+    "range_km": 28,
+    "one_way": true,
+    "design_life_flights": 1,
+    "precision_landing": false,
+    "wind": "strong",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 2.4,
+   "outcome": "refusal",
+   "constraint": "range",
+   "asked": "28 km",
+   "possible": "27.99 km is the most any combination that lifts the payload achieves",
+   "reason": "the energy the pack can carry does not cover the distance at this mass and speed",
+   "what_to_relax": [
+    "range",
+    "payload",
+    "cruise speed",
+    "reserve",
+    "prop_size_in (pinned to 7 in)"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 7.0,
+    "cells": 6,
+    "auw_g": 1679,
+    "hover_min": 68.5,
+    "range_km": 27.99,
+    "confidence": 0.3585
+   }
+  },
+  {
+   "slot": 43,
+   "parents": [
+    "Type 21: Light-show swarm drone",
+    "Type 18: Tethered overwatch drone"
+   ],
+   "scale": 4.0,
+   "twist": "motor_out",
+   "name": "Windy-coast crowd show hexacopter",
+   "purpose": "A show light for windy seafront displays above a crowd, carrying a 0.2 kg lamp drawing 60 W for 48 min out to 1.2 km and staying up after a motor failure.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "video_system": "none",
+    "layout": "hexa",
+    "motor_out_tolerance": true,
+    "equipment_kg": 0.2,
+    "equipment_w": 60,
+    "endurance_min": 48,
+    "range_km": 1.2,
+    "wind": "strong",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 12.1,
+   "outcome": "build",
+   "design": "g-9fcba020-windy-coast-crowd-show-hexacopter",
+   "confidence": 0.959,
+   "aircraft": "hexa, 29 in, 12S (2 batteries in series), 14.65 kg",
+   "auw_g": 14648.5854,
+   "prop_in": 29.0,
+   "cells": 12,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-F4AC007F|RF-PRP-8F9DBF65|RF-BAT-2CE7A9AE|2"
+  },
+  {
+   "slot": 44,
+   "parents": [
+    "Redundant fibre mapping hexacopter",
+    "Type 01: Micro whoop"
+   ],
+   "scale": 0.25,
+   "twist": "motor_out",
+   "name": "Redundant mine gallery mapping hexacopter",
+   "purpose": "Maps mine galleries in still air under ground-station control over fibre, carrying a 0.125 kg mapping camera drawing 2.5 W to 1.25 km and back on a 2.5 km spool, and staying up after a motor failure.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "layout": "hexa",
+    "motor_out_tolerance": true,
+    "equipment_kg": 0.125,
+    "equipment_w": 2.5,
+    "range_km": 1.25,
+    "fibre_length_km": 2.5,
+    "one_way": false,
+    "wind": "calm",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 21.6,
+   "outcome": "build",
+   "design": "g-69ce0e5e-redundant-mine-gallery-mapping-hexacopter",
+   "confidence": 0.999,
+   "aircraft": "hexa, 17 in, 6S, 4.50 kg",
+   "auw_g": 4501.3354,
+   "prop_in": 17.0,
+   "cells": 6,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-85F9514E|RF-PRP-41A812C3|RF-BAT-9ED844E6|1"
+  },
+  {
+   "slot": 45,
+   "parents": [
+    "Single-flight fibre observation drone",
+    "fibre, human pilot, 3 kg, 10 km"
+   ],
+   "scale": 1.4,
+   "twist": "weatherproof",
+   "name": "Single-flight fibre aid carrier",
+   "purpose": "A single-flight fibre-flown aircraft that takes a 0.5 kg medical kit 2.8 km to a stranded party in rain, watches over them for the rest of its 42 min in the air, and is not recovered.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "payload_kg": 0.5,
+    "range_km": 2.8,
+    "endurance_min": 42,
+    "fibre_length_km": 2.8,
+    "one_way": true,
+    "design_life_flights": 1,
+    "precision_landing": false,
+    "wind": "moderate",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 27.1,
+   "outcome": "build",
+   "design": "g-c25da9ba-single-flight-fibre-aid-carrier",
+   "confidence": 0.903,
+   "aircraft": "quad, 28 in, 12S (2 batteries in series), 6.28 kg",
+   "auw_g": 6282.9206,
+   "prop_in": 28.0,
+   "cells": 12,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-1EA41259|RF-PRP-483DAB0E|RF-BAT-0B19C8E8|2"
+  },
+  {
+   "slot": 46,
+   "parents": [
+    "Type 20: AI-flown fibre-optic drone",
+    "Type 15: Heavy-lift cargo hexacopter"
+   ],
+   "scale": 6.0,
+   "twist": "far_reach",
+   "name": "Long-haul fibre freight hexacopter",
+   "purpose": "A hexacopter flown by the ground station over fibre that takes 6 kg of freight to a point 120 km away.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "layout": "hexa",
+    "payload_kg": 6,
+    "range_km": 120,
+    "fibre_length_km": 120,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 25.8,
+   "outcome": "refusal",
+   "constraint": "compatibility: Fibre length to mission",
+   "asked": "Fibre length to mission: 120 km",
+   "possible": "50 km spool: Spool too short (70 km short)",
+   "reason": "the closest combination still fails: compatibility: Fibre length to mission, range",
+   "what_to_relax": [
+    "compatibility: Fibre length to mission",
+    "range",
+    "layout (pinned to hexa)"
+   ],
+   "nearest": {
+    "layout": "hexa",
+    "prop_in": 25.0,
+    "cells": 12,
+    "auw_g": 22080,
+    "hover_min": 13.5,
+    "range_km": 6.51,
+    "confidence": 0.0
+   }
+  },
+  {
+   "slot": 47,
+   "parents": [
+    "Type 06: Developer and research drone",
+    "Type 17: Drone-in-a-box security patrol"
+   ],
+   "scale": 0.5,
+   "twist": "strong_wind",
+   "name": "Storm-weather flight control testbed",
+   "purpose": "A weather-resistant development aircraft for trying flight-control code in strong wind, carrying a 0.25 kg companion computer drawing 12.5 W on 10 min flights within 0.5 km.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "equipment_kg": 0.25,
+    "equipment_w": 12.5,
+    "endurance_min": 10,
+    "range_km": 0.5,
+    "wind": "strong",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 43.2,
+   "outcome": "build",
+   "design": "g-27360d39-storm-weather-flight-control-testbed",
+   "confidence": 0.9545,
+   "aircraft": "quad, 5 in, 6S, 1.23 kg",
+   "auw_g": 1231.7633,
+   "prop_in": 5.0,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-85C13B52|RF-PRP-B9D7EE25|RF-BAT-957FF103|1"
+  },
+  {
+   "slot": 48,
+   "parents": [
+    "Long-course racing drone",
+    "Redundant fibre mapping hexacopter"
+   ],
+   "scale": 0.35,
+   "twist": "weatherproof",
+   "name": "Wet-weather sprint racing hexacopter",
+   "purpose": "A hexacopter for short sprint heats on a rain-soaked course, flown by radio FPV on 0.98 min runs out to 0.392 km with nothing aboard but its own camera.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "layout": "hexa",
+    "endurance_min": 0.98,
+    "range_km": 0.392,
+    "thrust_to_weight": 8,
+    "wind": "moderate",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 88.8,
+   "outcome": "refusal",
+   "constraint": "confidence",
+   "asked": "confidence of at least 90 %",
+   "possible": "88.3 % is the highest confidence of any combination that passes every requirement check and compatibility proof",
+   "reason": "every combination that meets the requirement checks and the compatibility proofs fails a check in too many of the 2000 confidence samples: its figures' uncertainty leaves too little margin",
+   "what_to_relax": [
+    "confidence_refuse_below (margin override)",
+    "payload",
+    "range or endurance",
+    "wind",
+    "layout (pinned to hexa)"
+   ],
+   "nearest": {
+    "layout": "hexa",
+    "prop_in": 28.0,
+    "cells": 12,
+    "auw_g": 8438,
+    "hover_min": 15.0,
+    "range_km": 2.64,
+    "confidence": 0.8835
+   }
+  },
+  {
+   "slot": 49,
+   "parents": [
+    "Estate-wide piloted crop scout",
+    "Type 16: Portable surveillance and public-safety drone"
+   ],
+   "scale": 1.4,
+   "twist": "motor_out",
+   "name": "Redundant estate crop survey hexacopter",
+   "purpose": "An autopilot-flown hexacopter that scouts crops across a large estate in still morning air with a 1.12 kg multispectral camera drawing 22.4 W, staying up 84 min, reaching 11.2 km and keeping flying after a motor failure.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "layout": "hexa",
+    "motor_out_tolerance": true,
+    "equipment_kg": 1.12,
+    "equipment_w": 22.4,
+    "endurance_min": 84,
+    "range_km": 11.2,
+    "wind": "calm",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 41.1,
+   "outcome": "refusal",
+   "constraint": "endurance",
+   "asked": "84 min",
+   "possible": "69.4 min is the most any combination that lifts the payload achieves",
+   "reason": "no pack in the catalogue holds the energy for this time at this mass",
+   "what_to_relax": [
+    "endurance",
+    "payload",
+    "reserve",
+    "layout (pinned to hexa)"
+   ],
+   "nearest": {
+    "layout": "hexa",
+    "prop_in": 29.0,
+    "cells": 12,
+    "auw_g": 13885,
+    "hover_min": 69.4,
+    "range_km": 22.58,
+    "confidence": 0.178
+   }
+  },
+  {
+   "slot": 50,
+   "parents": [
+    "Short-hop indoor scanning drone",
+    "Storm-weather flight control testbed"
+   ],
+   "scale": 1.0,
+   "twist": "six_rotors",
+   "name": "Windy-bridge short-hop scanning hexacopter",
+   "purpose": "Scans the bearings and underside of an exposed bridge a short hop of 0.5 km from the abutment in strong wind and rain on a programmed flight, carrying a 0.9 kg laser scanner that draws 14 W.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "layout": "hexa",
+    "equipment_kg": 0.9,
+    "equipment_w": 14,
+    "endurance_min": 9,
+    "range_km": 0.5,
+    "wind": "strong",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 18.9,
+   "outcome": "build",
+   "design": "g-57deb86b-windy-bridge-short-hop-scanning-hexacopter",
+   "confidence": 0.9445,
+   "aircraft": "hexa, 16 in, 8S, 6.90 kg",
+   "auw_g": 6897.69,
+   "prop_in": 16.0,
+   "cells": 8,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-9BA62116|RF-PRP-959220E6|RF-BAT-BBB231B4|1"
+  },
+  {
+   "slot": 51,
+   "parents": [
+    "7-inch long range, 10 km",
+    "Wet-weather piloted inspection drone"
+   ],
+   "scale": 2.8,
+   "twist": "calm",
+   "name": "Misty-valley long-range cruiser",
+   "purpose": "Cruises 28 km up a sheltered valley and back in still, damp air under a pilot's control, weather resistant and carrying no cargo or mission equipment.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "range_km": 28,
+    "wind": "calm",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 43.0,
+   "outcome": "build",
+   "design": "g-671e82ef-misty-valley-long-range-cruiser",
+   "confidence": 0.922,
+   "aircraft": "quad, 9 in, 8S, 3.53 kg",
+   "auw_g": 3527.5998,
+   "prop_in": 9.0,
+   "cells": 8,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-520402F7|RF-PRP-AF19E5A0|RF-BAT-71A6110B|1"
+  },
+  {
+   "slot": 52,
+   "parents": [
+    "fibre, human pilot, 3 kg, 10 km",
+    "Type 06: Developer and research drone"
+   ],
+   "scale": 2.8,
+   "twist": "calm",
+   "name": "Long-tunnel fibre supply drone",
+   "purpose": "Carries 8.4 kg of spares 28 km down a sheltered tunnel to the working face on a fibre link under a pilot's control, with a 0.5 kg survey logger aboard that draws 25 W.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "payload_kg": 8.4,
+    "equipment_kg": 0.5,
+    "equipment_w": 25,
+    "range_km": 28,
+    "fibre_length_km": 28,
+    "wind": "calm",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 46.6,
+   "outcome": "refusal",
+   "constraint": "range",
+   "asked": "28 km",
+   "possible": "17.2 km is the most any combination that lifts the payload achieves",
+   "reason": "the energy the pack can carry does not cover the distance at this mass and speed",
+   "what_to_relax": [
+    "range",
+    "payload",
+    "cruise speed",
+    "reserve"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 24.0,
+    "cells": 14,
+    "auw_g": 21860,
+    "hover_min": 17.9,
+    "range_km": 17.19,
+    "confidence": 0.0265
+   }
+  },
+  {
+   "slot": 53,
+   "parents": [
+    "Type 01: Micro whoop",
+    "Damp-room indoor inspection hexacopter"
+   ],
+   "scale": 4.0,
+   "twist": "hot",
+   "name": "Hot-glasshouse indoor hexacopter",
+   "purpose": "Flies along crop rows inside a humid glasshouse at 40 degrees C under a pilot's control, a small weather resistant hexacopter under a 600 mm span that carries no cargo.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "layout": "hexa",
+    "endurance_min": 12,
+    "range_km": 0.4,
+    "wind": "calm",
+    "temperature_c": 40,
+    "ip_rated": true,
+    "max_dimension_mm": 600,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 33.8,
+   "outcome": "build",
+   "design": "g-5bc9a02d-hot-glasshouse-indoor-hexacopter",
+   "confidence": 0.9945,
+   "aircraft": "hexa, 5 in, 4S, 1.08 kg",
+   "auw_g": 1083.5061,
+   "prop_in": 5.0,
+   "cells": 4,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-33D156C8|RF-PRP-24E90D3B|RF-BAT-BA589187|1"
+  },
+  {
+   "slot": 54,
+   "parents": [
+    "Type 13: Agricultural sprayer and spreader",
+    "Type 14: Parcel delivery drone"
+   ],
+   "scale": 6.0,
+   "twist": "long_stay",
+   "name": "Long-session pasture fertiliser spreader",
+   "purpose": "Spreads 60 kg of granular fertiliser over pasture blocks up to 3 km out in a long session of 96 min and returns empty, carrying an 18 kg hopper and spinner that draws 600 W.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "payload_kg": 60,
+    "equipment_kg": 18,
+    "equipment_w": 600,
+    "endurance_min": 96,
+    "range_km": 3,
+    "return_empty": true,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 24.8,
+   "outcome": "refusal",
+   "constraint": "payload",
+   "asked": "60 kg cargo and 18 kg of mission equipment at thrust-to-weight 2.10 in moderate wind",
+   "possible": "21.31 kg of cargo, mission equipment and tether together is the most any catalogue combination lifts at that margin (hexa, 25 in, 14S, 6000 mAh)",
+   "reason": "no motor and propeller combination in the catalogue produces enough thrust for this mass with the policy margin",
+   "what_to_relax": [
+    "payload",
+    "equipment_kg",
+    "wind",
+    "add larger propulsion to the catalogue"
+   ],
+   "nearest": {
+    "layout": "hexa",
+    "prop_in": 30.0,
+    "cells": 12,
+    "auw_g": 87838,
+    "hover_min": 0.0,
+    "range_km": 0.01,
+    "confidence": 0.0
+   }
+  },
+  {
+   "slot": 55,
+   "parents": [
+    "Rain-proof fibre spot lamp hexacopter",
+    "Type 09: LiDAR survey hexacopter"
+   ],
+   "scale": 0.35,
+   "twist": "none",
+   "name": "Autopilot survey marker lamp hexacopter",
+   "purpose": "Holds a 0.009 kg signal lamp that draws 2.6 W over a survey control point 0.05 km from the crew on a short programmed flight, on a hexacopter airframe.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "layout": "hexa",
+    "equipment_kg": 0.009,
+    "equipment_w": 2.6,
+    "endurance_min": 2.1,
+    "range_km": 0.05,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 24.1,
+   "outcome": "build",
+   "design": "g-deaf2a8b-autopilot-survey-marker-lamp-hexacopter",
+   "confidence": 0.928,
+   "aircraft": "hexa, 14 in, 6S, 4.45 kg",
+   "auw_g": 4453.65,
+   "prop_in": 14.0,
+   "cells": 6,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-F0B47061|RF-PRP-1DAD4112|RF-BAT-B1A194BC|1"
+  },
+  {
+   "slot": 56,
+   "parents": [
+    "Wet-gallery fibre autonomy testbed",
+    "Incident-scene mapping hexacopter"
+   ],
+   "scale": 6.0,
+   "twist": "long_stay",
+   "name": "Redundant wet-gallery autonomy soak hexacopter",
+   "purpose": "Runs long soak tests of ground-station autonomy along 5.88 km of wet gallery and back over a fibre link, on a weather resistant hexacopter that survives a motor failure and carries no cargo.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "layout": "hexa",
+    "motor_out_tolerance": true,
+    "range_km": 5.88,
+    "endurance_min": 352.8,
+    "fibre_length_km": 11.76,
+    "one_way": false,
+    "wind": "calm",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 37.5,
+   "outcome": "refusal",
+   "constraint": "endurance",
+   "asked": "352.8 min",
+   "possible": "65.7 min is the most any combination that lifts the payload achieves",
+   "reason": "no pack in the catalogue holds the energy for this time at this mass",
+   "what_to_relax": [
+    "endurance",
+    "payload",
+    "reserve",
+    "layout (pinned to hexa)"
+   ],
+   "nearest": {
+    "layout": "hexa",
+    "prop_in": 29.0,
+    "cells": 12,
+    "auw_g": 14620,
+    "hover_min": 65.7,
+    "range_km": 20.1,
+    "confidence": 0.0
+   }
+  },
+  {
+   "slot": 57,
+   "parents": [
+    "Wet-gallery fibre autonomy testbed",
+    "Type 06: Developer and research drone"
+   ],
+   "scale": 1.0,
+   "twist": "weatherproof",
+   "name": "Open-air fibre autonomy sensor testbed",
+   "purpose": "Tests ground-station autonomy outdoors in wind and rain over a fibre link out to 0.98 km and back, carrying a 0.5 kg development sensor head that draws 25 W.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "equipment_kg": 0.5,
+    "equipment_w": 25,
+    "range_km": 0.98,
+    "endurance_min": 29.4,
+    "fibre_length_km": 1.96,
+    "one_way": false,
+    "wind": "moderate",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 34.5,
+   "outcome": "build",
+   "design": "g-f5b64181-open-air-fibre-autonomy-sensor-testbed",
+   "confidence": 0.931,
+   "aircraft": "quad, 17 in, 6S, 3.80 kg",
+   "auw_g": 3800.7673,
+   "prop_in": 17.0,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-85F9514E|RF-PRP-41A812C3|RF-BAT-2CE7A9AE|1"
+  },
+  {
+   "slot": 58,
+   "parents": [
+    "3-inch trainer",
+    "Expendable short-range fibre scout"
+   ],
+   "scale": 1.0,
+   "twist": "six_rotors",
+   "name": "Fibre pilot training hexacopter",
+   "purpose": "Teaches new pilots to fly on a fibre link in calm air, out to 1 km and back on a 2 km spool, on a reusable hexacopter that carries no cargo.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "layout": "hexa",
+    "range_km": 1,
+    "fibre_length_km": 2,
+    "one_way": false,
+    "wind": "calm",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 22.8,
+   "outcome": "build",
+   "design": "g-810ac1dd-fibre-pilot-training-hexacopter",
+   "confidence": 0.9675,
+   "aircraft": "hexa, 20 in, 6S, 4.55 kg",
+   "auw_g": 4550.7348,
+   "prop_in": 20.0,
+   "cells": 6,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-63765915|RF-PRP-E9D5509E|RF-BAT-9ED844E6|1"
+  },
+  {
+   "slot": 59,
+   "parents": [
+    "Hot-desert single-flight fibre observer",
+    "Single-flight fibre observation drone"
+   ],
+   "scale": 0.5,
+   "twist": "cold",
+   "name": "Single-flight frozen river fibre observer",
+   "purpose": "Watches an ice jam on a frozen river 4 km out for 30 min at -15 degrees C on a fibre link under a pilot's control, flies once and is not recovered, and carries no cargo.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "range_km": 4,
+    "endurance_min": 30,
+    "fibre_length_km": 4,
+    "one_way": true,
+    "design_life_flights": 1,
+    "precision_landing": false,
+    "wind": "moderate",
+    "temperature_c": -15,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 43.5,
+   "outcome": "build",
+   "design": "g-065f3694-single-flight-frozen-river-fibre-observer",
+   "confidence": 0.935,
+   "aircraft": "quad, 18 in, 6S, 3.18 kg",
+   "auw_g": 3182.0212,
+   "prop_in": 18.0,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-F43274F2|RF-PRP-044D07B9|RF-BAT-0B19C8E8|1"
+  },
+  {
+   "slot": 60,
+   "parents": [
+    "Type 19: Fibre-optic FPV reconnaissance drone",
+    "Type 15: Heavy-lift cargo hexacopter"
+   ],
+   "scale": 1.0,
+   "twist": "cold",
+   "name": "Winter fibre reconnaissance hexacopter",
+   "purpose": "Scouts 10 km out over frozen ground at -15 degrees C on a fibre link under a pilot's control, on a hexacopter airframe that carries no cargo.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "layout": "hexa",
+    "range_km": 10,
+    "fibre_length_km": 10,
+    "wind": "moderate",
+    "temperature_c": -15,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 15.4,
+   "outcome": "build",
+   "design": "g-5a62ea31-winter-fibre-reconnaissance-hexacopter",
+   "confidence": 0.9405,
+   "aircraft": "hexa, 18 in, 12S (2 batteries in series), 9.63 kg",
+   "auw_g": 9634.1654,
+   "prop_in": 18.0,
+   "cells": 12,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-24516FF7|RF-PRP-867F129E|RF-BAT-2CE7A9AE|2"
+  },
+  {
+   "slot": 61,
+   "parents": [
+    "Type 13: Agricultural sprayer and spreader",
+    "Packable hot-climate pocket cruiser"
+   ],
+   "scale": 1.4,
+   "twist": "gps",
+   "name": "Hot-climate piloted grove sprayer",
+   "purpose": "Sprays 14 kg of liquid over date groves at 40 degrees C under a pilot's control with a GPS aboard, carrying a 4.2 kg tank and pump that draws 140 W.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "needs_gps": true,
+    "payload_kg": 14,
+    "equipment_kg": 4.2,
+    "equipment_w": 140,
+    "endurance_min": 11.2,
+    "range_km": 0.7,
+    "wind": "moderate",
+    "temperature_c": 40,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 29.0,
+   "outcome": "refusal",
+   "constraint": "endurance",
+   "asked": "11.2 min",
+   "possible": "0.0 min is the most any combination that lifts the payload achieves",
+   "reason": "no pack in the catalogue holds the energy for this time at this mass",
+   "what_to_relax": [
+    "endurance",
+    "payload",
+    "reserve"
+   ],
+   "nearest": {
+    "layout": "hexa",
+    "prop_in": 29.0,
+    "cells": 12,
+    "auw_g": 28469,
+    "hover_min": 2.9,
+    "range_km": 1.03,
+    "confidence": 0.0
+   }
+  },
+  {
+   "slot": 62,
+   "parents": [
+    "Hot-weather camera chase drone",
+    "5-inch trainer, cheapest"
+   ],
+   "scale": 2.8,
+   "twist": "weatherproof",
+   "name": "Rain-ready chase camera trainer",
+   "purpose": "Trains camera pilots to follow moving subjects out to 5.6 km in calm, wet conditions, carrying a 1.68 kg stabilised camera that runs on its own battery.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 1.68,
+    "endurance_min": 44.8,
+    "range_km": 5.6,
+    "wind": "calm",
+    "thrust_to_weight": 5,
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 71.0,
+   "outcome": "refusal",
+   "constraint": "confidence",
+   "asked": "confidence of at least 90 %",
+   "possible": "83.7 % is the highest confidence of any combination that passes every requirement check and compatibility proof",
+   "reason": "every combination that meets the requirement checks and the compatibility proofs fails a check in too many of the 2000 confidence samples: its figures' uncertainty leaves too little margin",
+   "what_to_relax": [
+    "margin profile: the nearest build passes under 'standard'",
+    "confidence_refuse_below (margin override)",
+    "payload",
+    "range or endurance",
+    "wind"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 29.0,
+    "cells": 12,
+    "auw_g": 9488,
+    "hover_min": 57.0,
+    "range_km": 19.74,
+    "confidence": 0.806
+   }
+  },
+  {
+   "slot": 63,
+   "parents": [
+    "7-inch long range, 10 km",
+    "Redundant fibre mapping hexacopter"
+   ],
+   "scale": 1.4,
+   "twist": "calm",
+   "name": "Redundant long-range lake cruiser",
+   "purpose": "Cruises 14 km out over a sheltered lake and back in calm air under a pilot's control, on a hexacopter airframe that survives a motor failure and carries no cargo.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "layout": "hexa",
+    "motor_out_tolerance": true,
+    "range_km": 14,
+    "wind": "calm",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 20.3,
+   "outcome": "build",
+   "design": "g-ba06a5e4-redundant-long-range-lake-cruiser",
+   "confidence": 0.9645,
+   "aircraft": "hexa, 17 in, 6S, 5.85 kg",
+   "auw_g": 5853.914,
+   "prop_in": 17.0,
+   "cells": 6,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-85F9514E|RF-PRP-41A812C3|RF-BAT-2CE7A9AE|1"
+  },
+  {
+   "slot": 64,
+   "parents": [
+    "fibre, AI ground station, 3 kg, 10 km",
+    "Estate-wide piloted crop scout"
+   ],
+   "scale": 6.0,
+   "twist": "six_rotors",
+   "name": "Piloted long-haul freight hexacopter",
+   "purpose": "Carries 18 kg of supplies 60 km between estate depots in calm air under a pilot's control without flying back, on a hexacopter airframe.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "layout": "hexa",
+    "payload_kg": 18,
+    "range_km": 60,
+    "one_way": true,
+    "wind": "calm",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 23.9,
+   "outcome": "refusal",
+   "constraint": "range",
+   "asked": "60 km",
+   "possible": "1.1 km is the most any combination that lifts the payload achieves",
+   "reason": "the energy the pack can carry does not cover the distance at this mass and speed",
+   "what_to_relax": [
+    "range",
+    "payload",
+    "cruise speed",
+    "reserve",
+    "layout (pinned to hexa)"
+   ],
+   "nearest": {
+    "layout": "hexa",
+    "prop_in": 24.0,
+    "cells": 12,
+    "auw_g": 27064,
+    "hover_min": 1.4,
+    "range_km": 1.1,
+    "confidence": 0.0
+   }
+  },
+  {
+   "slot": 65,
+   "parents": [
+    "Type 09: LiDAR survey hexacopter",
+    "Fibre-flown chase camera hexacopter"
+   ],
+   "scale": 6.0,
+   "twist": "high",
+   "name": "Radio-quiet plateau scanning hexacopter",
+   "purpose": "Scans terrain around a radio-quiet observatory site at 2500 m, flown by a pilot over a fibre link out to 9 km and back, carrying a 15 kg laser scanner that draws 240 W on a hexacopter airframe.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "layout": "hexa",
+    "equipment_kg": 15,
+    "equipment_w": 240,
+    "endurance_min": 150,
+    "range_km": 9,
+    "fibre_length_km": 18,
+    "one_way": false,
+    "wind": "moderate",
+    "altitude_m": 2500,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 17.6,
+   "outcome": "refusal",
+   "constraint": "payload",
+   "asked": "0 kg cargo and 15 kg of mission equipment at thrust-to-weight 2.10 in moderate wind",
+   "possible": "9.17 kg of cargo, mission equipment and tether together is the most any catalogue combination lifts at that margin (hexa, 29 in, 12S, 1050 mAh)",
+   "reason": "no motor and propeller combination in the catalogue produces enough thrust for this mass with the policy margin",
+   "what_to_relax": [
+    "payload",
+    "equipment_kg",
+    "wind",
+    "add larger propulsion to the catalogue",
+    "layout (pinned to hexa)"
+   ],
+   "nearest": {
+    "layout": "hexa",
+    "prop_in": 29.0,
+    "cells": 12,
+    "auw_g": 26498,
+    "hover_min": 0.9,
+    "range_km": 0.37,
+    "confidence": 0.0
+   }
+  },
+  {
+   "slot": 66,
+   "parents": [
+    "Packable windy-day freestyle drone",
+    "Piloted perimeter alarm responder"
+   ],
+   "scale": 1.0,
+   "twist": "weatherproof",
+   "name": "Packable sea-spray freestyle drone",
+   "purpose": "Flies freestyle lines over breaking surf in strong wind and spray under a pilot's control, carrying a 0.15 kg action camera that draws 7.5 W from the pack, and packs under a 300 mm span.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 0.15,
+    "equipment_w": 7.5,
+    "endurance_min": 4,
+    "range_km": 0.5,
+    "wind": "strong",
+    "ip_rated": true,
+    "max_dimension_mm": 300,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 50.7,
+   "outcome": "build",
+   "design": "g-ed84fd3c-packable-sea-spray-freestyle-drone",
+   "confidence": 0.956,
+   "aircraft": "quad, 4.5 in, 6S, 1.01 kg",
+   "auw_g": 1005.9324,
+   "prop_in": 4.5,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-85C13B52|RF-PRP-F006FB64|RF-BAT-B1A194BC|1"
+  },
+  {
+   "slot": 67,
+   "parents": [
+    "Storm-weather flight control testbed",
+    "Type 19: Fibre-optic FPV reconnaissance drone"
+   ],
+   "scale": 2.0,
+   "twist": "single_flight",
+   "name": "Single-flight fibre squall probe",
+   "purpose": "Flies once into a squall 1 km out on a fibre link under a pilot's control and is not recovered, carrying a 0.5 kg weather and flight-data recorder that draws 25 W.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "equipment_kg": 0.5,
+    "equipment_w": 25,
+    "endurance_min": 20,
+    "range_km": 1,
+    "fibre_length_km": 1,
+    "one_way": true,
+    "design_life_flights": 1,
+    "precision_landing": false,
+    "wind": "strong",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 38.7,
+   "outcome": "build",
+   "design": "g-4b932cae-single-flight-fibre-squall-probe",
+   "confidence": 0.95,
+   "aircraft": "quad, 14 in, 8S, 4.02 kg",
+   "auw_g": 4024.7436,
+   "prop_in": 14.0,
+   "cells": 8,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-B776902A|RF-PRP-1DAD4112|RF-BAT-D0AEA5B7|1"
+  },
+  {
+   "slot": 68,
+   "parents": [
+    "Estate-wide piloted crop scout",
+    "Type 18: Tethered overwatch drone"
+   ],
+   "scale": 4.0,
+   "twist": "far_reach",
+   "name": "District-wide autopilot crop survey drone",
+   "purpose": "Surveys crops across a whole district on a programmed flight reaching 64 km out and back in calm air, carrying a 3.2 kg multispectral camera set that draws 64 W.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "equipment_kg": 3.2,
+    "equipment_w": 64,
+    "endurance_min": 240,
+    "range_km": 64,
+    "wind": "calm",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 63.3,
+   "outcome": "refusal",
+   "constraint": "range",
+   "asked": "64 km",
+   "possible": "26.8 km is the most any combination that lifts the payload achieves",
+   "reason": "the energy the pack can carry does not cover the distance at this mass and speed",
+   "what_to_relax": [
+    "range",
+    "payload",
+    "cruise speed",
+    "reserve"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 28.0,
+    "cells": 12,
+    "auw_g": 11453,
+    "hover_min": 67.9,
+    "range_km": 25.98,
+    "confidence": 0.0
+   }
+  },
+  {
+   "slot": 69,
+   "parents": [
+    "Long-reach fibre inspection drone",
+    "Windy-coast crowd show hexacopter"
+   ],
+   "scale": 2.0,
+   "twist": "cold",
+   "name": "Winter-coast long-reach fibre inspector",
+   "purpose": "Inspects a pipeline along a windy winter coast 40 km out at -15 degrees C on a fibre link under a pilot's control, carrying a GPS and a 0.5 kg inspection camera that draws 40 W.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "equipment_kg": 0.5,
+    "equipment_w": 40,
+    "range_km": 40,
+    "fibre_length_km": 40,
+    "needs_gps": true,
+    "wind": "strong",
+    "temperature_c": -15,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 60.3,
+   "outcome": "refusal",
+   "constraint": "range",
+   "asked": "40 km",
+   "possible": "18.9 km is the most any combination that lifts the payload achieves",
+   "reason": "the energy the pack can carry does not cover the distance at this mass and speed",
+   "what_to_relax": [
+    "range",
+    "payload",
+    "cruise speed",
+    "reserve"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 20.5,
+    "cells": 12,
+    "auw_g": 13491,
+    "hover_min": 44.7,
+    "range_km": 18.86,
+    "confidence": 0.004
+   }
+  },
+  {
+   "slot": 70,
+   "parents": [
+    "Type 09: LiDAR survey hexacopter",
+    "3-inch trainer"
+   ],
+   "scale": 0.5,
+   "twist": "hot",
+   "name": "Hot-climate scanner crew training hexacopter",
+   "purpose": "Trains survey crews to hand-fly a 1.25 kg laser scanner that draws 20 W, on a piloted hexacopter in calm air at 40 degrees C.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "layout": "hexa",
+    "equipment_kg": 1.25,
+    "equipment_w": 20,
+    "endurance_min": 12.5,
+    "range_km": 0.75,
+    "wind": "calm",
+    "temperature_c": 40,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 20.1,
+   "outcome": "build",
+   "design": "g-24b44fdf-hot-climate-scanner-crew-training-hexacopter",
+   "confidence": 0.992,
+   "aircraft": "hexa, 14 in, 8S, 6.75 kg",
+   "auw_g": 6748.0109,
+   "prop_in": 14.0,
+   "cells": 8,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-F0B47061|RF-PRP-1DAD4112|RF-BAT-9E812553|1"
+  },
+  {
+   "slot": 71,
+   "parents": [
+    "Type 01: Micro whoop",
+    "Wet-weather piloted inspection drone"
+   ],
+   "scale": 0.35,
+   "twist": "strong_wind",
+   "name": "Windy-day rooftop peek drone",
+   "purpose": "Makes a short hop of 0.035 km in strong wind and rain to look at a roof edge or gutter under a pilot's control, on a weather resistant airframe under a 300 mm span that carries no cargo.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "endurance_min": 1.05,
+    "range_km": 0.035,
+    "wind": "strong",
+    "ip_rated": true,
+    "max_dimension_mm": 300,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 53.3,
+   "outcome": "build",
+   "design": "g-5b8ff050-windy-day-rooftop-peek-drone",
+   "confidence": 0.982,
+   "aircraft": "quad, 4.5 in, 4S, 0.58 kg",
+   "auw_g": 576.0958,
+   "prop_in": 4.5,
+   "cells": 4,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-8113FA74|RF-PRP-F006FB64|RF-BAT-476A8A0C|1"
+  },
+  {
+   "slot": 72,
+   "parents": [
+    "Type 07: Heavy cinema hexacopter",
+    "Fibre-flown mountain scene light"
+   ],
+   "scale": 4.0,
+   "twist": "high",
+   "name": "High-valley fibre cinema hexacopter",
+   "purpose": "Films long takes in a mountain valley at 2500 m, flown by a pilot over a fibre link out to 4 km and back, carrying a 24 kg cinema camera package on a hexacopter airframe that survives a motor failure.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "layout": "hexa",
+    "motor_out_tolerance": true,
+    "equipment_kg": 24,
+    "endurance_min": 60,
+    "range_km": 4,
+    "fibre_length_km": 8,
+    "one_way": false,
+    "wind": "moderate",
+    "altitude_m": 2500,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 16.1,
+   "outcome": "refusal",
+   "constraint": "payload",
+   "asked": "0 kg cargo and 24 kg of mission equipment at thrust-to-weight 2.10 in moderate wind",
+   "possible": "13.92 kg of cargo, mission equipment and tether together is the most any catalogue combination lifts at that margin (hexa, 25 in, 14S, 6000 mAh)",
+   "reason": "no motor and propeller combination in the catalogue produces enough thrust for this mass with the policy margin",
+   "what_to_relax": [
+    "payload",
+    "equipment_kg",
+    "wind",
+    "add larger propulsion to the catalogue",
+    "layout (pinned to hexa)"
+   ],
+   "nearest": {
+    "layout": "hexa",
+    "prop_in": 25.0,
+    "cells": 14,
+    "auw_g": 36908,
+    "hover_min": 3.2,
+    "range_km": 1.78,
+    "confidence": 0.0
+   }
+  },
+  {
+   "slot": 73,
+   "parents": [
+    "Type 13: Agricultural sprayer and spreader",
+    "Redundant mine gallery mapping hexacopter"
+   ],
+   "scale": 1.4,
+   "twist": "cold",
+   "name": "Frozen-gallery fibre stone dust spreader",
+   "purpose": "Spreads 14 kg of stone dust along a frozen mine gallery at -15 degrees C, flown by a ground-station computer over a fibre link in calm air, carrying a 4.2 kg hopper and spreader that draws 140 W.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "payload_kg": 14,
+    "equipment_kg": 4.2,
+    "equipment_w": 140,
+    "endurance_min": 11.2,
+    "range_km": 0.7,
+    "fibre_length_km": 1.4,
+    "one_way": false,
+    "wind": "calm",
+    "temperature_c": -15,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 25.9,
+   "outcome": "refusal",
+   "constraint": "payload",
+   "asked": "14 kg cargo and 4.2 kg of mission equipment at thrust-to-weight 1.90 in calm wind",
+   "possible": "11.61 kg of cargo, mission equipment and tether together is the most any catalogue combination lifts at that margin (hexa, 20.5 in, 14S, 6000 mAh)",
+   "reason": "no motor and propeller combination in the catalogue produces enough thrust for this mass with the policy margin",
+   "what_to_relax": [
+    "payload",
+    "equipment_kg",
+    "wind",
+    "add larger propulsion to the catalogue"
+   ],
+   "nearest": {
+    "layout": "hexa",
+    "prop_in": 20.5,
+    "cells": 14,
+    "auw_g": 29376,
+    "hover_min": 4.4,
+    "range_km": 2.1,
+    "confidence": 0.0005
+   }
+  },
+  {
+   "slot": 74,
+   "parents": [
+    "Packable windy-day freestyle drone",
+    "Type 16: Portable surveillance and public-safety drone"
+   ],
+   "scale": 2.0,
+   "twist": "long_stay",
+   "name": "Packable gale-day rescue spotter",
+   "purpose": "Spots casualties on cliffs and shorelines in strong wind, flown by a pilot out to 1 km from a rescue rucksack under a 300 mm span, carrying a 0.3 kg thermal camera that draws 6 W.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 0.3,
+    "equipment_w": 6,
+    "endurance_min": 16,
+    "range_km": 1,
+    "wind": "strong",
+    "max_dimension_mm": 300,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 165.5,
+   "outcome": "refusal",
+   "constraint": "confidence",
+   "asked": "confidence of at least 90 %",
+   "possible": "57.8 % is the highest confidence of any combination that passes every requirement check and compatibility proof",
+   "reason": "every combination that meets the requirement checks and the compatibility proofs fails a check in too many of the 2000 confidence samples: its figures' uncertainty leaves too little margin",
+   "what_to_relax": [
+    "margin profile: the nearest build passes under 'minimal'",
+    "confidence_refuse_below (margin override)",
+    "payload",
+    "range or endurance",
+    "wind"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 4.5,
+    "cells": 6,
+    "auw_g": 1435,
+    "hover_min": 18.0,
+    "range_km": 6.93,
+    "confidence": 0.578
+   }
+  },
+  {
+   "slot": 75,
+   "parents": [
+    "fibre, AI ground station, 3 kg, 10 km",
+    "Tethered winter broadcast camera drone"
+   ],
+   "scale": 2.8,
+   "twist": "high",
+   "name": "High-pass AI-flown fibre supply drone",
+   "purpose": "Resupplies a high mountain post in winter over a fibre link flown by a ground computer, carrying a load of stores to a site in thin, cold air.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "payload_kg": 8.4,
+    "range_km": 28,
+    "fibre_length_km": 28,
+    "wind": "moderate",
+    "temperature_c": -15,
+    "altitude_m": 2500,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 34.4,
+   "outcome": "refusal",
+   "constraint": "range",
+   "asked": "28 km",
+   "possible": "10.8 km is the most any combination that lifts the payload achieves",
+   "reason": "the energy the pack can carry does not cover the distance at this mass and speed",
+   "what_to_relax": [
+    "range",
+    "payload",
+    "cruise speed",
+    "reserve"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 26.0,
+    "cells": 14,
+    "auw_g": 20769,
+    "hover_min": 15.4,
+    "range_km": 10.83,
+    "confidence": 0.002
+   }
+  },
+  {
+   "slot": 76,
+   "parents": [
+    "Type 11: Confined-space inspection drone",
+    "Hot-climate scanner crew training hexacopter"
+   ],
+   "scale": 0.7,
+   "twist": "single_flight",
+   "name": "Single-flight hot duct inspection drone",
+   "purpose": "Flies once into a hot process duct to inspect it by radio video and is left inside, carrying a small inspection camera and lamp fed from its pack.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 0.175,
+    "equipment_w": 14,
+    "endurance_min": 5.6,
+    "range_km": 0.21,
+    "one_way": true,
+    "design_life_flights": 1,
+    "precision_landing": false,
+    "wind": "calm",
+    "temperature_c": 40,
+    "max_dimension_mm": 400,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 65.1,
+   "outcome": "build",
+   "design": "g-ac4fccac-single-flight-hot-duct-inspection-drone",
+   "confidence": 0.9915,
+   "aircraft": "quad, 4.5 in, 6S, 1.02 kg",
+   "auw_g": 1018.3035,
+   "prop_in": 4.5,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-85C13B52|RF-PRP-AFDAA92F|RF-BAT-B1A194BC|1"
+  },
+  {
+   "slot": 77,
+   "parents": [
+    "Damp-room indoor inspection hexacopter",
+    "Fibre-flown mountain scene light"
+   ],
+   "scale": 1.4,
+   "twist": "none",
+   "name": "Fibre-flown wet culvert inspection hexacopter",
+   "purpose": "Inspects the inside of wet culverts and penstocks where radio does not carry, flown by a pilot over fibre and carrying an inspection camera with its lamp.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "layout": "hexa",
+    "equipment_kg": 0.35,
+    "equipment_w": 28,
+    "endurance_min": 11.2,
+    "range_km": 0.42,
+    "fibre_length_km": 0.84,
+    "one_way": false,
+    "wind": "calm",
+    "ip_rated": true,
+    "max_dimension_mm": 600,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 30.1,
+   "outcome": "build",
+   "design": "g-d192b79a-fibre-flown-wet-culvert-inspection",
+   "confidence": 0.9535,
+   "aircraft": "hexa, 6 in, 4S, 2.23 kg",
+   "auw_g": 2230.9566,
+   "prop_in": 6.0,
+   "cells": 4,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-85C13B52|RF-PRP-38CF051F|RF-BAT-F54498C6|1"
+  },
+  {
+   "slot": 78,
+   "parents": [
+    "5-inch trainer, cheapest",
+    "Type 16: Portable surveillance and public-safety drone"
+   ],
+   "scale": 2.0,
+   "twist": "motor_out",
+   "name": "Redundant public-safety crew trainer",
+   "purpose": "Trains public-safety crews to fly by radio video on an aircraft that survives a motor failure, carrying the observation camera they will use in service.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "layout": "hexa",
+    "motor_out_tolerance": true,
+    "equipment_kg": 0.8,
+    "equipment_w": 15,
+    "endurance_min": 10,
+    "range_km": 0.5,
+    "wind": "calm",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 22.4,
+   "outcome": "build",
+   "design": "g-4c95d5a8-redundant-public-safety-crew-trainer",
+   "confidence": 0.994,
+   "aircraft": "hexa, 14 in, 8S, 6.15 kg",
+   "auw_g": 6150.3501,
+   "prop_in": 14.0,
+   "cells": 8,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-B776902A|RF-PRP-1DAD4112|RF-BAT-9E812553|1"
+  },
+  {
+   "slot": 79,
+   "parents": [
+    "Windy-day rooftop peek drone",
+    "fibre, human pilot, 3 kg, 10 km"
+   ],
+   "scale": 0.35,
+   "twist": "cold",
+   "name": "Frozen-roof fibre peek drone",
+   "purpose": "Hops up on a pilot's fibre to look over an iced roof edge on a windy winter day where a radio link is not trusted, with only its own camera aboard.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "endurance_min": 0.37,
+    "range_km": 0.012,
+    "fibre_length_km": 0.025,
+    "one_way": false,
+    "wind": "strong",
+    "temperature_c": -15,
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 38.4,
+   "outcome": "build",
+   "design": "g-2e74a58a-frozen-roof-fibre-peek-drone",
+   "confidence": 0.9645,
+   "aircraft": "quad, 8 in, 6S, 1.54 kg",
+   "auw_g": 1543.8793,
+   "prop_in": 8.0,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-19BB52C3|RF-PRP-EA6E17BB|RF-BAT-B1A194BC|1"
+  },
+  {
+   "slot": 80,
+   "parents": [
+    "Type 11: Confined-space inspection drone",
+    "Incident-scene mapping hexacopter"
+   ],
+   "scale": 0.35,
+   "twist": "weatherproof",
+   "name": "Rain-proof collapse entry scout hexacopter",
+   "purpose": "Takes a short look inside a collapsed or flooded structure at an incident scene before a crew enters, surviving a motor failure and carrying a small lamp and thermal camera.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "layout": "hexa",
+    "motor_out_tolerance": true,
+    "equipment_kg": 0.0875,
+    "equipment_w": 7,
+    "endurance_min": 2.8,
+    "range_km": 0.105,
+    "wind": "calm",
+    "ip_rated": true,
+    "max_dimension_mm": 400,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 34.3,
+   "outcome": "build",
+   "design": "g-745cad07-rain-proof-collapse-entry-scout-hexacopter",
+   "confidence": 0.996,
+   "aircraft": "hexa, 4.2 in, 6S, 1.11 kg",
+   "auw_g": 1109.3184,
+   "prop_in": 4.2,
+   "cells": 6,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-85C13B52|RF-PRP-738CA1B4|RF-BAT-B1A194BC|1"
+  },
+  {
+   "slot": 81,
+   "parents": [
+    "Indoor fibre autonomy testbed",
+    "Type 08: Mapping drone"
+   ],
+   "scale": 1.0,
+   "twist": "weatherproof",
+   "name": "Rain-ready fibre mapping autonomy testbed",
+   "purpose": "Develops ground-computed mapping flights over a fibre link in wet weather, carrying a mapping camera and a GPS to place its lines.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "equipment_kg": 0.6,
+    "equipment_w": 10,
+    "range_km": 0.98,
+    "endurance_min": 29.4,
+    "fibre_length_km": 1.96,
+    "one_way": false,
+    "needs_gps": true,
+    "wind": "moderate",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 34.7,
+   "outcome": "build",
+   "design": "g-068afe9d-rain-ready-fibre-mapping-autonomy-testbed",
+   "confidence": 0.9365,
+   "aircraft": "quad, 22 in, 8S, 4.53 kg",
+   "auw_g": 4532.813,
+   "prop_in": 22.0,
+   "cells": 8,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-5BA92985|RF-PRP-64825ED4|RF-BAT-71A6110B|1"
+  },
+  {
+   "slot": 82,
+   "parents": [
+    "All-weather fibre route scout",
+    "Type 02: Sub-250 g pocket FPV"
+   ],
+   "scale": 1.0,
+   "twist": "six_rotors",
+   "name": "Packable all-weather fibre scout hexacopter",
+   "purpose": "Scouts a route ahead of a team in any weather on a pilot's fibre link, a hexacopter small enough to carry in a pack with only its own camera aboard.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "layout": "hexa",
+    "range_km": 10,
+    "fibre_length_km": 10,
+    "wind": "moderate",
+    "ip_rated": true,
+    "max_dimension_mm": 600,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 21.8,
+   "outcome": "build",
+   "design": "g-60fb361d-packable-all-weather-fibre-scout-hexacopter",
+   "confidence": 0.957,
+   "aircraft": "hexa, 6.5 in, 6S, 2.89 kg",
+   "auw_g": 2892.6255,
+   "prop_in": 6.5,
+   "cells": 6,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-85C13B52|RF-PRP-99D74CE1|RF-BAT-2880CCE5|1"
+  },
+  {
+   "slot": 83,
+   "parents": [
+    "Hot-climate scanner crew training hexacopter",
+    "Windy-bridge short-hop scanning hexacopter"
+   ],
+   "scale": 0.25,
+   "twist": "single_flight",
+   "name": "Single-flight desert scanner rehearsal hexacopter",
+   "purpose": "Lets a scanner crew rehearse an out-only emplacement flight in desert heat and strong wind, flying once with a light practice scanner and staying where it lands.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "layout": "hexa",
+    "equipment_kg": 0.3125,
+    "equipment_w": 5,
+    "endurance_min": 3.125,
+    "range_km": 0.1875,
+    "one_way": true,
+    "design_life_flights": 1,
+    "precision_landing": false,
+    "wind": "strong",
+    "temperature_c": 40,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 20.3,
+   "outcome": "build",
+   "design": "g-c6580955-single-flight-desert-scanner-rehearsal",
+   "confidence": 0.989,
+   "aircraft": "hexa, 15 in, 8S, 5.52 kg",
+   "auw_g": 5520.4449,
+   "prop_in": 15.0,
+   "cells": 8,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-F0B47061|RF-PRP-191C04C3|RF-BAT-BBB231B4|1"
+  },
+  {
+   "slot": 84,
+   "parents": [
+    "Type 21: Light-show swarm drone",
+    "Misty-valley long-range cruiser"
+   ],
+   "scale": 0.5,
+   "twist": "long_stay",
+   "name": "Piloted mist-night light painting drone",
+   "purpose": "Draws light trails for long-exposure photography on still, misty nights, flown by a pilot on radio video and carrying a small lamp fed from its pack.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 0.025,
+    "equipment_w": 7.5,
+    "endurance_min": 12,
+    "range_km": 0.15,
+    "wind": "calm",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 56.6,
+   "outcome": "build",
+   "design": "g-5e994b4b-piloted-mist-night-light-painting-drone",
+   "confidence": 0.994,
+   "aircraft": "quad, 6 in, 3S, 0.70 kg",
+   "auw_g": 699.1376,
+   "prop_in": 6.0,
+   "cells": 3,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-33D156C8|RF-PRP-38CF051F|RF-BAT-5B768D03|1"
+  },
+  {
+   "slot": 85,
+   "parents": [
+    "Hot-weather camera chase drone",
+    "Type 06: Developer and research drone"
+   ],
+   "scale": 1.0,
+   "twist": "strong_wind",
+   "name": "Hot-wind subject tracking research drone",
+   "purpose": "Develops automatic subject-following camera flight under autopilot in hot, strongly windy conditions, carrying a chase camera and the tracking computer that steers it.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "equipment_kg": 0.6,
+    "equipment_w": 25,
+    "endurance_min": 16,
+    "range_km": 2,
+    "thrust_to_weight": 5,
+    "wind": "strong",
+    "temperature_c": 40,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 66.3,
+   "outcome": "build",
+   "design": "g-32e2d04d-hot-wind-subject-tracking-research-drone",
+   "confidence": 0.9445,
+   "aircraft": "quad, 22 in, 12S (2 batteries in series), 3.55 kg",
+   "auw_g": 3545.4326,
+   "prop_in": 22.0,
+   "cells": 12,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-E3119B8C|RF-PRP-64825ED4|RF-BAT-957FF103|2"
+  },
+  {
+   "slot": 86,
+   "parents": [
+    "Redundant fibre mapping hexacopter",
+    "Type 21: Light-show swarm drone"
+   ],
+   "scale": 1.4,
+   "twist": "motor_out",
+   "name": "Redundant night-lit fibre mapping hexacopter",
+   "purpose": "Maps unlit ground and structures at night over a fibre link flown by a ground computer, surviving a motor failure and carrying a mapping camera with its own lamp.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "layout": "hexa",
+    "motor_out_tolerance": true,
+    "equipment_kg": 0.7,
+    "equipment_w": 14,
+    "range_km": 7,
+    "fibre_length_km": 14,
+    "one_way": false,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 14.9,
+   "outcome": "build",
+   "design": "g-bcd3cb55-redundant-night-lit-fibre-mapping-hexacopter",
+   "confidence": 0.9165,
+   "aircraft": "hexa, 19 in, 12S (2 batteries in series), 11.64 kg",
+   "auw_g": 11636.1708,
+   "prop_in": 19.0,
+   "cells": 12,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-24516FF7|RF-PRP-A9363810|RF-BAT-2CE7A9AE|2"
+  },
+  {
+   "slot": 87,
+   "parents": [
+    "Type 08: Mapping drone",
+    "Single-flight fibre squall probe"
+   ],
+   "scale": 0.35,
+   "twist": "far_reach",
+   "name": "Gale-day coastal erosion mapping drone",
+   "purpose": "Maps a short stretch of eroding coast on autopilot in strong wind and spray, carrying a light mapping camera and no video downlink.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "video_system": "none",
+    "equipment_kg": 0.21,
+    "equipment_w": 3.5,
+    "endurance_min": 12.25,
+    "range_km": 1.4,
+    "wind": "strong",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 44.5,
+   "outcome": "build",
+   "design": "g-0e7f10a8-gale-day-coastal-erosion-mapping-drone",
+   "confidence": 0.9585,
+   "aircraft": "quad, 7 in, 6S, 1.25 kg",
+   "auw_g": 1250.3905,
+   "prop_in": 7.0,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-19BB52C3|RF-PRP-527AEC06|RF-BAT-A366D22B|1"
+  },
+  {
+   "slot": 88,
+   "parents": [
+    "Misty-valley long-range cruiser",
+    "Type 02: Sub-250 g pocket FPV"
+   ],
+   "scale": 1.4,
+   "twist": "cold",
+   "name": "Packable winter valley route cruiser",
+   "purpose": "Flies long out-and-back legs along a frozen valley on radio video to check a winter route ahead, small enough to carry in a pack and with only its own camera aboard.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "range_km": 39.2,
+    "wind": "calm",
+    "temperature_c": -15,
+    "ip_rated": true,
+    "max_dimension_mm": 450,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 127.1,
+   "outcome": "refusal",
+   "constraint": "range",
+   "asked": "39.2 km",
+   "possible": "37.1 km is the most any combination that lifts the payload achieves",
+   "reason": "the energy the pack can carry does not cover the distance at this mass and speed",
+   "what_to_relax": [
+    "range",
+    "payload",
+    "cruise speed",
+    "reserve"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 6.0,
+    "cells": 4,
+    "auw_g": 1684,
+    "hover_min": 65.3,
+    "range_km": 36.85,
+    "confidence": 0.389
+   }
+  },
+  {
+   "slot": 89,
+   "parents": [
+    "Type 18: Tethered overwatch drone",
+    "Packable hot-climate pocket cruiser"
+   ],
+   "scale": 1.0,
+   "twist": "gps",
+   "name": "Desert-camp piloted tethered lookout",
+   "purpose": "Holds a pilot-steered watch camera over a desert camp through a working day on ground power in heat and strong wind, carrying the camera, the tether's air unit and a GPS.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "needs_gps": true,
+    "equipment_kg": 3,
+    "equipment_w": 40,
+    "endurance_min": 480,
+    "wind": "strong",
+    "temperature_c": 40,
+    "tether_m": 100,
+    "tether_g_per_m": 15,
+    "tether_power_w": 2500,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 20.5,
+   "outcome": "build",
+   "design": "g-61790ed7-desert-camp-piloted-tethered-lookout",
+   "confidence": 0.996,
+   "aircraft": "quad, 30 in, 12S (2 batteries in series), 9.49 kg",
+   "auw_g": 9494.7312,
+   "prop_in": 30.0,
+   "cells": 12,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-438C11D9|RF-PRP-68436D52|RF-BAT-B1A194BC|2"
+  },
+  {
+   "slot": 90,
+   "parents": [
+    "Hot-desert single-flight fibre observer",
+    "Windy-day rooftop peek drone"
+   ],
+   "scale": 0.35,
+   "twist": "gps",
+   "name": "Single-flight desert-wind fibre spotter",
+   "purpose": "Flies once on a pilot's fibre into hot, strongly windy desert air to find a hazard and fix its position, carrying only its camera and a GPS, and is not recovered.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "range_km": 1.4,
+    "endurance_min": 10.5,
+    "fibre_length_km": 1.4,
+    "one_way": true,
+    "design_life_flights": 1,
+    "precision_landing": false,
+    "needs_gps": true,
+    "wind": "strong",
+    "temperature_c": 40,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 47.5,
+   "outcome": "build",
+   "design": "g-a8d55ace-single-flight-desert-wind-fibre-spotter",
+   "confidence": 0.9685,
+   "aircraft": "quad, 9 in, 6S, 1.75 kg",
+   "auw_g": 1747.6158,
+   "prop_in": 9.0,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-19BB52C3|RF-PRP-8EA8528E|RF-BAT-9BC002F7|1"
+  },
+  {
+   "slot": 91,
+   "parents": [
+    "Single-flight fibre squall probe",
+    "Indoor fibre autonomy testbed"
+   ],
+   "scale": 6.0,
+   "twist": "gps",
+   "name": "Single-flight AI-flown storm cell probe",
+   "purpose": "Flies once into a storm cell under a ground computer's control over fibre, carrying a heavy instrument package and a GPS to place its readings, and is not recovered.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "equipment_kg": 3,
+    "equipment_w": 150,
+    "endurance_min": 120,
+    "range_km": 6,
+    "fibre_length_km": 6,
+    "one_way": true,
+    "design_life_flights": 1,
+    "precision_landing": false,
+    "needs_gps": true,
+    "wind": "strong",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 52.7,
+   "outcome": "refusal",
+   "constraint": "endurance",
+   "asked": "120 min",
+   "possible": "64.1 min is the most any combination that lifts the payload achieves",
+   "reason": "no pack in the catalogue holds the energy for this time at this mass",
+   "what_to_relax": [
+    "endurance",
+    "payload",
+    "reserve"
+   ],
+   "nearest": {
+    "layout": "quad",
+    "prop_in": 29.0,
+    "cells": 12,
+    "auw_g": 13493,
+    "hover_min": 64.1,
+    "range_km": 10.1,
+    "confidence": 0.0035
+   }
+  },
+  {
+   "slot": 92,
+   "parents": [
+    "Single-flight fibre squall probe",
+    "Type 01: Micro whoop"
+   ],
+   "scale": 0.7,
+   "twist": "strong_wind",
+   "name": "Compact single-flight radio gust probe",
+   "purpose": "Flies once by radio video into a gust front to take readings and is not recovered, a compact aircraft a field team can carry, holding a small instrument package fed from its pack.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "equipment_kg": 0.35,
+    "equipment_w": 17.5,
+    "endurance_min": 14,
+    "range_km": 0.7,
+    "one_way": true,
+    "design_life_flights": 1,
+    "precision_landing": false,
+    "wind": "strong",
+    "ip_rated": true,
+    "max_dimension_mm": 400,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 53.0,
+   "outcome": "build",
+   "design": "g-272d42b9-compact-single-flight-radio-gust-probe",
+   "confidence": 0.9695,
+   "aircraft": "quad, 6 in, 6S, 1.44 kg",
+   "auw_g": 1438.9259,
+   "prop_in": 6.0,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-85C13B52|RF-PRP-38CF051F|RF-BAT-9ED844E6|1"
+  },
+  {
+   "slot": 93,
+   "parents": [
+    "Indoor fibre autonomy testbed",
+    "fibre, human pilot, 3 kg, 10 km"
+   ],
+   "scale": 0.25,
+   "twist": "hot",
+   "name": "Hot-warehouse fibre cargo autonomy testbed",
+   "purpose": "Develops ground-computed cargo shuttle flights inside a hot warehouse over a fibre link, carrying a small test load out and back.",
+   "requirement": {
+    "control_system": "fibre_ai_ground",
+    "payload_kg": 0.75,
+    "range_km": 0.245,
+    "endurance_min": 7.35,
+    "fibre_length_km": 0.49,
+    "one_way": false,
+    "wind": "calm",
+    "temperature_c": 40,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 43.4,
+   "outcome": "build",
+   "design": "g-6c6d82d6-hot-warehouse-fibre-cargo-autonomy-testbed",
+   "confidence": 0.9805,
+   "aircraft": "quad, 17 in, 6S, 3.31 kg",
+   "auw_g": 3306.5936,
+   "prop_in": 17.0,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-85F9514E|RF-PRP-41A812C3|RF-BAT-9ED844E6|1"
+  },
+  {
+   "slot": 94,
+   "parents": [
+    "Hot-climate scanner crew training hexacopter",
+    "Sheltered-dock tethered watch drone"
+   ],
+   "scale": 6.0,
+   "twist": "cold",
+   "name": "Tethered winter scanner training hexacopter",
+   "purpose": "Gives scanner crews long cold-weather practice sessions over a fixed spot on ground power, flown by radio video and carrying a heavy survey scanner and the tether's air unit.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "layout": "hexa",
+    "equipment_kg": 7.5,
+    "equipment_w": 120,
+    "endurance_min": 75,
+    "wind": "calm",
+    "temperature_c": -15,
+    "tether_m": 100,
+    "tether_g_per_m": 15,
+    "tether_power_w": 2500,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 9.2,
+   "outcome": "build",
+   "design": "g-f3146d83-tethered-winter-scanner-training-hexacopter",
+   "confidence": 0.9595,
+   "aircraft": "hexa, 29 in, 12S (2 batteries in series), 19.53 kg",
+   "auw_g": 19527.5285,
+   "prop_in": 29.0,
+   "cells": 12,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-F4AC007F|RF-PRP-8F9DBF65|RF-BAT-02D1BD20|2"
+  },
+  {
+   "slot": 95,
+   "parents": [
+    "Windy-bridge short-hop scanning hexacopter",
+    "Windy-coast crowd show hexacopter"
+   ],
+   "scale": 2.8,
+   "twist": "six_rotors",
+   "name": "Redundant windy-viaduct scanning hexacopter",
+   "purpose": "Scans a long viaduct above live traffic in strong wind and rain on autopilot, surviving a motor failure and carrying a laser scanner fed from its pack.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "layout": "hexa",
+    "motor_out_tolerance": true,
+    "equipment_kg": 2.52,
+    "equipment_w": 39.2,
+    "endurance_min": 25.2,
+    "range_km": 1.4,
+    "wind": "strong",
+    "ip_rated": true,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 10.6,
+   "outcome": "build",
+   "design": "g-53d86638-redundant-windy-viaduct-scanning-hexacopter",
+   "confidence": 0.946,
+   "aircraft": "hexa, 29 in, 12S (2 batteries in series), 14.40 kg",
+   "auw_g": 14402.6784,
+   "prop_in": 29.0,
+   "cells": 12,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-F4AC007F|RF-PRP-8F9DBF65|RF-BAT-2CE7A9AE|2"
+  },
+  {
+   "slot": 96,
+   "parents": [
+    "Long-course racing drone",
+    "Type 16: Portable surveillance and public-safety drone"
+   ],
+   "scale": 6.0,
+   "twist": "gps",
+   "name": "Fast-response incident pursuit drone",
+   "purpose": "Races to an incident ahead of ground crews and keeps a moving subject in view, flown by radio video with an observation camera and a GPS aboard.",
+   "requirement": {
+    "control_system": "radio_fpv",
+    "needs_gps": true,
+    "equipment_kg": 0.8,
+    "equipment_w": 15,
+    "endurance_min": 16.8,
+    "range_km": 6.72,
+    "thrust_to_weight": 5,
+    "wind": "moderate",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 57.8,
+   "outcome": "build",
+   "design": "g-d5f92215-fast-response-incident-pursuit-drone",
+   "confidence": 0.956,
+   "aircraft": "quad, 29 in, 12S (2 batteries in series), 6.99 kg",
+   "auw_g": 6993.101,
+   "prop_in": 29.0,
+   "cells": 12,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-F4AC007F|RF-PRP-8F9DBF65|RF-BAT-2880CCE5|2"
+  },
+  {
+   "slot": 97,
+   "parents": [
+    "Single-flight frozen river fibre observer",
+    "Indoor fly-through film drone"
+   ],
+   "scale": 0.5,
+   "twist": "strong_wind",
+   "name": "Single-flight ice-breakup fibre film drone",
+   "purpose": "Films a river ice breakup at close quarters in strong winter wind on a pilot's fibre, carrying a small film camera that runs on its own battery, and stays where it comes down.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "equipment_kg": 0.15,
+    "range_km": 2,
+    "endurance_min": 15,
+    "fibre_length_km": 2,
+    "one_way": true,
+    "design_life_flights": 1,
+    "precision_landing": false,
+    "wind": "strong",
+    "temperature_c": -15,
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 42.2,
+   "outcome": "build",
+   "design": "g-fe641fbf-single-flight-ice-breakup-fibre-film-drone",
+   "confidence": 0.9635,
+   "aircraft": "quad, 11.5 in, 6S, 2.55 kg",
+   "auw_g": 2550.1225,
+   "prop_in": 11.5,
+   "cells": 6,
+   "layout": "quad",
+   "propulsion": "quad|RF-MOT-19BB52C3|RF-PRP-1C6FBD65|RF-BAT-4332A96E|1"
+  },
+  {
+   "slot": 98,
+   "parents": [
+    "Fibre-flown chase camera hexacopter",
+    "Estate-wide piloted crop scout"
+   ],
+   "scale": 0.25,
+   "twist": "strong_wind",
+   "name": "Windy-field harvest chase camera hexacopter",
+   "purpose": "Follows farm machinery at work across open fields in strong wind to film it, a hexacopter flown on a pilot's fibre and carrying a small self-powered camera.",
+   "requirement": {
+    "control_system": "fibre_human",
+    "layout": "hexa",
+    "equipment_kg": 0.15,
+    "endurance_min": 4,
+    "range_km": 0.5,
+    "fibre_length_km": 1,
+    "one_way": false,
+    "wind": "strong",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 18.8,
+   "outcome": "build",
+   "design": "g-01dbc5a1-windy-field-harvest-chase-camera-hexacopter",
+   "confidence": 0.9485,
+   "aircraft": "hexa, 13.5 in, 8S, 5.86 kg",
+   "auw_g": 5856.1903,
+   "prop_in": 13.5,
+   "cells": 8,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-F0B47061|RF-PRP-8637707B|RF-BAT-BBB231B4|1"
+  },
+  {
+   "slot": 99,
+   "parents": [
+    "autonomous, no payload, 1 km, 15 min",
+    "Type 09: LiDAR survey hexacopter"
+   ],
+   "scale": 0.25,
+   "twist": "calm",
+   "name": "Sheltered-yard automatic stockpile scanning hexacopter",
+   "purpose": "Flies a short automatic scan over stockpiles in a sheltered yard with nobody at the controls, a hexacopter carrying a compact laser scanner fed from its pack.",
+   "requirement": {
+    "control_system": "gps_autopilot",
+    "video_system": "none",
+    "layout": "hexa",
+    "equipment_kg": 0.625,
+    "equipment_w": 10,
+    "endurance_min": 3.75,
+    "range_km": 0.25,
+    "wind": "calm",
+    "margin_overrides": {
+     "confidence_refuse_below": 0.9
+    }
+   },
+   "seconds": 22.6,
+   "outcome": "build",
+   "design": "g-397b0367-sheltered-yard-automatic-stockpile-scanning",
+   "confidence": 0.958,
+   "aircraft": "hexa, 18 in, 4S, 3.80 kg",
+   "auw_g": 3798.4095,
+   "prop_in": 18.0,
+   "cells": 4,
+   "layout": "hexa",
+   "propulsion": "hexa|RF-MOT-9B3EC65B|RF-PRP-BC3C72CB|RF-BAT-99FE4AC0|1"
+  }
+ ],
+ "batch": 25
+}

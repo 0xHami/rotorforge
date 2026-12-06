@@ -600,3 +600,40 @@ def test_a_swap_takes_only_a_sourced_part_of_the_roles_category():
     cat._sourced_cache.clear()
     with pytest.raises(ValueError, match=r"RF-BAT-S4S1500 is not sourced \(no reliable source for capacity_mah\): it cannot enter a build"):
         eng.reevaluate(b, {"battery": "RF-BAT-S4S1500"})
+
+
+# ----------------------------------------------------------------------------- ENG-170: what a rejected candidate keeps, and a refusal's own words
+def test_a_rejected_candidate_keeps_its_failed_proofs_and_a_feasible_one_keeps_them_all(cat, policy):
+    """A wide search evaluates tens of thousands of selections and keeps each one for the refusal to draw its numbers from. Of a
+    rejected candidate's proofs only the failed ones are read again, and the others were half its memory: they are dropped once the
+    candidate is filed. A feasible candidate keeps every proof, since it may be the build."""
+    from rotorforge_engine.schema import ProofState
+
+    cands, _ = enumerate_candidates(cat, policy, RequirementSet(**FIBRE))
+    feasible, rejected = [c for c in cands if c.feasible], [c for c in cands if not c.feasible]
+    assert feasible and rejected
+    full = max(len(c.proofs) for c in feasible)
+    assert full > 20 and all(len(c.proofs) == full or len(c.proofs) > 20 for c in feasible)  # every interface, proven or not
+    assert all(p.state == ProofState.FAIL for c in rejected for p in c.proofs)  # nothing but what it fails on
+    failing = [c for c in rejected if c.proofs]
+    assert all(f"compatibility: {c.proofs[0].interface}" in c.failing() for c in failing)  # and what it fails on is still told
+
+
+def test_a_refusal_without_a_branch_of_its_own_states_its_checks_words(engine):
+    """A check the refusal has no sentence of its own for (a span limit here) is stated in the check's words: what it asks, and what
+    the closest combination gives. Never a list printed raw."""
+    r = engine.build(RequirementSet(control_system="radio_fpv", prop_size_in=5, wind="calm", max_dimension_mm=150))
+    assert isinstance(r, Refusal) and r.constraint == "max_dimension"
+    assert r.asked == "span under 150 mm" and r.possible.endswith(" mm on the closest combination") and float(r.possible.split(" ", 1)[0]) > 150
+    assert "[" not in r.asked + r.possible and r.nearest_feasible is not None and "max_dimension" in r.what_to_relax
+
+
+def test_a_figure_short_of_what_was_asked_is_printed_short_of_it():
+    """A range of 27.99 km against 28 km asked read '28.0 km is the most any combination achieves': the figure is printed to one
+    decimal, or to as many as show the shortfall."""
+    from rotorforge_engine.engine import _short_of
+
+    assert _short_of(20.5, 28, "km") == "20.5 km" and _short_of(58.46, 84, "min") == "58.5 min"
+    assert _short_of(27.99, 28, "km") == "27.99 km" and _short_of(27.9996, 28, "km") == "27.9996 km"
+    assert _short_of(9.96, 10.0, "min") == "9.96 min"
+    assert _short_of(28.04, 28, "km") == "28.0 km" and _short_of(12.34, None, "km") == "12.3 km"  # not short of it: the figure as it is

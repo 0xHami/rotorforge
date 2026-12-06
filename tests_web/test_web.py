@@ -339,13 +339,14 @@ def test_units_toggle_converts(page: Page, base_url: str):
 
 
 # ----------------------------------------------------------------------------- WEB-015
-def test_placeholder_pages_exist(page: Page):
-    for path, heading, testid in (("/designs", "Designs", "designs-placeholder"),):
+def test_the_former_placeholder_pages_are_islands(page: Page):
+    # no page is a placeholder: the workshop (WSH-013), the conversation (LLM-010) and the designs (WEB-031, tests_web/test_designs.py) are islands
+    for path, heading, island in (("/designs", "Designs", "island-Designs"),):
         page.goto(path)
         expect(page.get_by_role("heading", name=heading, level=1)).to_be_visible()
-        expect(page.get_by_test_id(testid)).to_be_visible()
+        expect(page.get_by_test_id(island)).to_have_attribute("data-mounted", "true")
+        expect(page.get_by_test_id("designs-placeholder")).to_have_count(0)
         expect(page.get_by_role("navigation", name="Main").get_by_role("link", name=heading)).to_have_count(1)
-    # the two former placeholders are islands since the 09-13 round (WSH-013, LLM-010)
     page.goto("/workshop")
     expect(page.get_by_role("heading", name="Workshop", level=1)).to_be_visible()
     expect(page.get_by_test_id("island-Workshop")).to_have_attribute("data-mounted", "true")

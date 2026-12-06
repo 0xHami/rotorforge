@@ -136,10 +136,29 @@ def models_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return d
 
 
+FIXTURE_PROFILES = ROOT / "tests" / "fixtures" / "profiles"
+
+
 @pytest.fixture(scope="session")
-def api_server(web_assets: Path, tmp_path_factory: pytest.TempPathFactory, models_dir: Path):
+def designs_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The design library the test server reads: the fixture profiles that ask a confidence, built on the fixture catalogue into a
+    temporary directory (tests/fixtures/design_library.py), so no test file ever lands in catalog_data/."""
+    sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
+    from design_library import write_library
+    from synthetic_catalogue import synthetic_catalogue
+
+    from rotorforge_engine import Policy
+
+    d = tmp_path_factory.mktemp("designs")
+    write_library(d, synthetic_catalogue(), Policy(), FIXTURE_PROFILES)
+    return d
+
+
+@pytest.fixture(scope="session")
+def api_server(web_assets: Path, tmp_path_factory: pytest.TempPathFactory, models_dir: Path, designs_dir: Path):
     """uvicorn on a free port serving tests_web/fixture_app.py (create_app() with the synthetic fixture injected; the service itself
-    never loads the fixture), a temporary SQLite database, the rule-based Mode 3 stand-in."""
+    never loads the fixture), a temporary SQLite database, the rule-based Mode 3 stand-in, the fixture's own profiles (the six
+    reference requests as plain missions and two that ask a confidence, tests/fixtures/profiles/README.md) and its own design library."""
     tmp = tmp_path_factory.mktemp("web")
     port = _free_port()
     url = f"http://127.0.0.1:{port}"
@@ -147,6 +166,8 @@ def api_server(web_assets: Path, tmp_path_factory: pytest.TempPathFactory, model
     env.update({
         "DATABASE_URL": f"sqlite+aiosqlite:///{tmp / 'web.db'}",
         "MODELS_DIR": str(models_dir),
+        "PROFILES_DIR": str(FIXTURE_PROFILES),
+        "DESIGNS_DIR": str(designs_dir),
         "LLM_PROVIDER": "fake",
         "PYTHONUNBUFFERED": "1",
     })

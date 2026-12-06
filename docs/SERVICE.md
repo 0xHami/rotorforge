@@ -7,13 +7,14 @@ merged with the components the database holds; an empty catalogue when there are
 refuses), the policy (the database's latest version wins when newer than the file) and the engine. Persistence
 is `rotorforge_db` (SQLite by default, Postgres by URL; migrations on start when `MIGRATE_ON_START`); profiles
 are seeded from `catalog_data/profiles/`: the six reference aircraft and the 21 foundational types of
-`Rotorforge_Reference_Drone_Types.pdf` (`tNN-*.json`, each a whole request asking a confidence of 0.90).
+`Rotorforge_Reference_Drone_Types.pdf` (`tNN-*.json`), each a whole request asking a confidence of 0.90. The design
+library (`catalog_data/designs/`, docs/ENGINE.md) is read when first asked for and again when it changes on disk.
 
 ```
 main.py        create_app(settings, catalogue, policy): startup loads Catalogue and Policy, migrates, seeds, mounts routers, CORS, static; API-key middleware
 deps.py        get_engine, get_catalogue, get_policy, get_session
 settings.py    Settings.from_env() (variables below)
-routes/        health, build, catalogue, policy, profiles, outputs, models, ingest, tools, chat, workshop, pages
+routes/        health, build, catalogue, policy, profiles, designs, outputs, models, ingest, tools, chat, workshop, pages
 ws/live.py     WebSocket /ws/live (Mode 2)
 ```
 
@@ -25,7 +26,8 @@ ws/live.py     WebSocket /ws/live (Mode 2)
 | GET | `/api/builds`, `/api/builds/{run_id}` | stored runs with the requirement |
 | GET | `/api/components` (`category, q, cells, prop_in, sourced_only, limit, offset`), `/api/components/{id}`, `/api/listings/{id}`, `/api/stats` | catalogue pages, detail with provenance, listings and findings, stats |
 | GET, PUT | `/api/policy`; GET `/api/policy/history`, `/api/policy/margins` | the table with meanings; PUT creates a version (409 on a stale `expected_version`); the profiles' values and the user-adjustable keys with ranges |
-| GET, POST, DELETE | `/api/margin-presets`, `/api/profiles` | saved margin choices (`X-User`); the 27 seeded profiles (delete needs ownership) |
+| GET, POST, DELETE | `/api/margin-presets`, `/api/profiles` | saved margin choices (`X-User`); the 27 seeded profiles (delete needs ownership). A shared profile carries `verification`: what the engine answers to it on the sourced catalogue (the build's confidence and aircraft in one line, or the refusal's constraint, what was asked, what is possible and the reason), who verified it and when, its origin (`reference`, `type`) and `current` (false when the catalogue or the policy served is not the one it was computed on). It is null for a user's own profile, for a profile the library has no answer to, and for a shared profile whose request is no longer the one that was checked |
+| GET | `/api/designs` (`origin`), `/api/designs/{id}`, `/api/designs/{id}/card.svg` (`theme` auto, light or dark) | the design library: each design with its aircraft in figures and in one line, its confidence, who verified it, the model that proposed its request and its parents, and `current`; the whole record; its card. 404 unknown id, 422 unknown origin or theme |
 | GET | `/api/builds/{run_id}/bom`, `/firmware`, `/wiring`, `/wiring.svg`, `/placement.svg?view=`, `/guide?format=md\|html\|pdf`, `/visual.json`, `/visual.html`, `/visual.glb`, `/cad`, `/cad/{part}.step\|.stl`, `/explain?llm=` | the outputs; 409 for a refusal; 501 without CadQuery |
 | GET | `/api/models`, `/api/models/{file}` | the manufacturer model store |
 | POST | `/api/workshop` `{run_ids, quantity, technicians, throughput_per_week, in_house_parts, charge_time_min}` | the workshop list |
@@ -47,9 +49,10 @@ OpenAPI at `/docs`.
 | Variable | Meaning | Default |
 |---|---|---|
 | `DATABASE_URL` | SQLAlchemy async URL | `sqlite+aiosqlite:///./rotorforge.db` |
-| `CATALOG_DIR`, `POLICY_PATH`, `PROFILES_DIR`, `MODELS_DIR` | the sourced catalogue, policy JSON, reference profiles, 3D models | `catalog_data/...` |
+| `CATALOG_DIR`, `POLICY_PATH`, `PROFILES_DIR`, `DESIGNS_DIR`, `MODELS_DIR` | the sourced catalogue, policy JSON, seeded profiles, design library, 3D models | `catalog_data/...` |
 | `API_KEY` | required in `X-API-Key` when set | unset |
 | `LLM_ENABLED`, `LLM_PROVIDER` (`anthropic`, `fake`, `off`), `ANTHROPIC_API_KEY`, `ROTORFORGE_LLM_MODEL`, `ROTORFORGE_LLM_TIMEOUT_S`, `ROTORFORGE_LLM_MAX_RETRIES`, `ROTORFORGE_LLM_PRICE_IN_PER_MTOK`, `ROTORFORGE_LLM_PRICE_OUT_PER_MTOK` | Mode 3 and explanations | off; `claude-sonnet-5-5`; 60 s; 2; unpriced |
+| `ROTORFORGE_DESIGN_MODEL` | the model that proposes requests for `scripts/designs.py generate` (needs `ANTHROPIC_API_KEY`) | `claude-opus-5-5` |
 | `WEB_DIR`, `VITE_DEV_URL` | templates and built assets; the Vite dev server (`http://localhost:5173/static`) | `rotorforge_web`, built assets |
 | `MIGRATE_ON_START`, `SEED_ON_START`, `CORS_ORIGINS` | migrations and seeding in the lifespan; CORS | true, true, localhost:5173 |
 | Compose only: `API_PORT`, `WEB_PORT`, `DB_PORT`, `POSTGRES_PASSWORD`, `APP_UID`, `APP_GID`, `SITL_URL` | | 8000, 5173, 55432, rotorforge, 1000 |
@@ -65,12 +68,12 @@ Jinja2 pages served by the API with Vue 3 islands mounted per page; Tailwind 4, 
 | Page | Islands and behaviour |
 |---|---|
 | Home | hero, the three modes, `CatalogueStats` ("This instance": catalogue kind, parts, prices, versions) |
-| Build | `ModeProfiles` (load a profile, edit, build), `ModeLive` (the form on `/ws/live`, live feasibility, refusal with numbers, result preview), `ModeChat` (Mode 3 transcript on `/api/chat`, provider notice, fields panel, feasibility tiles, result or refusal); `RequirementForm` generated from the schema (each group a card with its heading; a field's help is the schema's description, written in plain words with no field identifier or true/false); `MarginsPanel` (profile with meaning, advanced overrides with defaults and ranges (a one-sided limit reads "At least" or "At most"), "re-run under <profile>" on refusals, presets); `LifetimePanel` (the derived floors with origins) |
+| Build | `ModeProfiles` (load a profile, edit, build; the list groups the profiles as reference aircraft, foundational types, other shared profiles and the user's own, a verified one followed by its confidence or "refused"; `VerifiedLine` under the list states what the engine answers to the loaded profile, the build's confidence and aircraft or the refusal's constraint with what was asked and what is possible, who verified it and when, and that the catalogue or the policy has changed since when it has; the line stands only while the fields are the profile's own; `?design=<id>` loads a design of the library the same way), `ModeLive` (the form on `/ws/live`, live feasibility, refusal with numbers, result preview), `ModeChat` (Mode 3 transcript on `/api/chat`, provider notice, fields panel, feasibility tiles, result or refusal); `RequirementForm` generated from the schema (each group a card with its heading; a field's help is the schema's description, written in plain words with no field identifier or true/false); `MarginsPanel` (profile with meaning, advanced overrides with defaults and ranges (a one-sided limit reads "At least" or "At most"), "re-run under <profile>" on refusals, presets); `LifetimePanel` (the derived floors with origins) |
 | Result (`/build/{run_id}`) | a sticky section bar (summary, parts, checks, performance, 3D, confidence, outputs, margins); `RefusalBanner` on a refusal (the constraint, asked, possible, reason and what to relax as sentences, a constraint or request field by its label, never its identifier; a catalogue refusal names the missing parts and the control systems whose every part the catalogue holds), `ResultHeader` (the build named in its title, tiles, status, the first warning and the engine's other notes behind a disclosure), `PartsTable` (three buckets, each part with its role label and why it was chosen, store, price date, `stale`, "Unpriced"; a bucket total, the cost tile and the BOM totals sum the priced lines and read "Unpriced" when no line under them has a price, never $0 (the API's cost fields and BOM totals are then null and the CSV writes `unpriced`); a bucket total over some of its parts says "for the priced parts" and how many are unpriced; a part listed only out of stock reads "Out of stock" with its last price, store and date; alternatives as cards with "Use this" through `/api/reevaluate`), `Proofs` (the interfaces needing attention first, the margin under the result), `Performance` (the figures, the mass breakdown down to the empty aircraft, the fibre on the spool and the cargo so it adds up to the all-up mass, the requirement checks, an unverified one, such as a budget over parts without a price, marked with a question mark), `Confidence` (the explanation with its source as a sentence: "Written from the engine's template." or the model that wrote it), `Visual3D` (scene from `/visual.json`, DOM callouts in two columns, one on the right below 640 px, the opening view framing the whole aircraft between them so no callout covers it, legend, manufacturer models; a refusal's 409 reads as a line that the run has no 3D visual, never as an error), `Outputs` (BOM with quantity and spares, firmware, wiring, guide), `MarginsSection` (the margins used against the policy defaults, by label, and the derived floors) |
 | Catalogue | `CatalogueBrowser`, `ComponentPage` (provenance per field, each field by its label with its unit; engine flags shown apart from spec fields; listings; findings) |
 | Admin | `PolicyEditor` (every value by its label with its meaning, the key in the label's title; save creates a version), `IngestAdmin` (held candidates, promote) |
 | Workshop | `Workshop` (stored builds, technicians, quantity, throughput; lines by rule with price or "Unpriced"; totals; layout); `?run_id=` preselects |
-| Designs | placeholder |
+| Designs | `Designs` (the design library from `/api/designs`: tabs by origin with counts, an order by the library's own, by take-off mass or by confidence, each design on its card in the page's theme with its parents when it was generated, "Open in the parts picker" (`/build?mode=profiles&design=<id>`) and its record; an origin with no design says so) |
 
 Shell: sticky header with the logo, navigation with icons and `aria-current`, `UnitsToggle` (metric with
 imperial), `ThemeToggle`; below `md` a menu button opens the navigation panel; footer with the API docs and
@@ -85,7 +88,7 @@ Design system (`src/styles.css`, `templates/base.html`, `templates/_icons.html`)
 | Dark theme | neutral near-black: canvas `#0B0D12`, surface `#12151C`, raised `#1A1E27`, edge `#252A35`, text `#E2E5EA`, muted `#9AA1AD`, action sky `#38BDF8`, accent mint `#7CD5C7`; `html[data-theme="dark"]` |
 | Switching | the stored choice (`rf-theme`), else the system preference, applied before the first paint |
 | Tokens | CSS variables on `:root` and `:root[data-theme="dark"]`, exposed through `@theme inline` (`bg-paper`, `bg-surface`, `text-ink`, `text-action`, status `ok` / `warn` / `danger` with soft variants); no island names a colour |
-| Components | `rf-card`, `rf-input`, `rf-btn`, `rf-btn-primary`, `rf-btn-ghost`, `rf-table` in `rf-scroll` (`rf-table-wrap` for prose cells), `rf-badge-*`, `rf-tile`, `rf-tabs`, `rf-alert-*`, `rf-link`, `rf-kicker`, `rf-details` (a disclosure), `rf-section-nav`; no class forces capitals |
+| Components | `rf-card`, `rf-input`, `rf-btn`, `rf-btn-primary`, `rf-btn-ghost`, `rf-table` in `rf-scroll` (`rf-table-wrap` for prose cells), `rf-badge-*`, `rf-tile`, `rf-tabs`, `rf-alert-*` (info, ok, warn, danger), `rf-link`, `rf-kicker`, `rf-details` (a disclosure), `rf-section-nav`; no class forces capitals |
 | Fonts, icons | Geist and Geist Mono from Google Fonts; Lucide SVGs (`icon(name)` macro in the shell, `lucide-vue-next` in islands); never emojis, arrows, bullets or dash glyphs |
 | Copy | every user-visible string starts with a capital letter and reads as complete, professional wording, in sentence case (capitals only for names, acronyms and units); an engine identifier (a role, a check, a margin or policy key, a requirement or catalogue field, an enumerated value, a field named inside an engine phrase) is shown by its label (`lib/labels.ts`); units keep their spelling; missing values `n/a`; no em dashes; no catalogue status line on any page |
 
@@ -98,8 +101,10 @@ tools.py    the eight tool definitions from RequirementSet.model_json_schema(); 
             feasibility after every set_fields, build, explain, profiles
 intake.py   IntakeSession: messages, bounded tool loop (eight rounds), number validation on the way out, Turn
 explain.py  explain_with_llm(result, client): structured input, 4 to 8 sentences, every number from the input, template fallback
+propose.py  design proposals: draw (the seed's crossings), propose_tool, propose (one forced tool call per batch), screen;
+            StandInProposer (the `fake` stand-in), ExchangeProposer (a model reached through files)
 validate.py numbers_in, collect_numbers, is_allowed, strip_unknown_numbers
-prompts/    intake.md, explain.md, REVIEW.md
+prompts/    intake.md, explain.md, propose.md, REVIEW.md
 ```
 
 Workflow: the user describes the mission; the model reads the schema and the current fields, asks for what is
@@ -112,6 +117,23 @@ result or the user's words are stripped and reported (integers 0 to 10 pass as o
 re-rounded or rescaled is not invention). The explanation endpoint reports `source` (`template`, the model id or
 `rule-based-fake`), `provider` and warnings; it falls back to the template unless every number is in the input
 and the sentence count is in bounds.
+
+Design generation (`propose.py`, `python scripts/designs.py generate`, DECISIONS.md section 4): the model writes
+requests for aircraft the library does not hold, and nothing else.
+
+| Step | Behaviour |
+|---|---|
+| Draw | `draw(pool, count, seed, start)`: each draw takes two different parents from the library's verified profiles and generated designs, a scale from 0.25 to 6 and one of thirteen twists (a hot or cold day, a high site, strong or calm wind, six rotors, a motor failure survived, a single flight, weather resistance, a GPS, twice the time, twice the reach, none). A draw depends on the seed and its own number alone, so a run is the same draws at any batch size |
+| Ask | the model reads the library (each request with the engine's answer: the build with its confidence, or the refusal with its numbers), the fields it may set with the schema's own meanings and ranges, the draws in words and the names taken, and hands in one design per draw through `propose_designs`, forced. A run asks a round at a time, and each round reads the answers of the rounds before it |
+| Screen | a proposal is kept when it sets fields of `PROPOSABLE` only (what the aircraft is, what it must do, where it works, the pins that name a class of aircraft: no margin, budget, objective, quantity or derived field), the schema accepts it with nothing missing, every number in its name and purpose is a number of its own request, its name is free and its request is not one the library or the run already holds. It then asks the confidence the seeded profiles ask. A dropped proposal is recorded as `invalid`, `known` or `missing` with the reason |
+| Build | the engine builds every kept proposal like any other request; a build that passes the library's checks becomes a record under `generated/` naming the model, the parents, the scale, the twist, the seed and the run; a refusal is recorded with its numbers |
+
+Providers: `anthropic` (the Messages API with `ANTHROPIC_API_KEY`, the model `ROTORFORGE_DESIGN_MODEL`), `exchange` (the
+tool writes `request-<first>-<last>.json`, named by the draws it holds, with the system prompt, the input and the tool's
+definition into a directory and waits for `answer-<first>-<last>.json`; whoever answers is the proposer, a Claude Code
+session for one, and a batch of the same draws is given the answer it was given before, so a resumed run asks nobody twice) and `fake` (`StandInProposer`: the first parent's request with its carried
+masses, power, range, endurance and fibre length times the scale and the twist's fields; no language model, and every
+name and purpose says so).
 
 ## Deployment
 

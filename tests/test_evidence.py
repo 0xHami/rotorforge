@@ -78,7 +78,9 @@ from rotorforge_engine.schema.provenance import CostClass, Derivation, FieldProv
 from rotorforge_sitl.harness.runner import frame_json_from_build
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILES = sorted((ROOT / "catalog_data" / "profiles").glob("0*.json"))  # the six reference aircraft; the foundational types (tNN-*.json) are built on the sourced catalogue (tests/test_foundational_types.py)
+# the six reference aircraft as plain missions (tests/fixtures/profiles/README.md): the service's profiles ask a confidence of 0.90, which the
+# fixture catalogue does not reach on the fibre aircraft; they are built on the sourced catalogue by tests/test_foundational_types.py
+PROFILES = sorted((ROOT / "tests" / "fixtures" / "profiles").glob("0*.json"))
 POLICY_FILE = ROOT / "catalog_data" / "policy" / "default.json"
 REPORTS = ROOT / "catalog_data" / "reports"
 FIX = Path(__file__).parent / "fixtures" / "evidence"
@@ -95,7 +97,7 @@ INGEST = Path(__file__).parent / "fixtures" / "ingest"
 MQTB = ROOT / "tests_scrape" / "fixtures" / "miniquadtestbench.com"
 MQTB_PAGES = (287, 95, 32, 102)  # the four saved full results pages (tests_scrape/fixtures/README.md)
 PROPULSION = "validation_propulsion.json"
-LONG_RANGE = dict(control_system="radio_fpv", prop_size_in=7, wind="calm", range_km=10)  # catalog_data/profiles/03-7-inch-long-range-10-km.json
+LONG_RANGE = dict(control_system="radio_fpv", prop_size_in=7, wind="calm", range_km=10)  # the mission of profile 03, the 7-inch long range
 
 
 def _req(profile: Path) -> RequirementSet:

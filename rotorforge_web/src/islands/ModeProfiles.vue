@@ -1,24 +1,28 @@
 <script setup lang="ts">
 // Mode 1 (WEB-003): load a saved profile, edit the fields, Build -> the result page. A refusal that computed
 // nothing (bad inputs, no run id) is shown here; one with a run id has its own page like any other result.
+// A seeded profile shows what the engine answers to it and who checked it (WEB-031), for as long as the fields are the
+// profile's own; `?design=` loads a design of the library the same way.
 import { sentence } from "../lib/labels";
 import { ChevronDown, ChevronRight, CircleX, Save, Wrench } from "lucide-vue-next";
 import { computed, onMounted, reactive, ref, watch } from "vue";
 
 import RefusalBanner from "../components/RefusalBanner.vue";
+import VerifiedLine from "../components/VerifiedLine.vue";
 import { api, errorMessage } from "../lib/api";
 import { fieldsFromRequirement, invalidFromRefusal, marginsErrorFrom, resultUrl, runBuild } from "../lib/build";
 import { LIFETIME_FIELDS, MARGIN_FIELDS, cleanFields, loadRequirementSchema, type RequirementSchema } from "../lib/schema";
-import type { Profile, Refusal, RunResult } from "../lib/types";
+import type { DesignRecord, Profile, Refusal, RunResult } from "../lib/types";
 import LifetimePanel from "./LifetimePanel.vue";
 import MarginsPanel from "./MarginsPanel.vue";
 import RequirementForm from "./RequirementForm.vue";
 
-const props = defineProps<{ profile?: string | null }>();
+const props = defineProps<{ profile?: string | null; design?: string | null }>();
 
 const schema = ref<RequirementSchema | null>(null);
 const profiles = ref<Profile[]>([]);
 const selected = ref<string>("");
+const design = ref<DesignRecord | null>(null);
 const fields = reactive<Record<string, unknown>>({});
 const building = ref(false);
 const error = ref<string | null>(null);
@@ -33,13 +37,49 @@ const derived = computed(() => lastResult.value?.margins?.derived ?? null);
 const exclude = [...LIFETIME_FIELDS, ...MARGIN_FIELDS];
 const payloadPreview = computed(() => JSON.stringify(cleanFields(fields), null, 1));
 
+// the profiles in the order the picker lists them: the reference aircraft, the foundational types, other shared profiles, the user's own
+const groups = computed(() => {
+  const shared = profiles.value.filter((p) => !p.owner);
+  const of = (origin: string) => shared.filter((p) => p.verification?.origin === origin);
+  return [
+    { label: "Reference aircraft", items: of("reference") },
+    { label: "Foundational types", items: of("type") },
+    { label: "Shared profiles", items: shared.filter((p) => !p.verification) },
+    { label: "Your profiles", items: profiles.value.filter((p) => !!p.owner) },
+  ].filter((g) => g.items.length > 0);
+});
+
+/** The answer the engine gave a profile, after its name in the list: its confidence, or that it is refused. */
+function answer(p: Profile): string {
+  const v = p.verification;
+  if (!v) return "";
+  return v.outcome === "build" && v.confidence != null ? ` (${(v.confidence * 100).toFixed(1)} %)` : " (refused)";
+}
+
+/** The fields in one canonical text, so two sets of fields compare whatever order they were typed in. */
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value && typeof value === "object") {
+    const o = value as Record<string, unknown>;
+    return `{${Object.keys(o).sort().map((k) => `${JSON.stringify(k)}:${canonical(o[k])}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+const loadedFields = ref<string>("");
+const untouched = computed(() => loadedFields.value !== "" && canonical(cleanFields(fields)) === loadedFields.value);
+const verification = computed(() => (untouched.value ? (profiles.value.find((p) => p.name === selected.value)?.verification ?? null) : null));
+const designShown = computed(() => (untouched.value && !selected.value ? design.value : null));
+
 function replaceFields(next: Record<string, unknown>) {
   for (const k of Object.keys(fields)) delete fields[k];
   Object.assign(fields, next);
+  loadedFields.value = canonical(cleanFields(next));
 }
 
 function loadProfile(name: string) {
   selected.value = name;
+  design.value = null;
   const p = profiles.value.find((x) => x.name === name);
   replaceFields(p ? fieldsFromRequirement(p.requirement) : {});
   refusal.value = null;
@@ -48,6 +88,7 @@ function loadProfile(name: string) {
   const url = new URL(location.href);
   if (name) url.searchParams.set("profile", name);
   else url.searchParams.delete("profile");
+  url.searchParams.delete("design");
   history.replaceState(null, "", url.toString());
 }
 
@@ -57,6 +98,11 @@ onMounted(async () => {
     schema.value = s;
     profiles.value = ps;
     if (props.profile && ps.some((p) => p.name === props.profile)) loadProfile(props.profile);
+    else if (props.design) {
+      const d = await api.get<DesignRecord>(`/api/designs/${encodeURIComponent(props.design)}`);
+      design.value = d;
+      replaceFields(fieldsFromRequirement(d.requirement));
+    }
   } catch (e) {
     error.value = errorMessage(e);
   }
@@ -118,7 +164,9 @@ watch(
           <label for="profile-select" class="rf-label">Profile</label>
           <select id="profile-select" class="rf-input mt-1" :value="selected" @change="loadProfile(($event.target as HTMLSelectElement).value)">
             <option value="">Start from an empty requirement</option>
-            <option v-for="p in profiles" :key="p.name" :value="p.name">{{ sentence(p.name) }}<template v-if="p.owner"> ({{ p.owner }})</template></option>
+            <optgroup v-for="g in groups" :key="g.label" :label="g.label">
+              <option v-for="p in g.items" :key="`${p.owner ?? ''}/${p.name}`" :value="p.name">{{ sentence(p.name) }}{{ p.owner ? ` (${p.owner})` : answer(p) }}</option>
+            </optgroup>
           </select>
           <p class="rf-help">A profile is a saved requirement set. Load one, change what you like, then build.</p>
         </div>
@@ -126,6 +174,18 @@ watch(
           <Wrench class="h-4 w-4" aria-hidden="true" />{{ building ? "Building" : "Build" }}
         </button>
       </div>
+      <VerifiedLine
+        v-if="verification"
+        :outcome="verification.outcome" :confidence="verification.confidence" :aircraft="verification.aircraft" :constraint="verification.constraint"
+        :asked="verification.asked" :possible="verification.possible" :verified-by="verification.verified_by" :verified-on="verification.verified_on"
+        :current="verification.current"
+      />
+      <VerifiedLine
+        v-else-if="designShown"
+        outcome="build" :design="designShown.name" :confidence="designShown.verifications[designShown.verifications.length - 1]?.confidence ?? designShown.confidence.score"
+        :aircraft="null" :verified-by="designShown.verifications[designShown.verifications.length - 1]?.by ?? ''"
+        :verified-on="designShown.verifications[designShown.verifications.length - 1]?.on ?? ''" :current="designShown.current"
+      />
     </div>
 
     <p v-if="error" class="rf-alert-danger flex items-start gap-2" role="alert" data-testid="build-error">

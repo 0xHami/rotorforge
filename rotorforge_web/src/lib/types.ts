@@ -210,11 +210,71 @@ export interface Feasibility {
   run: RunMeta | null;
 }
 
+/** What the engine answers to a seeded profile and who checked it (GET /api/profiles, from the design library). */
+export interface ProfileVerification {
+  name: string;
+  origin: "reference" | "type" | "generated" | string;
+  outcome: "build" | "refusal" | string;
+  /** 0 to 1; null for a refusal */
+  confidence: number | null;
+  confidence_asked: number;
+  design: string | null;
+  /** the build in one line: layout, propeller, cells, take-off mass */
+  aircraft: string | null;
+  constraint: string | null;
+  asked: string | null;
+  possible: string | null;
+  reason: string | null;
+  verified_by: string;
+  verified_kind: string;
+  verified_on: string;
+  /** false when the catalogue or the policy has changed since the check */
+  current: boolean;
+}
+
 export interface Profile {
   id?: number;
   name: string;
   requirement: Record<string, unknown>;
   owner: string | null;
+  verification?: ProfileVerification | null;
+}
+
+/** A design of the library in a list (GET /api/designs). */
+export interface DesignSummary {
+  id: string;
+  name: string;
+  origin: "reference" | "type" | "generated" | string;
+  purpose: string | null;
+  /** layout, propeller, cells, take-off mass */
+  line: string;
+  aircraft: { layout: string; rotors: number; prop_in: number; cells: number; packs_series: number; auw_g: number; hover_min: number; range_km: number; twr_derated: number; tethered: boolean };
+  confidence: number;
+  confidence_asked: number;
+  verified: { by: string; kind: string; on: string };
+  verifications: number;
+  proposed_by: string | null;
+  parents: string[] | null;
+  current: boolean;
+}
+
+export interface DesignList {
+  designs: DesignSummary[];
+  counts: Record<string, number>;
+}
+
+/** A design record (GET /api/designs/{id}); only what the pages read is typed. */
+export interface DesignRecord {
+  id: string;
+  name: string;
+  origin: string;
+  purpose: string | null;
+  requirement: Record<string, unknown>;
+  aircraft: Record<string, unknown>;
+  confidence: { score: number };
+  confidence_asked: number;
+  verifications: Array<{ by: string; kind: string; on: string; confidence: number; method: string }>;
+  current: boolean;
 }
 
 export interface AdjustableValue {

@@ -123,6 +123,14 @@ The rules the system is built to. Decided with the owner; change a decision here
   model sets margins only in a turn where the user asked for them; a refusal that passes under another
   profile is relayed as a question, never applied. Token usage is reported; cost only with configured
   prices.
+- Design generation keeps the same boundary. A language model proposes requests and nothing else: a
+  name, a purpose and mission fields, written from the library's designs and a seeded random draw (two
+  parent designs, a scale, a twist). It sets no margin, budget, objective or quantity, sees no part and
+  writes no figure of a result. The engine builds every proposal like any other request, at the
+  confidence the library's profiles ask. A proposal equal to a request the library already answers is
+  dropped, one the schema refuses is recorded as invalid, and one the engine refuses is recorded with
+  its numbers and kept out of the library. The `fake` provider runs the same loop on a rule-based
+  stand-in that scales a parent's request and says in every record that it is no language model.
 
 ## 5. Objectives, budget, outputs
 
@@ -161,6 +169,22 @@ The rules the system is built to. Decided with the owner; change a decision here
   they exist, each with why it was not chosen. Every result carries run metadata (run id, engine
   version, policy hash, catalogue hash, seed) and reproduces exactly; a build carries its requirement
   and selection so a part can be swapped and re-evaluated without a search.
+- A design is a request and the aircraft the engine built for it. The library (`catalog_data/designs/`)
+  keeps a build only at the confidence its request asks, with no failed proof, every requirement check
+  met, every service output and the workshop list made, and a mass table that adds up, with the cargo, to
+  the take-off mass. Every seeded profile (the six reference aircraft and the 21 foundational types) and
+  every generated request asks a confidence of 0.90, the bar a contractor's build is held to, through
+  `confidence_refuse_below` in its margin overrides, so the engine refuses anything below it.
+- Every design record names what computed it (engine version, policy version and hash, catalogue hash,
+  seed, run id) and who verified it. Verifications are a list kept in order. A verifier who ran the
+  engine and checked its result records the engine's own confidence; one who built and flew the aircraft
+  adds an entry with the confidence they stand behind and what they measured. No entry is rewritten or
+  removed, and the verification in force is the latest. A generated design also names the model that
+  proposed its request and the designs it was drawn from.
+- `catalog_data/designs/profiles.json` states what the engine answers to each seeded profile on the
+  sourced catalogue: the build with its confidence, or the refusal with its numbers, and who checked it.
+  The picker shows it beside the profile and says when the request, the catalogue or the policy has
+  changed since.
 - No choice rests on the Monte Carlo sample. Every request and every candidate draws the same confidence
   samples, from one policy seed (`monte_carlo_seed`, recorded in the run metadata), so a field no aircraft
   figure reads never changes the aircraft. Candidates whose scores lie within the confidence term's

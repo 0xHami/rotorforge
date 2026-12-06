@@ -239,6 +239,18 @@ _FAILURE_ORDER: dict[str, float] = {"thrust_to_weight": 0, "pack_power": 1, "alt
 DEMAND_PROOFS = frozenset({"Pack discharge rating", "Battery connector"})
 
 
+def _short_of(value: float, asked: float | None, unit: str) -> str:
+    """A figure that falls short of what was asked, printed short of it: to one decimal, or to as many (four at most) as show the
+    shortfall when one would round it up to the figure asked. A refusal never reads '28.0 km is possible' against '28 km asked'.
+    A figure that is not short of the one asked (or nothing was asked) is printed to one decimal."""
+    if asked is None or value >= asked:
+        return f"{value:.1f} {unit}"
+    for digits in (1, 2, 3, 4):
+        if round(value, digits) < asked:
+            return f"{value:.{digits}f} {unit}"
+    return f"{value:.4f} {unit}"
+
+
 def _floor_words(req: RequirementSet, pol: Policy) -> str:
     """The thrust floor before any mission relief, in words: the wind's, or the request's own thrust-to-weight."""
     if margins_mod.asks_thrust(req, pol):
@@ -827,12 +839,12 @@ class Engine:
                            nearest_feasible=_summary(nearest), what_to_relax=["tether_reserve_min (margin override)", "equipment_kg", "tether_m"])
         if name == "range":
             best_rng = max((c.mission.range_km for c in lifters), default=0.0)
-            return Refusal(constraint="range", asked=f"{req.range_km:g} km", possible=f"{best_rng:.1f} km is the most any combination that lifts the payload achieves",
+            return Refusal(constraint="range", asked=f"{req.range_km:g} km", possible=f"{_short_of(best_rng, req.range_km, 'km')} is the most any combination that lifts the payload achieves",
                            reason="the energy the pack can carry does not cover the distance at this mass and speed",
                            nearest_feasible=_summary(nearest), what_to_relax=["range", "payload", "cruise speed", "reserve"])
         if name == "endurance":
             best_end = max((c.mission.hover_min for c in lifters), default=0.0)
-            return Refusal(constraint="endurance", asked=f"{req.endurance_min:g} min", possible=f"{best_end:.1f} min is the most any combination that lifts the payload achieves",
+            return Refusal(constraint="endurance", asked=f"{req.endurance_min:g} min", possible=f"{_short_of(best_end, req.endurance_min, 'min')} is the most any combination that lifts the payload achieves",
                            reason="no pack in the catalogue holds the energy for this time at this mass", nearest_feasible=_summary(nearest),
                            what_to_relax=["endurance", "payload", "reserve"])
         if name == "budget":
@@ -891,8 +903,10 @@ class Engine:
             return Refusal(constraint=name, asked=f"{failing.interface}: {failing.requirement}",
                            possible=f"{failing.chosen}: {failing.result}" + (f" ({failing.margin})" if failing.margin else ""),
                            reason="the closest combination still fails: " + ", ".join(failed_names), nearest_feasible=_summary(nearest), what_to_relax=relax)
-        return Refusal(constraint=name, asked=str([k.asked for k in nearest.checks if k.name == name] or name),
-                       possible=str([k.got for k in nearest.checks if k.name == name] or "see nearest build"),
+        # a check with no branch of its own above: its own words, what it asks and what the closest combination gives (never a list printed raw)
+        asked = "; ".join(str(k.asked) for k in nearest.checks if k.name == name) or name
+        got = "; ".join(str(k.got) for k in nearest.checks if k.name == name)
+        return Refusal(constraint=name, asked=asked, possible=f"{got} on the closest combination" if got else "see the nearest build",
                        reason="the closest combination still fails: " + ", ".join(failed_names), nearest_feasible=_summary(nearest), what_to_relax=failed_names)
 
     # ------------------------------------------------------------------ feasibility

@@ -24,6 +24,7 @@ x-api-environment: &api-environment
   CATALOG_DIR: ${CATALOG_DIR:-catalog_data/sourced}
   POLICY_PATH: ${POLICY_PATH:-catalog_data/policy/default.json}
   PROFILES_DIR: ${PROFILES_DIR:-catalog_data/profiles}
+  DESIGNS_DIR: ${DESIGNS_DIR:-catalog_data/designs}
   MODELS_DIR: ${MODELS_DIR:-catalog_data/models}
   API_KEY: ${API_KEY:-}
   LLM_ENABLED: ${LLM_ENABLED:-false}

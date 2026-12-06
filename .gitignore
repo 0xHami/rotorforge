@@ -60,3 +60,6 @@ rotorforge_web/static/
 .DS_Store
 Thumbs.db
 .claude/worktrees/
+
+# the design generator's working files (scripts/designs.py generate --provider exchange): the requests handed to a model session and its answers
+.designs/

@@ -1,17 +1,13 @@
-{% set entry = "src/entries/workshop.ts" %}
-{% from "_icons.html" import icon %}
+{% set entry = "src/entries/designs.ts" %}
 {% extends "base.html" %}
 {% block title %}Designs{% endblock %}
 {% block content %}
-<p class="rf-kicker">Designs</p>
-<h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Designs</h1>
-<section class="rf-card mt-5 max-w-3xl" data-testid="designs-placeholder">
-  <div class="flex items-start gap-3">
-    <span class="mt-0.5 text-action">{{ icon("layers", "h-5 w-5") }}</span>
-    <div class="rf-prose text-sm">
-      <p>Designs will present finished, verified aircraft designs ready to build or order. This section opens once the catalogue holds the parts the reference aircraft need.</p>
-      <p>Until then every build result has a permanent page of its own: <a href="/build" class="rf-link">build a drone</a>.</p>
-    </div>
-  </div>
-</section>
+<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Designs</h1>
+<p class="mt-2 max-w-3xl text-sm text-muted">
+  Aircraft the engine has built from the catalogue's parts, each kept only at the confidence its request asks, with who verified it.
+  Open a design in the parts picker to build it again or to change it.
+</p>
+<div class="mt-5" data-island="Designs" data-testid="island-Designs" data-props='{}'>
+  <p class="text-sm text-muted">Loading the designs</p>
+</div>
 {% endblock %}

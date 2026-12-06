@@ -86,7 +86,8 @@ class Reply:
 class LLMClient(Protocol):
     model: str
 
-    def create(self, system: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]], max_tokens: int = 1500) -> Reply: ...
+    def create(self, system: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]], max_tokens: int = 1500,
+               tool_choice: dict[str, Any] | None = None) -> Reply: ...
 
 
 @dataclass
@@ -137,10 +138,14 @@ class AnthropicClient:
         self.model = settings.model
         self._client = anthropic.Anthropic(api_key=settings.api_key, timeout=settings.timeout_s, max_retries=settings.max_retries)
 
-    def create(self, system: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]], max_tokens: int = 1500) -> Reply:
+    def create(self, system: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]], max_tokens: int = 1500,
+               tool_choice: dict[str, Any] | None = None) -> Reply:
+        """One Messages call. `tool_choice` forces a tool (`{"type": "tool", "name": ...}`) where the caller needs a structured answer."""
         kwargs: dict[str, Any] = {"model": self.model, "max_tokens": max_tokens, "system": system, "messages": messages}
         if tools:
             kwargs["tools"] = tools
+            if tool_choice:
+                kwargs["tool_choice"] = tool_choice
         resp = self._client.messages.create(**kwargs)
         blocks: list[TextOut | ToolUse] = []
         for b in resp.content:
@@ -161,7 +166,8 @@ class ScriptedClient:
         self.script = list(script)
         self.calls: list[list[dict[str, Any]]] = []
 
-    def create(self, system: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]], max_tokens: int = 1500) -> Reply:
+    def create(self, system: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]], max_tokens: int = 1500,
+               tool_choice: dict[str, Any] | None = None) -> Reply:
         self.calls.append([dict(m) for m in messages])
         if not self.script:
             return Reply([TextOut("(script exhausted)")], usage=Usage(10, 5, 1))
@@ -294,7 +300,8 @@ class RuleBasedClient:
         self._n += 1
         return f"fake-{self._n}"
 
-    def create(self, system: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]], max_tokens: int = 1500) -> Reply:
+    def create(self, system: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]], max_tokens: int = 1500,
+               tool_choice: dict[str, Any] | None = None) -> Reply:
         usage = Usage(len(json.dumps(messages, default=str)) // 4, 40, 1)
         if not tools:  # the explanation call: echo the template's first sentences, nothing of its own
             try:

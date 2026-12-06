@@ -9,7 +9,7 @@ import tailwindcss from "@tailwindcss/vite";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vite";
 
-const entries = ["home", "build", "result", "catalogue", "component", "admin_policy", "admin_ingest", "workshop"];
+const entries = ["home", "build", "result", "catalogue", "component", "admin_policy", "admin_ingest", "workshop", "designs"];
 
 export default defineConfig({
   base: "/static/",

@@ -4,6 +4,9 @@
   "control_system": "radio_fpv",
   "prop_size_in": 7,
   "wind": "calm",
-  "range_km": 10
+  "range_km": 10,
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
  }
 }

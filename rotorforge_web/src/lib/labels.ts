@@ -214,3 +214,26 @@ export function storeLabel(store: string | null | undefined): string {
   if (STORES[store]) return STORES[store];
   return /^[a-z0-9_]+$/.test(store) ? humanize(store.replace(/_store$/, "")) : store;
 }
+
+// The words a page names a refusal's constraint by, never its identifier (the refusal banner, the picker's verification line).
+const CONSTRAINTS: Record<string, string> = {
+  catalogue: "no complete combination in the catalogue", payload: "payload", range: "range", payload_and_range: "payload and range",
+  endurance: "endurance", thrust_to_weight: "thrust-to-weight", link_range: "link range", budget: "budget", sub_250g: "the 250 g limit",
+  max_dimension: "the size limit", cruise_authority: "cruise authority", climb: "climb", motor_thermal: "motor temperature",
+  pack_power: "pack power", pack_fraction: "the pack's share of the mass", confidence: "confidence", motor_out: "motor-out tolerance",
+  throttle_headroom: "throttle headroom at hover", tether_power: "tether power", tether_reserve: "the reserve on the pack of a tethered aircraft",
+  inputs: "the request", fibre: "fibre length",
+};
+
+export function constraintLabel(c: string | null | undefined): string {
+  if (!c) return "";
+  if (c.startsWith("compatibility: ")) return `compatibility, ${c.slice("compatibility: ".length)}`;
+  return CONSTRAINTS[c] ?? c.replace(/_/g, " ");
+}
+
+/** An ISO date as a page writes it: 5 December 2026. */
+export function longDate(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(`${iso.slice(0, 10)}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+}

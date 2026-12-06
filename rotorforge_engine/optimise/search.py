@@ -153,6 +153,14 @@ class Candidate:
     def failing(self) -> list[str]:
         return [k.name for k in self.checks if not k.ok] + [f"compatibility: {p.interface}" for p in self.proofs if p.state == ProofState.FAIL] + (["confidence"] if self.confidence.refused else [])
 
+    def lighten(self) -> None:
+        """Drop what nothing reads of a candidate that is not feasible: its proofs that did not fail. A wide search evaluates tens of
+        thousands of selections and keeps each one for the refusal to draw its numbers from; of a rejected one's proofs only the
+        failed ones are read again (what it fails on, and the failing proof's own figures), and the rest were half its memory. A
+        feasible candidate keeps every proof: it may be the build."""
+        if not self.feasible:
+            self.proofs = [p for p in self.proofs if p.state == ProofState.FAIL]
+
 
 # ----------------------------------------------------------------------------- helpers
 def _price(cat: Catalogue, cid: str) -> float | None:
@@ -889,6 +897,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
         c = evaluate(cat, policy, req, sel, opt_plan, seed=seed)
         c.warnings += fin_notes
         cands.append(c)
+        first = c
         # no board in the catalogue carries this pack or these currents (DECISIONS.md section 9): the same aircraft with its ESC runs
         # spliced to the pack leads in a harness the workshop builds. The candidate with the board stays, infeasible, so a refusal can
         # name it; the harness one goes on (its regulators picked again: the board's own outputs are gone)
@@ -904,6 +913,7 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
             c = evaluate(cat, policy, req, sel, opt_plan, seed=seed)
             c.warnings += fin_notes
             cands.append(c)
+            first.lighten()  # the candidate with the board has given the harness its reason
         # parallel packs (ENG-032): when only energy fails (the confidence refusal that comes with it does not
         # count, nor a radio link short of the farthest point, which no pack changes) and the mass fraction allows, try 2P
         energy_only = set(c.failing()) - {"confidence"} - {f"compatibility: {i}" for i in LINK_INTERFACES}
@@ -946,6 +956,8 @@ def enumerate_candidates(cat: Catalogue, policy: Policy, req: RequirementSet, ma
                                        + (f"; on the {unit2.name}, which carries the two-pack full-throttle current with the headroom"
                                           if moved and unit2 is not None else ""))
                     cands.append(c2)
+                    c2.lighten()
+        c.lighten()  # filed and done with here: a rejected candidate keeps only what a refusal reads of it
         return c
 
     tol = pin_tolerance_in(req.prop_size_in, policy) if req.prop_size_in else None

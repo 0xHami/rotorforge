@@ -259,6 +259,7 @@ def test_a_setup_citing_a_mission_profile_records_what_the_profile_fixes():
     p02 = ecalc_check.profile_facts("PHY-004 5-inch (catalog_data/profiles/02-5-inch-trainer-cheapest.json: radio FPV, 5 in, calm), pack 1")
     assert p02 is not None and p02["requirement"]["prop_size_in"] == 5 and p02["fixes"] == ["propeller diameter"]
     assert {"motor", "cell type", "all-up weight"} <= set(p02["not_fixed"]) and "propeller diameter" not in p02["not_fixed"]
+    assert "margin_overrides" not in p02["requirement"]  # the confidence the profile asks of the engine is no input of a calculator setup
     assert ecalc_check.profile_facts("coefficient path: UIUC static data") is None
     assert ecalc_check.profile_facts("see catalog_data/profiles/99-none.json")["missing"] is True
     report = json.loads((ROOT / "catalog_data" / "reports" / "validation_ecalc_2026-11-07.json").read_text(encoding="utf-8"))

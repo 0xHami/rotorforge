@@ -48,7 +48,7 @@ from rotorforge_engine.schema.provenance import AccessRoute, CostClass, RobotsSt
 
 NOTE = Path(__file__).parents[1] / "tests_scrape" / "fixtures" / "s.campbellsci.com" / "link-budget_excerpt.txt"  # the passages read here
 NOTE_URL = "https://s.campbellsci.com/documents/us/technical-papers/link-budget.pdf"
-LONG_RANGE = dict(control_system="radio_fpv", prop_size_in=7, wind="calm", range_km=10)  # catalog_data/profiles/03-7-inch-long-range-10-km.json
+LONG_RANGE = dict(control_system="radio_fpv", prop_size_in=7, wind="calm", range_km=10)  # the mission of profile 03, the 7-inch long range
 FIBRE = dict(control_system="fibre_human", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate")
 DB = 0.01  # the hand figures' rounding, dB
 

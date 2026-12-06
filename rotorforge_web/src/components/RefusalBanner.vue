@@ -3,21 +3,14 @@
 // build and what to relax. `passes_under_profile` offers a one-click re-run when the caller knows the fields.
 import { CircleX, RefreshCw } from "lucide-vue-next";
 
-import { fieldWords, marginLabel } from "../lib/labels";
+import { constraintLabel, fieldWords, marginLabel } from "../lib/labels";
 import type { Refusal } from "../lib/types";
 import { mass, usd, distance, pct, num, ratio } from "../lib/units";
 
 defineProps<{ refusal: Refusal; canRerun?: boolean }>();
 const emit = defineEmits<{ rerun: [profile: string] }>();
 
-// the words the banner names a constraint and a request field by, never their identifiers (docs/SERVICE.md: professional wording)
-const CONSTRAINTS: Record<string, string> = {
-  catalogue: "no complete combination in the catalogue", payload: "payload", range: "range", payload_and_range: "payload and range",
-  endurance: "endurance", thrust_to_weight: "thrust-to-weight", link_range: "link range", budget: "budget", sub_250g: "the 250 g limit",
-  max_dimension: "the size limit", cruise_authority: "cruise authority", climb: "climb", motor_thermal: "motor temperature",
-  pack_power: "pack power", pack_fraction: "the pack's share of the mass", confidence: "confidence", motor_out: "motor-out tolerance",
-  throttle_headroom: "throttle headroom at hover",
-};
+// the words the banner names a request field by, never its identifier (docs/SERVICE.md: professional wording)
 const FIELDS: Record<string, string> = {
   prop_size_in: "Propeller size", payload_kg: "Payload", range_km: "Range", endurance_min: "Endurance", fibre_length_km: "Fibre length",
   budget_usd: "Budget", layout: "Layout", control_system: "Control system", wind: "Wind", margin_profile: "Margin profile",
@@ -26,11 +19,6 @@ const FIELDS: Record<string, string> = {
   tether_m: "Tether length", tether_power_w: "Tether power", needs_gps: "GPS", video_system: "Video system", gust_ms: "Gust",
   cells: "Cells",
 };
-
-function constraintLabel(c: string): string {
-  if (c.startsWith("compatibility: ")) return `compatibility, ${c.slice("compatibility: ".length)}`;
-  return CONSTRAINTS[c] ?? c.replace(/_/g, " ");
-}
 
 // one line of a refusal as a sentence: a leading request field named by its label, the first letter in capitals
 function sentence(s: string): string {

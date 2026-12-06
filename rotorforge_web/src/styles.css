@@ -252,6 +252,10 @@
     @apply rounded-xl border bg-danger-soft px-4 py-3 text-sm text-text;
     border-color: color-mix(in srgb, var(--rf-danger) 35%, transparent);
   }
+  .rf-alert-ok {
+    @apply rounded-xl border bg-ok-soft px-4 py-3 text-sm text-text;
+    border-color: color-mix(in srgb, var(--rf-ok) 35%, transparent);
+  }
   .rf-link {
     @apply text-action underline decoration-1 hover:text-action-strong;
     text-decoration-color: color-mix(in srgb, var(--rf-action) 40%, transparent);

@@ -29,7 +29,8 @@ physics; grams, mm, inches and mAh at the boundaries. Air density ρ, g = 9.8066
 | `margins.py` | `derive(req, policy, cruise_speed)`, `apply(policy, derived, wind)` |
 | `confidence/montecarlo.py` | `evaluate(nominal, uncertainties, requirements, policy, seed) -> ConfidenceBreakdown` |
 | `engine.py` | `Engine`: build, feasibility, reevaluate, refusals, run metadata |
-| `outputs/` | BOM, firmware, wiring, placement, visual, models, GLB, CAD, materials, guide, explain, workshop (below) |
+| `outputs/` | BOM, firmware, wiring, placement, visual, models, GLB, CAD, materials, guide, explain, workshop, the design card (below) |
+| `designs.py`, `schema/designs.py` | the design library: a build made into a record, what keeps a build out, the records on disk (Designs, below) |
 | `catalog/` | store, validator, access register, ingestion parsers, merge, promote (docs/DATA.md) |
 
 ## Policy
@@ -366,7 +367,9 @@ A build stored without these figures is read with the ones its stored selection 
   OK, no FAIL proof, confidence not refused. Each bucket keeps its item count and the parts without a price
   (`Candidate.cost_items`, `unpriced`, `cost_known`); the budget check fails when the priced parts in its scope
   exceed it and is `unverified` (OK, named in the build's warnings as "budget unverified") when they fit but a
-  part in scope has no price (ENG-159).
+  part in scope has no price (ENG-159). Every candidate is kept for a refusal to draw its numbers from; a candidate that is
+  not feasible keeps only its failed proofs once it is filed (`Candidate.lighten`: nothing reads the others again, and they
+  were half its memory, about 1.8 GB against 0.8 GB on a search of 22,800 selections), a feasible one keeps them all.
 - A short link refuses as `link_range` (after range, before endurance) with, per short link, the distance needed, the reach of the best pairing the catalogue offers with its parts and limit, the shortfall and what to relax (range, the fade margin when the budget or a closed link's stated range governs, parts to add; for a closed link also the stated range that would reach and the budget figures that would let the stated range only bound the reach); `reevaluate` refuses a swap that leaves a link short the same way.
 - `rank`: objective (reliable or cheap), requirement-margin term, hover band term (the hover fraction from the
   candidate's own full-throttle point) and, under the reliable objective, the mass term that sizes the aircraft to
@@ -402,7 +405,7 @@ A build stored without these figures is read with the ones its stored selection 
   confidence (fewest failures, then the best ratio among them; a short link orders none): a candidate that fails only the
   confidence comes first, ordered as a tie is (the capability margins, then mass, then cost), and gives a confidence refusal
   naming the highest confidence of any candidate that passes every check and proof; the constraint by priority (a fibre spool shorter than the farthest point before the range it bounds); the refusal's `margins.derived` are its nearest build's, at that build's own cruise speed; `passes_under_profile` from a re-run under the less
-  conservative profiles, pins in `what_to_relax`. A request whose own `thrust_to_weight` sets the floor and is not reached is refused on `thrust_to_weight`: asked, the figure on published thrust with what the aircraft carries; possible, the highest published thrust-to-weight of any combination whose pack feeds it and whose proofs hold, with that build. A compatibility refusal carries the failing proof's figures (asked: the interface and its requirement; possible: the parts, the result and the margin); a CAN GPS refused because the build's firmware has no CAN driver adds a GPS on a UART and `needs_gps` to what to relax. `feasibility`: max payload, max range and endurance among lifters,
+  conservative profiles, pins in `what_to_relax`. A check the refusal has no sentence of its own for (a span limit) is stated in the check's words: what it asks, and what the closest combination gives. A range or an endurance a refusal gives as possible is printed short of the figure asked, to one decimal or to as many as show the shortfall (27.99 km against 28 km asked, never 28.0). A request whose own `thrust_to_weight` sets the floor and is not reached is refused on `thrust_to_weight`: asked, the figure on published thrust with what the aircraft carries; possible, the highest published thrust-to-weight of any combination whose pack feeds it and whose proofs hold, with that build. A compatibility refusal carries the failing proof's figures (asked: the interface and its requirement; possible: the parts, the result and the margin); a CAN GPS refused because the build's firmware has no CAN driver adds a GPS on a UART and `needs_gps` to what to relax. `feasibility`: max payload, max range and endurance among lifters,
   min cost, feasible layouts and prop sizes, missing fields; a fibre request without a fibre length is probed on the catalogue's longest spool, never an assumed one. `reevaluate`: the stored selection with parts swapped by
   role, evaluated without a search; a swap that breaks a check is a refusal; a swap of a part of another category, into a role
   the build does not hold, or of a part the sourced gate does not pass is refused with the reason, naming the fields without a
@@ -425,6 +428,7 @@ A build stored without these figures is read with the ones its stored selection 
 | `cad.py`, `materials.py` | `planned_parts()`: spool mount, release bracket, camera mount, computer tray, landing-gear extension, frame-spec plates, each dimension with its source; STEP and STL through CadQuery (optional `cad` extra); print settings per material (PETG, ASA, PA-CF) |
 | `guide.py` | the nine-section build guide (summary, parts, tools, build order with per-part steps from dimensions, firmware, first flight, cargo, spool and computer specifics with the printed parts, bench checks, software and simulation) as Markdown, HTML and PDF; a parts bucket none of whose lines has a price reads 'unpriced' in the totals line, with its parts named |
 | `explain.py` | deterministic English for builds, confidence and refusals; the LLM-off fallback. A cost is stated over priced lines only: an aircraft with no priced part reads unpriced, never $0, and a partly priced one names the parts left out |
+| `card.py` | `card_svg(entry, theme)`: one self-contained SVG of a design record (the aircraft from above to scale from the record's geometry, a scale bar, the headline figures, the confidence against the confidence asked, who verified it) or of a refused profile (the constraint, what was asked, what is possible, and what a catalogue refusal lacks); the theme's colours, light, dark or following the page; no script, font or image fetched |
 | `evidence.py` | the evidence bundle per build, JSON and Markdown (`python -m rotorforge_engine.outputs.evidence --profile P --catalogue DIR --policy FILE [--ecalc DIR] [--reports DIR] [--sitl FILE] --out DIR`), below |
 
 Evidence bundle: every number names its source (URL, path or source id), a policy key or the computation that produced
@@ -463,3 +467,42 @@ the heavy station and the crimp tooling, and matches no stripper, crimp tool or 
 service. `workshop()` returns lines with rule, spec, priority and a priced catalogue tool or "unpriced", a
 layout, totals and notes; `workshop_cost_estimate` prices the must-have equipment per search candidate for
 `budget_scope.workshop`.
+
+## Designs (`designs.py`, `schema/designs.py`, `scripts/designs.py`)
+
+A design is a request and the aircraft the engine built for it (DECISIONS.md section 5). The library is
+`catalog_data/designs/`: one record per design under `reference/`, `types/` and `generated/`, `profiles.json` (what the
+engine answers to each seeded profile) and `runs/` (a report per generation run).
+
+| Function | Does |
+|---|---|
+| `requirement_hash(request)` | 16 hex naming a request: the fields that differ from the schema's defaults, as canonical JSON. A field typed at its default and a field left out are one request |
+| `confidence_asked(request)` | the confidence a request asks: its `confidence_refuse_below` override, or None |
+| `service_outputs(build, req, cat, pol)` | every output the service gives of a build, made as its routes make them: the parts list, firmware, wiring, guide, placement, visual, printed parts, explanation; each `ok` or the error it raised |
+| `shortfalls(build, asked, outputs, workshop_lines)` | what keeps a build out of the library, each with its numbers: a confidence under the one asked (or none asked), a failed proof, an unmet requirement check, an output not made, no workshop list, a mass table that does not add up, with the cargo, to the take-off mass |
+| `design_record(...)` | the record of a build the library keeps; raises naming every shortfall otherwise. The record copies the engine's figures to four decimals: the request and its hash, the headline aircraft figures, the whole `Performance`, the geometry of the placement, the parts with their component ids, the mass table, the requirement checks, the proofs by state with every interface that is not proven (both sides and the note: what a builder checks by hand), the confidence breakdown, costs, the workshop list's size, the outputs, the selection, and what computed it (engine version, policy version and hash, catalogue hash, seed, run id) |
+| `verification_of(build, pol, by, kind, on)` | the verification of a verifier who ran the engine and checked its result: the confidence is the engine's own, the method says what was checked and on which catalogue and policy |
+| `profile_verification(...)` | a seeded profile's row: the build with its confidence and its record's id, or the refusal with its constraint, what was asked, what is possible and the reason |
+| `DesignLibrary` | `load` (every file validated; a file that is not the record it is named for raises), `save`, `remove`, `save_profiles`, `of_origin`, `known_requests` (the requests the library has an answer to, the refused profiles included) |
+
+`Verification`: who, what kind (model, contractor, owner), the day, the confidence that verifier stands behind, the method,
+figures measured on the built aircraft and a note. A record keeps every verification in order and `verified()` is the
+latest; a later verifier adds an entry and rewrites none.
+
+`python scripts/designs.py` is the library's tool. Every heavy step builds in worker processes that serve one build each
+and are replaced, and starts a further build only while `--min-free-gb` of memory is available.
+
+| Command | Does |
+|---|---|
+| `verify --verified-by NAME --kind KIND` | builds every profile of `catalog_data/profiles/` on `catalog_data/sourced` with the saved policy and writes `profiles.json` and one record per profile that builds; a profile that no longer builds keeps no record; a crash or a build short of the library's checks stops the run with nothing written |
+| `check` | builds the same profiles and prints where today's answers differ from the library (a row's outcome, hashes, confidence, aircraft or refusal numbers; a record's run id, parts or headline figures); writes nothing and exits 1 on a difference |
+| `generate --count N --seed S --verified-by NAME --kind KIND` | draws N crossings of the library, has a model write a request for each (docs/SERVICE.md), builds every request, keeps the builds as records under `generated/` and writes the run's report after every build; `--resume RUN` goes on with an interrupted run as the run it was (its seed, count, day, rounds and batches), builds only the draws it has no outcome for, and reads each round as it read it the first time (the library without the designs the run kept in that round and after it) |
+| `pictures` | the cards under `docs/assets/designs/` and the README's pictures, from the records |
+| `status` | what the library holds |
+
+A run report (`runs/<day>-seed<S>.json`) states the seed, the rounds' and the batches' size, the model that proposed, who
+verified, the catalogue and policy hashes, the token usage, and every proposal with its draw (parents, scale, twist), its request and its outcome: `build`
+with the design's id and figures, `refusal` with the constraint, what was asked, what is possible, the reason and the
+nearest build, `invalid`, `known` or `missing` with the reason, `short` or `crash`. Its summary counts the outcomes, the
+refusals by constraint and the draws by scale, and gives the span of the aircraft kept: take-off mass, propeller size,
+cells, layouts and how many different propulsion sets.

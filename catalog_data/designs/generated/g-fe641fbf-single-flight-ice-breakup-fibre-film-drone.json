@@ -1,0 +1,704 @@
+{
+ "schema_version": 1,
+ "id": "g-fe641fbf-single-flight-ice-breakup-fibre-film-drone",
+ "name": "Single-flight ice-breakup fibre film drone",
+ "origin": "generated",
+ "purpose": "Films a river ice breakup at close quarters in strong winter wind on a pilot's fibre, carrying a small film camera that runs on its own battery, and stays where it comes down.",
+ "lineage": {
+  "proposed_by": "claude-mythos-5-2",
+  "provider": "exchange",
+  "parents": [
+   "Single-flight frozen river fibre observer",
+   "Indoor fly-through film drone"
+  ],
+  "scale": 0.5,
+  "twist": "strong_wind",
+  "twist_words": "works in strong wind",
+  "seed": 1,
+  "slot": 97,
+  "run": "2026-12-05-seed1"
+ },
+ "requirement": {
+  "control_system": "fibre_human",
+  "equipment_kg": 0.15,
+  "range_km": 2,
+  "endurance_min": 15,
+  "fibre_length_km": 2,
+  "one_way": true,
+  "design_life_flights": 1,
+  "precision_landing": false,
+  "wind": "strong",
+  "temperature_c": -15,
+  "margin_overrides": {
+   "confidence_refuse_below": 0.9
+  }
+ },
+ "requirement_hash": "fe641fbfd2d77465",
+ "confidence_asked": 0.9,
+ "aircraft": {
+  "layout": "quad",
+  "rotors": 4,
+  "prop_in": 11.5,
+  "cells": 6,
+  "packs_series": 1,
+  "pack_wh": 115.44,
+  "auw_g": 2550.1225,
+  "empty_g": 2550.1225,
+  "cargo_g": 0.0,
+  "wheelbase_mm": 454.401,
+  "overall_diameter_mm": 746.501,
+  "hover_min": 25.6579,
+  "range_km": 2.1,
+  "twr_derated": 3.9712,
+  "twr_published": 5.6731,
+  "tethered": false,
+  "firmware": "betaflight",
+  "frame_is_specification": true,
+  "motor": "KDE2315XF-885 Brushless Motor for Electric Multi-Rotor (sUAS) Series",
+  "propeller": "APC 11.5x4",
+  "battery": "CNHL Racing Series 5200mAh 22.2V 6S 90C Lipo Battery with EC5 Plug"
+ },
+ "performance": {
+  "auw_g": 2550.1225,
+  "empty_g": 2550.1225,
+  "cargo_g": 0.0,
+  "rotors": 4,
+  "prop_in": 11.5,
+  "cells": 6,
+  "packs_series": 1,
+  "pack_v_nom": 22.2,
+  "hover_thrust_per_rotor_g": 637.5306,
+  "hover_throttle_fraction": 0.2518,
+  "hover_current_a": 12.241,
+  "hover_power_w": 270.6099,
+  "motor_max_current_a": 61.8446,
+  "motor_max_current_source": "model",
+  "pack_full_throttle_current_a": 247.5071,
+  "hover_duty": 0.3217,
+  "stand_thrust_g": 4670.0656,
+  "hover_min": 25.6579,
+  "cruise_speed_kmh": 30.0,
+  "cruise_speed_origin": "range-optimal",
+  "cruise_power_w": 763.3451,
+  "cruise_min": 9.0301,
+  "range_km": 2.1,
+  "twr_derated": 3.9712,
+  "twr_published": 5.6731,
+  "climb_rate_ms": 40.0,
+  "climb_rate_display": "> 30 m/s",
+  "climb_rate_clamped": true,
+  "landing_cell_v": 3.3732,
+  "max_payload_g": 1500.6975,
+  "ceiling_m": 10998.1791,
+  "ceiling_display": "> 6000 m",
+  "ceiling_clamped": true,
+  "cruise_authority": 2.6854,
+  "mission_minutes": 15.0,
+  "design_life_flights": 1,
+  "wheelbase_mm": 454.401,
+  "tip_clearance_mm": 29.21,
+  "overall_diameter_mm": 746.501,
+  "footprint_folded_mm": null,
+  "tip_mach": 0.7193,
+  "cg_offset_mm_full": 12.9966,
+  "cg_offset_mm_empty": 12.9966,
+  "packs_over_life": null,
+  "tethered": false,
+  "pack_cycle_life": null,
+  "pack_wh": 115.44,
+  "efficiency_g_per_w": 9.4236,
+  "notes": [
+   "propulsion figures from: model",
+   "thrust derate 0.7; thrust-to-weight floor 2.5 in strong wind",
+   "ESC loss 0.22 W per rotor: I^2 R at 9.4 A through the ESC's 0.0025 ohm",
+   "cruise speed 30 km/h chosen for maximum range (least energy per metre at take-off mass, 15 m/s headwind share)",
+   "range 2.1 km: the 2.1 km spool governs (the pack's energy reaches 4.5 km)",
+   "full-throttle thrust 3617 g per rotor from the coefficient model, 12420 rpm (model)",
+   "full throttle at the loaded pack: 20.644 V, 22.20 V less 204.31 A (4 rotors and the continuous load) through the pack's 7.62 mOhm",
+   "coefficient model: 12420 rpm and 51.04 A per motor at 20.517 V on the motor, the 20.644 V pack less 0.128 V across the ESC's 0.0025 ohm",
+   "ESC resistance 0.0025 ohm: eCalc's class 'max 100A' for a 100 A ESC (policy esc_resistance_by_class)",
+   "full-throttle current for the ratings at full charge (25.20 V behind the pack's 7.62 mOhm), an upper estimate on this propeller: 61.84 A, the coefficient model's own 61.84 A at the 23.32 V pack, without the ESC's drop; the largest of it and 24.00 A, the motor's rated 24 A (no figure measured at full throttle on this propeller states a current)",
+   "pack current at full throttle at full charge, an upper estimate the pack leads are sized for: 247.51 A, 4 rotors at 61.84 A (the full-throttle current for the ratings, 61.84 A) and the continuous loads' 3.0 W at the pack's 23.32 V (0.13 A), 25.20 V behind its 7.62 mOhm",
+   "thrust on the stand at full charge (25.20 V, the bench's air), an upper estimate on this propeller: 4670 g, the coefficient model's own full throttle at 25.20 V in the bench's air, without an ESC drop",
+   "climb and/or ceiling sit on the solver's bound and are shown as '> cap'",
+   "pack cycle life not published: packs over the design life cannot be counted"
+  ]
+ },
+ "geometry": {
+  "rotors": 4,
+  "wheelbase_mm": 454.401,
+  "arm_length_mm": 227.2005,
+  "prop_diameter_mm": 292.1,
+  "overall_diameter_mm": 746.501,
+  "plate_mm": 127.2323,
+  "motor_diameter_mm": 29.0,
+  "cg": {
+   "takeoff_mm": 12.9966,
+   "end_mm": 12.9966,
+   "envelope_mm": 45.4401,
+   "inside": true
+  },
+  "items": [
+   {
+    "id": "frame_plate",
+    "role": "frame",
+    "shape": "box",
+    "size": [
+     127.2323,
+     127.2323,
+     6.0
+    ],
+    "pos": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": "battery",
+    "role": "battery",
+    "shape": "box",
+    "size": [
+     161.0,
+     49.0,
+     46.0
+    ],
+    "pos": [
+     0.0,
+     0.0,
+     29.0
+    ]
+   },
+   {
+    "id": "spool",
+    "role": "fibre_kit",
+    "shape": "cylinder",
+    "size": [
+     60.0,
+     60.0,
+     48.0
+    ],
+    "pos": [
+     79.5202,
+     0.0,
+     -32.0
+    ]
+   },
+   {
+    "id": "camera",
+    "role": "camera",
+    "shape": "box",
+    "size": [
+     14.0,
+     14.0,
+     14.0
+    ],
+    "pos": [
+     -70.6161,
+     0.0,
+     10.0
+    ]
+   },
+   {
+    "id": "receiver",
+    "role": "receiver",
+    "shape": "box",
+    "size": [
+     30.0,
+     20.0,
+     10.0
+    ],
+    "pos": [
+     0.0,
+     -78.6161,
+     10.0
+    ]
+   }
+  ]
+ },
+ "parts": [
+  {
+   "role": "frame",
+   "component_id": "SPEC-FRAME",
+   "name": "Frame spec: 4 arms, 454 mm wheelbase, 11.5 in props",
+   "quantity": 1.0,
+   "bucket": "aircraft",
+   "unit_price_usd": null,
+   "store": null,
+   "url": null
+  },
+  {
+   "role": "motor",
+   "component_id": "RF-MOT-19BB52C3",
+   "name": "KDE2315XF-885 Brushless Motor for Electric Multi-Rotor (sUAS) Series",
+   "quantity": 4.0,
+   "bucket": "aircraft",
+   "unit_price_usd": 85.0,
+   "store": "kde_store",
+   "url": "https://www.kdedirect.com/products/kde2315xf-885"
+  },
+  {
+   "role": "esc",
+   "component_id": "RF-ESC-DE74D084",
+   "name": "Lumenier ELITE PRO 100A V2 6-12S BLHeli_32 4-in-1 ESC",
+   "quantity": 1.0,
+   "bucket": "aircraft",
+   "unit_price_usd": 519.99,
+   "store": "lumenier_store",
+   "url": "https://www.lumenier.com/products/lumenier-elite-pro-100a-v2-6-12s-blheli-32-4-in-1-esc"
+  },
+  {
+   "role": "flight_controller",
+   "component_id": "RF-FC-7A53299E",
+   "name": "BLITZ Mini F7 V1.2 Flight Controller",
+   "quantity": 1.0,
+   "bucket": "aircraft",
+   "unit_price_usd": 49.99,
+   "store": "iflight_store",
+   "url": "https://shop.iflight.com/BLITZ-Mini-F7-Flight-Controller-Pro1670"
+  },
+  {
+   "role": "propeller",
+   "component_id": "RF-PRP-1C6FBD65",
+   "name": "APC 11.5x4",
+   "quantity": 4.0,
+   "bucket": "aircraft",
+   "unit_price_usd": null,
+   "store": "apc_store",
+   "url": "https://www.apcprop.com/product/11-5x4/"
+  },
+  {
+   "role": "battery",
+   "component_id": "RF-BAT-4332A96E",
+   "name": "CNHL Racing Series 5200mAh 22.2V 6S 90C Lipo Battery with EC5 Plug",
+   "quantity": 1.0,
+   "bucket": "aircraft",
+   "unit_price_usd": 76.99,
+   "store": "cnhl_store",
+   "url": "https://chinahobbyline.com/products/cnhl-racing-series-5200mah-22-2v-6s-90c-lipo-battery-with-ec5-plug?variant=42646851616982"
+  },
+  {
+   "role": "fibre_kit",
+   "component_id": "RF-FIB-D3C1E29F",
+   "name": "Fiber Optic Canister V2 - 2km",
+   "quantity": 1.0,
+   "bucket": "aircraft",
+   "unit_price_usd": 390.0,
+   "store": "lumenier_store",
+   "url": "https://www.lumenier.com/products/fiber-optic-canister-v2-2km"
+  },
+  {
+   "role": "camera",
+   "component_id": "RF-CAM-9CADBD38",
+   "name": "RunCam Racer Nano 4",
+   "quantity": 1.0,
+   "bucket": "aircraft",
+   "unit_price_usd": 45.49,
+   "store": "lumenier_store",
+   "url": "https://www.lumenier.com/products/runcam-racer-nano-4-fpv-camera"
+  },
+  {
+   "role": "receiver",
+   "component_id": "RF-RX-25415B3C",
+   "name": "RadioLink ELRS(915MHz)",
+   "quantity": 1.0,
+   "bucket": "aircraft",
+   "unit_price_usd": null,
+   "store": null,
+   "url": null
+  },
+  {
+   "role": "radio",
+   "component_id": "RF-RAD-959229E3",
+   "name": "Jumper T14",
+   "quantity": 1.0,
+   "bucket": "ground_kit",
+   "unit_price_usd": null,
+   "store": null,
+   "url": null
+  },
+  {
+   "role": "charger",
+   "component_id": "RF-CHG-F8E0FC68",
+   "name": "K2 Air DC 1000W/AC 200W Dual-Channel Smart Charger",
+   "quantity": 1.0,
+   "bucket": "fleet",
+   "unit_price_usd": 97.495,
+   "store": "lumenier_store",
+   "url": "https://www.lumenier.com/products/isdt-k2-air-bluetooth-20a-dual-smart-charger-discharger-ac-200w-dc-500w-x2"
+  }
+ ],
+ "mass_table": [
+  {
+   "item": "Frame spec: 4 arms, 454 mm wheelbase, 11.5 in props",
+   "mass_g": 372.1236,
+   "provenance": "policy"
+  },
+  {
+   "item": "4 x motor KDE2315XF-885 Brushless Motor for Electric Multi-Rotor (sUAS) Series",
+   "mass_g": 300.0,
+   "provenance": "spec"
+  },
+  {
+   "item": "1 x ESC Lumenier ELITE PRO 100A V2 6-12S BLHeli_32 4-in-1 ESC",
+   "mass_g": 113.0,
+   "provenance": "spec"
+  },
+  {
+   "item": "flight controller BLITZ Mini F7 V1.2 Flight Controller",
+   "mass_g": 5.0,
+   "provenance": "spec"
+  },
+  {
+   "item": "4 x propeller APC 11.5x4",
+   "mass_g": 164.44,
+   "provenance": "spec"
+  },
+  {
+   "item": "1 x battery CNHL Racing Series 5200mAh 22.2V 6S 90C Lipo Battery with EC5 Plug",
+   "mass_g": 763.0,
+   "provenance": "spec"
+  },
+  {
+   "item": "fibre spool canister + airborne unit (Fiber Optic Canister V2 - 2km)",
+   "mass_g": 420.0,
+   "provenance": "spec"
+  },
+  {
+   "item": "camera RunCam Racer Nano 4",
+   "mass_g": 4.5,
+   "provenance": "spec"
+  },
+  {
+   "item": "receiver RadioLink ELRS(915MHz)",
+   "mass_g": 0.9,
+   "provenance": "spec"
+  },
+  {
+   "item": "mission equipment (stated in the request)",
+   "mass_g": 150.0,
+   "provenance": "request"
+  },
+  {
+   "item": "wiring, connectors, hardware",
+   "mass_g": 257.159,
+   "provenance": "policy"
+  }
+ ],
+ "checks": [
+  {
+   "check": "thrust_to_weight",
+   "ok": true,
+   "asked": "2.50 (strong wind)",
+   "got": "3.97 on derated thrust",
+   "margin": 0.5885,
+   "unverified": false
+  },
+  {
+   "check": "cruise_authority",
+   "ok": true,
+   "asked": "1.30 at 111 km/h airspeed (cruise + gust)",
+   "got": "2.69",
+   "margin": 1.0657,
+   "unverified": false
+  },
+  {
+   "check": "endurance",
+   "ok": true,
+   "asked": "15 min",
+   "got": "25.7 min hover",
+   "margin": 0.7105,
+   "unverified": false
+  },
+  {
+   "check": "range",
+   "ok": true,
+   "asked": "2 km one way",
+   "got": "2.1 km",
+   "margin": 0.05,
+   "unverified": false
+  },
+  {
+   "check": "climb",
+   "ok": true,
+   "asked": "3 m/s",
+   "got": "40.0 m/s",
+   "margin": 12.3333,
+   "unverified": false
+  },
+  {
+   "check": "motor_thermal",
+   "ok": true,
+   "asked": "hover under 85 % of motor rating (single flight of ~15 min)",
+   "got": "13 %",
+   "margin": 5.6661,
+   "unverified": false
+  },
+  {
+   "check": "throttle_headroom",
+   "ok": true,
+   "asked": "hover duty under 0.80",
+   "got": "0.32",
+   "margin": 1.4872,
+   "unverified": false
+  },
+  {
+   "check": "pack_fraction",
+   "ok": true,
+   "asked": "battery under 70 % of all-up mass",
+   "got": "30 %",
+   "margin": 1.3396,
+   "unverified": false
+  },
+  {
+   "check": "pack_power",
+   "ok": true,
+   "asked": "pack can supply hover power",
+   "got": "ok",
+   "margin": 0.0,
+   "unverified": false
+  }
+ ],
+ "proofs": {
+  "warn": 3,
+  "unverified": 14,
+  "ok": 14,
+  "to_check": [
+   {
+    "interface": "Motor to frame arm",
+    "state": "warn",
+    "requirement": "motor pattern unknown",
+    "chosen": "frame to be specified",
+    "result": "Frame spec carries the motor pattern",
+    "note": "no catalogue frame; the frame spec lists this pattern as a requirement"
+   },
+   {
+    "interface": "Propeller to motor",
+    "state": "unverified",
+    "requirement": "not in catalogue",
+    "chosen": "not in catalogue",
+    "result": "Cannot verify",
+    "note": "a figure is missing from the catalogue; check by hand before ordering"
+   },
+   {
+    "interface": "Propeller size to motor, smallest",
+    "state": "unverified",
+    "requirement": "11.5 in",
+    "chosen": "not in catalogue",
+    "result": "Cannot verify",
+    "note": "a figure is missing from the catalogue; check by hand before ordering"
+   },
+   {
+    "interface": "Battery to flight controller",
+    "state": "unverified",
+    "requirement": "6S",
+    "chosen": "input range not in catalogue",
+    "result": "Cannot verify",
+    "note": "confirm the board's input voltage or feed it from a BEC"
+   },
+   {
+    "interface": "Camera to frame cage",
+    "state": "warn",
+    "requirement": "14 mm body",
+    "chosen": "frame to be specified",
+    "result": "Frame spec must take the camera",
+    "note": "the camera mount is a printed part (guide section 7)"
+   },
+   {
+    "interface": "Camera to fibre kit",
+    "state": "unverified",
+    "requirement": "camera output CVBS",
+    "chosen": "kit accepts not in catalogue",
+    "result": "Kit does not take this video format",
+    "note": null
+   },
+   {
+    "interface": "Receiver to radio handset",
+    "state": "unverified",
+    "requirement": "receiver ELRS 915 MHz",
+    "chosen": "handset ELRS, bands not in catalogue",
+    "result": "Protocol matches; band cannot be verified",
+    "note": "confirm the handset transmits on the receiver's band"
+   },
+   {
+    "interface": "RF backup link range",
+    "state": "unverified",
+    "requirement": "reach 2 km, the farthest point of the one-way mission",
+    "chosen": "Jumper T14: n/a, antenna n/a; RadioLink ELRS(915MHz): sensitivity n/a, antenna n/a; 915 MHz",
+    "result": "Cannot verify",
+    "note": "missing: radio power_mw_max (Jumper T14), radio antenna_gain_dbi (Jumper T14), receiver antenna_gain_dbi (RadioLink ELRS(915MHz)), receiver sensitivity_dbm (RadioLink ELRS(915MHz)); check by hand before ordering"
+   },
+   {
+    "interface": "Supply for the fibre-optic kit",
+    "state": "unverified",
+    "requirement": "Fiber Optic Canister V2 - 2km airborne unit: no input range in the catalogue",
+    "chosen": "pack 19.8-25.2 V, empty to full; no board output in the catalogue",
+    "result": "Cannot verify",
+    "note": "the part's input range is not in the catalogue on the side its supply needs; check its manual before wiring"
+   },
+   {
+    "interface": "Supply for the camera",
+    "state": "unverified",
+    "requirement": "RunCam Racer Nano 4: no input range in the catalogue",
+    "chosen": "pack 19.8-25.2 V, empty to full; no board output in the catalogue",
+    "result": "Cannot verify",
+    "note": "the part's input range is not in the catalogue on the side its supply needs; check its manual before wiring"
+   },
+   {
+    "interface": "Supply for the receiver",
+    "state": "unverified",
+    "requirement": "RadioLink ELRS(915MHz): no input range in the catalogue",
+    "chosen": "pack 19.8-25.2 V, empty to full; no board output in the catalogue",
+    "result": "Cannot verify",
+    "note": "the part's input range is not in the catalogue on the side its supply needs; check its manual before wiring"
+   },
+   {
+    "interface": "Fibre payout",
+    "state": "unverified",
+    "requirement": "Fiber Optic Canister V2 - 2km: the fibre's mass per metre, the rate it pays out at",
+    "chosen": "not in the catalogue: nothing pays out, the whole 420 g spool stays aboard for the mission",
+    "result": "Cannot verify",
+    "note": "find the fibre's mass per metre in the kit's documentation, or weigh a measured length, before ordering"
+   },
+   {
+    "interface": "Fibre airborne unit mass",
+    "state": "unverified",
+    "requirement": "Fiber Optic Canister V2 - 2km: the mass of the airborne unit",
+    "chosen": "not in the catalogue: the mass table carries the canister alone",
+    "result": "Cannot verify",
+    "note": "weigh the airborne unit or find its mass in the kit's documentation before ordering"
+   },
+   {
+    "interface": "Fibre airborne unit power",
+    "state": "unverified",
+    "requirement": "Fiber Optic Canister V2 - 2km: the airborne unit's power draw",
+    "chosen": "not in the catalogue: the pack power and no rail budget hold it",
+    "result": "Cannot verify",
+    "note": "find the airborne unit's draw and input range in the kit's documentation before ordering"
+   },
+   {
+    "interface": "Power draw of the camera",
+    "state": "unverified",
+    "requirement": "RunCam Racer Nano 4: its power draw",
+    "chosen": "not in the catalogue: the pack power counts only the policy's 3 W overhead for small avionics, and no rail budget holds it",
+    "result": "Cannot verify",
+    "note": "find the part's draw in its manual and the rail that feeds it before ordering"
+   },
+   {
+    "interface": "Power draw of the receiver",
+    "state": "unverified",
+    "requirement": "RadioLink ELRS(915MHz): its power draw",
+    "chosen": "not in the catalogue: the pack power counts only the policy's 3 W overhead for small avionics, and no rail budget holds it",
+    "result": "Cannot verify",
+    "note": "find the part's draw in its manual and the rail that feeds it before ordering"
+   },
+   {
+    "interface": "Propeller tip speed",
+    "state": "warn",
+    "requirement": "tip Mach under 0.6 at full throttle",
+    "chosen": "Mach 0.72 (model rpm at full charge, plus 23 m/s cruise airspeed on the advancing tip)",
+    "result": "Tips run into compressibility and noise",
+    "note": "-0.12 Mach to the limit"
+   }
+  ]
+ },
+ "confidence": {
+  "score": 0.9635,
+  "samples": 2000,
+  "pass_fraction_by_check": {
+   "thrust_to_weight": 0.9675,
+   "cruise_authority": 0.9885,
+   "endurance": 0.998,
+   "range": 1.0,
+   "climb": 1.0,
+   "motor_thermal": 1.0,
+   "throttle_headroom": 1.0
+  },
+  "dominant_inputs": [
+   "thrust",
+   "power",
+   "hardware_mass"
+  ],
+  "sigma_margin_by_check": {
+   "thrust_to_weight": 1.79,
+   "cruise_authority": 1.54,
+   "endurance": 1.91,
+   "range": 99.0,
+   "climb": 3.36,
+   "motor_thermal": 29.56,
+   "throttle_headroom": 13.11
+  }
+ },
+ "cost": {
+  "aircraft_usd": 1422.46,
+  "ground_kit_usd": null,
+  "fleet_usd": 97.5,
+  "unpriced_parts": 4
+ },
+ "workshop": {
+  "lines": 35,
+  "must": 33,
+  "priced": 1,
+  "usd": 97.5
+ },
+ "outputs": {
+  "parts list": "ok",
+  "firmware": "ok",
+  "wiring": "ok",
+  "guide": "ok",
+  "placement": "ok",
+  "visual": "ok",
+  "printed parts": "ok",
+  "explanation": "ok"
+ },
+ "selection": {
+  "layout": "quad",
+  "rotors": 4,
+  "packs_parallel": 1,
+  "esc_units": 1,
+  "roles": {
+   "motor": "RF-MOT-19BB52C3",
+   "esc": "RF-ESC-DE74D084",
+   "flight_controller": "RF-FC-7A53299E",
+   "propeller": "RF-PRP-1C6FBD65",
+   "battery": "RF-BAT-4332A96E"
+  },
+  "avionics": {
+   "fibre_kit": "RF-FIB-D3C1E29F",
+   "camera": "RF-CAM-9CADBD38",
+   "receiver": "RF-RX-25415B3C"
+  },
+  "ground_kit": {
+   "radio": "RF-RAD-959229E3"
+  },
+  "fleet": {
+   "charger": "RF-CHG-F8E0FC68"
+  },
+  "frame_spec": {
+   "arms": 4,
+   "wheelbase_mm": 454.40095972609913,
+   "max_prop_in": 11.5,
+   "motor_mount_patterns": [],
+   "mass_g": 372.1235887717641
+  }
+ },
+ "computed": {
+  "engine_version": "0.1.0",
+  "policy_version": 18,
+  "policy_hash": "f661be2e2eaaa4a4",
+  "catalogue_hash": "c28bd57d9dda3bb9",
+  "seed": 7,
+  "run_id": "f5a251466852"
+ },
+ "verifications": [
+  {
+   "by": "Claude Mythos 5.2",
+   "kind": "model",
+   "on": "2026-12-05",
+   "confidence": 0.9635,
+   "method": "Built by rotorforge_engine 0.1.0 on the sourced catalogue (catalogue c28bd57d9dda3bb9, policy version 18 (f661be2e2eaaa4a4), Monte Carlo seed 7). The confidence is the engine's Monte Carlo pass fraction over 2,000 samples. Checked on the result: no failed compatibility proof, every requirement check met, every service output and the workshop list made, the mass table and the cargo adding up to the take-off mass.",
+   "measured": {},
+   "note": null
+  }
+ ]
+}

@@ -94,6 +94,17 @@ null the same way (ENG-159).
 `Refusal`: constraint, asked, possible, nearest build, what_to_relax, `passes_under_profile`, margins, run.
 `Feasibility`: the envelope on partial input with margins and run.
 
+`DesignRecord` (`schema/designs.py`, one file per design under `catalog_data/designs/`): id, name, origin (`reference`,
+`type`, `generated`), purpose, lineage (a generated design: the model that proposed its request, the two parents, the
+scale, the twist, the seed, the slot and the run), the request as asked with its hash and the confidence it asks, the
+engine's figures (`aircraft`, `performance`, `geometry`, `parts`, `mass_table`, `checks`, `proofs`, `confidence`, `cost`,
+`workshop`, `outputs`, `selection`), `computed` (engine version, policy version and hash, catalogue hash, seed, run id)
+and `verifications`, a list of `Verification` (by, kind, on, confidence, method, measured, note) kept in order.
+`ProfileVerification` (a row of `catalog_data/designs/profiles.json`): the profile's file and name, its request's hash,
+the outcome, the confidence asked and reached, the design's id and the aircraft in one line for a build, the constraint,
+what was asked, what is possible and the reason for a refusal, the catalogue and policy hashes, and who verified it when.
+Nothing in a record is typed in by hand except a verification (docs/ENGINE.md, Designs).
+
 ## Catalogue store and validation (`catalog/`)
 
 - `store.py` `Catalogue`: `load_dir` / `save_dir` (directory format: `sources.json`, `components.json` or

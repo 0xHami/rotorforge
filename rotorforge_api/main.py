@@ -34,6 +34,7 @@ from rotorforge_llm import make_client
 from .routes import build as build_routes
 from .routes import catalogue as catalogue_routes
 from .routes import chat as chat_routes
+from .routes import designs as designs_routes
 from .routes import health as health_routes
 from .routes import ingest as ingest_routes
 from .routes import models as models_routes
@@ -171,7 +172,7 @@ def create_app(settings: Settings | None = None, catalogue: Catalogue | None = N
             return JSONResponse({"detail": "missing or wrong X-API-Key"}, status_code=401)
         return await call_next(request)
 
-    for r in (health_routes.router, build_routes.router, catalogue_routes.router, policy_routes.router, profiles_routes.router,
+    for r in (health_routes.router, build_routes.router, catalogue_routes.router, policy_routes.router, profiles_routes.router, designs_routes.router,
               outputs_routes.router, ingest_routes.router, tools_routes.router, chat_routes.router, models_routes.router, workshop_routes.router, live_ws.router):
         app.include_router(r)
     dist = settings.path(settings.web_dir) / "static" / "dist"

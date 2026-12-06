@@ -203,13 +203,14 @@ async def test_build_persisted_and_read_back(session: AsyncSession, cat: Catalog
 
 
 # --------------------------------------------------------------------------- DAT-016
+ASKED = {"confidence_refuse_below": 0.9}  # every seeded profile asks a confidence of 0.90 (DECISIONS.md section 5)
 EXPECTED_PROFILES = {
-    "3-inch trainer": dict(control_system="radio_fpv", prop_size_in=3, wind="calm"),
-    "5-inch trainer, cheapest": dict(control_system="radio_fpv", prop_size_in=5, wind="calm", objective="cheap"),
-    "7-inch long range, 10 km": dict(control_system="radio_fpv", prop_size_in=7, wind="calm", range_km=10),
-    "fibre, human pilot, 3 kg, 10 km": dict(control_system="fibre_human", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate"),
-    "fibre, AI ground station, 3 kg, 10 km": dict(control_system="fibre_ai_ground", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate"),
-    "autonomous, no payload, 1 km, 15 min": dict(control_system="autonomous_onboard", range_km=1, endurance_min=15, wind="moderate"),
+    "3-inch trainer": dict(control_system="radio_fpv", prop_size_in=3, wind="calm", margin_overrides=ASKED),
+    "5-inch trainer, cheapest": dict(control_system="radio_fpv", prop_size_in=5, wind="calm", objective="cheap", margin_overrides=ASKED),
+    "7-inch long range, 10 km": dict(control_system="radio_fpv", prop_size_in=7, wind="calm", range_km=10, margin_overrides=ASKED),
+    "fibre, human pilot, 3 kg, 10 km": dict(control_system="fibre_human", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate", margin_overrides=ASKED),
+    "fibre, AI ground station, 3 kg, 10 km": dict(control_system="fibre_ai_ground", payload_kg=3, range_km=10, fibre_length_km=10, wind="moderate", margin_overrides=ASKED),
+    "autonomous, no payload, 1 km, 15 min": dict(control_system="autonomous_onboard", range_km=1, endurance_min=15, wind="moderate", margin_overrides=ASKED),
 }
 
 
@@ -229,7 +230,7 @@ async def test_the_reference_aircraft_and_the_foundational_types_are_seeded(sess
     types = stored[6:]
     assert [r.name[:8] for r in types] == [f"Type {n:02d}:" for n in range(1, 22)]
     for r in types:
-        assert ProfileRepo.requirement(r).missing_fields() == [] and r.requirement["margin_overrides"] == {"confidence_refuse_below": 0.9}
+        assert ProfileRepo.requirement(r).missing_fields() == [] and r.requirement["margin_overrides"] == ASKED
     # idempotent
     await repo.seed_from_dir(PROFILES_DIR)
     await session.commit()

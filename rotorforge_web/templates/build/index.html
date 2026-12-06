@@ -19,7 +19,7 @@
 
 <div class="mt-5">
   {% if mode == "profiles" %}
-    <div data-island="ModeProfiles" data-testid="island-ModeProfiles" data-props='{{ {"profile": profile} | tojson }}'>
+    <div data-island="ModeProfiles" data-testid="island-ModeProfiles" data-props='{{ {"profile": profile, "design": design} | tojson }}'>
       <p class="text-sm text-muted">Loading Mode 1</p>
     </div>
   {% elif mode == "live" %}
