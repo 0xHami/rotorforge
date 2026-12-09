@@ -1,4 +1,5 @@
-"""The design library over HTTP (API-018): the verified designs, each record, its card, and what the engine answers to a seeded profile.
+"""The design library over HTTP (API-018, API-019): the verified designs with their descriptions, each record, its card, and what the
+engine answers to a seeded profile, with the description of the design it names.
 
 The library is `Settings.designs_dir` (`catalog_data/designs`): one record per design and `profiles.json`. It is read when first
 asked for and again when its directories or its profile table change on disk, so a `scripts/designs.py` run shows without a restart.
@@ -46,9 +47,11 @@ def is_current(request: Request, catalogue_hash: str | None, policy_hash: str | 
 
 
 def profile_verification(request: Request, name: str, requirement: dict[str, Any]) -> dict[str, Any] | None:
-    """What the engine answered to a seeded profile and who checked it, for the picker; None when the library has no answer to this
-    name, or the profile's request is no longer the one that was checked."""
-    row: ProfileVerification | None = library(request).profile_by_name().get(name)
+    """What the engine answered to a seeded profile and who checked it, for the picker, with the description of the design it names
+    (None for a refusal or a record without one); None when the library has no answer to this name, or the profile's request is no
+    longer the one that was checked."""
+    lib = library(request)
+    row: ProfileVerification | None = lib.profile_by_name().get(name)
     if row is None:
         return None
     try:
@@ -57,15 +60,17 @@ def profile_verification(request: Request, name: str, requirement: dict[str, Any
     except ValueError:
         return None
     out = row.model_dump(mode="json", exclude={"file", "requirement_hash", "catalogue_hash", "policy_hash"})
+    record = lib.designs.get(row.design) if row.design else None
+    out["description"] = record.description if record else None
     out["current"] = is_current(request, row.catalogue_hash, row.policy_hash)
     return out
 
 
 def summary(request: Request, d: DesignRecord) -> dict[str, Any]:
-    """A design in a list: its name, its aircraft in figures and in one line, its confidence and who verified it."""
+    """A design in a list: its name, its description, its aircraft in figures and in one line, its confidence and who verified it."""
     last = d.verified()
     lineage = d.lineage or {}
-    return {"id": d.id, "name": d.name, "origin": d.origin.value, "purpose": d.purpose, "line": aircraft_line(d.aircraft),
+    return {"id": d.id, "name": d.name, "origin": d.origin.value, "purpose": d.purpose, "description": d.description, "line": aircraft_line(d.aircraft),
             "aircraft": {k: d.aircraft.get(k) for k in ("layout", "rotors", "prop_in", "cells", "packs_series", "auw_g", "hover_min", "range_km", "twr_derated", "tethered")},
             "confidence": last.confidence, "confidence_asked": d.confidence_asked, "verified": {"by": last.by, "kind": last.kind.value, "on": last.on.isoformat()},
             "verifications": len(d.verifications), "proposed_by": lineage.get("proposed_by"), "parents": lineage.get("parents"),

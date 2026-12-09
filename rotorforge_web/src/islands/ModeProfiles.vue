@@ -2,11 +2,12 @@
 // Mode 1 (WEB-003): load a saved profile, edit the fields, Build -> the result page. A refusal that computed
 // nothing (bad inputs, no run id) is shown here; one with a run id has its own page like any other result.
 // A seeded profile shows what the engine answers to it and who checked it (WEB-031), for as long as the fields are the
-// profile's own; `?design=` loads a design of the library the same way.
+// profile's own; `?design=` loads a design of the library the same way. Under that line stands the design's description (WEB-034).
 import { sentence } from "../lib/labels";
 import { ChevronDown, ChevronRight, CircleX, Save, Wrench } from "lucide-vue-next";
 import { computed, onMounted, reactive, ref, watch } from "vue";
 
+import DesignDescription from "../components/DesignDescription.vue";
 import RefusalBanner from "../components/RefusalBanner.vue";
 import VerifiedLine from "../components/VerifiedLine.vue";
 import { api, errorMessage } from "../lib/api";
@@ -70,6 +71,8 @@ const loadedFields = ref<string>("");
 const untouched = computed(() => loadedFields.value !== "" && canonical(cleanFields(fields)) === loadedFields.value);
 const verification = computed(() => (untouched.value ? (profiles.value.find((p) => p.name === selected.value)?.verification ?? null) : null));
 const designShown = computed(() => (untouched.value && !selected.value ? design.value : null));
+// the description of the design the line is about: it stands and goes with the line
+const description = computed(() => (verification.value ? verification.value.description : designShown.value?.description) ?? null);
 
 function replaceFields(next: Record<string, unknown>) {
   for (const k of Object.keys(fields)) delete fields[k];
@@ -186,6 +189,7 @@ watch(
         :aircraft="null" :verified-by="designShown.verifications[designShown.verifications.length - 1]?.by ?? ''"
         :verified-on="designShown.verifications[designShown.verifications.length - 1]?.on ?? ''" :current="designShown.current"
       />
+      <DesignDescription v-if="description" :text="description" class="mt-4" />
     </div>
 
     <p v-if="error" class="rf-alert-danger flex items-start gap-2" role="alert" data-testid="build-error">

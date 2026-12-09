@@ -1,10 +1,11 @@
 <script setup lang="ts">
-// The Designs page (WEB-031): the verified designs of the library, each drawn on its card with who verified it. A design opens in
-// the parts picker with its request filled in, to be built again or changed. The cards are the engine's own drawings
-// (`/api/designs/{id}/card.svg`), asked in the page's theme.
+// The Designs page (WEB-031, WEB-034): the verified designs of the library, each drawn on its card with who verified it and, under
+// it, its description when it has one. A design opens in the parts picker with its request filled in, to be built again or changed.
+// The cards are the engine's own drawings (`/api/designs/{id}/card.svg`), asked in the page's theme.
 import { CircleX, FileJson, Wrench } from "lucide-vue-next";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
+import DesignDescription from "../components/DesignDescription.vue";
 import { api, errorMessage } from "../lib/api";
 import { longDate, sentence } from "../lib/labels";
 import type { DesignList, DesignSummary } from "../lib/types";
@@ -88,6 +89,7 @@ const percent = (v: number) => `${(v * 100).toFixed(1)} %`;
             :src="`/api/designs/${encodeURIComponent(d.id)}/card.svg?theme=${theme}`" loading="lazy" class="w-full"
             :alt="`${sentence(d.name)}: ${d.line}, confidence ${percent(d.confidence)}, verified by ${d.verified.by} on ${longDate(d.verified.on)}`"
           />
+          <DesignDescription v-if="d.description" :text="d.description" class="mt-3" />
           <p v-if="d.parents?.length" class="rf-help mt-2">Drawn from {{ d.parents.map((p) => sentence(p)).join(" and ") }}.</p>
           <p v-if="!d.current" class="rf-help mt-2" data-testid="design-stale">The catalogue or the policy has changed since this was checked.</p>
           <div class="mt-auto flex flex-wrap gap-2 pt-3">

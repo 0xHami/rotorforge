@@ -1,7 +1,8 @@
-"""API-018: the design library over HTTP. A seeded profile carries what the engine answers to it and who checked it, for as long as
-its request is the one that was checked; the designs are listed, each with its record and its card; a change on disk shows without
-a restart; `current` says whether a figure was computed on the catalogue and the policy the service serves. The library here is
-built on the fixture catalogue in a temporary directory (tests/fixtures/design_library.py)."""
+"""API-018, API-019: the design library over HTTP. A seeded profile carries what the engine answers to it and who checked it, with
+its design's description, for as long as its request is the one that was checked; the designs are listed with their descriptions,
+each with its record and its card; a change on disk shows without a restart; `current` says whether a figure was computed on the
+catalogue and the policy the service serves. The library here is built on the fixture catalogue in a temporary directory
+(tests/fixtures/design_library.py)."""
 from __future__ import annotations
 
 import sys
@@ -13,7 +14,7 @@ from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
-from design_library import ON, VERIFIER, write_library
+from design_library import DESCRIPTIONS, ON, VERIFIER, write_library
 
 from rotorforge_api import create_app
 from rotorforge_engine import Policy
@@ -47,8 +48,9 @@ def test_a_seeded_profile_carries_the_engines_answer_and_who_checked_it(client):
     assert (built["outcome"], built["design"], built["origin"], built["confidence_asked"]) == ("build", "v1-trainer-asking-90", "reference", 0.9)
     assert built["confidence"] >= 0.9 and built["aircraft"].startswith("quad, 3 in, ") and built["aircraft"].endswith(" kg")
     assert (built["verified_by"], built["verified_kind"], built["verified_on"], built["current"]) == (VERIFIER, "model", ON.isoformat(), True)
+    assert built["description"] == DESCRIPTIONS["v1-trainer-asking-90"]  # the description of the design the answer names
     refused = rows[REFUSED]["verification"]
-    assert (refused["outcome"], refused["constraint"], refused["design"], refused["confidence"]) == ("refusal", "confidence", None, None)
+    assert (refused["outcome"], refused["constraint"], refused["design"], refused["confidence"], refused["description"]) == ("refusal", "confidence", None, None, None)
     assert refused["asked"] == "confidence of at least 90 %" and "% is the highest confidence" in refused["possible"] and refused["reason"]
     assert rows[PLAIN]["verification"] is None  # a profile the library has no answer to carries none: never a guess
     assert "catalogue_hash" not in built and "requirement_hash" not in built  # the page reads `current`, not the hashes
@@ -77,6 +79,7 @@ def test_the_designs_are_listed_with_their_figures_their_confidence_and_their_ve
     assert (d["name"], d["origin"], d["confidence_asked"], d["verifications"], d["current"]) == (BUILT, "reference", 0.9, 1, True)
     assert d["verified"] == {"by": VERIFIER, "kind": "model", "on": ON.isoformat()} and d["confidence"] >= 0.9
     assert d["line"] == f"quad, 3 in, {d['aircraft']['cells']}S, {d['aircraft']['auw_g'] / 1000:.2f} kg" and d["aircraft"]["rotors"] == 4
+    assert d["description"] == DESCRIPTIONS["v1-trainer-asking-90"]
     assert client.get("/api/designs", params={"origin": "generated"}).json()["designs"] == []
     assert client.get("/api/designs", params={"origin": "reference"}).json()["designs"] == body["designs"]
     assert client.get("/api/designs", params={"origin": "everything"}).status_code == 422
@@ -88,6 +91,7 @@ def test_a_design_gives_its_record_and_its_card(client):
     record = r.json()
     assert record["requirement"]["margin_overrides"] == {"confidence_refuse_below": 0.9} and record["current"] is True
     assert record["verifications"][0]["by"] == VERIFIER and record["parts"] and record["computed"]["run_id"]
+    assert record["description"] == DESCRIPTIONS["v1-trainer-asking-90"]
     # the engine gives the same aircraft again for the record's request: the record is what a build returns
     again = client.post("/api/build", json=record["requirement"]).json()
     assert again["ok"] and again["run"]["run_id"] == record["computed"]["run_id"] and again["confidence"]["score"] == pytest.approx(record["confidence"]["score"], abs=1e-4)

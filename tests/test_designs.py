@@ -1,6 +1,7 @@
-"""ENG-169, OUT-029: the design library. A design record is made only of a build that stands at the confidence its request asks,
-names what computed it and who verified it, and keeps every verification in order; the library reads back what it wrote and refuses
-a file that is not a record; a card is drawn from a record alone. Everything here runs on the synthetic fixture catalogue: the
+"""ENG-169, ENG-171, OUT-029: the design library. A design record is made only of a build that stands at the confidence its request
+asks, names what computed it and who verified it, and keeps every verification in order; a description written about its aircraft
+is carried to a recomputation only while the record states the same aircraft; the library reads back what it wrote and refuses a
+file that is not a record; a card is drawn from a record alone. Everything here runs on the synthetic fixture catalogue: the
 service's own library (`catalog_data/designs`) is proven on the sourced catalogue by tests/test_foundational_types.py."""
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
-from design_library import ON, VERIFIER, write_library
+from design_library import DESCRIPTIONS, ON, VERIFIER, write_library
 from synthetic_catalogue import synthetic_catalogue
 
 from rotorforge_engine import Engine, Policy, RequirementSet
@@ -148,6 +149,7 @@ def test_the_library_reads_back_what_it_wrote(tmp_path, cat, pol):
     built, refused = library.profiles
     assert (built.name, built.outcome, built.design, built.confidence_asked) == ("Trainer asking 90 %", "build", "v1-trainer-asking-90", 0.9)
     assert built.confidence == library.designs["v1-trainer-asking-90"].confidence["score"] and built.aircraft == lib.aircraft_line(library.designs["v1-trainer-asking-90"].aircraft)
+    assert library.designs["v1-trainer-asking-90"].description == DESCRIPTIONS["v1-trainer-asking-90"]  # a description reads back as written
     assert (refused.name, refused.outcome, refused.constraint, refused.design, refused.confidence) == ("Fibre asking 90 %", "refusal", "confidence", None, None)
     assert refused.asked and refused.possible and refused.reason  # a refusal keeps its numbers
     assert (built.catalogue_hash, built.policy_hash, built.verified_by, built.verified_on) == (cat.hash(), pol.hash(), VERIFIER, ON)
@@ -168,6 +170,64 @@ def test_a_file_that_is_not_the_record_it_is_named_for_is_refused(tmp_path, reco
     with pytest.raises(ValueError):
         lib.DesignLibrary.load(tmp_path)  # not a record at all
     assert lib.DesignLibrary.load(tmp_path / "nowhere").designs == {}  # no directory: an empty library
+
+
+def repriced(record: DesignRecord, **update) -> DesignRecord:
+    """`record` computed again where only what a description never quotes moved: every part's price, store and link, the costs, the
+    workshop's totals, what computed it and who verified it."""
+    return record.model_copy(update={
+        "parts": [{**p, "unit_price_usd": 1.0, "store": "another_store", "url": "https://another.invalid"} for p in record.parts],
+        "cost": {**record.cost, "aircraft_usd": 1.0, "unpriced_parts": 0}, "workshop": {**record.workshop, "usd": 1.0},
+        "computed": {**record.computed, "catalogue_hash": "0" * 16, "run_id": "0" * 12},
+        "verifications": [record.verifications[0].model_copy(update={"by": "Another verifier"})], **update})
+
+
+def test_a_description_is_carried_while_the_record_states_the_same_aircraft_and_dropped_when_it_changes(record):
+    """ENG-171: a description is written about one aircraft. A recomputation that moved only prices, listings, the workshop's totals,
+    what computed it or who verified it carries it; one that changed anything the record states about the aircraft drops it."""
+    earlier = record.model_copy(update={"description": "What the trainer is for.\n\nHow it is flown."})
+    again = repriced(record)
+    assert lib.stated_aircraft(again) == lib.stated_aircraft(earlier)  # the description itself is no part of the aircraft
+    carried, dropped = lib.with_description(again, earlier)
+    assert carried.description == earlier.description and not dropped and carried.computed == again.computed
+    for moved in (
+        record.model_copy(update={"aircraft": {**record.aircraft, "auw_g": record.aircraft["auw_g"] + 1.0}}),
+        record.model_copy(update={"confidence": {**record.confidence, "score": record.confidence["score"] - 0.01}}),
+        record.model_copy(update={"parts": [{**record.parts[0], "component_id": "RF-MOT-00000000"}, *record.parts[1:]]}),
+        record.model_copy(update={"checks": record.checks[1:]}),
+    ):
+        kept, dropped = lib.with_description(moved, earlier)
+        assert kept.description is None and dropped
+    assert lib.with_description(record, None) == (record, False)  # nothing earlier: nothing to carry, nothing dropped
+    assert lib.with_description(record, record) == (record, False)  # an earlier record without a description drops none
+
+
+def test_verify_keeps_a_description_while_the_aircraft_is_the_same_and_names_the_one_it_drops(tmp_path, monkeypatch, capsys, build, record, cat, pol):
+    """ENG-171: `scripts/designs.py verify` writes every record anew from its build. A record whose aircraft is the one the library holds
+    keeps its description; one whose aircraft changed loses it and the run names it. The builds are the fixture's, handed to the
+    run as its workers hand them."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import designs as dz
+
+    root, out = tmp_path / "repo", tmp_path / "designs"
+    (root / "catalog_data" / "profiles").mkdir(parents=True)
+    names = {"v1-same": "Same aircraft", "v2-moved": "Moved aircraft"}
+    held = lib.DesignLibrary(out)
+    for stem, name in names.items():
+        (root / "catalog_data" / "profiles" / f"{stem}.json").write_text(json.dumps({"name": name, "requirement": TRAINER}))
+        held.save(record.model_copy(update={"id": stem, "name": name, "description": f"What the {name.lower()} is for."}))
+    rebuilt = [repriced(record, id="v1-same", name=names["v1-same"]),
+               record.model_copy(update={"id": "v2-moved", "name": names["v2-moved"], "aircraft": {**record.aircraft, "auw_g": record.aircraft["auw_g"] + 1.0}})]
+    results = [{"id": r.id, "file": f"{r.id}.json", "name": r.name, "kind": "build", "record": r.model_dump(mode="json"),
+                "verification": lib.profile_verification(f"{r.id}.json", r.name, "reference", TRAINER, build, r, cat, pol, VERIFIER, "model", ON).model_dump(mode="json")}
+               for r in rebuilt]
+    monkeypatch.setattr(dz, "build_all", lambda tasks, workers, min_free_gb, on_result=None: results)
+    assert dz.main(["verify", "--root", str(root), "--out", str(out), "--verified-by", VERIFIER, "--kind", "model", "--on", ON.isoformat()]) == 0
+    library = lib.DesignLibrary.load(out)
+    assert library.designs["v1-same"].description == "What the same aircraft is for."  # prices, listings and the run moved; the aircraft did not
+    assert library.designs["v1-same"].computed["run_id"] == "0" * 12 and library.designs["v2-moved"].description is None
+    said = capsys.readouterr().out
+    assert "v2-moved: the aircraft changed, so its description was dropped" in said and "v1-same: the aircraft changed" not in said
 
 
 def test_a_refusal_is_verified_without_a_record_and_a_build_only_through_one(cat, pol):

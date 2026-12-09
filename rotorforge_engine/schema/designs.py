@@ -63,13 +63,17 @@ class ProfileVerification(BaseModel):
 
 class DesignRecord(BaseModel):
     """One verified design. The engine-derived blocks are the engine's own figures, copied; nothing in a record is typed in by hand
-    except a verification."""
+    except a verification and a description."""
 
     schema_version: int = 1
     id: str = Field(description="The file's stem under catalog_data/designs/.")
     name: str
     origin: DesignOrigin
     purpose: str | None = Field(None, description="What the aircraft is for, in one sentence.")
+    description: str | None = Field(None, description=(
+        "What the drone is, what it is for and how its build answers its request, in paragraphs separated by a blank line, as a person "
+        "wrote it. It quotes only what the record states and no price, and it is carried to a recomputation only while the record "
+        "states the same aircraft (designs.with_description)."))
     lineage: dict | None = Field(None, description="A generated design: the model that proposed the request, the designs it was drawn from and the draw.")
     requirement: dict = Field(description="The request as asked: the set fields only, so the engine derives the rest with its current rules.")
     requirement_hash: str

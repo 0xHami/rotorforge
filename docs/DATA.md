@@ -95,7 +95,9 @@ null the same way (ENG-159).
 `Feasibility`: the envelope on partial input with margins and run.
 
 `DesignRecord` (`schema/designs.py`, one file per design under `catalog_data/designs/`): id, name, origin (`reference`,
-`type`, `generated`), purpose, lineage (a generated design: the model that proposed its request, the two parents, the
+`type`, `generated`), purpose, description (a reference or type design: a person's account of what the drone is, what it
+is for and how its build answers its request, in paragraphs separated by a blank line, quoting the record and no price;
+DECISIONS.md section 5), lineage (a generated design: the model that proposed its request, the two parents, the
 scale, the twist, the seed, the slot and the run), the request as asked with its hash and the confidence it asks, the
 engine's figures (`aircraft`, `performance`, `geometry`, `parts`, `mass_table`, `checks`, `proofs`, `confidence`, `cost`,
 `workshop`, `outputs`, `selection`), `computed` (engine version, policy version and hash, catalogue hash, seed, run id)
@@ -103,7 +105,7 @@ and `verifications`, a list of `Verification` (by, kind, on, confidence, method,
 `ProfileVerification` (a row of `catalog_data/designs/profiles.json`): the profile's file and name, its request's hash,
 the outcome, the confidence asked and reached, the design's id and the aircraft in one line for a build, the constraint,
 what was asked, what is possible and the reason for a refusal, the catalogue and policy hashes, and who verified it when.
-Nothing in a record is typed in by hand except a verification (docs/ENGINE.md, Designs).
+Nothing in a record is typed in by hand except a verification and a description (docs/ENGINE.md, Designs).
 
 ## Catalogue store and validation (`catalog/`)
 

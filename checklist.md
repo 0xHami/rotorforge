@@ -13,8 +13,8 @@ How to work an item:
 4. Done: the tests pass, the item is gone from `docs/TODO.md`, the doc describes the result, the box here is ticked,
    main is pushed.
 5. Never read `.env`. Scraper commands run only on the KRC machine, by the owner.
-6. New IDs take the next number. Highest used: CAT-072, DAT-030, DEP-010, ENG-168, GAT-015, LLM-012, OUT-028,
-   PHY-032, SCR-067, TST-014, WEB-030, WSH-014.
+6. New IDs take the next number. Highest used: API-019, CAT-072, DAT-032, DEP-010, ENG-171, GAT-015, LLM-013,
+   OUT-030, PHY-032, SCR-067, SIT-012, TST-015, WEB-034, WSH-014.
 
 ## 1. Prices
 
@@ -723,3 +723,17 @@ a frame specification (one frame is served) and a workshop list whose tools are 
 
 - [x] WEB-033 A footer that rests at the bottom of the window, with the company and the contact
   - **Result:** the page is a column the main area fills, so on a page shorter than the window the footer rests on the window's bottom edge instead of floating under the content, and it ends a longer page. It was one line with two links; it now carries, under a thin line of the action and accent colours, the still logo with what Rotorforge is, the pages, the API documentation and service health, and the contact: Kohi Research Corporation at kohirc.com, and Hamed Kohi, founder of KRC and builder of Rotorforge, at hkohi@kohirc.com, with a closing line naming the company. Four columns from `md`; on a phone the two lists of links sit side by side. A style set into a page is the whole page's, so the footer's still logo moved with the header's: a still mark now stands still under a class of its own. `tests_web/test_footer.py` (3 tests) and a test in `tests_api/test_brand.py`.
+
+### The descriptions
+
+- [x] DAT-032 Every built reference design and type says what its drone is and what it is for
+  - **Result:** the 20 records under `catalog_data/designs/reference/` and `types/` carry a `description` of 537 to 699 words, written from `Rotorforge_Reference_Drone_Types.pdf` and the record's own figures: what the drone is, its purpose and missions, how it is flown, what shapes its design, how the engine's build answers the request and what a builder checks by hand. It quotes no price, so a listing that moves leaves it true. `test_every_reference_and_type_design_says_what_the_drone_is_and_what_it_is_for` in `tests/test_foundational_types.py`.
+
+- [x] ENG-171 A description is kept only while the record states the aircraft it was written about
+  - **Result:** `DesignRecord.description` (DECISIONS.md section 5). `stated_aircraft` is what a record states about its aircraft: the whole record but what computed and verified it, its costs, the workshop's totals and each part's price, store and link. `with_description` carries a description to a recomputation only while that is unchanged. `scripts/designs.py verify` wrote every record anew and so lost every description; it now keeps each one whose aircraft is unchanged and names each one it drops, for an aircraft that changed or a profile that no longer builds. `tests/test_designs.py` (2 tests: the rule, and `verify` from end to end on fixture builds).
+
+- [x] API-019 The design list and a seeded profile's verification carry the description
+  - **Result:** `/api/designs` gives each design's `description`, the record gives it whole, and a seeded profile's `verification` carries the description of the design it names (null for a refusal). `tests_api/test_designs.py`.
+
+- [x] WEB-034 The Designs page and the picker show each design's description
+  - **Result:** `DesignDescription` shows the first paragraph and opens the rest under "Read the whole description". The Designs page has it under each described card; the picker has it under the verified line of a loaded reference or type profile, or of a design opened from the Designs page, and it goes with the line when a field changes. `tests_web/test_designs.py` (the 4 tests extended).

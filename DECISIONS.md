@@ -181,6 +181,11 @@ The rules the system is built to. Decided with the owner; change a decision here
   adds an entry with the confidence they stand behind and what they measured. No entry is rewritten or
   removed, and the verification in force is the latest. A generated design also names the model that
   proposed its request and the designs it was drawn from.
+- A reference or type design carries a description a person wrote: what the drone is, what it is for and
+  how its build answers its request, in plain paragraphs. It quotes only what its record states and never
+  a price, which moves with its listing. A recomputation keeps it only while the record states the same
+  aircraft, prices and listings aside; otherwise the description is dropped and `verify` names it, so a
+  description never describes an aircraft its record no longer holds. The pages show it with the design.
 - `catalog_data/designs/profiles.json` states what the engine answers to each seeded profile on the
   sourced catalogue: the build with its confidence, or the refusal with its numbers, and who checked it.
   The picker shows it beside the profile and says when the request, the catalogue or the policy has

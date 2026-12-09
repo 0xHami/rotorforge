@@ -1,7 +1,9 @@
-"""WEB-031: the design library on the pages. The picker groups the seeded profiles and shows, for one the library has verified,
-what the engine answers to it and who checked it, for as long as the fields are the profile's own; the Designs page lists the
-verified designs on their cards and opens one in the picker. The test server's library is the fixture's (tests_web/conftest.py):
-one verified build and one verified refusal. Locators are roles, labels and test ids, never CSS paths."""
+"""WEB-031, WEB-034: the design library on the pages. The picker groups the seeded profiles and shows, for one the library has
+verified, what the engine answers to it and who checked it, with its design's description, for as long as the fields are the
+profile's own; the Designs page lists the verified designs on their cards, each with its description, and opens one in the picker.
+A description shows its first paragraph and gives the rest on request. The test server's library is the fixture's
+(tests_web/conftest.py): one verified build, described in three paragraphs, and one verified refusal. Locators are roles, labels,
+text and test ids, never CSS paths."""
 from __future__ import annotations
 
 import re
@@ -23,6 +25,25 @@ def verification(page: Page, base_url: str, name: str) -> dict:
     return next(p for p in rows if p["name"] == name)["verification"]
 
 
+def paragraphs(page: Page, base_url: str) -> list[str]:
+    """The built design's description as the API serves it, in its paragraphs."""
+    parts = page.request.get(f"{base_url}/api/designs/{DESIGN}").json()["description"].split("\n\n")
+    assert len(parts) == 3  # the fixture describes its design in three paragraphs (tests/fixtures/design_library.py)
+    return parts
+
+
+def expect_description(scope, parts: list[str]) -> None:
+    """The description in `scope`: its first paragraph at once, the rest only once asked for."""
+    about = scope.get_by_test_id("design-description")
+    expect(about.get_by_test_id("design-description-lead")).to_have_text(parts[0])
+    for p in parts[1:]:
+        expect(about.get_by_text(p, exact=True)).to_be_hidden()
+    about.get_by_text("Read the whole description", exact=True).click()
+    for p in parts[1:]:
+        expect(about.get_by_text(p, exact=True)).to_be_visible()
+    expect(about).not_to_contain_text("—")  # no em dash on a page
+
+
 def test_the_picker_groups_the_profiles_and_gives_each_verified_one_its_answer(page: Page, base_url: str):
     v = verification(page, base_url, BUILT)
     percent = f"{v['confidence'] * 100:.1f} %"
@@ -42,14 +63,20 @@ def test_the_picker_groups_the_profiles_and_gives_each_verified_one_its_answer(p
     # the answer is dated: it says so once the policy or the catalogue served is no longer the one it was computed on (another test of
     # this session's server may have saved a policy version), and only then
     expect(page.get_by_test_id("verified-stale")).to_have_count(0 if v["current"] else 1)
-    # the answer is the profile's: a changed field takes it away, the profile's own value brings it back
+    # under the line, the description of the design the answer names
+    assert v["description"] and v["design"] == DESIGN
+    expect_description(page.get_by_test_id("mode-profiles"), paragraphs(page, base_url))
+    # the answer is the profile's: a changed field takes it away with its description, the profile's own value brings both back
     page.get_by_label("Prop size (in)", exact=True).fill("4")
     expect(page.get_by_test_id("verified-line")).to_have_count(0)
+    expect(page.get_by_test_id("design-description")).to_have_count(0)
     page.get_by_label("Prop size (in)", exact=True).fill("3")
     expect(page.get_by_test_id("verified-line")).to_contain_text(f"Builds at {percent} confidence")
+    expect(page.get_by_test_id("design-description-lead")).to_have_text(paragraphs(page, base_url)[0])
 
     select.select_option(label=f"{REFUSED} (refused)")
     expect(line).to_have_attribute("data-outcome", "refusal")
+    expect(page.get_by_test_id("design-description")).to_have_count(0)  # a refusal has no aircraft to describe
     expect(page.get_by_test_id("verified-constraint")).to_have_text("confidence")
     expect(line).to_contain_text("Asked: Confidence of at least 90 %.")
     expect(line).to_contain_text(re.compile(r"Possible: \d+\.\d % is the highest confidence"))
@@ -83,6 +110,8 @@ def test_the_designs_page_lists_the_verified_designs_on_their_cards(page: Page, 
     expect(card).to_have_attribute("src", re.compile(rf"/api/designs/{DESIGN}/card\.svg\?theme=(light|dark)$"))
     page.wait_for_function("id => { const i = document.querySelector(`[data-testid='design-${id}'] img`); return !!i && i.complete && i.naturalWidth > 0; }", arg=DESIGN)  # the drawing loaded
     expect(page.get_by_test_id("design-stale")).to_have_count(0 if d["current"] else 1)  # said only when the catalogue or the policy has changed since
+    assert d["description"]
+    expect_description(page.get_by_test_id(f"design-{DESIGN}"), paragraphs(page, base_url))  # under its card
     # the card follows the page's theme
     before = card.get_attribute("src")
     page.get_by_test_id("island-ThemeToggle").get_by_role("button").click()
@@ -107,6 +136,7 @@ def test_a_design_opens_in_the_parts_picker_with_its_request_and_its_verificatio
     expect(line).to_contain_text(f"{BUILT}: builds at {d['confidence']['score'] * 100:.1f} % confidence.")
     expect(page.get_by_test_id("verified-by")).to_have_text("Verified by Fixture verifier on 1 December 2026.")
     expect(page.get_by_test_id("margins-badge")).to_contain_text("1 override")  # the confidence the design asks came with it
+    expect_description(page.get_by_test_id("mode-profiles"), paragraphs(page, base_url))  # the loaded design's description under its line
     page.get_by_test_id("build-button").click()
     page.wait_for_url(re.compile(r"/build/[0-9a-f]+$"), timeout=60_000)
     if d["current"]:  # the same request on the same catalogue and policy: the same run

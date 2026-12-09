@@ -7,7 +7,8 @@
     python scripts/designs.py status                                                         # what the library holds
 
 `verify` builds every profile of `catalog_data/profiles/` with the saved policy and writes `catalog_data/designs/profiles.json` (what
-the engine answers to each, and who checked it) and one record for each profile that builds (`reference/`, `types/`). `generate`
+the engine answers to each, and who checked it) and one record for each profile that builds (`reference/`, `types/`); a record
+whose aircraft is the one the library holds keeps its description, and the run names every description it drops. `generate`
 draws random crossings of the library's designs, has a language model write a request for each (a name, a purpose, mission fields:
 never a margin, a part or a number of the result), builds every request with the engine and keeps the ones that stand at the
 confidence the library's profiles ask, each a record under `generated/` naming the model that proposed it, the engine that computed
@@ -179,7 +180,7 @@ def stamp(tasks: list[dict], a: argparse.Namespace) -> list[dict]:
 
 
 def cmd_verify(a: argparse.Namespace) -> int:
-    from rotorforge_engine.designs import DesignLibrary
+    from rotorforge_engine.designs import DesignLibrary, with_description
     from rotorforge_engine.schema.designs import DesignOrigin, DesignRecord, ProfileVerification
 
     tasks = profile_tasks(Path(a.root))
@@ -202,11 +203,17 @@ def cmd_verify(a: argparse.Namespace) -> int:
     else:
         table = [ProfileVerification.model_validate(r["verification"]) for r in results]
         built = {r["id"] for r in results if r["kind"] == "build"}
-        for old in [d.id for d in library.designs.values() if d.origin != DesignOrigin.GENERATED and d.id not in built]:
-            library.remove(old)  # a profile that no longer builds keeps no record
+        for old in [d for d in library.designs.values() if d.origin != DesignOrigin.GENERATED and d.id not in built]:
+            if old.description:
+                sys.stdout.write(f"{old.id}: no longer builds, so its record and its description were removed\n")
+            library.remove(old.id)  # a profile that no longer builds keeps no record
     for r in results:
         if r["kind"] == "build":
-            library.save(DesignRecord.model_validate(r["record"]))
+            # a description is about the aircraft it was written for: kept while the record states that aircraft, else dropped
+            record, dropped = with_description(DesignRecord.model_validate(r["record"]), library.designs.get(r["id"]))
+            if dropped:
+                sys.stdout.write(f"{record.id}: the aircraft changed, so its description was dropped; describe the new build\n")
+            library.save(record)
     library.save_profiles(table)
     built_n = sum(1 for p in table if p.outcome == "build")
     sys.stdout.write(f"{built_n} of {len(table)} profiles build at the confidence they ask; verified by {a.verified_by}; written to {a.out}\n")

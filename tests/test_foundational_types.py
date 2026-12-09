@@ -170,6 +170,23 @@ def test_every_generated_design_is_a_record_of_its_run(library):
             assert (p["constraint"] and p["asked"] and p["possible"]) if p["outcome"] == "refusal" else (p["outcome"] == "build" or p["reason"]), p
 
 
+def test_every_reference_and_type_design_says_what_the_drone_is_and_what_it_is_for(library):
+    """DAT-032: each reference and type record carries the description a person wrote (DECISIONS.md section 5): 500 to 1000 words in
+    paragraphs separated by one blank line, plain text with no em dash, arrow or bullet glyph, and no price, which moves with its
+    listing while the description is carried. `verify` drops a description when its aircraft changes; this fails until the new
+    build is described."""
+    described = [d for d in library.designs.values() if d.origin.value in ("reference", "type")]
+    assert len(described) == len(REFERENCE_BUILT) + len(BUILT)
+    for d in described:
+        text = d.description or ""
+        words = len(text.split())
+        assert 500 <= words <= 1000, f"{d.id}: {words} words"
+        paragraphs = text.split("\n\n")
+        assert len(paragraphs) >= 3 and all(p and p == p.strip() and "\n" not in p for p in paragraphs), d.id
+        assert all(" " <= c <= "~" for c in text.replace("\n\n", " ")), d.id  # plain ASCII: no em dash, arrow or bullet glyph
+        assert "$" not in text and text[0].isupper(), d.id
+
+
 def test_a_sample_of_the_generated_designs_builds_again_to_its_record(library):
     """A record is what the engine returns for its request: three of them, the first, the middle and the last by id, built again on
     today's catalogue and policy give the same run and the same confidence. A record computed on another catalogue or policy is not

@@ -4,7 +4,9 @@ library, and the records on disk under `catalog_data/designs/`.
 A design is a request and the aircraft the engine built for it, kept only when the build stands at the confidence the request asks
 (its `confidence_refuse_below` override) with no failed proof, every requirement check met, every service output and the workshop
 list made, and a mass table that adds up, with the cargo, to its take-off mass. Each record names what computed it and who verified it. Nothing here
-proposes a request or changes a figure: the engine's result is copied, and the only thing a verifier adds is a verification.
+proposes a request or changes a figure: the engine's result is copied, and the only thing a verifier adds is a verification. A
+person may describe a reference or type design; the description is carried to a recomputation only while the record states the
+same aircraft (`with_description`).
 """
 from __future__ import annotations
 
@@ -29,6 +31,8 @@ RUNS_DIR = "runs"
 MASS_TOLERANCE_G = 1.0  # rounding of the mass table's lines, not a margin: its lines are stored to a tenth of a gram
 MAY_BE_EMPTY = ("printed parts",)  # outputs whose empty list is an answer: nothing of this build is printed
 DRAWN_APART = ("arm_", "motor_", "prop_")  # placement items the geometry block does not list: the rotor count and the wheelbase give them
+LISTING_FIELDS = ("unit_price_usd", "store", "url")  # a part's listing: it moves with the stores while the aircraft stays the same
+UNSTATED = {"computed", "verifications", "description", "cost", "workshop"}  # what no description quotes: who computed and checked, prices
 
 
 def requirement_fields(requirement: Mapping[str, Any] | RequirementSet) -> RequirementSet:
@@ -206,10 +210,10 @@ def verification_of(build: Build, pol: Policy, by: str, kind: VerifierKind | str
 
 def design_record(design_id: str, name: str, origin: DesignOrigin | str, requirement: Mapping[str, Any], build: Build, cat: Catalogue, pol: Policy,
                   verification: Verification, purpose: str | None = None, lineage: Mapping[str, Any] | None = None,
-                  outputs: Mapping[str, str] | None = None) -> DesignRecord:
-    """A build made into a design record. Assumes `build` is what `Engine(cat, pol).build` returned for `requirement`. Raises
-    ValueError naming every shortfall when the build is not one the library keeps (`shortfalls`): a record is never written of a
-    build under the confidence its request asks."""
+                  outputs: Mapping[str, str] | None = None, description: str | None = None) -> DesignRecord:
+    """A build made into a design record. Assumes `build` is what `Engine(cat, pol).build` returned for `requirement`, and that a
+    `description` given was written about this build. Raises ValueError naming every shortfall when the build is not one the
+    library keeps (`shortfalls`): a record is never written of a build under the confidence its request asks."""
     req = requirement_fields(requirement)
     made = dict(outputs) if outputs is not None else service_outputs(build, req, cat, pol)
     ws = _workshop(build, req, cat, pol)
@@ -223,7 +227,7 @@ def design_record(design_id: str, name: str, origin: DesignOrigin | str, require
     c = build.confidence
     run = build.run
     return DesignRecord(
-        id=design_id, name=name, origin=DesignOrigin(origin), purpose=purpose, lineage=dict(lineage) if lineage else None,
+        id=design_id, name=name, origin=DesignOrigin(origin), purpose=purpose, description=description, lineage=dict(lineage) if lineage else None,
         requirement=dict(requirement), requirement_hash=requirement_hash(req), confidence_asked=float(asked or 0.0),
         aircraft=_tidy(_aircraft(build)), performance=_tidy(build.performance.model_dump(mode="json")), geometry=_tidy(_geometry(build, req, cat, pol)),
         parts=[_tidy({"role": p.role, "component_id": p.component_id, "name": p.name, "quantity": p.quantity, "bucket": p.bucket,
@@ -240,6 +244,25 @@ def design_record(design_id: str, name: str, origin: DesignOrigin | str, require
         computed={"engine_version": __version__, "policy_version": pol.version, "policy_hash": pol.hash(), "catalogue_hash": run.catalogue_hash if run else cat.hash(),
                   "seed": run.seed if run else pol.monte_carlo_seed, "run_id": run.run_id if run else None},
         verifications=[verification])
+
+
+def stated_aircraft(record: DesignRecord) -> dict[str, Any]:
+    """What a record states about its aircraft, the part a description may quote: the whole record but what computed and verified it,
+    its description, its cost and workshop totals, and each part's listing (price, store, link), which move with the stores."""
+    data = record.model_dump(mode="json", exclude=UNSTATED)
+    data["parts"] = [{k: v for k, v in p.items() if k not in LISTING_FIELDS} for p in data["parts"]]
+    return data
+
+
+def with_description(record: DesignRecord, earlier: DesignRecord | None) -> tuple[DesignRecord, bool]:
+    """`record` with the description of `earlier` (the record it replaces) when both state the same aircraft, and whether a
+    description was dropped. Assumes the description was written about `earlier`'s aircraft: carried to an aircraft that changed,
+    it would describe one the record no longer holds."""
+    if earlier is None or not earlier.description:
+        return record, False
+    if stated_aircraft(earlier) == stated_aircraft(record):
+        return record.model_copy(update={"description": earlier.description}), False
+    return record.model_copy(update={"description": None}), True
 
 
 def profile_verification(file: str, name: str, origin: DesignOrigin | str, requirement: Mapping[str, Any], result: Build | Refusal, record: DesignRecord | None,

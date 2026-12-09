@@ -228,6 +228,8 @@ export interface ProfileVerification {
   verified_by: string;
   verified_kind: string;
   verified_on: string;
+  /** the description of the design the answer names; null for a refusal or a design without one */
+  description: string | null;
   /** false when the catalogue or the policy has changed since the check */
   current: boolean;
 }
@@ -246,6 +248,8 @@ export interface DesignSummary {
   name: string;
   origin: "reference" | "type" | "generated" | string;
   purpose: string | null;
+  /** what the drone is and what it is for, in paragraphs separated by a blank line; null when the design has none */
+  description: string | null;
   /** layout, propeller, cells, take-off mass */
   line: string;
   aircraft: { layout: string; rotors: number; prop_in: number; cells: number; packs_series: number; auw_g: number; hover_min: number; range_km: number; twr_derated: number; tethered: boolean };
@@ -269,6 +273,7 @@ export interface DesignRecord {
   name: string;
   origin: string;
   purpose: string | null;
+  description: string | null;
   requirement: Record<string, unknown>;
   aircraft: Record<string, unknown>;
   confidence: { score: number };
